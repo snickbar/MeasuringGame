@@ -15,6 +15,7 @@ import { installTownHome } from './home-town.mjs';
 import { installDogPark } from './home-dog-park.mjs';
 import { installLaunchSite } from './home-launch-site.mjs';
 import { installPlayroom } from './home-playroom.mjs';
+import { installSafari } from './home-safari.mjs';
 const BASE = "anim/home-art/";
 const CUSTOM_HOME_SIZE = { width: 900, height: 1950 };
 const CUSTOM_HOME = {
@@ -340,8 +341,9 @@ async function buildHomeScene(home, scene, current) {
     const disposePark=scene==='corgi'?installDogPark(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
-    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeStories(); };
+    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {

@@ -434,3 +434,8 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art .hs-shelf-propeller{position:absolute;left:84%;top:8%;width:18%;transform-origin:50% 50%}
 #home-art .hs-shelf-toy .hs-moving-hit{left:50%!important;top:50%!important;transform:translate(-50%,-50%);min-width:44px;min-height:44px}
 #home-art[data-scene=toy-box] .hs-route{z-index:6}
+#home-art .hs-safari-trees{position:absolute;left:-8%;top:35%;width:116%;aspect-ratio:3/2;pointer-events:none;z-index:1}
+#home-art .hs-safari-tree-body{position:absolute;inset:0;transform-origin:50% 96%}
+#home-art .hs-safari-tree-body>img{display:block;width:100%;height:100%}
+#home-art[data-scene=giraffe] .hs-layer{z-index:2}
+#home-art[data-scene=giraffe] .hs-route{z-index:3}

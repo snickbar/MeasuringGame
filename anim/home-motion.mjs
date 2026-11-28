@@ -34,6 +34,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='wheels')files.push('stories/rider.webp','stories/launch-props.webp');
   if(scene==='toy-box')files.push('stories/jack.webp','stories/jack-lid-open-v2.webp');
   if(scene==='toy-box')files.push('stories/playroom-shelf.webp');
+  if(scene==='giraffe')files.push('stories/safari-acacias-v2.webp');
   if(scene==='make-believe')files.push('stories/rabbit.webp');
   if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp');
   if(scene==='dragon')files.push('flying-dragon-parts-v2.webp');
