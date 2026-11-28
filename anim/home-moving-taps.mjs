@@ -35,6 +35,7 @@ export function installMovingHomeTaps(root,home,onTap,definitions){
         const order=[0,1,2,3,2,1,0];
         frames=[...gesture.querySelectorAll('.hs-fxf')].map((cell,i)=>cell.animate(order.map((n,j)=>({offset:j/6,opacity:n===i?1:0,easing:'steps(1,end)'})),{duration:420,iterations:3}));
       }
+      for(const extra of def.extraAnimations||[])for(const el of gesture.querySelectorAll(extra.selector))frames.push(el.animate(extra.keyframes,extra.timing));
       route.dataset.reacting='true';
       const keys=def.keyframes||[0,-10,3,-8,2,-4,0].map(y=>({transform:`translateY(${y}px)`,easing:'ease-in-out'}));
       animation=gesture.animate(keys,{duration:def.duration||1250,iterations:1});animation.onfinish=reset;

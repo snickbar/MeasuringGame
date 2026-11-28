@@ -428,3 +428,9 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 @keyframes hsLaunchCartTravel{0%,6%{opacity:0;transform:translateX(0)}9%{opacity:1}45%{opacity:1;transform:translateX(calc(var(--sw) * 1.46))}48%,100%{opacity:0;transform:translateX(calc(var(--sw) * 1.48))}}
 @keyframes hsLaunchLamp{0%,20%,70%,100%{opacity:.12}25%,65%{opacity:.95}}
 @keyframes hsLaunchVapor{0%,55%,100%{opacity:0;transform:translate(0,0) scale(.65)}63%{opacity:.25}78%{opacity:0;transform:translate(-12px,-8px) scale(1.2)}}
+#home-art .hs-playroom-shelf{position:absolute;inset:0;pointer-events:none}
+#home-art .hs-shelf-toy{position:absolute;bottom:65.6%;pointer-events:none}
+#home-art .hs-shelf-body{position:absolute;inset:0;transform-origin:50% 95%}
+#home-art .hs-shelf-propeller{position:absolute;left:84%;top:8%;width:18%;transform-origin:50% 50%}
+#home-art .hs-shelf-toy .hs-moving-hit{left:50%!important;top:50%!important;transform:translate(-50%,-50%);min-width:44px;min-height:44px}
+#home-art[data-scene=toy-box] .hs-route{z-index:6}

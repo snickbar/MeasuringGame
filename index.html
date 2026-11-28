@@ -6771,7 +6771,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (cat === "backgrounds") return [{ id: "none", name: "Match game mode", thumb: '<span class="cosm-now-pic cosm-bg-none"></span>' }, { id: "plain", name: "Plain", thumb: '<span class="cosm-now-pic cosm-bg-none"></span>' }].concat(allBackgrounds().filter((b) => ownsBackground(b.id)).map((b) => ({ id: b.id, name: b.label, thumb: bgThumbHtml(b.id, "cosm-now-pic", 34) })));
     if (cat === "boards") return [{ id: "none", name: "Paper and pencil", thumb: `<img class="cosm-now-pic" src="${BOARD_PIC.paper}" alt="">` }].concat(allBoards().filter((b) => ownsBoard(b.id)).map((b) => ({ id: b.id, name: b.label, thumb: `<img class="cosm-now-pic" src="${BOARD_PIC[b.id] || b.img}" alt="">` })));
     if (cat === "flairs") return COSMETIC_CATALOG.effects.concat(MONTHLY_FLAIR_ITEMS).filter((i) => ownsFlair(i) && FLAIRS[i.id]).map((i) => ({ id: i.id, name: i.label, thumb: `<img class="cosm-now-pic" src="${i.poster || flairPic(i.pic)}" alt="">` }));
-    if (cat === "homeScreens") return HOME_SCREENS.filter((h) => ownsHomeScreen(h.id)).map((h) => ({ id: h.id, name: h.name, thumb: `<img class="cosm-now-pic" src="${h.file}" alt="">` }));
+    if (cat === "homeScreens") return HOME_SCREENS.filter((h) => ownsHomeScreen(h.id)).map((h) => ({ id: h.id, name: h.name, thumb: `<img class="cosm-now-pic" src="${homePreviewFile(h)}" alt="">` }));
     return [];
   }
   const CAT_NOUN = { reactions: "reactions", flairs: "flairs", backgrounds: "scenes", boards: "boards", homeScreens: "home screens" };
@@ -7761,19 +7761,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ];
   const CANOPY_CREW_OBJECTS = ["monkey", "sloth", "owl", "cobra"];
   const HOME_SCREENS = [
-    { id: "ants", file: "home-watermelon.jpg", name: "Backyard", how: "Free from the start" },
+    { id: "ants", file: "home-watermelon.jpg", preview: "anim/home-art/previews/ants.webp", name: "Backyard", how: "Free from the start" },
     { id: "sunflower", file: "home-sunflower.jpg", name: "Garden", world: "tiny" },
     { id: "games", file: "home-games.jpg", name: "Beach", how: "Earn all 15 stars in Toys & Games" },
     { id: "house", file: "home-house.jpg", name: "Kitchen", world: "home" },
     { id: "snacks", file: "home-snacks.jpg", name: "Picnic", world: "food" },
-    { id: "town", file: "home-town.jpg", name: "Town", world: "town" },
-    { id: "corgi", file: "home-corgi.jpg", name: "Dog Park", world: "critters" },
+    { id: "town", file: "home-town.jpg", preview: "anim/home-art/previews/town.webp", name: "Town", world: "town" },
+    { id: "corgi", file: "home-corgi.jpg", preview: "anim/home-art/previews/corgi.webp", name: "Dog Park", world: "critters" },
     { id: "cat-room", file: "home-cat-room.webp", name: "Cat Room", how: "Claim Pet Parade in Awards" },
     { id: "jungle", file: "home-jungle.webp", name: "Jungle", how: "Claim Canopy Crew in Awards" },
-    { id: "wheels", file: "home-wheels.jpg", name: "Launch Pad", world: "wheels" },
+    { id: "wheels", file: "home-wheels.jpg", preview: "anim/home-art/previews/wheels.webp", name: "Launch Pad", world: "wheels" },
     { id: "lighthouse", file: "home-lighthouse.jpg", name: "Seaside", world: "landmarks" },
     { id: "underwater", file: "home-underwater.jpg", name: "Underwater", world: "under-the-sea" },
-    { id: "toy-box", file: "home-toy-box.jpg", name: "Playroom", world: "toy-box" },
+    { id: "toy-box", file: "home-toy-box.jpg", preview: "anim/home-art/previews/toy-box.webp", name: "Playroom", world: "toy-box" },
     { id: "gadgets", file: "home-gadgets.webp", name: "Workshop Yard", world: "gadgets" },
     { id: "retro", file: "home-retro.webp", name: "Rec Room", world: "retro" },
     { id: "bedroom", file: "home-bedroom.webp", name: "Fireside", world: "bedroom" },
@@ -7788,6 +7788,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     { id: "space", file: "home-space.webp", name: "Space", how: "Earn a star on the last level of every world" },
   ];
   const homeScreenOf = (id) => HOME_SCREENS.find((h) => h.id === id);
+  const homePreviewFile = (h) => h.preview || h.file;
   const ownsHomeScreen = (id) => id === HOME_DEFAULT || !!myProfile.cosmetics?.owned?.homeScreens?.[id];
   function equippedHomeScreen() {
     const id = myProfile.cosmetics && myProfile.cosmetics.equipped && myProfile.cosmetics.equipped.homeScreen;
@@ -7818,7 +7819,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (document.getElementById("cosm-pv-overlay")) return;
     const bg = document.createElement("div");
     bg.className = "cosm-pv-bg";
-    bg.style.backgroundImage = `url('${h.file}')`; bg.style.backgroundPosition = "center top";
+    bg.style.backgroundImage = `url('${homePreviewFile(h)}')`; bg.style.backgroundPosition = "center top";
     const ov = cosmPreviewShell(h.name, bg);
     const close = document.createElement("button");
     close.type = "button"; close.textContent = "Close";
@@ -7834,7 +7835,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Owned scenes first, then the locked ones with how to earn them.
     const owned = HOME_SCREENS.filter((h) => ownsHomeScreen(h.id)), locked = HOME_SCREENS.filter((h) => !ownsHomeScreen(h.id));
     owned.concat(locked).forEach((h) => container.appendChild(cosmRow({
-      leadHtml: `<img class="cosm-bg-pic" src="${h.file}" alt="" loading="lazy">`, name: h.name,
+      leadHtml: `<img class="cosm-bg-pic" src="${homePreviewFile(h)}" alt="" loading="lazy">`, name: h.name,
       owned: ownsHomeScreen(h.id), lockedHint: homeHowText(h), equipped: equipped === h.id, poolId: h.id,
       onPreview: () => openHomePreview(h), onEquip: () => equipHomeScreen(h.id),
     })));
@@ -15209,7 +15210,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const home=HOME_SCREENS.find(h=>h.world===world.id);if(!home)return '';
     const stars=worldStarsOf(world.id),owned=ownsHomeScreen(home.id),equipped=equippedHomeScreen()===home.id;
     const bests=Object.values(myProfile.worldRecords?.[world.id]||{}),best=bests.length?Math.max(...bests.map(r=>r.bestAccuracy||0)):null;
-    return `<div class="cozy-panel world-reward"><button class="home-reward-preview" data-world-reward="${home.id}" aria-label="Preview ${home.name} home screen"><img src="${home.file}" alt="${home.name} home screen"></button><div><b>${escapeHtml(home.name)} home screen</b><p>${owned?'<span class="world-reward-owned">&#10003; Unlocked</span>':worldSceneEarned(world.id)?'Last level cleared':'Earn a star on Level '+WORLD_LEVELS+' to unlock'} · ${stars}/15 mastered</p>${best===null?'':`<p>Best level accuracy: ${formatAccuracy(best)}%</p>`}<div class="cozy-actions"><button data-world-reward="${home.id}">Preview</button>${owned?`<button data-equip-world="${home.id}" ${equipped?'disabled':''}>${equipped?'Equipped':'Equip'}</button>`:worldSceneEarned(world.id)?`<button data-claim-world="${world.id}">Claim home screen</button>`:''}</div></div></div>`;
+    return `<div class="cozy-panel world-reward"><button class="home-reward-preview" data-world-reward="${home.id}" aria-label="Preview ${home.name} home screen"><img src="${homePreviewFile(home)}" alt="${home.name} home screen"></button><div><b>${escapeHtml(home.name)} home screen</b><p>${owned?'<span class="world-reward-owned">&#10003; Unlocked</span>':worldSceneEarned(world.id)?'Last level cleared':'Earn a star on Level '+WORLD_LEVELS+' to unlock'} · ${stars}/15 mastered</p>${best===null?'':`<p>Best level accuracy: ${formatAccuracy(best)}%</p>`}<div class="cozy-actions"><button data-world-reward="${home.id}">Preview</button>${owned?`<button data-equip-world="${home.id}" ${equipped?'disabled':''}>${equipped?'Equipped':'Equip'}</button>`:worldSceneEarned(world.id)?`<button data-claim-world="${world.id}">Claim home screen</button>`:''}</div></div></div>`;
   }
   function survivalRecordsHtml(noRecent,noAvg){
     const data=myProfile.survival||{},stats=myProfile.modeStats?.survival||{},history=noRecent?[]:(myProfile.attemptHistory||[]).filter(r=>r.mode==='survival').slice(-5).reverse();
@@ -15241,7 +15242,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const worldLevelIsNew = (wid, l) => l > 1 && worldLevelUnlocked(wid, l) && worldLevelStars(wid, l) === 0 && !(myProfile.worldRecords?.[wid]?.["l" + l]?.attempts > 0);
   function worldCard(id, img, name, sub, extra) {
     const world=WORLDS.find(w=>w.name===name),home=world&&HOME_SCREENS.find(h=>h.world===world.id);
-    const scenery=home?` data-world-art="${world.id}" style="--world-art:url('${new URL(home.file,document.baseURI).href}')"`:"";
+    const scenery=home?` data-world-art="${world.id}" style="--world-art:url('${new URL(homePreviewFile(home),document.baseURI).href}')"`:"";
     return `<button${scenery} type="button" class="sh-card${extra && extra.hot ? " sh-hot" : ""}${extra && extra.isNew ? " sh-isnew" : ""}${extra && extra.saved ? " sh-saved" : ""}" id="${id}"${extra && extra.disabled ? " disabled" : ""}><img class="sh-ic" src="${img}" alt="" draggable="false"><span class="sh-tx"><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span></button>`;
   }
   let focusedPlayLayout;
@@ -16155,7 +16156,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   };
   const svThemeInfo = (id) => {
     const w = WORLDS.find((x) => x.id === id), t = SURVIVAL_THEMES[id] || SURVIVAL_THEMES.critters, home = HOME_SCREENS.find((h) => h.world === id), item = OBJECT_BY_ID.get(t.item);
-    return { ...t, name: w ? w.name : id, scene: home ? home.file : "", emblem: item ? item.image : "" };
+    return { ...t, name: w ? w.name : id, scene: home ? homePreviewFile(home) : "", emblem: item ? item.image : "" };
   };
   const svThemeVars = (id) => { const t = svThemeInfo(id); return `--thm:${t.main};--thm-d:${t.dark};--thm-t:${t.tint}`; };
   // The theme colors live on the Survival screen itself so the strip, card borders and background tint can all use them.
@@ -18549,7 +18550,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     // If the saved copy comes back without the claim a few seconds later, say so with the connection state instead of silently undoing it.
     setTimeout(() => { if (deviceId === claimOwner && !(myProfile.achClaimed || {})[id]) showAchToast("The claim was undone by the server copy. [" + syncDiag() + "]"); }, 6000);
-    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:home.file,wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
+    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.mrw)uiDelight?.unlock({name:a.mrw.label,image:a.mrw.img,wide:a.mrw.kindLabel==="Board",equip:()=>mrwEquip(claimOwner,a.mrw.id)});
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.bg)uiDelight?.unlock({name:a.bgLabel||"New scene",image:backgroundUrl(a.bg),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/background":a.bg,"randomEquip/backgrounds":false})});
   }

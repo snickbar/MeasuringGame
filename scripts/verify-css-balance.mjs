@@ -1,6 +1,7 @@
 // A missing "}" silently swallows every rule after it, so check each stylesheet's braces balance.
 import fs from 'node:fs'; import path from 'node:path';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import {fileURLToPath} from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const files = fs.readdirSync(path.join(root, 'anim')).filter(f => f.endsWith('.css')).map(f => 'anim/' + f);
 const bad = [];
 for (const f of files) {

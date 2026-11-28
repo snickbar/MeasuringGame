@@ -47,7 +47,7 @@ function robotLegs(parent){
   }
   style.textContent=css;parent.appendChild(style);
 }
-export function decorateHomeStories(root,home,scene,extras){
+export function decorateHomeStories(root,home,scene,extras,onTap=()=>{}){
   if(!['wheels','toy-box','make-believe','games'].includes(scene))return()=>{};
   const stage=root.querySelector('.hs-stage'),back=el('hs-story-background');stage.insertBefore(back,stage.querySelector('.hs-layer'));
   let cleanup=()=>{};
@@ -95,6 +95,7 @@ export function decorateHomeStories(root,home,scene,extras){
       if(timer||document.hidden||!home.classList.contains('active')||document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       const clock=jack.querySelector('.hs-jack-spring').getAnimations()[0],time=(clock?.currentTime||0)%24000;
       if(time>=5760&&time<12240)return;
+      onTap();
       jack.dataset.playing='true';jack.getAnimations({subtree:true}).forEach(a=>{a.currentTime=0;});
       timer=setTimeout(reset,4000);
     };
