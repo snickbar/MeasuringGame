@@ -1,5 +1,5 @@
 // Capture the real layered Home renderer, not a separately redrawn mockup.
-// Convert the resulting PNGs losslessly to anim/home-art/previews/*.webp.
+// Convert the resulting PNGs losslessly to anim/home-art/home-thumbs/*.webp.
 const fs=require('fs'),assert=require('assert/strict'),{runFixture}=require('./browser-fixture.cjs');
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
 ${['home-fx','home-motion','home-new-scenes','home-idle','home-stories'].map(n=>'<link rel="stylesheet" href="anim/'+n+'.css">').join('')}

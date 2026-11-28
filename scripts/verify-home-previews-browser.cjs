@@ -4,7 +4,7 @@ const catalog=source.slice(source.indexOf('  const HOME_SCREENS = ['),source.ind
 const preview=source.slice(source.indexOf('  function openHomePreview(h)'),source.indexOf('  function renderHomeRows(container)'));
 const shell=source.slice(source.indexOf('  function cosmPreviewShell(title, bodyNode)'),source.indexOf('  function openBackgroundPreview(id, label)'));
 const css=source.slice(source.indexOf('  #cosm-pv-overlay {'),source.indexOf('  .cosm-pv-bg .mk-q'));
-const expected={ants:'anim/home-art/previews/ants.webp',town:'anim/home-art/previews/town.webp',corgi:'anim/home-art/previews/corgi.webp',wheels:'anim/home-art/previews/wheels.webp','toy-box':'anim/home-art/previews/toy-box.webp'};
+const expected={ants:'anim/home-art/home-thumbs/ants.webp',town:'anim/home-art/home-thumbs/town.webp',corgi:'anim/home-art/home-thumbs/corgi.webp',wheels:'anim/home-art/home-thumbs/wheels.webp','toy-box':'anim/home-art/home-thumbs/toy-box.webp'};
 const packaged=new Set(require('./production-files.cjs').list());
 for(const file of Object.values(expected))assert(packaged.has(file),'preview is included in website and phone updates');
 assert(!/src="\$\{(?:home|h)\.file\}"/.test(source),'Home image thumbnails use the shared preview selector');
