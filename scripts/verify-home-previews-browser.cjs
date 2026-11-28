@@ -4,7 +4,7 @@ const catalog=source.slice(source.indexOf('  const HOME_SCREENS = ['),source.ind
 const preview=source.slice(source.indexOf('  function openHomePreview(h)'),source.indexOf('  function renderHomeRows(container)'));
 const shell=source.slice(source.indexOf('  function cosmPreviewShell(title, bodyNode)'),source.indexOf('  function openBackgroundPreview(id, label)'));
 const css=source.slice(source.indexOf('  #cosm-pv-overlay {'),source.indexOf('  .cosm-pv-bg .mk-q'));
-const expected={ants:'anim/home-art/home-thumbs/ants.webp',town:'anim/home-art/home-thumbs/town.webp',corgi:'anim/home-art/home-thumbs/corgi.webp',wheels:'anim/home-art/home-thumbs/wheels.webp','toy-box':'anim/home-art/home-thumbs/toy-box.webp',giraffe:'anim/home-art/home-thumbs/giraffe.webp'};
+const expected={ants:'anim/home-art/home-thumbs/ants.webp',town:'anim/home-art/home-thumbs/town.webp',corgi:'anim/home-art/home-thumbs/corgi.webp',wheels:'anim/home-art/home-thumbs/wheels.webp','toy-box':'anim/home-art/home-thumbs/toy-box.webp',giraffe:'anim/home-art/home-thumbs/giraffe.webp',underwater:'anim/home-art/home-thumbs/underwater.webp'};
 const packaged=new Set(require('./production-files.cjs').list());
 for(const file of Object.values(expected))assert(packaged.has(file),'preview is included in website and phone updates');
 assert(!/src="\$\{(?:home|h)\.file\}"/.test(source),'Home image thumbnails use the shared preview selector');
@@ -21,5 +21,5 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/home-preview-dialog
   if(width===390)await screenshot(id+'.png');
   await evaluate("document.querySelector('.cosm-pv-btns button').click()");assert(await evaluate("!document.getElementById('cosm-pv-overlay')"),'preview closes normally');
  }
- console.log('PASS six current Home previews, dialog fit, close behavior and remaining 19 fallbacks',width);
+ console.log('PASS seven current Home previews, dialog fit, close behavior and remaining 18 fallbacks',width);
 }}).catch(e=>{console.error(e);process.exitCode=1});

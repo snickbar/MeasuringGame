@@ -443,3 +443,13 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art .hs-safari-tree-body>img{display:block;width:100%;height:100%}
 #home-art[data-scene=giraffe] .hs-layer{z-index:2}
 #home-art[data-scene=giraffe] .hs-route{z-index:3}
+#home-art[data-scene=underwater] .hs-layer{z-index:3}
+#home-art[data-scene=underwater] .hs-route{z-index:1}
+#home-art[data-scene=underwater] .hs-reef-near{z-index:2}
+#home-art .hs-reef-track{position:absolute;left:0;top:var(--fish-row);width:var(--fish-size);opacity:0;animation:hsReefSwim var(--cs) linear var(--cd) infinite}
+#home-art .hs-reef-far{--fish-opacity:.7}
+#home-art .hs-reef-fish-body{position:relative;width:100%;transform-origin:50% 50%}
+#home-art .hs-reef-fish-body>img{display:block;width:100%;height:auto}
+#home-art .hs-reef-fish-bubble{position:absolute;left:88%;top:35%;width:10%;aspect-ratio:1;border:1px solid #ecffff;border-radius:50%;background:#b8faff44;opacity:0;pointer-events:none}
+#home-art .hs-reef-weed-body{position:absolute;inset:0;transform-origin:50% 100%}
+@keyframes hsReefSwim{0%{opacity:0;transform:translateX(calc(var(--sw)*-.25))}5%{opacity:var(--fish-opacity,1)}65%{opacity:var(--fish-opacity,1);transform:translateX(calc(var(--sw)*1.2))}70%,100%{opacity:0;transform:translateX(calc(var(--sw)*1.25))}}
