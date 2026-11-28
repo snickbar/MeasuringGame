@@ -9,7 +9,7 @@
       "plural": "floor lamps",
       "mm": 1600,
       "dimension": "height",
-      "motion": "scoot",
+      "motion": "bounce",
       "worlds": [
         "bedroom"
       ],
@@ -20,7 +20,14 @@
       "runtimeSha256": "2dd8cacd6ecee4ba36ea2ce834b88d89f365353b0550bcaeac42a9d16dc19201",
       "width": 895,
       "height": 1756,
-      "runtimeBytes": 365814
+      "runtimeBytes": 365814,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 2,
@@ -40,7 +47,14 @@
       "runtimeSha256": "a86b91c7d7c6aa15ad293b945bd989791da86d4cf189f607c3c76b106e308393",
       "width": 1208,
       "height": 1302,
-      "runtimeBytes": 481746
+      "runtimeBytes": 481746,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 3,
@@ -49,7 +63,7 @@
       "plural": "full-length mirrors",
       "mm": 1700,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "bedroom"
       ],
@@ -60,7 +74,14 @@
       "runtimeSha256": "e4202f91f320bff1de2f4f577470397559f20751f90f0f7753b258e6e2c6b4c2",
       "width": 895,
       "height": 1756,
-      "runtimeBytes": 631480
+      "runtimeBytes": 631480,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 4,
@@ -69,7 +90,7 @@
       "plural": "grandfather clocks",
       "mm": 2100,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "walk",
       "worlds": [
         "bedroom"
       ],
@@ -89,7 +110,7 @@
       "plural": "birdcages",
       "mm": 650,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "drive",
       "worlds": [
         "bedroom"
       ],
@@ -109,7 +130,7 @@
       "plural": "dreamcatchers",
       "mm": 200,
       "dimension": "diameter",
-      "motion": "only-slide",
+      "motion": "fly",
       "worlds": [
         "bedroom"
       ],
@@ -129,7 +150,7 @@
       "plural": "water coolers",
       "mm": 1300,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "town",
         "bedroom"
@@ -170,7 +191,7 @@
       "plural": "wedding dresses",
       "mm": 2400,
       "dimension": "length",
-      "motion": "only-slide",
+      "motion": "walk",
       "worlds": [
         "bedroom"
       ],
@@ -181,7 +202,14 @@
       "runtimeSha256": "ded6fc0d10f7b9357e31754c47218ca2f2db8f599d495b2a5b348714a3d7c696",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 613390
+      "runtimeBytes": 613390,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 10,
@@ -210,7 +238,7 @@
       "plural": "foam clogs",
       "mm": 290,
       "dimension": "length",
-      "motion": "waddle",
+      "motion": "walk",
       "worlds": [
         "bedroom"
       ],
@@ -221,7 +249,14 @@
       "runtimeSha256": "10d8ec44d60e6affe962e0f4dae754f6b277f243cda99d8beda8f98d1c16a25d",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 742682
+      "runtimeBytes": 742682,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 12,
@@ -261,7 +296,14 @@
       "runtimeSha256": "1c06e9b1fc9eceb3ff78750671ea64d3f064c679e2c844b0a5fafe76e0c0a9f8",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 697204
+      "runtimeBytes": 697204,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 14,
@@ -282,7 +324,14 @@
       "runtimeSha256": "65437ec1c7be84ae6d35a33b9bde6cfe6bb1e5e233474d53974ed024141fa99c",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 327924
+      "runtimeBytes": 327924,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 15,
@@ -311,7 +360,7 @@
       "plural": "bars of soap",
       "mm": 90,
       "dimension": "length",
-      "motion": "scoot",
+      "motion": "skitter",
       "worlds": [
         "bedroom"
       ],
@@ -322,7 +371,14 @@
       "runtimeSha256": "c82700df88c1f5463d5d746178b4545af9889bd498baeebd74687b9a54f3f6ff",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 618142
+      "runtimeBytes": 618142,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 17,
@@ -331,7 +387,7 @@
       "plural": "shaving razors",
       "mm": 150,
       "dimension": "length",
-      "motion": "tumble",
+      "motion": "waddle",
       "worlds": [
         "bedroom"
       ],
@@ -351,7 +407,7 @@
       "plural": "medicine bottles",
       "mm": 100,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "only-slide",
       "worlds": [
         "bedroom"
       ],
@@ -362,7 +418,14 @@
       "runtimeSha256": "f03d57ed0c24074d0aaf5da819cc847ed4f08076aab522ca5e8686e652a128c7",
       "width": 1151,
       "height": 1367,
-      "runtimeBytes": 514482
+      "runtimeBytes": 514482,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 19,
@@ -371,7 +434,7 @@
       "plural": "hair dryers",
       "mm": 250,
       "dimension": "length",
-      "motion": "tumble",
+      "motion": "drive",
       "worlds": [
         "gadgets",
         "bedroom"
@@ -383,7 +446,14 @@
       "runtimeSha256": "26f38ed82c4fb509b74621eb6492f88f21d120332c31f65357b7e1710f20dc8b",
       "width": 1312,
       "height": 1199,
-      "runtimeBytes": 502648
+      "runtimeBytes": 502648,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 20,
@@ -392,7 +462,7 @@
       "plural": "clothing irons",
       "mm": 280,
       "dimension": "length",
-      "motion": "only-slide",
+      "motion": "drive",
       "worlds": [
         "gadgets",
         "bedroom"
@@ -404,7 +474,14 @@
       "runtimeSha256": "bd51f2414831cab58d64cc87fc0027cba4a423c7824da17a8c8386d0ea631897",
       "width": 1756,
       "height": 895,
-      "runtimeBytes": 642532
+      "runtimeBytes": 642532,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 21,
@@ -413,7 +490,7 @@
       "plural": "potted succulents",
       "mm": 100,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "bounce",
       "worlds": [
         "bedroom",
         "tiny"
@@ -467,7 +544,14 @@
       "runtimeSha256": "676a498860e0099165247c0f259dfb8a4d38755aa1694b9c57d9fbd5154b80fd",
       "width": 1312,
       "height": 1199,
-      "runtimeBytes": 595520
+      "runtimeBytes": 595520,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 24,
@@ -476,7 +560,7 @@
       "plural": "cups of instant noodles",
       "mm": 120,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "skid",
       "worlds": [
         "food",
         "home"
@@ -488,7 +572,14 @@
       "runtimeSha256": "e26c85392f9b775cf7f930d6bdcafa8f29e02468903a152f2ce82bd0390360c9",
       "width": 1189,
       "height": 1323,
-      "runtimeBytes": 596154
+      "runtimeBytes": 596154,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 25,
@@ -497,7 +588,7 @@
       "plural": "meat kabobs",
       "mm": 300,
       "dimension": "length",
-      "motion": "tumble",
+      "motion": "sail",
       "worlds": [
         "food",
         "home"
@@ -509,7 +600,14 @@
       "runtimeSha256": "9c501e4b9e2f8f0940d01ff5d468b76dd254844897ac4e1df5c2c5c7ea5c7aa7",
       "width": 2172,
       "height": 724,
-      "runtimeBytes": 643032
+      "runtimeBytes": 643032,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 26,
@@ -530,7 +628,14 @@
       "runtimeSha256": "020ecc9bf425a1c462f77a8f2614c552449d89107ebc048b9654862e6d2d5471",
       "width": 1312,
       "height": 1199,
-      "runtimeBytes": 892210
+      "runtimeBytes": 892210,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 27,
@@ -539,7 +644,7 @@
       "plural": "coconut drinks with umbrellas",
       "mm": 250,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "walk",
       "worlds": [
         "food",
         "home"
@@ -551,7 +656,14 @@
       "runtimeSha256": "8a1b60de3f719dbfc73d20d6b78f51d9697bb0ed574ba568ad7a40dd7a17e975",
       "width": 1289,
       "height": 1220,
-      "runtimeBytes": 707298
+      "runtimeBytes": 707298,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 28,
@@ -560,7 +672,7 @@
       "plural": "juice boxes",
       "mm": 105,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "bounce",
       "worlds": [
         "food",
         "home"
@@ -572,7 +684,14 @@
       "runtimeSha256": "5b13b879e747d0ed8b9797bedeca4dec74dcba7b6592239ef2cd3eeb48f60973",
       "width": 1182,
       "height": 1330,
-      "runtimeBytes": 503272
+      "runtimeBytes": 503272,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 29,
@@ -581,7 +700,7 @@
       "plural": "pickle jars",
       "mm": 200,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "walk",
       "worlds": [
         "food",
         "home"
@@ -602,7 +721,7 @@
       "plural": "red party cups",
       "mm": 150,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "skid",
       "worlds": [
         "food",
         "home"
@@ -623,7 +742,7 @@
       "plural": "mason jars",
       "mm": 170,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "skid",
       "worlds": [
         "food",
         "home"
@@ -677,7 +796,14 @@
       "runtimeSha256": "12dad20b356a0f9d56b33482fc02ce65ba5d82594183249f29cdc3d25a62a2fd",
       "width": 2172,
       "height": 724,
-      "runtimeBytes": 459486
+      "runtimeBytes": 459486,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 34,
@@ -686,7 +812,7 @@
       "plural": "metal flip lighters",
       "mm": 58,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "fly",
       "worlds": [
         "retro",
         "gadgets"
@@ -698,7 +824,14 @@
       "runtimeSha256": "e43d493d4509208674e85a717766e94a71a2c2fbcd8bb76b5fb9ba6e7fde6724",
       "width": 1199,
       "height": 1312,
-      "runtimeBytes": 634386
+      "runtimeBytes": 634386,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 35,
@@ -727,7 +860,7 @@
       "plural": "pagers",
       "mm": 65,
       "dimension": "length",
-      "motion": "tumble",
+      "motion": "sail",
       "worlds": [
         "retro",
         "gadgets"
@@ -739,7 +872,14 @@
       "runtimeSha256": "b3be8421c19a158d70931bcb196d960c9b1562edbf9f55f5f12f8094f53b2eeb",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 525732
+      "runtimeBytes": 525732,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 37,
@@ -769,7 +909,7 @@
       "plural": "classic cell phones",
       "mm": 110,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "skitter",
       "worlds": [
         "retro",
         "gadgets"
@@ -790,7 +930,7 @@
       "plural": "3D slide viewer toys",
       "mm": 150,
       "dimension": "width",
-      "motion": "tumble",
+      "motion": "walk",
       "worlds": [
         "retro",
         "gadgets"
@@ -802,7 +942,14 @@
       "runtimeSha256": "0ceb9dd12b1777489daa9b21a713e5649118c02ef0bc011423ce75ef9b1574b9",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 635510
+      "runtimeBytes": 635510,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 40,
@@ -811,7 +958,7 @@
       "plural": "hand saws",
       "mm": 600,
       "dimension": "length",
-      "motion": "only-slide",
+      "motion": "sail",
       "worlds": [
         "gadgets"
       ],
@@ -822,7 +969,14 @@
       "runtimeSha256": "8f5722261f43a9d14fe76e88c951fd30bcea65b50966a0bfcab77567748bafe1",
       "width": 2172,
       "height": 724,
-      "runtimeBytes": 666512
+      "runtimeBytes": 666512,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 41,
@@ -831,7 +985,7 @@
       "plural": "paint rollers",
       "mm": 450,
       "dimension": "length",
-      "motion": "only-slide",
+      "motion": "scoot",
       "worlds": [
         "gadgets"
       ],
@@ -842,7 +996,14 @@
       "runtimeSha256": "2a54d41ff0fe45fcb3025b8766047d6f1bad214734e3ce49dc8ffe150d62de1a",
       "width": 1199,
       "height": 1312,
-      "runtimeBytes": 505042
+      "runtimeBytes": 505042,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 42,
@@ -863,7 +1024,14 @@
       "runtimeSha256": "3926ac1ed872b50ac94d1e3db0fe42d6e718408ea696a48536ecc70f9d2c9cfd",
       "width": 1330,
       "height": 1182,
-      "runtimeBytes": 706364
+      "runtimeBytes": 706364,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 43,
@@ -872,7 +1040,7 @@
       "plural": "yo-yos",
       "mm": 60,
       "dimension": "diameter",
-      "motion": "roll",
+      "motion": "walk",
       "worlds": [
         "toy-box"
       ],
@@ -892,7 +1060,7 @@
       "plural": "darts",
       "mm": 150,
       "dimension": "length",
-      "motion": "tumble",
+      "motion": "skid",
       "worlds": [
         "toy-box"
       ],
@@ -903,7 +1071,14 @@
       "runtimeSha256": "cb07aa35678fd732624a45b659f56ce4424e39397f17122a6c8f5a73b5f69c0c",
       "width": 2172,
       "height": 724,
-      "runtimeBytes": 355398
+      "runtimeBytes": 355398,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 45,
@@ -912,7 +1087,7 @@
       "plural": "dartboards",
       "mm": 450,
       "dimension": "diameter",
-      "motion": "only-slide",
+      "motion": "roll",
       "worlds": [
         "toy-box"
       ],
@@ -943,7 +1118,14 @@
       "runtimeSha256": "6ac4fc8cffb857c93123681e1f99f61c251fa29e495efe9d469ad93694aadeff",
       "width": 2172,
       "height": 724,
-      "runtimeBytes": 1126728
+      "runtimeBytes": 1126728,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 47,
@@ -972,7 +1154,7 @@
       "plural": "home plates",
       "mm": 432,
       "dimension": "width",
-      "motion": "only-slide",
+      "motion": "tumble",
       "worlds": [
         "toy-box"
       ],
@@ -1012,7 +1194,7 @@
       "plural": "chess knights",
       "mm": 80,
       "dimension": "height",
-      "motion": "tumble",
+      "motion": "skid",
       "worlds": [
         "toy-box"
       ],
@@ -1023,7 +1205,14 @@
       "runtimeSha256": "16ed0f8618a170d8131e4cfe22572d16861845e326c090f1b9811d511bd0e0f7",
       "width": 1024,
       "height": 1536,
-      "runtimeBytes": 654712
+      "runtimeBytes": 654712,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 51,
@@ -1043,7 +1232,14 @@
       "runtimeSha256": "ae4ae34d87f724d978eb2b2906c4ba2e171e205d83ac1f96ffa72ab086272487",
       "width": 1756,
       "height": 895,
-      "runtimeBytes": 556304
+      "runtimeBytes": 556304,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 52,
@@ -1072,7 +1268,7 @@
       "plural": "golden film award statuettes",
       "mm": 340,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "toy-box",
         "town"
@@ -1093,7 +1289,7 @@
       "plural": "slot machines",
       "mm": 1700,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "walk",
       "worlds": [
         "retro",
         "toy-box",
@@ -1115,7 +1311,7 @@
       "plural": "sets of field goal posts",
       "mm": 13700,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "toy-box"
       ],
@@ -1167,7 +1363,14 @@
       "runtimeSha256": "32265dd62635849ade114cbc8cfd0e040d820306ac7369bd485a1924b1cae15c",
       "width": 895,
       "height": 1756,
-      "runtimeBytes": 567692
+      "runtimeBytes": 567692,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
+      }
     },
     {
       "number": 58,
@@ -1176,7 +1379,7 @@
       "plural": "swords",
       "mm": 1000,
       "dimension": "length",
-      "motion": "tumble",
+      "motion": "sail",
       "worlds": [
         "toy-box",
         "make-believe"
@@ -1197,7 +1400,7 @@
       "plural": "shields",
       "mm": 800,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "tumble",
       "worlds": [
         "toy-box",
         "make-believe"
@@ -1239,7 +1442,7 @@
       "plural": "crystal balls",
       "mm": 150,
       "dimension": "diameter",
-      "motion": "roll",
+      "motion": "waddle",
       "worlds": [
         "make-believe"
       ],
@@ -1259,7 +1462,7 @@
       "plural": "pirate treasure chests",
       "mm": 700,
       "dimension": "width",
-      "motion": "bounce",
+      "motion": "waddle",
       "worlds": [
         "toy-box",
         "make-believe"
@@ -1280,7 +1483,7 @@
       "plural": "ship anchors",
       "mm": 1500,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "sail",
       "worlds": [
         "town",
         "under-the-sea"
@@ -1332,7 +1535,14 @@
       "runtimeSha256": "3643cd32c8d4936f56dc1b333a562c28f8cb1061016c02cfe9d973b0bc8eaef0",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 753432
+      "runtimeBytes": 753432,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 66,
@@ -1352,7 +1562,14 @@
       "runtimeSha256": "95b7432b948a83b69d36e6abec12e30a416af2e61c45bb04f8018eea361f2f24",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 906114
+      "runtimeBytes": 906114,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 67,
@@ -1372,7 +1589,14 @@
       "runtimeSha256": "c56d1826815ecf16b8389fc1cb242cc9e3b07e8b8d099861c208a8196f01565d",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 866356
+      "runtimeBytes": 866356,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 68,
@@ -1381,7 +1605,7 @@
       "plural": "Egyptian sarcophagi",
       "mm": 2000,
       "dimension": "length",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "landmarks"
       ],
@@ -1401,7 +1625,7 @@
       "plural": "Mona Lisa paintings",
       "mm": 770,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "tumble",
       "worlds": [
         "landmarks"
       ],
@@ -1441,7 +1665,7 @@
       "plural": "Old Faithful geysers",
       "mm": 44000,
       "dimension": "height",
-      "motion": "bounce",
+      "motion": "scoot",
       "worlds": [
         "landmarks"
       ],
@@ -1461,7 +1685,7 @@
       "plural": "dirt bikes",
       "mm": 2100,
       "dimension": "length",
-      "motion": "drive",
+      "motion": "skid",
       "worlds": [
         "wheels"
       ],
@@ -1472,7 +1696,14 @@
       "runtimeSha256": "eb8ca0871414d7980affb1b6af9a6f3946814d68a77de1b7a90cfb82c09f4f4f",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 717648
+      "runtimeBytes": 717648,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 73,
@@ -1481,7 +1712,7 @@
       "plural": "dune buggies",
       "mm": 3000,
       "dimension": "length",
-      "motion": "drive",
+      "motion": "skid",
       "worlds": [
         "wheels"
       ],
@@ -1492,7 +1723,14 @@
       "runtimeSha256": "db685dbbba47b2bcccc335d94e946396861ea99ac499cc7d4023219e24ef9069",
       "width": 1756,
       "height": 895,
-      "runtimeBytes": 973194
+      "runtimeBytes": 973194,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 74,
@@ -1501,7 +1739,7 @@
       "plural": "stand-up electric scooters",
       "mm": 1200,
       "dimension": "height",
-      "motion": "scoot",
+      "motion": "skid",
       "worlds": [
         "wheels"
       ],
@@ -1512,7 +1750,14 @@
       "runtimeSha256": "ff0546b0f1dbd50c4c87cbc1ad2794e57404951cbbc203794b680ae770c5cc68",
       "width": 1509,
       "height": 1042,
-      "runtimeBytes": 349746
+      "runtimeBytes": 349746,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 75,
@@ -1533,7 +1778,14 @@
       "runtimeSha256": "c5b7baeb8647f2269f5577b5c67941b5c4a11aa00235fe5974e72a135961ce33",
       "width": 1752,
       "height": 897,
-      "runtimeBytes": 992072
+      "runtimeBytes": 992072,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 76,
@@ -1555,7 +1807,14 @@
       "runtimeSha256": "f6f661be2631d47b8b173d919c6f69bac1f96a41d09772384e9b051ec6dc854f",
       "width": 1754,
       "height": 896,
-      "runtimeBytes": 641602
+      "runtimeBytes": 641602,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 77,
@@ -1576,7 +1835,14 @@
       "runtimeSha256": "ea97522e3f03883ded52ecb61536f63b7166ec4a5ed11807562cf5e3dfcebec1",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 670118
+      "runtimeBytes": 670118,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 78,
@@ -1597,7 +1863,14 @@
       "runtimeSha256": "2b9f42c808c7139cb12612bb81e84cdb93c5631f015ede14686e58cac93fa36b",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 538978
+      "runtimeBytes": 538978,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 79,
@@ -1606,7 +1879,7 @@
       "plural": "gas pumps",
       "mm": 1500,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "walk",
       "worlds": [
         "town"
       ],
@@ -1626,7 +1899,7 @@
       "plural": "ATMs",
       "mm": 1500,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "town"
       ],
@@ -1707,7 +1980,7 @@
       "plural": "shopping carts",
       "mm": 1000,
       "dimension": "length",
-      "motion": "scoot",
+      "motion": "drive",
       "worlds": [
         "home",
         "town"
@@ -1719,7 +1992,14 @@
       "runtimeSha256": "d00230be86e371b41ece2f4b671aed9ab338717c23bae4c3ff761ce747c117d5",
       "width": 1455,
       "height": 1081,
-      "runtimeBytes": 642330
+      "runtimeBytes": 642330,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 85,
@@ -1728,7 +2008,7 @@
       "plural": "dry-cleaning machines",
       "mm": 1500,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "bedroom",
         "town"
@@ -1749,7 +2029,7 @@
       "plural": "wedding arches",
       "mm": 2700,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "town"
       ],
@@ -1769,7 +2049,7 @@
       "plural": "gazebos",
       "mm": 3600,
       "dimension": "width",
-      "motion": "only-slide",
+      "motion": "walk",
       "worlds": [
         "town"
       ],
@@ -1800,7 +2080,14 @@
       "runtimeSha256": "367fba7a15e6d22fb0108066673baa497ff2186933454178d66bdeaf3612844d",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 821770
+      "runtimeBytes": 821770,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 89,
@@ -1820,7 +2107,14 @@
       "runtimeSha256": "61952b5b2d7dfd3180c8e68fd1461df2f4ffa1410b36c789bfcddcdeb6cd6221",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 746528
+      "runtimeBytes": 746528,
+      "orientation": {
+        "rot": 0,
+        "flip": true,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      }
     },
     {
       "number": 90,
@@ -1840,7 +2134,14 @@
       "runtimeSha256": "1ae4297e7cdc287de815923463ae690b68657e72bc56507f15be2dae493a46ca",
       "width": 1774,
       "height": 887,
-      "runtimeBytes": 1008450
+      "runtimeBytes": 1008450,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 91,
@@ -1860,7 +2161,14 @@
       "runtimeSha256": "58267884238d935b6387d50676c0aea967081de9cc271d9dc5fad9e6f47fec89",
       "width": 1536,
       "height": 1024,
-      "runtimeBytes": 1308050
+      "runtimeBytes": 1308050,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 92,
@@ -1920,7 +2228,14 @@
       "runtimeSha256": "f45262369df91649846a074816410ba4fb77a6a7757afd062f833a7fbdeffd1a",
       "width": 1756,
       "height": 895,
-      "runtimeBytes": 1307732
+      "runtimeBytes": 1307732,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 95,
@@ -1940,7 +2255,14 @@
       "runtimeSha256": "a73ba595c70548e1a88e17deac62bdd0903401038261e03f161ff30d97273674",
       "width": 1755,
       "height": 896,
-      "runtimeBytes": 931530
+      "runtimeBytes": 931530,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 96,
@@ -1949,7 +2271,7 @@
       "plural": "Flatiron Buildings",
       "mm": 87000,
       "dimension": "height",
-      "motion": "only-slide",
+      "motion": "waddle",
       "worlds": [
         "landmarks"
       ],
