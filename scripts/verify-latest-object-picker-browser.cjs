@@ -27,7 +27,7 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Next ▶').click();true");assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').value"),ids[0]);
  if(width===390){
   const decoded=await evaluate(`(async()=>{let n=0;for(const id of ${JSON.stringify(ids)}){const im=new Image();im.src='items/'+id+'.webp';await im.decode();if(im.naturalWidth<100||im.naturalHeight<100)throw Error('Invalid image '+id);n++}return n})()`);assert.equal(decoded,99);
-  for(const [id,partner]of [['golden-film-award-statuette','floor-lamp'],['floor-lamp','green-shade-desk-lamp'],['lucy-the-elephant','floor-lamp']]){
+  for(const [id,partner]of [['golden-film-award-statuette','floor-lamp'],['floor-lamp','green-shade-desk-lamp'],['lucy-the-elephant','floor-lamp'],['dart','floor-lamp'],['meat-kabob','floor-lamp'],['cheese-cracker','floor-lamp'],['earthworm','floor-lamp']]){
    await evaluate(`choose('Object','${id}');choose('Test against','${partner}');[...document.querySelectorAll('button')].find(b=>b.textContent==='▶ Watch it enter').click();true`);
    let note='';for(let i=0;i<300;i++){note=await evaluate("[...document.querySelectorAll('p')].map(p=>p.textContent).find(t=>t.includes('stacked.')||t.startsWith(\"That didn't play:\"))||''");if(note)break;await new Promise(r=>setTimeout(r,20));}assert(note.includes('stacked.'),id+': '+note);
   }
