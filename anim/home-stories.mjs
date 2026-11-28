@@ -88,21 +88,25 @@ export function decorateHomeStories(root,home,scene,extras,onTap=()=>{}){
     // Same box again, cut along the front rim, so the spring rises out of the opening instead of stopping at the back edge.
     sprite(jack,image,STORY_ART.jack[0],[0,165,200,135],spec,'hs-jack-box-front').style.clipPath='polygon(0% 11.5%,10.4% 13.2%,49.2% 22.1%,73.1% 13.7%,80% 12%,100% 10%,100% 100%,0% 100%)';
     const tap=rect(el('hs-tap hs-jack-tap',stage),[38,950,135,220]);tap.dataset.subject='jack';
+    tap.setAttribute('role','button');tap.tabIndex=0;tap.setAttribute('aria-label','Pop the jack-in-the-box');
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
     let timer=0;
     const reset=()=>{clearTimeout(timer);timer=0;delete jack.dataset.playing;jack.getAnimations({subtree:true}).forEach(a=>{a.currentTime=0;});};
     const trigger=e=>{
       e.preventDefault();e.stopPropagation();
-      if(timer||document.hidden||!home.classList.contains('active')||document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      if(timer||document.hidden||!home.classList.contains('active'))return;
       const clock=jack.querySelector('.hs-jack-spring').getAnimations()[0],time=(clock?.currentTime||0)%24000;
       if(time>=5760&&time<12240)return;
       onTap();
+      if(document.documentElement.dataset.motion==='reduce'||reduced.matches)return;
       jack.dataset.playing='true';jack.getAnimations({subtree:true}).forEach(a=>{a.currentTime=0;});
       timer=setTimeout(reset,4000);
     };
     tap.addEventListener('pointerdown',trigger);
-    const sync=()=>{if(document.hidden||!home.classList.contains('active'))reset();};
-    const observer=new MutationObserver(sync);observer.observe(home,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',sync);
-    cleanup=()=>{reset();observer.disconnect();document.removeEventListener('visibilitychange',sync);tap.removeEventListener('pointerdown',trigger);};
+    const key=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))trigger(e);};tap.addEventListener('keydown',key);
+    const sync=()=>{if(document.hidden||!home.classList.contains('active')||document.documentElement.dataset.motion==='reduce'||reduced.matches)reset();};
+    const observer=new MutationObserver(sync);observer.observe(home,{attributes:true,attributeFilter:['class']});observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+    cleanup=()=>{reset();observer.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);tap.removeEventListener('pointerdown',trigger);tap.removeEventListener('keydown',key);};
   }
   back.querySelectorAll('img').forEach(img=>{img.alt='';img.draggable=false;});
   return cleanup;
