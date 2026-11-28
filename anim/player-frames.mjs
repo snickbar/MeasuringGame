@@ -2,10 +2,10 @@ const styles = [
   "Soft bevel (default)", "Carved wood", "Stitched leather", "Patchwork quilt", "Enamel pin",
   "Hammered metal", "Riveted steel", "Stained glass", "Mosaic tile", "Neon tubing", "Marquee bulbs",
   "Frosted glass", "Forged ember", "Crystal facets", "Mossy stone", "Woven rattan", "Wrapped ribbon",
-  "Layered paper", "Arcade pixel", "Candy shell", "Water ripple",
+  "Layered paper", "Arcade pixel", "Candy shell", "Water ripple", "Spikes", "Vines", "Chain link",
 ];
 
-export const shinyFrames = new Set([4, 5, 6, 7, 9, 10, 11, 13, 19, 20]);
+export const shinyFrames = new Set([4, 5, 6, 7, 9, 10, 11, 13, 19, 20, 21, 23]);
 const colors = [
   ["Gold", "#c49538"], ["Green", "#5b903b"], ["Blue", "#397eb6"],
   ["Purple", "#8861ad"], ["Red", "#b14752"], ["Brown", "#986b4d"],
@@ -32,11 +32,32 @@ export const frameAwards = Object.freeze({
   "frame-first-bigger": 18,
   "frame-second-chance": 19,
   "frame-ten-objects": 20,
+  "frame-steel-nerves": 21,
+  "frame-growing-collection": 22,
+  "frame-team-effort": 23,
 });
 
 export const playerFrameCatalog = Object.freeze(styles.map((name, id) => Object.freeze({
-  id, name, award: Object.keys(frameAwards).find((award) => frameAwards[award] === id),
+  id, name, award: Object.keys(frameAwards).find((award) => frameAwards[award] === id), requiresAward: id >= 21,
 })));
+
+export function canUsePlayerFrame(id, avatarBordersUnlocked, claims) {
+  const frame = Number.isInteger(id) && playerFrameCatalog[id];
+  return id === 0 || Boolean(frame && avatarBordersUnlocked && (!frame.requiresAward || claims?.[frame.award]));
+}
+
+export function createEarnedFrameAchievements(getProfile, objects) {
+  const knownObjects = new Set(objects.map(o => o.id));
+  return [
+    { id: 'frame-steel-nerves', name: 'Steel Nerves', desc: 'Win five High Stakes games', target: 5, frame: 21,
+      progress: () => Math.max(0, Number(getProfile().modeStats?.highstakes?.wins) || 0) },
+    { id: 'frame-growing-collection', name: 'Growing Collection', desc: 'Discover 100 different objects', target: 100, frame: 22,
+      progress: () => Object.entries(getProfile().seenObjects || {}).filter(([id, seen]) => seen && knownObjects.has(id)).length },
+    { id: 'frame-team-effort', name: 'Team Effort', desc: 'Finish ten Team vs Team games', target: 10, frame: 23,
+      progress: () => Math.max(0, Number(getProfile().modeStats?.teamvteam?.games) || 0, Object.values(getProfile().teamHistory || {}).length) },
+  ].map(a => ({ ...a, cat: 'Player borders', reward: 0, frameLabel: playerFrameCatalog[a.frame].name,
+    icon: `anim/player-frames/equipped-${a.frame}.png` }));
+}
 
 export function ownsPlayerFrame(id, claims) {
   return id === 0 || (Number.isInteger(id) && Boolean(claims?.[playerFrameCatalog[id]?.award]) && Boolean(playerFrameCatalog[id]?.award));

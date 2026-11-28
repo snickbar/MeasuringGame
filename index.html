@@ -5883,7 +5883,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
   import { createCareerLedger, MODE_NAMES, MODE_CODE, historyRows, topScores, objectFrequency } from "./anim/career-ledger.mjs";
   import { mountRoomQr, pendingRoomInvite, roomAppIntent, nativeRoomScanner } from "./anim/room-qr.mjs";
-  import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames } from "./anim/player-frames.mjs";
+  import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames, canUsePlayerFrame, createEarnedFrameAchievements } from "./anim/player-frames.mjs";
   import { installDebugTools } from "./anim/debug-tools.mjs";
   const DEBUG_TOOLS = true; // Settings > Debug / Admin tools. Set to false to remove the section for a public release.
   var debugTools;
@@ -6525,7 +6525,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const AVATAR_PERKS = [
     { lv: 1, name: "Fun fact", built: true },
     { lv: 2, name: "Play style", built: true },      // the personality
-    { lv: 3, name: "Borders", built: true },         // every border unlocks for this avatar; its default is picked here
+    { lv: 3, name: "Borders", built: true },         // standard borders unlock; earned special styles join them; its default is picked here
     { lv: 4, name: "Colors", built: true },          // every color option, with arrows to flip between them (painted on the phone, see anim/avatar-colors.mjs)
     { lv: 5, name: "Stickers", built: true },
     { lv: 6, name: "Aura", built: true },       // one animated effect around the avatar, always in the player's card color (anim/avatar-auras.mjs)
@@ -12313,12 +12313,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ==================== Home screen ====================
 
 
-  // Borders are per avatar. Reaching FRAME_LEVEL with an avatar unlocks every border for it (no more border unlocks from achievements).
+  // Borders are per avatar. Reaching FRAME_LEVEL unlocks its standard borders; the three special styles also require their achievement claim.
   // The border picked on that avatar's card is its default (profile.avatarFrames); "Edit" on Choose your avatar changes it for this game only (gameFrame).
   const FRAME_LEVEL = 3;
   let gameFrame = null;
-  const frameAllowed = (avId, id) => id === 0 || (Number.isInteger(id) && id > 0 && id < playerFrameCatalog.length && avatarLevel(avId) >= FRAME_LEVEL);
-  const framesFor = (avId) => avatarLevel(avId) >= FRAME_LEVEL ? playerFrameCatalog : playerFrameCatalog.slice(0, 1);
+  const frameAllowed = (avId, id) => canUsePlayerFrame(id, avatarLevel(avId) >= FRAME_LEVEL, myProfile.achClaimed);
+  const framesFor = (avId) => playerFrameCatalog.filter(frame => frameAllowed(avId, frame.id));
   function defaultFrameFor(avId, profile = myProfile) {
     const saved = Number((profile.avatarFrames || {})[avId]);
     return Number.isInteger(saved) && saved > 0 && frameAllowed(avId, saved) ? saved : 0;
@@ -18559,6 +18559,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
 
+  ACHIEVEMENTS.push(...createEarnedFrameAchievements(() => myProfile, ALL_OBJECTS));
+
   // Monthly rewards, four awards a month, all claimed here: Level 1 = scene, Level 2 = reaction, Level 3 = question board, Mega = flair.
   // Participation only: finish that level for real (first try) in its month. No coins; the item is the reward. A missed month stays missed until next year.
   // (The old "finish the whole month" scene award is now the Level 1 one; a month already finished before still counts.)
@@ -18656,7 +18658,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const claimable = real.filter(achClaimable);
     const waiting = claimable.length;
     updateAwardClaimDot(waiting);
-    const baseRewardText = (a) => (a.fantasy ? `Unlocks the ${a.fantasyLabel}` : a.bg ? `Scene: ${a.bgLabel}` : a.mrw ? `${a.mrw.kindLabel}: ${a.mrw.label}` : a.home ? `Home screen: ${a.homeLabel}` : a.thanks ? "Our thanks!" : `+${a.reward} coins`);
+    const baseRewardText = (a) => (a.frame ? `Border: ${a.frameLabel}` : a.fantasy ? `Unlocks the ${a.fantasyLabel}` : a.bg ? `Scene: ${a.bgLabel}` : a.mrw ? `${a.mrw.kindLabel}: ${a.mrw.label}` : a.home ? `Home screen: ${a.homeLabel}` : a.thanks ? "Our thanks!" : `+${a.reward} coins`);
     const rewardText = baseRewardText;
     const rowHtml = (a) => {
       const p = Math.min(a.progress(), a.target);
@@ -18748,7 +18750,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     // If the saved copy comes back without the claim a few seconds later, say so with the connection state instead of silently undoing it.
     setTimeout(() => { if (deviceId === claimOwner && !(myProfile.achClaimed || {})[id]) showAchToast("The claim was undone by the server copy. [" + syncDiag() + "]"); }, 6000);
-    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
+    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.frame){uiDelight.unlock({name:a.frameLabel+" border",image:"anim/player-frames/equipped-"+a.frame+".png",equip:avatarLevel(currentAvatar)>=FRAME_LEVEL?()=>{if(deviceId===claimOwner)setDefaultFrame(currentAvatar,a.frame);}:undefined});}
+    else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.mrw)uiDelight?.unlock({name:a.mrw.label,image:a.mrw.img,wide:a.mrw.kindLabel==="Board",equip:()=>mrwEquip(claimOwner,a.mrw.id)});
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.bg)uiDelight?.unlock({name:a.bgLabel||"New scene",image:backgroundUrl(a.bg),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/background":a.bg,"randomEquip/backgrounds":false})});
   }
@@ -19041,7 +19044,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (perk.name === "Fun fact") return escapeHtml(factFor(id));
       if (perk.name === "Play style") { const pe = personalityFor(id); return `${escapeHtml(pe.label)}<small>${escapeHtml(pe.blurb)}</small>`; }
       if (perk.name === "Borders") {
-        if (!canEdit) return "All unlocked";
+        if (!canEdit) return "Standard borders unlocked";
         return `<span class="avatar-zoom-arr"><button type="button" data-zframe="-1" aria-label="Previous border">‹</button><span class="avatar-zoom-bname">${escapeHtml(playerFrameCatalog[defaultFrameFor(id)].name)}</span><button type="button" data-zframe="1" aria-label="Next border">›</button></span>`;
       }
       if (perk.name === "Colors") return canEdit ? colorArrowsHtml(defaultColorFor(id)) : "All unlocked";
@@ -21161,7 +21164,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pick = (list) => list[Math.floor(Math.random() * list.length)];
     const may = botMayWear(avatar), dress = () => Math.random() < 0.7;
     const look = { playerFrame: 0, avatarColor: null, avatarSticker: null, avatarAura: null };
-    if (may.frame && dress()) look.playerFrame = 1 + Math.floor(Math.random() * (playerFrameCatalog.length - 1));
+    if (may.frame && dress()) { const choices = framesFor(avatar).filter(frame => frame.id > 0); if (choices.length) look.playerFrame = choices[Math.floor(Math.random() * choices.length)].id; }
     const shades = colorChoices(avatar);
     if (may.color && shades.length && dress()) look.avatarColor = pick(shades).name;
     if (may.sticker && dress()) {

@@ -46,8 +46,11 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 392, height: 830 } });
   await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await p.goto(`http://localhost:${srv.address().port}/index.html`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2000);
-  const res = await p.evaluate(() => {
-    const out = []; const art = '<span class="player-frame-art" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-1.png)"></span>';
+  const frameId=Number(process.env.FRAME_TEST_ID||1);
+  if(!Number.isInteger(frameId)||frameId<1||!fs.existsSync(path.join(root,'anim/player-frames/equipped-'+frameId+'.png')))throw Error('Invalid frame test ID');
+  const res = await p.evaluate(async (frameId) => {
+    const picture=new Image();picture.src=location.origin+'/anim/player-frames/equipped-'+frameId+'.png';await picture.decode();
+    const out = []; const art = '<span class="player-frame-art" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + frameId + '.png)"></span>';
     document.querySelectorAll('.screen.active').forEach((e) => e.classList.remove('active'));
     const hud = document.getElementById('hud'); hud.classList.add('active'); hud.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:block';
     const qv = document.getElementById('question-view'); qv.classList.add('active', 'tw-mode'); qv.style.display = 'block';
@@ -75,7 +78,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
         covers: ar.width >= hr.width - 6 && ar.height >= hr.height - 6, dbg: [hr.width, hr.height, ar.width, ar.height].map(Math.round).join('x'), hostPos: getComputedStyle(host).position, z: cs.zIndex });
     }
     return out;
-  });
+  }, frameId);
   for (const r of res) {
     const bad = [];
     if (r.display === 'none') bad.push('display:none'); if (r.visibility !== 'visible') bad.push('hidden'); if (+r.opacity < 1) bad.push('faded');

@@ -34,7 +34,7 @@ let level = 0;
 const stubs = {
   avatarLevel: () => level, FRAME_LEVEL: PERK_LEVEL.frame, COLOR_LEVEL: PERK_LEVEL.color, STICKER_LEVEL: PERK_LEVEL.sticker, AURA_LEVEL: PERK_LEVEL.aura,
   defaultFrameFor: () => 4, defaultColorFor: () => 'Blue', defaultStickerFor: () => 'r:crown:50:12:30:10', defaultAuraFor: () => 'glow',
-  playerFrameCatalog: [0, 1, 2, 3, 4, 5], colorChoices: () => [{ name: 'Pink' }, { name: 'Green' }], stickerChoices: () => ({ reactions: [{ kind: 'r', name: 'crown' }], objects: [{ kind: 'o', name: 'ball' }] }),
+  playerFrameCatalog: [0, 1, 2, 3, 4, 5], framesFor: () => [0, 1, 2, 3, 4, 5].map(id => ({id})), colorChoices: () => [{ name: 'Pink' }, { name: 'Green' }], stickerChoices: () => ({ reactions: [{ kind: 'r', name: 'crown' }], objects: [{ kind: 'o', name: 'ball' }] }),
   randomStickerSpot: async () => ({ x: 50, y: 12, size: 30, rot: 10 }), stickerString: (k, n, x, y, s, r) => `${k}:${n}:${x}:${y}:${s}:${r}`, stickerInfo: () => true, AURAS: [{ id: 'glow' }, { id: 'flame' }],
 };
 const make = new Function(...Object.keys(stubs), `${src.slice(a, b)}\nreturn { savedBotLook, randomBotLook, botMayWear };`);
