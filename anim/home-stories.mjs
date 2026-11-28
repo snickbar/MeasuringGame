@@ -83,7 +83,7 @@ export function decorateHomeStories(root,home,scene,extras,onTap=()=>{}){
     openLid.appendChild(extras.get('stories/jack-lid-open-v2.webp').cloneNode());
     jackHinge(jack,openLid);
     const contents=rect(el('hs-jack-opening',jack),[16,0,172,220],spec),spring=el('hs-jack-spring',contents);
-    sprite(spring,image,STORY_ART.jack[2],[25,0,145,225],{sw:172,sh:220},'hs-jack-clown');
+    sprite(spring,image,STORY_ART.jack[2],[14,0,145,225],{sw:172,sh:220},'hs-jack-clown');
     sprite(jack,image,STORY_ART.jack[0],[0,165,200,135],spec,'hs-jack-box');
     // Same box again, cut along the front rim, so the spring rises out of the opening instead of stopping at the back edge.
     sprite(jack,image,STORY_ART.jack[0],[0,165,200,135],spec,'hs-jack-box-front').style.clipPath='polygon(0% 11.5%,10.4% 13.2%,49.2% 22.1%,73.1% 13.7%,80% 12%,100% 10%,100% 100%,0% 100%)';
