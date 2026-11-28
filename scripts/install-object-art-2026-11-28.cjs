@@ -1,0 +1,24 @@
+// Activate the individually reviewed November 28 artwork without changing earlier objects' settings.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
+const root=path.resolve(__dirname,'..'),spec=require('./object-art-2026-11-28.json'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),write=(p,s)=>fs.writeFileSync(path.join(root,p),s);
+assert.equal(spec.objects.length,99);
+let html=read('index.html');
+const defsPattern=/(const BATCH3_DEFS = \[)([\s\S]*?)(\n  \];)/;
+const oldDefs=vm.runInNewContext('['+html.match(defsPattern)[2]+']'),known=new Set(oldDefs.map(d=>d[0]));
+const fresh=spec.objects.filter(o=>!known.has(o.id));
+html=html.replace(defsPattern,(_,a,b,c)=>a+b+fresh.map(o=>'\n    '+JSON.stringify([o.id,o.name,o.plural,o.mm,o.dimension,o.worlds.join(' '),o.properNoun])+',').join('')+c);
+const imagePattern=/(const BATCH3_IMAGE_IDS = new Set\(\[)([\s\S]*?)(\n  \]\);)/,ready=new Set(vm.runInNewContext('['+html.match(imagePattern)[2]+']'));
+html=html.replace(imagePattern,(_,a,b,c)=>a+b+spec.objects.filter(o=>!ready.has(o.id)).map(o=>'\n    '+JSON.stringify(o.id)+',').join('')+c);
+html=html.replace('mm: d[3], batchDimension: d[4], image:', 'mm: d[3], batchDimension: d[4], ...(d[6] ? { properNoun: true } : {}), image:');
+html=html.replace('// Batch 3 (retro + everyday objects). [id, name, plural, mm, measured dimension, worlds]. An object only joins the game once its','// Art-ready additions (retro/everyday and the 99 November 28 objects). [id, name, plural, mm, dimension, worlds, properNoun]. An object only joins the game once its');
+const definite=['mona-lisa-painting','louvre-pyramid','the-white-house','flatiron-building','chrysler-building','the-gherkin'];
+html=html.replace(/(const MEASUREMENT_DEFINITE_IDS = new Set\(`)([^`]*)(`\.split)/,(_,a,b,c)=>a+b+definite.filter(id=>!b.split(/\s+/).includes(id)).map(id=>' '+id).join('')+c);
+write('index.html',html);
+let orient=read('anim/orient-data.js');const pattern=/export const ORIENT = (\{[^\n]*\});/,entries=JSON.parse(orient.match(pattern)[1]);
+for(const o of spec.objects)if(!entries[o.id])entries[o.id]={rot:0,flip:false,leanL:'none',leanR:'none',mirR:false};
+write('anim/orient-data.js',orient.replace(pattern,'export const ORIENT = '+JSON.stringify(entries)+';'));
+let engine=read('anim/stack-anim.js');const motions=vm.runInNewContext('('+engine.match(/const MOTION = (\{[\s\S]*?\n\});/)[1]+')');
+engine=engine.replace('const MOTION = {','const MOTION = {'+spec.objects.filter(o=>!motions[o.id]).map(o=>'\n  '+JSON.stringify(o.id)+': '+JSON.stringify(o.motion)+',').join(''));
+write('anim/stack-anim.js',engine);
+write('anim/latest-object-art.mjs','// Reviewed November 28 artwork, kept together in the in-game orientation picker.\nexport const LATEST_OBJECT_ART = '+JSON.stringify({label:spec.label,ids:spec.objects.map(o=>o.id)},null,2)+';\n');
+console.log('Activated 99 artwork assignments, declared measurements, World memberships and requested entrances. Earlier orientation/motion choices preserved.');

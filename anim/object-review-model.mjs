@@ -1,4 +1,4 @@
-export const MOTIONS = {slide:'Gentle hops / slide',walk:'Walking bounce',waddle:'Waddle',skitter:'Skitter (tiny fast steps)',scoot:'Scoot',bounce:'Bounce',roll:'Roll',tumble:'Tumble',skid:'Skid',drive:'Driving rumble',fly:'Flying glide',flap:'Flapping wings',sail:'Sailing bob',swim:'Swim'};
+export const MOTIONS = {slide:'Gentle hops / slide','only-slide':'Slide (always)',walk:'Walking bounce',waddle:'Waddle',skitter:'Skitter (tiny fast steps)',scoot:'Scoot',bounce:'Bounce',roll:'Roll',tumble:'Tumble',skid:'Skid',drive:'Driving rumble',fly:'Flying glide',flap:'Flapping wings',sail:'Sailing bob',swim:'Swim'};
 export const EFFECTS = {auto:'Automatic (by object type)',stars:'Stars',dust:'Dust puff',sparkle:'Sparkle',confetti:'Confetti',splash:'Splash',hearts:'Hearts'};
 export function currentSettings(o) {
   return {mm:o.mm,measurement:{...o.measurement},orientation:{...o.orientation},motionSmall:o.motionSmall,motionBig:o.motionBig,effect:o.effect||'auto'};

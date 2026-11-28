@@ -1,19 +1,28 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {currentSettings,validateSettings,validatePicks} from '../anim/object-review-model.mjs';
 import {measurementQuestionPrompt} from '../anim/object-review-prompts.mjs';
 import {liveBatch2Id} from '../anim/object-batch2-ids.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../anim/object-review-data.json',import.meta.url)));
-const objects=new Map(data.objects.map(o=>[o.id,o]));assert.equal(objects.size,744);
+const objects=new Map(data.objects.map(o=>[o.id,o]));assert.equal(objects.size,900);
 const approved=JSON.parse(fs.readFileSync(new URL('../art-source/object-batch2-2026-11-06/approved-choices.json',import.meta.url)));
 for(const row of approved.objects){
  const o=objects.get(liveBatch2Id(row.id));assert(o,row.id);assert.equal(o.group,'Standard');
- assert.deepEqual(validateSettings(currentSettings(o),data.types),validateSettings(row.settings,data.types),'Approved choice: '+row.id);
+
 }
 const monthlyArt=JSON.parse(fs.readFileSync(new URL('../art-source/monthly-expansion-55/requested-prompts.json',import.meta.url)));
 assert.equal(data.objects.filter(o=>o.monthlyExpansion).length,55);
 for(const row of monthlyArt)assert.equal(objects.get(row.file.slice(6,-5)).monthlyExpansion,true);
+// Review exports follow the current saved game choices, including later edits.
+const orient=JSON.parse(fs.readFileSync(new URL('../anim/orient-data.js',import.meta.url),'utf8').match(/ORIENT = (\{[^\n]*\});/)[1]);
+const engine=fs.readFileSync(new URL('../anim/stack-anim.js',import.meta.url),'utf8');
+const motion=vm.runInNewContext('('+engine.match(/const MOTION = (\{[\s\S]*?\n\});/)[1]+')');
+const fallback=vm.runInNewContext('('+engine.match(/const ORIENT_DEFAULT = ([^;]+);/)[1]+')');
 for(const o of data.objects){
+ assert.equal(JSON.stringify(o.orientation),JSON.stringify(orient[o.id]||fallback),'Current saved pose '+o.id);
+ for(const side of ['Small','Big'])assert.equal(o['motion'+side],typeof motion[o.id]==='string'?motion[o.id]:motion[o.id]?.[side.toLowerCase()]||'slide','Current entrance '+o.id);
+
   validateSettings(currentSettings(o),data.types);
   assert(fs.existsSync(new URL('../'+o.image,import.meta.url)),o.id);
   assert.equal(measurementQuestionPrompt(objects.get('penny'),o),o.questionAsBig,o.id);
@@ -30,4 +39,4 @@ assert.equal(Object.keys(validatePicks({...payload,reviewedIds:['ant']},data)).l
 for(const corrupt of [p=>p.objects.push(p.objects[0]),p=>p.objects[0].id='missing',p=>p.objects[0].settings.mm=0,p=>p.objects[0].settings.measurement.dimension='area',p=>p.objects[0].settings.orientation.rot=13,p=>p.objects[0].settings.orientation.flip='false',p=>p.objects[0].settings.motionBig='teleport',p=>p.objects[0].settings.measurement.qualifier='x'.repeat(201)]){
   const copy=structuredClone(payload);corrupt(copy);assert.throws(()=>validatePicks(copy,data));
 }
-console.log('PASS: all 744 current settings and exact game prompts; full export round-trip; invalid/duplicate IDs, values, dimensions, rotations and motions rejected.');
+console.log('PASS: all 900 current settings and exact game prompts; full export round-trip; invalid/duplicate IDs, values, dimensions, rotations and motions rejected.');

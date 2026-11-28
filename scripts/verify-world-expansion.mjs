@@ -21,23 +21,27 @@ const ctx=vm.createContext({OBJECT_BY_ID:objects,FANTASY_OBJECTS:data.objects.fi
 });
 const unlockStart=source.indexOf('  const worldUnlocked = ');
 vm.runInContext([
-  array('WORLDS'),array('HOME_SCREENS'),line('WORLD_LEVELS'),line('WORLD_ICON'),line('worldStarsFor'),
+  array('BATCH3_DEFS'),
+  'const BATCH3_OBJECTS=BATCH3_DEFS.map(d=>OBJECT_BY_ID.get(d[0])).filter(Boolean);',
+  array('WORLDS'),
+  source.slice(source.indexOf('  const RETRO_EXISTING ='),source.indexOf('  const DAILY_TZ =')),
+  array('HOME_SCREENS'),line('WORLD_LEVELS'),line('WORLD_ICON'),line('worldStarsFor'),
   source.slice(source.indexOf('  const WORLD_EXTRAS = {'),source.indexOf('\n  };',source.indexOf('  const WORLD_EXTRAS = {'))+5),
   line('worldLevelStars'),line('worldSceneEarned'),line('worldStarsOf'),fn('worldTotalStars'),
   source.slice(unlockStart,source.indexOf('\n  };',unlockStart)+5),
   fn('holidayMonthsPlayed'),fn('holidayMixObjects'),
   fn('staggerOrder'),fn('worldObjects'),fn('worldQuestions'),
-  'globalThis.api={WORLDS,HOME_SCREENS,WORLD_LEVELS,WORLD_Q,WORLD_ICON,worldStarsFor,worldQuestions,worldUnlocked,worldStarsOf,worldTotalStars,worldObjects,holidayMonthsPlayed};'
+  'globalThis.api={WORLDS,BATCH3_DEFS,BATCH3_OBJECTS,HOME_SCREENS,WORLD_LEVELS,WORLD_Q,WORLD_ICON,worldStarsFor,worldQuestions,worldUnlocked,worldStarsOf,worldTotalStars,worldObjects,holidayMonthsPlayed};'
 ].join('\n'),ctx);
 const api=ctx.api;
-assert.equal(api.WORLDS.length,15);
+assert.equal(api.WORLDS.length,16);
 for(const [accuracy,stars]of [[0,0],[60,0],[60.01,1],[75,1],[75.01,2],[80,2],[90,2],[90.01,3],[92,3],[100,3]])assert.equal(api.worldStarsFor(accuracy),stars,'World stars at '+accuracy);
 assert(source.includes('#f39432 60% 75%,#65b94e 75% 90%,#3999ef 90% 100%'));
 assert(source.includes('left:90%; right:0; top:0; bottom:0; background:linear-gradient(110deg'));
 assert(source.includes('WORLD_STAR_AT.map((at, i)'));
-assert.deepEqual(Array.from(api.WORLDS,w=>w.id).filter(id=>!['under-the-sea'].includes(id)),['tiny','toy-box','home','gadgets','bedroom','food','town','critters','wild','birds-bugs','wheels','landmarks','make-believe','holiday-mix']);
+assert.deepEqual(Array.from(api.WORLDS,w=>w.id).filter(id=>!['under-the-sea'].includes(id)),['tiny','toy-box','home','gadgets','bedroom','food','town','critters','wild','birds-bugs','wheels','landmarks','retro','make-believe','holiday-mix']);
 for(const [id,count,home]of [['under-the-sea',37,'underwater'],['toy-box',67,'toy-box']]){
-  const world=api.WORLDS.find(w=>w.id===id);assert.equal(world.ids.length,count);assert.equal(new Set(world.ids).size,count);
+  const world=api.WORLDS.find(w=>w.id===id);const additions=api.BATCH3_OBJECTS.filter(o=>api.BATCH3_DEFS.find(d=>d[0]===o.id)[5].split(' ').includes(id)).length;assert.equal(world.ids.length,count+additions);assert.equal(new Set(world.ids).size,count+additions);
   assert(objects.has(api.WORLD_ICON[id]));
   for(const objectId of world.ids)assert.equal(objects.get(objectId)?.group,'Standard',objectId+' must not require a pack');
   const reward=api.HOME_SCREENS.find(h=>h.world===id);assert.equal(reward.id,home);assert(fs.existsSync(new URL(reward.file,root)));

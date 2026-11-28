@@ -6,6 +6,7 @@
 import { ORIENT } from "./orient-data.js";
 import { ENTRY_KINDS, entryKindFor } from "./entry-styles.mjs";
 import { RECENCY } from "./object-recency.js";
+import { LATEST_OBJECT_ART } from "./latest-object-art.mjs";
 
 const KEY = "object-picker-drafts-v1";
 const DEFAULT = { rot: 0, flip: false, leanL: "ccw", leanR: "cw", mirR: false };
@@ -16,7 +17,12 @@ export function buildObjectPicker({ loadAnim, objects }) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const wrap = el("div", "dbg-body object-picker");
   // Newest or most recently updated first (a new object, or just new artwork); the rest in name order.
-  const sorted = objects.slice().sort((a, b) => (RECENCY[b.id] || 0) - (RECENCY[a.id] || 0) || a.name.localeCompare(b.name));
+  const latestOrder = new Map(LATEST_OBJECT_ART.ids.map((id, i) => [id, i]));
+  const latest = new Set(objects.filter(o => latestOrder.has(o.id)).map(o => o.id));
+  const sorted = objects.slice().sort((a, b) => {
+    if (latest.has(a.id) || latest.has(b.id)) return (latestOrder.get(a.id) ?? Infinity) - (latestOrder.get(b.id) ?? Infinity);
+    return (RECENCY[b.id] || 0) - (RECENCY[a.id] || 0) || a.name.localeCompare(b.name);
+  });
   const byName = objects.slice().sort((a, b) => a.name.localeCompare(b.name));
   const byId = new Map(objects.map((o) => [o.id, o]));
   let drafts = {};
@@ -34,11 +40,11 @@ export function buildObjectPicker({ loadAnim, objects }) {
   try { sent = JSON.parse(localStorage.getItem(KEY + "-sent") || "{}") || {}; } catch (e) { sent = {}; }
   const isSent = (id) => !!drafts[id] && sent[id] === JSON.stringify(drafts[id]);
   const markSent = () => { sent = {}; Object.keys(drafts).forEach((id) => { sent[id] = JSON.stringify(drafts[id]); }); try { localStorage.setItem(KEY + "-sent", JSON.stringify(sent)); } catch (e) { /* storage unavailable */ } fillSelect(); render(); };
-  const tag = (id) => (isChanged(id) ? (isSent(id) ? "✓ " : "● ") : isNew(id) ? "NEW " : "");
+  const tag = (id) => (isChanged(id) ? (isSent(id) ? "✓ " : "● ") : latest.has(id) ? "NEW ART · " : isNew(id) ? "NEW " : "");
 
-  let cur = sorted[0] && sorted[0].id, filter = "all", query = "";
+  let cur = sorted[0] && sorted[0].id, filter = latest.size ? "latest" : "all", query = "";
   const last = (() => { try { return localStorage.getItem(KEY + "-last"); } catch (e) { return null; } })();
-  if (last && byId.has(last)) cur = last;
+  if (last && byId.has(last) && (filter !== "latest" || latest.has(last))) cur = last;
 
   const select = el("select", "dbg-input"); select.style.width = "100%"; select.setAttribute("aria-label", "Object");
   const search = el("input", "dbg-input"); search.type = "search"; search.placeholder = "Search objects"; search.style.width = "100%"; search.setAttribute("aria-label", "Search objects");
@@ -52,6 +58,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
   function visibleObjects() {
     const q = query.trim().toLowerCase();
     return sorted.filter((o) => {
+      if (filter === "latest" && !latest.has(o.id)) return false;
       if (filter === "new" && !isNew(o.id)) return false;
       if (filter === "changed" && !isChanged(o.id)) return false;
       if (filter === "unsent" && !(isChanged(o.id) && !isSent(o.id))) return false;
@@ -64,10 +71,10 @@ export function buildObjectPicker({ loadAnim, objects }) {
     if (!list.some((o) => o.id === cur)) cur = list[0] ? list[0].id : null;
     if (cur) select.value = cur;
     const nNew = objects.filter((o) => isNew(o.id)).length, nChg = Object.keys(drafts).length;
-    [...filterSel.options].forEach((o) => { o.textContent = ({ all: `All objects (${objects.length})`, new: `New, never set (${nNew})`, changed: `My changes (${nChg})`, unsent: `Changed, not sent yet (${Object.keys(drafts).filter((id) => !isSent(id)).length})` })[o.value]; });
+    [...filterSel.options].forEach((o) => { o.textContent = ({ latest: `Latest artwork (${latest.size}) — November 28`, all: `All objects (${objects.length})`, new: `New, never set (${nNew})`, changed: `My changes (${nChg})`, unsent: `Changed, not sent yet (${Object.keys(drafts).filter((id) => !isSent(id)).length})` })[o.value]; });
     summary.textContent = `${list.length} shown · ${nChg} changed · ${nNew} new`;
   }
-  ["all", "new", "changed", "unsent"].forEach((v) => { const o = el("option", "", v); o.value = v; filterSel.appendChild(o); });
+  [...(latest.size ? ["latest"] : []), "all", "new", "changed", "unsent"].forEach((v) => { const o = el("option", "", v); o.value = v; filterSel.appendChild(o); });
 
   // ---- preview and controls ----
   const thumbBox = el("div"); thumbBox.style.cssText = "display:flex;gap:10px;align-items:flex-end;justify-content:center;background:#fff8ec;border-radius:10px;padding:10px;min-height:120px";
@@ -227,7 +234,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
   resetThis.classList.add("dbg-warn");
 
   wrap.append(
-    el("p", "dbg-note", "Every object in the game is listed here, so new ones appear on their own. Stand each one the way you want it, pick how it enters, and press Test."),
+    el("p", "dbg-note", "The latest 99 artwork items are grouped together first. Choose All objects to review the rest. Stand each one the way you want it, pick how it enters, and press Test."),
     search, field("Show", filterSel), field("Object", select), summary,
     row(btn("◀ Prev", () => step(-1)), btn("Next ▶", () => step(1))),
     row(btn("Next unset ▶▶", nextUnset)),

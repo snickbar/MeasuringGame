@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import {sceneryFor} from '../anim/scenery.mjs';
 import {currentSettings,validateSettings,validatePicks} from '../anim/object-review-model.mjs';
 const catalog=JSON.parse(fs.readFileSync('anim/object-review-data.json','utf8'));
@@ -14,6 +15,12 @@ const resolutions=JSON.parse(fs.readFileSync('art-source/object-review/measureme
 for(const row of picks.objects)if(resolutions[row.id]){
   row.settings.mm=resolutions[row.id].mm;
   row.settings.measurement=resolutions[row.id].measurement;
+}
+// Entrance choices have since been edited in the live game; the review must export those current choices.
+const engine=fs.readFileSync('anim/stack-anim.js','utf8');
+const motions=vm.runInNewContext('('+engine.match(/const MOTION = (\{[\s\S]*?\n\});/)[1]+')');
+for(const row of picks.objects){
+  for(const side of ['Small','Big'])row.settings['motion'+side]=typeof motions[row.id]==='string'?motions[row.id]:motions[row.id]?.[side.toLowerCase()]||'slide';
 }
 assert.deepEqual(validatePicks(picks,catalog),{},'All phone-exported choices are applied');
 assert.equal(manifest.objects.length,12);

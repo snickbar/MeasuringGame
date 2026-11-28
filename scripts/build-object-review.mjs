@@ -15,7 +15,9 @@ const helpersStart = html.indexOf('  function articleFor(obj)');
 const helpersEnd = html.indexOf('  // Items with two pictures', helpersStart);
 const sandbox = {};
 vm.runInNewContext([
-  ...['OBJECTS','HOLIDAY_OBJECT_DEFS','FANTASY_OBJECT_DEFS'].map(array),
+  array('OBJECTS'),
+  html.slice(html.indexOf('  const BATCH3_DEFS = ['),html.indexOf('  const RELATIVE_MIN_RATIO =')),
+  ...['HOLIDAY_OBJECT_DEFS','FANTASY_OBJECT_DEFS'].map(array),
   'OBJECTS.forEach(o=>o.group="Standard");',
   'const HOLIDAY_OBJECTS=HOLIDAY_OBJECT_DEFS.map(d=>({id:d[1],name:d[2],plural:d[3],mm:d[4],image:`items/${d[1]}.webp`,group:"Seasonal",pack:d[0]}));',
   'const FANTASY_OBJECTS=FANTASY_OBJECT_DEFS.map(d=>({id:d[0],name:d[1],plural:d[2],mm:d[3],image:`items/${d[0]}.webp`,group:"Fantasy",properNoun:!!d[5]}));',
@@ -34,7 +36,9 @@ const BATCH2_OBJECTS=new Set(JSON.parse(fs.readFileSync(new URL('art-source/obje
 const objects = sandbox.result.objects.map(o=>({id:o.id,name:o.name,plural:o.plural,mm:o.mm,image:o.image||`items/${o.id}.webp`,group:o.group,collection:NEW_NOVEMBER.has(o.id)?"new-2026-11":(NEW_MONTHLY.has(o.id)||["tennis-court","ice-hockey-rink","coast-redwood","submarine","cargo-ship","freight-train","radio-mast","sports-stadium","radio-telescope","water-slide","roller-coaster","airport-runway"].includes(o.id))?'new-2026-10':'',monthlyExpansion:NEW_MONTHLY.has(o.id),pack:o.pack||'',properNoun:!!o.properNoun,measurement:o.measurement,orientation:o.orientation,motionSmall:o.motionSmall,motionBig:o.motionBig,effect:EFFECT_OVERRIDE[o.id]||'auto',scenery:sceneryFor(o),questionAsBig:o.questionAsBig,questionAsSmall:o.questionAsSmall,alternateImage:o.id==='donut'?'items/donut-2.webp':null})).sort((a,b)=>a.name.localeCompare(b.name));
 if(!objects.length||objects.length!==sandbox.result.objects.length||new Set(objects.map(o=>o.id)).size!==objects.length)throw Error('Incomplete object catalog');
 const PASS_1114=new Set(JSON.parse(fs.readFileSync(new URL('art-source/new-object-pass-2026-11-14/objects.json',root))).map(r=>r[0]));
+const ART_1128=new Set(JSON.parse(fs.readFileSync(new URL('scripts/object-art-2026-11-28.json',root))).objects.map(o=>o.id));
 for(const o of objects){
+  if(ART_1128.has(o.id))o.collection='new-2026-11-28';
   if(PASS_1114.has(o.id))o.collection='new-2026-11-14';
   if(LATEST_OBJECTS.has(o.id))o.collection='new-2026-11-05';
   if(BATCH2_OBJECTS.has(o.id))o.collection='new-2026-11-06-batch2';
