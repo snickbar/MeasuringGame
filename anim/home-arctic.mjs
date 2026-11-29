@@ -16,11 +16,17 @@ export function installArctic(root,home,extras,onTap){
     const frame=artCell(sheet,[cells[i][0]+l,cells[i][1]+t,r-l,b-t],[0,0,r-l,b-t],{sw:r-l,sh:b-t},'hs-polar-frame');
     frame.style.setProperty('--polar-phase',(i?-(8-i)*.125:0)+'s');body.appendChild(frame);
   }
-  track.appendChild(body);route.appendChild(track);stage.insertBefore(route,stage.querySelector('.hs-layer'));
+  track.appendChild(body);route.appendChild(track);
+  // Trace the visible snowbank in the 854x1842 plate. The fixed scenery mask
+  // stays outside the mirrored travel route, so both crossings use the same dune.
+  const ridge=[[0,1283],[560,1287],[608,1280],[624,1265],[642,1253],[650,1242],[670,1228],[690,1220],[707,1218],[726,1220],[739,1222],[753,1210],[769,1204],[787,1198],[805,1195],[810,1198],[815,1204],[827,1207],[839,1203],[854,1195]];
+  const behindDune=document.createElement('div');behindDune.className='hs-arctic-behind-dune';
+  behindDune.style.clipPath='polygon(0 0,100% 0,'+[...ridge].reverse().map(([x,y])=>`${x/854*100}% ${y/1842*100}%`).join(',')+')';
+  behindDune.appendChild(route);stage.insertBefore(behindDune,stage.querySelector('.hs-layer'));
   const stop=installMovingHomeTaps(root,home,onTap,[
     {selector:'.hs-polar-route',body:'.hs-polar-body',subject:'arctic-bear',label:'Make the polar bear trot',bounds:[0,0,1,1],speedSelector:'.hs-polar-frame',speed:1.7,duration:1500,keyframes:[[0,0],[-3,-2],[0,1],[-2,-1],[0,0]].map(([y,a])=>({transform:`translateY(${y}px) rotate(${a}deg)`,easing:'ease-in-out'}))},
     {selector:'.hs-route[data-critter-index="0"]',subject:'arctic-slider',label:'Make the sliding penguin wiggle',bounds:[32/1774,148/887,1710/1774,641/887],duration:1300,keyframes:[0,-5,4,-2,0].map(a=>({transform:`rotate(${a}deg)`,easing:'ease-in-out'}))},
     {selector:'.hs-route[data-critter-index="1"]',subject:'arctic-seal',label:'Make the little seal bounce',bounds:[54/1193,266/1319,1118/1193,838/1319],duration:1400},
   ]);
-  return()=>{stop();route.remove();};
+  return()=>{stop();behindDune.remove();};
 }

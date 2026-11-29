@@ -462,7 +462,8 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art[data-scene=penguin] .hs-layer{z-index:3}
 #home-art[data-scene=penguin] .hs-route{z-index:2}
 #home-art[data-scene=penguin] .hs-polar-route{z-index:1}
-#home-art .hs-polar-track{position:absolute;left:0;bottom:29.5%;width:18%;opacity:0;animation:hsPolarTravel var(--cs) linear var(--cd) infinite}
+#home-art .hs-arctic-behind-dune{position:absolute;inset:0;z-index:1;pointer-events:none}
+#home-art .hs-polar-track{position:absolute;left:0;bottom:30.75%;width:18%;opacity:0;animation:hsPolarTravel var(--cs) linear var(--cd) infinite}
 #home-art .hs-polar-body{position:relative;width:100%}
 #home-art .hs-polar-frame{opacity:0;animation:hsPolarPose 1s steps(1,end) var(--polar-phase) infinite}
 #home-art .hs-polar-shadow{position:absolute;left:10%;bottom:-2%;width:80%;height:8%;border-radius:50%;background:radial-gradient(ellipse,#648cac30,transparent 72%)}
