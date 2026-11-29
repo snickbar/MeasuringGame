@@ -1,9 +1,10 @@
 // The top visitor is independent of the stationary stack. Its complete head
-// expressions share one box; its body never changes shape between reactions.
+// expressions share one box. The plain abdomen carries no painted-in wings;
+// the same visible pair hinges above it throughout the reaction.
 export function decorateGardenLadybug({hop,img,base,W,H,extras}){
   const place=(node,x,y,w,h)=>{node.style.cssText=`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;return node;};
   const art=(name,cls,x,y,w,h,parent)=>{
-    const image=extras.get(`stories/garden-lady-${name}-v2.webp`).cloneNode();image.alt='';image.draggable=false;image.className=cls;place(image,x,y,w,h);parent.appendChild(image);return image;
+    const image=extras.get(`stories/garden-lady-${name}-${name==='body'?'v3':'v2'}.webp`).cloneNode();image.alt='';image.draggable=false;image.className=cls;place(image,x,y,w,h);parent.appendChild(image);return image;
   };
   // Keep the lower original artwork untouched. A complete support bug fills
   // the overlap that used to be hidden behind the painted-in top character.
