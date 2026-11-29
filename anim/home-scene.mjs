@@ -18,6 +18,7 @@ import { installPlayroom } from './home-playroom.mjs';
 import { installSafari } from './home-safari.mjs';
 import { installReef } from './home-reef.mjs';
 import { installPicnic } from './home-picnic.mjs';
+import { installArctic } from './home-arctic.mjs';
 const BASE = "anim/home-art/";
 const CUSTOM_HOME_SIZE = { width: 900, height: 1950 };
 const CUSTOM_HOME = {
@@ -131,7 +132,7 @@ async function buildHomeScene(home, scene, current) {
   rig = homeRigMotion(scene, rig, art);
   const extraFiles = HOME_EXTRA_ART[scene] || [];
   // Optimized builds omit the old whole hero when a rig supplies its base.
-  const refreshedPlate={ants:'plate-ants-v2.webp',town:'plate-town-v2.webp',corgi:'plate-corgi-v2.webp',wheels:'plate-launch-site-v2.webp','toy-box':'plate-playroom-v2.webp'}[scene];
+  const refreshedPlate={ants:'plate-ants-v2.webp',town:'plate-town-v2.webp',corgi:'plate-corgi-v2.webp',wheels:'plate-launch-site-v2.webp','toy-box':'plate-playroom-v2.webp',penguin:'plate-penguin-v2.webp'}[scene];
   const files = [scene==='house' ? null : refreshedPlate?{file:refreshedPlate}:art.plate, rig?.base ? null : art.hero, art.hero2, ...art.critters];
   const rigFiles = rig ? [rig.base, rig.hero2, ...rig.parts, ...rig.patches, ...(rig.fx || []).flatMap(f => f.frames), ...(rig.critFrames || []).flatMap(f => f.frames)].filter(Boolean) : [];
   const [extraImages, [loadedPlate, originalHero, originalHero2, ...crits], rigImages] = await Promise.all([
@@ -346,8 +347,9 @@ async function buildHomeScene(home, scene, current) {
     const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeReef=scene==='underwater'?installReef(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePicnic=scene==='snacks'?installPicnic(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeArctic=scene==='penguin'?installArctic(root,home,extras,()=>boing(scene,0)):()=>{};
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
-    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeStories(); };
+    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {
