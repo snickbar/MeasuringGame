@@ -27,7 +27,7 @@ export const HOME_MOTION = {
 export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map(([scene]) => {
   const p=HOME_LAYER_PLACEMENTS[scene], files=p?[HOME_LAYER_SHEETS[p.id].file]:[];
   if(scene==='ants')files.push('stories/helper-ants.webp');
-  if(scene==='lighthouse')files.push('stories/lighthouse-chests-v3.webp',...Array.from({length:8},(_,i)=>`stories/lighthouse-chest-v3-${i}.webp`),'../../icons/coin.webp');
+  if(scene==='lighthouse')files.push('stories/lighthouse-chests-v3.webp','stories/lighthouse-chest-body-v4.webp',...Array.from({length:16},(_,i)=>`stories/lighthouse-lid-v4-${i}.webp`),'../../icons/coin.webp');
   if(scene==='town')files.push('stories/mail-van.webp');
   if(scene==='toy-box')files.push('refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');

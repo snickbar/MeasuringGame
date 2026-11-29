@@ -72,9 +72,12 @@
 #home-art .hs-cone-top { animation:hsConeBalance 13.2s ease-in-out infinite; }
 @keyframes hsConeBalance { 0%,45%,91%,100% { transform:rotate(0); } 58% { transform:rotate(-9deg); } 70% { transform:rotate(5deg); } 80% { transform:rotate(-2deg); } }
 #home-art .hs-lighthouse-beam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#home-art .hs-chest-stack { position: absolute; display: block; }
-#home-art .hs-treasure-top { position: absolute; }
-#home-art .hs-chest-frame { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+#home-art[data-scene=lighthouse] .hs-route { z-index: 1; }
+#home-art[data-scene=lighthouse] .hs-layer { z-index: 2; }
+#home-art .hs-chest-stack { position: absolute; display: block; z-index: 1; }
+#home-art .hs-treasure-top { position: absolute; z-index: 2; }
+#home-art .hs-chest-fixed-body { position: absolute; left: 0; bottom: 0; width: 100%; height: 38.157895%; z-index: 1; }
+#home-art .hs-chest-frame { position: absolute; left: 0; top: 0; width: 100%; height: 63.486842%; opacity: 0; z-index: 2; }
 #home-art .hs-treasure-top[data-treasure-pose="0"] .hs-chest-frame-0,
 #home-art .hs-treasure-top[data-treasure-pose="1"] .hs-chest-frame-1,
 #home-art .hs-treasure-top[data-treasure-pose="2"] .hs-chest-frame-2,
@@ -82,9 +85,17 @@
 #home-art .hs-treasure-top[data-treasure-pose="4"] .hs-chest-frame-4,
 #home-art .hs-treasure-top[data-treasure-pose="5"] .hs-chest-frame-5,
 #home-art .hs-treasure-top[data-treasure-pose="6"] .hs-chest-frame-6,
-#home-art .hs-treasure-top[data-treasure-pose="7"] .hs-chest-frame-7 { opacity: 1; }
+#home-art .hs-treasure-top[data-treasure-pose="7"] .hs-chest-frame-7,
+#home-art .hs-treasure-top[data-treasure-pose="8"] .hs-chest-frame-8,
+#home-art .hs-treasure-top[data-treasure-pose="9"] .hs-chest-frame-9,
+#home-art .hs-treasure-top[data-treasure-pose="10"] .hs-chest-frame-10,
+#home-art .hs-treasure-top[data-treasure-pose="11"] .hs-chest-frame-11,
+#home-art .hs-treasure-top[data-treasure-pose="12"] .hs-chest-frame-12,
+#home-art .hs-treasure-top[data-treasure-pose="13"] .hs-chest-frame-13,
+#home-art .hs-treasure-top[data-treasure-pose="14"] .hs-chest-frame-14,
+#home-art .hs-treasure-top[data-treasure-pose="15"] .hs-chest-frame-15 { opacity: 1; }
 #home-art .hs-treasure-top[data-opening] { filter: drop-shadow(0 0 5px #ffe08c80); }
-#home-art .hs-treasure-coins { position: absolute; inset: 0; pointer-events: none; }
+#home-art .hs-treasure-coins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 #home-art .hs-treasure-coins img { position: absolute; opacity: 0; }
 #home-art .hs-fx-lantern { animation:hsLantern var(--fd) ease-in-out infinite; }
 @keyframes hsLantern { 0%,100% { opacity:.3; } 50% { opacity:.6; } }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {lighthouseBeam} from '../anim/home-lighthouse.mjs';
+import {lighthouseBeam,lighthouseChestPose} from '../anim/home-lighthouse.mjs';
 const turn=Math.PI*2,a=lighthouseBeam(0),b=lighthouseBeam(turn);
 assert.equal(a.path,b.path,'end of full turn matches start with no reset seam');
 assert(lighthouseBeam(0).end[0]>600&&lighthouseBeam(Math.PI).end[0]<0,'beam reaches both sides');
@@ -12,3 +12,7 @@ for(let i=1;i<=720;i++){
  previous=next.end;
 }
 console.log('PASS continuous 360 degree lighthouse cone, camera depth and seamless wrap');
+assert.deepEqual(Array.from({length:16},(_,i)=>lighthouseChestPose(i*34)),Array.from({length:16},(_,i)=>i),'all sixteen opening steps play in order');
+assert.deepEqual(Array.from({length:15},(_,i)=>lighthouseChestPose(1450+i*34)),Array.from({length:15},(_,i)=>14-i),'closing reverses the same poses');
+assert.equal(lighthouseChestPose(650),15);assert.equal(lighthouseChestPose(3300),0);
+console.log('PASS sixteen lid steps, fully open hold and smooth reverse closing');

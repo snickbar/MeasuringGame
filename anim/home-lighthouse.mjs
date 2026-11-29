@@ -1,5 +1,10 @@
 // A projected cone completes a full turn without a width flip or phase reset.
 const LAMP = [190.8, 548.3];
+export function lighthouseChestPose(elapsed) {
+  if(elapsed<510)return Math.max(0,Math.floor(elapsed/34));
+  if(elapsed<1450)return 15;
+  return Math.max(0,14-Math.floor((elapsed-1450)/34));
+}
 export function lighthouseBeam(angle, radius = 78) {
   const c = Math.cos(angle), s = Math.sin(angle), length = 480;
   const project = (x,y,z) => {
@@ -26,9 +31,10 @@ export function decorateLighthouseTreasure({hop,img,spec,extras}) {
   base.style.cssText=`left:${left/spec.sw*100}%;top:${360/spec.sh*100}%;width:${width/spec.sw*100}%;height:${1430/spec.sh*100}%`;
   hop.appendChild(base);
   const top=document.createElement('div');top.className='hs-treasure-top';top.dataset.treasurePose='0';
-  const frame=extras.get('stories/lighthouse-chest-v3-0.webp'),height=width*frame.naturalHeight/frame.naturalWidth;
+  const height=width*304/318;
   top.style.cssText=`left:${left/spec.sw*100}%;top:${(372-height)/spec.sh*100}%;width:${width/spec.sw*100}%;height:${height/spec.sh*100}%`;
-  for(let i=0;i<8;i++){const art=extras.get(`stories/lighthouse-chest-v3-${i}.webp`).cloneNode();art.alt='';art.className='hs-chest-frame hs-chest-frame-'+i;top.appendChild(art);}
+  const body=extras.get('stories/lighthouse-chest-body-v4.webp').cloneNode();body.alt='';body.className='hs-chest-fixed-body';top.appendChild(body);
+  for(let i=0;i<16;i++){const art=extras.get(`stories/lighthouse-lid-v4-${i}.webp`).cloneNode();art.alt='';art.className='hs-chest-frame hs-chest-frame-'+i;top.appendChild(art);}
   hop.appendChild(top);
   const coins=document.createElement('div');coins.className='hs-treasure-coins';coins.setAttribute('aria-hidden','true');
   for(let i=0;i<8;i++){const coin=extras.get('../../icons/coin.webp').cloneNode();coin.alt='';coin.style.cssText=`left:${(426+i%3*15)/spec.sw*100}%;top:${268/spec.sh*100}%;width:${43/spec.sw*100}%`;coins.appendChild(coin);}
@@ -42,21 +48,21 @@ export function installLighthouse(root,home,onTap) {
   const gradient=beam.querySelector('linearGradient'),paths=[78,55,30].map(()=>{const p=document.createElementNS(ns,'path');p.setAttribute('fill','url(#lighthouse-sweep-light)');beam.appendChild(p);return p;});
   stage.insertBefore(beam,stage.querySelector('.hs-layer'));
   const media=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController();
-  let raf=0,last=null,angle=0,moving=false,disposed=false,busy=false,closeTimer;
-  const timers=new Set(),motions=new Set();
+  let raf=0,last=null,angle=0,moving=false,disposed=false,busy=false,closeTimer,treasureStarted=null;
+  const motions=new Set();
   const draw=()=>{
     const shape=lighthouseBeam(angle);gradient.setAttribute('x2',shape.end[0]);gradient.setAttribute('y2',shape.end[1]);
     paths.forEach((p,i)=>p.setAttribute('d',lighthouseBeam(angle,[78,55,30][i]).path));beam.style.opacity=String(shape.strength);
   };
-  const tick=time=>{if(!moving||disposed)return;if(last!==null)angle=(angle+(time-last)*Math.PI/6000)%(Math.PI*2);last=time;draw();raf=requestAnimationFrame(tick);};
-  const reset=()=>{for(const timer of timers)clearTimeout(timer);timers.clear();clearTimeout(closeTimer);for(const a of motions)a.cancel();motions.clear();busy=false;top.dataset.treasurePose='0';delete top.dataset.opening;};
-  const later=(fn,ms)=>{const timer=setTimeout(()=>{timers.delete(timer);fn();},ms);timers.add(timer);};
+  const tick=time=>{if(!moving||disposed)return;if(last!==null)angle=(angle+(time-last)*Math.PI/6000)%(Math.PI*2);last=time;draw();
+    if(treasureStarted!==null){const pose=String(lighthouseChestPose(time-treasureStarted));if(top.dataset.treasurePose!==pose)top.dataset.treasurePose=pose;}
+    raf=requestAnimationFrame(tick);};
+  const reset=()=>{clearTimeout(closeTimer);for(const a of motions)a.cancel();motions.clear();busy=false;treasureStarted=null;top.dataset.treasurePose='0';delete top.dataset.opening;};
   const react=role=>{
     if(role!==1)return false;
     if(busy)return true;
     onTap();if(!moving)return true;
-    busy=true;top.dataset.opening='true';
-    [[1,80],[2,170],[3,260],[4,350],[5,1420],[6,1540],[7,1670],[0,1800]].forEach(([pose,time])=>later(()=>top.dataset.treasurePose=String(pose),time));
+    busy=true;top.dataset.opening='true';treasureStarted=performance.now();
     const scale=root.querySelector('.hs-back').getBoundingClientRect().width/854;
     root.querySelectorAll('.hs-treasure-coins img').forEach((coin,i)=>{
       const side=i%2?1:-1,turn=i%2?720:-720;

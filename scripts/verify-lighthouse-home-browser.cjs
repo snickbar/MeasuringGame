@@ -13,7 +13,11 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/lighthouse-coast-v2
  assert(await evaluate("!!document.querySelector('.hs-lighthouse-beam')"),'continuous rotating lighthouse beam present');
  assert.equal(await evaluate("document.querySelectorAll('.hs-cup-top,.hs-fx-steam,.hs-fx-beamSweep').length"),0,'cups, steam and old flattened beam are gone');
  assert.equal(await evaluate("document.querySelectorAll('.hs-chest-stack').length"),1);
- assert.equal(await evaluate("document.querySelectorAll('.hs-chest-frame').length"),8);
+ assert.equal(await evaluate("document.querySelectorAll('.hs-chest-frame').length"),16);
+ assert(await evaluate(`(()=>{const z=s=>Number(getComputedStyle(document.querySelector(s)).zIndex);return z('.hs-treasure-top')>z('.hs-chest-stack')&&z('.hs-chest-frame')>z('.hs-chest-fixed-body')})()`),'lid sits in front of fixed chest body and supporting stack');
+ assert(await evaluate(`(()=>{const b=document.querySelector('.hs-chest-fixed-body').getBoundingClientRect(),lid=document.querySelector('.hs-chest-frame').getBoundingClientRect();return lid.bottom>b.top&&lid.bottom-b.top<4})()`),'small intentional overlap remains at lid lip');
+ assert(await evaluate(`(()=>{const boat=document.querySelector('.hs-route[data-critter-index="1"] .hs-crit');return boat.style.getPropertyValue('--ct')==='64%'})()`),'sailboat sits slightly farther offshore');
+ assert(await evaluate(`(()=>{const layers=[...document.querySelectorAll('.hs-layer')],bird=document.querySelector('.hs-route[data-critter-index="0"]');return layers.every(n=>Number(getComputedStyle(n).zIndex)>Number(getComputedStyle(bird).zIndex))})()`),'bird travels behind both big objects');
  assert(await evaluate(`(()=>{const art=document.querySelector('.hs-chest-stack').getBoundingClientRect(),hit=document.querySelector('.hs-tap[data-subject=prop]').getBoundingClientRect();return hit.left<=art.left+1&&hit.right>=art.right-1&&hit.bottom>=art.bottom-1})()`),'tap area covers the wider treasure stack');
  const beamBefore=await evaluate("document.querySelector('.hs-lighthouse-beam path').getAttribute('d')");await new Promise(r=>setTimeout(r,80));
  assert.notEqual(await evaluate("document.querySelector('.hs-lighthouse-beam path').getAttribute('d')"),beamBefore,'beam continuously changes direction');
@@ -30,7 +34,9 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/lighthouse-coast-v2
  assert.equal(await evaluate('buzzes.length'),before+1,'lighthouse keeps tap haptics');
  await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");
  assert.equal(await evaluate('buzzes.length'),before+2,'treasure tap gives haptics');
- await new Promise(r=>setTimeout(r,650));assert.equal(await evaluate("document.querySelector('.hs-treasure-top').dataset.treasurePose"),'4');
+ const bodyBefore=await evaluate("document.querySelector('.hs-chest-fixed-body').getBoundingClientRect().toJSON()");
+ await new Promise(r=>setTimeout(r,650));assert.equal(await evaluate("document.querySelector('.hs-treasure-top').dataset.treasurePose"),'15');
+ assert.deepEqual(await evaluate("document.querySelector('.hs-chest-fixed-body').getBoundingClientRect().toJSON()"),bodyBefore,'chest body stays completely still while lid opens');
  assert.equal(await evaluate("document.querySelectorAll('.hs-treasure-coins img').length"),8);await screenshot('treasure-open-'+width+'.png');
  await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");assert.equal(await evaluate('buzzes.length'),before+2,'repeated taps do not queue');
  await new Promise(r=>setTimeout(r,2800));assert.equal(await evaluate("document.querySelector('.hs-treasure-top').dataset.treasurePose"),'0','chest closes and returns to rest');
