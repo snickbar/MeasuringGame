@@ -20,29 +20,15 @@
 /* Registered drawn frames keep the planted foot still; leg changes reuse one upper body. */
 #home-art[data-scene=birds-bugs] .p-flamingo { transform-origin: 48.3% 98.2%; isolation: isolate; }
 #home-art[data-scene=birds-bugs] .p-fixed-body { z-index: 2; }
-#home-art[data-scene=birds-bugs] .p-standing-leg { z-index: 0; }
+#home-art[data-scene=birds-bugs] .p-standing-leg { z-index: 3; }
 #home-art[data-scene=birds-bugs] .p-leg-frame { z-index: 1; }
-#home-art[data-scene=birds-bugs] .p-wing-frame { z-index: 3; }
-#home-art[data-scene=birds-bugs] .p-leg-frame,
-#home-art[data-scene=birds-bugs] .p-wing-frame { opacity: 0; }
-#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=legs] .p-wing-frame,
-#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=legs] .p-standing-leg,
-#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=wings] .p-fixed-body,
-#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=wings] .p-leg-frame { display: none; }
+#home-art[data-scene=birds-bugs] .p-leg-frame { opacity: 0; }
+#home-art[data-scene=birds-bugs] .p-flamingo-wing { position: absolute; z-index: 0; opacity: 0; transform-origin: 55.743% 53.865%; transform: rotate(-12deg) rotateY(-88deg); }
+#home-art[data-scene=birds-bugs] .p-flamingo-wing svg { display: block; width: 100%; height: 100%; }
 #home-art[data-scene=birds-bugs] [data-fl-frame="0"] .p-fl-frame-0,
 #home-art[data-scene=birds-bugs] [data-fl-frame="1"] .p-fl-frame-1,
 #home-art[data-scene=birds-bugs] [data-fl-frame="2"] .p-fl-frame-2,
-#home-art[data-scene=birds-bugs] [data-fl-frame="3"] .p-fl-frame-3,
-#home-art[data-scene=birds-bugs] [data-fl-frame="4"] .p-fl-frame-4,
-#home-art[data-scene=birds-bugs] [data-fl-frame="5"] .p-fl-frame-5,
-#home-art[data-scene=birds-bugs] [data-fl-frame="6"] .p-fl-frame-6,
-#home-art[data-scene=birds-bugs] [data-fl-frame="7"] .p-fl-frame-7,
-#home-art[data-scene=birds-bugs] [data-fl-frame="8"] .p-fl-frame-8,
-#home-art[data-scene=birds-bugs] [data-fl-frame="9"] .p-fl-frame-9,
-#home-art[data-scene=birds-bugs] [data-fl-frame="10"] .p-fl-frame-10,
-#home-art[data-scene=birds-bugs] [data-fl-frame="11"] .p-fl-frame-11,
-#home-art[data-scene=birds-bugs] [data-fl-frame="12"] .p-fl-frame-12,
-#home-art[data-scene=birds-bugs] [data-fl-frame="13"] .p-fl-frame-13 { opacity: 1; }
+#home-art[data-scene=birds-bugs] [data-fl-frame="3"] .p-fl-frame-3 { opacity: 1; }
 #home-art[data-scene=birds-bugs] .p-ripples i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: url(anim/home-art/home-birds-bugs/ripple-2.webp) center / 100% 100% no-repeat; opacity: 0; animation: pRipple 4.2s ease-out infinite; }
 #home-art[data-scene=birds-bugs] .p-ripples i:nth-child(2) { animation-delay: -1.4s; }
 #home-art[data-scene=birds-bugs] .p-ripples i:nth-child(3) { animation-delay: -2.8s; }

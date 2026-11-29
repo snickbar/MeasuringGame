@@ -1,24 +1,16 @@
-export const FLAMINGO_ART = ['flamingo-body-v3.webp','flamingo-standing-leg-v3.webp',
-  ...Array.from({length:8},(_,i)=>`flamingo-leg-v3-${i}.webp`),
-  ...Array.from({length:14},(_,i)=>`flamingo-wing-v3-${i}.webp`)];
+export const FLAMINGO_LEG_POSES=[0,3,5,7];
+export const FLAMINGO_ART = ['flamingo-body-v3.webp','flamingo-standing-leg-v3.webp','flamingo-up.webp',
+  ...FLAMINGO_LEG_POSES.map(i=>`flamingo-leg-v3-${i}.webp`)];
 
-export function flamingoWingFrame(time) {
-  if(time<560)return Math.max(0,Math.min(13,Math.floor(time/40)));
-  if(time<900)return 13;
-  if(time<1140)return 13-Math.min(3,Math.floor((time-900)/60));
-  if(time<1380)return 10+Math.min(3,Math.floor((time-1140)/60));
-  if(time<1700)return 13;
-  return Math.max(0,13-Math.floor((time-1700)/40));
-}
-
-// Every pose shares one canvas and one planted-foot anchor. Leg changes keep
-// the entire resting upper body still instead of swapping complete birds.
+// The head, body and planted leg never swap. A single wing opens on its joint;
+// only the loose leg uses a small set of drawn steps.
 export function installFlamingo(element,{active,splash}) {
-  let raf=0,hold=0,leg=0,mode='legs',running=false,wingBusy=false,disposed=false;
+  const wing=element.querySelector('.p-flamingo-wing');
+  let raf=0,hold=0,leg=0,mode='legs',running=false,wingBusy=false,disposed=false,wingMotion;
   const show=(kind,frame)=>{mode=kind;element.dataset.flMode=kind;element.dataset.flFrame=String(frame);if(kind==='legs')leg=frame;};
-  const cancel=()=>{cancelAnimationFrame(raf);clearTimeout(hold);hold=0;running=false;};
+  const cancel=()=>{cancelAnimationFrame(raf);clearTimeout(hold);hold=0;wingMotion?.cancel();wingMotion=null;running=false;};
   function legs(to,done=()=>{}) {
-    cancel();const from=leg,start=performance.now(),duration=Math.max(40,Math.abs(to-from)*65);running=true;
+    cancel();const from=leg,start=performance.now(),duration=Math.max(40,Math.abs(to-from)*130);running=true;
     const tick=time=>{
       if(disposed||!active())return;
       const progress=Math.min(1,(time-start)/duration),frame=from+Math.round((to-from)*progress);show('legs',frame);
@@ -26,14 +18,17 @@ export function installFlamingo(element,{active,splash}) {
     };raf=requestAnimationFrame(tick);
   }
   function wingStory() {
-    cancel();const start=performance.now();running=true;show('wings',0);splash();
-    const tick=time=>{
-      if(disposed||!active())return;
-      const elapsed=time-start;
-      if(elapsed>=2300){show('legs',0);running=false;wingBusy=false;return;}
-      const frame=flamingoWingFrame(elapsed);if(element.dataset.flFrame!==String(frame))show('wings',frame);
-      raf=requestAnimationFrame(tick);
-    };raf=requestAnimationFrame(tick);
+    cancel();running=true;show('wings',0);splash();
+    const motion=wing.animate([
+      {transform:'rotate(-12deg) rotateY(-88deg)',opacity:0},
+      {transform:'rotate(-5deg) rotateY(-28deg)',opacity:1,offset:.22},
+      {transform:'rotate(0deg) rotateY(0deg)',opacity:1,offset:.42},
+      {transform:'rotate(-2deg) rotateY(-12deg)',opacity:1,offset:.65},
+      {transform:'rotate(-6deg) rotateY(-40deg)',opacity:1,offset:.84},
+      {transform:'rotate(-12deg) rotateY(-88deg)',opacity:0}
+    ],{duration:1500,easing:'ease-in-out',fill:'both'});
+    wingMotion=motion;
+    motion.onfinish=()=>{if(disposed||wingMotion!==motion)return;wingMotion=null;motion.cancel();show('legs',0);running=false;wingBusy=false;};
   }
   const wings=()=>{
     if(disposed||!active()||wingBusy)return false;
@@ -43,7 +38,7 @@ export function installFlamingo(element,{active,splash}) {
   };
   const swapLegs=()=>{
     if(disposed||!active()||running||hold||wingBusy)return;
-    legs(7,()=>{hold=setTimeout(()=>{hold=0;if(active())legs(0);},4500+Math.random()*2500);});
+    legs(3,()=>{hold=setTimeout(()=>{hold=0;if(active())legs(0);},4500+Math.random()*2500);});
   };
   const stop=()=>{cancel();hold=0;wingBusy=false;show('legs',0);};
   show('legs',0);

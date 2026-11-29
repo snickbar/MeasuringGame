@@ -10,7 +10,7 @@ window.api=await import('./anim/home-scene.mjs');await api.installHomeScene();wi
 </script>`;
 runFixture({html,widths:[320,390,430],height:840,out:'output/flamingo-home-v3',check:async({width,evaluate,screenshot,call,sessionId})=>{
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));assert(await evaluate('window.ready'));
- assert.equal(await evaluate("document.querySelectorAll('.p-wing-frame').length"),14);assert.equal(await evaluate("document.querySelectorAll('.p-leg-frame').length"),8);
+ assert.equal(await evaluate("document.querySelectorAll('.p-wing-frame').length"),0);assert.equal(await evaluate("document.querySelectorAll('.p-leg-frame').length"),4);
  await evaluate(`window.flTime=performance.now();Object.defineProperty(performance,'now',{value:()=>flTime,configurable:true});window.pendingFrames=new Map();window.frameId=0;window.requestAnimationFrame=cb=>{pendingFrames.set(++frameId,cb);return frameId};window.cancelAnimationFrame=id=>pendingFrames.delete(id);window.advance=t=>{flTime=t;const frames=[...pendingFrames.values()];pendingFrames.clear();frames.forEach(fn=>fn(t))};window.flState=()=>{const el=document.querySelector('.p-flamingo');return{mode:el.dataset.flMode,frame:Number(el.dataset.flFrame)}};true`);
  for(const height of [640,740,840]){
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true},sessionId);await new Promise(r=>setTimeout(r,50));
@@ -19,20 +19,20 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/flamingo-home-v3',c
   if(height===840)await screenshot('rest-'+width+'.png');
  }
  const before=await evaluate('buzzes.length');
- const opening=await evaluate(`(()=>{const base=flTime,seen=[],feet=[];document.querySelector('[data-w=flamingo]').click();for(let i=0;i<14;i++){advance(base+i*40+5);seen.push(flState());feet.push(document.querySelector('.p-standing-leg').getBoundingClientRect().toJSON())}return{base,seen,feet}})()`);
+ const opening=await evaluate(`(()=>{const body=document.querySelector('.p-fixed-body').getBoundingClientRect().toJSON(),foot=document.querySelector('.p-standing-leg').getBoundingClientRect().toJSON();document.querySelector('[data-w=flamingo]').click();const a=document.querySelector('.p-flamingo-wing').getAnimations()[0];a.pause();const samples=[];for(const t of [0,330,630,975,1260]){a.currentTime=t;samples.push({body:document.querySelector('.p-fixed-body').getBoundingClientRect().toJSON(),foot:document.querySelector('.p-standing-leg').getBoundingClientRect().toJSON()})}a.currentTime=630;return{body,foot,samples}})()`);
  assert.equal(await evaluate('buzzes.length'),before+1,'flamingo tap retains haptic');
- assert.deepEqual(opening.seen,Array.from({length:14},(_,i)=>({mode:'wings',frame:i})),'all drawn wing poses play in order');await screenshot('wings-open-'+width+'.png');
- for(const foot of opening.feet)assert.deepEqual(foot,opening.feet[0],'planted leg and foot stay anchored throughout the reaction');
- await evaluate("document.querySelector('[data-w=flamingo]').click();true");assert.equal(await evaluate('pendingFrames.size'),1,'repeated tap does not queue another sequence');
- await evaluate(`advance(${opening.base+2320});true`);assert.deepEqual(await evaluate('flState()'),{mode:'legs',frame:0});
+ for(const sample of opening.samples){assert.deepEqual(sample.body,opening.body,'head and body stay fixed during the wing stretch');assert.deepEqual(sample.foot,opening.foot,'planted foot stays fixed');}await screenshot('wings-open-'+width+'.png');
+ await evaluate("document.querySelector('[data-w=flamingo]').click();true");assert.equal(await evaluate("document.querySelector('.p-flamingo-wing').getAnimations().length"),1,'repeated tap does not queue another sequence');
+ await evaluate("document.querySelector('.p-flamingo-wing').getAnimations()[0].finish();true");await new Promise(r=>setTimeout(r,20));assert.deepEqual(await evaluate('flState()'),{mode:'legs',frame:0});
  const body=await evaluate("document.querySelector('.p-fixed-body').getBoundingClientRect().toJSON()");
  const legBase=await evaluate('flTime');
- const stance=await evaluate(`(()=>{startLegSwap();const seen=[];for(let i=0;i<8;i++){advance(${legBase}+i*65+5);seen.push(flState())}return seen})()`);
- assert.deepEqual(stance,Array.from({length:8},(_,i)=>({mode:'legs',frame:i})),'idle stance change includes all in-betweens');
+ const stance=await evaluate(`(()=>{startLegSwap();const seen=[];for(let i=0;i<4;i++){advance(${legBase}+i*130+5);seen.push(flState())}return seen})()`);
+ assert.deepEqual(stance,Array.from({length:4},(_,i)=>({mode:'legs',frame:i})),'idle stance uses just a few consistent leg steps');
  assert.deepEqual(await evaluate("document.querySelector('.p-fixed-body').getBoundingClientRect().toJSON()"),body,'upper body never moves or changes scale during leg change');await screenshot('two-legs-'+width+'.png');
  await evaluate("document.querySelector('[data-w=flamingo]').click();true");const foldBase=await evaluate('flTime');
- await evaluate(`for(let i=0;i<8;i++)advance(${foldBase}+i*65+5);true`);assert.deepEqual(await evaluate('flState()'),{mode:'wings',frame:0},'a wing tap first smoothly folds the free leg');
+ await evaluate(`for(let i=0;i<4;i++)advance(${foldBase}+i*130+5);true`);assert.deepEqual(await evaluate('flState()'),{mode:'wings',frame:0},'a wing tap first smoothly folds the free leg');
  await evaluate("document.documentElement.dataset.motion='reduce';true");await new Promise(r=>setTimeout(r,30));assert.deepEqual(await evaluate('flState()'),{mode:'legs',frame:0});assert.equal(await evaluate('pendingFrames.size'),0,'reduced motion cancels pose playback');
+ assert.equal(await evaluate("document.querySelector('.p-flamingo-wing').getAnimations().length"),0,'reduced motion also cancels the articulated wing');
  const reducedBefore=await evaluate('buzzes.length');await evaluate("document.querySelector('[data-w=flamingo]').click();true");assert.equal(await evaluate('buzzes.length'),reducedBefore+1,'reduced motion keeps tap haptic');assert.equal(await evaluate('pendingFrames.size'),0);
  await evaluate("localStorage.setItem('mg_vibrationEnabled','false');document.querySelector('[data-w=flamingo]').click();true");assert.equal(await evaluate('buzzes.length'),reducedBefore+1);
  console.log('PASS flamingo wing/leg in-betweens, fixed body, tap interruption, phone fit, haptics and reduced motion',width);
