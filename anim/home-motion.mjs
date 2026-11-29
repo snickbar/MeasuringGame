@@ -38,7 +38,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='underwater')files.push('../../items/clownfish.webp','../../items/tropical-fish.webp');
   if(scene==='snacks')files.push('stories/picnic-basket-v2.webp');
   if(scene==='penguin')files.push('stories/polar-bear-walk-v2.webp');
-  if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-jetpack-v3.webp','top/space-fx0-0.webp');
+  if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-fitted-jetpack-v4.webp','top/space-fx0-0.webp');
   if(scene==='make-believe')files.push('stories/rabbit.webp','critter-snacks-a.webp','../../items/daisy.webp');
   if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp');
   if(scene==='dragon')files.push('flying-dragon-parts-v2.webp');

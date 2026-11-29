@@ -1,5 +1,23 @@
 import {installMovingHomeTaps} from './home-moving-taps.mjs';
-import {artCell} from './home-layer-art.mjs';
+
+// Only the newly painted accessory is exposed. Original skin, face, helmet,
+// limbs and every lower alligator remain the original unmodified artwork.
+function fittedJetpack(image,cls,parts){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),defs=document.createElementNS(ns,'defs');
+  svg.setAttribute('viewBox','0 0 853 1843');svg.setAttribute('class',cls);svg.setAttribute('aria-hidden','true');svg.appendChild(defs);
+  if(cls==='hs-space-jetpack-harness'){
+    const protect=document.createElementNS(ns,'clipPath'),rect=document.createElementNS(ns,'rect');protect.id='space-fitted-below-collar';protect.setAttribute('clipPathUnits','userSpaceOnUse');
+    rect.setAttribute('x','0');rect.setAttribute('y','348');rect.setAttribute('width','724');rect.setAttribute('height','1823');protect.appendChild(rect);defs.appendChild(protect);
+  }
+  for(const [name,shift,paths]of parts){
+    const clip=document.createElementNS(ns,'clipPath');clip.id='space-fitted-'+name;clip.setAttribute('clipPathUnits','userSpaceOnUse');
+    for(const d of paths){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('clip-rule','evenodd');clip.appendChild(path);}defs.appendChild(clip);
+    const group=document.createElementNS(ns,'g');group.setAttribute('transform',`translate(${168.81+shift} 34.35) scale(.76 .812)`);
+    if(cls==='hs-space-jetpack-harness')group.setAttribute('clip-path','url(#space-fitted-below-collar)');
+    const art=document.createElementNS(ns,'image');art.setAttribute('href',image.src);art.setAttribute('x','220');art.setAttribute('y','320');art.setAttribute('width','285');art.setAttribute('height','190');art.setAttribute('clip-path',`url(#${clip.id})`);group.appendChild(art);svg.appendChild(group);
+  }
+  return svg;
+}
 
 export function installSpace(root,home,extras,onTap){
   const stage=root.querySelector('.hs-stage'),first=stage.querySelector('.hs-layer'),added=[];
@@ -9,9 +27,20 @@ export function installSpace(root,home,extras,onTap){
   const patch=extras.get('plate-space-v3.webp').cloneNode();patch.className='hs-space-planet-patch';patch.alt='';stage.insertBefore(patch,first);added.push(patch);
   const planet=add('hs-space-planet'),planetArt=extras.get('stories/space-ringed-planet-v3.webp').cloneNode();planetArt.alt='';planet.appendChild(planetArt);
   const pack=document.createElement('div');pack.className='hs-space-jetpack';
-  pack.appendChild(artCell(extras.get('stories/space-jetpack-v3.webp'),[103,62,303,350],[0,0,303,350],{sw:303,sh:350},'hs-space-jetpack-art'));
-  for(let i=0;i<2;i++){const flame=document.createElement('div');flame.className='hs-space-jet-flame';flame.style.cssText=`left:${39+i*30}%;--jet-delay:${i*.08}s`;const art=extras.get('top/space-fx0-0.webp').cloneNode();art.alt='';flame.appendChild(art);pack.appendChild(flame);}
+  const fitted=extras.get('stories/space-fitted-jetpack-v4.webp');
+  pack.appendChild(fittedJetpack(fitted,'hs-space-jetpack-case',[
+    ['case',0,['M419 327 L439 327 Q477 333 487 376 L489 432 L478 462 Q486 482 476 496 Q455 506 428 500 Q411 496 418 474 L425 453 Q441 405 427 364Z']],
+  ]));
+  for(let i=0;i<2;i++){const flame=document.createElement('div');flame.className='hs-space-jet-flame';flame.style.cssText=`left:${59+i*2.4}%;--jet-delay:${i*.08}s`;const art=extras.get('top/space-fx0-0.webp').cloneNode();art.alt='';flame.appendChild(art);pack.appendChild(flame);}
   const hero=root.querySelector('.hs-front .hs-hop');hero.insertBefore(pack,hero.firstChild);added.push(pack);
+  const harness=fittedJetpack(fitted,'hs-space-jetpack-harness',[
+    ['left-strap',12,['M251 346 L281 348 L266 381 L259 411 L258 425 L231 425 L232 405 L239 378 L246 357Z']],
+    ['harness',0,[
+      'M226 414 L268 416 L273 411 L299 411 L307 418 L345 418 L353 422 L355 443 L346 448 L308 447 L303 452 L273 450 L267 446 L231 444 L225 441 L222 433 L223 423Z',
+      'M346 382 C358 353 382 334 402 337 C430 342 440 388 436 421 L435 474 C426 484 390 482 364 468 L345 451 L344 432 L349 411Z M370 392 C379 369 395 351 408 358 C421 372 429 411 417 447 C401 454 380 449 369 438 L368 416Z',
+    ]],
+  ]);
+  hero.insertBefore(harness,hero.querySelector('.hs-waveRest'));added.push(harness);
   add('hs-space-nebula').setAttribute('aria-hidden','true');
   const meteor=add('hs-space-meteor');meteor.setAttribute('aria-hidden','true');meteor.appendChild(document.createElement('i'));
   const hole=add('hs-space-hole'),body=document.createElement('div');body.className='hs-space-hole-body';hole.appendChild(body);

@@ -509,8 +509,8 @@ html[data-motion=reduce] #home-art .hs-space-meteor{display:none}
 #home-art .hs-space-planet-patch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to right,transparent 50%,#000 54%),linear-gradient(to bottom,transparent 72%,#000 75%,#000 93%,transparent 97%);mask-composite:intersect}
 #home-art .hs-space-planet{position:absolute;left:74%;top:67%;width:28%;z-index:1;pointer-events:none}
 #home-art .hs-space-planet>img{display:block;width:100%;height:auto}
-#home-art .hs-space-jetpack{position:absolute;left:55%;top:13%;width:22%;aspect-ratio:303/350;pointer-events:none}
-#home-art .hs-space-jet-flame{position:absolute;top:94%;width:22%;transform-origin:50% 0;opacity:0;pointer-events:none}
+#home-art .hs-space-jetpack,#home-art .hs-space-jetpack-case,#home-art .hs-space-jetpack-harness{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#home-art .hs-space-jet-flame{position:absolute;top:23.8%;width:1.9%;transform-origin:50% 0;opacity:0;pointer-events:none}
 #home-art .hs-space-jet-flame>img{display:block;width:100%;height:auto}
 #home-art[data-reaction~=space-wave] .hs-space-jet-flame{animation:hsSpaceJetPuff 2.2s ease-out var(--jet-delay) 1 both}
 @keyframes hsSpaceJetPuff{0%,8%,58%,87%,100%{opacity:0;transform:scaleY(.2)}14%,22%{opacity:1;transform:scaleY(1)}30%{opacity:.3;transform:scaleY(.6)}40%{opacity:.9;transform:scaleY(.85)}68%{opacity:.8;transform:scaleY(.75)}}
