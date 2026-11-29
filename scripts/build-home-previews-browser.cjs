@@ -2,12 +2,12 @@
 // Convert the resulting PNGs losslessly to anim/home-art/home-thumbs/*.webp.
 const fs=require('fs'),assert=require('assert/strict'),{runFixture}=require('./browser-fixture.cjs');
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
-${['home-fx','home-motion','home-new-scenes','home-idle','home-stories','home-cat-room'].map(n=>'<link rel="stylesheet" href="anim/'+n+'.css">').join('')}
+${['home-fx','home-motion','home-new-scenes','home-idle','home-stories','home-cat-room','home-birds-bugs'].map(n=>'<link rel="stylesheet" href="anim/'+n+'.css">').join('')}
 <style>body{margin:0}#home-screen{position:relative;height:100dvh;overflow:hidden}</style><div id="home-screen" class="active"></div>
 <script type="module">localStorage.setItem('mg_soundEnabled','false');window.api=await import('./anim/home-scene.mjs');await api.installHomeScene();window.ready=true;</script>`;
 runFixture({html,widths:[854],height:1844,out:'output/home-preview-captures',check:async({evaluate,screenshot})=>{
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));
- const specs=[['ants',8000],['town',8000],['corgi',6500],['wheels',10500],['toy-box',0],['giraffe',10000],['underwater',11000],['snacks',9000],['penguin',10000],['make-believe',9000],['cactus',9000],['space',6500],['cat-room',0],['lighthouse',22000]],records=[];
+ const specs=[['ants',8000],['town',8000],['corgi',6500],['wheels',10500],['toy-box',0],['giraffe',10000],['underwater',11000],['snacks',9000],['penguin',10000],['make-believe',9000],['cactus',9000],['space',6500],['cat-room',0],['lighthouse',22000],['birds-bugs',0]],records=[];
  for(const [scene,time]of specs){
   if(process.env.HOME_PREVIEW_SCENE && scene!==process.env.HOME_PREVIEW_SCENE)continue;
   await evaluate(`document.documentElement.dataset.homeScene='${scene}';api.installHomeScene()`);

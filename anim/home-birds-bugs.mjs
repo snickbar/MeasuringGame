@@ -1,10 +1,12 @@
-// Pond home: a flamingo that swaps between standing on one leg and two and spreads its wings when tapped, a stack of nine caterpillars
+// Pond home: a flamingo that smoothly changes legs and unfolds its wings when tapped, a stack of nine caterpillars
 // whose top one blinks, nibbles a leaf and perks up when tapped (a tap lower down makes the stack wobble), plus a frog that croaks and
 // hops between lily pads, a leaping fish, ripples, a dragonfly, swaying reeds and drifting clouds.
 import { place, img, hit, every, watchActive } from './home-worlds-util.mjs';
+import { FLAMINGO_ART, installFlamingo } from './home-flamingo.mjs';
+import { FLAMINGO_BOUNDS } from './home-flamingo-art.mjs';
 const D = 'anim/home-art/home-birds-bugs/';
 export const SIZE = { width: 1029, height: 2222 };
-const NAMES = ['plate', 'flamingo-1', 'flamingo-2', 'flamingo-up', 'caterpillars-base', 'cat-top', 'leaf', 'frog-sit', 'frog-croak', 'frog-jump', 'fish',  'dragonfly-down',
+const NAMES = ['plate', 'caterpillars-base', 'cat-top', 'leaf', 'frog-sit', 'frog-croak', 'frog-jump', 'fish',  'dragonfly-down',
   'reeds-l', 'reeds-r', 'cloud-1', 'cloud-2', 'cloud-3', 'ripple-2'];
 // Position of an image inside a box, in percent of the box.
 const at = (b, x, y, w) => `left:${((x - b.x) / b.w * 100).toFixed(3)}%;top:${((y - b.y) / b.h * 100).toFixed(3)}%;width:${(w / b.w * 100).toFixed(3)}%;`;
@@ -14,10 +16,11 @@ const CAT = { x: 592, y: 847, w: 267, h: 858 }, TOPC = { x: 641, y: 847, w: 193,
 const FROG = { x: 340, y: 1340, w: 180, h: 140 };
 
 export async function build(home, load, current) {
-  await Promise.all(NAMES.map(n => load(D + n + '.webp')));
+  await Promise.all([...NAMES.map(n => load(D + n + '.webp')),...FLAMINGO_ART.map(file=>load(D+file))]);
   if (!current()) return null;
   const root = document.createElement('div');
   root.id = 'home-art'; root.dataset.scene = 'birds-bugs';
+  const flamingoArt=(file,cls,box)=>img(D+file,cls,at(FL,FL.x+box[0],FL.y+box[1],box[2]));
   const eye = (cx, cy) => `<i class="p-lid" style="left:${((cx - 11 - 49) / TOPC.w * 100).toFixed(2)}%;top:${((cy - 11) / TOPC.h * 100).toFixed(2)}%;width:${(22 / TOPC.w * 100).toFixed(2)}%;height:${(22 / TOPC.h * 100).toFixed(2)}%"></i>`;
   root.innerHTML = `<div class="hs-stage">
     ${img(D + 'plate.webp', 'hs-plate')}
@@ -27,13 +30,18 @@ export async function build(home, load, current) {
     <div class="p-ripples" style="${place(FOOT.x - 80, FOOT.y - 22, 160, 44)}"><i></i><i></i><i></i></div>
     <div class="p-frog" style="${place(FROG.x, FROG.y, FROG.w, FROG.h)}" data-pose="sit">${img(D + 'frog-sit.webp', 'p-fr p-fr-sit', at(FROG, 388, 1393, 75))}${img(D + 'frog-croak.webp', 'p-fr p-fr-croak', at(FROG, 388, 1389, 75))}${img(D + 'frog-jump.webp', 'p-fr p-fr-jump', at(FROG, 375, 1380, 101))}</div>
     <div class="p-fish" style="${place(380, 1570, 75, 36)}">${img(D + 'fish.webp')}</div>
-    <div class="p-flamingo" data-pose="one" style="${place(FL.x, FL.y, FL.w, FL.h)}">${img(D + 'flamingo-1.webp', 'p-fl p-fl-one', at(FL, 68, 829, 428))}${img(D + 'flamingo-2.webp', 'p-fl p-fl-two', at(FL, 69, 827, 426))}${img(D + 'flamingo-up.webp', 'p-fl p-fl-up', at(FL, 68, 681, 485))}</div>
+    <div class="p-flamingo" data-fl-mode="legs" data-fl-frame="0" style="${place(FL.x, FL.y, FL.w, FL.h)}">
+      ${flamingoArt('flamingo-body-v3.webp','p-fixed-body',FLAMINGO_BOUNDS.body)}
+      ${flamingoArt('flamingo-standing-leg-v3.webp','p-standing-leg',FLAMINGO_BOUNDS.standing)}
+      ${Array.from({length:8},(_,i)=>flamingoArt(`flamingo-leg-v3-${i}.webp`,`p-leg-frame p-fl-frame-${i}`,FLAMINGO_BOUNDS.legs)).join('')}
+      ${Array.from({length:14},(_,i)=>flamingoArt(`flamingo-wing-v3-${i}.webp`,`p-wing-frame p-fl-frame-${i}`,FLAMINGO_BOUNDS.wings)).join('')}
+    </div>
     <div class="p-stack" style="${place(CAT.x, CAT.y, CAT.w, CAT.h)}">
       ${img(D + 'caterpillars-base.webp', 'p-base')}
       <div class="p-top" style="${at(CAT, TOPC.x, TOPC.y, TOPC.w)}height:${(TOPC.h / CAT.h * 100).toFixed(3)}%">${img(D + 'cat-top.webp', 'p-top-img')}${eye(80, 76)}${eye(127, 83)}${img(D + 'leaf.webp', 'p-leaf', 'left:-12%;top:38%;width:28%')}</div>
     </div>
     ${img(D + 'reeds-r.webp', 'p-reeds p-reeds-r', place(800, 1295, 250))}
-    ${hit('flamingo', 60, 830, 480, 860, 'Make the flamingo spread its wings')}
+    ${hit('flamingo', 40, 680, 540, 1010, 'Make the flamingo spread its wings')}
     ${hit('top', 641, 847, 193, 200, 'Make the top caterpillar perk up')}
     ${hit('stack', 600, 1040, 270, 670, 'Wobble the caterpillar stack')}
     ${hit('frog', 380, 1385, 90, 80, 'Make the frog hop')}
@@ -46,14 +54,7 @@ export async function build(home, load, current) {
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
     const flag = (el, key, ms) => { el.dataset[key] = ''; clearTimeout(el['_' + key]); el['_' + key] = later(() => { delete el.dataset[key]; }, ms); };
     let busy = false, hopping = false;
-    // Flamingo: now and then it swaps legs; a tap spreads its wings (with a bounce and a ring of ripples).
-    function swapLegs() { if (fl.dataset.pose === 'up') return; const two = fl.dataset.pose === 'one'; fl.dataset.pose = two ? 'two' : 'one'; if (two) later(() => { if (fl.dataset.pose === 'two') fl.dataset.pose = 'one'; }, 4500 + Math.random() * 2500); }
-    function wings() {
-      if (fl.dataset.pose === 'up') return; fl.dataset.pose = 'up';
-      fl.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-1.2%)', offset: .18 }, { transform: 'translateY(.2%)', offset: .4 }, { transform: 'translateY(-.6%)', offset: .62 }, { transform: 'translateY(0)' }], { duration: 1300, easing: 'ease-out' });
-      splash(); later(splash, 500);
-      later(() => { fl.dataset.pose = 'one'; }, 2600);
-    }
+    const flamingo=installFlamingo(fl,{active:()=>gate.isActive(),splash});
     function splash() { ripples.dataset.burst = ''; flag(ripples, 'burst', 1500); }
     // Top caterpillar: blinks, now and then nibbles a leaf, and perks up when tapped.
     const WOBBLE = [{ transform: 'rotate(0)' }, { transform: 'rotate(-2.4deg)', offset: .14 }, { transform: 'rotate(2.2deg)', offset: .32 }, { transform: 'rotate(-1.5deg)', offset: .5 }, { transform: 'rotate(1deg)', offset: .68 }, { transform: 'rotate(-.4deg)', offset: .84 }, { transform: 'rotate(0)' }];
@@ -99,9 +100,10 @@ export async function build(home, load, current) {
     }
     function scatter() { flyers.forEach(f => { clearTimeout(f.t); dash(f, true); }); }
     root.addEventListener('click', e => {
-      const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || !gate.isActive()) return;
+      const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || document.hidden || !home.classList.contains('active')) return;
       play(kind === 'frog' || kind === 'reeds' ? 1 : 0);
-      if (kind === 'flamingo') wings();
+      if(!gate.isActive())return;
+      if (kind === 'flamingo') flamingo.wings();
       else if (kind === 'top') perk();
       else if (kind === 'stack') { wobble(); if (!busy) flag(top, 'blink', 260); }
       else if (kind === 'frog') (Math.random() < .5 ? hop : croak)();
@@ -111,15 +113,15 @@ export async function build(home, load, current) {
       if (on) {
         stops.push(every(2800, 5200, () => flag(top, 'blink', 190)));
         stops.push(every(14000, 22000, nibble));
-        stops.push(every(7000, 12000, swapLegs));
+        stops.push(every(7000, 12000, flamingo.swapLegs));
         stops.push(every(8000, 14000, croak));
         stops.push(every(16000, 26000, hop));
         stops.push(every(12000, 20000, leap));
         flyers.forEach((f, i) => { f.live = true; later(() => dash(f), 300 + i * 450); });
         stops.push(every(5000, 9000, splash));
-      } else { flyers.forEach(f => { f.live = false; clearTimeout(f.t); }); stops.splice(0).forEach(s => s()); stopSound(); }
+      } else { flamingo.stop();flyers.forEach(f => { f.live = false; clearTimeout(f.t); }); stops.splice(0).forEach(s => s()); stopSound(); }
     });
-    return () => { gate.stop(); stops.forEach(s => s()); timers.forEach(clearTimeout); };
+    return () => { gate.stop();flamingo.cleanup(); stops.forEach(s => s()); timers.forEach(clearTimeout); };
   }
   return { root, stage: root.firstElementChild, start, size: SIZE };
 }

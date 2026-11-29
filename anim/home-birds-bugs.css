@@ -17,10 +17,32 @@
 #home-art[data-scene=birds-bugs] .p-reeds-l { animation: pReed 5.4s ease-in-out infinite; }
 #home-art[data-scene=birds-bugs] .p-reeds-r { animation: pReed 6.3s ease-in-out -2s infinite; }
 #home-art[data-scene=birds-bugs] [data-rustle] .p-reeds { animation-duration: .6s; }
-/* Flamingo: a pose swap (one leg, two legs, wings out); the picture that is not showing is hidden, never faded over the other */
-#home-art[data-scene=birds-bugs] .p-flamingo { transform-origin: 48.3% 98.2%; animation: pFlamingo 6s ease-in-out infinite; }
-#home-art[data-scene=birds-bugs] .p-fl { opacity: 0; }
-#home-art[data-scene=birds-bugs] .p-flamingo[data-pose=one] .p-fl-one, #home-art[data-scene=birds-bugs] .p-flamingo[data-pose=two] .p-fl-two, #home-art[data-scene=birds-bugs] .p-flamingo[data-pose=up] .p-fl-up { opacity: 1; }
+/* Registered drawn frames keep the planted foot still; leg changes reuse one upper body. */
+#home-art[data-scene=birds-bugs] .p-flamingo { transform-origin: 48.3% 98.2%; isolation: isolate; }
+#home-art[data-scene=birds-bugs] .p-fixed-body { z-index: 2; }
+#home-art[data-scene=birds-bugs] .p-standing-leg { z-index: 0; }
+#home-art[data-scene=birds-bugs] .p-leg-frame { z-index: 1; }
+#home-art[data-scene=birds-bugs] .p-wing-frame { z-index: 3; }
+#home-art[data-scene=birds-bugs] .p-leg-frame,
+#home-art[data-scene=birds-bugs] .p-wing-frame { opacity: 0; }
+#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=legs] .p-wing-frame,
+#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=legs] .p-standing-leg,
+#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=wings] .p-fixed-body,
+#home-art[data-scene=birds-bugs] .p-flamingo[data-fl-mode=wings] .p-leg-frame { display: none; }
+#home-art[data-scene=birds-bugs] [data-fl-frame="0"] .p-fl-frame-0,
+#home-art[data-scene=birds-bugs] [data-fl-frame="1"] .p-fl-frame-1,
+#home-art[data-scene=birds-bugs] [data-fl-frame="2"] .p-fl-frame-2,
+#home-art[data-scene=birds-bugs] [data-fl-frame="3"] .p-fl-frame-3,
+#home-art[data-scene=birds-bugs] [data-fl-frame="4"] .p-fl-frame-4,
+#home-art[data-scene=birds-bugs] [data-fl-frame="5"] .p-fl-frame-5,
+#home-art[data-scene=birds-bugs] [data-fl-frame="6"] .p-fl-frame-6,
+#home-art[data-scene=birds-bugs] [data-fl-frame="7"] .p-fl-frame-7,
+#home-art[data-scene=birds-bugs] [data-fl-frame="8"] .p-fl-frame-8,
+#home-art[data-scene=birds-bugs] [data-fl-frame="9"] .p-fl-frame-9,
+#home-art[data-scene=birds-bugs] [data-fl-frame="10"] .p-fl-frame-10,
+#home-art[data-scene=birds-bugs] [data-fl-frame="11"] .p-fl-frame-11,
+#home-art[data-scene=birds-bugs] [data-fl-frame="12"] .p-fl-frame-12,
+#home-art[data-scene=birds-bugs] [data-fl-frame="13"] .p-fl-frame-13 { opacity: 1; }
 #home-art[data-scene=birds-bugs] .p-ripples i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: url(anim/home-art/home-birds-bugs/ripple-2.webp) center / 100% 100% no-repeat; opacity: 0; animation: pRipple 4.2s ease-out infinite; }
 #home-art[data-scene=birds-bugs] .p-ripples i:nth-child(2) { animation-delay: -1.4s; }
 #home-art[data-scene=birds-bugs] .p-ripples i:nth-child(3) { animation-delay: -2.8s; }
@@ -46,7 +68,6 @@
 #home-art[data-scene=birds-bugs] .w-hit:focus-visible { outline: 2px solid #4a2c12; outline-offset: 3px; }
 @keyframes pDrift { from { transform: translateX(-4%); } to { transform: translateX(6%); } }
 @keyframes pReed { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(2deg); } }
-@keyframes pFlamingo { 0%,100% { transform: rotate(-.5deg); } 50% { transform: rotate(.7deg); } }
 @keyframes pRipple { 0% { opacity: 0; transform: scale(.35); } 15% { opacity: .75; } 100% { opacity: 0; transform: scale(1.5); } }
 @keyframes pSquirm { 0%,100% { transform: rotate(-.5deg) scale(1.004, .996); } 33% { transform: rotate(.5deg) scale(.998, 1.003); } 66% { transform: rotate(-.2deg) scale(1.003, .998); } }
 @keyframes pLeaf { 0% { transform: scale(0) rotate(-30deg); } 12% { transform: scale(1) rotate(-8deg); } 70% { transform: scale(.85) rotate(-6deg); } 80% { transform: scale(.6) rotate(-6deg); } 88% { transform: scale(.35) rotate(-6deg); } 95% { transform: scale(.15) rotate(-6deg); } 100% { transform: scale(0) rotate(-6deg); } }

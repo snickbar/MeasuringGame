@@ -2,6 +2,17 @@
 
 Saved November 1, 2026. The first ambient-movement pass is implemented below; later ideas remain discussion only.
 
+## Current Home polish pass — November 29
+
+Keep two tracks active: finish the remaining scenery/tappable improvements, and smooth the large foreground characters' abrupt pose changes. Do not replace the broader scenery work with a small-critter-only animation pass. Review one scene at a time, preserve approved compositions and character identities, keep haptic feedback, honor reduced motion, and refresh the Style preview whenever the scene changes.
+
+- The recent scenery pass is published for Backyard, Town, Dog Park, Launch Pad, Playroom, Safari, Underwater, Picnic, Arctic, Make Believe, Western, Space, Cat Room and Seaside.
+- Seaside now has treasure chests, a rocky shoreline, a single moving sailboat, a continuous beam that accelerates on tap, and sixteen registered lid poses over a fixed chest body. Old unused chest poses stay in source but no longer ship. New lid/body artwork totals 761,702 bytes versus 637,620 bytes for the replaced set: 124,082 bytes net artwork growth.
+- Pond / flamingo now uses fourteen drawn wing poses and eight lower-leg poses, with a reused stationary planted leg, a fixed upper body for stance changes, corrected torso anchors and reversible transitions. Tapping during a two-leg stance first folds the loose leg before the wing reaction. Reduced motion, haptics and scene cleanup remain supported, and the Style preview is refreshed. Superseded still poses remain in source but no longer ship. This larger character's cropped lossless artwork totals 3,136,998 bytes versus 121,548 bytes for the old three stills (3,015,450 bytes net artwork growth); do not assume the chest lid's much smaller cost applies to every foreground character.
+- Still to review for the newer general scenery pass: Garden, Beach, Kitchen, Workshop Yard, Kingdom and Holiday Mixup. Start from existing effects rather than treating these as blank scenes; Beach already has its cruise ship and dolphin, for example. Proposed additions need the same scene-by-scene review as earlier changes.
+- Jungle, Zoo, Fireside and Rec Room were already described as satisfactory by the user; their absence from the recent preview refresh list does not mean they need a redesign. They can still receive targeted foreground animation fixes where a pose change is visibly abrupt.
+- For subsequent animation work, prioritize the large main subjects over tiny background animals. Use extra drawn frames for changing silhouettes or anatomy; preserve continuous motion for simple spins, sweeps and sways. Reuse the same frame sequence in reverse where appropriate, register all frames to common anchors, and measure the size change rather than defaulting every action to sixteen frames.
+
 ## Implemented ambient pass
 
 - Kitchen: separate utensils sway from fixed peg holes; the clean wall has no duplicate tools.
