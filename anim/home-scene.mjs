@@ -211,7 +211,8 @@ async function buildHomeScene(home, scene, current) {
         const img = rigImgs.get(q.file).cloneNode(); img.className = "hs-rig hs-" + q.anim; img.alt = ""; at(img, q);
         img.style.transformOrigin = q.ox + "% " + q.oy + "%";
         const part = decorateHomePart(scene, img, q, extras);
-        if (q.z === "back") hop.insertBefore(part, hop.firstChild); else hop.appendChild(part);
+        const owner=heroDetails.flyer || hop;
+        if (q.z === "back") owner.insertBefore(part, owner.firstChild); else owner.appendChild(part);
       });
       (rig.fx || []).filter((q) => !(cfg.dropFx && cfg.dropFx.includes(q.anim))).forEach((q) => {
         // Effect frames (flame, steam, sparkle...): a box holding every frame; the frames take turns, the box itself rises, pulses or glints.

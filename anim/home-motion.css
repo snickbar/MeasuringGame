@@ -304,8 +304,8 @@ html[data-motion=reduce] #home-art .hs-sheen,html[data-motion=reduce] #home-art 
 #home-art .hs-lady-right { clip-path:inset(0 0 0 50%);transform-origin:53% 75%;animation:hsLadyRight 12.4s ease-in-out infinite; }
 @keyframes hsLadyLeft { 0%,54%,85%,100% { transform:rotate(0) rotateY(0); } 61%,73% { transform:rotate(-9deg) rotateY(28deg); } 67%,79% { transform:rotate(-2deg) rotateY(8deg); } }
 @keyframes hsLadyRight { 0%,54%,85%,100% { transform:rotate(0) rotateY(0); } 61%,73% { transform:rotate(9deg) rotateY(-28deg); } 67%,79% { transform:rotate(2deg) rotateY(-8deg); } }
-#home-art[data-reaction~=ladybug-flutter] .hs-lady-left { animation:hsLadyLeft 1.8s ease-in-out 1; }
-#home-art[data-reaction~=ladybug-flutter] .hs-lady-right { animation:hsLadyRight 1.8s ease-in-out 1; }
+#home-art[data-reaction~=ladybug-flutter] .hs-lady-left { animation:hsGardenLadyLeftTap 1.8s ease-in-out 1; }
+#home-art[data-reaction~=ladybug-flutter] .hs-lady-right { animation:hsGardenLadyRightTap 1.8s ease-in-out 1; }
 /* Whole routes mirror between crossings while sprites face the new direction. */
 #home-art .hs-route { position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%; }
 #home-art .hs-bidirectional { animation:hsRouteDirection calc(var(--cs) * 2) steps(1,end) var(--cd) infinite; }
@@ -533,18 +533,37 @@ html[data-motion=reduce] #home-art .hs-space-meteor{display:none}
 #home-art[data-reaction~=space-wave] .hs-space-jet-flame{animation:hsSpaceJetPuff 2.2s ease-out var(--jet-delay) 1 both}
 @keyframes hsSpaceJetPuff{0%,8%,58%,87%,100%{opacity:0;transform:scaleY(.2)}14%,22%{opacity:1;transform:scaleY(1)}30%{opacity:.3;transform:scaleY(.6)}40%{opacity:.9;transform:scaleY(.85)}68%{opacity:.8;transform:scaleY(.75)}}
 
-/* Garden polish: all new scenery/ground visitors remain behind the subjects. */
+/* Garden polish: the new scenery and garden tools remain behind the subjects. */
 #home-art[data-scene=sunflower] .hs-layer{z-index:2}
 #home-art .hs-garden-details{position:absolute;inset:0;z-index:1;pointer-events:none}
 #home-art .hs-garden-shed,#home-art .hs-garden-can,#home-art .hs-garden-planter{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 #home-art .hs-garden-body{position:relative;width:100%;transform-origin:35% 95%}
 #home-art .hs-garden-body>img{display:block;width:100%;height:auto}
 #home-art .hs-garden-shed .hs-garden-body{max-height:100%}
-#home-art .hs-garden-snail{position:absolute;left:-13%;top:79%;width:11%;animation:hsGardenSnail 58s linear -6s infinite;pointer-events:none}
-#home-art .hs-garden-snail .hs-garden-body{transform-origin:50% 100%}
 #home-art .hs-garden-water-hit{inset:0;min-height:44px}
-#home-art .hs-garden-snail .hs-moving-hit{left:50%!important;top:50%!important;transform:translate(-50%,-50%);min-width:44px;min-height:44px}
 #home-art .hs-garden-water{position:absolute;left:87%;top:76.4%;width:1px;height:1px;pointer-events:none}
 #home-art .hs-garden-water i{position:absolute;width:3px;height:5px;border-radius:60% 60% 70% 70%;background:#b5edff;border:1px solid #4ba7cb;opacity:0}
-@keyframes hsGardenSnail{0%,5%{opacity:0;transform:translateX(0)}8%{opacity:1}88%{opacity:1;transform:translateX(calc(var(--sw) * 1.26))}92%,100%{opacity:0;transform:translateX(calc(var(--sw) * 1.26))}}
 #home-art .hs-garden-tools{position:absolute;inset:0;pointer-events:none}
+
+/* The independent top ladybug blinks normally, then winks and briefly hovers. */
+#home-art .hs-garden-lady-top{position:absolute;inset:0;pointer-events:none}
+#home-art .hs-garden-lady-body,#home-art .hs-garden-lady-face,#home-art .hs-garden-lady-support{position:absolute;display:block;max-width:none}
+#home-art .hs-lady-face-open{opacity:1;animation:hsGardenEyesOpen 6.7s steps(1,end) infinite}
+#home-art .hs-lady-face-blink{opacity:0;animation:hsGardenEyesBlink 6.7s steps(1,end) infinite}
+#home-art .hs-lady-face-wink{opacity:0}
+@keyframes hsGardenEyesOpen{0%,93%,97%,100%{opacity:1}94%,96%{opacity:0}}
+@keyframes hsGardenEyesBlink{0%,93%,97%,100%{opacity:0}94%,96%{opacity:1}}
+#home-art[data-reaction~=ladybug-flutter] .hs-lady-face-open,#home-art[data-reaction~=ladybug-flutter] .hs-lady-face-blink{animation:none;opacity:0}
+#home-art[data-reaction~=ladybug-flutter] .hs-lady-face-wink{opacity:1}
+#home-art[data-reaction~=ladybug-flutter] .hs-garden-lady-top{animation:hsGardenLadyLift 1.8s ease-in-out 1}
+@keyframes hsGardenLadyLift{0%,100%{transform:translateY(0)}16%,32%{transform:translateY(-1.7%)}42%,64%{transform:translateY(-1.45%)}74%{transform:translateY(-1.65%)}88%{transform:translateY(-.5%)}}
+@keyframes hsGardenLadyLeftTap{0%,100%{transform:rotate(-4deg) rotateY(82deg)}12%,32%,52%,72%{transform:rotate(-32deg) rotateY(-12deg)}22%,42%,62%,82%{transform:rotate(-4deg) rotateY(48deg)}}
+@keyframes hsGardenLadyRightTap{0%,100%{transform:rotate(4deg) rotateY(-82deg)}12%,32%,52%,72%{transform:rotate(32deg) rotateY(12deg)}22%,42%,62%,82%{transform:rotate(4deg) rotateY(-48deg)}}
+
+#home-art .hs-garden-lady-top .hs-lady-wings{opacity:0}
+#home-art .hs-garden-lady-top .hs-lady-left{animation:none;transform:rotate(-4deg) rotateY(82deg)}
+#home-art .hs-garden-lady-top .hs-lady-right{animation:none;transform:rotate(4deg) rotateY(-82deg)}
+#home-art[data-reaction~=ladybug-flutter] .hs-garden-lady-top .hs-lady-left{animation:hsGardenLadyLeftTap 1.8s ease-in-out 1}
+#home-art[data-reaction~=ladybug-flutter] .hs-garden-lady-top .hs-lady-right{animation:hsGardenLadyRightTap 1.8s ease-in-out 1}
+#home-art[data-reaction~=ladybug-flutter] .hs-garden-lady-top .hs-lady-wings{animation:hsGardenLadyWingReveal 1.8s ease-in-out 1}
+@keyframes hsGardenLadyWingReveal{0%,100%{opacity:0}8%,86%{opacity:1}}

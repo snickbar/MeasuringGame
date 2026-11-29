@@ -18,6 +18,7 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/garden-home-v1',che
   const boxes=await evaluate(`(()=>{const tiles=[...document.querySelectorAll('#home-btn-row .home-tile')].map(e=>e.getBoundingClientRect());return [...document.querySelectorAll('.hs-garden-water-hit')].map(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width*.7,r.y+r.height*.5);return{left:r.left,right:r.right,bottom:r.bottom,tile:tiles.at(-1).top,reachable:hit===e,subject:hit?.dataset.subject,cls:hit?.className}})})()`);
   for(const box of boxes){assert(box.left>=0&&box.right<=width);assert(box.bottom<box.tile,'tap does not cover a game tile');assert(box.reachable,'garden tap reachable '+JSON.stringify({width,height,...box}))}
  }
+ assert.equal(await evaluate("document.querySelectorAll('.hs-garden-snail').length"),0);
  assert(await evaluate("Number(getComputedStyle(document.querySelector('.hs-garden-details')).zIndex)<Number(getComputedStyle(document.querySelector('.hs-front')).zIndex)"));
  await screenshot('garden-'+width+'.png');
  const before=await evaluate('buzzes.length');
@@ -30,9 +31,9 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/garden-home-v1',che
  assert(await evaluate("[...document.querySelectorAll('.hs-garden-water i')].some(e=>Number(getComputedStyle(e).opacity)>0)"),'water is visible during pour');
  await screenshot('watering-'+width+'.png');
  await evaluate("document.querySelector('.hs-garden-can .hs-garden-body').getAnimations()[0].finish();true");await new Promise(r=>setTimeout(r,20));assert(await evaluate("!document.querySelector('.hs-garden-details').dataset.watering"));
- for(const subject of ['garden-bee','garden-butterfly','garden-snail']){
+ for(const subject of ['garden-bee','garden-butterfly']){
   const initial=await evaluate('buzzes.length');await evaluate(`document.querySelector('[data-subject="${subject}"]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true`);assert.equal(await evaluate('buzzes.length'),initial+1);
-  assert(await evaluate(`document.querySelector('[data-subject="${subject}"]').closest('.hs-garden-snail,.hs-route').dataset.reacting==='true'`));
+  assert(await evaluate(`document.querySelector('[data-subject="${subject}"]').closest('.hs-route').dataset.reacting==='true'`));
  }
  assert(await evaluate("[...document.querySelectorAll('.hs-route[data-critter-index=\"0\"] .hs-fxf')].some(e=>e.getAnimations().some(a=>a.playbackRate>1))"),'bee wings speed up');
  await evaluate("document.documentElement.dataset.motion='reduce';true");await new Promise(r=>setTimeout(r,30));

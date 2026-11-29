@@ -1,3 +1,4 @@
+import {decorateGardenLadybug} from './home-garden-ladybug.mjs';
 import { HOME_LAYER_PLACEMENTS, assembleHomeProp, artCell } from './home-layer-art.mjs';
 import { HOME_LAYER_SHEETS } from './home-layer-sheets.mjs';
 import { decorateNewHomeProp, decorateNewHomeHero } from './home-new-scenes.mjs';
@@ -26,7 +27,7 @@ export const HOME_MOTION = {
 };
 export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map(([scene]) => {
   const p=HOME_LAYER_PLACEMENTS[scene], files=p?[HOME_LAYER_SHEETS[p.id].file]:[];
-  if(scene==='sunflower')files.push(...['shed','snail','watering-can','planter'].map(name=>`stories/garden-${name}-v1.webp`));
+  if(scene==='sunflower')files.push(...['shed','watering-can','planter'].map(name=>`stories/garden-${name}-v1.webp`),...['body','open','blink','wink','support'].map(name=>`stories/garden-lady-${name}-v2.webp`));
   if(scene==='ants')files.push('stories/helper-ants.webp');
   if(scene==='lighthouse')files.push('stories/lighthouse-chests-v3.webp','stories/lighthouse-chest-body-v4.webp',...Array.from({length:16},(_,i)=>`stories/lighthouse-lid-v4-${i}.webp`),'../../icons/coin.webp');
   if(scene==='town')files.push('stories/mail-van.webp');
@@ -169,6 +170,7 @@ export function decorateHomePart(scene, img, q, extras) {
 }
 
 export function decorateHomeHero(scene, { hop, img, base, W, H, extras }) {
+  if(scene==='sunflower')return decorateGardenLadybug({hop,img,base,W,H,extras});
   const added=decorateNewHomeHero(scene,{hop,img,extras});if(added)return added;
   if (scene === "house") for (let i = 0; i < 5; i++) { const bubble = document.createElement("i"); bubble.className = "hs-soda-bubble"; bubble.style.setProperty("--bi", i); hop.appendChild(bubble); }
   if (scene === "town") {

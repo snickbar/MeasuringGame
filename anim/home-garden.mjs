@@ -2,7 +2,7 @@ import {installMovingHomeTaps} from './home-moving-taps.mjs';
 import {watchActive} from './home-worlds-util.mjs';
 
 // Keep the approved foreground artwork and its positions. New scenery and the
-// visitor share a background layer, so they cannot cover the sunflower/stack.
+// props share a background layer, so they cannot cover the sunflower/stack.
 export function installGarden(root,home,extras,onTap){
   const stage=root.querySelector('.hs-stage'),added=[];
   const layer=document.createElement('div');layer.className='hs-garden-details';
@@ -16,7 +16,6 @@ export function installGarden(root,home,extras,onTap){
   make('shed','hs-garden-shed',[280,785,180,127]);
   const can=make('watering-can','hs-garden-can',[535,1160,90,72]);
   const planter=make('planter','hs-garden-planter',[624,1158,73,74]);
-  const snail=make('snail','hs-garden-snail');
   const water=document.createElement('div');water.className='hs-garden-water';layer.appendChild(water);
   const tools=document.createElement('div');tools.className='hs-garden-tools';layer.appendChild(tools);tools.append(can,planter,water);
   const drops=Array.from({length:15},(_,i)=>{
@@ -72,8 +71,7 @@ export function installGarden(root,home,extras,onTap){
   const stopMoving=installMovingHomeTaps(root,home,onTap,[
     {selector:'.hs-route[data-critter-index="0"]',subject:'garden-bee',label:'Make the bee flutter and bob',bounds:[.19,.1172,.6285,.7734],bug:true,speedSelector:'.hs-fxf',speed:2.5},
     {selector:'.hs-route[data-critter-index="1"]',subject:'garden-butterfly',label:'Make the butterfly flutter and bob',bounds:[106/1374,104/1145,1223/1374,962/1145],bug:true},
-    {selector:'.hs-garden-snail',body:'.hs-garden-body',subject:'garden-snail',label:'Give the little snail a gentle wiggle',bounds:[0,0,1,1],origin:'50% 100%',duration:1100,
-      keyframes:[0,-3,2,-1,0].map(deg=>({transform:`rotate(${deg}deg)`,easing:'ease-in-out'}))},
+
   ]);
   return()=>{reset();gate.stop();sizing.disconnect();bindings.forEach(stop=>stop());stopMoving();added.forEach(node=>node.remove());};
 }
