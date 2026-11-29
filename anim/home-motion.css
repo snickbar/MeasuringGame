@@ -482,3 +482,12 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 
 /* Foreground flowers stay visible beside the subjects, with their own tap targets. */
 #home-art .hs-unicorn-flower .hs-moving-hit{z-index:6}
+#home-art[data-scene=cactus] .hs-layer{z-index:3}
+#home-art[data-scene=cactus] .hs-route{z-index:2}
+#home-art .hs-western-haze{position:absolute;left:0;top:25%;width:100%;height:43%;pointer-events:none;background:linear-gradient(0deg,#eeabc755, #c5a5df55 48%,transparent 100%);opacity:.3;animation:hsWesternHaze 28s ease-in-out infinite}
+#home-art .hs-western-dust{position:absolute;left:0;top:58%;width:58%;aspect-ratio:500/120;pointer-events:none;opacity:0;animation:hsWesternDust 32s linear -6s infinite}
+#home-art .hs-western-dust svg{display:block;width:100%;height:100%}
+@keyframes hsWesternHaze{0%,100%{opacity:.25}50%{opacity:.6}}
+@keyframes hsWesternDust{0%,18%{opacity:0;transform:translateX(calc(var(--sw)*-.65))}24%{opacity:.75}60%{opacity:.75}72%,100%{opacity:0;transform:translateX(calc(var(--sw)*1.2))}}
+html[data-motion=reduce] #home-art .hs-western-dust{display:none}
+@media(prefers-reduced-motion:reduce){#home-art .hs-western-dust{display:none}#home-art .hs-western-haze{animation:none;opacity:.3}}
