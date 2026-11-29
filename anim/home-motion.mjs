@@ -1,3 +1,4 @@
+import {decorateKitchenFridge} from './home-kitchen.mjs';
 import {decorateToyCubes} from './home-cubes.mjs';
 import {decorateBeachOysters,oysterOpening} from './home-beach-oysters.mjs';
 import {decorateGardenLadybug} from './home-garden-ladybug.mjs';
@@ -36,7 +37,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='toy-box')files.push('stories/toy-cubes-short-v2.webp','refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');
   if(scene==='house')files.push('refined/mouse-cheese-walk.webp','fridge-clean-v2.webp','fridge-magnets-v2.webp');
-  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp');
+  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v1.webp');
   if(scene==='wheels')files.push('stories/rider.webp','stories/launch-props.webp');
   if(scene==='toy-box')files.push('stories/jack.webp','stories/jack-lid-open-v2.webp');
   if(scene==='toy-box')files.push('stories/playroom-shelf.webp');
@@ -96,22 +97,7 @@ export function decorateHomeProps(scene, { hop, img, spec, extras }) {
   if(scene==='toy-box')return decorateToyCubes({hop,img,spec,extras});
   if(scene==='lighthouse')return decorateLighthouseTreasure({hop,img,spec,extras});
   const added=decorateNewHomeProp(scene,{hop,img,extras});if(added)return added;
-  if(scene==='house'){
-    img.hidden=true;img.style.display='none';
-    const clean=artCell(extras.get('fridge-clean-v2.webp'),[210,85,641,1330],[216,87,635,1328],spec,'hs-fridge-clean');hop.appendChild(clean);
-    const magnets=extras.get('fridge-magnets-v2.webp');
-    const pieces=[
-      {cell:[133,128,424,413],box:[396,212,100,100],dx:144,dy:88,turn:16},
-      {cell:[743,161,366,366],box:[599,210,80,80],dx:-179,dy:5,turn:-14},
-      {cell:[190,718,315,391],box:[528,306,68,80],dx:132,dy:-76,turn:18},
-      {cell:[755,688,387,474],box:[644,302,90,116],dx:-199,dy:3,turn:-18},
-    ];
-    for(const [i,p]of pieces.entries()){
-      const magnet=artCell(magnets,p.cell,p.box,spec,'hs-fridge-magnet');
-      magnet.style.setProperty('--magnet-x',p.dx/spec.sw*100+'cqw');magnet.style.setProperty('--magnet-y',p.dy/spec.sw*100+'cqw');magnet.style.setProperty('--magnet-turn',p.turn+'deg');magnet.style.setProperty('--magnet-delay',i*.08+'s');hop.appendChild(magnet);
-    }
-    return {magnets:true};
-  }
+  if(scene==='house')return decorateKitchenFridge({hop,img,spec,extras});
   const layers=assembleHomeProp(scene,{hop,img,spec,extras},HOME_LAYER_SHEETS);
   if(layers){
     if(scene==='snacks'){const drip=document.createElement('i');drip.className='hs-ice-drip';hop.appendChild(drip);}
@@ -154,7 +140,7 @@ export function decorateHomeHero(scene, { hop, img, base, W, H, extras }) {
   if(scene==='games')return decorateBeachOysters({hop,img,W,H,extras});
   if(scene==='sunflower')return decorateGardenLadybug({hop,img,base,W,H,extras});
   const added=decorateNewHomeHero(scene,{hop,img,extras});if(added)return added;
-  if (scene === "house") for (let i = 0; i < 5; i++) { const bubble = document.createElement("i"); bubble.className = "hs-soda-bubble"; bubble.style.setProperty("--bi", i); hop.appendChild(bubble); }
+  if (scene === "house") for (let i = 0; i < 12; i++) { const bubble = document.createElement("i"); bubble.className = "hs-soda-bubble"; bubble.style.setProperty("--bi", i);bubble.style.setProperty("--bubble-x",(59+(i%5)*.6)+"%");bubble.style.setProperty("--bubble-dx",((i%7-3)*140)+"%");bubble.style.setProperty("--bubble-rise",-(850+i%4*180)+"%");hop.appendChild(bubble); }
   if (scene === "town") {
     const seam = (242 - base.y) / base.h * 100;
     const closed = img.cloneNode(); closed.classList.add("hs-mail-closed"); closed.style.clipPath = `inset(0 0 ${100-seam}% 0)`;

@@ -7,7 +7,7 @@ ${['home-fx','home-motion','home-new-scenes','home-idle','home-stories','home-ca
 <script type="module">localStorage.setItem('mg_soundEnabled','false');window.api=await import('./anim/home-scene.mjs');await api.installHomeScene();window.ready=true;</script>`;
 runFixture({html,widths:[854],height:1844,out:'output/home-preview-captures',check:async({evaluate,screenshot})=>{
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));
- const specs=[['games',0],['sunflower',24000],['ants',8000],['town',8000],['corgi',6500],['wheels',10500],['toy-box',0],['giraffe',10000],['underwater',11000],['snacks',9000],['penguin',10000],['make-believe',9000],['cactus',9000],['space',6500],['cat-room',0],['lighthouse',22000],['birds-bugs',0]],records=[];
+ const specs=[['house',0],['games',0],['sunflower',24000],['ants',8000],['town',8000],['corgi',6500],['wheels',10500],['toy-box',0],['giraffe',10000],['underwater',11000],['snacks',9000],['penguin',10000],['make-believe',9000],['cactus',9000],['space',6500],['cat-room',0],['lighthouse',22000],['birds-bugs',0]],records=[];
  for(const [scene,time]of specs){
   if(process.env.HOME_PREVIEW_SCENE && !process.env.HOME_PREVIEW_SCENE.split(',').includes(scene))continue;
   await evaluate(`document.documentElement.dataset.homeScene='${scene}';api.installHomeScene()`);

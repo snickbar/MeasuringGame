@@ -1,3 +1,4 @@
+import {installKitchen} from './home-kitchen.mjs';
 // Living Home scenes: when a scene has its separate artwork (anim/home-art/) the flat Home picture is swapped for a stage
 // built from a clean background plate, the two foreground subjects (which sway / breathe) and critters that wander across.
 // Decode the complete scene offscreen and swap it in once. Never paint the differently composed flat picture first.
@@ -351,6 +352,7 @@ async function buildHomeScene(home, scene, current) {
     const disposePark=scene==='corgi'?installDogPark(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeKitchen=scene==='house'?installKitchen(root,home,role=>boing(scene,role)):()=>{};
     const disposeOysters=scene==='games'?installBeachOysters(root,home):()=>{};
     const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
@@ -362,7 +364,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>lighthouse?.react(role)||melonPush?.react(role));
-    return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {
