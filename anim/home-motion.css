@@ -532,3 +532,19 @@ html[data-motion=reduce] #home-art .hs-space-meteor{display:none}
 #home-art .hs-space-jet-flame>img{display:block;width:100%;height:auto}
 #home-art[data-reaction~=space-wave] .hs-space-jet-flame{animation:hsSpaceJetPuff 2.2s ease-out var(--jet-delay) 1 both}
 @keyframes hsSpaceJetPuff{0%,8%,58%,87%,100%{opacity:0;transform:scaleY(.2)}14%,22%{opacity:1;transform:scaleY(1)}30%{opacity:.3;transform:scaleY(.6)}40%{opacity:.9;transform:scaleY(.85)}68%{opacity:.8;transform:scaleY(.75)}}
+
+/* Garden polish: all new scenery/ground visitors remain behind the subjects. */
+#home-art[data-scene=sunflower] .hs-layer{z-index:2}
+#home-art .hs-garden-details{position:absolute;inset:0;z-index:1;pointer-events:none}
+#home-art .hs-garden-shed,#home-art .hs-garden-can,#home-art .hs-garden-planter{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#home-art .hs-garden-body{position:relative;width:100%;transform-origin:35% 95%}
+#home-art .hs-garden-body>img{display:block;width:100%;height:auto}
+#home-art .hs-garden-shed .hs-garden-body{max-height:100%}
+#home-art .hs-garden-snail{position:absolute;left:-13%;top:79%;width:11%;animation:hsGardenSnail 58s linear -6s infinite;pointer-events:none}
+#home-art .hs-garden-snail .hs-garden-body{transform-origin:50% 100%}
+#home-art .hs-garden-water-hit{inset:0;min-height:44px}
+#home-art .hs-garden-snail .hs-moving-hit{left:50%!important;top:50%!important;transform:translate(-50%,-50%);min-width:44px;min-height:44px}
+#home-art .hs-garden-water{position:absolute;left:87%;top:76.4%;width:1px;height:1px;pointer-events:none}
+#home-art .hs-garden-water i{position:absolute;width:3px;height:5px;border-radius:60% 60% 70% 70%;background:#b5edff;border:1px solid #4ba7cb;opacity:0}
+@keyframes hsGardenSnail{0%,5%{opacity:0;transform:translateX(0)}8%{opacity:1}88%{opacity:1;transform:translateX(calc(var(--sw) * 1.26))}92%,100%{opacity:0;transform:translateX(calc(var(--sw) * 1.26))}}
+#home-art .hs-garden-tools{position:absolute;inset:0;pointer-events:none}

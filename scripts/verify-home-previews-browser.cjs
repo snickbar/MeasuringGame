@@ -6,6 +6,7 @@ const shell=source.slice(source.indexOf('  function cosmPreviewShell(title, body
 const css=source.slice(source.indexOf('  #cosm-pv-overlay {'),source.indexOf('  .cosm-pv-bg .mk-q'));
 const expected={ants:'anim/home-art/home-thumbs/ants.webp',town:'anim/home-art/home-thumbs/town.webp',corgi:'anim/home-art/home-thumbs/corgi.webp',wheels:'anim/home-art/home-thumbs/wheels.webp','toy-box':'anim/home-art/home-thumbs/toy-box.webp',giraffe:'anim/home-art/home-thumbs/giraffe.webp',underwater:'anim/home-art/home-thumbs/underwater.webp',snacks:'anim/home-art/home-thumbs/snacks.webp',penguin:'anim/home-art/home-thumbs/penguin.webp','make-believe':'anim/home-art/home-thumbs/make-believe.webp',cactus:'anim/home-art/home-thumbs/cactus.webp',space:'anim/home-art/home-thumbs/space.webp'};
 expected['cat-room']='anim/home-art/home-thumbs/cat-room.webp';
+expected.sunflower='anim/home-art/home-thumbs/sunflower.webp';
 expected.lighthouse='anim/home-art/home-thumbs/lighthouse.webp';
 expected['birds-bugs']='anim/home-art/home-thumbs/birds-bugs.webp';
 const packaged=new Set(require('./production-files.cjs').list());
@@ -24,5 +25,5 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/home-preview-dialog
   if(width===390)await screenshot(id+'.png');
   await evaluate("document.querySelector('.cosm-pv-btns button').click()");assert(await evaluate("!document.getElementById('cosm-pv-overlay')"),'preview closes normally');
  }
- console.log('PASS fifteen current Home previews, dialog fit, close behavior and remaining 10 fallbacks',width);
+ console.log('PASS sixteen current Home previews, dialog fit, close behavior and remaining 9 fallbacks',width);
 }}).catch(e=>{console.error(e);process.exitCode=1});
