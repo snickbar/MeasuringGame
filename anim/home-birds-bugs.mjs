@@ -2,8 +2,8 @@
 // whose top one blinks, nibbles a leaf and perks up when tapped (a tap lower down makes the stack wobble), plus a frog that croaks and
 // hops between lily pads, a leaping fish, ripples, a dragonfly, swaying reeds and drifting clouds.
 import { place, img, hit, every, watchActive } from './home-worlds-util.mjs';
-import { FLAMINGO_ART, FLAMINGO_LEG_POSES, installFlamingo } from './home-flamingo.mjs';
-import { FLAMINGO_BOUNDS } from './home-flamingo-art.mjs';
+import { FLAMINGO_ART, installFlamingo } from './home-flamingo.mjs';
+import { FLAMINGO_POSES } from './home-flamingo-art.mjs';
 const D = 'anim/home-art/home-birds-bugs/';
 export const SIZE = { width: 1029, height: 2222 };
 const NAMES = ['plate', 'caterpillars-base', 'cat-top', 'leaf', 'frog-sit', 'frog-croak', 'frog-jump', 'fish',  'dragonfly-down',
@@ -30,13 +30,8 @@ export async function build(home, load, current) {
     <div class="p-ripples" style="${place(FOOT.x - 80, FOOT.y - 22, 160, 44)}"><i></i><i></i><i></i></div>
     <div class="p-frog" style="${place(FROG.x, FROG.y, FROG.w, FROG.h)}" data-pose="sit">${img(D + 'frog-sit.webp', 'p-fr p-fr-sit', at(FROG, 388, 1393, 75))}${img(D + 'frog-croak.webp', 'p-fr p-fr-croak', at(FROG, 388, 1389, 75))}${img(D + 'frog-jump.webp', 'p-fr p-fr-jump', at(FROG, 375, 1380, 101))}</div>
     <div class="p-fish" style="${place(380, 1570, 75, 36)}">${img(D + 'fish.webp')}</div>
-    <div class="p-flamingo" data-fl-mode="legs" data-fl-frame="0" style="${place(FL.x, FL.y, FL.w, FL.h)}">
-      <div class="p-flamingo-wing" style="${at(FL,57,628,485)}height:${996/FL.h*100}%;">
-        <svg viewBox="0 0 592 1216" aria-hidden="true"><defs><clipPath id="pond-wing-feathers"><path d="M332 665 Q299 691 242 705 L91 711 Q88 689 119 659 Q75 679 62 649 Q54 632 82 611 Q42 620 50 593 Q58 569 109 556 Q42 566 12 540 Q-9 522 2 504 Q8 491 51 497 L143 516 Q82 480 25 438 Q-6 415 14 385 Q44 389 155 451 Q104 392 86 344 Q72 306 86 299 Q98 300 125 332 L225 424 Q300 486 324 566Z"/></clipPath></defs><image href="${D}flamingo-up.webp" width="592" height="1216" clip-path="url(#pond-wing-feathers)"/></svg>
-      </div>
-      ${flamingoArt('flamingo-body-v3.webp','p-fixed-body',FLAMINGO_BOUNDS.body)}
-      ${flamingoArt('flamingo-standing-leg-v3.webp','p-standing-leg',FLAMINGO_BOUNDS.standing)}
-      ${FLAMINGO_LEG_POSES.map((pose,i)=>flamingoArt(`flamingo-leg-v3-${pose}.webp`,`p-leg-frame p-fl-frame-${i}`,FLAMINGO_BOUNDS.legs)).join('')}
+    <div class="p-flamingo" data-fl-mode="legs" data-fl-frame="0" data-fl-pose="one" style="${place(FL.x, FL.y, FL.w, FL.h)}">
+      ${Object.entries(FLAMINGO_POSES).map(([key,pose])=>flamingoArt(pose.file,`p-flamingo-pose p-flamingo-${key}`,pose.rect)).join('')}
     </div>
     <div class="p-stack" style="${place(CAT.x, CAT.y, CAT.w, CAT.h)}">
       ${img(D + 'caterpillars-base.webp', 'p-base')}

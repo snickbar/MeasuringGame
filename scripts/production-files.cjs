@@ -9,11 +9,11 @@ const DEV_DIRS=['anim/sound-options/','anim/sound-suspense/','anim/artwork-candi
 const UNUSED_SCENERY=new Set(['anim/scenery/indoor-wall.png','anim/scenery/kitchen.png','anim/scenery/wall-picture.png']);
 // Retired versions stay available to artists in the repository, but never enter installs or updates.
 const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
-// Superseded pose banks stay in source; only the active registered parts ship.
+// Superseded pose banks stay in source; only the active drawings ship.
 const RETIRED_HOME_POSES=new Set([...Array.from({length:8},(_,i)=>`anim/home-art/stories/lighthouse-chest-v3-${i}.webp`),
  ...Array.from({length:14},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-wing-v3-${i}.webp`),
- ...[1,2,4,6].map(i=>`anim/home-art/home-birds-bugs/flamingo-leg-v3-${i}.webp`),
- 'anim/home-art/home-birds-bugs/flamingo-1.webp','anim/home-art/home-birds-bugs/flamingo-2.webp']);
+ ...Array.from({length:8},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-leg-v3-${i}.webp`),
+ 'anim/home-art/home-birds-bugs/flamingo-body-v3.webp','anim/home-art/home-birds-bugs/flamingo-standing-leg-v3.webp']);
 const isDevModule=p=>p.startsWith('anim/')&&/(?:^|\/)(?:artwork-comparison|avatar-tier-(?:review|choices)|cutout-review|object-review|mode-identity-mockups|scenery-(?:gallery|objects|object-data)|sound-(?:options|review|suspense))/.test(p);
 const runtimeTexts=[fs.readFileSync(path.join(ROOT,'index.html'),'utf8')];
 for(const entry of fs.readdirSync(path.join(ROOT,'anim'),{withFileTypes:true}))if(entry.isFile()&&/\.(?:mjs|js|css)$/.test(entry.name)&&!isDevModule('anim/'+entry.name))runtimeTexts.push(fs.readFileSync(path.join(ROOT,'anim',entry.name),'utf8'));
