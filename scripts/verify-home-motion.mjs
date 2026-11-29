@@ -16,6 +16,7 @@ for(const [scene,motion]of Object.entries(HOME_MOTION)){
  assert(![motion.hero,motion.prop].includes('breathe'),'No old rubbery whole-object animation');
  for(const tap of motion.taps){
   if(tap==='melon-push')assert(watermelonPushPose(3450,650).angle<0&&watermelonPushPose(8000,650).front===null,'The scripted melon story leans and exits');
+  else if(tap==='treasure-open')assert(css.includes('.hs-treasure-top[data-opening]'),'Treasure has its own opening reaction');
   else assert(css.includes('[data-reaction~='+tap+']'),'A visual response exists for '+tap);
  }
  for(const entry of (rig?[rig.base,rig.hero2,...rig.parts,...rig.patches,...rig.fx.flatMap(f=>f.frames)]:[]).filter(Boolean)){

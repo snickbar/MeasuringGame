@@ -22,6 +22,7 @@ import { installArctic } from './home-arctic.mjs';
 import { installUnicorn } from './home-unicorn.mjs';
 import { installWestern } from './home-western.mjs';
 import { installSpace } from './home-space.mjs';
+import { installLighthouse } from './home-lighthouse.mjs';
 const BASE = "anim/home-art/";
 const CUSTOM_HOME_SIZE = { width: 900, height: 1950 };
 const CUSTOM_HOME = {
@@ -181,7 +182,7 @@ async function buildHomeScene(home, scene, current) {
     zone.dataset.subject = role ? "prop" : "hero";
     zone.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); interactions?.react(role); });
   };
-  tapZone(s2, 1, cfg.tap2);
+  tapZone(propDetails.tapBounds ? {...s2,ab:propDetails.tapBounds} : s2, 1, cfg.tap2);
   {
     // The main subject is built from the whole sprite (minus the cut-out parts) plus a copy of each part that moves on its own.
     const spec = art.hero, W = spec.sw, H = spec.sh, bp = (rig && rig.base) || { x: 0, y: 0, w: W, h: H };
@@ -354,8 +355,9 @@ async function buildHomeScene(home, scene, current) {
     const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeWestern=scene==='cactus'?installWestern(root,home,()=>boing(scene,0)):()=>{};
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
-    interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
-    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    const lighthouse=scene==='lighthouse'?installLighthouse(root,home,()=>boing(scene,1)):null;
+    interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>lighthouse?.react(role)||melonPush?.react(role));
+    return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {

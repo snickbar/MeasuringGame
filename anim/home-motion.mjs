@@ -1,6 +1,7 @@
 import { HOME_LAYER_PLACEMENTS, assembleHomeProp, artCell } from './home-layer-art.mjs';
 import { HOME_LAYER_SHEETS } from './home-layer-sheets.mjs';
 import { decorateNewHomeProp, decorateNewHomeHero } from './home-new-scenes.mjs';
+import { decorateLighthouseTreasure } from './home-lighthouse.mjs';
 // Hand-authored motion sits beside the generated artwork recipes: rebuilding the
 // WebP rigs must not overwrite timing, attachment points or tap behaviour.
 export const HOME_MOTION = {
@@ -12,7 +13,7 @@ export const HOME_MOTION = {
   town:       { hero: null,      prop: null,       taps: ["mail-open", "lamp-glow"] },
   corgi:      { hero: "breathSoft",prop: null,      taps: ["dog-perk", "kibble-tumble"] },
   wheels:     { hero: null,      prop: null,       taps: ["engine-start", "cone-balance"] },
-  lighthouse: { hero: null,      prop: null,       taps: ["light-sweep", "cup-clink"] },
+  lighthouse: { hero: null,      prop: null,       taps: ["light-sweep", "treasure-open"] },
   underwater: { hero: "float",   prop: "current",  taps: ["turtle-paddle", "shell-rock"] },
   "toy-box":  { hero: null,      prop: null,       taps: ["robot-wave", "blocks-balance"] },
   penguin:    { hero: "breathSoft",prop: null,      taps: ["penguin-wave", "ice-shimmer"] },
@@ -26,6 +27,7 @@ export const HOME_MOTION = {
 export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map(([scene]) => {
   const p=HOME_LAYER_PLACEMENTS[scene], files=p?[HOME_LAYER_SHEETS[p.id].file]:[];
   if(scene==='ants')files.push('stories/helper-ants.webp');
+  if(scene==='lighthouse')files.push('stories/lighthouse-chests-v3.webp',...Array.from({length:8},(_,i)=>`stories/lighthouse-chest-v3-${i}.webp`),'../../icons/coin.webp');
   if(scene==='town')files.push('stories/mail-van.webp');
   if(scene==='toy-box')files.push('refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');
@@ -65,9 +67,7 @@ export function homeRigMotion(scene, rig, art) {
     : { ...f, anim: i === 1 ? "exhaustLeft" : "exhaustRight", dur: 12, frameDur: 1.15, delay: 0,
       x: i === 1 ? 235 : 255, y: 1570, w: 350, h: 270 });
   if (scene === "wheels") result.fx.push({ ...result.fx[1], delay: .6 }, { ...result.fx[2], delay: 1.1 });
-  if (scene === "lighthouse") result.fx = result.fx.map((f, i) => i === 1
-    ? { ...f, anim: "beamSweep", dur: 12, stageBack: true }
-    : i === 2 ? { ...f, anim: "lantern", dur: 6 } : { ...f, anim: "steam", dur: 7.2, followTop: true });
+  if (scene === "lighthouse") result.fx = result.fx.slice(2).map(f => ({ ...f, anim: 'lantern', dur: 6 }));
   if (scene === "underwater") result.fx = result.fx.map((f, i) => ({ ...f, x: 700, y: 590, anim: "mouthBubbles", dur: 8.4, delay: i * 3.2 }));
   if (scene === "penguin") result.fx = result.fx.map((f, i) => propEffect({ ...f, dur: 8.2 + i * 1.7 }, art.hero2,
     [{ x: 333, y: 225, w: 64, h: 65 }, { x: 477, y: 720, w: 57, h: 63 }, { x: 348, y: 1260, w: 58, h: 60 }][i]));
@@ -88,6 +88,7 @@ function sheen(parent, img, cls = "") {
 }
 
 export function decorateHomeProps(scene, { hop, img, spec, extras }) {
+  if(scene==='lighthouse')return decorateLighthouseTreasure({hop,img,spec,extras});
   const added=decorateNewHomeProp(scene,{hop,img,extras});if(added)return added;
   if(scene==='house'){
     img.hidden=true;img.style.display='none';

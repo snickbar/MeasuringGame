@@ -491,7 +491,7 @@ export const HOME_ART = {
  },
  "lighthouse": {
   "plate": {
-   "file": "plate-lighthouse.webp"
+   "file": "plate-lighthouse-v2.webp"
   },
   "hero": {
    "file": "hero-lighthouse.webp",
