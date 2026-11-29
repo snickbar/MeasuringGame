@@ -355,7 +355,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeWestern=scene==='cactus'?installWestern(root,home,()=>boing(scene,0)):()=>{};
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
-    const lighthouse=scene==='lighthouse'?installLighthouse(root,home,()=>boing(scene,1)):null;
+    const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>lighthouse?.react(role)||melonPush?.react(role));
     return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });

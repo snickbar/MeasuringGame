@@ -7,6 +7,7 @@ ${['home-fx','home-motion','home-new-scenes','home-idle','home-stories','coin-po
 <script type="module">window.buzzes=[];Object.defineProperty(navigator,'vibrate',{value:n=>{buzzes.push(n);return true},configurable:true});localStorage.setItem('mg_soundEnabled','false');localStorage.setItem('mg_vibrationEnabled','true');document.documentElement.dataset.homeScene='lighthouse';window.api=await import('./anim/home-scene.mjs');await api.installHomeScene();window.ready=true;</script>`;
 runFixture({html,widths:[320,390,430],height:840,out:'output/lighthouse-coast-v2',check:async({width,evaluate,screenshot,call,sessionId})=>{
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));assert(await evaluate('window.ready'));
+ await evaluate(`window.beamSnapshot=()=>{const g=document.querySelector('.hs-lighthouse-beam linearGradient'),dx=Number(g.getAttribute('x2'))-190.8,dy=Number(g.getAttribute('y2'))-548.3,z=dy/(.18+dy/1350);return{angle:Math.atan2(z/480,dx*(1-z/1350)/480),time:performance.now()}};true`);
  assert(await evaluate("document.querySelector('.hs-plate').src.endsWith('plate-lighthouse-v2.webp')"));
  assert.equal(await evaluate("document.querySelectorAll('.hs-route[data-critter-index=\"1\"]').length"),1,'one moving sailboat retained');
  assert(await evaluate("document.querySelector('.hs-route[data-critter-index=\"1\"] img').src.endsWith('critter-lighthouse-b.webp')"));
@@ -30,8 +31,16 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/lighthouse-coast-v2
    if(height===840)await screenshot('coast-'+width+'-'+time+'.png');
   }
  }
- const before=await evaluate('buzzes.length');await evaluate("document.querySelector('.hs-tap[data-subject=hero]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");
+ const velocity=(a,b)=>((b.angle-a.angle+Math.PI*2)%(Math.PI*2))/(b.time-a.time);
+ const idleA=await evaluate('beamSnapshot()');await new Promise(r=>setTimeout(r,160));const idleB=await evaluate('beamSnapshot()'),idleSpeed=velocity(idleA,idleB);
+ const before=await evaluate('buzzes.length');
+ const tapPhase=await evaluate(`(()=>{const before=beamSnapshot();document.querySelector('.hs-tap[data-subject=hero]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return{before,after:beamSnapshot()}})()`);
+ assert.equal(tapPhase.before.angle,tapPhase.after.angle,'tap speeds up the existing phase without restarting it');
  assert.equal(await evaluate('buzzes.length'),before+1,'lighthouse keeps tap haptics');
+ assert(await evaluate("document.querySelector('.hs-lighthouse-beam').hasAttribute('data-spinning')"));
+ assert(await evaluate("document.querySelector('.hs-fx-lantern').getAnimations().length===0&&document.querySelector('.hs-lighthouse-beam').getAnimations().length===0"),'no leftover glow or flash animations fire on tap');
+ await new Promise(r=>setTimeout(r,350));const fastA=await evaluate('beamSnapshot()');await new Promise(r=>setTimeout(r,160));const fastB=await evaluate('beamSnapshot()');
+ assert(velocity(fastA,fastB)>idleSpeed*2.8,'tap visibly accelerates rotation');
  await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");
  assert.equal(await evaluate('buzzes.length'),before+2,'treasure tap gives haptics');
  const bodyBefore=await evaluate("document.querySelector('.hs-chest-fixed-body').getBoundingClientRect().toJSON()");
@@ -40,6 +49,7 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/lighthouse-coast-v2
  assert.equal(await evaluate("document.querySelectorAll('.hs-treasure-coins img').length"),8);await screenshot('treasure-open-'+width+'.png');
  await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");assert.equal(await evaluate('buzzes.length'),before+2,'repeated taps do not queue');
  await new Promise(r=>setTimeout(r,2800));assert.equal(await evaluate("document.querySelector('.hs-treasure-top').dataset.treasurePose"),'0','chest closes and returns to rest');
+ assert(await evaluate("!document.querySelector('.hs-lighthouse-beam').hasAttribute('data-spinning')"),'beam settles back to normal speed');
  assert(await evaluate("[...document.querySelectorAll('.hs-treasure-coins img')].every(i=>i.getAnimations().length===0)"),'coin animation finishes cleanly');
  await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");
  await evaluate("document.documentElement.dataset.motion='reduce';true");await new Promise(r=>setTimeout(r,30));
@@ -48,5 +58,7 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/lighthouse-coast-v2
  assert.equal(await evaluate("document.querySelector('.hs-treasure-top').dataset.treasurePose"),'0');
  assert(await evaluate("[...document.querySelectorAll('.hs-treasure-coins img')].every(i=>i.getAnimations().length===0)"),'reduced motion cancels coins');
  await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");assert.equal(await evaluate('buzzes.length'),before+4,'reduced motion retains haptic');
+ await evaluate("document.querySelector('.hs-tap[data-subject=hero]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));true");assert.equal(await evaluate('buzzes.length'),before+5,'lighthouse haptic still works with reduced motion');
+ assert(await evaluate("!document.querySelector('.hs-lighthouse-beam').hasAttribute('data-spinning')"));
  console.log('PASS lighthouse coast, moving sailboat, sweeping beam, phone fit and haptics',width);
 }}).catch(e=>{console.error(e);process.exitCode=1});

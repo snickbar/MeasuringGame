@@ -1,5 +1,12 @@
 // A projected cone completes a full turn without a width flip or phase reset.
 const LAMP = [190.8, 548.3];
+export function lighthouseSweepSpeed(elapsed) {
+  if(elapsed===null||elapsed<0||elapsed>=3500)return 1;
+  const smooth=t=>t*t*(3-2*t);
+  if(elapsed<220)return 1+3*smooth(elapsed/220);
+  if(elapsed<2600)return 4;
+  return 1+3*(1-smooth((elapsed-2600)/900));
+}
 export function lighthouseChestPose(elapsed) {
   if(elapsed<510)return Math.max(0,Math.floor(elapsed/34));
   if(elapsed<1450)return 15;
@@ -48,20 +55,27 @@ export function installLighthouse(root,home,onTap) {
   const gradient=beam.querySelector('linearGradient'),paths=[78,55,30].map(()=>{const p=document.createElementNS(ns,'path');p.setAttribute('fill','url(#lighthouse-sweep-light)');beam.appendChild(p);return p;});
   stage.insertBefore(beam,stage.querySelector('.hs-layer'));
   const media=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController();
-  let raf=0,last=null,angle=0,moving=false,disposed=false,busy=false,closeTimer,treasureStarted=null;
+  let raf=0,last=null,angle=0,moving=false,disposed=false,busy=false,closeTimer,treasureStarted=null,beamBoost=null;
   const motions=new Set();
   const draw=()=>{
     const shape=lighthouseBeam(angle);gradient.setAttribute('x2',shape.end[0]);gradient.setAttribute('y2',shape.end[1]);
     paths.forEach((p,i)=>p.setAttribute('d',lighthouseBeam(angle,[78,55,30][i]).path));beam.style.opacity=String(shape.strength);
   };
-  const tick=time=>{if(!moving||disposed)return;if(last!==null)angle=(angle+(time-last)*Math.PI/6000)%(Math.PI*2);last=time;draw();
+  const tick=time=>{if(!moving||disposed)return;
+    if(last!==null){const speed=lighthouseSweepSpeed(beamBoost===null?null:(time+last)/2-beamBoost);angle=(angle+(time-last)*Math.PI/6000*speed)%(Math.PI*2);}
+    if(beamBoost!==null&&time-beamBoost>=3500){beamBoost=null;delete beam.dataset.spinning;}
+    last=time;draw();
     if(treasureStarted!==null){const pose=String(lighthouseChestPose(time-treasureStarted));if(top.dataset.treasurePose!==pose)top.dataset.treasurePose=pose;}
     raf=requestAnimationFrame(tick);};
   const reset=()=>{clearTimeout(closeTimer);for(const a of motions)a.cancel();motions.clear();busy=false;treasureStarted=null;top.dataset.treasurePose='0';delete top.dataset.opening;};
   const react=role=>{
+    if(role===0){
+      const now=performance.now();if(beamBoost!==null&&now-beamBoost<220)return true;
+      onTap(0);if(moving){beamBoost=now;beam.dataset.spinning='true';}return true;
+    }
     if(role!==1)return false;
     if(busy)return true;
-    onTap();if(!moving)return true;
+    onTap(1);if(!moving)return true;
     busy=true;top.dataset.opening='true';treasureStarted=performance.now();
     const scale=root.querySelector('.hs-back').getBoundingClientRect().width/854;
     root.querySelectorAll('.hs-treasure-coins img').forEach((coin,i)=>{
@@ -76,7 +90,7 @@ export function installLighthouse(root,home,onTap) {
     const mode=document.documentElement.dataset.motion,visible=!document.hidden&&home.classList.contains('active');
     const next=visible&&mode!=='reduce'&&(mode==='full'||!media.matches);
     if(next===moving)return;moving=next;last=null;
-    if(moving)raf=requestAnimationFrame(tick);else{cancelAnimationFrame(raf);reset();}
+    if(moving)raf=requestAnimationFrame(tick);else{cancelAnimationFrame(raf);reset();beamBoost=null;delete beam.dataset.spinning;}
   };
   const observer=new MutationObserver(sync);observer.observe(home,{attributes:true,attributeFilter:['class']});observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
   document.addEventListener('visibilitychange',sync,{signal:events.signal});media.addEventListener('change',sync,{signal:events.signal});draw();sync();
