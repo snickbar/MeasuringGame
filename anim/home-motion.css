@@ -497,7 +497,7 @@ html[data-motion=reduce] #home-art .hs-western-dust{display:none}
 #home-art .hs-space-meteor{position:absolute;left:0;top:32%;width:22%;height:2px;pointer-events:none;opacity:0;animation:hsSpaceMeteor 18s linear -2s infinite}
 #home-art .hs-space-meteor i{position:absolute;inset:0;transform:rotate(24deg);background:linear-gradient(90deg,transparent,#bcefff 65%,#fff5c9);border-radius:50%}
 #home-art .hs-space-meteor i::after{content:'';position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:#fff9d9;box-shadow:0 0 6px #b5edff}
-#home-art .hs-space-hole{position:absolute;left:4%;top:42%;width:14%;z-index:1;pointer-events:none}
+#home-art .hs-space-hole{position:absolute;left:80%;top:68%;width:18%;z-index:1;pointer-events:none}
 #home-art .hs-space-hole-body{position:relative;width:100%;aspect-ratio:1}
 #home-art .hs-space-hole-body svg{display:block;width:100%;height:100%}
 #home-art .hs-space-hole-swirl{transform-origin:50% 50%;transform-box:view-box}

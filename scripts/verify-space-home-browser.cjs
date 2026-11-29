@@ -13,6 +13,8 @@ runFixture({html,widths:[320,390,430,653],height:840,out:'output/space-home-v2',
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true},sessionId);await new Promise(r=>setTimeout(r,80));await evaluate('seek(6500)');
   const fit=await evaluate(`(()=>{const h=document.querySelector('.hs-moving-hit[data-subject=space-black-hole]'),r=h.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,visible:document.elementFromPoint(r.left+r.width*.45,r.top+r.height*.5)===h}})()`);
   assert(fit.left>=0&&fit.right<=width&&fit.top>=0&&fit.bottom<height&&fit.width>=40,'black hole stays on screen '+JSON.stringify(fit));assert(fit.visible,'black hole center stays tappable '+width+'x'+height);
+  assert(fit.left+fit.width/2>width*.8,'black hole sits in the requested right-side area');
+  assert(fit.top+fit.width/2>height*.6,'black hole sits beside the lower alligators');
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await screenshot('home-'+width+'x'+height+'.png');
  }
  await evaluate('seek(0)');const dim=await evaluate("Number(getComputedStyle(document.querySelector('.hs-space-nebula')).opacity)");await evaluate('seek(13000)');assert(await evaluate("Number(getComputedStyle(document.querySelector('.hs-space-nebula')).opacity)")>dim+.4,'nebula visibly brightens');

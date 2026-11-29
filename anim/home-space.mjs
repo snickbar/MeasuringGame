@@ -21,10 +21,16 @@ export function installSpace(root,home,onTap){
   }
   const place=()=>{
     const scene=stage.getBoundingClientRect(),visible=home.getBoundingClientRect();
-    hole.style.left=(visible.left-scene.left+12)+'px';
-    hole.style.setProperty('--hole-size',hole.getBoundingClientRect().width+'px');
+    // Use the open lower-right area, outside the stack's broad tap rectangle.
+    const width=Math.min(scene.width*.18,Math.max(44,visible.right-12-(scene.left+scene.width*.8)));
+    hole.style.width=width+'px';
+    hole.style.left=(visible.right-scene.left-width-12)+'px';
+    const tile=home.querySelector('#home-btn-row .home-tile:last-child');
+    const center=Math.min(visible.top+visible.height*.735,tile?tile.getBoundingClientRect().top-width/2-16:visible.bottom-width/2-16);
+    hole.style.top=(center-scene.top-width/2)+'px';
+    hole.style.setProperty('--hole-size',width+'px');
   };
-  place();const sizing=new ResizeObserver(place);sizing.observe(home);sizing.observe(stage);
+  place();const sizing=new ResizeObserver(place);sizing.observe(home);sizing.observe(stage);const buttons=home.querySelector('#home-btn-row');if(buttons)sizing.observe(buttons);
   const stop=installMovingHomeTaps(root,home,onTap,[
     {selector:'.hs-space-hole',body:'.hs-space-hole-body',subject:'space-black-hole',label:'Make the black hole swirl and pull in sparkles',bounds:[0,0,1,1],duration:2200,
       keyframes:[0,-2,0].map(y=>({transform:`translateY(${y}px)`,easing:'ease-in-out'})),
