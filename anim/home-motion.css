@@ -455,7 +455,7 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 @keyframes hsReefSwim{0%{opacity:0;transform:translateX(calc(var(--sw)*-.25))}5%{opacity:var(--fish-opacity,1)}65%{opacity:var(--fish-opacity,1);transform:translateX(calc(var(--sw)*1.2))}70%,100%{opacity:0;transform:translateX(calc(var(--sw)*1.25))}}
 #home-art[data-scene=snacks] .hs-layer{z-index:3}
 #home-art[data-scene=snacks] .hs-route{z-index:2}
-#home-art .hs-picnic-basket{position:absolute;left:43%;bottom:23%;width:22%;z-index:1;pointer-events:none}
+#home-art .hs-picnic-basket{position:absolute;left:40%;bottom:23%;width:22%;z-index:6;pointer-events:none}
 #home-art .hs-picnic-basket-body{position:absolute;inset:0}
 #home-art .hs-picnic-basket-art{z-index:1}
 #home-art .hs-picnic-lid{position:absolute;left:26%;top:32%;width:56%;z-index:2;transform-origin:50% 0;transform:scaleY(.8)}
