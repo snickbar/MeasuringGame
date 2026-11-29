@@ -21,6 +21,7 @@ import { installPicnic } from './home-picnic.mjs';
 import { installArctic } from './home-arctic.mjs';
 import { installUnicorn } from './home-unicorn.mjs';
 import { installWestern } from './home-western.mjs';
+import { installSpace } from './home-space.mjs';
 const BASE = "anim/home-art/";
 const CUSTOM_HOME_SIZE = { width: 900, height: 1950 };
 const CUSTOM_HOME = {
@@ -352,8 +353,9 @@ async function buildHomeScene(home, scene, current) {
     const disposeArctic=scene==='penguin'?installArctic(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeWestern=scene==='cactus'?installWestern(root,home,()=>boing(scene,0)):()=>{};
+    const disposeSpace=scene==='space'?installSpace(root,home,()=>boing(scene,0)):()=>{};
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
-    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeStories(); };
+    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {
