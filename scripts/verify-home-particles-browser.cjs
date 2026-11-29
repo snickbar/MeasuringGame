@@ -1,5 +1,5 @@
 // Actual Home modules and assets, without Firebase or profile writes.
-const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),{spawn}=require('child_process');
+const fs=require('fs'),assert=require('assert/strict'),path=require('path'),http=require('http'),os=require('os'),{spawn}=require('child_process');
 const root=path.resolve(__dirname,'..');
 const app=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sounds=app.slice(app.indexOf('  const SFX_FILES = {'),app.indexOf('  // Brightness feedback'));
@@ -25,10 +25,19 @@ server.listen(0,'127.0.0.1',()=>{
  await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/test'},sessionId);for(let i=0;i<150;i++){if(await evaluate('window.ready'))break;await new Promise(r=>setTimeout(r,30));}
  if(!await evaluate('window.ready'))throw Error('Home fixture failed: '+errors.join(' | '));
  const {HOME_PARTICLES}=await import('../anim/home-particle-recipes.mjs');
+ const catalog=app.slice(app.indexOf('const HOME_SCREENS = ['),app.indexOf('];',app.indexOf('const HOME_SCREENS = [')));
+ assert.deepEqual(Object.keys(HOME_PARTICLES).sort(),[...catalog.matchAll(/id: "([^"]+)"/g)].map(m=>m[1]).sort(),'Every selectable Home has an explicit particle recipe');
+ for(const [scene,recipe]of Object.entries(HOME_PARTICLES)){
+  const kinds=recipe.map(r=>r[0]);
+  if(scene!=='holiday-mix')assert(!kinds.some(k=>['confetti','heart'].includes(k)),'Celebration particles belong to Holiday Mixup: '+scene);
+  assert(!kinds.some(k=>['paper','sugar','ash','music'].includes(k)),'No unrelated litter, candy, soot or floating notes: '+scene);
+  if(scene!=='underwater')assert(!kinds.includes('bubble'),'Air bubbles belong underwater: '+scene);
+  if(['house','bedroom','wheels'].includes(scene))assert(recipe.every(r=>r[2]?.area&&r[2]?.local),'Steam, fizz and embers need a bounded source: '+scene);
+ }
  for(const scene of Object.keys(HOME_PARTICLES)){
   const result=await evaluate(`(async()=>{const assert=(v,m)=>{if(!v)throw Error(m)},scene=${JSON.stringify(scene)};document.documentElement.dataset.homeScene=scene;await api.installHomeScene();api.installHomeFx();await new Promise(r=>setTimeout(r,30));const art=document.getElementById('home-art');assert(art?.dataset.scene===scene,'Scene assembled: '+scene);await Promise.all([...art.querySelectorAll('img')].map(im=>im.decode()));assert([...art.querySelectorAll('img')].every(im=>im.naturalWidth),'Art decoded');assert(document.querySelectorAll('#home-fx').length===1,'One particle layer');const bad=[...art.querySelectorAll('.hs-flutter .hs-crit-img')].some(el=>getComputedStyle(el).animationName==='hsFlapB');assert(!bad,'No whole-body squeeze');
   for(const el of art.querySelectorAll('.hs-flight'))assert(el.querySelector('.hs-flight-body')&&el.querySelectorAll('.hs-flight-wing').length,'Independent wings and body');
-  const expected={gadgets:0,bedroom:0,wild:0,'birds-bugs':0,ants:2,sunflower:2,games:2,house:1,snacks:2,town:2,corgi:2,'cat-room':0,jungle:0,wheels:2,lighthouse:2,underwater:2,'toy-box':2,penguin:2,cactus:3,giraffe:2,dragon:2,space:2,'make-believe':1,'holiday-mix':1};
+  const expected={retro:0,gadgets:0,bedroom:0,wild:0,'birds-bugs':0,ants:2,sunflower:2,games:2,house:1,snacks:2,town:2,corgi:2,'cat-room':0,jungle:0,wheels:2,lighthouse:2,underwater:2,'toy-box':2,penguin:1,cactus:3,giraffe:2,dragon:2,space:2,'make-believe':1,'holiday-mix':1};
   const routes=[...art.querySelectorAll('.hs-route[data-critter-index]')];assert(routes.length===expected[scene],'Every expected background creature is still present: '+scene);
   if(scene==='cat-room'){
    const motes=[...document.querySelectorAll('#home-fx .hf-mote')];assert(motes.length===6,'Six dust motes on a phone');
@@ -109,7 +118,19 @@ server.listen(0,'127.0.0.1',()=>{
    const wing=flight.querySelector('.hs-flight-wing'),body=flight.querySelector('.hs-flight-body'),a=wing.getAnimations()[0];a.pause();a.currentTime=0;const rest=getComputedStyle(wing).transform,steady=getComputedStyle(body).transform;a.currentTime=flight.classList.contains('hs-flight-bug')?160:a.effect.getTiming().duration*.09;assert(getComputedStyle(wing).transform!==rest,'Wing pose changes independently');assert(getComputedStyle(body).transform===steady,'Body stays steady');if(!flight.classList.contains('hs-flight-bug')&&!flight.classList.contains('hs-detailed-dragon'))assert(flight.querySelectorAll('.hs-flight-joint').length===flight.querySelectorAll('.hs-flight-wing').length,'Each hinged wing has an overlapping attached shoulder');if(flight.classList.contains('hs-flight-bird')){a.currentTime=4200;assert(getComputedStyle(wing).transform===rest,'Bird glides between flap bursts');}a.play();
   }
   for(const bird of art.querySelectorAll('.hs-bird-framed')){const frames=[...bird.querySelectorAll('.hs-fxf')],anims=frames.map(f=>f.getAnimations()[0]);for(const a of anims)a.pause();for(let t=0;t<8400;t+=42){anims.forEach(a=>a.currentTime=t);assert(frames.filter(f=>Number(getComputedStyle(f).opacity)>.5).length===1,'One bird pose at every point; no flashing away');}for(const a of anims)a.play();}
-  return {scene,particles:document.querySelectorAll('#home-fx>.hf').length,wingRigs:art.querySelectorAll('.hs-flight').length};})()`);
+  const particles=[...document.querySelectorAll('#home-fx>.hf')];
+  assert(particles.length<=20,'Ambient density stays modest on phones: '+scene);
+  for(const p of particles){
+   const style=getComputedStyle(p);assert(style.animationName!=='none'&&style.pointerEvents==='none','Particles animate without blocking taps: '+scene);
+   if(p.classList.contains('hf-local')){
+    assert(['house','bedroom','wheels'].includes(scene),'Local vapour has a source');
+    const a=p.getAnimations()[0],t=a.effect.getTiming();a.pause();a.currentTime=t.delay+t.duration*1.25;const first=p.getBoundingClientRect();a.currentTime=t.delay+t.duration*1.8;const last=p.getBoundingClientRect();assert(last.y<first.y&&first.y-last.y<70&&Math.abs(last.x-first.x)<60,'Fizz, embers and vapour drift locally instead of crossing the screen');a.play();
+   }
+   if(p.classList.contains('hf-coastal'))assert(['games','lighthouse'].includes(scene)&&parseFloat(p.style.getPropertyValue('--y'))>=52&&parseFloat(p.style.getPropertyValue('--y'))<=72&&style.animationName==='hfBeachSpray','Spray stays by the coast');
+  }
+  document.documentElement.dataset.motion='reduce';assert(getComputedStyle(document.getElementById('home-fx')).display==='none','Every Home hides particles in reduced motion: '+scene);document.documentElement.dataset.motion='full';
+  const home=document.getElementById('home-screen');home.classList.remove('active');await new Promise(r=>setTimeout(r,10));assert(document.getElementById('home-fx').classList.contains('hf-paused'),'Particles pause when leaving Home: '+scene);home.classList.add('active');await new Promise(r=>setTimeout(r,10));
+  return {scene,particles:particles.length,wingRigs:art.querySelectorAll('.hs-flight').length};})()`);
   console.log(result);
   if(['dragon','make-believe','house'].includes(scene)){
    await evaluate(`for(const route of document.querySelectorAll('#home-art .hs-route[data-critter-index]'))for(const a of route.getAnimations({subtree:true})){a.pause();a.currentTime=(parseFloat(route.style.getPropertyValue('--cd'))+parseFloat(route.style.getPropertyValue('--cs'))*(route.dataset.critterIndex==='1'?.14:.25))*1000;}true`);

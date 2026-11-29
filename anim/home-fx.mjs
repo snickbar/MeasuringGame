@@ -77,7 +77,10 @@ function make(kind, opts = {}) {
   el.style.setProperty("--s", size.toFixed(1) + "px");
   if(kind==='mist')el.style.setProperty('--s',rnd(320,470).toFixed(0)+'px');
   if(opts.coastal)el.style.setProperty('--y',rnd(52,72).toFixed(1)+'%');
-  const dur = opts.coastal?rnd(4,7):kind==='pixel'?rnd(18,26):kind==='mist'?rnd(25,36):kind==='sand'?rnd(7,12):kind==='puff'?rnd(18,27):rising ? rnd(9, 17) : falling ? rnd(8, 15) : kind === "shoot" ? 11 : rnd(2.2, 5);
+  if(opts.coastal)el.classList.add('hf-coastal');
+  if(opts.area){el.style.setProperty('--x',rnd(...opts.area.x).toFixed(1)+'%');el.style.setProperty('--y',rnd(...opts.area.y).toFixed(1)+'%');}
+  if(opts.local){el.classList.add('hf-local');el.style.setProperty('--travel',(opts.travel||40)+'px');}
+  const dur = opts.duration?rnd(...opts.duration):opts.coastal?rnd(4,7):kind==='pixel'?rnd(18,26):kind==='mist'?rnd(25,36):kind==='sand'?rnd(7,12):kind==='puff'?rnd(18,27):rising ? rnd(9, 17) : falling ? rnd(8, 15) : kind === "shoot" ? 11 : rnd(2.2, 5);
   el.style.setProperty("--d", dur.toFixed(1) + "s");
   el.style.setProperty("--dl", (-rnd(0, dur)).toFixed(1) + "s");
   if (kind === "shoot") el.style.setProperty("--dl", (-rnd(0, 6)).toFixed(1) + "s");
