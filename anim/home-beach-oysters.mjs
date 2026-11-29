@@ -12,7 +12,7 @@ export function decorateBeachOysters({hop,img,W,H,extras}){
   const top=document.createElement('div');top.className='hs-oyster-top';place(top,x,43,width,380);hop.appendChild(top);
   const bowl=image('bowl');bowl.className='hs-oyster-bowl';const bowlHeight=width*bowl.naturalHeight/bowl.naturalWidth;
   bowl.style.cssText=`left:0;bottom:0;width:100%;height:${bowlHeight/380*100}%`;top.appendChild(bowl);
-  const lid=document.createElement('div');lid.className='hs-oyster-lid';lid.style.cssText='left:0;top:57.368421%;width:100%;height:42.631579%';
+  const lid=document.createElement('div');lid.className='hs-oyster-lid';lid.style.cssText='left:-5.263158%;top:44.736842%;width:110.526316%;height:50%';
   const outer=image('lid-outer'),inner=image('lid-inner');outer.className='hs-oyster-lid-outer';inner.className='hs-oyster-lid-inner';lid.append(outer,inner);top.appendChild(lid);
   const sparkle=document.createElement('i');sparkle.className='hs-oyster-pearl-glint';sparkle.textContent='✦';top.appendChild(sparkle);
   return {top};
@@ -27,12 +27,12 @@ export function installBeachOysters(root,home){
   const top=root.querySelector('.hs-oyster-top'),lid=top.querySelector('.hs-oyster-lid'),glint=top.querySelector('.hs-oyster-pearl-glint');
   let motions=[],timer=0,tapFlag=false,disposed=false;
   const cancel=()=>{clearTimeout(timer);timer=0;motions.forEach(a=>{a.onfinish=null;a.cancel();});motions=[];};
-  const close=()=>{lid.style.transform='rotateX(0deg)';delete top.dataset.oysterMotion;};
+  const close=()=>{lid.style.transform='rotateX(0deg)';lid.style.zIndex='2';delete top.dataset.oysterMotion;};
   const schedule=()=>{clearTimeout(timer);timer=setTimeout(()=>{timer=0;if(!disposed&&gate.isActive())play('idle');},12000+Math.random()*8000);};
   function play(kind){
     const m=new DOMMatrixReadOnly(getComputedStyle(lid).transform),angle=Math.atan2(m.m23,m.m22)*180/Math.PI;cancel();
     const story=oysterOpening(kind,angle);top.dataset.oysterMotion=kind;
-    motions=[lid.animate(story.poses.map(p=>({offset:p.offset,transform:`rotateX(${p.angle}deg)`,easing:'ease-in-out'})),{duration:story.duration,fill:'both'}),
+    motions=[lid.animate(story.poses.map(p=>({offset:p.offset,transform:`rotateX(${p.angle}deg)`,zIndex:p.angle>90?'0':'2',easing:'ease-in-out'})),{duration:story.duration,fill:'both'}),
       glint.animate([{offset:0,opacity:0,transform:'scale(.5) rotate(0)'},{offset:.25,opacity:0,transform:'scale(.5) rotate(0)'},{offset:.4,opacity:kind==='idle'?0:.9,transform:'scale(1.1) rotate(25deg)'},{offset:.6,opacity:kind==='idle'?0:.9,transform:'scale(1.1) rotate(25deg)'},{offset:.8,opacity:0,transform:'scale(.5) rotate(0)'},{offset:1,opacity:0,transform:'scale(.5) rotate(0)'}],{duration:story.duration,fill:'both'})];
     const first=motions[0];first.onfinish=()=>{if(disposed||motions[0]!==first)return;close();cancel();if(gate.isActive())schedule();};
   }

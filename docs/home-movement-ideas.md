@@ -83,3 +83,5 @@ Keep quiet intervals between actions. Birds flap occasionally; bugs flap continu
 Beach / Toybox follow-up: remove one complete cube while preserving sticker sizes and ground contact. Oyster opens from the rear hinge with an upright inner lid and a fully hidden pearl at rest.
 
 Oyster v3: redraw matching lid surfaces without hinge tabs; keep the lower bowl and pearl opaque throughout; rotate solid front/back shell faces with backface culling instead of crossfading. Check opening, hold and closing snapshots plus lid/rim overlap on phones.
+
+Oyster alignment correction: fit closed lid over the actual rear-rim silhouette, place its pivot on the rear join, and draw the raised lid behind the bowl and pearl. Audit opaque pixels for any exposed offset rim and inspect the full cycle at phone size.
