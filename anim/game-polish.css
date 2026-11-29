@@ -586,6 +586,7 @@ button.art-start-game { position: relative; }
 .sp-btn{display:block;width:100%;min-height:44px;padding:10px 8px;border:3px solid #6b4400;border-radius:14px;background:linear-gradient(180deg,#f6d46b,#e0a82a);color:#4a2c12;font:700 16px 'Fredoka',sans-serif;text-align:center;cursor:pointer}
 .sp-btn small{display:block;font-size:12px;font-weight:600}
 .sp-btn:disabled{opacity:.6;cursor:default}
+.sp-btn[hidden]{display:none}
 .sp-btn.green{border-color:#2e6b1f;background:linear-gradient(180deg,#8fe06a,#4fb02f);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .sp-btn + .sp-btn{margin-top:8px}
 .sp-sub{margin-top:6px;font-size:12.5px;font-weight:600;text-align:center}
@@ -642,4 +643,5 @@ button.art-start-game { position: relative; }
 .se-av.player-frame-host{--player-frame-edge:12px}
 .se-av.player-frame-host>img{padding:10px;box-sizing:border-box}
 .se-none{font-size:28px;color:#6b5a46;background:#efe4c9}
-.se-note{margin:8px 0 0;font-size:12.5px;font-weight:600;text-align:center}
+.se-note,.se-where{margin:8px 0 0;font-size:12.5px;font-weight:600;text-align:center}
+.se-where{font-size:14px;line-height:1.35}

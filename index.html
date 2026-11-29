@@ -6825,8 +6825,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       supporterUntil: 0,
       supporterPlan: null,
       passPullDate: null,
-      supporterAura: "",
-      supporterFrame: 0,
       supporterNameColor: "",
       hostFreeDates: {},
       redeemedCodes: {},
@@ -7070,8 +7068,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         supporterUntil: Math.max(0, +data.supporterUntil || 0),
         supporterPlan: data.supporterPlan === "year" || data.supporterPlan === "month" ? data.supporterPlan : null,
         passPullDate: data.passPullDate || null,
-        supporterAura: isSupporterAura(data.supporterAura) ? data.supporterAura : "",
-        supporterFrame: isSupporterFrame(Number(data.supporterFrame)) ? Number(data.supporterFrame) : 0,
         supporterNameColor: typeof data.supporterNameColor === "string" ? data.supporterNameColor : "",
         hostFreeDates: data.hostFreeDates || {},
         redeemedCodes: data.redeemedCodes || {},
@@ -7310,7 +7306,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   const equippedNameColor = () => isSupporter() && isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "";
   // What a supporter's room entry says about them (all empty for everyone else, so nothing is written for non-supporters).
-  const supporterRoomLook = () => ({ supporter: isSupporter() || null, nameColor: equippedNameColor() || null, avatarAura: equippedAvatarAura() || null });
+  const supporterRoomLook = () => ({ supporter: isSupporter() || null, nameColor: equippedNameColor() || null });
   let lastSyncedSupporterLook = "";
   function syncSupporterLookToRoom() {
     if (!currentRoomCode || !currentPlayerId) return;
@@ -12319,17 +12315,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // The border picked on that avatar's card is its default (profile.avatarFrames); "Edit" on Choose your avatar changes it for this game only (gameFrame).
   const FRAME_LEVEL = 3;
   let gameFrame = null;
-  const frameAllowed = (avId, id) => canUsePlayerFrame(id, avatarLevel(avId) >= FRAME_LEVEL, myProfile.achClaimed);
+  // A Founders border (Supporter Pass) sits in the normal border list, but only a Founder can see or pick it; it needs the same avatar level as the others.
+  const frameAllowed = (avId, id) => isSupporterFrame(id) ? isSupporter() && avatarLevel(avId) >= FRAME_LEVEL : canUsePlayerFrame(id, avatarLevel(avId) >= FRAME_LEVEL, myProfile.achClaimed);
   const framesFor = (avId) => playerFrameCatalog.filter(frame => frameAllowed(avId, frame.id));
   function defaultFrameFor(avId, profile = myProfile) {
     const saved = Number((profile.avatarFrames || {})[avId]);
     return Number.isInteger(saved) && saved > 0 && frameAllowed(avId, saved) ? saved : 0;
   }
-  // A Founders border (Supporter Pass) applies to whatever avatar they play, like their aura; a border picked in Edit for one game still wins.
-  const supporterFrameNow = (profile = myProfile) => isSupporter(profile) && isSupporterFrame(Number(profile.supporterFrame)) ? Number(profile.supporterFrame) : 0;
   function equippedPlayerFrame() {
     const av = currentAvatar;
-    return gameFrame && gameFrame.avatar === av && frameAllowed(av, gameFrame.id) ? gameFrame.id : supporterFrameNow() || defaultFrameFor(av);
+    return gameFrame && gameFrame.avatar === av && frameAllowed(av, gameFrame.id) ? gameFrame.id : defaultFrameFor(av);
   }
   // Colors (Avatar Level 4) work like borders: every colour unlocks at COLOR_LEVEL, the one picked on the avatar's card is its default
   // (profile.avatarColors; "" = the original look) and Edit on Choose your avatar changes it for this game only (gameColor).
@@ -12377,20 +12372,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // avatar's card is its default (profile.avatarAuras; "" = none); Edit on Choose your avatar changes it for this game only (gameAura).
   const AURA_LEVEL = 6;
   let gameAura = null;
-  // A supporter's own extra aura (Supporter Pass) comes first unless an aura was picked for this one game; it needs no avatar level.
-  const supporterAuraNow = (profile = myProfile) => isSupporter(profile) && isSupporterAura(profile.supporterAura) ? profile.supporterAura : "";
-  const auraAllowed = (avId, id) => id === "" || (isAura(id) && !isSupporterAura(id) && avatarLevel(avId) >= AURA_LEVEL);
-  const aurasFor = (avId) => avatarLevel(avId) >= AURA_LEVEL ? ["", ...AURAS.map((a) => a.id)] : [""];
+  // A Founders aura (Supporter Pass) sits in the normal aura list, but only a Founder can see or pick it; it needs the same avatar level as the others.
+  const auraAllowed = (avId, id) => id === "" || (isAura(id) && (!isSupporterAura(id) || isSupporter()) && avatarLevel(avId) >= AURA_LEVEL);
+  const aurasFor = (avId) => avatarLevel(avId) >= AURA_LEVEL ? ["", ...AURAS.map((a) => a.id), ...(isSupporter() ? SUPPORTER_AURAS.map((a) => a.id) : [])] : [""];
   function defaultAuraFor(avId, profile = myProfile) {
     const saved = (profile.avatarAuras || {})[avId];
     return isAura(saved) && auraAllowed(avId, saved) ? saved : "";
   }
   function equippedAvatarAura() {
     const av = currentAvatar;
-    return gameAura && gameAura.avatar === av && auraAllowed(av, gameAura.id) ? gameAura.id : supporterAuraNow() || defaultAuraFor(av);
+    return gameAura && gameAura.avatar === av && auraAllowed(av, gameAura.id) ? gameAura.id : defaultAuraFor(av);
   }
   const equippedAvatarLook = () => ({ color: equippedAvatarColor(), sticker: equippedAvatarSticker(), aura: equippedAvatarAura() });
-  const defaultAvatarLook = (avId) => ({ color: defaultColorFor(avId), sticker: defaultStickerFor(avId), aura: supporterAuraNow() || defaultAuraFor(avId) });
+  const defaultAvatarLook = (avId) => ({ color: defaultColorFor(avId), sticker: defaultStickerFor(avId), aura: defaultAuraFor(avId) });
   const roomAvatarLooks = new Map();   // avatar id -> { color, sticker, aura, slot }, for the players in the room (avatars are unique in a room); slot is the player's card color number
   function avatarLookFor(id) {
     try { return currentRoomCode ? roomAvatarLooks.get(id) || {} : id === currentAvatar ? equippedAvatarLook() : {}; } catch { return {}; }   // (the try covers a call before these are set up)
@@ -17745,7 +17739,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="sp-status"><span class="sp-pill">ACTIVE</span><span>${d} day${d === 1 ? "" : "s"} left</span></div>
         ${spPerksHtml()}
         <button type="button" class="sp-btn green" id="sp-claim-btn"${claimed ? " disabled" : ""}>${claimed ? "Today's pull claimed" : "Claim today's free pull"}</button>
-        <button type="button" class="sp-btn" data-sp-extras>Choose your extras<small>Auras and name colours, just for supporters</small></button>
+        <button type="button" class="sp-btn" data-sp-extras>Choose your extras<small>Name colours, plus a look at your Founder aura and border</small></button>
         <button type="button" class="sp-btn" data-sp-open="${myProfile.supporterPlan || "month"}">Add more time<small>${plan.price} a ${plan.per}</small></button>`;
     }
     const card = document.getElementById("pass-pull-card");
@@ -17760,28 +17754,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderSupporterUi();
     if (res === "pull") { showAchToast("Free pull added! Pull it from the machine."); try { renderGachaScreen(); } catch (e) {} }
   }
-  // Saves a supporter's picked extras (aura and/or name colour): at once on this phone, then to the profile and to the room they are in.
+  // Saves a supporter's picked name colour: at once on this phone, then to the profile and to the room they are in.
+  // (Founders auras and borders are not picked here: they sit in the normal Aura and Border pickers, visible only to Founders.)
   function setSupporterExtras(patch) {
     if (!isSupporter()) return false;
     const next = {};
-    if ("supporterAura" in patch) { if (patch.supporterAura !== "" && !isSupporterAura(patch.supporterAura)) return false; next.supporterAura = patch.supporterAura; }
     if ("supporterNameColor" in patch) { if (patch.supporterNameColor !== "" && !isNameColour(patch.supporterNameColor)) return false; next.supporterNameColor = patch.supporterNameColor; }
-    if ("supporterFrame" in patch) { const f = Number(patch.supporterFrame) || 0; if (f && !isSupporterFrame(f)) return false; next.supporterFrame = f; }
     myProfile = { ...myProfile, ...next };
     update(ref(db, `profiles/${deviceId}`), Object.fromEntries(Object.entries(next).map(([k, v]) => [k, v || null]))).catch(() => showAchToast("Couldn’t save that. Try again."));
     syncSupporterLookToRoom();
-    // The border lives in the room entry's own playerFrame field (the same one every border uses); a pick made in Edit for this game stays.
-    if ("supporterFrame" in next && currentRoomCode && currentPlayerId && roomState?.players?.[currentPlayerId]) {
-      update(ref(db, "rooms/" + currentRoomCode + "/players/" + currentPlayerId), { playerFrame: equippedPlayerFrame() }).catch(() => {});
-    }
     try { renderSettingsAvatarGrid(); } catch (e) {}
     return true;
   }
+  // The Founders sheet: name colours are equipped here; auras and borders are only shown (preview on a sample avatar) with a note on where to pick them.
   function openSupporterExtras() {
     if (!isSupporter()) return;
     document.getElementById("supporter-extras")?.remove();
     let tab = "auras";
-    const picks = { auras: isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : "", names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "", frames: supporterFrameNow() ? String(supporterFrameNow()) : "" };
+    const listFor = (t) => t === "auras" ? SUPPORTER_AURAS.map((a) => ({ id: a.id, name: a.name })) : t === "frames" ? supporterFrames.map((id) => ({ id: String(id), name: playerFrameCatalog[id].name })) : NAME_COLOURS;
+    const picks = { auras: listFor("auras")[0]?.id || "", names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "", frames: listFor("frames")[0]?.id || "" };
+    const where = { auras: `Pick it in any avatar's Aura slot (Avatar Level ${AURA_LEVEL}): Choose your avatar, then Edit.`, frames: `Pick it in any avatar's Borders (Avatar Level ${FRAME_LEVEL}): Choose your avatar, then Edit.` };
     const ov = document.createElement("div");
     ov.id = "supporter-extras"; ov.className = "supporter-sheet";
     ov.innerHTML = `<div class="ss-card" role="dialog" aria-modal="true" aria-labelledby="se-title">
@@ -17790,34 +17782,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="ss-seg" role="group" aria-label="Kind"><button type="button" data-tab="auras" aria-pressed="true">Auras</button><button type="button" data-tab="names" aria-pressed="false">Name color</button><button type="button" data-tab="frames" aria-pressed="false">Borders</button></div>
       <div class="se-grid" id="se-grid"></div>
       <button type="button" class="sp-btn" id="se-equip"></button>
-      <p class="se-note">Only pass holders can pick these. Everyone in your game sees them.</p>
+      <p class="se-where" id="se-where"></p>
+      <p class="se-note">Only pass holders can see these. Everyone in your game sees them.</p>
     </div>`;
     document.body.appendChild(ov);
     const nm = () => currentName || "You";
-    const list = () => tab === "auras" ? SUPPORTER_AURAS.map((a) => ({ id: a.id, name: a.name })) : tab === "frames" ? supporterFrames.map((id) => ({ id: String(id), name: playerFrameCatalog[id].name })) : NAME_COLOURS;
-    const current = () => tab === "auras" ? (isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : "") : tab === "frames" ? (supporterFrameNow() ? String(supporterFrameNow()) : "") : (isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "");
+    const list = () => listFor(tab);
+    const current = () => isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "";
     const paint = () => {
       ov.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab ? "true" : "false"));
       const av = defaultAvatarId();
       const seAv = ov.querySelector("#se-av");
-      seAv.innerHTML = avatarHtml(av, "", undefined, { aura: picks.auras || "" });
-      showPlayerFrame(seAv, Number(picks.frames) || 0, 4);   // sample colour: in a game the border takes the player's card colour
+      seAv.innerHTML = avatarHtml(av, "", undefined, { aura: tab === "auras" ? picks.auras : "" });
+      showPlayerFrame(seAv, tab === "frames" ? Number(picks.frames) || 0 : 0, 4);   // sample colour: in a game the border takes the player's card colour
       ov.querySelector("#se-name").innerHTML = nameHtml({ name: nm(), supporter: true, nameColor: picks.names || "" });
-      const none = `<button type="button" class="se-tile${picks[tab] === "" ? " on" : ""}" data-pick=""><span class="se-sw se-none">&#8709;</span>None</button>`;
+      const equippable = tab === "names";
+      const none = equippable ? `<button type="button" class="se-tile${picks[tab] === "" ? " on" : ""}" data-pick=""><span class="se-sw se-none">&#8709;</span>None</button>` : "";
       ov.querySelector("#se-grid").innerHTML = none + list().map((o) => `<button type="button" class="se-tile${picks[tab] === o.id ? " on" : ""}" data-pick="${o.id}"><span class="se-sw ${tab === "names" ? `se-name-sw"><span class="nc nc-${o.id}">Aa</span></span>` : tab === "frames" ? `se-frame-sw player-frame-host">${avatarHtml(av)}${frameEdgeHtml(Number(o.id), 4)}</span>` : `se-aura-sw">${avatarHtml(av, "", undefined, { aura: o.id })}</span>`}${o.name}</button>`).join("");
-      const sel = picks[tab], same = sel === current(), label = sel ? list().find((o) => o.id === sel)?.name : "none";
-      const eq = ov.querySelector("#se-equip");
-      eq.disabled = same;
-      eq.textContent = same ? (sel ? "Equipped" : "Nothing equipped") : sel ? `Equip ${label}` : "Take it off";
+      const eq = ov.querySelector("#se-equip"), wh = ov.querySelector("#se-where");
+      eq.hidden = !equippable; wh.hidden = equippable; wh.textContent = where[tab] || "";
+      if (equippable) {
+        const sel = picks.names, same = sel === current(), label = sel ? list().find((o) => o.id === sel)?.name : "none";
+        eq.disabled = same;
+        eq.textContent = same ? (sel ? "Equipped" : "Nothing equipped") : sel ? `Equip ${label}` : "Take it off";
+      }
     };
     paint();
     ov.addEventListener("click", (e) => {
       if (e.target === ov || e.target.closest(".ss-x")) return ov.remove();
       const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; return paint(); }
       const pick = e.target.closest("[data-pick]"); if (pick) { picks[tab] = pick.dataset.pick; return paint(); }
-      if (e.target.closest("#se-equip")) {
-        const ok = setSupporterExtras(tab === "auras" ? { supporterAura: picks.auras } : tab === "frames" ? { supporterFrame: Number(picks.frames) || 0 } : { supporterNameColor: picks.names });
-        if (ok) showAchToast(picks[tab] ? "Equipped!" : "Taken off."); paint();
+      if (e.target.closest("#se-equip") && tab === "names") {
+        const ok = setSupporterExtras({ supporterNameColor: picks.names });
+        if (ok) showAchToast(picks.names ? "Equipped!" : "Taken off."); paint();
       }
     });
   }
@@ -21177,9 +21174,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // from 5, an aura from 6. (A bot on an avatar still at Level 2 stays plain.) Both Bot looks modes follow it.
   const botMayWear = (avatar) => { const lv = avatarLevel(avatar); return { frame: lv >= FRAME_LEVEL, color: lv >= COLOR_LEVEL, sticker: lv >= STICKER_LEVEL, aura: lv >= AURA_LEVEL }; };
   // "Bot looks: Saved": what you saved on that avatar's card, limited to what its level allows.
+  // Founders items (Eclipse, Jewel Setting) are only for the Founder, never for a bot.
   function savedBotLook(avatar) {
-    const may = botMayWear(avatar);
-    return { playerFrame: may.frame ? defaultFrameFor(avatar) : 0, avatarColor: may.color ? defaultColorFor(avatar) || null : null, avatarSticker: may.sticker ? defaultStickerFor(avatar) || null : null, avatarAura: may.aura ? defaultAuraFor(avatar) || null : null };
+    const may = botMayWear(avatar), frame = defaultFrameFor(avatar), aura = defaultAuraFor(avatar);
+    return { playerFrame: may.frame && !isSupporterFrame(frame) ? frame : 0, avatarColor: may.color ? defaultColorFor(avatar) || null : null, avatarSticker: may.sticker ? defaultStickerFor(avatar) || null : null, avatarAura: may.aura && !isSupporterAura(aura) ? aura || null : null };
   }
   // "Bot looks: Random": a random border, color, sticker and aura, only from what this avatar's level allows (some bots stay plain so the room is not
   // all dressed up). The sticker comes from the reactions you own and the objects you found, placed by pickStickerSpot so it sits on the avatar's
@@ -21188,7 +21186,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pick = (list) => list[Math.floor(Math.random() * list.length)];
     const may = botMayWear(avatar), dress = () => Math.random() < 0.7;
     const look = { playerFrame: 0, avatarColor: null, avatarSticker: null, avatarAura: null };
-    if (may.frame && dress()) { const choices = framesFor(avatar).filter(frame => frame.id > 0); if (choices.length) look.playerFrame = choices[Math.floor(Math.random() * choices.length)].id; }
+    if (may.frame && dress()) { const choices = framesFor(avatar).filter(frame => frame.id > 0 && !isSupporterFrame(frame.id)); if (choices.length) look.playerFrame = choices[Math.floor(Math.random() * choices.length)].id; }
     const shades = colorChoices(avatar);
     if (may.color && shades.length && dress()) look.avatarColor = pick(shades).name;
     if (may.sticker && dress()) {

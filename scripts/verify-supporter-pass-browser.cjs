@@ -33,14 +33,14 @@ let offset = 0; const nowMs = () => Date.now() + offset;
 const defaultProfile = () => ({ coins: 0, freePulls: 0, supporterUntil: 0, supporterPlan: null, passPullDate: null });
 import { isSupporterAura, SUPPORTER_AURAS, installAuras } from '/anim/avatar-auras.mjs';
 import { isSupporterFrame, supporterFrames, playerFrameCatalog } from '/anim/player-frames.mjs';
-const supporterFrameNow = () => isSupporter() && isSupporterFrame(Number(myProfile.supporterFrame)) ? Number(myProfile.supporterFrame) : 0; const equippedPlayerFrame = () => supporterFrameNow();
 const frameEdgeHtml = (id, fi) => '<span class="player-frame-art" aria-hidden="true" data-pf="' + id + '|' + fi + '" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.png)"></span>';
 const showPlayerFrame = (target, id, fi) => { target.classList.toggle('player-frame-host', Boolean(id)); target.querySelector(':scope > .player-frame-art')?.remove(); if (id) target.insertAdjacentHTML('beforeend', frameEdgeHtml(id, fi)); };
 installAuras(['#e04e4e', '#4e8ce0', '#4ec06e', '#e0b84e', '#a14ee0', '#e07a4e', '#4ee0d2', '#e04ea6', '#8a8a8a', '#4e4ee0']);
+const AURA_LEVEL = 6, FRAME_LEVEL = 3;
 const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'); let currentName = 'Maya'; const defaultAvatarId = () => 'av01';
 const avatarHtml = (id, cls, pos, ov) => '<img src="avatars/' + id + '.webp" alt="" data-aura="' + ((ov && ov.aura) || '') + '">';
 const update = async (_r, patch) => { store = { ...store, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v == null ? '' : v])) }; myProfile = { ...store }; };
-let currentRoomCode = null, currentPlayerId = null, roomState = null; const equippedAvatarAura = () => supporterAuraNow(); const supporterAuraNow = () => isSupporter() && isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : ''; const renderSettingsAvatarGrid = () => {};
+let currentRoomCode = null, currentPlayerId = null, roomState = null; const renderSettingsAvatarGrid = () => {};
 const toasts = []; const showAchToast = (t) => toasts.push(t); let galleryRenders = 0; const renderGachaScreen = () => { galleryRenders++; };
 let ads = 0; const showFakeAd = () => { ads++; return Promise.resolve(true); };
 let buyAnswer = true, buyDelay = 0; const bought = []; const purchase = async (d) => { bought.push(d); if (buyDelay) await new Promise((r) => setTimeout(r, buyDelay)); return buyAnswer; };
@@ -118,38 +118,31 @@ srv.listen(0, async () => {
     // 5b) supporter extras: auras and name colours
     check(/Choose your extras/.test(await p.textContent('#supporter-pass-box')), `${tag}: the active card has a Choose your extras button`);
     await click('#supporter-pass-box [data-sp-extras]');
-    check((await p.locator('#supporter-extras').count()) === 1 && (await p.locator('#se-grid .se-tile').count()) === 2 && (await p.locator('#se-grid .se-tile.on').textContent()).trim() === '\u2205None', `${tag}: the extras sheet opens on Auras with None plus the Eclipse aura, None selected`);
-    check((await p.$eval('#se-equip', (e) => e.disabled)), `${tag}: nothing to equip until something else is picked`);
+    check((await p.locator('#supporter-extras').count()) === 1 && (await p.locator('#se-grid .se-tile').count()) === 1 && (await p.locator('#se-grid .se-tile.on').textContent()).trim() === 'Eclipse', `${tag}: the extras sheet opens on Auras showing only the Eclipse aura (no None tile), already previewed`);
+    check((await p.getAttribute('#se-av img', 'data-aura')) === 'eclipse', `${tag}: the sample avatar wears Eclipse`);
+    check((await p.$eval('#se-equip', (e) => e.hidden)) && !(await p.$eval('#se-where', (e) => e.hidden)) && /Aura slot/.test(await p.textContent('#se-where')) && /Level 6/.test(await p.textContent('#se-where')), `${tag}: the Auras tab has no Equip button and says where to pick it (Level 6)`);
+    const gridFit = await p.evaluate(() => { const g = document.getElementById('se-grid').getBoundingClientRect(); return g.left >= 0 && g.right <= innerWidth + 0.5; });
+    check(gridFit, `${tag}: the tiles fit the width`);
     await click('#se-grid [data-pick="eclipse"]');
-    check(/Equip Eclipse/.test(await p.textContent('#se-equip')) && (await p.getAttribute('#se-av img', 'data-aura')) === 'eclipse', `${tag}: picking Eclipse previews it and offers Equip Eclipse`);
-    const gridFit = await p.evaluate(() => { const g = document.getElementById('se-grid').getBoundingClientRect(), b = document.getElementById('se-equip').getBoundingClientRect(); return { inside: g.left >= 0 && g.right <= innerWidth + 0.5, btn: b.bottom <= innerHeight + 0.5 || document.querySelector('#supporter-extras .ss-card').scrollHeight > document.querySelector('#supporter-extras .ss-card').clientHeight }; });
-    check(gridFit.inside && gridFit.btn, `${tag}: the tiles fit the width and the Equip button is reachable`);
-    await click('#se-equip');
-    await p.waitForTimeout(400); if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras.png' });
-    check((await T('store')).supporterAura === 'eclipse' && /Equipped/.test(await p.textContent('#se-equip')) && (await p.$eval('#se-equip', (e) => e.disabled)), `${tag}: Equip saves the aura and the button says Equipped`);
+    check(!(await T('store')).supporterAura, `${tag}: tapping the aura tile only previews it, nothing is saved`);
+    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras.png' });
     await click('[data-tab="names"]');
-    check((await p.locator('#se-grid .se-tile').count()) === 7 && (await p.locator('#se-name .nc').count()) === 0 && (await p.locator('#se-name .sup-medal').count()) === 1, `${tag}: the Name color tab shows six colours, and the preview already has the medal`);
+    check(!(await p.$eval('#se-equip', (e) => e.hidden)) && (await p.$eval('#se-where', (e) => e.hidden)) && (await p.locator('#se-grid .se-tile').count()) === 7 && (await p.locator('#se-name .nc').count()) === 0 && (await p.locator('#se-name .sup-medal').count()) === 1, `${tag}: the Name color tab shows six colours, and the preview already has the medal`);
     await click('#se-grid [data-pick="golden"]'); await click('#se-equip');
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-names.png' });
     check((await T('store')).supporterNameColor === 'golden' && (await p.locator('#se-name .nc-golden').count()) === 1, `${tag}: equipping the golden name colour saves it and the preview glows`);
     const nameFit = await p.evaluate(() => { const r = document.querySelector('#se-name').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; });
     check(nameFit, `${tag}: the preview name fits the screen`);
-    // Founders border (Jewel Setting, frame 24): a third tab, the same pick-then-equip flow, and only that frame is accepted
+    // Founders border (Jewel Setting, frame 24): a third tab that only shows it; the pick happens in the normal border list
     await click('[data-tab="frames"]');
-    check((await p.locator('#se-grid .se-tile').count()) === 2 && /Jewel Setting/.test(await p.textContent('#se-grid')), `${tag}: the Borders tab lists None and Jewel Setting`);
+    check((await p.locator('#se-grid .se-tile').count()) === 1 && /Jewel Setting/.test(await p.textContent('#se-grid')), `${tag}: the Borders tab lists only Jewel Setting`);
     check((await p.locator('#se-grid .se-frame-sw .player-frame-art[data-pf^="24|"]').count()) === 1, `${tag}: the Jewel Setting tile shows the border around the avatar`);
-    await click('#se-grid [data-pick="24"]');
-    check((await p.locator('#se-av .player-frame-art[data-pf^="24|"]').count()) === 1 && /Equip Jewel Setting/.test(await p.textContent('#se-equip')), `${tag}: picking it previews the border and offers Equip Jewel Setting`);
-    await click('#se-equip');
-    check((await T('store')).supporterFrame === 24 && /Equipped/.test(await p.textContent('#se-equip')), `${tag}: Equip saves the border`);
-    check((await T('setExtras', { supporterFrame: 21 })) === false && (await T('store')).supporterFrame === 24, `${tag}: an ordinary border id is refused as a Founders border`);
+    check((await p.locator('#se-av .player-frame-art[data-pf^="24|"]').count()) === 1 && (await p.$eval('#se-equip', (e) => e.hidden)) && /Level 3/.test(await p.textContent('#se-where')), `${tag}: the sample avatar wears it, there is no Equip button, and the note says where to pick it (Level 3)`);
+    check((await T('setExtras', { supporterFrame: 24, supporterAura: 'eclipse' })) === true && !(await T('store')).supporterFrame && !(await T('store')).supporterAura, `${tag}: the sheet can no longer store a Founders border or aura`);
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-frames.png' });
-    await click('#se-grid [data-pick=""]'); await click('#se-equip');
-    check(!(await T('store')).supporterFrame, `${tag}: Take it off clears the border`);
-    await click('#se-grid [data-pick="24"]'); await click('#se-equip');
     // the look that goes into the room
     const look = await T('roomLook');
-    check(look.supporter === true && look.nameColor === 'golden' && look.avatarAura === 'eclipse', `${tag}: the room entry carries the medal, name colour and aura`);
+    check(look.supporter === true && look.nameColor === 'golden' && !('avatarAura' in look), `${tag}: the room entry carries the medal and name colour (the aura goes in with the avatar's normal look)`);
     // nameHtml for everyone else
     const html = await p.evaluate(() => ({ plain: window.T.nameHtml({ name: '<b>Bo</b>' }), medal: window.T.nameHtml({ name: 'Al', supporter: true }), full: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: 'golden' }), spoof: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: '"><script>' }), colourOnly: window.T.nameHtml({ name: 'Al', nameColor: 'golden' }), none: window.T.nameHtml(undefined, 'Gone') }));
     check(html.plain === '&#60;b&#62;Bo&#60;/b&#62;', `${tag}: a plain name is escaped and unchanged`);
@@ -176,7 +169,7 @@ srv.listen(0, async () => {
     const ads0 = await T('ads'); check((await T('adOrPass')) === true && (await T('ads')) === ads0, `${tag}: a supporter's double coins plays no ad`);
     // 8) expired pass
     await T('setOffset', 800 * 86400000); await T('render');
-    check((await T('setExtras', { supporterAura: 'eclipse' })) === false && (await T('roomLook')).supporter === null && (await T('roomLook')).nameColor === null && (await T('roomLook')).avatarAura === null && (await T('setExtras', { supporterFrame: 24 })) === false, `${tag}: after the pass runs out the extras are refused and the room entry is empty`);
+    check((await T('roomLook')).supporter === null && (await T('roomLook')).nameColor === null && (await T('setExtras', { supporterNameColor: 'golden' })) === false, `${tag}: after the pass runs out the extras are refused and the room entry is empty`);
     check(!(await T('isSupporter')) && (await T('adOrPass')) === true && (await T('ads')) === ads0 + 1, `${tag}: after the pass runs out the ad comes back`);
     check((await p.$eval('#pass-pull-card', (e) => e.hidden)) && (await T('claim')) === '' && /Get the pass/.test(await p.textContent('#supporter-pass-box')), `${tag}: an expired pass gets no pull and the card offers the pass again`);
     check(!errors.length, `${tag}: no page errors${errors.length ? ' - ' + errors[0] : ''}`);

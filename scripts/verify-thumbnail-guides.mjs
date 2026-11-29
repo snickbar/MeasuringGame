@@ -20,6 +20,9 @@ assert.equal(measurementGuideAxis(object('grand-canyon','depth'),{width:80,heigh
 for(const id of ['horseshoe','confetti','pizza-slice','seashell','stingray','textbook'])assert.equal(measurementGuideAxis(object(id),{width:100,height:90}),'vertical',id);
 assert.equal(measurementGuideAxis(object('rabbit'),{width:100,height:65}),'horizontal','Rabbit body length excludes the ears');
 assert.equal(measurementGuideAxis(object('soup-ladle'),{width:100,height:100}),'vertical','Ladle length follows its upright handle');
+// The dragonfly is stored head-up with its wings spread wide (wider than tall), and its length is the body: stored vertical, so the 90 degree turn makes the arrow run along the body. The butterfly is measured top to bottom.
+assert.equal(measurementGuideAxis(object('dragonfly'),{width:512,height:371}),'vertical','Dragonfly length is its body, not the wing span');
+assert.equal(measurementGuideAxis(object('butterfly'),{width:113,height:100}),'vertical','Butterfly is measured top to bottom');
 const source=fs.readFileSync('index.html','utf8');
 const start=source.indexOf('  function hsFly('),end=source.indexOf('\n  function hsRenderInto',start);
 const callbacks=[],animations=[];let targetTop=500;

@@ -28,17 +28,23 @@ for (const [name, key] of [['FRAME_LEVEL', 'frame'], ['COLOR_LEVEL', 'color'], [
 assert.ok(!/AP_PER_LEVEL/.test(src), 'the old flat AP_PER_LEVEL is gone');
 
 // --- bots: only what this avatar's level allows ---
-const a = src.indexOf('  // A bot only wears what this player has unlocked'), b = src.indexOf('  async function addBot');
+const a0 = src.indexOf('  // A bot only wears what this player has unlocked'), b0 = src.indexOf('  async function addBot'), a = a0, b = b0;
 assert.ok(a > 0 && b > a, 'bot look code found');
 let level = 0;
 const stubs = {
   avatarLevel: () => level, FRAME_LEVEL: PERK_LEVEL.frame, COLOR_LEVEL: PERK_LEVEL.color, STICKER_LEVEL: PERK_LEVEL.sticker, AURA_LEVEL: PERK_LEVEL.aura,
   defaultFrameFor: () => 4, defaultColorFor: () => 'Blue', defaultStickerFor: () => 'r:crown:50:12:30:10', defaultAuraFor: () => 'glow',
+  isSupporterFrame: (id) => id === 24, isSupporterAura: (id) => id === 'eclipse',
   playerFrameCatalog: [0, 1, 2, 3, 4, 5], framesFor: () => [0, 1, 2, 3, 4, 5].map(id => ({id})), colorChoices: () => [{ name: 'Pink' }, { name: 'Green' }], stickerChoices: () => ({ reactions: [{ kind: 'r', name: 'crown' }], objects: [{ kind: 'o', name: 'ball' }] }),
   randomStickerSpot: async () => ({ x: 50, y: 12, size: 30, rot: 10 }), stickerString: (k, n, x, y, s, r) => `${k}:${n}:${x}:${y}:${s}:${r}`, stickerInfo: () => true, AURAS: [{ id: 'glow' }, { id: 'flame' }],
 };
 const make = new Function(...Object.keys(stubs), `${src.slice(a, b)}\nreturn { savedBotLook, randomBotLook, botMayWear };`);
 const { savedBotLook, randomBotLook, botMayWear } = make(...Object.values(stubs));
+// Founders items never reach a bot, even if this player saved them on the avatar the bot has, and random looks never pick them.
+{ const keep = [stubs.defaultFrameFor, stubs.defaultAuraFor]; level = 6;
+  const mk = (frame, aura) => new Function(...Object.keys(stubs), `${src.slice(a0, b0)}\nreturn { savedBotLook };`)(...Object.values({ ...stubs, defaultFrameFor: () => frame, defaultAuraFor: () => aura }));
+  const l = mk(24, 'eclipse').savedBotLook('x'); assert.equal(l.playerFrame, 0, 'a saved Jewel Setting is not worn by a bot'); assert.equal(l.avatarAura, null, 'a saved Eclipse is not worn by a bot');
+  const k = mk(4, 'glow').savedBotLook('x'); assert.equal(k.playerFrame, 4); assert.equal(k.avatarAura, 'glow'); level = 0; }
 const allowed = { 0: [], 1: [], 2: [], 3: ['playerFrame'], 4: ['playerFrame', 'avatarColor'], 5: ['playerFrame', 'avatarColor', 'avatarSticker'], 6: ['playerFrame', 'avatarColor', 'avatarSticker', 'avatarAura'] };
 const fields = ['playerFrame', 'avatarColor', 'avatarSticker', 'avatarAura'];
 const has = (look, f) => (f === 'playerFrame' ? look[f] > 0 : !!look[f]);
