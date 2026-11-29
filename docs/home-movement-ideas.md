@@ -79,3 +79,5 @@ Other possibilities:
 - Holiday Mixup: a gift wiggles.
 
 Keep quiet intervals between actions. Birds flap occasionally; bugs flap continuously, like the fairy and bee. Keep wing roots and joints attached, preserve correct facing and rolling direction, and keep movement behind foreground objects where appropriate. Separate taps should animate independent objects together; repeated taps on an active object should neither interrupt nor queue another action.
+
+Beach / Toybox follow-up: remove one complete cube while preserving sticker sizes and ground contact. Oyster opens from the rear hinge with an upright inner lid and a fully hidden pearl at rest.

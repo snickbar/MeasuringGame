@@ -558,11 +558,11 @@ html[data-motion=reduce] #home-art .hs-space-meteor{display:none}
 #home-art .hs-garden-lady-top .hs-lady-left{animation:none;transform:rotate(-5deg)}
 #home-art .hs-garden-lady-top .hs-lady-right{animation:none;transform:rotate(0deg)}
 
-/* The Beach oyster lid is one rigid shell rotating around its left hinge. */
+/* The Beach oyster lid is one rigid shell rotating upward from its back hinge. */
 #home-art .hs-oyster-closed,#home-art .hs-oyster-top,#home-art .hs-oyster-bowl,#home-art .hs-toy-cube-stack{position:absolute;display:block;max-width:none}
 #home-art .hs-oyster-top{transform-origin:50% 100%}
 #home-art .hs-oyster-bowl{z-index:1}
-#home-art .hs-oyster-lid{position:absolute;z-index:3;transform-origin:4% 55%;transform:rotate(0deg)}
+#home-art .hs-oyster-lid{position:absolute;z-index:3;transform-origin:50% 0%;transform:perspective(1000px) rotateX(0deg) scaleY(.65)}
 #home-art .hs-oyster-lid>img{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
 #home-art .hs-oyster-lid-inner{opacity:0}
 #home-art .hs-oyster-pearl-glint{position:absolute;left:44%;top:65%;font-style:normal;font-size:clamp(8px,2.7vw,15px);color:#fffce4;opacity:0;z-index:2;pointer-events:none}

@@ -23,7 +23,9 @@ export function decorateToyCubes({hop,img,spec,extras}){
  img.hidden=true;img.style.display='none';
  const source=HOME_RIG.games,scale=.91,center=440,foot=source.base.y+source.base.h;
  const position=q=>{const x=center+(q.x-center)*scale,y=1758+(q.y-foot)*scale;return `left:${x/spec.sw*100}%;top:${y/spec.sh*100}%;width:${q.w*scale/spec.sw*100}%;height:${q.h*scale/spec.sh*100}%`;};
- const base=extras.get('top/games-base.webp').cloneNode();base.alt='';base.className='hs-toy-cube-stack';base.style.cssText=position(source.base);hop.appendChild(base);
- const top=makeCubeSlice(position(source.parts[0]));top.classList.add('hs-toy-cube-top');hop.appendChild(top);
- return {top,tapBounds:{x:245,y:125,width:385,height:1635}};
+ const removed=240*source.base.h/1674;
+ const baseBox={...source.base,y:source.base.y+removed,h:source.base.h-removed};
+ const base=extras.get('stories/toy-cubes-short-v2.webp').cloneNode();base.alt='';base.className='hs-toy-cube-stack';base.style.cssText=position(baseBox);hop.appendChild(base);
+ const top=makeCubeSlice(position({...source.parts[0],y:source.parts[0].y+removed}));top.classList.add('hs-toy-cube-top');hop.appendChild(top);
+ return {top,tapBounds:{x:245,y:125+removed*scale,width:385,height:1635-removed*scale}};
 }
