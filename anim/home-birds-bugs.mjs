@@ -20,7 +20,7 @@ export async function build(home, load, current) {
   if (!current()) return null;
   const root = document.createElement('div');
   root.id = 'home-art'; root.dataset.scene = 'birds-bugs';
-  const flamingoArt=(file,cls,box)=>img(D+file,cls,at(FL,FL.x+box[0],FL.y+box[1],box[2]));
+  const flamingoArt=(file,cls,box)=>img(D+file,cls,at(FL,FL.x+box[0],FL.y+box[1],box[2])+`height:${box[3]/FL.h*100}%;`);
   const eye = (cx, cy) => `<i class="p-lid" style="left:${((cx - 11 - 49) / TOPC.w * 100).toFixed(2)}%;top:${((cy - 11) / TOPC.h * 100).toFixed(2)}%;width:${(22 / TOPC.w * 100).toFixed(2)}%;height:${(22 / TOPC.h * 100).toFixed(2)}%"></i>`;
   root.innerHTML = `<div class="hs-stage">
     ${img(D + 'plate.webp', 'hs-plate')}

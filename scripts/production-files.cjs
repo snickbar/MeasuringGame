@@ -13,6 +13,7 @@ const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
 const RETIRED_HOME_POSES=new Set([...Array.from({length:8},(_,i)=>`anim/home-art/stories/lighthouse-chest-v3-${i}.webp`),
  ...Array.from({length:14},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-wing-v3-${i}.webp`),
  ...Array.from({length:8},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-leg-v3-${i}.webp`),
+ ...['flamingo-2.webp','flamingo-up.webp','flamingo-leg-between-v4.webp','flamingo-wing-between-v4.webp'].map(f=>'anim/home-art/home-birds-bugs/'+f),
  'anim/home-art/home-birds-bugs/flamingo-body-v3.webp','anim/home-art/home-birds-bugs/flamingo-standing-leg-v3.webp']);
 const isDevModule=p=>p.startsWith('anim/')&&/(?:^|\/)(?:artwork-comparison|avatar-tier-(?:review|choices)|cutout-review|object-review|mode-identity-mockups|scenery-(?:gallery|objects|object-data)|sound-(?:options|review|suspense))/.test(p);
 const runtimeTexts=[fs.readFileSync(path.join(ROOT,'index.html'),'utf8')];

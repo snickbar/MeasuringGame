@@ -2,7 +2,7 @@ import {FLAMINGO_POSES} from './home-flamingo-art.mjs';
 export const FLAMINGO_ART=Object.values(FLAMINGO_POSES).map(p=>p.file);
 export const FLAMINGO_LEG_POSES=['one','leg-mid','two'];
 const WINGS=['one','wing-mid','up'];
-export const flamingoWingFrame=t=>t<120?0:t<320?1:t<1100?2:t<1300?1:0;
+export const flamingoWingFrame=t=>t<60?0:t<140?1:t<480?2:t<560?1:0;
 
 // Complete birds preserve the neck, wing and leg joins throughout the movement.
 export function installFlamingo(element,{active,splash}) {
@@ -10,7 +10,7 @@ export function installFlamingo(element,{active,splash}) {
   const show=(kind,frame)=>{mode=kind;element.dataset.flMode=kind;element.dataset.flFrame=String(frame);element.dataset.flPose=(kind==='legs'?FLAMINGO_LEG_POSES:WINGS)[frame];if(kind==='legs')leg=frame;};
   const cancel=()=>{cancelAnimationFrame(raf);raf=0;clearTimeout(hold);hold=0;running=false;};
   function legs(to,done=()=>{}) {
-    cancel();const from=leg,start=performance.now(),duration=Math.max(40,Math.abs(to-from)*180);running=true;
+    cancel();const from=leg,start=performance.now(),duration=Math.max(40,Math.abs(to-from)*90);running=true;
     const tick=time=>{
       if(disposed||!active()){stop();return;}
       const progress=Math.min(1,Math.max(0,(time-start)/duration));show('legs',from+Math.round((to-from)*progress));
@@ -22,7 +22,7 @@ export function installFlamingo(element,{active,splash}) {
     const tick=time=>{
       if(disposed||!active()){stop();return;}
       const elapsed=time-start;show('wings',flamingoWingFrame(elapsed));
-      if(elapsed<1440)raf=requestAnimationFrame(tick);else{raf=0;running=false;wingBusy=false;show('legs',0);}
+      if(elapsed<620)raf=requestAnimationFrame(tick);else{raf=0;running=false;wingBusy=false;show('legs',0);}
     };raf=requestAnimationFrame(tick);
   }
   const wings=()=>{
