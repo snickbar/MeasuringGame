@@ -7,14 +7,19 @@ ${['home-fx','home-motion','home-new-scenes','home-idle','home-stories'].map(n=>
 runFixture({html,widths:[320,390,430,653],height:840,out:'output/space-home-v2',check:async({width,evaluate,screenshot,call,sessionId})=>{
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));assert(await evaluate('window.ready'));
  assert(await evaluate("document.querySelector('.hs-plate').src.endsWith('plate-space.webp')"),'original starfield retained');
+ assert(await evaluate("document.querySelector('.hs-space-planet-patch').src.endsWith('plate-space-v3.webp')"),'only the old planet corner receives the cleaned background');
+ assert.equal(await evaluate("document.querySelectorAll('.hs-space-jetpack').length"),1,'only the top alligator gets a jetpack');
+ assert.equal(await evaluate("document.querySelectorAll('.hs-space-jet-flame').length"),2);
  assert(await evaluate(`(()=>{const z=n=>parseFloat(getComputedStyle(n).zIndex)||0;return [...document.querySelectorAll('.hs-layer')].every(hero=>[...document.querySelectorAll('.hs-route,.hs-space-hole,.hs-space-nebula,.hs-space-meteor')].every(bg=>z(bg)<z(hero)))})()`),'all additions stay behind main subjects');
  await evaluate(`window.seek=t=>{for(const a of document.querySelector('.hs-stage').getAnimations({subtree:true})){a.pause();a.currentTime=t}};true`);
  for(const height of width===653?[1280]:[640,740,840]){
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true},sessionId);await new Promise(r=>setTimeout(r,80));await evaluate('seek(6500)');
   const fit=await evaluate(`(()=>{const h=document.querySelector('.hs-moving-hit[data-subject=space-black-hole]'),r=h.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,visible:document.elementFromPoint(r.left+r.width*.45,r.top+r.height*.5)===h}})()`);
   assert(fit.left>=0&&fit.right<=width&&fit.top>=0&&fit.bottom<height&&fit.width>=40,'black hole stays on screen '+JSON.stringify(fit));assert(fit.visible,'black hole center stays tappable '+width+'x'+height);
-  assert(fit.left+fit.width/2>width*.8,'black hole sits in the requested right-side area');
-  assert(fit.top+fit.width/2>height*.6,'black hole sits beside the lower alligators');
+  assert(fit.left+fit.width/2<width*.25,'black hole is restored to its original left-side area');
+  const planet=await evaluate(`(()=>{const r=document.querySelector('.hs-space-planet').getBoundingClientRect(),button=document.querySelector('#home-btn-row .home-tile:last-child').getBoundingClientRect();return{left:r.left,right:r.right,center:r.left+r.width/2,cy:r.top+r.height/2,bottom:r.bottom,buttonTop:button.top}})()`);
+  assert(planet.left>=0&&planet.right<=width&&planet.center>width*.8&&planet.cy>height*.6,'smiling planet moves into the circled lower-right area');
+  assert(planet.bottom<=planet.buttonTop-15,'entire planet clears Join Game');
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await screenshot('home-'+width+'x'+height+'.png');
  }
  await evaluate('seek(0)');const dim=await evaluate("Number(getComputedStyle(document.querySelector('.hs-space-nebula')).opacity)");await evaluate('seek(13000)');assert(await evaluate("Number(getComputedStyle(document.querySelector('.hs-space-nebula')).opacity)")>dim+.4,'nebula visibly brightens');
@@ -31,6 +36,10 @@ runFixture({html,widths:[320,390,430,653],height:840,out:'output/space-home-v2',
   }
   await evaluate("document.querySelector('[data-reacting] .hs-moving-gesture').getAnimations()[0].finish();true");await new Promise(r=>setTimeout(r,20));assert(await evaluate("!document.querySelector('[data-reacting]')"));
  }
+ await evaluate("document.querySelector('.hs-tap[data-subject=hero]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));for(const n of document.querySelectorAll('.hs-space-jet-flame'))for(const a of n.getAnimations()){a.pause();a.currentTime=400};true");
+ assert.equal(await evaluate('buzzes.length'),++count,'top alligator tap retains haptics');
+ assert(await evaluate("[...document.querySelectorAll('.hs-space-jet-flame')].every(n=>Number(getComputedStyle(n).opacity)>.8)"),'both jetpack nozzles puff when alligator is tapped');
+ await screenshot('jetpack-'+width+'.png');
  await evaluate("localStorage.setItem('mg_vibrationEnabled','false');document.querySelector('.hs-moving-hit[data-subject=space-black-hole]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.documentElement.dataset.motion='reduce';true");await new Promise(r=>setTimeout(r,20));assert.equal(await evaluate('buzzes.length'),count);
  assert(await evaluate("!document.querySelector('[data-reacting]')&&getComputedStyle(document.querySelector('.hs-space-meteor')).display==='none'"),'reduced motion stops reactions and shooting stars');
  await evaluate("delete document.documentElement.dataset.motion;document.querySelector('.hs-moving-hit[data-subject=space-black-hole]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.getElementById('home-screen').classList.remove('active');true");await new Promise(r=>setTimeout(r,20));assert(await evaluate("!document.querySelector('[data-reacting]')&&document.getElementById('home-art').classList.contains('hs-paused')"),'leaving Home pauses the scene');

@@ -1,8 +1,17 @@
 import {installMovingHomeTaps} from './home-moving-taps.mjs';
+import {artCell} from './home-layer-art.mjs';
 
-export function installSpace(root,home,onTap){
+export function installSpace(root,home,extras,onTap){
   const stage=root.querySelector('.hs-stage'),first=stage.querySelector('.hs-layer'),added=[];
   const add=cls=>{const el=document.createElement('div');el.className=cls;stage.insertBefore(el,first);added.push(el);return el;};
+  // Inpaint only the old planet's corner. The rest of the original plate,
+  // including the upper starfield and Earth, remains the actual source image.
+  const patch=extras.get('plate-space-v3.webp').cloneNode();patch.className='hs-space-planet-patch';patch.alt='';stage.insertBefore(patch,first);added.push(patch);
+  const planet=add('hs-space-planet'),planetArt=extras.get('stories/space-ringed-planet-v3.webp').cloneNode();planetArt.alt='';planet.appendChild(planetArt);
+  const pack=document.createElement('div');pack.className='hs-space-jetpack';
+  pack.appendChild(artCell(extras.get('stories/space-jetpack-v3.webp'),[103,62,303,350],[0,0,303,350],{sw:303,sh:350},'hs-space-jetpack-art'));
+  for(let i=0;i<2;i++){const flame=document.createElement('div');flame.className='hs-space-jet-flame';flame.style.cssText=`left:${39+i*30}%;--jet-delay:${i*.08}s`;const art=extras.get('top/space-fx0-0.webp').cloneNode();art.alt='';flame.appendChild(art);pack.appendChild(flame);}
+  const hero=root.querySelector('.hs-front .hs-hop');hero.insertBefore(pack,hero.firstChild);added.push(pack);
   add('hs-space-nebula').setAttribute('aria-hidden','true');
   const meteor=add('hs-space-meteor');meteor.setAttribute('aria-hidden','true');meteor.appendChild(document.createElement('i'));
   const hole=add('hs-space-hole'),body=document.createElement('div');body.className='hs-space-hole-body';hole.appendChild(body);
@@ -21,14 +30,13 @@ export function installSpace(root,home,onTap){
   }
   const place=()=>{
     const scene=stage.getBoundingClientRect(),visible=home.getBoundingClientRect();
-    // Use the open lower-right area, outside the stack's broad tap rectangle.
-    const width=Math.min(scene.width*.18,Math.max(44,visible.right-12-(scene.left+scene.width*.8)));
-    hole.style.width=width+'px';
-    hole.style.left=(visible.right-scene.left-width-12)+'px';
+    hole.style.left=(visible.left-scene.left+12)+'px';
+    hole.style.setProperty('--hole-size',hole.getBoundingClientRect().width+'px');
+    const width=scene.width*.28,height=width*512/768;
+    planet.style.width=width+'px';planet.style.left=(visible.right-scene.left-width-8)+'px';
     const tile=home.querySelector('#home-btn-row .home-tile:last-child');
-    const center=Math.min(visible.top+visible.height*.735,tile?tile.getBoundingClientRect().top-width/2-16:visible.bottom-width/2-16);
-    hole.style.top=(center-scene.top-width/2)+'px';
-    hole.style.setProperty('--hole-size',width+'px');
+    const center=Math.min(visible.top+visible.height*.735,tile?tile.getBoundingClientRect().top-height/2-16:visible.bottom-height/2-16);
+    planet.style.top=(center-scene.top-height/2)+'px';
   };
   place();const sizing=new ResizeObserver(place);sizing.observe(home);sizing.observe(stage);const buttons=home.querySelector('#home-btn-row');if(buttons)sizing.observe(buttons);
   const stop=installMovingHomeTaps(root,home,onTap,[

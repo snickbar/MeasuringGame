@@ -353,7 +353,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeArctic=scene==='penguin'?installArctic(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeWestern=scene==='cactus'?installWestern(root,home,()=>boing(scene,0)):()=>{};
-    const disposeSpace=scene==='space'?installSpace(root,home,()=>boing(scene,0)):()=>{};
+    const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
     return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
