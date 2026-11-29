@@ -1914,13 +1914,16 @@ if (location.protocol === "file:") {
   .a-spot .pool { left: -8%; right: -8%; bottom: -8%; height: 26%; border-radius: 50%; background: radial-gradient(ellipse, rgb(var(--rgb) / .85), rgb(var(--rgb) / 0) 70%); }
   /* A solid, glowing ring resting on top of the head: a thick band (a masked ellipse, so it scales with the picture), a thin dark edge so it reads on any card colour. */
   .a-halo .hl { left: 20%; width: 60%; top: -11%; height: 20%; background: linear-gradient(180deg, var(--cl), var(--c) 55%, var(--cd)); -webkit-mask: radial-gradient(closest-side, transparent 54%, #000 58%, #000 94%, transparent 100%); mask: radial-gradient(closest-side, transparent 54%, #000 58%, #000 94%, transparent 100%); filter: drop-shadow(0 0 1px rgb(70 35 0 / .85)) drop-shadow(0 0 5px rgb(var(--rgb) / .9)); animation: auraBob 2.6s ease-in-out infinite; }
-  /* Eclipse (Founders): a dark disc behind the head with a bright rim, and a slowly turning crown of golden rays (two layers turning opposite ways) with a flare on top. */
-  @keyframes auraFade { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-  .a-eclipse .disc { inset: -12%; border-radius: 50%; background: radial-gradient(circle, #2a1636 0, #0d0714 70%); box-shadow: 0 0 0 1.5px var(--cl), 0 0 7px 2px rgb(var(--rgb) / .9), 0 0 16px 4px rgb(var(--rgb) / .5); }
-  .a-eclipse .cor { inset: -50%; border-radius: 50%; -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 67%, transparent 90%); mask: radial-gradient(closest-side, transparent 62%, #000 67%, transparent 90%); }
-  .a-eclipse .c1 { background: repeating-conic-gradient(rgb(var(--rgb) / .95) 0 2.5deg, transparent 2.5deg 11deg); animation: auraSpin 38s linear infinite; }
-  .a-eclipse .c2 { background: repeating-conic-gradient(from 5deg, var(--cl) 0 1.5deg, transparent 1.5deg 7deg); opacity: .9; animation: auraSpin 55s linear infinite reverse; }
-  .a-eclipse .flare { left: 40%; top: -14%; width: 20%; height: 20%; border-radius: 50%; background: radial-gradient(circle, #fff 0, var(--cl) 30%, rgb(var(--rgb) / 0) 70%); animation: auraFade 2.4s ease-in-out infinite; }
+  /* Eclipse (Founders): a big gold starburst behind the head (two layers, a paler star on a gold one) that turns slowly in ONE direction, a warm glow and white sparkles.
+     Fixed gold (not the card colour); the dark edge keeps it readable on gold and yellow cards. Only transform and opacity move. */
+  .a-eclipse .glow { inset: -8%; border-radius: 50%; background: radial-gradient(circle, rgb(255 214 90 / .95) 0 45%, rgb(255 190 40 / 0) 72%); animation: auraPulse 2.8s ease-in-out infinite; }
+  .a-eclipse .rot { inset: 0; animation: auraSpin 40s linear infinite; }
+  .a-eclipse .rot svg { position: absolute; overflow: visible; }
+  .a-eclipse .sb { left: -34%; top: -34%; width: 168%; height: 168%; }
+  .a-eclipse .ss { left: -24%; top: -24%; width: 148%; height: 148%; }
+  .a-eclipse .s1 { fill: #ffbf1f; stroke: #7a4300; stroke-width: 1.6; stroke-linejoin: round; }
+  .a-eclipse .s2 { fill: #fff3b8; stroke: #b36a00; stroke-width: 1.4; stroke-linejoin: round; }
+  .a-eclipse .sp { background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: auraTwinkle 2s ease-in-out infinite; filter: drop-shadow(0 0 1px #a35e00) drop-shadow(0 0 2px #ffb300); }
   /* Gyroscope: thin rings tilted on different axes, each turning around its own axis and carrying a bead of light. It takes the player's card colour. */
   @keyframes auraGyro { from { transform: translate(-50%, -50%) rotateZ(var(--t)) rotateY(0deg); } to { transform: translate(-50%, -50%) rotateZ(var(--t)) rotateY(360deg); } }
   .a-gyro { perspective: 620px; }

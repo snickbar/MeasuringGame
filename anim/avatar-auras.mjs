@@ -14,7 +14,7 @@ export const AURA_DEFAULT_COLOUR = {
   glow: "#f4b94a", sparkle: "#ffd84a", flame: "#ff4b2b", bolt: "#ffe14a", bubble: "#4fb0e0", orbit: "#9b6bff",
   ring: "#f26fa0", ripple: "#3ab5a6", heart: "#ff5a7a", confetti: "#ff9f1c", spot: "#ffe9a8", halo: "#ffd34a", gyro: "#ffd35a",
 };
-// Supporter Pass aura (Founders): Eclipse, a dark disc behind the head with a bright rim and a slowly turning crown of golden rays. It has its own fixed
+// Supporter Pass aura (Founders): Eclipse, a big gold starburst behind the head that turns slowly one way (never counter-rotating layers), with a warm glow and white sparkles. It has its own fixed
 // gold colour (never the card colour), so a supporter's look stays theirs. `own` means it draws its own pieces below; an entry with `parts` is instead
 // built from the effects above. Only supporters can pick it (index.html checks that); everyone sees it.
 export const SUPPORTER_AURAS = [
@@ -29,6 +29,8 @@ const MIN_SIZE = 36;   // narrower pictures (the small stamps in lists) get no a
 const FULL_SIZE = 64;  // pictures this wide get the full effect; narrower ones a calmer one with fewer pieces
 const BOLTS = ["8,24 17,31 11,40 21,47 14,58", "92,30 83,38 90,46 80,53 87,66", "28,6 34,15 27,19 38,27", "72,94 66,85 74,80 63,72", "12,76 20,70 16,82 26,86", "90,12 82,18 89,24"];
 const d = (v) => v.toFixed(2);
+const ECLIPSE_SPARKLES = [[2, 8, 19, 0], [102, 80, 19, 1.3], [50, -12, 16, 2.4], [98, 14, 15, 0.7], [0, 86, 14, 1.9], [56, 110, 14, 0.4]];   // left %, top %, size %, delay s
+const starPoints = (n, R, r, off) => Array.from({ length: n * 2 }, (_, i) => { const a = off + i * Math.PI / n - Math.PI / 2, rad = i % 2 ? r : R; return d(100 + Math.cos(a) * rad) + "," + d(100 + Math.sin(a) * rad); }).join(" ");
 
 // The pieces of one effect as HTML. Everything moves by transform or opacity only, so ten players in a room stay smooth.
 export function auraPieces(kind, calm) {
@@ -56,7 +58,11 @@ export function auraPieces(kind, calm) {
   if (kind === "confetti") { const n = calm ? 5 : 10, cols = ["var(--c)", "var(--cl)", "var(--cd)"]; for (let i = 0; i < n; i++) { const w = 7 + (i * 3) % 5; h += `<span class="cf" style="left:${i % 2 ? -8 + (i % 4) * 5 : 90 - (i % 4) * 5}%;top:${-4 + (i % 3) * 10}%;width:${w}%;height:${d(w * 0.55)}%;background:${cols[i % 3]};animation-delay:-${d(i * 0.33)}s;animation-duration:${d(2.4 + i % 3 * 0.4)}s"></span>`; } }
   if (kind === "spot") h = '<span class="cone"></span><span class="pool"></span>';
   if (kind === "halo") h = '<span class="hl"></span>';
-  if (kind === "eclipse") h = '<span class="cor c1"></span><span class="cor c2"></span><span class="disc"></span><span class="flare"></span>';
+  if (kind === "eclipse") {
+    // One gold star made of two layers (a big gold one and a paler one on top) that turn together, slowly, one way; a warm glow behind the head; white sparkles around it.
+    const sp = (calm ? ECLIPSE_SPARKLES.slice(0, 3) : ECLIPSE_SPARKLES).map(([x, y, w, t]) => `<span class="sp" style="left:${x}%;top:${y}%;width:${w}%;height:${w}%;margin:-${d(w / 2)}% 0 0 -${d(w / 2)}%;animation-delay:-${t}s"></span>`).join("");
+    h = '<span class="glow"></span><span class="rot"><svg class="sb" viewBox="0 0 200 200" aria-hidden="true"><polygon class="s1" points="' + starPoints(14, 100, 62, 0) + '"/></svg><svg class="ss" viewBox="0 0 200 200" aria-hidden="true"><polygon class="s2" points="' + starPoints(14, 82, 60, Math.PI / 14) + '"/></svg></span>' + sp;
+  }
   // Three thin rings tilted on different axes, each turning on its own, each carrying one bead of light (two rings on small pictures).
   if (kind === "gyro") h = (calm ? [1, 2] : [1, 2, 3]).map((n) => `<span class="gy gy${n}"></span>`).join("");
   return h;
