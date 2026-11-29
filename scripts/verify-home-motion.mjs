@@ -21,6 +21,7 @@ for(const [scene,motion]of Object.entries(HOME_MOTION)){
   else if(tap==='treasure-open')assert(css.includes('.hs-treasure-top[data-opening]'),'Treasure has its own opening reaction');
   else if(tap==='light-sweep')assert(lighthouseSweepSpeed(500)>1,'Lighthouse tap accelerates its continuous sweep');
   else if(tap==='oyster-open'){
+   assert.equal(oysterOpening('tap').duration,1800,'Oyster tap is 25 percent quicker');
    assert.deepEqual(oysterOpening('tap').poses.map(p=>p.frame),[0,1,2,3,4,5,6,7,7,6,5,4,3,2,1,0,0],'Oyster opens through eight drawn poses and closes in reverse');
    assert.equal(Math.max(...oysterOpening('idle').poses.map(p=>p.frame)),2,'Idle is a smaller drawn peek');
    assert.deepEqual(oysterOpening('tap',2).poses.slice(0,3).map(p=>p.frame),[2,3,4],'Tap continues from the visible idle drawing');

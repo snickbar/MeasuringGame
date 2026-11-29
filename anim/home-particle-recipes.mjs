@@ -3,7 +3,7 @@ const green=['#9bd36a','#c8e07a','#e8b04a'],gold=['#ffd24a','#ffb23e','#ffe9a0']
 export const HOME_PARTICLES={
   ants:[['pollen',10],['puff',8]],
   sunflower:[['pollen',10],['petal',5,{colors:gold}],['puff',8]],
-  games:[['confetti',12],['sparkle',5]],
+  games:[['spray',10,{coastal:true,dr:32}],['sparkle',3]],
   retro:[['pixel',8,{colors:['#ff75d0','#64e9f4','#ffd666'],dr:18}],['sparkle',3,{colors:['#ffb6e5','#a5f7ff','#ffe59a']}]],
   house:[['fizz',12],['steam',5]],
   snacks:[['sugar',10],['heart',5]],

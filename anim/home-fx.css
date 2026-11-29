@@ -42,6 +42,8 @@
 #home-fx :is(.hf-steam,.hf-smoke){width:22px;height:32px;background:radial-gradient(ellipse,#fff8 15%,#fff3 48%,transparent 72%);filter:blur(1px)}
 #home-fx .hf-smoke{background:radial-gradient(ellipse,#c8d8e788 20%,transparent 70%)}
 #home-fx .hf-spray{width:5px;height:9px;border-radius:60% 40% 60% 50%;background:#e3fbff;box-shadow:0 0 3px #fff}
+#home-fx[data-scene=games] .hf-spray{bottom:auto;top:var(--y,62%);width:3px;height:5px;box-shadow:none;animation-name:hfBeachSpray}
+@keyframes hfBeachSpray{0%{opacity:0;transform:translate(0,8px) scale(.6)}20%,55%{opacity:var(--o,.4)}100%{opacity:0;transform:translate(var(--dr,24px),-48px) scale(.85)}}
 #home-fx .hf-caustic{width:26px;height:9px;border:2px solid #c7fbff80;border-radius:50%;background:none}
 #home-fx .hf-sugar{width:5px;height:5px;border-radius:1px;background:#fff5d7;box-shadow:0 0 1px #ba8c52}
 #home-fx .hf-heart{background:#ff9bb0;border-radius:0;clip-path:polygon(50% 92%,8% 50%,0 28%,10% 9%,30% 4%,50% 23%,70% 4%,90% 9%,100% 28%,92% 50%);width:13px;height:13px}

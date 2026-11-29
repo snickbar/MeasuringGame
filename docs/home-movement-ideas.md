@@ -87,3 +87,5 @@ Oyster v3: redraw matching lid surfaces without hinge tabs; keep the lower bowl 
 Oyster alignment correction: fit closed lid over the actual rear-rim silhouette, place its pivot on the rear join, and draw the raised lid behind the bowl and pearl. Audit opaque pixels for any exposed offset rim and inspect the full cycle at phone size.
 
 Oyster complete drawn sequence: eight registered full-oyster frames replace all separate lid/bowl geometry. The lid is drawn upright at full opening; the shared shell width and bottom anchor are fixed. Open, hold and play backward to close, with no crossfades or scaling. Retire the old split-shell artwork from runtime.
+
+Beach timing and ambience: oyster tap cycle 1.8 seconds (25% quicker), idle peek 2.1 seconds. Replace legacy confetti with sparse pale sea-spray droplets confined to the water band, retaining a few sun glints. Tap lock follows the oyster cycle duration.

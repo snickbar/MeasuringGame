@@ -1,5 +1,5 @@
 import {decorateToyCubes} from './home-cubes.mjs';
-import {decorateBeachOysters} from './home-beach-oysters.mjs';
+import {decorateBeachOysters,oysterOpening} from './home-beach-oysters.mjs';
 import {decorateGardenLadybug} from './home-garden-ladybug.mjs';
 import { HOME_LAYER_PLACEMENTS, assembleHomeProp, artCell } from './home-layer-art.mjs';
 import { HOME_LAYER_SHEETS } from './home-layer-sheets.mjs';
@@ -197,7 +197,7 @@ export function installHomeInteractions(root, home, scene, sound, stopSound = ()
     for (const [el, inline] of gestures) el.style.cssText = inline;
     sound(scene, role);
     // Unlock this object after its own last delayed animation ends. Other objects keep playing.
-    const end=Math.max(300,...gestures.flatMap(([el])=>el.getAnimations().map(a=>a.effect.getComputedTiming().endTime).filter(Number.isFinite)));
+    const end=Math.max(scene==='games'&&role===0?oysterOpening('tap').duration:300,...gestures.flatMap(([el])=>el.getAnimations().map(a=>a.effect.getComputedTiming().endTime).filter(Number.isFinite)));
     feedback.set(role,setTimeout(()=>{feedback.delete(role);refresh();},end+40));
   }
   const sync = () => { const active = !document.hidden && home.classList.contains("active"); root.classList.toggle("hs-paused", !active); if (!active) { reset(); stopSound(); } };

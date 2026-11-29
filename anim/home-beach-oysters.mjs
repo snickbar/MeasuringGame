@@ -20,7 +20,7 @@ export function oysterOpening(kind,from=0){
   poses.push({offset:.62,frame:last});
   for(let i=last-1;i>=0;i--)poses.push({offset:.62+.32*(last-i)/last,frame:i});
   poses.push({offset:1,frame:0});
-  return {duration:idle?2600:2400,poses};
+  return {duration:idle?2100:1800,poses};
 }
 
 export function installBeachOysters(root,home){
