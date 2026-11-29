@@ -8,9 +8,19 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/unicorn-home-v2',ch
  assert(await evaluate("document.querySelector('.hs-plate').src.endsWith('plate-make-believe.webp')"),'original scenery retained');
  assert.equal(await evaluate("document.querySelectorAll('.hs-unicorn-flower').length"),2);
  assert.equal(await evaluate("document.querySelectorAll('.hs-unicorn-butterfly .hs-flight-wing').length"),2);
- assert(await evaluate(`(()=>{const z=n=>parseFloat(getComputedStyle(n).zIndex)||0;return [...document.querySelectorAll('.hs-layer')].every(hero=>[...document.querySelectorAll('.hs-unicorn-flower,.hs-route')].every(bg=>z(bg)<z(hero)))})()`),'main subjects remain in front');
+ assert(await evaluate(`(()=>{const z=n=>parseFloat(getComputedStyle(n).zIndex)||0;return [...document.querySelectorAll('.hs-layer')].every(hero=>[...document.querySelectorAll('.hs-route')].every(bg=>z(bg)<z(hero)))})()`),'moving visitors remain behind the subjects');
  await evaluate(`window.seek=t=>{for(const a of document.querySelector('.hs-stage').getAnimations({subtree:true})){a.pause();a.currentTime=t}};seek(9000);true`);
  assert(await evaluate("Number(getComputedStyle(document.querySelector('.hs-unicorn-rainbow')).opacity)>.4"),'rainbow gently appears');
+ assert(await evaluate("document.querySelector('.nh-book-camera>.nh-book-magic')!==null"),'sparkles originate from the book itself');
+ assert(await evaluate("[...document.querySelectorAll('.nh-book-magic i')].some(n=>Number(getComputedStyle(n).opacity)>.6)"),'idle book opening emits bright sparkles');
+ const rabbit=await evaluate(`(()=>{const diameters=[68,66,68,60];return [...document.querySelectorAll('.hs-rabbit-frame')].map((frame,i)=>({eye:frame.getBoundingClientRect().width/614*diameters[i],feet:frame.getBoundingClientRect().bottom-frame.getBoundingClientRect().height/530*10}))})()`);
+ assert(Math.max(...rabbit.map(p=>p.eye))-Math.min(...rabbit.map(p=>p.eye))<.1,'bunny eye/head scale stays constant across drawn jump poses');
+ assert(Math.max(...rabbit.map(p=>p.feet))-Math.min(...rabbit.map(p=>p.feet))<.3,'bunny feet retain the landing baseline');
+ await evaluate("document.querySelector('.hs-tap[data-subject=prop]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));for(const el of document.querySelectorAll('.nh-cover-hinge,.nh-book-magic i,.nh-book-glow'))for(const a of el.getAnimations()){a.pause();a.currentTime=1300};true");
+ assert(await evaluate("document.querySelector('#home-art').dataset.reaction.includes('spellbook-open')"));
+ assert(await evaluate("Number(getComputedStyle(document.querySelector('.nh-book-glow')).opacity)>.7&&[...document.querySelectorAll('.nh-book-magic i')].some(n=>Number(getComputedStyle(n).opacity)>.5)"),'tap opening emits sparkles and page glow');
+ await screenshot('open-book-'+width+'.png');
+ await evaluate('buzzes.length=0');
  await screenshot('overview-'+width+'.png');
  const subjects=['unicorn-butterfly','unicorn-fairy','unicorn-flower'];let count=0;
  for(const subject of subjects){

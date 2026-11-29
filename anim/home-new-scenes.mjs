@@ -30,7 +30,11 @@ export function decorateNewHomeProp(scene,{hop,img,extras}){
  if(scene==='make-believe'){
   hop.appendChild(cell(extras,'books-make-believe',0,[380,720,270,435],'nh-book-stack'));
   const book=hingedBook(extras);
-  hop.appendChild(book);sparks(hop,[435,500,175,200]);return {top:book};
+  hop.appendChild(book);
+  const glow=document.createElement('div');glow.className='nh-book-glow';book.appendChild(glow);
+  sparks(book,[0,0,704,1520]);book.querySelector('.nh-magic').classList.add('nh-book-magic');
+  for(const [i,spark]of [...book.querySelectorAll('.nh-magic i')].entries()){spark.style.setProperty('--spark-size','clamp(8px,2.2vw,12px)');spark.style.setProperty('--lift','65px');spark.style.setProperty('--spark-color',['#ffcc43','#e478ef','#62dce9'][i%3]);}
+  return {top:book};
  }
  // Back rim -> contents -> stationary front rim/walls. Only the fixed wall is
  // masked; no moving artwork is cut from the assembled stack.

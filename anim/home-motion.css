@@ -467,7 +467,7 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art[data-scene=make-believe] .hs-route{z-index:2}
 #home-art .hs-unicorn-rainbow{position:absolute;left:12%;top:35%;width:76%;height:16%;pointer-events:none;opacity:0;animation:hsUnicornRainbow 28s ease-in-out -2s infinite}
 #home-art .hs-unicorn-rainbow svg{width:100%;height:100%;display:block}
-#home-art .hs-unicorn-flower{position:absolute;left:14%;bottom:20%;width:7%;pointer-events:none}
+#home-art .hs-unicorn-flower{position:absolute;left:14%;bottom:20%;width:10.5%;z-index:6;pointer-events:none}
 #home-art .hs-unicorn-flower[data-flower="1"]{left:80%;bottom:20%}
 #home-art .hs-unicorn-flower-body{position:relative;width:100%;transform-origin:50% 100%}
 #home-art .hs-unicorn-flower-body>img{display:block;width:100%;height:auto}
@@ -480,5 +480,5 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 @keyframes hsPolarPose{0%{opacity:1}12.5%,100%{opacity:0}}
 @keyframes hsPolarTravel{0%{opacity:0;transform:translateX(calc(var(--sw)*-.25))}5%{opacity:1}65%{opacity:1;transform:translateX(calc(var(--sw)*1.2))}70%,100%{opacity:0;transform:translateX(calc(var(--sw)*1.25))}}
 
-/* The flower art stays behind the subjects; its small hit target clears their transparent canvas margins. */
+/* Foreground flowers stay visible beside the subjects, with their own tap targets. */
 #home-art .hs-unicorn-flower .hs-moving-hit{z-index:6}

@@ -62,8 +62,12 @@ export function decorateHomeStories(root,home,scene,extras,onTap=()=>{}){
   if(scene==='make-believe'){
     const route=el('hs-route hs-bidirectional',back);route.style.cssText='--cs:26s;--cd:-2s';
     const rabbit=el('hs-story-rabbit',route),hop=el('hs-rabbit-hop',rabbit),gait=el('hs-rabbit-gait',hop),image=extras.get('stories/rabbit.webp');
-    STORY_ART.rabbit.forEach((crop,i)=>{const frame=sprite(gait,image,crop,[0,0,100,100],{sw:100,sh:100},'hs-rabbit-frame');frame.style.animationName='hsRabbitPose'+i;});
-    sprite(hop,image,STORY_ART.rabbit[3],[0,0,100,100],{sw:100,sh:100},'hs-rabbit-rest');
+    // The drawn eye/head is smaller in the resting cell. Match that anatomical
+    // landmark, not the stretched body silhouette, and keep every foot baseline.
+    const eyeDiameters=[68,66,68,60];
+    const pose=(parent,i,cls)=>{const size=100*eyeDiameters[0]/eyeDiameters[i];return sprite(parent,image,STORY_ART.rabbit[i],[(100-size)/2,100-size,size,size],{sw:100,sh:100},cls);};
+    STORY_ART.rabbit.forEach((crop,i)=>{const frame=pose(gait,i,'hs-rabbit-frame');frame.style.animationName='hsRabbitPose'+i;});
+    pose(hop,3,'hs-rabbit-rest');
   }
   if(scene==='games'){
     // The plate's crest rises above the horizon on the right. Clip only the
