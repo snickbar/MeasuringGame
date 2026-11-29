@@ -1,3 +1,5 @@
+import {decorateToyCubes} from './home-cubes.mjs';
+import {decorateBeachOysters} from './home-beach-oysters.mjs';
 import {decorateGardenLadybug} from './home-garden-ladybug.mjs';
 import { HOME_LAYER_PLACEMENTS, assembleHomeProp, artCell } from './home-layer-art.mjs';
 import { HOME_LAYER_SHEETS } from './home-layer-sheets.mjs';
@@ -8,7 +10,7 @@ import { decorateLighthouseTreasure } from './home-lighthouse.mjs';
 export const HOME_MOTION = {
   ants:       { hero: "balance", prop: null,       taps: ["ant-wave", "melon-push"] },
   sunflower:  { hero: "balance", prop: "stem",     taps: ["ladybug-flutter", "flower-nod"] },
-  games:      { hero: null,      prop: null,       taps: ["cube-turn", "board-rock"] },
+  games:      { hero: null,      prop: null,       taps: ["oyster-open", "board-rock"] },
   house:      { hero: null,      prop: null,       taps: ["can-fizz", "fridge-glint"] },
   snacks:     { hero: "balance", prop: null,       taps: ["berry-leaves", "cherry-bounce"] },
   town:       { hero: null,      prop: null,       taps: ["mail-open", "lamp-glow"] },
@@ -16,7 +18,7 @@ export const HOME_MOTION = {
   wheels:     { hero: null,      prop: null,       taps: ["engine-start", "cone-balance"] },
   lighthouse: { hero: null,      prop: null,       taps: ["light-sweep", "treasure-open"] },
   underwater: { hero: "float",   prop: "current",  taps: ["turtle-paddle", "shell-rock"] },
-  "toy-box":  { hero: null,      prop: null,       taps: ["robot-wave", "blocks-balance"] },
+  "toy-box":  { hero: null,      prop: null,       taps: ["robot-wave", "cube-turn"] },
   penguin:    { hero: "breathSoft",prop: null,      taps: ["penguin-wave", "ice-shimmer"] },
   cactus:     { hero: null,      prop: null,       taps: ["hat-tip", "cactus-bloom"] },
   giraffe:    { hero: "breathSoft",prop: null,      taps: ["giraffe-ears", "duck-flutter"] },
@@ -31,7 +33,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='ants')files.push('stories/helper-ants.webp');
   if(scene==='lighthouse')files.push('stories/lighthouse-chests-v3.webp','stories/lighthouse-chest-body-v4.webp',...Array.from({length:16},(_,i)=>`stories/lighthouse-lid-v4-${i}.webp`),'../../icons/coin.webp');
   if(scene==='town')files.push('stories/mail-van.webp');
-  if(scene==='toy-box')files.push('refined/robot-arm-parts.webp','../../items/beach-ball.webp');
+  if(scene==='toy-box')files.push('top/games-base.webp','refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');
   if(scene==='house')files.push('refined/mouse-cheese-walk.webp','fridge-clean-v2.webp','fridge-magnets-v2.webp');
   if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp');
@@ -44,7 +46,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='penguin')files.push('stories/polar-bear-walk-v2.webp');
   if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-fitted-jetpack-v4.webp','top/space-fx0-0.webp');
   if(scene==='make-believe')files.push('stories/rabbit.webp','critter-snacks-a.webp','../../items/daisy.webp');
-  if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp');
+  if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp',...['closed','bowl','lid-outer','lid-inner'].map(name=>`stories/beach-oyster-${name}-v1.webp`));
   if(scene==='dragon')files.push('flying-dragon-parts-v2.webp');
   if(scene==='make-believe')files.push('unicorn-tail-v3.webp','books-make-believe.webp','spellbook-textures-v2.webp','fairy-parts-v2.webp');
   if(scene==='holiday-mix')files.push('snowman-parts-v2.webp','gifts-holiday-mix.webp','gift-lid-v2.webp','gift-turkey-v2.webp','holiday-rainbow-v2.webp');
@@ -63,7 +65,7 @@ export function propEffect(effect, spec, { x, y, w, h }) {
 export function homeRigMotion(scene, rig, art) {
   if (!rig) return null;
   const result = { ...rig, parts: rig.parts.map(p => ({ ...p })), patches: rig.patches.map(p => ({ ...p })), fx: (rig.fx || []).map(p => ({ ...p })) };
-  if (scene === "sunflower") result.parts = []; // The same two complete covers now open from the resting back.
+  if (scene === "sunflower" || scene === "games") result.parts = []; // The same two complete covers now open from the resting back.
   if (scene === "house") result.fx = result.fx.filter(f => f.anim !== "rise").map(f => ({ ...f, anim: "fizz", dur: 9.4, frameDur: .52, delay: 1.2 }));
   if (scene === "wheels") result.fx = result.fx.map((f, i) => i === 0
     ? { ...f, anim: "engine", dur: 12, frameDur: .42 }
@@ -91,6 +93,7 @@ function sheen(parent, img, cls = "") {
 }
 
 export function decorateHomeProps(scene, { hop, img, spec, extras }) {
+  if(scene==='toy-box')return decorateToyCubes({hop,img,spec,extras});
   if(scene==='lighthouse')return decorateLighthouseTreasure({hop,img,spec,extras});
   const added=decorateNewHomeProp(scene,{hop,img,extras});if(added)return added;
   if(scene==='house'){
@@ -143,28 +146,12 @@ export function decorateHomePart(scene, img, q, extras) {
     const open=artCell(sheet,[1392,64,405,674],[elbow[0]-147*.55,elbow[1]-96*.55,405*.55,674*.55],spec,'hs-arm-open');
     forearm.append(closed,open);arm.append(upper,forearm);return arm;
   }
-  if (scene === "games" && q.anim === "twistS") {
-    // A real five-sided cuboid: side faces rotate into view rather than
-    // squashing a flat illustration. Stickers retain the game's bright palette.
-    const frame = document.createElement("div"); frame.className = "hs-rig hs-cube-slice"; frame.style.cssText = img.style.cssText;
-    const camera = document.createElement("div"); camera.className = "hs-cube-camera";
-    const rotor = document.createElement("div"); rotor.className = "hs-cube-rotor";
-    const colors = ["#ffe12d","#1687ff","#ffe12d","#2cdb48","#2586ff","#ffe12d","#ff4436","#f7f9ff","#ff503c"];
-    for (const [i, side] of ["top","front","right","back","left"].entries()) {
-      const face = document.createElement("div"); face.className = "hs-cube-face hs-cube-" + side;
-      for (let n=0;n<(i?3:9);n++) {
-        const tile=document.createElement("i");tile.style.setProperty("--tile",colors[(n+i*2)%colors.length]);
-        if (side === "front" && n === 1) { tile.className="hs-cube-smile";tile.style.setProperty("--tile","#ffe12d"); }
-        face.appendChild(tile);
-      }
-      rotor.appendChild(face);
-    }
-    camera.appendChild(rotor); frame.appendChild(camera); return frame;
-  }
+
   return img;
 }
 
 export function decorateHomeHero(scene, { hop, img, base, W, H, extras }) {
+  if(scene==='games')return decorateBeachOysters({hop,img,W,H,extras});
   if(scene==='sunflower')return decorateGardenLadybug({hop,img,base,W,H,extras});
   const added=decorateNewHomeHero(scene,{hop,img,extras});if(added)return added;
   if (scene === "house") for (let i = 0; i < 5; i++) { const bubble = document.createElement("i"); bubble.className = "hs-soda-bubble"; bubble.style.setProperty("--bi", i); hop.appendChild(bubble); }

@@ -15,6 +15,7 @@ import { installTownHome } from './home-town.mjs';
 import { installDogPark } from './home-dog-park.mjs';
 import { installLaunchSite } from './home-launch-site.mjs';
 import { installPlayroom } from './home-playroom.mjs';
+import {installBeachOysters} from './home-beach-oysters.mjs';
 import { installGarden } from './home-garden.mjs';
 import { installSafari } from './home-safari.mjs';
 import { installReef } from './home-reef.mjs';
@@ -50,7 +51,7 @@ const CONFIG = {
   wheels: { hero: "sway", hero2: "breathe", shadow: [[258, 1198, 280, 30, .3], [455, 1210, 130, 24, .3]], critters: [{ row: 34, size: 16, secs: 60, delay: 4, dir: 1, kind: "glide", faces: 1, behind: true }, { row: 36, size: 14, secs: 34, delay: 14, dir: 1, kind: "swoop", faces: 1, behind: true }] },
   lighthouse: { hero: "sway", hero2: "breathe", shadow: [[190, 1120, 300, 34, .3], [442, 1122, 120, 22, .3]], critters: [{ row: 28, size: 14, secs: 34, delay: 4, dir: 1, kind: "glide", faces: 1, behind: true }, { row: 64, size: 12, secs: 50, delay: 12, dir: -1, kind: "glide", faces: 1, behind: true }] },
   underwater: { hero: "breathe", hero2: "sway", shadow: [[250, 1160, 330, 26, .25], [520, 1168, 150, 22, .25]], critters: [{ row: 30, size: 14, secs: 34, delay: 4, dir: 1, kind: "glide", faces: 1 }, { row: 64, size: 12, secs: 44, delay: 6, dir: -1, kind: "rise", faces: 1 }] },
-  "toy-box": { hero: "sway", hero2: "breathe", shadow: [[272, 1176, 200, 26, .3], [525, 1176, 170, 24, .3]], critters: [{ row: 66, size: 12, secs: 44, delay: 4, dir: -1, kind: "teeter", faces: 1 }, { row: 74, size: 10, secs: 34, delay: 18, dir: -1, kind: "roll", faces: 1 }] },
+  "toy-box": { hero: "sway", hero2: "breathe", shadow: [[272, 1176, 200, 26, .3], [518, 1174, 125, 24, .3]], critters: [{ row: 66, size: 12, secs: 44, delay: 4, dir: -1, kind: "teeter", faces: 1 }, { row: 74, size: 10, secs: 34, delay: 18, dir: -1, kind: "roll", faces: 1 }] },
   penguin: { hero: "breathe", hero2: "sway", shadow: [[210, 1158, 230, 26, .3], [462, 1166, 120, 22, .3]], critters: [{ row: 64, size: 19, secs: 14, delay: 3, dir: 1, kind: "slide", faces: -1, behind: false }] },
   // fxOn: forces an effect (keyed by its anim name) onto "hero" or the default second object, overriding the generated rig
   // data's own owner when it was tagged wrong (visible as the effect swaying/bouncing with the wrong character).
@@ -350,6 +351,7 @@ async function buildHomeScene(home, scene, current) {
     const disposePark=scene==='corgi'?installDogPark(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeOysters=scene==='games'?installBeachOysters(root,home):()=>{};
     const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeReef=scene==='underwater'?installReef(root,home,extras,()=>boing(scene,0)):()=>{};
@@ -360,7 +362,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>lighthouse?.react(role)||melonPush?.react(role));
-    return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {

@@ -10,7 +10,7 @@ const UNUSED_SCENERY=new Set(['anim/scenery/indoor-wall.png','anim/scenery/kitch
 // Retired versions stay available to artists in the repository, but never enter installs or updates.
 const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
 // Superseded pose banks stay in source; only the active drawings ship.
-const RETIRED_HOME_POSES=new Set(['anim/home-art/top/sunflower-wings.webp','anim/home-art/stories/garden-snail-v1.webp','anim/home-art/stories/garden-lady-body-v2.webp',...Array.from({length:8},(_,i)=>`anim/home-art/stories/lighthouse-chest-v3-${i}.webp`),
+const RETIRED_HOME_POSES=new Set(['anim/home-art/refined/layers-blocks.webp','anim/home-art/top/games-top-slice.webp','anim/home-art/top/sunflower-wings.webp','anim/home-art/stories/garden-snail-v1.webp','anim/home-art/stories/garden-lady-body-v2.webp',...Array.from({length:8},(_,i)=>`anim/home-art/stories/lighthouse-chest-v3-${i}.webp`),
  ...Array.from({length:14},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-wing-v3-${i}.webp`),
  ...Array.from({length:8},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-leg-v3-${i}.webp`),
  ...['flamingo-2.webp','flamingo-up.webp','flamingo-leg-between-v4.webp','flamingo-wing-between-v4.webp'].map(f=>'anim/home-art/home-birds-bugs/'+f),
