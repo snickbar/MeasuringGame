@@ -17,6 +17,7 @@ import { installLaunchSite } from './home-launch-site.mjs';
 import { installPlayroom } from './home-playroom.mjs';
 import { installSafari } from './home-safari.mjs';
 import { installReef } from './home-reef.mjs';
+import { installPicnic } from './home-picnic.mjs';
 const BASE = "anim/home-art/";
 const CUSTOM_HOME_SIZE = { width: 900, height: 1950 };
 const CUSTOM_HOME = {
@@ -344,8 +345,9 @@ async function buildHomeScene(home, scene, current) {
     const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeReef=scene==='underwater'?installReef(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposePicnic=scene==='snacks'?installPicnic(root,home,extras,()=>boing(scene,0)):()=>{};
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
-    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposeStories(); };
+    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {
