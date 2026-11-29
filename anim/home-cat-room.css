@@ -5,7 +5,27 @@
 #home-art .cr-bobtail,
 #home-art .cr-bowls { position: absolute; }
 #home-art .cr-couch { left: 42%; bottom: 38%; width: 45%; }
-#home-art .cr-side-table { left: max(11%, calc((100% - 100dvw) / 2 + 8px)); bottom: 40%; width: 25%; }
+#home-art .cr-side-table { left: max(2%, calc((100% - 100dvw) / 2 + 8px)); bottom: 40%; width: 25%; }
+#home-art .cr-hanging-chain { position: absolute; left: 49.2%; top: 0; height: 27.2%; width: 2px; border-inline: 1px solid #8d6129; background: repeating-linear-gradient(#f5c760 0 3px, #a66e2e 3px 5px); }
+#home-art .cr-parrot { position: absolute; left: 49.2%; top: 27%; width: min(22%, 10.15cqh); transform: translateX(-46.4%); }
+#home-art .cr-bird { position: absolute; left: 10.5%; top: 39.8%; width: 65%; aspect-ratio: 1; }
+#home-art .cr-bird-frame { display: block; position: absolute; inset: 0; width: 100%; opacity: 0; }
+#home-art .cr-parrot[data-pose="0"] .cr-bird-0,
+#home-art .cr-parrot[data-pose="1"] .cr-bird-1,
+#home-art .cr-parrot[data-pose="2"] .cr-bird-2,
+#home-art .cr-parrot[data-pose="3"] .cr-bird-3,
+#home-art .cr-parrot[data-pose="4"] .cr-bird-4,
+#home-art .cr-parrot[data-pose="5"] .cr-bird-5,
+#home-art .cr-parrot[data-pose="6"] .cr-bird-6,
+#home-art .cr-parrot[data-pose="7"] .cr-bird-7 { opacity: 1; }
+#home-art .cr-cage-front { display: block; position: absolute; inset: 0; width: 100%; }
+#home-art .cr-music { position: absolute; left: 73%; top: 48%; color: #ffc94c; font-size: clamp(15px, 2.3cqh, 28px); font-weight: bold; text-shadow: 1px 1px #5a341b; pointer-events: none; }
+#home-art .cr-music i { position: absolute; opacity: 0; font-style: normal; }
+#home-art .cr-parrot[data-tapped] .cr-music i { animation: crMusic 1s ease-out 2; }
+#home-art .cr-parrot[data-tapped] .cr-music i:nth-child(2) { animation-delay: .18s; }
+#home-art .cr-parrot[data-tapped] .cr-music i:nth-child(3) { animation-delay: .36s; }
+/* Keep the hamster tappable through the enlarged cat's transparent margin. */
+#home-art .cr-hamster .cr-hit { z-index: 3; }
 #home-art .cr-table,
 #home-art .cr-base,
 #home-art .cr-alt { display: block; width: 100%; }
@@ -63,6 +83,7 @@
 }
 #home-art .cr-hit:focus-visible { outline: 2px solid #4a2c12; outline-offset: 3px; }
 @keyframes crWheel { to { transform: rotate(360deg); } }
+@keyframes crMusic { from { opacity: 0; transform: translate(0, 0) rotate(-10deg); } 20% { opacity: 1; } to { opacity: 0; transform: translate(100%, -220%) rotate(15deg); } }
 @keyframes crFirst { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes crSecond { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes crBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.012,1.025); } }

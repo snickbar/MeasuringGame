@@ -10,6 +10,8 @@ export async function build(home, load, current) {
     load('anim/home-art/plate-cat-room.webp'),
     ...sprites.map(name => load(ART + name + '.webp')),
     ...FISH.map(name => load('items/' + name + '.webp')),
+    load(ART + 'hanging-cage-v2.webp'),
+    ...Array.from({ length: 8 }, (_, i) => load(ART + `parrot-v2-${i}.webp`)),
   ]);
   if (!current()) return null;
 
@@ -21,6 +23,14 @@ export async function build(home, load, current) {
   root.innerHTML = `<div class="hs-stage">
     <img class="hs-plate" src="anim/home-art/plate-cat-room.webp" alt="" draggable="false">
     ${sprite('couch', 'cr-couch')}
+    <i class="cr-hanging-chain" aria-hidden="true"></i>
+    <div class="cr-parrot" data-pose="0">
+      ${sprite('hanging-cage-v2', 'cr-base')}
+      <div class="cr-bird">${Array.from({ length: 8 }, (_, i) => sprite(`parrot-v2-${i}`, `cr-bird-frame cr-bird-${i}`)).join('')}</div>
+      ${sprite('hanging-cage-v2', 'cr-cage-front')}
+      <span class="cr-music" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></span>
+      ${tap('parrot', 'Say hello to the parrot')}
+    </div>
     <div class="cr-side-table">
       <div class="cr-hamster">${sprite('cage', 'cr-base')}
         <i class="cr-wheel" aria-hidden="true"></i>
@@ -45,8 +55,38 @@ export async function build(home, load, current) {
 
   function start(play, stopSound) {
     const doc = home.ownerDocument, bobtail = root.querySelector('.cr-bobtail');
+    const bird = root.querySelector('.cr-parrot');
     const events = new AbortController(), timers = new Map();
-    let active = false, traveling, grooming, pawMotion, x = WALK_START, direction = 1;
+    let active = false, traveling, grooming, pawMotion, birdTimer, x = WALK_START, direction = 1;
+    // Match heights without stretching the cat or changing the fishbowls.
+    const sizeCat = () => {
+      root.querySelector('.cr-luna').style.width = root.querySelector('.cr-bowls').getBoundingClientRect().height * 460 / 558 + 'px';
+    };
+    const sizing = new ResizeObserver(sizeCat);
+    sizing.observe(root.firstElementChild);
+    sizing.observe(root.querySelector('.cr-bowls'));
+    sizeCat();
+    function birdIdle() {
+      clearTimeout(birdTimer);
+      bird.dataset.pose = '0';
+      if (!active) return;
+      birdTimer = setTimeout(() => {
+        const blink = Math.random() < .6;
+        bird.dataset.pose = blink ? '2' : '1';
+        birdTimer = setTimeout(birdIdle, blink ? 130 : 800);
+      }, 2800 + Math.random() * 3000);
+    }
+    function greet() {
+      clearTimeout(birdTimer);
+      const frames = [0,4,5,6,7,5,4,0,4,5,6,7,5,4,0,3];
+      let index = 0;
+      const next = () => {
+        bird.dataset.pose = String(frames[index++]);
+        if (index < frames.length) birdTimer = setTimeout(next, 95);
+      };
+      next();
+      pulse(bird, 2100);
+    }
     const translate = pos => `translateX(${pos}%)`;
     const resetBobtail = () => {
       traveling?.cancel();
@@ -92,16 +132,19 @@ export async function build(home, load, current) {
         for (const animation of motion) if (rate) animation.updatePlaybackRate(1);
         delete target.dataset.tapped;
         timers.delete(target);
+        if (target === bird) birdIdle();
       };
       timers.set(target, { timer: setTimeout(reset, ms), reset });
     }
     root.addEventListener('click', event => {
       const hit = event.target.closest('[data-pet]');
-      if (!hit || !active) return;
+      if (!hit || doc.hidden || !home.classList.contains('active')) return;
       const target = hit.parentElement;
       if (timers.has(target)) return;
       play(hit.dataset.pet === 'luna' ? 0 : 1);
-      if (hit.dataset.pet === 'luna') {
+      if (!active) return;
+      if (hit.dataset.pet === 'parrot') greet();
+      else if (hit.dataset.pet === 'luna') {
         pulse(target, 1150);
         pawMotion = target.animate([
           { transform: 'translateY(0) rotate(0)' },
@@ -119,11 +162,13 @@ export async function build(home, load, current) {
       const moving = visible && mode !== 'reduce' && (mode === 'full' || !media.matches);
       if (active === moving) return;
       active = moving;
-      if (active) cross();
+      if (active) { cross(); birdIdle(); }
       else {
         resetBobtail();
         pawMotion?.cancel();
         for (const { timer, reset } of timers.values()) { clearTimeout(timer); reset(); }
+        clearTimeout(birdTimer);
+        bird.dataset.pose = '0';
         stopSound();
       }
     }
@@ -137,6 +182,8 @@ export async function build(home, load, current) {
       active = false;
       resetBobtail();
       pawMotion?.cancel();
+      clearTimeout(birdTimer);
+      sizing.disconnect();
       for (const { timer } of timers.values()) clearTimeout(timer);
       visibility.disconnect();
       events.abort();
