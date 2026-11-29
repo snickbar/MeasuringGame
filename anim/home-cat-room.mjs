@@ -5,7 +5,7 @@ const WALK_START = 220;
 
 export async function build(home, load, current) {
   const sprites = ['luna', 'blink', 'paw', 'bowl', 'couch', 'table', 'cage',
-    'walk-a', 'walk-b', 'groom-a', 'groom-b', 'run-a', 'run-b'];
+    'groom-a', 'groom-b', 'run-a', 'run-b', ...Array.from({ length: 8 }, (_, i) => `walk-v3-${i}`)];
   await Promise.all([
     load('anim/home-art/plate-cat-room.webp'),
     ...sprites.map(name => load(ART + name + '.webp')),
@@ -40,7 +40,7 @@ export async function build(home, load, current) {
       ${sprite('table', 'cr-table')}
     </div>
     <div class="cr-bobtail" data-state="walking"><div class="cr-facing">
-      ${sprite('walk-a', 'cr-base cr-walk')}${sprite('walk-b', 'cr-alt cr-walk-alt')}
+      ${Array.from({ length: 8 }, (_, i) => `<img class="cr-walk-frame ${i ? 'cr-alt' : 'cr-base'}" style="--walk-delay:${(i - 8) / 10}s" src="${ART}walk-v3-${i}.webp" alt="" draggable="false">`).join('')}
       ${sprite('groom-a', 'cr-alt cr-groom')}${sprite('groom-b', 'cr-alt cr-groom-alt')}
     </div></div>
     <div class="cr-luna"><div class="cr-luna-body">${sprite('luna', 'cr-alt cr-tail')}${sprite('luna', 'cr-base')}

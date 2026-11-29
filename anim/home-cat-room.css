@@ -6,8 +6,8 @@
 #home-art .cr-bowls { position: absolute; }
 #home-art .cr-couch { left: 42%; bottom: 38%; width: 45%; }
 #home-art .cr-side-table { left: max(2%, calc((100% - 100dvw) / 2 + 8px)); bottom: 40%; width: 25%; }
-#home-art .cr-hanging-chain { position: absolute; left: 49.2%; top: 0; height: 27.2%; width: 2px; border-inline: 1px solid #8d6129; background: repeating-linear-gradient(#f5c760 0 3px, #a66e2e 3px 5px); }
-#home-art .cr-parrot { position: absolute; left: 49.2%; top: 27%; width: min(22%, 10.15cqh); transform: translateX(-46.4%); }
+#home-art .cr-hanging-chain { position: absolute; left: 49.2%; top: 0; height: 23.7%; width: 2px; border-inline: 1px solid #8d6129; background: repeating-linear-gradient(#f5c760 0 3px, #a66e2e 3px 5px); }
+#home-art .cr-parrot { position: absolute; left: 49.2%; top: 23.5%; width: min(29%, 13.4cqh); transform: translateX(-46.4%); }
 #home-art .cr-bird { position: absolute; left: 10.5%; top: 39.8%; width: 65%; aspect-ratio: 1; }
 #home-art .cr-bird-frame { display: block; position: absolute; inset: 0; width: 100%; opacity: 0; }
 #home-art .cr-parrot[data-pose="0"] .cr-bird-0,
@@ -44,9 +44,8 @@
 #home-art .cr-bobtail { left: 0; bottom: 34%; width: 19%; transform: translateX(220%); }
 #home-art .cr-facing { position: relative; }
 #home-art .cr-bobtail[data-direction=left] .cr-facing { transform: scaleX(-1); }
-#home-art .cr-bobtail[data-state=walking] .cr-walk { animation: crFirst .44s steps(1, end) infinite; }
-#home-art .cr-bobtail[data-state=walking] .cr-walk-alt { animation: crSecond .44s steps(1, end) infinite; }
-#home-art .cr-bobtail[data-state=grooming] .cr-walk { opacity: 0; }
+#home-art .cr-bobtail[data-state=walking] .cr-walk-frame { animation: crWalkFrame .8s steps(1, end) var(--walk-delay) infinite; }
+#home-art .cr-bobtail[data-state=grooming] .cr-walk-frame { opacity: 0; }
 #home-art .cr-bobtail[data-state=grooming] .cr-groom { animation: crFirst .65s steps(1, end) infinite; }
 #home-art .cr-bobtail[data-state=grooming] .cr-groom-alt { animation: crSecond .65s steps(1, end) infinite; }
 
@@ -83,6 +82,7 @@
 }
 #home-art .cr-hit:focus-visible { outline: 2px solid #4a2c12; outline-offset: 3px; }
 @keyframes crWheel { to { transform: rotate(360deg); } }
+@keyframes crWalkFrame { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
 @keyframes crMusic { from { opacity: 0; transform: translate(0, 0) rotate(-10deg); } 20% { opacity: 1; } to { opacity: 0; transform: translate(100%, -220%) rotate(15deg); } }
 @keyframes crFirst { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes crSecond { 0%,100% { opacity: 0; } 50% { opacity: 1; } }

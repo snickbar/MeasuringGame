@@ -9,6 +9,7 @@ runFixture({html,widths:[854],height:1844,out:'output/home-preview-captures',che
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));
  const specs=[['ants',8000],['town',8000],['corgi',6500],['wheels',10500],['toy-box',0],['giraffe',10000],['underwater',11000],['snacks',9000],['penguin',10000],['make-believe',9000],['cactus',9000],['space',6500],['cat-room',0]],records=[];
  for(const [scene,time]of specs){
+  if(process.env.HOME_PREVIEW_SCENE && scene!==process.env.HOME_PREVIEW_SCENE)continue;
   await evaluate(`document.documentElement.dataset.homeScene='${scene}';api.installHomeScene()`);
   for(let i=0;i<200&&!await evaluate(`document.getElementById('home-art')?.dataset.scene==='${scene}'`);i++)await new Promise(r=>setTimeout(r,20));
   assert(await evaluate(`document.getElementById('home-art')?.dataset.scene==='${scene}'`));
@@ -22,5 +23,5 @@ runFixture({html,widths:[854],height:1844,out:'output/home-preview-captures',che
   if(scene==='ants')await evaluate("document.getElementById('home-screen').classList.remove('active');true").then(()=>new Promise(r=>setTimeout(r,20))).then(()=>evaluate("window.requestAnimationFrame=oldRAF;window.cancelAnimationFrame=oldCancel;document.getElementById('home-screen').classList.add('active');true"));
  }
  fs.writeFileSync('output/home-preview-captures/manifest.json',JSON.stringify(records,null,2)+'\n');
- console.log('PASS captured thirteen current layered Home scenes');
+ console.log('PASS captured '+records.length+' current layered Home scenes');
 }}).catch(e=>{console.error(e);process.exitCode=1});

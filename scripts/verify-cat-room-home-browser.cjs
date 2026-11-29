@@ -23,6 +23,9 @@ runFixture({html,widths:[320,390,430,653],height:840,out:'output/cat-room-home-v
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await screenshot('home-'+width+'x'+height+'.png');
  }
  const before=await evaluate('buzzes.length');
+ const walk=await evaluate(`(()=>{const cat=document.querySelector('.cr-bobtail'),old=cat.dataset.state;cat.dataset.state='walking';const frames=[...cat.querySelectorAll('.cr-walk-frame')];const order=[];for(let i=0;i<8;i++){for(const frame of frames){const a=frame.getAnimations()[0];a.pause();a.currentTime=i*100+35}order.push(frames.map((f,j)=>Number(getComputedStyle(f).opacity)>.5?j:-1).filter(j=>j>=0))}cat.dataset.state=old;return{order,sizes:frames.map(f=>[f.naturalWidth,f.naturalHeight])}})()`);
+ assert.deepEqual(walk.order,Array.from({length:8},(_,i)=>[i]),'all eight drawn walking poses play in order, one at a time');
+ assert(walk.sizes.every(([w,h])=>w===245&&h===245),'all walk frames retain the same canvas and ground anchor');
  await evaluate("document.querySelector('[data-pet=parrot]').click();true");
  assert.equal(await evaluate('buzzes.length'),before+1);assert(await evaluate("document.querySelector('.cr-parrot').hasAttribute('data-tapped')"));
  await new Promise(r=>setTimeout(r,320));assert.notEqual(await evaluate("document.querySelector('.cr-parrot').dataset.pose"),'0');await screenshot('parrot-flap-'+width+'.png');
