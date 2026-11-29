@@ -26,7 +26,6 @@ export function installArctic(root,home,extras,onTap){
   const stop=installMovingHomeTaps(root,home,onTap,[
     {selector:'.hs-polar-route',body:'.hs-polar-body',subject:'arctic-bear',label:'Make the polar bear trot',bounds:[0,0,1,1],speedSelector:'.hs-polar-frame',speed:1.7,duration:1500,keyframes:[[0,0],[-3,-2],[0,1],[-2,-1],[0,0]].map(([y,a])=>({transform:`translateY(${y}px) rotate(${a}deg)`,easing:'ease-in-out'}))},
     {selector:'.hs-route[data-critter-index="0"]',subject:'arctic-slider',label:'Make the sliding penguin wiggle',bounds:[32/1774,148/887,1710/1774,641/887],duration:1300,keyframes:[0,-5,4,-2,0].map(a=>({transform:`rotate(${a}deg)`,easing:'ease-in-out'}))},
-    {selector:'.hs-route[data-critter-index="1"]',subject:'arctic-seal',label:'Make the little seal bounce',bounds:[54/1193,266/1319,1118/1193,838/1319],duration:1400},
   ]);
   return()=>{stop();behindDune.remove();};
 }

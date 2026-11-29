@@ -463,9 +463,22 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art[data-scene=penguin] .hs-route{z-index:2}
 #home-art[data-scene=penguin] .hs-polar-route{z-index:1}
 #home-art .hs-arctic-behind-dune{position:absolute;inset:0;z-index:1;pointer-events:none}
+#home-art[data-scene=make-believe] .hs-layer{z-index:3}
+#home-art[data-scene=make-believe] .hs-route{z-index:2}
+#home-art .hs-unicorn-rainbow{position:absolute;left:12%;top:35%;width:76%;height:16%;pointer-events:none;opacity:0;animation:hsUnicornRainbow 28s ease-in-out -2s infinite}
+#home-art .hs-unicorn-rainbow svg{width:100%;height:100%;display:block}
+#home-art .hs-unicorn-flower{position:absolute;left:14%;bottom:20%;width:7%;pointer-events:none}
+#home-art .hs-unicorn-flower[data-flower="1"]{left:80%;bottom:20%}
+#home-art .hs-unicorn-flower-body{position:relative;width:100%;transform-origin:50% 100%}
+#home-art .hs-unicorn-flower-body>img{display:block;width:100%;height:auto}
+#home-art .hs-unicorn-pollen{position:absolute;color:#fff2ac;font-size:18px;font-style:normal;text-shadow:0 0 3px #d9a654;opacity:0;pointer-events:none}
+@keyframes hsUnicornRainbow{0%,18%,68%,100%{opacity:0}32%,52%{opacity:.58}}
 #home-art .hs-polar-track{position:absolute;left:0;bottom:30%;width:18%;opacity:0;animation:hsPolarTravel var(--cs) linear var(--cd) infinite}
 #home-art .hs-polar-body{position:relative;width:100%}
 #home-art .hs-polar-frame{opacity:0;animation:hsPolarPose 1s steps(1,end) var(--polar-phase) infinite}
 #home-art .hs-polar-shadow{position:absolute;left:10%;bottom:-2%;width:80%;height:8%;border-radius:50%;background:radial-gradient(ellipse,#648cac30,transparent 72%)}
 @keyframes hsPolarPose{0%{opacity:1}12.5%,100%{opacity:0}}
 @keyframes hsPolarTravel{0%{opacity:0;transform:translateX(calc(var(--sw)*-.25))}5%{opacity:1}65%{opacity:1;transform:translateX(calc(var(--sw)*1.2))}70%,100%{opacity:0;transform:translateX(calc(var(--sw)*1.25))}}
+
+/* The flower art stays behind the subjects; its small hit target clears their transparent canvas margins. */
+#home-art .hs-unicorn-flower .hs-moving-hit{z-index:6}

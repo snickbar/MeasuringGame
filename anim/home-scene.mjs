@@ -19,6 +19,7 @@ import { installSafari } from './home-safari.mjs';
 import { installReef } from './home-reef.mjs';
 import { installPicnic } from './home-picnic.mjs';
 import { installArctic } from './home-arctic.mjs';
+import { installUnicorn } from './home-unicorn.mjs';
 const BASE = "anim/home-art/";
 const CUSTOM_HOME_SIZE = { width: 900, height: 1950 };
 const CUSTOM_HOME = {
@@ -46,7 +47,7 @@ const CONFIG = {
   lighthouse: { hero: "sway", hero2: "breathe", shadow: [[190, 1120, 300, 34, .3], [442, 1122, 120, 22, .3]], critters: [{ row: 28, size: 14, secs: 34, delay: 4, dir: 1, kind: "glide", faces: 1 }, { row: 65, size: 12, secs: 50, delay: 12, dir: -1, kind: "glide", faces: 1, behind: true }] },
   underwater: { hero: "breathe", hero2: "sway", shadow: [[250, 1160, 330, 26, .25], [520, 1168, 150, 22, .25]], critters: [{ row: 30, size: 14, secs: 34, delay: 4, dir: 1, kind: "glide", faces: 1 }, { row: 64, size: 12, secs: 44, delay: 6, dir: -1, kind: "rise", faces: 1 }] },
   "toy-box": { hero: "sway", hero2: "breathe", shadow: [[272, 1176, 200, 26, .3], [525, 1176, 170, 24, .3]], critters: [{ row: 66, size: 12, secs: 44, delay: 4, dir: -1, kind: "teeter", faces: 1 }, { row: 74, size: 10, secs: 34, delay: 18, dir: -1, kind: "roll", faces: 1 }] },
-  penguin: { hero: "breathe", hero2: "sway", shadow: [[210, 1158, 230, 26, .3], [462, 1166, 120, 22, .3]], critters: [{ row: 64, size: 19, secs: 14, delay: 3, dir: 1, kind: "slide", faces: -1, behind: false }, { row: 80, size: 12, secs: 40, delay: 12, dir: -1, kind: "scuttle", faces: 1 }] },
+  penguin: { hero: "breathe", hero2: "sway", shadow: [[210, 1158, 230, 26, .3], [462, 1166, 120, 22, .3]], critters: [{ row: 64, size: 19, secs: 14, delay: 3, dir: 1, kind: "slide", faces: -1, behind: false }] },
   // fxOn: forces an effect (keyed by its anim name) onto "hero" or the default second object, overriding the generated rig
   // data's own owner when it was tagged wrong (visible as the effect swaying/bouncing with the wrong character).
   // dropFx: anim names to skip rendering entirely (a generated effect that doesn't read well and isn't worth positioning).
@@ -348,8 +349,9 @@ async function buildHomeScene(home, scene, current) {
     const disposeReef=scene==='underwater'?installReef(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePicnic=scene==='snacks'?installPicnic(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeArctic=scene==='penguin'?installArctic(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,()=>boing(scene,0)):()=>{};
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>melonPush?.react(role));
-    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeStories(); };
+    return () => { interactions.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {
