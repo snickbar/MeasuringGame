@@ -55,6 +55,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     const hud = document.getElementById('hud'); hud.classList.add('active'); hud.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:block';
     const qv = document.getElementById('question-view'); qv.classList.add('active', 'tw-mode'); qv.style.display = 'block';
     const lobbyScreen = document.getElementById('lobby-screen'), lobbyList = document.getElementById('player-list');
+    lobbyScreen.classList.add('active');   // without .active the lobby card has no size and every check on it would pass on an empty box
     lobbyScreen.style.cssText = 'position:fixed;left:0;top:0;width:392px;z-index:99999;display:block'; lobbyList.style.display = 'block';
     const bluffScreen = document.getElementById('bluff-screen'), bluffContent = document.getElementById('bluff-content'), finalScreen = document.getElementById('final-screen'), finalList = document.getElementById('final-list');
     if (bluffScreen) bluffScreen.style.cssText = 'position:fixed;left:0;top:0;width:392px;z-index:99999;display:block';
@@ -86,5 +87,31 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     if (!(parseFloat(r.edge) > 0)) bad.push('zero-width border'); if (!r.covers) bad.push('does not cover the card ' + r.dbg); if (r.hostPos === 'static') bad.push('card is not a positioning parent');
     bad.length ? fail(`${r.name}: ${bad.join(', ')}`) : ok(`${r.name}: frame drawn`);
   }
+  // Every border picture may have empty (transparent) margin; on score and lobby cards the art must be pushed out by that margin so no border sits inside its card.
+  const margins = await p.evaluate(async () => {
+    const out = [], hud = document.getElementById('hud'), list = document.getElementById('player-list');
+    const catalog = [...Array(30).keys()];
+    for (const id of catalog) {
+      const im = new Image(); im.src = location.origin + '/anim/player-frames/equipped-' + id + '.png';
+      try { await im.decode(); } catch { continue; }
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data; let left = c.width, top = c.height, right = 0, bottom = 0;
+      for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) if (d[(yy * c.width + xx) * 4 + 3] > 40) { left = Math.min(left, xx); top = Math.min(top, yy); right = Math.max(right, xx + 1); bottom = Math.max(bottom, yy + 1); }
+      const empty = { left, top, right: c.width - right, bottom: c.height - bottom };
+      const slice = id === 24 ? 28 : 38;
+      for (const [name, markup, parent] of [['Score card', '<div class="score-card player-frame-host">X', hud], ['Lobby card', '<li class="lobby-player-card player-frame-host">X', list]]) {
+        const box = document.createElement('div'); box.style.cssText = 'width:150px;height:110px;margin:6px;position:relative';
+        box.innerHTML = markup + '<span class="player-frame-art" data-pf="' + id + '|3" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.png)"></span>' + (name === 'Score card' ? '</div>' : '</li>'); parent.appendChild(box);
+        const host = box.querySelector('.player-frame-host'), a = box.querySelector('.player-frame-art'), edge = parseFloat(getComputedStyle(a).borderTopWidth), hr = host.getBoundingClientRect(), ar = a.getBoundingClientRect();
+        const k = hr.width / (host.offsetWidth || 1);   // cards can be scaled by the layout: measure in the card's own pixels
+        const shift = { left: (hr.left - ar.left) / k, top: (hr.top - ar.top) / k, right: (ar.right - hr.right) / k, bottom: (ar.bottom - hr.bottom) / k };
+        for (const side of ['left', 'top', 'right', 'bottom']) out.push({ id, name, side, need: empty[side] * edge / slice, shift: shift[side] });
+        box.remove();
+      }
+    }
+    return out;
+  });
+  for (const m of margins) if (m.need > 1.2) (Math.abs(m.shift - m.need) <= 0.75 ? ok(`${m.name}: border ${m.id} is flush with the card on the ${m.side} (its empty margin ${m.need.toFixed(1)}px is cancelled)`) : fail(`${m.name}: border ${m.id} sits ${(m.need - m.shift).toFixed(1)}px inside the card on the ${m.side} (its empty margin is not cancelled)`));
+  ok(`checked the empty margin of ${new Set(margins.map((m) => m.id)).size} border pictures`);
   await b.close(); srv.close(); console.log(failed ? `\n${failed} frame check(s) FAILED` : '\nAll frame checks passed'); process.exit(failed ? 1 : 0);
 });

@@ -14,7 +14,7 @@ export const AURA_DEFAULT_COLOUR = {
   glow: "#f4b94a", sparkle: "#ffd84a", flame: "#ff4b2b", bolt: "#ffe14a", bubble: "#4fb0e0", orbit: "#9b6bff",
   ring: "#f26fa0", ripple: "#3ab5a6", heart: "#ff5a7a", confetti: "#ff9f1c", spot: "#ffe9a8", halo: "#ffd34a", gyro: "#ffd35a",
 };
-// Supporter Pass aura (Founders): Eclipse, a big gold starburst behind the head that turns slowly one way (never counter-rotating layers), with a warm glow and white sparkles. It has its own fixed
+// Supporter Pass aura (Founders): Eclipse, a gold starburst behind the head made of two star layers turning slowly in opposite directions, with a warm glow and white sparkles. It has its own fixed
 // gold colour (never the card colour), so a supporter's look stays theirs. `own` means it draws its own pieces below; an entry with `parts` is instead
 // built from the effects above. Only supporters can pick it (index.html checks that); everyone sees it.
 export const SUPPORTER_AURAS = [
@@ -59,9 +59,10 @@ export function auraPieces(kind, calm) {
   if (kind === "spot") h = '<span class="cone"></span><span class="pool"></span>';
   if (kind === "halo") h = '<span class="hl"></span>';
   if (kind === "eclipse") {
-    // One gold star made of two layers (a big gold one and a paler one on top) that turn together, slowly, one way; a warm glow behind the head; white sparkles around it.
+    // One gold starburst made of two layers (a big gold star and a paler one on top) that turn slowly in opposite directions, with a warm glow behind the head
+    // and white sparkles around it.
     const sp = (calm ? ECLIPSE_SPARKLES.slice(0, 3) : ECLIPSE_SPARKLES).map(([x, y, w, t]) => `<span class="sp" style="left:${x}%;top:${y}%;width:${w}%;height:${w}%;margin:-${d(w / 2)}% 0 0 -${d(w / 2)}%;animation-delay:-${t}s"></span>`).join("");
-    h = '<span class="glow"></span><span class="rot"><svg class="sb" viewBox="0 0 200 200" aria-hidden="true"><polygon class="s1" points="' + starPoints(14, 100, 62, 0) + '"/></svg><svg class="ss" viewBox="0 0 200 200" aria-hidden="true"><polygon class="s2" points="' + starPoints(14, 82, 60, Math.PI / 14) + '"/></svg></span>' + sp;
+    h = '<span class="glow"></span><svg class="sb" viewBox="0 0 200 200" aria-hidden="true"><polygon class="s1" points="' + starPoints(14, 100, 62, 0) + '"/></svg><svg class="ss" viewBox="0 0 200 200" aria-hidden="true"><polygon class="s2" points="' + starPoints(14, 82, 60, Math.PI / 14) + '"/></svg>' + sp;
   }
   // Three thin rings tilted on different axes, each turning on its own, each carrying one bead of light (two rings on small pictures).
   if (kind === "gyro") h = (calm ? [1, 2] : [1, 2, 3]).map((n) => `<span class="gy gy${n}"></span>`).join("");

@@ -109,16 +109,17 @@ srv.listen(0, async () => {
     for (const a of window.T.SUPPORTER_AURAS) {
       img.dataset.aura = a.id; await new Promise((r) => setTimeout(r, 120));
       const fx = img.previousElementSibling, box = fx.getBoundingClientRect();
-      const rot = fx.querySelector('.rot'), big = fx.querySelector('.sb'), sparks = fx.querySelectorAll('.sp'), br = big && big.getBoundingClientRect();
-      const anims = [fx, ...fx.querySelectorAll('*')].map((e) => getComputedStyle(e)).filter((c) => c.animationName !== 'none');
-      out[a.id] = { built: fx.classList.contains('a-' + a.id) && !!rot && rot.querySelectorAll('polygon').length === 2 && sparks.length >= 5 && !!fx.querySelector('.glow'), colour: fx.style.getPropertyValue('--c') === a.colour, sized: !!br && br.width > box.width && box.width > 0,
-        oneWay: anims.length >= 4 && anims.every((c) => !/reverse|alternate/.test(c.animationDirection)), noDisc: !fx.querySelector('.disc, .cor') };
+      const big = fx.querySelector('.sb'), small = fx.querySelector('.ss'), sparks = fx.querySelectorAll('.sp'), br = big && big.getBoundingClientRect();
+      const dir = (e) => e && getComputedStyle(e).animationDirection, spins = (e) => e && getComputedStyle(e).animationName !== 'none';
+      out[a.id] = { built: fx.classList.contains('a-' + a.id) && !!big && !!small && big.querySelectorAll('polygon').length === 1 && small.querySelectorAll('polygon').length === 1 && sparks.length >= 5 && !!fx.querySelector('.glow'), colour: fx.style.getPropertyValue('--c') === a.colour,
+        sized: !!br && br.width > box.width && br.width < box.width * 1.5 && box.width > 0,
+        opposite: spins(big) && spins(small) && dir(big) === 'normal' && dir(small) === 'reverse', noDisc: !fx.querySelector('.disc, .cor') };
     }
     img.dataset.aura = 'glow'; delete img.dataset.auraSlot;
     return out;
   });
-  const supBad = Object.entries(sup).filter(([, v]) => !(v.built && v.colour && v.sized && v.oneWay && v.noDisc)).map(([k, v]) => k + ' ' + JSON.stringify(v));
-  Object.keys(sup).length === 1 && supBad.length === 0 ? ok('the Eclipse supporter aura builds a turning gold starburst (two star layers turning together one way, no black disc) with a glow and sparkles, keeps its own colour and has a size') : fail('supporter aura: ' + supBad.join('; '));
+  const supBad = Object.entries(sup).filter(([, v]) => !(v.built && v.colour && v.sized && v.opposite && v.noDisc)).map(([k, v]) => k + ' ' + JSON.stringify(v));
+  Object.keys(sup).length === 1 && supBad.length === 0 ? ok('the Eclipse supporter aura builds a gold starburst (two star layers turning in opposite directions, no black disc, not oversized) with a glow and sparkles, keeps its own colour and has a size') : fail('supporter aura: ' + supBad.join('; '));
   // Gyroscope: three rings on a full-size picture, two on a small one, each really turning in 3D
   const gy = await p.evaluate(async () => {
     const img = document.querySelector('#fx img[data-aura]'); img.dataset.aura = 'gyro'; await new Promise((r) => setTimeout(r, 150));

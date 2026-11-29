@@ -6,6 +6,13 @@
 /* Jewel Setting (Founders, frame 24): the gems stand out past the corners, so its corner piece is smaller than the other borders' (28 of 160 px). */
 .player-frame-art[data-pf^="24|"] { border-image-slice:28; }
 .player-frame-host { position:relative; }
+/* Some border pictures have empty (transparent) margin around them: Vines 8 of 160 px, Layered paper 5 to 10, Chain link 1 to 5, Marquee bulbs 3 to 4. Cards that draw the art at inset:0 (score
+   and lobby cards) showed the card, and any aura, outside such a border. Push the art out by its own margin (top right bottom left, in 38ths of the border width, the slice), so every border
+   is flush with the card edge. Cards that already use a negative inset (High Stakes, final rows) allow for it. npm run test:frames measures every picture. */
+:is(.score-card, li.lobby-player-card).player-frame-host > .player-frame-art[data-pf^="10|"] { margin:calc(var(--player-frame-edge, 12px) * -0.105) calc(var(--player-frame-edge, 12px) * -0.105) calc(var(--player-frame-edge, 12px) * -0.105) calc(var(--player-frame-edge, 12px) * -0.079); }
+:is(.score-card, li.lobby-player-card).player-frame-host > .player-frame-art[data-pf^="17|"] { margin:calc(var(--player-frame-edge, 12px) * -0.132) calc(var(--player-frame-edge, 12px) * -0.237) calc(var(--player-frame-edge, 12px) * -0.263) calc(var(--player-frame-edge, 12px) * -0.184); }
+:is(.score-card, li.lobby-player-card).player-frame-host > .player-frame-art[data-pf^="22|"] { margin:calc(var(--player-frame-edge, 12px) * -0.211) calc(var(--player-frame-edge, 12px) * -0.211) calc(var(--player-frame-edge, 12px) * -0.184) calc(var(--player-frame-edge, 12px) * -0.211); }
+:is(.score-card, li.lobby-player-card).player-frame-host > .player-frame-art[data-pf^="23|"] { margin:calc(var(--player-frame-edge, 12px) * -0.079) calc(var(--player-frame-edge, 12px) * -0.132) calc(var(--player-frame-edge, 12px) * -0.026) calc(var(--player-frame-edge, 12px) * -0.132); }
 li.lobby-player-card, .score-card { --player-frame-edge:10px; }
 .player-frame-avatar { position:relative; display:inline-grid; --player-frame-edge:7px; }
 .player-frame-avatar > .player-frame-art { inset:-2px; }
