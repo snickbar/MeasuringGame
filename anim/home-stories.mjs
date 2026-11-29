@@ -62,10 +62,11 @@ export function decorateHomeStories(root,home,scene,extras,onTap=()=>{}){
   if(scene==='make-believe'){
     const route=el('hs-route hs-bidirectional',back);route.style.cssText='--cs:26s;--cd:-2s';
     const rabbit=el('hs-story-rabbit',route),hop=el('hs-rabbit-hop',rabbit),gait=el('hs-rabbit-gait',hop),image=extras.get('stories/rabbit.webp');
-    // The drawn eye/head is smaller in the resting cell. Match that anatomical
-    // landmark, not the stretched body silhouette, and keep every foot baseline.
+    // Use the identical planted pose for landing, the pause and takeoff.
+    // The fourth drawing has different body proportions, so scaling it cannot
+    // prevent the visible size change when switching between grounded poses.
     const eyeDiameters=[68,66,68,60];
-    const pose=(parent,i,cls)=>{const size=100*eyeDiameters[0]/eyeDiameters[i];return sprite(parent,image,STORY_ART.rabbit[i],[(100-size)/2,100-size,size,size],{sw:100,sh:100},cls);};
+    const pose=(parent,i,cls)=>{const source=i===3?0:i,size=100*eyeDiameters[0]/eyeDiameters[source];return sprite(parent,image,STORY_ART.rabbit[source],[(100-size)/2,100-size,size,size],{sw:100,sh:100},cls);};
     STORY_ART.rabbit.forEach((crop,i)=>{const frame=pose(gait,i,'hs-rabbit-frame');frame.style.animationName='hsRabbitPose'+i;});
     pose(hop,3,'hs-rabbit-rest');
   }

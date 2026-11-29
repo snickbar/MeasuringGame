@@ -28,10 +28,15 @@ export function installUnicorn(root,home,extras,onTap){
   const flowers=[...stage.querySelectorAll('.hs-unicorn-flower')],buttons=home.querySelector('#home-btn-row');
   const placeFlowers=()=>{
     if(!buttons)return;
-    const scene=stage.getBoundingClientRect(),row=buttons.getBoundingClientRect(),visible=home.getBoundingClientRect();
-    const floor=Math.min(scene.height*.8,row.top-scene.top-12);
+    const scene=stage.getBoundingClientRect(),tiles=[...buttons.querySelectorAll('.home-tile')],visible=home.getBoundingClientRect();
     flowers.forEach((flower,i)=>{
-      flower.style.bottom=Math.max(scene.height*.2,scene.height-floor)+'px';
+      // The middle tile is taller. Each flower grows down to its own side
+      // tile, rather than being lifted into the tail/books by the middle one.
+      const tile=tiles[i?tiles.length-1:0]||buttons;
+      // The lower stem may tuck behind the tile; the entire flower head stays
+      // above it. This puts the blooms on the grass below the tail and books.
+      const floor=Math.min(scene.height*.88,tile.getBoundingClientRect().top-scene.top+flower.getBoundingClientRect().height*.34-10);
+      flower.style.bottom=(scene.height-floor)+'px';
       flower.style.left=(i?visible.right-scene.left-flower.getBoundingClientRect().width-12:visible.left-scene.left+12)+'px';
     });
   };

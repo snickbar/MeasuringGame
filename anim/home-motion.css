@@ -467,8 +467,8 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art[data-scene=make-believe] .hs-route{z-index:2}
 #home-art .hs-unicorn-rainbow{position:absolute;left:12%;top:35%;width:76%;height:16%;pointer-events:none;opacity:0;animation:hsUnicornRainbow 28s ease-in-out -2s infinite}
 #home-art .hs-unicorn-rainbow svg{width:100%;height:100%;display:block}
-#home-art .hs-unicorn-flower{position:absolute;left:14%;bottom:20%;width:10.5%;z-index:6;pointer-events:none}
-#home-art .hs-unicorn-flower[data-flower="1"]{left:80%;bottom:20%}
+#home-art .hs-unicorn-flower{position:absolute;left:14%;bottom:12%;width:10.5%;z-index:6;pointer-events:none}
+#home-art .hs-unicorn-flower[data-flower="1"]{left:80%;bottom:12%}
 #home-art .hs-unicorn-flower-body{position:relative;width:100%;transform-origin:50% 100%}
 #home-art .hs-unicorn-flower-body>img{display:block;width:100%;height:auto}
 #home-art .hs-unicorn-pollen{position:absolute;color:#fff2ac;font-size:18px;font-style:normal;text-shadow:0 0 3px #d9a654;opacity:0;pointer-events:none}
