@@ -46,7 +46,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='penguin')files.push('stories/polar-bear-walk-v2.webp');
   if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-fitted-jetpack-v4.webp','top/space-fx0-0.webp');
   if(scene==='make-believe')files.push('stories/rabbit.webp','critter-snacks-a.webp','../../items/daisy.webp');
-  if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp',...['closed','bowl','lid-outer','lid-inner'].map(name=>`stories/beach-oyster-${name}-v1.webp`));
+  if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp','stories/beach-oyster-closed-v1.webp',...['bowl','lid-outer','lid-inner'].map(name=>`stories/beach-oyster-${name}-v3.webp`));
   if(scene==='dragon')files.push('flying-dragon-parts-v2.webp');
   if(scene==='make-believe')files.push('unicorn-tail-v3.webp','books-make-believe.webp','spellbook-textures-v2.webp','fairy-parts-v2.webp');
   if(scene==='holiday-mix')files.push('snowman-parts-v2.webp','gifts-holiday-mix.webp','gift-lid-v2.webp','gift-turkey-v2.webp','holiday-rainbow-v2.webp');

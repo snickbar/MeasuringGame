@@ -560,11 +560,11 @@ html[data-motion=reduce] #home-art .hs-space-meteor{display:none}
 
 /* The Beach oyster lid is one rigid shell rotating upward from its back hinge. */
 #home-art .hs-oyster-closed,#home-art .hs-oyster-top,#home-art .hs-oyster-bowl,#home-art .hs-toy-cube-stack{position:absolute;display:block;max-width:none}
-#home-art .hs-oyster-top{transform-origin:50% 100%}
+#home-art .hs-oyster-top{transform-origin:50% 100%;perspective:1000px}
 #home-art .hs-oyster-bowl{z-index:1}
-#home-art .hs-oyster-lid{position:absolute;z-index:3;transform-origin:50% 0%;transform:perspective(1000px) rotateX(0deg) scaleY(.65)}
-#home-art .hs-oyster-lid>img{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
-#home-art .hs-oyster-lid-inner{opacity:0}
-#home-art .hs-oyster-pearl-glint{position:absolute;left:44%;top:65%;font-style:normal;font-size:clamp(8px,2.7vw,15px);color:#fffce4;opacity:0;z-index:2;pointer-events:none}
+#home-art .hs-oyster-lid{position:absolute;z-index:3;transform-origin:50% 20%;transform:rotateX(0deg);transform-style:preserve-3d}
+#home-art .hs-oyster-lid>img{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;backface-visibility:hidden}
+#home-art .hs-oyster-lid-inner{transform:rotateX(180deg)}
+#home-art .hs-oyster-pearl-glint{position:absolute;left:48%;top:80%;font-style:normal;font-size:clamp(8px,2.7vw,15px);color:#fffce4;opacity:0;z-index:2;pointer-events:none}
 #home-art[data-reaction~=oyster-open] .hs-oyster-top{animation:hsOysterWobble 2.4s ease-in-out 1}
 @keyframes hsOysterWobble{0%,25%,75%,100%{transform:rotate(0)}35%,55%{transform:rotate(-2deg)}45%,65%{transform:rotate(2deg)}}

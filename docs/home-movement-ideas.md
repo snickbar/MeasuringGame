@@ -81,3 +81,5 @@ Other possibilities:
 Keep quiet intervals between actions. Birds flap occasionally; bugs flap continuously, like the fairy and bee. Keep wing roots and joints attached, preserve correct facing and rolling direction, and keep movement behind foreground objects where appropriate. Separate taps should animate independent objects together; repeated taps on an active object should neither interrupt nor queue another action.
 
 Beach / Toybox follow-up: remove one complete cube while preserving sticker sizes and ground contact. Oyster opens from the rear hinge with an upright inner lid and a fully hidden pearl at rest.
+
+Oyster v3: redraw matching lid surfaces without hinge tabs; keep the lower bowl and pearl opaque throughout; rotate solid front/back shell faces with backface culling instead of crossfading. Check opening, hold and closing snapshots plus lid/rim overlap on phones.
