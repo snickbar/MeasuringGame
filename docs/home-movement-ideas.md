@@ -85,3 +85,5 @@ Beach / Toybox follow-up: remove one complete cube while preserving sticker size
 Oyster v3: redraw matching lid surfaces without hinge tabs; keep the lower bowl and pearl opaque throughout; rotate solid front/back shell faces with backface culling instead of crossfading. Check opening, hold and closing snapshots plus lid/rim overlap on phones.
 
 Oyster alignment correction: fit closed lid over the actual rear-rim silhouette, place its pivot on the rear join, and draw the raised lid behind the bowl and pearl. Audit opaque pixels for any exposed offset rim and inspect the full cycle at phone size.
+
+Oyster complete drawn sequence: eight registered full-oyster frames replace all separate lid/bowl geometry. The lid is drawn upright at full opening; the shared shell width and bottom anchor are fixed. Open, hold and play backward to close, with no crossfades or scaling. Retire the old split-shell artwork from runtime.

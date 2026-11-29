@@ -8,6 +8,7 @@ import { HOME_LAYER_PLACEMENTS } from '../anim/home-layer-art.mjs';
 import { NEW_HOME_SPRITES } from '../anim/home-new-art.mjs';
 import { watermelonPushPose } from '../anim/home-watermelon.mjs';
 import { lighthouseSweepSpeed } from '../anim/home-lighthouse.mjs';
+import { oysterOpening } from '../anim/home-beach-oysters.mjs';
 const css=['home-motion.css','home-new-scenes.css'].map(file=>fs.readFileSync(new URL('../anim/'+file,import.meta.url),'utf8')).join('\n');
 assert.equal(Object.keys(HOME_MOTION).length,18);
 for(const [scene,motion]of Object.entries(HOME_MOTION)){
@@ -19,6 +20,11 @@ for(const [scene,motion]of Object.entries(HOME_MOTION)){
   if(tap==='melon-push')assert(watermelonPushPose(3450,650).angle<0&&watermelonPushPose(8000,650).front===null,'The scripted melon story leans and exits');
   else if(tap==='treasure-open')assert(css.includes('.hs-treasure-top[data-opening]'),'Treasure has its own opening reaction');
   else if(tap==='light-sweep')assert(lighthouseSweepSpeed(500)>1,'Lighthouse tap accelerates its continuous sweep');
+  else if(tap==='oyster-open'){
+   assert.deepEqual(oysterOpening('tap').poses.map(p=>p.frame),[0,1,2,3,4,5,6,7,7,6,5,4,3,2,1,0,0],'Oyster opens through eight drawn poses and closes in reverse');
+   assert.equal(Math.max(...oysterOpening('idle').poses.map(p=>p.frame)),2,'Idle is a smaller drawn peek');
+   assert.deepEqual(oysterOpening('tap',2).poses.slice(0,3).map(p=>p.frame),[2,3,4],'Tap continues from the visible idle drawing');
+  }
   else assert(css.includes('[data-reaction~='+tap+']'),'A visual response exists for '+tap);
  }
  for(const entry of (rig?[rig.base,rig.hero2,...rig.parts,...rig.patches,...rig.fx.flatMap(f=>f.frames)]:[]).filter(Boolean)){
