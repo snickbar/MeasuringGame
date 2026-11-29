@@ -27,7 +27,7 @@ export const HOME_MOTION = {
 };
 export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map(([scene]) => {
   const p=HOME_LAYER_PLACEMENTS[scene], files=p?[HOME_LAYER_SHEETS[p.id].file]:[];
-  if(scene==='sunflower')files.push(...['shed','watering-can','planter'].map(name=>`stories/garden-${name}-v1.webp`),'stories/garden-lady-body-v3.webp',...['open','blink','wink','support'].map(name=>`stories/garden-lady-${name}-v2.webp`));
+  if(scene==='sunflower')files.push(...['shed','watering-can','planter'].map(name=>`stories/garden-${name}-v1.webp`),'stories/garden-lady-body-v3.webp',...['far','near'].map(side=>`stories/garden-lady-cover-${side}-v4.webp`),...['open','blink','wink','support'].map(name=>`stories/garden-lady-${name}-v2.webp`));
   if(scene==='ants')files.push('stories/helper-ants.webp');
   if(scene==='lighthouse')files.push('stories/lighthouse-chests-v3.webp','stories/lighthouse-chest-body-v4.webp',...Array.from({length:16},(_,i)=>`stories/lighthouse-lid-v4-${i}.webp`),'../../icons/coin.webp');
   if(scene==='town')files.push('stories/mail-van.webp');
@@ -63,6 +63,7 @@ export function propEffect(effect, spec, { x, y, w, h }) {
 export function homeRigMotion(scene, rig, art) {
   if (!rig) return null;
   const result = { ...rig, parts: rig.parts.map(p => ({ ...p })), patches: rig.patches.map(p => ({ ...p })), fx: (rig.fx || []).map(p => ({ ...p })) };
+  if (scene === "sunflower") result.parts = []; // The same two complete covers now open from the resting back.
   if (scene === "house") result.fx = result.fx.filter(f => f.anim !== "rise").map(f => ({ ...f, anim: "fizz", dur: 9.4, frameDur: .52, delay: 1.2 }));
   if (scene === "wheels") result.fx = result.fx.map((f, i) => i === 0
     ? { ...f, anim: "engine", dur: 12, frameDur: .42 }
@@ -128,12 +129,6 @@ export function decorateHomeProps(scene, { hop, img, spec, extras }) {
 }
 
 export function decorateHomePart(scene, img, q, extras) {
-  if(scene==='sunflower'&&q.anim==='flapS'){
-    const wings=document.createElement('div');wings.className='hs-rig hs-lady-wings';wings.style.cssText=img.style.cssText;
-    for(const side of ['left','right']){const wing=img.cloneNode();wing.className='hs-lady-wing hs-lady-'+side;wing.removeAttribute('style');wings.appendChild(wing);}
-    return wings;
-  }
-
   if (scene === "toy-box" && q.anim === "armIdle") {
     const arm = document.createElement("div"); arm.className = img.className; arm.style.cssText = img.style.cssText;
     // Complete generated parts, aligned by the centres of their round sockets.

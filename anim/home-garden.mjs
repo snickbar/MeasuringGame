@@ -1,9 +1,11 @@
 import {installMovingHomeTaps} from './home-moving-taps.mjs';
+import {installGardenLadybug} from './home-garden-ladybug.mjs';
 import {watchActive} from './home-worlds-util.mjs';
 
 // Keep the approved foreground artwork and its positions. New scenery and the
 // props share a background layer, so they cannot cover the sunflower/stack.
 export function installGarden(root,home,extras,onTap){
+  const stopLadybug=installGardenLadybug(root,home);
   const stage=root.querySelector('.hs-stage'),added=[];
   const layer=document.createElement('div');layer.className='hs-garden-details';
   stage.insertBefore(layer,stage.querySelector('.hs-layer'));added.push(layer);
@@ -73,5 +75,5 @@ export function installGarden(root,home,extras,onTap){
     {selector:'.hs-route[data-critter-index="1"]',subject:'garden-butterfly',label:'Make the butterfly flutter and bob',bounds:[106/1374,104/1145,1223/1374,962/1145],bug:true},
 
   ]);
-  return()=>{reset();gate.stop();sizing.disconnect();bindings.forEach(stop=>stop());stopMoving();added.forEach(node=>node.remove());};
+  return()=>{stopLadybug();reset();gate.stop();sizing.disconnect();bindings.forEach(stop=>stop());stopMoving();added.forEach(node=>node.remove());};
 }
