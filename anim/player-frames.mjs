@@ -2,8 +2,13 @@ const styles = [
   "Soft bevel (default)", "Carved wood", "Stitched leather", "Patchwork quilt", "Enamel pin",
   "Hammered metal", "Riveted steel", "Stained glass", "Mosaic tile", "Neon tubing", "Marquee bulbs",
   "Frosted glass", "Forged ember", "Crystal facets", "Mossy stone", "Woven rattan", "Wrapped ribbon",
-  "Layered paper", "Arcade pixel", "Candy shell", "Water ripple", "Spikes", "Vines", "Chain link",
+  "Layered paper", "Arcade pixel", "Candy shell", "Water ripple", "Spikes", "Vines", "Chain link", "Jewel Setting",
 ];
+
+// Founders (Supporter Pass) borders: nobody can earn or pick them from the normal border lists. Only the gold band of the picture takes the player's card colour
+// in a game; the gems and pearls keep their own colours (see tintFrame in index.html). The picture is full colour, not grayscale like the others.
+export const supporterFrames = Object.freeze([24]);
+export const isSupporterFrame = (id) => supporterFrames.includes(id);
 
 export const shinyFrames = new Set([4, 5, 6, 7, 9, 10, 11, 13, 19, 20, 21, 23]);
 const colors = [
@@ -43,7 +48,7 @@ export const playerFrameCatalog = Object.freeze(styles.map((name, id) => Object.
 
 export function canUsePlayerFrame(id, avatarBordersUnlocked, claims) {
   const frame = Number.isInteger(id) && playerFrameCatalog[id];
-  return id === 0 || Boolean(frame && avatarBordersUnlocked && (!frame.requiresAward || claims?.[frame.award]));
+  return id === 0 || Boolean(frame && !isSupporterFrame(id) && avatarBordersUnlocked && (!frame.requiresAward || claims?.[frame.award]));
 }
 
 export function createEarnedFrameAchievements(getProfile, objects) {

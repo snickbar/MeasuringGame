@@ -1,8 +1,9 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import crypto from 'node:crypto';
-import {playerFrameCatalog,frameAwards,canUsePlayerFrame,createEarnedFrameAchievements,playerFrameArt,shadedPalette,shinyFrames} from '../anim/player-frames.mjs';
-assert.equal(playerFrameCatalog.length,24);
+import {playerFrameCatalog,frameAwards,canUsePlayerFrame,createEarnedFrameAchievements,playerFrameArt,shadedPalette,shinyFrames,isSupporterFrame} from '../anim/player-frames.mjs';
+assert.equal(playerFrameCatalog.length,25);   // 0 to 23, plus frame 24: Jewel Setting, the Founders border (never earnable, see test:jewel-frame)
+assert(isSupporterFrame(24));assert(!canUsePlayerFrame(24,true,{}));
 for(let id=0;id<=20;id++){assert(canUsePlayerFrame(id,true,{}));assert.equal(canUsePlayerFrame(id,false,{}),id===0);}
-for(const id of [-1,24,1.5,'21',NaN])assert(!canUsePlayerFrame(id,true,{}));
+for(const id of [-1,25,1.5,'21',NaN])assert(!canUsePlayerFrame(id,true,{}));
 for(const id of [21,22,23]){const frame=playerFrameCatalog[id];assert.equal(frameAwards[frame.award],id);assert(!canUsePlayerFrame(id,true,{}));assert(!canUsePlayerFrame(id,false,{[frame.award]:true}));assert(canUsePlayerFrame(id,true,{[frame.award]:true}));}
 const spec=JSON.parse(fs.readFileSync('scripts/approved-frames-2026-11-28.json','utf8'));
 for(const o of spec.frames)for(const [name,hash]of [[o.id+'.png',o.graySha256],['equipped-'+o.id+'.png',o.equippedSha256]]){assert.equal(crypto.createHash('sha256').update(fs.readFileSync('anim/player-frames/'+name)).digest('hex'),hash);assert(playerFrameArt(o.id));}

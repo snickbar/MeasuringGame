@@ -626,7 +626,7 @@ button.art-start-game { position: relative; }
 .nc-sunset{color:#ffb070}
 
 .se-prev{display:flex;align-items:center;gap:14px;margin:6px 0 10px;padding:10px 12px;border-radius:14px;background:#fff}
-.se-av{position:relative;width:72px;height:72px;flex:none}
+.se-av{position:relative;width:72px;height:72px;flex:none;margin-left:8px}
 .se-av img{width:100%;height:100%;object-fit:contain}
 .se-who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .se-name{font:700 20px 'Fredoka',sans-serif;line-height:1.1;overflow-wrap:anywhere;color:#4a2c12}
@@ -638,5 +638,8 @@ button.art-start-game { position: relative; }
 .se-sw img{width:44px;height:44px;object-fit:contain}
 .se-sw .nc{font:700 22px 'Fredoka',sans-serif}
 .se-name-sw{background:#6b5a46}
+.se-frame-sw{--player-frame-edge:8px}
+.se-av.player-frame-host{--player-frame-edge:12px}
+.se-av.player-frame-host>img{padding:10px;box-sizing:border-box}
 .se-none{font-size:28px;color:#6b5a46;background:#efe4c9}
 .se-note{margin:8px 0 0;font-size:12.5px;font-weight:600;text-align:center}

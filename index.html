@@ -5883,7 +5883,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
   import { createCareerLedger, MODE_NAMES, MODE_CODE, historyRows, topScores, objectFrequency } from "./anim/career-ledger.mjs";
   import { mountRoomQr, pendingRoomInvite, roomAppIntent, nativeRoomScanner } from "./anim/room-qr.mjs";
-  import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames, canUsePlayerFrame, createEarnedFrameAchievements } from "./anim/player-frames.mjs";
+  import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames, canUsePlayerFrame, createEarnedFrameAchievements, isSupporterFrame, supporterFrames } from "./anim/player-frames.mjs";
   import { installDebugTools } from "./anim/debug-tools.mjs";
   const DEBUG_TOOLS = true; // Settings > Debug / Admin tools. Set to false to remove the section for a public release.
   var debugTools;
@@ -6826,6 +6826,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       supporterPlan: null,
       passPullDate: null,
       supporterAura: "",
+      supporterFrame: 0,
       supporterNameColor: "",
       hostFreeDates: {},
       redeemedCodes: {},
@@ -7070,6 +7071,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         supporterPlan: data.supporterPlan === "year" || data.supporterPlan === "month" ? data.supporterPlan : null,
         passPullDate: data.passPullDate || null,
         supporterAura: isSupporterAura(data.supporterAura) ? data.supporterAura : "",
+        supporterFrame: isSupporterFrame(Number(data.supporterFrame)) ? Number(data.supporterFrame) : 0,
         supporterNameColor: typeof data.supporterNameColor === "string" ? data.supporterNameColor : "",
         hostFreeDates: data.hostFreeDates || {},
         redeemedCodes: data.redeemedCodes || {},
@@ -12323,9 +12325,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const saved = Number((profile.avatarFrames || {})[avId]);
     return Number.isInteger(saved) && saved > 0 && frameAllowed(avId, saved) ? saved : 0;
   }
+  // A Founders border (Supporter Pass) applies to whatever avatar they play, like their aura; a border picked in Edit for one game still wins.
+  const supporterFrameNow = (profile = myProfile) => isSupporter(profile) && isSupporterFrame(Number(profile.supporterFrame)) ? Number(profile.supporterFrame) : 0;
   function equippedPlayerFrame() {
     const av = currentAvatar;
-    return gameFrame && gameFrame.avatar === av && frameAllowed(av, gameFrame.id) ? gameFrame.id : defaultFrameFor(av);
+    return gameFrame && gameFrame.avatar === av && frameAllowed(av, gameFrame.id) ? gameFrame.id : supporterFrameNow() || defaultFrameFor(av);
   }
   // Colors (Avatar Level 4) work like borders: every colour unlocks at COLOR_LEVEL, the one picked on the avatar's card is its default
   // (profile.avatarColors; "" = the original look) and Edit on Choose your avatar changes it for this game only (gameColor).
@@ -12468,6 +12472,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const tint = FRAME_TINTS[fi - 1].slice(1).match(/../g).map((hex) => parseInt(hex, 16));
       const palette = shadedPalette(tint, shinyFrames.has(id));
+      if (isSupporterFrame(id)) {
+        // Full-colour picture: only the gold (band, claws, cups) takes the player's colour, shaded by its own lightness. Gems, pearls and
+        // anything that is not gold keep their colours.
+        const d = pixels.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), span = mx - mn;
+          if (!d[i + 3] || !mx || span / mx <= 0.28) continue;
+          const hue = (mx === r ? ((g - b) / span + 6) % 6 : mx === g ? (b - r) / span + 2 : (r - g) / span + 4) * 60;
+          if (hue < 18 || hue > 62) continue;
+          const shade = palette[Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b)];
+          d[i] = shade[0]; d[i + 1] = shade[1]; d[i + 2] = shade[2];
+        }
+      } else
       for (let i = 0; i < pixels.data.length; i += 4) {
         const light = pixels.data[i];
         for (let channel = 0; channel < 3; channel++) pixels.data[i + channel] = palette[light][channel];
@@ -17749,9 +17766,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const next = {};
     if ("supporterAura" in patch) { if (patch.supporterAura !== "" && !isSupporterAura(patch.supporterAura)) return false; next.supporterAura = patch.supporterAura; }
     if ("supporterNameColor" in patch) { if (patch.supporterNameColor !== "" && !isNameColour(patch.supporterNameColor)) return false; next.supporterNameColor = patch.supporterNameColor; }
+    if ("supporterFrame" in patch) { const f = Number(patch.supporterFrame) || 0; if (f && !isSupporterFrame(f)) return false; next.supporterFrame = f; }
     myProfile = { ...myProfile, ...next };
     update(ref(db, `profiles/${deviceId}`), Object.fromEntries(Object.entries(next).map(([k, v]) => [k, v || null]))).catch(() => showAchToast("Couldn’t save that. Try again."));
     syncSupporterLookToRoom();
+    // The border lives in the room entry's own playerFrame field (the same one every border uses); a pick made in Edit for this game stays.
+    if ("supporterFrame" in next && currentRoomCode && currentPlayerId && roomState?.players?.[currentPlayerId]) {
+      update(ref(db, "rooms/" + currentRoomCode + "/players/" + currentPlayerId), { playerFrame: equippedPlayerFrame() }).catch(() => {});
+    }
     try { renderSettingsAvatarGrid(); } catch (e) {}
     return true;
   }
@@ -17759,28 +17781,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!isSupporter()) return;
     document.getElementById("supporter-extras")?.remove();
     let tab = "auras";
-    const picks = { auras: isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : "", names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "" };
+    const picks = { auras: isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : "", names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "", frames: supporterFrameNow() ? String(supporterFrameNow()) : "" };
     const ov = document.createElement("div");
     ov.id = "supporter-extras"; ov.className = "supporter-sheet";
     ov.innerHTML = `<div class="ss-card" role="dialog" aria-modal="true" aria-labelledby="se-title">
       <div class="ss-top"><span id="se-title">Supporter extras</span><button type="button" class="ss-x" aria-label="Close">&times;</button></div>
       <div class="se-prev"><div class="se-av" id="se-av"></div><div class="se-who"><div class="se-name" id="se-name"></div><span class="sp-pill">SUPPORTER</span></div></div>
-      <div class="ss-seg" role="group" aria-label="Kind"><button type="button" data-tab="auras" aria-pressed="true">Auras</button><button type="button" data-tab="names" aria-pressed="false">Name color</button></div>
+      <div class="ss-seg" role="group" aria-label="Kind"><button type="button" data-tab="auras" aria-pressed="true">Auras</button><button type="button" data-tab="names" aria-pressed="false">Name color</button><button type="button" data-tab="frames" aria-pressed="false">Borders</button></div>
       <div class="se-grid" id="se-grid"></div>
       <button type="button" class="sp-btn" id="se-equip"></button>
       <p class="se-note">Only pass holders can pick these. Everyone in your game sees them.</p>
     </div>`;
     document.body.appendChild(ov);
     const nm = () => currentName || "You";
-    const list = () => tab === "auras" ? SUPPORTER_AURAS.map((a) => ({ id: a.id, name: a.name })) : NAME_COLOURS;
-    const current = () => tab === "auras" ? (isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : "") : (isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "");
+    const list = () => tab === "auras" ? SUPPORTER_AURAS.map((a) => ({ id: a.id, name: a.name })) : tab === "frames" ? supporterFrames.map((id) => ({ id: String(id), name: playerFrameCatalog[id].name })) : NAME_COLOURS;
+    const current = () => tab === "auras" ? (isSupporterAura(myProfile.supporterAura) ? myProfile.supporterAura : "") : tab === "frames" ? (supporterFrameNow() ? String(supporterFrameNow()) : "") : (isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "");
     const paint = () => {
       ov.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab ? "true" : "false"));
       const av = defaultAvatarId();
-      ov.querySelector("#se-av").innerHTML = avatarHtml(av, "", undefined, { aura: picks.auras || "" });
+      const seAv = ov.querySelector("#se-av");
+      seAv.innerHTML = avatarHtml(av, "", undefined, { aura: picks.auras || "" });
+      showPlayerFrame(seAv, Number(picks.frames) || 0, 4);   // sample colour: in a game the border takes the player's card colour
       ov.querySelector("#se-name").innerHTML = nameHtml({ name: nm(), supporter: true, nameColor: picks.names || "" });
       const none = `<button type="button" class="se-tile${picks[tab] === "" ? " on" : ""}" data-pick=""><span class="se-sw se-none">&#8709;</span>None</button>`;
-      ov.querySelector("#se-grid").innerHTML = none + list().map((o) => `<button type="button" class="se-tile${picks[tab] === o.id ? " on" : ""}" data-pick="${o.id}"><span class="se-sw ${tab === "names" ? `se-name-sw"><span class="nc nc-${o.id}">Aa</span></span>` : `se-aura-sw">${avatarHtml(av, "", undefined, { aura: o.id })}</span>`}${o.name}</button>`).join("");
+      ov.querySelector("#se-grid").innerHTML = none + list().map((o) => `<button type="button" class="se-tile${picks[tab] === o.id ? " on" : ""}" data-pick="${o.id}"><span class="se-sw ${tab === "names" ? `se-name-sw"><span class="nc nc-${o.id}">Aa</span></span>` : tab === "frames" ? `se-frame-sw player-frame-host">${avatarHtml(av)}${frameEdgeHtml(Number(o.id), 4)}</span>` : `se-aura-sw">${avatarHtml(av, "", undefined, { aura: o.id })}</span>`}${o.name}</button>`).join("");
       const sel = picks[tab], same = sel === current(), label = sel ? list().find((o) => o.id === sel)?.name : "none";
       const eq = ov.querySelector("#se-equip");
       eq.disabled = same;
@@ -17792,7 +17816,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; return paint(); }
       const pick = e.target.closest("[data-pick]"); if (pick) { picks[tab] = pick.dataset.pick; return paint(); }
       if (e.target.closest("#se-equip")) {
-        const ok = setSupporterExtras(tab === "auras" ? { supporterAura: picks.auras } : { supporterNameColor: picks.names });
+        const ok = setSupporterExtras(tab === "auras" ? { supporterAura: picks.auras } : tab === "frames" ? { supporterFrame: Number(picks.frames) || 0 } : { supporterNameColor: picks.names });
         if (ok) showAchToast(picks[tab] ? "Equipped!" : "Taken off."); paint();
       }
     });

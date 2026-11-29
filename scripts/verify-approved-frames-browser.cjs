@@ -3,7 +3,7 @@ const avatar='avatars/'+fs.readdirSync('avatars').find(f=>f.endsWith('.webp'));
 const html=`<!doctype html><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:12px;font:16px system-ui;background:#fff8ec}.dbg-body{max-width:100%}.frame-preview-controls{font-size:14px}select{min-width:0}</style><main></main><script type="module">import{buildPlayerFramePreview}from './anim/player-frames.mjs';document.querySelector('main').append(buildPlayerFramePreview(()=>({name:'Player',avatar:${JSON.stringify(avatar)}})));window.ready=true;</script>`;
 runFixture({html,widths:[320,390,430],height:1000,out:'output/approved-frames-v1',check:async({width,evaluate,screenshot})=>{
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));assert(await evaluate('window.ready'));
- assert.equal(await evaluate("document.querySelector('[data-frame]').options.length"),24);await evaluate("Promise.all([...document.querySelectorAll('.frame-preview-card img')].map(im=>im.decode())).then(()=>true)");
+ assert.equal(await evaluate("document.querySelector('[data-frame]').options.length"),25);await evaluate("Promise.all([...document.querySelectorAll('.frame-preview-card img')].map(im=>im.decode())).then(()=>true)");
  for(const id of [21,22,23,17,10]){
   const prior=await evaluate("document.querySelector('.frame-preview-card').style.getPropertyValue('--frame-art')");
   await evaluate(`{const s=document.querySelector('[data-frame]');s.value='${id}';s.dispatchEvent(new Event('change'));}true`);

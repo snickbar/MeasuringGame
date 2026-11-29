@@ -3,6 +3,8 @@
   border:var(--player-frame-edge, 14px) solid transparent;
   border-image:var(--player-frame-art) 38 repeat;
 }
+/* Jewel Setting (Founders, frame 24): the gems stand out past the corners, so its corner piece is smaller than the other borders' (28 of 160 px). */
+.player-frame-art[data-pf^="24|"] { border-image-slice:28; }
 .player-frame-host { position:relative; }
 li.lobby-player-card, .score-card { --player-frame-edge:10px; }
 .player-frame-avatar { position:relative; display:inline-grid; --player-frame-edge:7px; }

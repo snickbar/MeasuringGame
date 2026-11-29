@@ -32,6 +32,10 @@ let store = { coins: 40, freePulls: 0, hostUnlocked: false }; let myProfile = { 
 let offset = 0; const nowMs = () => Date.now() + offset;
 const defaultProfile = () => ({ coins: 0, freePulls: 0, supporterUntil: 0, supporterPlan: null, passPullDate: null });
 import { isSupporterAura, SUPPORTER_AURAS, installAuras } from '/anim/avatar-auras.mjs';
+import { isSupporterFrame, supporterFrames, playerFrameCatalog } from '/anim/player-frames.mjs';
+const supporterFrameNow = () => isSupporter() && isSupporterFrame(Number(myProfile.supporterFrame)) ? Number(myProfile.supporterFrame) : 0; const equippedPlayerFrame = () => supporterFrameNow();
+const frameEdgeHtml = (id, fi) => '<span class="player-frame-art" aria-hidden="true" data-pf="' + id + '|' + fi + '" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.png)"></span>';
+const showPlayerFrame = (target, id, fi) => { target.classList.toggle('player-frame-host', Boolean(id)); target.querySelector(':scope > .player-frame-art')?.remove(); if (id) target.insertAdjacentHTML('beforeend', frameEdgeHtml(id, fi)); };
 installAuras(['#e04e4e', '#4e8ce0', '#4ec06e', '#e0b84e', '#a14ee0', '#e07a4e', '#4ee0d2', '#e04ea6', '#8a8a8a', '#4e4ee0']);
 const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'); let currentName = 'Maya'; const defaultAvatarId = () => 'av01';
 const avatarHtml = (id, cls, pos, ov) => '<img src="avatars/' + id + '.webp" alt="" data-aura="' + ((ov && ov.aura) || '') + '">';
@@ -130,6 +134,19 @@ srv.listen(0, async () => {
     check((await T('store')).supporterNameColor === 'golden' && (await p.locator('#se-name .nc-golden').count()) === 1, `${tag}: equipping the golden name colour saves it and the preview glows`);
     const nameFit = await p.evaluate(() => { const r = document.querySelector('#se-name').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; });
     check(nameFit, `${tag}: the preview name fits the screen`);
+    // Founders border (Jewel Setting, frame 24): a third tab, the same pick-then-equip flow, and only that frame is accepted
+    await click('[data-tab="frames"]');
+    check((await p.locator('#se-grid .se-tile').count()) === 2 && /Jewel Setting/.test(await p.textContent('#se-grid')), `${tag}: the Borders tab lists None and Jewel Setting`);
+    check((await p.locator('#se-grid .se-frame-sw .player-frame-art[data-pf^="24|"]').count()) === 1, `${tag}: the Jewel Setting tile shows the border around the avatar`);
+    await click('#se-grid [data-pick="24"]');
+    check((await p.locator('#se-av .player-frame-art[data-pf^="24|"]').count()) === 1 && /Equip Jewel Setting/.test(await p.textContent('#se-equip')), `${tag}: picking it previews the border and offers Equip Jewel Setting`);
+    await click('#se-equip');
+    check((await T('store')).supporterFrame === 24 && /Equipped/.test(await p.textContent('#se-equip')), `${tag}: Equip saves the border`);
+    check((await T('setExtras', { supporterFrame: 21 })) === false && (await T('store')).supporterFrame === 24, `${tag}: an ordinary border id is refused as a Founders border`);
+    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-frames.png' });
+    await click('#se-grid [data-pick=""]'); await click('#se-equip');
+    check(!(await T('store')).supporterFrame, `${tag}: Take it off clears the border`);
+    await click('#se-grid [data-pick="24"]'); await click('#se-equip');
     // the look that goes into the room
     const look = await T('roomLook');
     check(look.supporter === true && look.nameColor === 'golden' && look.avatarAura === 'eclipse', `${tag}: the room entry carries the medal, name colour and aura`);
@@ -159,7 +176,7 @@ srv.listen(0, async () => {
     const ads0 = await T('ads'); check((await T('adOrPass')) === true && (await T('ads')) === ads0, `${tag}: a supporter's double coins plays no ad`);
     // 8) expired pass
     await T('setOffset', 800 * 86400000); await T('render');
-    check((await T('setExtras', { supporterAura: 'eclipse' })) === false && (await T('roomLook')).supporter === null && (await T('roomLook')).nameColor === null && (await T('roomLook')).avatarAura === null, `${tag}: after the pass runs out the extras are refused and the room entry is empty`);
+    check((await T('setExtras', { supporterAura: 'eclipse' })) === false && (await T('roomLook')).supporter === null && (await T('roomLook')).nameColor === null && (await T('roomLook')).avatarAura === null && (await T('setExtras', { supporterFrame: 24 })) === false, `${tag}: after the pass runs out the extras are refused and the room entry is empty`);
     check(!(await T('isSupporter')) && (await T('adOrPass')) === true && (await T('ads')) === ads0 + 1, `${tag}: after the pass runs out the ad comes back`);
     check((await p.$eval('#pass-pull-card', (e) => e.hidden)) && (await T('claim')) === '' && /Get the pass/.test(await p.textContent('#supporter-pass-box')), `${tag}: an expired pass gets no pull and the card offers the pass again`);
     check(!errors.length, `${tag}: no page errors${errors.length ? ' - ' + errors[0] : ''}`);
