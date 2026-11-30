@@ -25,7 +25,7 @@ give any new keypad kind the same treatment. Run `npm run test:numpad` after tou
 Every mode's keypad and its Lock/Submit button must stay fully on screen, and the question board must not collapse, on small phones.
 After touching keypads, key sizes, the question board or `anim/play-layout.*`, run `npm run test:keypad-fit` (the pinned-layout audit at
 320x650, 360x640, 360x740, 390x650, 392x830 and 412x915; Bluff has no keypad so it is skipped). If a screen is too tall, shrink the keys
-(the density rules in `anim/play-layout.css`) rather than let anything run off the bottom. Known gap: 320x568 is not yet supported by every mode (320x650 is supported and checked).
+(the density rules in `anim/play-layout.css`) rather than let anything run off the bottom. 320x650 is supported and checked. 320x568 (a 2016 iPhone SE) is officially unsupported: Worlds, High/Low and Team Worlds overflow there on purpose (decided November 30, 2026), but the input area keeps scrolling (`overflow:auto`) so every key can still be reached above the Lock button. Never turn that scrolling off, and do not add 320x568 to the audits.
 
 ## Result screens must fit (check EVERY time)
 After touching the answer reveal papers, the wait scene after Lock it in, `anim/play-layout.*` or the reveal CSS, run `npm run test:result-fit`
