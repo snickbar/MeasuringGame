@@ -5,11 +5,11 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 ## Added November 27, 2026
 
 **Firebase plan and limits**
-- [ ] Check the Firebase console (Usage and billing). If the project is on the free Spark plan, move it to pay-as-you-go Blaze before launch.
+- [x] Check the Firebase console (Usage and billing). If the project is on the free Spark plan, move it to pay-as-you-go Blaze before launch. Done November 30, 2026: the project is on Blaze (billing account "Firebase Payment").
   - Spark allows only **100 simultaneous Realtime Database connections** (about 10 full games), and it cannot be raised. New players are refused once it is full; players already connected keep playing. Blaze allows 200,000 per database.
   - Spark Hosting allows only **360 MB of transfer per day**. A first-time visitor downloads about 7 MB for the home screen alone (measured November 27), plus more as they open other screens, so Spark covers only a few dozen new visitors a day.
   - On Blaze, hosting transfer is $0.15/GB and database downloads $1/GB, so 10,000 new visitors is roughly $10 of hosting.
-- [ ] Set a budget alert on the billing account so a spike can never surprise anyone.
+- [x] Set a budget alert on the billing account so a spike can never surprise anyone. Done November 30, 2026: a $25 monthly budget on measuring-game emails billing admins at 50%, 90% and 100%. It only emails, it does not stop spending. Service spend caps (which pause a service at 100%) exist only for Gemini, Cloud Run App Hosting and Cloud Run Functions, not Realtime Database or Hosting; use them for Cloud Functions when the anti-cheat server checks are built.
 - [ ] Check the service worker caches the game's files, so returning visitors cost no hosting transfer.
 
 **Web version (people will find the game through links and streams)**
