@@ -14418,7 +14418,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     teamvteamContentEl.innerHTML = `<h2 class="dc-title">High/Low Survival</h2>${tourBtn('hl')}
       <div class="dc-card dc-hot"><div class="dc-big">Bracket the answer</div><div class="dc-note">Each round one of you is HIGH and picks a number the answer can't possibly be more than. The other is LOW and picks a number it can't possibly be less than. Roles swap randomly every round.</div></div>
       <div class="dc-card"><div class="dc-big">Survive together</div><div class="dc-note">You share 3 message bottles. You survive when the real answer sits between your two picks AND your bracket isn't too wide. HIGH &divide; LOW must stay within the max gap. It starts at ${HL_LIMIT_START}&times; and tightens by ${HL_LIMIT_STEP}&times; for every round you survive, down to ${HL_LIMIT_FLOOR}&times; after 10 wins. Cross your picks, miss the answer or go too wide and you lose a bottle. Survive 3 rounds to earn an empty bottle that breaks in place of a message bottle. You can hold one empty bottle at a time. Every fifth survival is a themed round worth double coins. A failed attempt keeps that theme.</div></div>
-      <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">2 coins for every round you survive, every game. The free game ends at ${HL_FREE_CAP} rounds; Party Mode hosts can play endless.</div></div>
+      <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">2 coins for every round you survive, every game. You keep going until you run out of bottles.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Nobody around to be your partner? Add a bot in the lobby and play right away.</div></div>
       <h3 class="cs-h">Your best runs</h3>${hlBestHtml()}
       <div class="mode-games" data-kinds="hl" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
@@ -14511,7 +14511,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function startHlFromInfo() {
     const granted = claimPartyRoomAccess();
     if (!granted) return;
-    pendingFreeGame = granted === "free"; // today's free game is capped at HL_FREE_CAP survived rounds
+    pendingFreeGame = false; // only Classic Party's free game is shortened (5 rounds); every other mode gets a normal full game
     pendingWorldId = null;
     // Nothing to configure (no World, rounds or timer), so skip the Create Room screen like Team Worlds does.
     createMode = "hlsurvival";
@@ -14561,7 +14561,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     activateButton(e.target.closest("#tvt-start"), async () => {
       const granted = claimPartyRoomAccess();
       if (!granted) return;
-      pendingFreeGame = granted === "free";
+      pendingFreeGame = false; // only Classic Party's free game is shortened (5 rounds)
       partyFromHub = true;
       closeOverlay(true);
       showCreateScreen("teamvteam");
@@ -15979,7 +15979,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       activateButton(b, () => showRoomOptions({ title: WORLDS.find((x) => x.id === twWorldId)?.name || "Team Worlds", like: { mode: "teamworlds" }, host: teamworldsContentEl, back: renderTeamWorldsScreen, onCreate: async () => {
         const granted = claimPartyRoomAccess();
         if (!granted) return;
-        pendingFreeGame = granted === "free";
+        pendingFreeGame = false; // Team Worlds is always 5 questions anyway
         pendingWorldId = twWorldId;
         // Team Worlds has nothing to configure (always exactly 5 questions, no rounds/timer/
         // item-selection/presets - see showCreateScreen's settings-panel hide) - showing an
