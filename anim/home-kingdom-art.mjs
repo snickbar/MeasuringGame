@@ -1,0 +1,1 @@
+export const KINGDOM_DRAGON_BOX = [-27.152, -133.242, 1297.069, 1297.069];

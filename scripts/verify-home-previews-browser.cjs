@@ -8,6 +8,7 @@ const expected={ants:'anim/home-art/home-thumbs/ants.webp',town:'anim/home-art/h
 expected['cat-room']='anim/home-art/home-thumbs/cat-room.webp';
 expected.games='anim/home-art/home-thumbs/games.webp';
 expected.house='anim/home-art/home-thumbs/house.webp';
+expected.dragon='anim/home-art/home-thumbs/dragon.webp';
 expected.sunflower='anim/home-art/home-thumbs/sunflower.webp';
 expected.lighthouse='anim/home-art/home-thumbs/lighthouse.webp';
 expected['birds-bugs']='anim/home-art/home-thumbs/birds-bugs.webp';
@@ -27,5 +28,5 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/home-preview-dialog
   if(width===390)await screenshot(id+'.png');
   await evaluate("document.querySelector('.cosm-pv-btns button').click()");assert(await evaluate("!document.getElementById('cosm-pv-overlay')"),'preview closes normally');
  }
- console.log('PASS eighteen current Home previews, dialog fit, close behavior and remaining 7 fallbacks',width);
+ console.log('PASS nineteen current Home previews, dialog fit, close behavior and remaining 6 fallbacks',width);
 }}).catch(e=>{console.error(e);process.exitCode=1});

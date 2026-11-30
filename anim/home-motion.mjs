@@ -1,3 +1,4 @@
+import {decorateKingdomDragon} from './home-kingdom.mjs';
 import {decorateKitchenFridge} from './home-kitchen.mjs';
 import {decorateToyCubes} from './home-cubes.mjs';
 import {decorateBeachOysters,oysterOpening} from './home-beach-oysters.mjs';
@@ -23,7 +24,7 @@ export const HOME_MOTION = {
   penguin:    { hero: "breathSoft",prop: null,      taps: ["penguin-wave", "ice-shimmer"] },
   cactus:     { hero: null,      prop: null,       taps: ["hat-tip", "cactus-bloom"] },
   giraffe:    { hero: "breathSoft",prop: null,      taps: ["giraffe-ears", "duck-flutter"] },
-  dragon:     { hero: "dragonBreath",prop: null,    taps: ["dragon-wake", "coin-shimmer"] },
+  dragon:     { hero: null,prop: null,    taps: ["dragon-wake", "coin-shimmer"] },
   space:      { hero: "orbit",   prop: "rocketFloat",taps: ["space-wave", "rocket-pulse"] },
   'make-believe': { hero:null,prop:null,taps:['unicorn-greet','spellbook-open'] },
   'holiday-mix': { hero:null,prop:null,taps:['snowman-greet','gift-surprise'] },
@@ -48,7 +49,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-fitted-jetpack-v4.webp','top/space-fx0-0.webp');
   if(scene==='make-believe')files.push('stories/rabbit.webp','critter-snacks-a.webp','../../items/daisy.webp');
   if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp','stories/beach-oyster-closed-v1.webp',...Array.from({length:8},(_,i)=>`stories/beach-oyster-drawn-v5-${i}.webp`));
-  if(scene==='dragon')files.push('flying-dragon-parts-v2.webp');
+  if(scene==='dragon')files.push('flying-dragon-parts-v2.webp',...Array.from({length:8},(_,i)=>`stories/kingdom-dragon-v1-${i}.webp`));
   if(scene==='make-believe')files.push('unicorn-tail-v3.webp','books-make-believe.webp','spellbook-textures-v2.webp','fairy-parts-v2.webp');
   if(scene==='holiday-mix')files.push('snowman-parts-v2.webp','gifts-holiday-mix.webp','gift-lid-v2.webp','gift-turkey-v2.webp','holiday-rainbow-v2.webp');
   return [scene,files];
@@ -81,7 +82,7 @@ export function homeRigMotion(scene, rig, art) {
     { x: 349, y: 17, w: 170, h: 143 }));
   // The old glint frames contain another miniature coin. The solid cylinder
   // now supplies its own faces and edge instead of drawing a coin on a coin.
-  if (scene === "dragon") result.fx = result.fx.slice(0, 1).map(f => ({ ...f, anim: "dragonFire", dur: 16, frameDur: .64, delay: 0 }));
+  if (scene === "dragon") {result.parts=[];result.patches=[];result.fx=[];} // Complete registered drawings own the head and stretch.
   if (scene === "giraffe") result.fx = []; // The isolated duck contains its own wing.
   if (scene === "space") result.fx = result.fx.map(f => ({ ...f, on: "hero2" }));
   return result;
@@ -149,6 +150,7 @@ export function decorateHomePart(scene, img, q, extras) {
 }
 
 export function decorateHomeHero(scene, { hop, img, base, W, H, extras }) {
+  if(scene==='dragon')return decorateKingdomDragon({hop,img,W,H,extras});
   if(scene==='games')return decorateBeachOysters({hop,img,W,H,extras});
   if(scene==='sunflower')return decorateGardenLadybug({hop,img,base,W,H,extras});
   const added=decorateNewHomeHero(scene,{hop,img,extras});if(added)return added;

@@ -587,3 +587,9 @@ html[data-motion=reduce] #home-art .hs-space-meteor{display:none}
 @keyframes hsFoamCrown{0%{opacity:0}16%{opacity:1}74%,100%{opacity:0}}
 @keyframes hsFoamSettle{0%{opacity:0}74%,100%{opacity:1}}
 html[data-motion=reduce] #home-art .hs-can-foam{display:none}
+
+/* Kingdom: fixed body scale, registered drawn poses and castle-local details. */
+#home-art .hs-kingdom-dragon{position:absolute;background-size:100% 100%;background-repeat:no-repeat}
+#home-art .hs-kingdom-filters{position:absolute;width:0;height:0;pointer-events:none}
+#home-art .hs-kingdom-windows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#home-art .hs-castle-window{opacity:0;filter:drop-shadow(0 0 5px #ffd35b)}

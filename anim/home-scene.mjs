@@ -1,3 +1,4 @@
+import {installKingdom} from './home-kingdom.mjs';
 import {installKitchen} from './home-kitchen.mjs';
 // Living Home scenes: when a scene has its separate artwork (anim/home-art/) the flat Home picture is swapped for a stage
 // built from a clean background plate, the two foreground subjects (which sway / breathe) and critters that wander across.
@@ -159,7 +160,7 @@ async function buildHomeScene(home, scene, current) {
   if (rig && rig.hero2) hero2 = rigImgs.get(rig.hero2.file);
   const root = document.createElement("div"); root.id = "home-art"; root.dataset.scene = scene; root.setAttribute("aria-hidden", "true");
   const stage = document.createElement("div"); stage.className = "hs-stage"; root.appendChild(stage);
-  let interactions;
+  let interactions,kingdom;
   plate.className = "hs-plate"; plate.alt = ""; stage.appendChild(plate);
   decorateNewHomeBackground(scene,stage,extras);
   if (cfg.shadow) {
@@ -338,10 +339,10 @@ async function buildHomeScene(home, scene, current) {
     castle.style.clipPath = `polygon(${outline.map(([x,y]) => `${x/853*100}% ${y/1843*100}%`).join(",")})`;
     stage.insertBefore(castle, stage.querySelector(".hs-layer"));
     // The large visible castle is part of the plate, but users still tap it.
-    // Share the dragon's reaction; keep coin/dragon hit areas above this one.
+    // Castle owns its lights and flags; coin/dragon hit areas stay above it.
     const castleTap=document.createElement('div');castleTap.className='hs-tap hs-castle-tap';castleTap.dataset.subject='castle';
     castleTap.style.cssText='inset:0;z-index:4;clip-path:'+castle.style.clipPath;
-    castleTap.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();interactions?.react(0);});stage.appendChild(castleTap);
+    castleTap.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();kingdom?.reactCastle();});stage.appendChild(castleTap);
   }
   decorateHomeIdle(root,scene,extras,KITCHEN_TOOL_CROPS);
   const disposeStories=decorateHomeStories(root,home,scene,extras,()=>boing(scene,0));
@@ -352,6 +353,7 @@ async function buildHomeScene(home, scene, current) {
     const disposePark=scene==='corgi'?installDogPark(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
+    kingdom=scene==='dragon'?installKingdom(root,home,()=>boing(scene,0)):null;
     const disposeKitchen=scene==='house'?installKitchen(root,home,role=>boing(scene,role)):()=>{};
     const disposeOysters=scene==='games'?installBeachOysters(root,home):()=>{};
     const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,()=>boing(scene,0)):()=>{};
@@ -363,8 +365,8 @@ async function buildHomeScene(home, scene, current) {
     const disposeWestern=scene==='cactus'?installWestern(root,home,()=>boing(scene,0)):()=>{};
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
-    interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>lighthouse?.react(role)||melonPush?.react(role));
-    return () => { interactions.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>(role===0&&kingdom?.reactDragon())||lighthouse?.react(role)||melonPush?.react(role));
+    return () => { interactions.cleanup(); kingdom?.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {

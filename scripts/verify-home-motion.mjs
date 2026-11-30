@@ -9,6 +9,7 @@ import { NEW_HOME_SPRITES } from '../anim/home-new-art.mjs';
 import { watermelonPushPose } from '../anim/home-watermelon.mjs';
 import { lighthouseSweepSpeed } from '../anim/home-lighthouse.mjs';
 import { oysterOpening } from '../anim/home-beach-oysters.mjs';
+import { kingdomDragonStory } from '../anim/home-kingdom.mjs';
 const css=['home-motion.css','home-new-scenes.css'].map(file=>fs.readFileSync(new URL('../anim/'+file,import.meta.url),'utf8')).join('\n');
 assert.equal(Object.keys(HOME_MOTION).length,18);
 for(const [scene,motion]of Object.entries(HOME_MOTION)){
@@ -20,6 +21,9 @@ for(const [scene,motion]of Object.entries(HOME_MOTION)){
   if(tap==='melon-push')assert(watermelonPushPose(3450,650).angle<0&&watermelonPushPose(8000,650).front===null,'The scripted melon story leans and exits');
   else if(tap==='treasure-open')assert(css.includes('.hs-treasure-top[data-opening]'),'Treasure has its own opening reaction');
   else if(tap==='light-sweep')assert(lighthouseSweepSpeed(500)>1,'Lighthouse tap accelerates its continuous sweep');
+  else if(tap==='dragon-wake'){
+   const story=kingdomDragonStory('tap');assert.equal(story.poses[0].frame,0);assert.equal(story.poses.at(-1).frame,0);assert(story.poses.some(p=>p.frame===5),'Dragon reaches its drawn stretch');
+  }
   else if(tap==='oyster-open'){
    assert.equal(oysterOpening('tap').duration,1800,'Oyster tap is 25 percent quicker');
    assert.deepEqual(oysterOpening('tap').poses.map(p=>p.frame),[0,1,2,3,4,5,6,7,7,6,5,4,3,2,1,0,0],'Oyster opens through eight drawn poses and closes in reverse');
@@ -49,7 +53,7 @@ assert.equal(rocket.fx.filter(f=>f.anim==='exhaustLeft').length,2);assert.equal(
 assert(rocket.fx.every(f=>f.frameDur<f.dur),'Fast sprite frames, slower choreographed gestures');
 const house=homeRigMotion('house',HOME_RIG.house,HOME_ART.house);
 assert.equal(house.fx.length,0,'The offset splash is replaced by bubbles on the drinking-hole joint');
-assert.equal(homeRigMotion('dragon',HOME_RIG.dragon,HOME_ART.dragon).fx.length,1,'No miniature coin painted over coin');
+assert.equal(homeRigMotion('dragon',HOME_RIG.dragon,HOME_ART.dragon).fx.length,0,'Registered complete dragon poses replace the old head/wing/fire overlays');
 for(const art of Object.values(NEW_HOME_SPRITES)){
  assert(art.file.endsWith('.webp'));assert(fs.existsSync(new URL('../anim/home-art/'+art.file,import.meta.url)));
  for(const [x,y,w,h]of art.cells){assert(x>=0&&y>=0&&w>0&&h>0);}
