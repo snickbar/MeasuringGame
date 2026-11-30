@@ -15,7 +15,8 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 **Web version (people will find the game through links and streams)**
 - [x] Wide screens: the game shows in a phone-shaped column on laptops and desktops (done, `npm run test:desktop-frame`).
 - [x] Physical keyboard: digits, Backspace and Enter on the answer keypads, letters and Enter on the name keyboards (done, `npm run test:physical-keyboard`).
-- [ ] Look at every mode in a desktop browser (only the home screen has been looked at on a laptop so far). Next up.
+- [x] Look at the menus and a Quick Game in a desktop browser (November 30, 2026: home, Solo, Party, Join, Shop, Stats, Style, Settings, Menu and a keyboard-played Quick Game all fine at 1366x700 and 1280x600). Short windows 480-639 tall used to get the wide art-less game; they now get the phone frame shrunk to fit (`npm run test:desktop-frame`).
+- [ ] Still to look at on desktop: a real two-browser party room (join by code, keyboard), Team, High/Low, High Stakes and Bluff rounds, the Scan QR button with no camera, copying/sharing a room code, sound after the first click, and browser zoom (Ctrl + and Ctrl -). The frame is chosen when the page loads, so widening a narrow window afterwards needs a reload.
 - [ ] The Install banner may not appear when the game is framed on desktop (the browser only offers install to the top page). Decide whether that matters.
 
 **Name**
