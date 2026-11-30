@@ -24,6 +24,13 @@ The game is not live yet, so none of this blocks playtesting. This is the checke
 - **Deploy order matters:** ship the app update first (it claims and signs in), wait until testers have updated, then deploy the stricter rules. Deploying the rules first would lock everyone out.
 - The rules have to be run against the emulator (`npm run test:db-rules`, `npm run test:profile-rules`) on the owner's PC, since the emulator cannot be downloaded in the cloud workspace.
 
+**Hazards found when scoping the app side of stage 1 (November 30) - read before building it.**
+- Sign-in is only set up inside the Android app (`if (isNativeApp)` creates `auth`). The website would need `initializeAuth` too.
+- The existing sign-in code assumes any signed-in user is a Google account: `onAuthStateChanged` re-points the whole app (`deviceId`, profile watcher) at `user.uid`, and the starter-award code (`grantStarterAchievements`) refuses to run when `auth.currentUser.uid !== profileId`. A hidden anonymous user would trigger both. Every use must first learn to ignore anonymous users (`user.isAnonymous`).
+- Leaving a Google account (`firebaseSignOut`) would sign in a brand new anonymous user. That uid is not the one that claimed the guest profile before the Google sign-in, so the guest profile on that phone would be locked out. It needs a re-claim path (for example: while signed in with Google, record that account as a second allowed owner of the guest profile; or link the anonymous user to the Google account instead of replacing it).
+- Order of work: (1) make all sign-in code anonymous-safe and test the Google flows on a real phone, (2) add the owner claim, (3) deploy the app, (4) turn on Anonymous sign-in in the Firebase console, (5) wait for testers to update, (6) deploy the strict rules with the emulator tests run on the owner's PC.
+- Because of this it is a focused pre-launch task with real-device testing, not something to slip in beside other changes.
+
 **Stage 2 - make the server the judge of money (needs the Blaze plan and Cloud Functions).**
 - Coin rewards, purchases, level/AP grants and supporter status are granted by a function that checks the evidence (a verified Play receipt, a finished game recorded in the room), not by the phone.
 - Daily, Monthly and Survival scores are re-checked against the recorded guesses before they are listed.
