@@ -17963,7 +17963,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="sp-status"><span class="sp-pill">ACTIVE</span><span>${d} day${d === 1 ? "" : "s"} left</span></div>
         ${spPerksHtml()}
         <button type="button" class="sp-btn green" id="sp-claim-btn"${claimed ? " disabled" : ""}>${claimed ? "Today's pull claimed" : "Claim today's free pull"}</button>
-        <button type="button" class="sp-btn" data-sp-extras>Choose your extras<small>Name colours, plus a look at your Founder aura and border</small></button>
+        <button type="button" class="sp-btn" data-sp-extras>View your extras<small>Name colors, plus your supporter border and aura</small></button>
         <button type="button" class="sp-btn" data-sp-open="${myProfile.supporterPlan || "month"}">Add more time<small>${plan.price} a ${plan.per}</small></button>`;
     }
     const card = document.getElementById("pass-pull-card");
@@ -17990,53 +17990,63 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { renderSettingsAvatarGrid(); } catch (e) {}
     return true;
   }
-  // The Founders sheet: name colours are equipped here; auras and borders are only shown (preview on a sample avatar) with a note on where to pick them.
+  // The supporter extras page: name colour is the main thing (equipped here); borders and auras sit in an "Also available" box
+  // and are only previewed on the sample avatar, with a note on where to pick them.
   function openSupporterExtras() {
     if (!isSupporter()) return;
     document.getElementById("supporter-extras")?.remove();
-    let tab = "auras";
-    const listFor = (t) => t === "auras" ? SUPPORTER_AURAS.map((a) => ({ id: a.id, name: a.name })) : t === "frames" ? supporterFrames.map((id) => ({ id: String(id), name: playerFrameCatalog[id].name })) : NAME_COLOURS;
-    const picks = { auras: listFor("auras")[0]?.id || "", names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "", frames: listFor("frames")[0]?.id || "" };
-    const where = { auras: `Pick it in any avatar's Aura slot (Avatar Level ${AURA_LEVEL}): Choose your avatar, then Edit.`, frames: `Pick it in any avatar's Borders (Avatar Level ${FRAME_LEVEL}): Choose your avatar, then Edit.` };
+    const auras = SUPPORTER_AURAS.map((a) => ({ id: a.id, name: a.name }));
+    const frames = supporterFrames.map((id) => ({ id: String(id), name: playerFrameCatalog[id].name }));
+    const picks = { names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "", aura: "", frame: "" };   // aura / frame: previewed only
     const ov = document.createElement("div");
-    ov.id = "supporter-extras"; ov.className = "supporter-sheet";
+    ov.id = "supporter-extras"; ov.className = "supporter-sheet se-full";
     ov.innerHTML = `<div class="ss-card" role="dialog" aria-modal="true" aria-labelledby="se-title">
       <div class="ss-top"><span id="se-title">Supporter extras</span><button type="button" class="ss-x" aria-label="Close">&times;</button></div>
       <div class="se-prev"><div class="se-av" id="se-av"></div><div class="se-who"><div class="se-name" id="se-name"></div><span class="sp-pill">SUPPORTER</span></div></div>
-      <div class="ss-seg" role="group" aria-label="Kind"><button type="button" data-tab="auras" aria-pressed="true">Auras</button><button type="button" data-tab="names" aria-pressed="false">Name color</button><button type="button" data-tab="frames" aria-pressed="false">Borders</button></div>
-      <div class="se-grid" id="se-grid"></div>
-      <button type="button" class="sp-btn" id="se-equip"></button>
-      <p class="se-where" id="se-where"></p>
+      <section class="se-main">
+        <h3>Bonus just for supporters</h3>
+        <p class="se-lead">Choose your name color</p>
+        <div class="se-grid" id="se-grid"></div>
+        <button type="button" class="sp-btn" id="se-equip"></button>
+      </section>
+      <section class="se-also">
+        <h3>Also available for supporters</h3>
+        <div class="se-cols">
+          <div><h4>Borders</h4><div class="se-grid se-grid-sm" id="se-frames"></div></div>
+          <div><h4>Auras</h4><div class="se-grid se-grid-sm" id="se-auras"></div></div>
+        </div>
+        <p class="se-where">Pick them in any avatar's Borders (Avatar Level ${FRAME_LEVEL}) and Aura slot (Avatar Level ${AURA_LEVEL}): Choose your avatar, then Edit. Tap one here to preview it.</p>
+      </section>
       <p class="se-note">Only pass holders can see these. Everyone in your game sees them.</p>
     </div>`;
     document.body.appendChild(ov);
     const nm = () => currentName || "You";
-    const list = () => listFor(tab);
     const current = () => isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "";
     const paint = () => {
-      ov.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab ? "true" : "false"));
       const av = defaultAvatarId();
       const seAv = ov.querySelector("#se-av");
-      seAv.innerHTML = avatarHtml(av, "", undefined, { aura: tab === "auras" ? picks.auras : "" });
-      showPlayerFrame(seAv, tab === "frames" ? Number(picks.frames) || 0 : 0, 4);   // sample colour: in a game the border takes the player's card colour
+      seAv.innerHTML = avatarHtml(av, "", undefined, { aura: picks.aura });
+      showPlayerFrame(seAv, Number(picks.frame) || 0, 4);   // sample colour: in a game the border takes the player's card colour
       ov.querySelector("#se-name").innerHTML = nameHtml({ name: nm(), supporter: true, nameColor: picks.names || "" });
-      const equippable = tab === "names";
-      const none = equippable ? `<button type="button" class="se-tile${picks[tab] === "" ? " on" : ""}" data-pick=""><span class="se-sw se-none">&#8709;</span>None</button>` : "";
-      ov.querySelector("#se-grid").innerHTML = none + list().map((o) => `<button type="button" class="se-tile${picks[tab] === o.id ? " on" : ""}" data-pick="${o.id}"><span class="se-sw ${tab === "names" ? `se-name-sw"><span class="nc nc-${o.id}">Aa</span></span>` : tab === "frames" ? `se-frame-sw player-frame-host">${avatarHtml(av)}${frameEdgeHtml(Number(o.id), 4)}</span>` : `se-aura-sw">${avatarHtml(av, "", undefined, { aura: o.id })}</span>`}${o.name}</button>`).join("");
-      const eq = ov.querySelector("#se-equip"), wh = ov.querySelector("#se-where");
-      eq.hidden = !equippable; wh.hidden = equippable; wh.textContent = where[tab] || "";
-      if (equippable) {
-        const sel = picks.names, same = sel === current(), label = sel ? list().find((o) => o.id === sel)?.name : "none";
-        eq.disabled = same;
-        eq.textContent = same ? (sel ? "Equipped" : "Nothing equipped") : sel ? `Equip ${label}` : "Take it off";
-      }
+      const tile = (key, o, sw) => `<button type="button" class="se-tile${picks[key] === o.id ? " on" : ""}" data-pick="${key}:${o.id}">${sw}${o.name}</button>`;
+      ov.querySelector("#se-grid").innerHTML = tile("names", { id: "", name: "None" }, `<span class="se-sw se-none">&#8709;</span>`)
+        + NAME_COLOURS.map((o) => tile("names", o, `<span class="se-sw se-name-sw"><span class="nc nc-${o.id}">Aa</span></span>`)).join("");
+      ov.querySelector("#se-frames").innerHTML = frames.map((o) => tile("frame", o, `<span class="se-sw se-frame-sw player-frame-host">${avatarHtml(av)}${frameEdgeHtml(Number(o.id), 4)}</span>`)).join("");
+      ov.querySelector("#se-auras").innerHTML = auras.map((o) => tile("aura", o, `<span class="se-sw se-aura-sw">${avatarHtml(av, "", undefined, { aura: o.id })}</span>`)).join("");
+      const eq = ov.querySelector("#se-equip"), sel = picks.names, same = sel === current(), label = sel ? NAME_COLOURS.find((o) => o.id === sel)?.name : "none";
+      eq.disabled = same;
+      eq.textContent = same ? (sel ? "Equipped" : "Nothing equipped") : sel ? `Equip ${label}` : "Take it off";
     };
     paint();
     ov.addEventListener("click", (e) => {
       if (e.target === ov || e.target.closest(".ss-x")) return ov.remove();
-      const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; return paint(); }
-      const pick = e.target.closest("[data-pick]"); if (pick) { picks[tab] = pick.dataset.pick; return paint(); }
-      if (e.target.closest("#se-equip") && tab === "names") {
+      const pick = e.target.closest("[data-pick]");
+      if (pick) {
+        const [key, id] = pick.dataset.pick.split(":");
+        picks[key] = key !== "names" && picks[key] === id ? "" : id;   // tap a border or aura again to take the preview off
+        return paint();
+      }
+      if (e.target.closest("#se-equip")) {
         const ok = setSupporterExtras({ supporterNameColor: picks.names });
         if (ok) showAchToast(picks.names ? "Equipped!" : "Taken off."); paint();
       }

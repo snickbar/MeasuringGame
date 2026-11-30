@@ -115,31 +115,36 @@ srv.listen(0, async () => {
     check((await T('claim')) === '' && (await T('store')).freePulls === 1, `${tag}: a second claim the same day (even a direct call) adds nothing`);
     await T('set', { passPullDate: '2000-01-01' }); await T('render');
     await click('#sp-claim-btn'); check((await T('store')).freePulls === 2, `${tag}: the next day it can be claimed again`);
-    // 5b) supporter extras: auras and name colours
-    check(/Choose your extras/.test(await p.textContent('#supporter-pass-box')), `${tag}: the active card has a Choose your extras button`);
+    // 5b) supporter extras page: name colour on top, borders and auras in an "Also available" box
+    check(/View your extras/.test(await p.textContent('#supporter-pass-box')), `${tag}: the active card has a View your extras button`);
     await click('#supporter-pass-box [data-sp-extras]');
-    check((await p.locator('#supporter-extras').count()) === 1 && (await p.locator('#se-grid .se-tile').count()) === 1 && (await p.locator('#se-grid .se-tile.on').textContent()).trim() === 'Eclipse', `${tag}: the extras sheet opens on Auras showing only the Eclipse aura (no None tile), already previewed`);
-    check((await p.getAttribute('#se-av img', 'data-aura')) === 'eclipse', `${tag}: the sample avatar wears Eclipse`);
-    check((await p.$eval('#se-equip', (e) => e.hidden)) && !(await p.$eval('#se-where', (e) => e.hidden)) && /Aura slot/.test(await p.textContent('#se-where')) && /Level 6/.test(await p.textContent('#se-where')), `${tag}: the Auras tab has no Equip button and says where to pick it (Level 6)`);
-    const gridFit = await p.evaluate(() => { const g = document.getElementById('se-grid').getBoundingClientRect(); return g.left >= 0 && g.right <= innerWidth + 0.5; });
-    check(gridFit, `${tag}: the tiles fit the width`);
-    await click('#se-grid [data-pick="eclipse"]');
-    check(!(await T('store')).supporterAura, `${tag}: tapping the aura tile only previews it, nothing is saved`);
-    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras.png' });
-    await click('[data-tab="names"]');
-    check(!(await p.$eval('#se-equip', (e) => e.hidden)) && (await p.$eval('#se-where', (e) => e.hidden)) && (await p.locator('#se-grid .se-tile').count()) === 7 && (await p.locator('#se-name .nc').count()) === 0 && (await p.locator('#se-name .sup-medal').count()) === 1, `${tag}: the Name color tab shows six colours, and the preview already has the medal`);
-    await click('#se-grid [data-pick="golden"]'); await click('#se-equip');
+    check((await p.locator('#supporter-extras.se-full').count()) === 1, `${tag}: the extras open as a full page`);
+    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-top.png' });
+    const full = await p.evaluate(() => { const r = document.querySelector('#supporter-extras .ss-card').getBoundingClientRect(); return r.left <= 0.5 && r.right >= innerWidth - 0.5 && r.top <= 0.5 && r.bottom >= innerHeight - 0.5; });
+    check(full, `${tag}: the page covers the whole screen`);
+    const txt = await p.textContent('#supporter-extras');
+    check(/Bonus just for supporters/.test(txt) && /Choose your name color/.test(txt) && /Also available for supporters/.test(txt), `${tag}: the page has the bonus heading, the name colour prompt and the Also available box`);
+    check((await p.locator('#se-grid .se-tile').count()) === 7 && (await p.locator('#se-frames .se-tile').count()) === 1 && /Jewel Setting/.test(await p.textContent('#se-frames')) && (await p.locator('#se-auras .se-tile').count()) === 1 && /Eclipse/.test(await p.textContent('#se-auras')), `${tag}: name colours (None + six) on top; the box lists the Jewel Setting border and the Eclipse aura`);
+    check((await p.locator('#se-name .sup-medal').count()) === 1 && !(await p.getAttribute('#se-av img', 'data-aura')) && (await p.locator('#se-av .player-frame-art').count()) === 0, `${tag}: the avatar starts plain beside the name with the supporter medal`);
+    const where = await p.textContent('#supporter-extras .se-where');
+    check(/Aura slot/.test(where) && /Level 6/.test(where) && /Level 3/.test(where), `${tag}: a note says where to pick the border (Level 3) and aura (Level 6)`);
+    const fit = await p.evaluate(() => [...document.querySelectorAll('#supporter-extras .se-grid')].every((g) => { const r = g.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; }));
+    check(fit, `${tag}: the tiles fit the width`);
+    await click('#se-auras [data-pick="aura:eclipse"]');
+    check((await p.getAttribute('#se-av img', 'data-aura')) === 'eclipse' && !(await T('store')).supporterAura, `${tag}: tapping the aura previews it on the avatar and saves nothing`);
+    await click('#se-frames [data-pick^="frame:"]');
+    check((await p.locator('#se-av .player-frame-art[data-pf^="24|"]').count()) === 1 && !(await T('store')).supporterFrame, `${tag}: tapping the border previews Jewel Setting on the avatar and saves nothing`);
+    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras.png', fullPage: false });
+    if (process.env.SHOT && w === 360) { await p.evaluate(() => { const c = document.querySelector('#supporter-extras .ss-card'); c.scrollTop = c.scrollHeight; }); await p.screenshot({ path: process.env.SHOT + '/pass-extras-bottom.png' }); await p.evaluate(() => { document.querySelector('#supporter-extras .ss-card').scrollTop = 0; }); }
+    await click('#se-auras [data-pick="aura:eclipse"]');
+    check(!(await p.getAttribute('#se-av img', 'data-aura')), `${tag}: tapping the aura again takes the preview off`);
+    check(!(await p.$eval('#se-equip', (e) => e.hidden)) && (await p.locator('#se-name .nc').count()) === 0, `${tag}: the Equip button is on the name colours and the name starts plain`);
+    await click('#se-grid [data-pick="names:golden"]'); await click('#se-equip');
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-names.png' });
     check((await T('store')).supporterNameColor === 'golden' && (await p.locator('#se-name .nc-golden').count()) === 1, `${tag}: equipping the golden name colour saves it and the preview glows`);
     const nameFit = await p.evaluate(() => { const r = document.querySelector('#se-name').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; });
     check(nameFit, `${tag}: the preview name fits the screen`);
-    // Founders border (Jewel Setting, frame 24): a third tab that only shows it; the pick happens in the normal border list
-    await click('[data-tab="frames"]');
-    check((await p.locator('#se-grid .se-tile').count()) === 1 && /Jewel Setting/.test(await p.textContent('#se-grid')), `${tag}: the Borders tab lists only Jewel Setting`);
-    check((await p.locator('#se-grid .se-frame-sw .player-frame-art[data-pf^="24|"]').count()) === 1, `${tag}: the Jewel Setting tile shows the border around the avatar`);
-    check((await p.locator('#se-av .player-frame-art[data-pf^="24|"]').count()) === 1 && (await p.$eval('#se-equip', (e) => e.hidden)) && /Level 3/.test(await p.textContent('#se-where')), `${tag}: the sample avatar wears it, there is no Equip button, and the note says where to pick it (Level 3)`);
-    check((await T('setExtras', { supporterFrame: 24, supporterAura: 'eclipse' })) === true && !(await T('store')).supporterFrame && !(await T('store')).supporterAura, `${tag}: the sheet can no longer store a Founders border or aura`);
-    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-frames.png' });
+    check((await T('setExtras', { supporterFrame: 24, supporterAura: 'eclipse' })) === true && !(await T('store')).supporterFrame && !(await T('store')).supporterAura, `${tag}: the page can no longer store a Founders border or aura`);
     // the look that goes into the room
     const look = await T('roomLook');
     check(look.supporter === true && look.nameColor === 'golden' && !('avatarAura' in look), `${tag}: the room entry carries the medal and name colour (the aura goes in with the avatar's normal look)`);
