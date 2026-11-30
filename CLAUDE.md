@@ -24,8 +24,8 @@ give any new keypad kind the same treatment. Run `npm run test:numpad` after tou
 ## Keypads must never pass the bottom edge (check EVERY time)
 Every mode's keypad and its Lock/Submit button must stay fully on screen, and the question board must not collapse, on small phones.
 After touching keypads, key sizes, the question board or `anim/play-layout.*`, run `npm run test:keypad-fit` (the pinned-layout audit at
-360x640, 360x740, 390x650, 392x830 and 412x915; Bluff has no keypad so it is skipped). If a screen is too tall, shrink the keys
-(the density rules in `anim/play-layout.css`) rather than let anything run off the bottom. Known gaps: 320x568 and 320x650 are not yet supported by every mode.
+320x650, 360x640, 360x740, 390x650, 392x830 and 412x915; Bluff has no keypad so it is skipped). If a screen is too tall, shrink the keys
+(the density rules in `anim/play-layout.css`) rather than let anything run off the bottom. Known gap: 320x568 is not yet supported by every mode (320x650 is supported and checked).
 
 ## Result screens must fit (check EVERY time)
 After touching the answer reveal papers, the wait scene after Lock it in, `anim/play-layout.*` or the reveal CSS, run `npm run test:result-fit`
@@ -43,5 +43,5 @@ button) and Equip in the shop. A new game starts from `defaultAvatarId()`. Run `
 
 ## No invisible walls (check EVERY time)
 No box may clip, mask or scroll-cut content along an axis that cannot scroll, and scroll areas reach up/down behind transparent chrome (board, status row, power-up tray, button bars) so no flat edge ever cuts a card in view.
-Run `npm run test:no-walls` (360x640, 390x780, 412x915) after touching any `overflow`, `clip-path`, `mask`, scroll box or `anim/play-layout.*`. Boxes that clip on purpose live in `WALL_ALLOW` in `scripts/verify-play-layout-browser.cjs`
+Run `npm run test:no-walls` (320x650, 360x640, 390x780, 412x915) after touching any `overflow`, `clip-path`, `mask`, scroll box or `anim/play-layout.*`. Boxes that clip on purpose live in `WALL_ALLOW` in `scripts/verify-play-layout-browser.cjs`
 with the reason; add to it only for a visible, bordered decorative frame. The power-up tray pads the score sidebar, so `anim/powerup-ui.mjs` must keep publishing `--sc-pu` (checked by `test:result-layout`).

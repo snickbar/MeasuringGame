@@ -97,6 +97,14 @@ body:has(#hud[data-play-layout=highlow],#hud[data-play-layout=teamworlds]) #bott
 #hud[data-play-layout=highlow][data-play-density=tight] #tw-question-stats{margin:0}
 #hud[data-play-layout=highlow][data-play-density=tight] #tw-question-prompt{margin:0}
 #hud[data-play-layout=highlow][data-play-density=tight] #tw-guess-display{margin:1px auto}
+/* Very narrow phones (320 wide): the Survived box and the Empty bottle no longer fit side by side and stacked, which made the top panel 131px tall and pushed the keypad
+   past the Lock button. Smaller bottles and number keep them on one row (about 72px tall). */
+@media(max-width:340px){
+ #hud[data-play-layout=highlow] .play-status .hl-sub-row{flex-wrap:nowrap;gap:4px}
+ #hud[data-play-layout=highlow] .hl-panel .hl-bottle-icon,#hud[data-play-layout=highlow] .hl-panel .hl-bottle-pieces{width:22px}
+ #hud[data-play-layout=highlow] .hl-survived-n{font-size:26px}
+ #hud[data-play-layout=highlow] .hl-panel .hl-reserve-icon{width:20px}
+}
 /* Improve contrast and font rendering inside the existing secondary-text slots. */
 .timer-tip,.pu-button small,.wl-progress-threshold,.dc-pic>span,.qp>span{color:#442b18;text-shadow:none;-webkit-text-stroke:0}
 .stack-skip{position:absolute!important;top:6px!important;left:6px!important;right:auto!important;bottom:auto!important;z-index:8;width:auto!important;min-width:44px;min-height:36px;height:36px!important;margin:0!important;padding:5px 10px!important;border:1px solid #654a32!important;border-image:none!important;border-radius:12px;background:rgba(255,253,246,.83)!important;box-shadow:none!important;font:600 13px/1.1 Fredoka,sans-serif!important;color:#442b18!important;text-shadow:none!important;animation:none!important}
