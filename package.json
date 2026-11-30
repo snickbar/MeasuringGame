@@ -21,6 +21,7 @@
     "test:name-edit": "node scripts/verify-name-edit-browser.cjs",
     "test:physical-keyboard": "node scripts/verify-physical-keyboard-browser.cjs",
     "test:ad-meter": "node scripts/verify-ad-meter-browser.cjs",
+    "test:account-choice": "node scripts/verify-account-choice-browser.cjs",
     "test:account-chip": "node scripts/verify-account-chip-browser.cjs",
     "test:owner-claim": "node scripts/verify-owner-claim-browser.cjs",
     "test:offline": "node scripts/verify-offline-quick-browser.cjs",

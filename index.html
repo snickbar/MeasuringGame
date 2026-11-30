@@ -352,6 +352,23 @@ if (location.protocol === "file:") {
   #home-account-chip .hac-dot { width: 9px; height: 9px; border-radius: 50%; background: #b9a77e; flex: none; }
   #home-account-chip.signed .hac-dot { background: #5b9a52; }
   #home-account-chip .hac-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* First-launch choice (Android app only): two equal buttons, sign in or play as a guest. */
+  #account-choice { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(40,28,15,.62); color: #342415; font-family: inherit; overflow: hidden; }
+  #account-choice::backdrop { background: transparent; }
+  #account-choice .ac-card:focus, #account-choice .ac-btn:focus:not(:focus-visible) { outline: none; }
+  #account-choice .ac-card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 360px; max-height: calc(100dvh - 24px); overflow: auto; box-sizing: border-box;
+    padding: 20px 18px; background: #fff9eb; border: 3px solid #c58a4a; border-radius: 22px; box-shadow: 0 12px 30px rgba(40,20,5,.4); text-align: center; }
+  #account-choice h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+  #account-choice .ac-sub { margin: 0 0 14px; font-size: 14px; color: #7a5a3a; }
+  #account-choice .ac-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; border-radius: 16px; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; }
+  #account-choice .ac-google { background: #fff; color: #333; border: 2px solid #cdbf9c; }
+  #account-choice .ac-guest { background: transparent; color: #c8662a; border: 3px solid #e9923f; }
+  #account-choice .ac-btn:active { filter: brightness(1.08); }
+  #account-choice .ac-btn:disabled { opacity: .6; }
+  #account-choice .ac-note { margin: 6px 4px 14px; font-size: 12.5px; line-height: 1.35; color: #7a5a3a; }
+  #account-choice .ac-note:last-of-type { margin-bottom: 0; }
+  #account-choice .ac-status { min-height: 0; margin: 10px 0 0; font-size: 13px; color: #b03a2a; }
+  #account-choice .google-g-icon { width: 20px; height: 20px; flex: none; }
   /* Red "!" on the Settings button while a guest has not looked at the Account section yet. */
   .toolbar-badge-btn.has-account-hint { position: relative; overflow: visible; }
   .toolbar-badge-btn.has-account-hint::after { content: "!"; position: absolute; top: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box;
@@ -4911,6 +4928,16 @@ if (location.protocol === "file:") {
     <button id="home-join-btn" class="home-tile ht-join" aria-label="Join Game"><img class="ht-ic" src="icons/home-join.webp" alt=""><span class="ht-lb">Join Game</span><span class="ht-glint" aria-hidden="true"></span></button>
   </div>
 </div>
+
+<dialog id="account-choice" aria-labelledby="account-choice-title"><section class="ac-card" tabindex="-1">
+  <h2 id="account-choice-title">How do you want to play?</h2>
+  <p class="ac-sub">You can change your mind later.</p>
+  <button id="ac-google-btn" type="button" class="ac-btn ac-google"><span id="ac-google-icon" aria-hidden="true"></span><span>Sign in with Google</span></button>
+  <p class="ac-note">Saves your coins and avatars. Play on any phone.</p>
+  <button id="ac-guest-btn" type="button" class="ac-btn ac-guest">Play as guest</button>
+  <p class="ac-note">Saved on this phone only. Sign in later from the Guest chip on the home screen.</p>
+  <p id="ac-status" class="ac-status" role="status"></p>
+</section></dialog>
 
 <div id="gacha-screen" class="screen">
   <button id="gacha-back-btn" type="button" class="screen-back-btn" aria-label="Back"><img src="icons/back-btn.webp" alt=""></button>
@@ -11020,6 +11047,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   redeemInputEl.addEventListener("input", () => { if (redeemStatusEl.textContent) redeemSay("", ""); });
   redeemBtnEl.addEventListener("click", redeemCode);
 
+  let authStateSeen = false; // set by the first auth callback, so a signed-in player is never asked to choose
   const ACCT_HINT_KEY = "mg_acctHintSeen";
   const homeAccountChip = document.getElementById("home-account-chip");
   function acctHintSeen() { try { return localStorage.getItem(ACCT_HINT_KEY) === "1"; } catch { return false; } }
@@ -11056,6 +11084,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ordinary session restores do not repeat the merge.
     onAuthStateChanged(auth, async (rawUser) => {
       const user = realUser(rawUser);
+      authStateSeen = true;
       resolveStarterAuth?.();
       if (!user && !authFlowInProgress) setTimeout(() => { void claimGuestOwner(); }, 3000);
       accountUser = user;
@@ -11228,6 +11257,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         settingsSignInBtn.disabled = false;
       }
     });
+    // ---- First-launch choice: sign in or play as a guest (asked once, Android app only) ----
+    const ACCT_CHOICE_KEY = "mg_acctChoice";
+    const acctChoiceDlg = document.getElementById("account-choice"), acctChoiceStatus = document.getElementById("ac-status");
+    const acctGoogleBtn = document.getElementById("ac-google-btn"), acctGuestBtn = document.getElementById("ac-guest-btn");
+    acctGoogleBtn.querySelector("#ac-google-icon").appendChild(settingsSignInBtn.querySelector(".google-g-icon").cloneNode(true));
+    function acctChoiceDone() { try { return !!localStorage.getItem(ACCT_CHOICE_KEY); } catch { return true; } }
+    function setAcctChoice(v) { try { localStorage.setItem(ACCT_CHOICE_KEY, v); } catch {} }
+    let acctOfferTries = 0;
+    function maybeOfferAccountChoice() {
+      if (!isNativeApp || acctChoiceDone() || acctChoiceDlg.open) return;
+      if (accountUser) { setAcctChoice("account"); return; }
+      const homeUp = document.getElementById("home-screen")?.classList.contains("active");
+      if (!authStateSeen || authFlowInProgress || !homeUp || document.querySelector("dialog[open]")) {
+        if (++acctOfferTries < 12) setTimeout(maybeOfferAccountChoice, 1500);
+        return;
+      }
+      acctChoiceStatus.textContent = ""; acctGoogleBtn.disabled = false;
+      acctChoiceDlg.showModal();
+      acctChoiceDlg.querySelector(".ac-card").focus({ preventScroll: true });
+    }
+    acctGuestBtn.addEventListener("click", () => { setAcctChoice("guest"); acctChoiceDlg.close(); });
+    acctGoogleBtn.addEventListener("click", async () => {
+      acctGoogleBtn.disabled = true; acctChoiceStatus.textContent = "";
+      try {
+        await signInWithGoogle();
+        if (accountUser) { setAcctChoice("account"); acctChoiceDlg.close(); }
+        else acctChoiceStatus.textContent = "Not signed in. Try again, or play as guest.";
+      } catch (err) {
+        console.error("[measuring-game] Google sign-in failed", err);
+        acctChoiceStatus.textContent = "Sign-in failed or cancelled. Try again, or play as guest.";
+      } finally { acctGoogleBtn.disabled = false; }
+    });
+    setTimeout(maybeOfferAccountChoice, 2500);
     settingsSignOutBtn.addEventListener("click", async () => {
       settingsSignOutBtn.disabled = true;
       try {
