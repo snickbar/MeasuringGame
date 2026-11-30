@@ -4,10 +4,11 @@ import vm from 'node:vm';
 import {applyCareerRecord} from '../anim/career-ledger.mjs';
 import {reserveHostStart,finishHostStart,grantHostAdGame,hasHostAdGame,canWatchHostAd} from '../anim/host-allowance.mjs';
 import {roundAccuracy} from '../anim/accuracy.mjs';
+import { roundBestGuesses } from '../anim/round-result-notes.mjs';
 const source=fs.readFileSync('index.html','utf8');
 const extract=name=>{const a=source.indexOf('  function '+name+'(')>=0?source.indexOf('  function '+name+'('):source.indexOf('  async function '+name+'(');assert(a>=0,name);return source.slice(a,source.indexOf('\n  }',a)+4);};
 let written;
-const c=vm.createContext({Math,Set,Map,roundAccuracy,effectiveGuess:(_,g)=>g,TRUTH_ID:'truth',questionObjects:()=>null,nowMs:()=>1,currentSettings:{},db:{},ref:()=>null,scheduleHostDeadline(){},console:{log(){},error(){}},update:async(_,v)=>written=v});
+const c=vm.createContext({Math,Set,Map,roundAccuracy,roundBestGuesses,effectiveGuess:(_,g)=>g,TRUTH_ID:'truth',questionObjects:()=>null,nowMs:()=>1,currentSettings:{},db:{},ref:()=>null,scheduleHostDeadline(){},console:{log(){},error(){}},update:async(_,v)=>written=v});
 vm.runInContext(extract('finishRoundScoring')+'\n'+extract('computeRoundBreakdown'),c);
 async function score(order,guesses,{mode='party',answer=100,picks={},teams={}}={}){c.roomState={settings:{mode,animationReveal:false},currentQuestion:{answer},players:Object.fromEntries(order.map(id=>[id,{team:teams[id],score:0}]))};await c.finishRoundScoring('test',order,guesses,picks);return written;}
 for(const order of [['a','b'],['b','a']]){let r=await score(order,{a:100,b:100});assert.equal(r.lastRoundPoints.a,5);assert.equal(r.lastRoundPoints.b,5);assert(r.revealOrder.every(e=>e.isClosest));r=await score(order,{a:90,b:110});assert.equal(r.lastRoundPoints.a,3);assert.equal(r.lastRoundPoints.b,3);}

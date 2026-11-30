@@ -147,7 +147,7 @@ const teamEnd=source.indexOf(nl+'    }'+nl,teamStart)+nl.length+5;
 assert(teamStart>0&&teamEnd>teamStart,'team redistribution block must still be present verbatim');
 const teamBlock=source.slice(teamStart,teamEnd);
 const redistribute=(playersSnap,lastRoundPoints,mode='teamvteam')=>{
-  const ctx=vm.createContext({roomState:{settings:{mode}},currentSettings:{},playersSnap,lastRoundPoints});
+  const ctx=vm.createContext({roomState:{settings:{mode}},currentSettings:{},playersSnap,lastRoundPoints,entries:[],truthPickedBy:[],updates:{}});
   vm.runInContext(teamBlock,ctx);
   return ctx.lastRoundPoints;
 };

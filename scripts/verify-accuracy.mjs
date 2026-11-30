@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { roundAccuracy, formatAccuracy } from '../anim/accuracy.mjs';
+import { roundBestGuesses } from '../anim/round-result-notes.mjs';
 
 for(const [ratio,expected] of [[.75,75],[1.5,50],[1,100],[0,0],[.5,50],[2,0],[3,0],[-1,0],[NaN,0],[Infinity,0]]) assert.equal(roundAccuracy(ratio),expected);
 for(const ratio of [.01,.123456,.7,.999999,1,1.4,2,1e10]) assert(roundAccuracy(ratio)>=0&&roundAccuracy(ratio)<=100);
@@ -13,7 +14,7 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=name=>{let start=html.indexOf('  function '+name+'(');if(start<0)start=html.indexOf('  async function '+name+'(');assert(start>=0);return html.slice(start,html.indexOf('\n  }',start)+4)};
 let writes;
 const room={round:2,settings:{totalRounds:2},players:{me:{score:0},steady:{score:0}},currentQuestion:{answer:100,prompt:'Test'}};
-const sandbox=vm.createContext({roundAccuracy,roomState:room,currentSettings:room.settings,effectiveGuess:(_,g)=>g,
+const sandbox=vm.createContext({roundAccuracy,roundBestGuesses,roomState:room,currentSettings:room.settings,effectiveGuess:(_,g)=>g,
   db:{},ref:(_,p)=>p,update:async(_,v)=>{writes=v},questionObjects:()=>null,nowMs:()=>1000,scheduleHostDeadline:()=>{},
   isHlSettings:()=>false,hlGameOver:()=>false,
   TRUTH_ID:'__truth__',console:{log:()=>{},error:console.error},

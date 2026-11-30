@@ -59,7 +59,7 @@ assert.equal(awake.getAttribute('src'), 'avatars/z.png');
 // The page: the collection grid uses all of it, and the stop handle exists before the grid can first be drawn.
 const html = fs.readFileSync('index.html', 'utf8');
 assert(html.includes('import { pictureSrcAttr, pictureSrc, installLazyPictures } from "./anim/lazy-pictures.mjs";'), 'The page loads the helper');
-assert(html.includes('avatarHtml(a, "", position++)'), 'The collection tiles count their position across all groups');
+assert(html.includes('tile(a, false, position++)') && html.includes('avatarHtml(a, "", pos)'), 'The collection tiles count their position across all groups');
 assert(html.includes('installLazyPictures(collectionContentEl)'), 'The grid wakes pictures relative to the viewport');
 assert(html.includes('pictureSrc(img).match(/avatars'), 'Tapping a picture that is still asleep still finds its avatar');
 assert(html.indexOf('let stopCollectionLazy') > 0 && html.indexOf('let stopCollectionLazy') < html.indexOf('function renderCollectionScreen'), 'The stop handle is declared before the grid can be drawn');

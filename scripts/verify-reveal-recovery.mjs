@@ -16,7 +16,7 @@ function fixture(){
  const c={sv:state(),svAnim:null,svBattleStop:null,svRevealToken:0,console:{warn(){}},Date,
   loadAnimModule:()=>module.promise,questionObjects:()=>[{},{}],survivalScreenEl:{classList:{contains:()=>shown}},
   document:{getElementById:()=>({})},dockRevealSkip(){},fitRevealStage:()=>({}),animAudioInit(){},audioLifecycle:{guard:fn=>fn},playAnimCue(){},
-  deviceId:'me',SURVIVAL_PASS:60,effectiveGuess:(q,g)=>g,roundAccuracy:r=>r*100,vibrate(){},
+  deviceId:'me',SURVIVAL_PASS:60,SURVIVAL_SHIELD_ACC:75,SURVIVAL_SHIELD_CHAIN:3,effectiveGuess:(q,g)=>g,roundAccuracy:r=>r*100,vibrate(){},
   preloadWbReactionArt:()=>Promise.resolve(),bufferResultNote:()=>'',wbSidePick:()=>'',svQuip:()=>'',renderSurvival(){renders++}};
  vm.createContext(c);vm.runInContext(stop+'\n'+result+run+'\nasync function skipReveal(){const b={id:"sv-skip"};'+skip+'}',c);
  return{c,module,picture,preparing,mod,renders:()=>renders,starts:()=>starts,hide:()=>{shown=false},done:()=>done?.()};

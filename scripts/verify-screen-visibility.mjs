@@ -46,7 +46,7 @@ const context = vm.createContext({
   kickModalEl: active(), pausedOverlayEl: active(), hudSubToolbarEl: active(), leftReasonEl: {},
   document: {getElementById: docElement}, fillExitStats() {},
   window: {scrollTo: (...args) => {scroll = args;}},
-  hsTickHandle: 42, clearInterval: handle => {stopped = handle;},
+  resolveLook: () => null, resolveAura: () => null, hsTickHandle: 42, clearInterval: handle => {stopped = handle;},
   leavingGame: true,
   cancelRevealEffects: () => {revealCancelled++;},
   AVATARS: ['av01', 'av07', 'av19'], AVATAR_TIERS: {av01: 'default', av07: 'default', av19: 'common'},

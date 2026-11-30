@@ -1,6 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('index.html','utf8'),start=source.indexOf('  async function finishRoundScoring('),end=source.indexOf('  const WINNER_REVEAL_EXTRA_MS',start);
-const sandbox={roundAccuracy:r=>Math.max(0,100-Math.abs(1-r)*100),effectiveGuess:(q,g)=>g,TRUTH_ID:'truth',questionObjects:()=>null,
+const {roundBestGuesses}=require('../anim/round-result-notes.mjs');
+const sandbox={roundBestGuesses,roundAccuracy:r=>Math.max(0,100-Math.abs(1-r)*100),effectiveGuess:(q,g)=>g,TRUTH_ID:'truth',questionObjects:()=>null,
  nowMs:()=>1000,currentSettings:{},db:{},ref:()=>null,scheduleHostDeadline:()=>{},console:{log(){},error(){}},update:async(_,value)=>{sandbox.written=value;}};
 vm.createContext(sandbox);vm.runInContext(source.slice(start,end),sandbox);
 async function score(picks,a=100){sandbox.roomState={settings:{mode:'teamvteam'},currentQuestion:{answer:100},players:{a:{team:'red'},b:{team:'red'},c:{team:'blue'},d:{team:'blue'}}};await sandbox.finishRoundScoring('test',['a','b','c','d'],{a,b:80,c:40,d:20},picks);return sandbox.written;}
