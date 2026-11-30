@@ -21,12 +21,12 @@ const serve = () => new Promise((res) => {
   s.listen(0, () => res(s));
 });
 // A free player (not unlocked); usedToday = the day's free Classic game is already spent.
-const stubFor = (usedToday) => dbStub.replace('hostUnlocked:true', 'hostUnlocked:false' + (usedToday ? `,hostFreeDates:{classic:'${today}'}` : ''));
-async function toLobby(browser, usedToday) {
+const stubFor = (usedToday, unlocked = false) => unlocked ? dbStub : dbStub.replace('hostUnlocked:true', 'hostUnlocked:false' + (usedToday ? `,hostFreeDates:{classic:'${today}'}` : ''));
+async function openPage(browser, usedToday, unlocked = false) {
   const srv = await serve(), origin = 'http://127.0.0.1:' + srv.address().port;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-app\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const initializeApp=()=>({});' }));
-  await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-database\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: stubFor(usedToday) }));
+  await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-database\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: stubFor(usedToday, unlocked) }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-auth\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: authStub }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!www\.gstatic\.com\/firebasejs)/, (r) => r.abort());
   const p = await ctx.newPage();
@@ -34,6 +34,10 @@ async function toLobby(browser, usedToday) {
   p.on('pageerror', (e) => fail('page error: ' + e.message));
   await p.goto(origin + '/?noframe', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(4000);
   const kill = () => p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((x) => { const s = x.querySelector('[data-skip]'); if (s) s.click(); else x.close(); }); });
+  return { p, srv, kill };
+}
+async function toLobby(browser, usedToday) {
+  const { p, srv, kill } = await openPage(browser, usedToday);
   await kill(); await p.locator('#home-create-btn').click(); await p.waitForTimeout(1200);
   await p.getByText('Classic Party').first().click(); await p.waitForTimeout(1500); await kill();
   // Creating a room must never be blocked, even with the day's free game spent.
@@ -108,6 +112,18 @@ const addFriend = (p) => p.evaluate(async () => {
     const r = await roomInfo(p);
     r.phase && r.phase !== 'waiting' && r.free.classic === today ? ok('starting with a friend spends the free game for the day') : fail('(4) start with friend: ' + JSON.stringify({ phase: r.phase, free: r.free }));
     await srv.close();
+  }
+  { // (5) a free host can't pick 2 turns each in Bluff (20 rounds with 10 players); an unlocked host can
+    for (const unlocked of [false, true]) {
+      const { p, srv, kill } = await openPage(browser, false, unlocked);
+      await kill(); await p.locator('#home-create-btn').click(); await p.waitForTimeout(1200); await kill();
+      await p.locator('#pm-bluff').click(); await p.waitForTimeout(1500); await kill();
+      await p.locator('#bluff-start').click(); await p.waitForTimeout(1200);
+      const opts = (await p.evaluate(() => [...document.querySelectorAll('[data-bluff-turns]')].map((b) => b.dataset.bluffTurns))).join();
+      const want = unlocked ? 'auto,1,2' : 'auto,1';
+      opts === want ? ok((unlocked ? 'unlocked' : 'free') + ' host: Bluff turn options ' + want) : fail('(5) ' + (unlocked ? 'unlocked' : 'free') + ' options: ' + opts);
+      await srv.close();
+    }
   }
   await browser.close();
   if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }

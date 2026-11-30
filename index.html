@@ -14475,16 +14475,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="mode-games" data-kinds="bluff" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="bluff-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
-    document.getElementById('bluff-start').onclick=()=>showRoomOptions({title:'Bluff the Room',like:{mode:'bluff'},back:openBluffInfo,
+    // A free host plays Auto or 1 turn each (at most one round per player); 2 turns each is for hosts who unlocked Party Mode.
+    const bluffTurnOptions=()=>myProfile.hostUnlocked?[['auto','Auto'],[1,'1 each'],[2,'2 each']]:[['auto','Auto'],[1,'1 each']];
+    document.getElementById('bluff-start').onclick=()=>{if(!myProfile.hostUnlocked&&bluffTurnsChoice===2)bluffTurnsChoice='auto';showRoomOptions({title:'Bluff the Room',like:{mode:'bluff'},back:openBluffInfo,
       extrasHtml:`<div class="dc-card"><div class="dc-big">Equal maker turns</div><div class="dc-note">Auto gives everyone two turns with 3 players, or one turn with 4 or more.</div>
-        <div class="bl-setup-options" role="group" aria-label="Maker turns each">${[['auto','Auto'],[1,'1 each'],[2,'2 each']].map(([id,label])=>`<button type="button" data-bluff-turns="${id}" aria-pressed="${bluffTurnsChoice===id}">${label}</button>`).join('')}</div></div>`,
+        <div class="bl-setup-options" role="group" aria-label="Maker turns each">${bluffTurnOptions().map(([id,label])=>`<button type="button" data-bluff-turns="${id}" aria-pressed="${bluffTurnsChoice===id}">${label}</button>`).join('')}</div></div>`,
       bindExtras:()=>teamvteamContentEl.querySelectorAll('[data-bluff-turns]').forEach(b=>b.onclick=()=>{bluffTurnsChoice=b.dataset.bluffTurns==='auto'?'auto':Number(b.dataset.bluffTurns);teamvteamContentEl.querySelectorAll('[data-bluff-turns]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}),
       onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
       try{const granted=claimPartyRoomAccess();if(!granted)return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='bluff';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.bluffTurns=bluffTurnsChoice;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();let status='';await hostRoomNow(text=>{status=text;nameAvatarStatusEl.textContent=text;});if(!pendingRoomCode){openBluffInfo();showAchToast(status||'Could not create a room. Try again.');}}
       catch{openBluffInfo();showAchToast('Could not create a room. Check your connection and try again.');}
       finally{if(button)button.disabled=false;}
-    }});
+    }});};
   }
   async function startBluffGame(){
     const code=currentRoomCode,host=currentPlayerId,now=nowMs(),roster=Object.keys(roomState.players||{});
@@ -14511,7 +14513,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function startHlFromInfo() {
     const granted = claimPartyRoomAccess();
     if (!granted) return;
-    pendingFreeGame = false; // only Classic Party's free game is shortened (5 rounds); every other mode gets a normal full game
+    pendingFreeGame = false; // High/Low Survival gets a normal full game (only Classic Party and Team vs Team are fixed at 5 rounds)
     pendingWorldId = null;
     // Nothing to configure (no World, rounds or timer), so skip the Create Room screen like Team Worlds does.
     createMode = "hlsurvival";
@@ -14561,7 +14563,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     activateButton(e.target.closest("#tvt-start"), async () => {
       const granted = claimPartyRoomAccess();
       if (!granted) return;
-      pendingFreeGame = false; // only Classic Party's free game is shortened (5 rounds)
+      pendingFreeGame = granted === "free"; // a free host's Classic Party and Team vs Team games are fixed at 5 rounds
       partyFromHub = true;
       closeOverlay(true);
       showCreateScreen("teamvteam");
