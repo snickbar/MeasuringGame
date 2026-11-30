@@ -18000,9 +18000,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const picks = { names: isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "", aura: "", frame: "" };   // aura / frame: previewed only
     const ov = document.createElement("div");
     ov.id = "supporter-extras"; ov.className = "supporter-sheet se-full";
-    ov.innerHTML = `<div class="ss-card" role="dialog" aria-modal="true" aria-labelledby="se-title">
-      <div class="ss-top"><span id="se-title">Supporter extras</span><button type="button" class="ss-x" aria-label="Close">&times;</button></div>
-      <div class="se-prev"><div class="se-av" id="se-av"></div><div class="se-who"><div class="se-name" id="se-name"></div><span class="sp-pill">SUPPORTER</span></div></div>
+    ov.innerHTML = `<div class="se-hearts" aria-hidden="true">${[8, 22, 36, 50, 64, 78, 90, 14, 70].map((x, i) => `<i class="se-fl se-fl${i % 3}" style="--x:${x}%;--d:${9 + (i * 7) % 6}s;--w:${-i * 1.7}s;--s:${0.7 + (i % 4) * 0.22}"></i>`).join("")}</div><div class="ss-card" role="dialog" aria-modal="true" aria-labelledby="se-title">
+      <div class="ss-top se-hero"><img class="se-medal" src="icons/ach/supporter.webp" alt=""><span id="se-title">Supporter Extras</span><i class="se-tw se-tw1" aria-hidden="true"></i><i class="se-tw se-tw2" aria-hidden="true"></i><i class="se-tw se-tw3" aria-hidden="true"></i><button type="button" class="ss-x" aria-label="Close">&times;</button></div>
+      <div class="se-prev"><i class="se-tw se-tw4" aria-hidden="true"></i><i class="se-tw se-tw5" aria-hidden="true"></i><div class="se-av" id="se-av"></div><div class="se-who"><div class="se-name" id="se-name"></div><span class="sp-pill">SUPPORTER</span></div></div>
       <section class="se-main">
         <h3>Bonus just for supporters</h3>
         <p class="se-lead">Choose your name color</p>
@@ -18016,10 +18016,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
         <p class="se-where">Pick them in any avatar's Borders (Level ${FRAME_LEVEL}) and Aura slot (Level ${AURA_LEVEL}): Choose your avatar, then Edit.</p>
       </section>
-      <p class="se-note">Only pass holders can see these. Everyone in your game sees them.</p>
+      <p class="se-note">Only supporters can pick these; everyone sees them.</p>
     </div>`;
     document.body.appendChild(ov);
     const nm = () => currentName || "You";
+    // A little burst of sparkles over the preview when something is picked (Web Animations: no layout work, skipped for reduced motion).
+    const burst = () => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const box = ov.querySelector(".se-prev"); if (!box) return;
+      box.animate([{ transform: "scale(1)" }, { transform: "scale(1.035)" }, { transform: "scale(1)" }], { duration: 340, easing: "ease-out" });
+      for (let i = 0; i < 9; i++) {
+        const st = document.createElement("i"); st.className = "se-spark";
+        const a = (Math.PI * 2 * i) / 9 + Math.random() * 0.5, r = 46 + Math.random() * 36;
+        st.style.left = "50%"; st.style.top = "50%";
+        box.appendChild(st);
+        st.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r * 1.6}px), calc(-50% + ${Math.sin(a) * r * 0.7}px)) scale(1)`, opacity: 1, offset: 0.55 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r * 1.9}px), calc(-50% + ${Math.sin(a) * r * 0.85}px)) scale(.2)`, opacity: 0 }], { duration: 640 + Math.random() * 200, easing: "ease-out" }).finished.then(() => st.remove(), () => st.remove());
+      }
+    };
     const paint = () => {
       const av = defaultAvatarId();
       const seAv = ov.querySelector("#se-av");
@@ -18038,8 +18051,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const pick = e.target.closest("[data-pick]");
       if (pick) {
         const [key, id] = pick.dataset.pick.split(":");
-        if (key === "names") { picks.names = id; setSupporterExtras({ supporterNameColor: id }); }   // a name colour is equipped the moment it is tapped (None takes it off)
-        else picks[key] = picks[key] === id ? "" : id;   // tap a border or aura again to take the preview off
+        if (key === "names") { picks.names = id; setSupporterExtras({ supporterNameColor: id }); burst(); }   // a name colour is equipped the moment it is tapped (None takes it off)
+        else { picks[key] = picks[key] === id ? "" : id; if (picks[key]) burst(); }   // tap a border or aura again to take the preview off
         return paint();
       }
     });

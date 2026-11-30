@@ -688,3 +688,46 @@ button.art-start-game { position: relative; }
 .se-full .se-tile.on{background:rgba(255,242,189,.8);border-color:#e0a82a}
 .se-full .se-also{border-radius:19px}
 .se-full .se-also .se-tile{background:rgba(255,251,238,.5)}
+
+/* ===== Supporter extras: the fancy finish ===== */
+.se-full{--se-star:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-10%20-10%2020%2020'%3E%3Cpath%20d='M0%20-10%20C1%20-3%203%20-1%2010%200%20C3%201%201%203%200%2010%20C-1%203%20-3%201%20-10%200%20C-3%20-1%20-1%20-3%200%20-10Z'%20fill='%23fff6c2'%20stroke='%23e0a82a'%20stroke-width='1'%20stroke-linejoin='round'/%3E%3C/svg%3E")}
+.se-hearts{position:absolute;inset:0;pointer-events:none;z-index:0}
+.se-fl{position:absolute;left:var(--x);bottom:-48px;width:calc(30px * var(--s));height:calc(30px * var(--s));background:center/contain no-repeat;opacity:0;animation:se-rise var(--d) linear var(--w) infinite}
+.se-fl0{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-16%20-16%2032%2032'%3E%3Cpath%20d='M0%20-6%20C-3%20-13%20-13%20-11%20-13%20-3%20C-13%204%20-5%208%200%2013%20C5%208%2013%204%2013%20-3%20C13%20-11%203%20-13%200%20-6Z'%20fill='%23ff9fb8'%20stroke='%23d9577d'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3Cellipse%20cx='-6'%20cy='-5'%20rx='3'%20ry='1.8'%20fill='white'%20opacity='.7'%20transform='rotate%28-35%20-6%20-5%29'/%3E%3C/svg%3E")}
+.se-fl1{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-16%20-16%2032%2032'%3E%3Cpath%20d='M0%20-6%20C-3%20-13%20-13%20-11%20-13%20-3%20C-13%204%20-5%208%200%2013%20C5%208%2013%204%2013%20-3%20C13%20-11%203%20-13%200%20-6Z'%20fill='%23ffd36b'%20stroke='%23c58b12'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3Cellipse%20cx='-6'%20cy='-5'%20rx='3'%20ry='1.8'%20fill='white'%20opacity='.7'%20transform='rotate%28-35%20-6%20-5%29'/%3E%3C/svg%3E")}
+.se-fl2{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-16%20-16%2032%2032'%3E%3Cpath%20d='M0%20-6%20C-3%20-13%20-13%20-11%20-13%20-3%20C-13%204%20-5%208%200%2013%20C5%208%2013%204%2013%20-3%20C13%20-11%203%20-13%200%20-6Z'%20fill='%23f7a6c9'%20stroke='%23cf5f93'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3Cellipse%20cx='-6'%20cy='-5'%20rx='3'%20ry='1.8'%20fill='white'%20opacity='.7'%20transform='rotate%28-35%20-6%20-5%29'/%3E%3C/svg%3E")}
+@keyframes se-rise{0%{transform:translate(0,0) rotate(-8deg);opacity:0}12%{opacity:.75}50%{transform:translate(14px,-55vh) rotate(8deg)}88%{opacity:.6}100%{transform:translate(-6px,-112vh) rotate(-6deg);opacity:0}}
+.se-full .ss-card{position:relative;z-index:1}
+/* entrance: the blocks float up one after another */
+.se-full .ss-card>*{animation:se-in .5s cubic-bezier(.2,.9,.3,1) both}
+.se-full .ss-card>*:nth-child(2){animation-delay:.06s}.se-full .ss-card>*:nth-child(3){animation-delay:.14s}.se-full .ss-card>*:nth-child(4){animation-delay:.22s}.se-full .ss-card>*:nth-child(5){animation-delay:.3s}
+@keyframes se-in{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+/* the title: gold lettering with a brown outline, a medal on each side and twinkles */
+.se-hero{position:relative;gap:8px}
+.se-hero #se-title{font:700 27px/1 'Fredoka',sans-serif;letter-spacing:.01em;color:#ffe27a;-webkit-text-stroke:6px #6b3f12;paint-order:stroke fill;text-shadow:0 3px 0 #4a2c12;text-wrap:balance}
+.se-medal{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(74,44,18,.35));animation:se-bob 2.8s ease-in-out infinite}
+.se-medal-r{animation-delay:-1.4s}
+@keyframes se-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.07)}}
+.se-tw{position:absolute;width:14px;height:14px;background:var(--se-star) center/contain no-repeat;opacity:0;animation:se-twinkle 2.6s ease-in-out infinite;pointer-events:none}
+.se-tw1{left:14%;top:2px}.se-tw2{right:16%;top:22px;animation-delay:-.9s;width:11px;height:11px}.se-tw3{left:30%;bottom:-2px;animation-delay:-1.7s;width:10px;height:10px}
+.se-tw4{left:8px;top:6px;animation-delay:-.4s}.se-tw5{right:10px;bottom:8px;animation-delay:-1.3s;width:11px;height:11px}
+@keyframes se-twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
+/* the preview card: a soft golden glow that breathes */
+.se-full .se-prev{position:relative;z-index:0}
+.se-full .se-prev::before{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:22px;box-shadow:0 0 16px 5px rgba(255,200,60,.65);opacity:.25;animation:se-glow 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes se-glow{0%,100%{opacity:.2}50%{opacity:.85}}
+.se-full .se-av{animation:se-bob 3.4s ease-in-out infinite}
+.se-spark{position:absolute;width:15px;height:15px;background:var(--se-star) center/contain no-repeat;pointer-events:none;z-index:2}
+/* section headings get little gold stars either side */
+.se-main h3,.se-also h3{display:flex;align-items:center;justify-content:center;gap:6px}
+.se-main h3::before,.se-main h3::after,.se-also h3::before,.se-also h3::after{content:"";width:11px;height:11px;background:var(--se-star) center/contain no-repeat}
+.se-lead{color:#4a2c12;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* the picked tile: a gold check badge and a soft glow; presses are brightness only */
+.se-full .se-tile{position:relative;transition:filter .12s}
+.se-full .se-tile:active{filter:brightness(.93)}
+.se-full .se-tile.on{box-shadow:0 0 0 2px rgba(255,213,74,.55),0 3px 0 #bc9c6822}
+.se-full .se-tile.on::after{content:"";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#e0a82a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l3 3 5-6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){.se-fl,.se-tw,.se-medal,.se-av,.se-prev::before,.se-full .ss-card>*{animation:none!important}.se-fl,.se-tw{display:none}.se-full .se-prev::before{opacity:.5}}
+.se-hero{padding:0 38px}
+.se-hero #se-title{font-size:23px;-webkit-text-stroke-width:5px;white-space:nowrap}
+.se-hero .se-medal{width:34px;height:34px}

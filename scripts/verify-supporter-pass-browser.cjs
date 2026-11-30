@@ -119,7 +119,7 @@ srv.listen(0, async () => {
     check(/View your extras/.test(await p.textContent('#supporter-pass-box')), `${tag}: the active card has a View your extras button`);
     await click('#supporter-pass-box [data-sp-extras]');
     check((await p.locator('#supporter-extras.se-full').count()) === 1, `${tag}: the extras open as a full page`);
-    if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-top.png' });
+    if (process.env.SHOT && w === 360) { await p.waitForTimeout(1500); await p.screenshot({ path: process.env.SHOT + '/pass-extras-top.png' }); }
     const full = await p.evaluate(() => { const r = document.querySelector('#supporter-extras .ss-card').getBoundingClientRect(); return r.left <= 0.5 && r.right >= innerWidth - 0.5 && r.top <= 0.5 && r.bottom >= innerHeight - 0.5; });
     check(full, `${tag}: the page covers the whole screen`);
     const txt = await p.textContent('#supporter-extras');
