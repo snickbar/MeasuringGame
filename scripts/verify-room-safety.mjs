@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { electedHost, transferHost, returnHost, admitPlayer, soloRepair, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture } from '../anim/room-safety.mjs';
+import { electedHost, transferHost, returnHost, handHostOver, nextHostId, admitPlayer, soloRepair, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture } from '../anim/room-safety.mjs';
 import * as HS from '../anim/high-stakes.mjs';
 import { applyCareerRecord } from '../anim/career-ledger.mjs';
 import { deleteIfStale } from './cleanup-stale-rooms.mjs';
@@ -12,6 +12,23 @@ const party = { phase: 'question', settings: { hostTransferMode: 'reassign' }, p
   guest: { connected: true, joinedAt: 2 }, later: { connected: true, joinedAt: 3 },
   bot: { isBot: true, joinedAt: 0 }
 } };
+// "Leave for now": the host steps out of a live game and the earliest-joined human who is here takes over at once.
+const live = { phase: 'question', settings: { hostTransferMode: 'reassign' }, players: {
+  boss: { isHost: true, connected: true, joinedAt: 1 }, second: { connected: true, joinedAt: 2 }, third: { connected: true, joinedAt: 3 },
+  away: { connected: false, joinedAt: 0.5 }, bot: { isBot: true, joinedAt: 0 } } };
+assert.equal(nextHostId(live, 'boss'), 'second', 'bots and away players never take over');
+const handed = handHostOver(copy(live), 'boss');
+assert.equal(handed.players.second.isHost, true);
+assert.equal(handed.players.boss.isHost, false);
+assert.equal(handed.hostOriginal, 'boss', 'the seat can be handed back when the host returns');
+assert.equal(Object.values(handed.players).filter(p => p.isHost).length, 1, 'exactly one host');
+const handedBack = returnHost({ ...handed, players: { ...handed.players, boss: { ...handed.players.boss, connected: true } } }, 'boss');
+assert.equal(handedBack.players.boss.isHost, true, 'returning host gets the seat back');
+assert.equal(handHostOver(copy(live), 'second'), undefined, 'only the host can hand over');
+assert.equal(handHostOver({ ...copy(live), phase: 'ended' }, 'boss'), undefined, 'nothing to hand over in a closed room');
+const alone = copy(live); alone.players.second.connected = false; alone.players.third.connected = false;
+assert.equal(handHostOver(alone, 'boss'), undefined, 'nobody else here: the host has to end the game instead');
+assert.equal(handHostOver(null, 'boss'), null);
 const finalRoom = { ...party, phase: 'final', gameId: 'match' };
 const closed = finishRoomDeparture(finalRoom, 'CODE', 'CODE_match', 'old');
 assert.equal(closed.phase, 'ended');

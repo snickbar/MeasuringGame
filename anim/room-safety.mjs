@@ -45,6 +45,22 @@ export function chooseHost(room, fromId, toId) {
   if (!room || (room.phase !== 'waiting' && !room.lobbyHold) || !from?.isHost || !to || to.isBot || to.connected === false || fromId === toId) return undefined;
   return { ...room, hostOriginal: null, pendingHostReclaim: null, players: Object.fromEntries(Object.entries(room.players).map(([pid, p]) => [pid, { ...p, isHost: pid === toId }])) };
 }
+// The next person who would host: the earliest-joined human who is here (not a bot, not away), other than the one leaving.
+export function nextHostId(room, fromId) {
+  const humans = Object.entries(room?.players || {}).filter(([id, p]) => id !== fromId && p && !p.isBot && p.connected !== false);
+  humans.sort(([a, p], [b, q]) => (p.joinedAt || 0) - (q.joinedAt || 0) || a.localeCompare(b));
+  return humans[0]?.[0] || null;
+}
+// "Leave for now": the host steps away from a live game and the next human takes over at once (no grace wait). The leaving
+// host is remembered as hostOriginal, so the seat is handed back if they return (see returnHost). Nothing happens when nobody
+// else is here to take over - the host would have to end the game instead.
+export function handHostOver(room, fromId) {
+  if (room === null) return null;
+  if (!room || room.phase === 'ended' || !room.players?.[fromId]?.isHost) return undefined;
+  const to = nextHostId(room, fromId);
+  if (!to) return undefined;
+  return { ...room, hostOriginal: fromId, players: Object.fromEntries(Object.entries(room.players).map(([pid, p]) => [pid, { ...p, isHost: pid === to }])) };
+}
 // The original host is back online: they take the host seat back from whoever was covering for them.
 export function returnHost(room, id) {
   if (room === null) return null;

@@ -4905,6 +4905,7 @@ if (location.protocol === "file:") {
     <p class="exit-reason" id="exit-confirm-message">Are you sure you want to exit?</p>
     <div id="exit-confirm-buttons">
       <button id="exit-confirm-yes-btn" type="button" data-fit-single-line="true">Yes</button>
+      <button id="exit-confirm-alt-btn" type="button" class="menu-action-art art-confirm-ack" data-fit-single-line="true" style="display:none">Leave for now</button>
       <button id="exit-confirm-no-btn" type="button" data-fit-single-line="true">No, go back</button>
       <button id="exit-confirm-cancel-btn" type="button" class="menu-action-art art-confirm-red" data-fit-single-line="true" style="display:none">Cancel</button>
     </div>
@@ -5988,7 +5989,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var debugTools;
   import { enforceSingleScreen } from "./anim/screen-visibility.mjs";
   import * as HS from "./anim/high-stakes.mjs";
-  import { electedHost, transferHost, returnHost, admitPlayer, soloRepair, roomCapacity, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture, chooseHost } from "./anim/room-safety.mjs";
+  import { electedHost, transferHost, returnHost, admitPlayer, soloRepair, roomCapacity, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture, chooseHost, handHostOver, nextHostId } from "./anim/room-safety.mjs";
   import { SOLO_WAIT_MS, soloWaitState, lastHumanStanding, startSoloWait, clearSoloWait, holdForLobby, keepPlaying, lobbyReady, takeLobbyHost, clearLobbyHold } from "./anim/solo-wait.mjs";
   var careerLedger;
   var gameRewards;
@@ -10974,6 +10975,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const exitConfirmYesBtn = document.getElementById("exit-confirm-yes-btn");
   const exitConfirmNoBtn = document.getElementById("exit-confirm-no-btn");
   const exitConfirmCancelBtn = document.getElementById("exit-confirm-cancel-btn");
+  const exitConfirmAltBtn = document.getElementById("exit-confirm-alt-btn");
   const bottomToolbarEl = document.getElementById("bottom-toolbar");
   const installBanner = document.getElementById("install-banner");
   const installBtn = document.getElementById("install-btn");
@@ -13213,7 +13215,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let exitAppAfterLeave = false; // Menu > Exit: after the usual leave/save confirmation, close the app too
   let pendingExitAction = null; // "app" | "hostGame" | "leaveGame" | "navFromLobby" | ...
   let pendingNavAction = null; // the deferred callback for "navFromLobby"
-  function openExitConfirm(action, title, message, yesLabel, noLabel) {
+  function openExitConfirm(action, title, message, yesLabel, noLabel, altLabel) {
     exitAppAfterLeave = false;
     pendingExitAction = action;
     const soloSave = action === "quickSave" || action === "navFromSolo";
@@ -13236,6 +13238,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     exitConfirmNoBtn.classList.toggle("art-confirm-red", start);
     exitConfirmNoBtn.classList.toggle("art-confirm-green", keepPlaying || resume); // "Start new" is green; the red button on that prompt is Cancel
     exitConfirmCancelBtn.style.display = resume ? "" : "none";
+    exitConfirmAltBtn.style.display = altLabel ? "" : "none"; // an extra choice between Yes and No (the host's "Leave for now")
+    if (altLabel) exitConfirmAltBtn.textContent = altLabel;
     exitConfirmNoBtn.classList.toggle("art-play-icon", keepPlaying);
     if (illustrated) {
       document.getElementById("exit-confirm-art").src = start || resume ? "icons/start-medallion.webp"
@@ -13391,13 +13395,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { localStorage.removeItem(quickKey()); } catch (e) {}
     if (s && s.code) { try { localRooms.drop(s.code); removeRecentRoom(s.code); } catch (e) {} }
   }
+  // The host leaving a live game with other people in it can end the game for everyone, or just step out ("Leave for now"):
+  // the next person who is here takes over as host and the game goes on.
+  const hostCanLeaveForNow = () => !!(isHost && currentPlayerId && roomState && !roomState.settings?.solo && nextHostId(roomState, currentPlayerId));
+  function openHostLeaveConfirm(action, endText) {
+    if (hostCanLeaveForNow()) openExitConfirm(action, "Leave the game?", "You're the host. End the game for everyone, or leave for now and another player takes over as host.", "End game", "Keep playing", "Leave for now");
+    else openExitConfirm(action, "End the game?", "You're the host. " + endText, "End game", "Keep playing");
+  }
   function openLeaveGameConfirm() {
     if (isGameOver()) { if (isHost) hostExit(); else guestExit(); return; }
     if (quickCanSave()) { openExitConfirm("quickSave", QUICK_LEAVE_TEXT[0], QUICK_LEAVE_TEXT[1], "Leave", "Keep playing"); return; }
     if (isHost && roomState && roomState.settings && roomState.settings.solo) {
       openExitConfirm("leaveGame", "Quit this game?", "Your progress in this game won't be saved.", "Quit game", "Keep playing");
     } else if (isHost) {
-      openExitConfirm("leaveGame", "End the game?", "You're the host. Leaving ends the game for everyone in the room.", "End game", "Keep playing");
+      openHostLeaveConfirm("leaveGame", "Leaving ends the game for everyone in the room.");
     } else {
       openExitConfirm("leaveGame", "Leave the game?", "You'll leave this game. You can use the room code to rejoin.", "Leave game", "Keep playing");
     }
@@ -13563,6 +13574,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (pendingExitAction === "quickResume") { quickDiscard(); soloFromHub = true; closeOverlay(true); showCreateScreen("solo"); } // "Start new" drops the saved game
     pendingExitAction = null;
     pendingNavAction = null;
+  });
+  exitConfirmAltBtn.addEventListener("click", () => { // the host's "Leave for now": someone else takes over and the game goes on
+    const action = pendingExitAction;
+    const thenExit = exitAppAfterLeave; exitAppAfterLeave = false;
+    exitConfirmOverlayEl.classList.remove("show");
+    pendingExitAction = null;
+    pendingNavAction = null;
+    if (action === "hostGame" || action === "leaveGame") closeAfter(hostLeaveForNow(), thenExit);
   });
   exitConfirmYesBtn.addEventListener("click", () => {
     const action = pendingExitAction;
@@ -22894,7 +22913,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   exitBtn.addEventListener("click", () => {
     if (quickCanSave()) { openExitConfirm("quickSave", QUICK_LEAVE_TEXT[0], QUICK_LEAVE_TEXT[1], "Leave", "Keep playing"); return; }
     if (roomState && roomState.settings && roomState.settings.solo) { openExitConfirm("hostGame", "Quit this game?", "Your progress in this game won't be saved.", "Quit game", "Keep playing"); return; }
-    openExitConfirm("hostGame", "End the game?", "You're the host. This ends the game for everyone in the room.", "End game", "Keep playing");
+    openHostLeaveConfirm("hostGame", "This ends the game for everyone in the room.");
   });
   endedReloadBtn.addEventListener("click", () => location.reload());
   // Results lead to each player's receipt. After collecting, the host closes
@@ -23079,6 +23098,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       title: "You left the game", icon: "icons/reactions/wave.webp", tiles,
       hint: `Want back in? Tap Join Game, then Rejoin under "My games" (room ${roomCode}).`,
     });
+  }
+
+  // The host steps out of a live game: the next person who is here becomes host (see handHostOver), the game goes on, and
+  // this seat is kept (marked away) so you can rejoin; returnHost gives the host seat back when you do.
+  async function hostLeaveForNow() {
+    if (isGameOver()) return exitCompletedGame();
+    const tiles = gameRecapTiles();
+    const roomCode = currentRoomCode, myId = currentPlayerId;
+    const nextId = nextHostId(roomState, myId);
+    const nextName = nextId && roomState.players?.[nextId]?.name;
+    if (!nextId) return hostExit();
+    leavingGame = true;
+    cancelRevealEffects();
+    const ownRef = ref(db, `rooms/${roomCode}/players/${myId}`);
+    onDisconnect(ownRef).cancel();
+    detachRoom();
+    showLeftScreen(`${nextName || "Another player"} is the host now and the game keeps going.`, {
+      title: "You stepped out", icon: "icons/reactions/wave.webp", tiles,
+      hint: `Want back in? Tap Join Game, then Rejoin under "My games" (room ${roomCode}).`,
+    });
+    // Hand the room over first, then mark the seat away. Nothing above waits for the network.
+    try {
+      await runTransaction(ref(db, `rooms/${roomCode}`), (cur) => handHostOver(cur, myId), { applyLocally: false });
+    } catch (e) {}
+    try { await update(ownRef, { connected: false, disconnectedAt: serverTimestamp() }); } catch (e) {}
   }
 
   async function hostExit() {
