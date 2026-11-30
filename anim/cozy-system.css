@@ -136,6 +136,7 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 .join-code-entry:focus-within .join-code-slots{outline:2px solid #287cb8;outline-offset:2px;border-radius:8px}
 #join-screen .join-code-entry #code-input{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:none;opacity:0;margin:0;padding:0;box-sizing:border-box}
 #scan-room-qr-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:72px;margin:0;padding:6px 3px;box-sizing:border-box;border:2px solid #b99a6b;border-image:none;border-radius:14px;background:#fffbee;color:#493224;font:600 13px Fredoka,sans-serif;line-height:1.2;text-shadow:none;box-shadow:0 2px 0 #bca27233}
+.join-code-row.no-scan{grid-template-columns:minmax(0,1fr)}.join-code-row.no-scan #scan-room-qr-btn{display:none}
 #scan-room-qr-btn:focus-visible{outline:3px solid #287cb8;outline-offset:2px}#scan-room-qr-btn:disabled{opacity:.55}
 
 #q-preview .qp span{font-size:10px}#quick-powerups .pu-button{font-size:10px}:is(#worlds-content,#survival-content) .pu-button small{font-size:10px}.pu-button{font-family:Fredoka,sans-serif}.pu-box-title{font:600 11px/1.2 Fredoka,sans-serif}.cs-card,.ach-row{background:#fffbee;border-color:#d9c7a1}.cs-h{font-size:19px;color:#493224}.cs-num{font-weight:700}.cs-lab{font-size:13px}

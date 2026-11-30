@@ -21094,6 +21094,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     isActive:()=>joinScreen.classList.contains('active'),
     restore:()=>{showJoinScreen();},onScanStart:()=>{qrScanGuardUntil=Infinity;},onScanEnd:()=>{qrScanGuardUntil=Date.now()+2500;},
     scanner:nativeQrScanner?()=>nativeQrScanner.scan():null});
+  // Only the Android app can scan a room QR. Everywhere else (laptops, phone browsers) the button would be a dead end, so the code boxes take the whole row.
+  if(!nativeQrScanner)document.querySelector('.join-code-row')?.classList.add('no-scan');
   let qrRecoveryBusy=false;
   async function recoverQrInvite(){
     // A killed/reloaded WebView cannot retain a camera Promise. Keep its room
