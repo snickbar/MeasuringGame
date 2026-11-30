@@ -30,8 +30,8 @@ const script=String.raw`(async()=>{
  for(let n=0;n<60;n++){await wait(50);const last=imgs().at(-1);if(last&&last.getAttribute('src')&&last.complete&&last.naturalWidth)break;}
  const last=imgs().at(-1);
  out.after=count();out.lastAwake=!!last.getAttribute('src');out.lastDrawn=last.complete&&last.naturalWidth>0;
- // Drawing the grid again (a filter chip) leaves the same arrangement: a screenful awake, the rest asleep.
- document.querySelector('#collection-content [data-avatar-filter="locked"]')?.click();await wait(400);
+ // Drawing the grid again (the hide switch) leaves the same arrangement: a screenful awake, the rest asleep.
+ document.querySelector('#collection-hide-switch')?.click();await wait(400);
  out.filtered=count();
  return JSON.stringify(out);
 })()`;

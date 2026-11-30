@@ -1,0 +1,68 @@
+// Style > Avatars: Owned/Locked are gone; Rarity and Level are sort toggles beside the Hide undiscovered switch. Favorites stay on top
+// (following the sort) and also stay in their normal place below. Run on the real page with a seeded profile.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
+const {runFixture}=require('./browser-fixture.cjs');
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
+const existing=fs.readFileSync(path.join(root,'scripts/verify-game-polish-browser.cjs'),'utf8');
+const sandbox={};vm.runInNewContext(existing.slice(existing.indexOf('const dbStub='),existing.indexOf('let checks='))+';globalThis.parts={dbStub,authStub};',sandbox);
+const {authStub}=sandbox.parts;
+// The stub's starting profile gets points and favorites for three starter avatars.
+let dbStub=sandbox.parts.dbStub.replace("coins:5000,","coins:5000,favAvatars:{"+"__B__:true,__C__:true},avatarPoints:{__A__:20,__B__:6,__C__:90},");
+// Three starter avatars with different points (levels 3, 1, 5) and two of them favorites.
+const defaults=[...source.matchAll(/^\s+(av\d+): "default"/gm)].map(m=>m[1]);
+assert(defaults.length>=4,'need default avatars');
+const [A,B,C,D]=defaults;
+dbStub=dbStub.replaceAll('__A__',A).replaceAll('__B__',B).replaceAll('__C__',C);
+const seeded=source;
+const html=seeded.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
+const script=String.raw`(async()=>{
+ const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+ try{localStorage.removeItem('mg_coll_sort');localStorage.removeItem('mg_coll_hide')}catch(e){}
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ $('toolbar-cosmetics-btn').click();
+ for(let n=0;n<100&&!q('#collection-content .collection-tile');n++)await wait(50);
+ await wait(400);
+ const state=()=>({
+  chips:qa('#collection-content .coll-chip').map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')),
+  groups:qa('#collection-content .collection-tier-title').map(h=>h.textContent.replace(/\s+/g,' ').trim()),
+  firstTitle:q('#collection-content .collection-tier-title').textContent.replace(/\s+/g,' ').trim(),
+  tiles:qa('#collection-content .collection-tile').length,
+  tags:qa('#collection-content .lv-tag').map(t=>t.textContent)
+ });
+ const srcs=group=>!qa('#collection-content .collection-tier-group')[group]?['MISSING'+group+':'+qa('#collection-content .collection-tier-title').map(h=>h.textContent.trim()).join('/')]:[...qa('#collection-content .collection-tier-group')[group].querySelectorAll('.collection-tile img.avatar-icon')].map(i=>(i.getAttribute('src')||i.getAttribute('data-src')||'').replace(/.*\/(av\d+)\..*/,'$1'));
+ const out={};
+ out.start=state();out.startFav=srcs(0);out.startOrder=qa('#collection-content .collection-tier-title').map(h=>h.textContent.trim().split(/\s/)[0]);
+ q('[data-avatar-sort="rarity"]').click();await wait(200);
+ out.flipped=qa('#collection-content .collection-tier-title').map(h=>h.textContent.replace(/\s+/g,' ').trim());out.flippedChip=state().chips;
+ q('[data-avatar-sort="level"]').click();await wait(200);
+ out.level=state();out.levelFav=srcs(0);out.levelAll=srcs(1).slice(0,5);
+ q('[data-avatar-sort="level"]').click();await wait(200);
+ out.levelAsc=srcs(1).slice(0,3);out.levelAscFav=srcs(0);
+ q('#collection-hide-switch').click();await wait(200);
+ out.hidden=state().tiles;
+ return JSON.stringify(out);
+})()`;
+runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},out:'output/collection-sort',check:async({width,evaluate,screenshot})=>{
+ await evaluate("new Promise(r=>{const t=()=>document.getElementById('home-screen')?.classList.contains('active')?r(true):setTimeout(t,50);t()})");
+ await evaluate('new Promise(r=>setTimeout(r,800))');
+ const out=JSON.parse(await evaluate(script));
+ assert(out.start.chips.length===2&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips[1]==='Level','Rarity starts on: '+JSON.stringify(out.start.chips));
+ assert(!out.start.chips.some(c=>/Owned|Locked/.test(c)),'Owned and Locked chips are gone');
+ assert(/Favorites/.test(out.start.groups[0]),'Favorites on top: '+JSON.stringify(out.start.groups));
+ assert(/Default/.test(out.start.groups[1])&&/Ultra/.test(out.start.groups.at(-1)),'Rarity starts common to ultra-rare: '+JSON.stringify(out.start.groups));
+ assert(out.startFav.length===2,'two favorites listed on top: '+JSON.stringify(out.startFav));
+ assert(/Favorites/.test(out.flipped[0])&&/Ultra/.test(out.flipped[1])&&/Default/.test(out.flipped.at(-1)),'Tapping Rarity again flips it, favorites still on top: '+JSON.stringify(out.flipped));
+ assert(/Favorites/.test(out.level.groups[0])&&/Highest level first/.test(out.level.groups[1])&&out.level.groups.length===2,'Level is one list, favorites on top: '+JSON.stringify(out.level.groups));
+ assert(out.levelFav.length===2&&out.levelAll.length>=3,'favorites follow the sort');
+ assert(out.levelFav[0]!==out.levelFav[1],'distinct favorites');
+ assert(out.levelAll.slice(0,3).join()!==out.levelAscFav.join(),'level order differs from the favorites list');
+ assert(out.level.tags.length>=3&&out.level.tags[0]==='Lv 5','highest level first, tagged: '+JSON.stringify(out.level.tags.slice(0,5)));
+ assert(out.levelAsc.length===3&&out.levelAsc[0]!==out.levelAll[0],'second tap on Level flips to lowest first');
+ assert(out.hidden>0&&out.hidden<out.level.tiles,'Hide undiscovered still hides locked avatars: '+out.hidden+' of '+out.level.tiles);
+ // favorites appear on top AND in their normal place
+ const dupes=out.levelAll.filter(x=>out.levelFav.includes(x));
+ assert(dupes.length>=1,'favorites also stay in the normal list: '+JSON.stringify(out));
+ await evaluate("document.querySelector('#collection-content [data-avatar-sort=\"level\"]').click();document.querySelector('#collection-hide-switch').click();new Promise(r=>setTimeout(r,300))");
+ await screenshot('collection-sort-'+width);
+ console.log({pass:true,width,chips:out.start.chips,rarity:out.start.groups,flipped:out.flipped,level:out.level.groups,tags:out.level.tags.slice(0,4)});
+}});

@@ -861,7 +861,7 @@ if (location.protocol === "file:") {
   #collection-content .collection-head .coll-chip { padding: 0 10px; }
   #collection-content .collection-head .items-stat-box { padding: 5px 7px; }
   #collection-content .collection-head .ach-hide-box .items-stat-label { font-size: 10.5px; letter-spacing: .2px; white-space: normal; line-height: 1.1; text-align: center; }
-  /* Owned / Locked are filters: pale tan when off, bright yellow with a little x when on (tap again, or tap the other one, to clear). */
+  /* Rarity / Level are the sort: pale tan when off, bright yellow with a small arrow when on (tap the lit one to flip the direction). */
   .coll-chip { position: relative; flex: 0 0 auto; margin: 0; width: auto; padding: 0 13px; border: 2px solid #c9b088; border-radius: 12px; background: #ead9b8; color: #7a6342; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
   .coll-chip:active { filter: brightness(.93); }
   /* Bot looks: one row above the avatar filters, a two-button switch plus a one-line hint. */
@@ -880,7 +880,8 @@ if (location.protocol === "file:") {
   .bot-looks-help { grid-area: help; align-self: center; padding-left: 12px; border-left: 2px dashed #dcc48a; font-size: 12.5px; font-weight: 600; color: #7a6342; line-height: 1.3; }
   @media (max-width: 340px) { .bot-looks { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "seg" "help"; } .bot-looks-help { padding: 6px 0 0; border-left: 0; border-top: 2px dashed #dcc48a; } }
   .coll-chip.on { background: linear-gradient(180deg, #ffe66d, #ffc928); border-color: #e0a100; color: #5a3a00; box-shadow: 0 2px 0 rgba(200,140,20,.4); }
-  .coll-chip.on::after { content: "\00d7"; position: absolute; top: -7px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #e0a100; color: #8a5a00; font-size: 14px; font-weight: 700; line-height: 13px; text-align: center; box-sizing: border-box; }
+  .coll-chip .coll-arrow { margin-left: 4px; font-size: 13px; }
+  .lv-tag { position: absolute; left: 3px; bottom: 3px; z-index: 3; padding: 1px 5px; border-radius: 8px; background: #fff3c9; border: 1.5px solid #e0a100; color: #5a3a00; font: 800 10px/1.2 'Fredoka', sans-serif; font-style: normal; pointer-events: none; }
   .items-stats { display: flex; gap: 10px; margin: 0 0 14px; }
   .items-stat-box { flex: 1; background: linear-gradient(180deg, #fff3c9, #ffe08a); border: 2px solid #f0b32e; border-radius: 12px; padding: 8px 8px 7px; text-align: center; box-shadow: 0 2px 0 rgba(200,140,20,.35); }
   #items-content .items-head { margin: 0 -6px; padding: 4px 60px 0 6px; }
@@ -13396,11 +13397,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   });
   collectionContentEl.addEventListener("click", (e) => {
-    // Owned / Locked are filters: tapping one turns it on; tapping it again (or its counterpart) clears the filter.
+    // Rarity / Level are the sort: tapping the other one switches to it; tapping the active one flips high-to-low / low-to-high.
     const botBtn = e.target.closest("[data-bot-looks]");
     if (botBtn) { setBotLooks(botBtn.dataset.botLooks); return; }
-    const chip = e.target.closest("[data-avatar-filter]");
-    if (chip) { collectionOwnership = collectionOwnership === "all" ? chip.dataset.avatarFilter : "all"; renderCollectionScreen(); return; }
+    const chip = e.target.closest("[data-avatar-sort]");
+    if (chip) {
+      const by = chip.dataset.avatarSort;
+      if (collectionSort === by) collectionDir[by] = collectionDir[by] === "asc" ? "desc" : "asc"; else collectionSort = by;
+      saveCollectionSort();
+      renderCollectionScreen();
+      return;
+    }
     if (e.target.closest("#collection-hide-switch")) {
       collectionHideLocked = !collectionHideLocked;
       try { localStorage.setItem("mg_coll_hide", collectionHideLocked ? "1" : "0"); } catch (err) {}
@@ -18293,10 +18300,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const GACHA_TIER_ORDER = ["default", "common", "rare", "ultra"];
   const GACHA_TIER_DISPLAY_LABELS = { default: "Default", common: "Common", rare: "Rare", ultra: "Ultra-rare" };
   const GACHA_TIER_DOT_COLORS = { default: "#8a9a6f", common: "#7a8fa6", rare: "#9a6fc1", ultra: "#d9a441" };
-  let collectionOwnership="all";
+  // Sorting: one of Rarity / Level is active; tapping the active one flips its direction. Rarity starts common -> ultra-rare (asc), Level highest first (desc).
+  let collectionSort = "rarity";
+  const collectionDir = { rarity: "asc", level: "desc" };
   let collectionHideLocked = false;
   let stopCollectionLazy = () => {}; // stops waking the previous grid's pictures when the grid is drawn again
   try { collectionHideLocked = localStorage.getItem("mg_coll_hide") === "1"; } catch (e) {}
+  try {
+    const saved = JSON.parse(localStorage.getItem("mg_coll_sort") || "{}");
+    if (saved.by === "rarity" || saved.by === "level") collectionSort = saved.by;
+    for (const k of ["rarity", "level"]) if (saved[k] === "asc" || saved[k] === "desc") collectionDir[k] = saved[k];
+  } catch (e) {}
+  const saveCollectionSort = () => { try { localStorage.setItem("mg_coll_sort", JSON.stringify({ by: collectionSort, ...collectionDir })); } catch (e) {} };
   // How bots dress: "saved" = the look you set on that avatar's card, "random" = a random one made only of things you have unlocked.
   const botLooksMode = () => (myProfile?.botLooks === "random" ? "random" : "saved");
   function setBotLooks(mode) {
@@ -18310,34 +18325,47 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const byTier = { default: [], common: [], rare: [], ultra: [] };
     AVATARS.forEach((a) => byTier[AVATAR_TIERS[a]].push(a));
     const totalUnlocked = AVATARS.filter(isAvatarUnlocked).length;
-    const chip = (id, label) => `<button type="button" class="coll-chip${collectionOwnership === id ? " on" : ""}" data-avatar-filter="${id}" aria-pressed="${collectionOwnership === id}">${label}</button>`;
+    const chip = (id, label) => {
+      const on = collectionSort === id, dir = collectionDir[id];
+      return `<button type="button" class="coll-chip coll-sort${on ? " on" : ""}" data-avatar-sort="${id}" aria-pressed="${on}" aria-label="Sort by ${label}${on ? (dir === "desc" ? ", high to low" : ", low to high") : ""}">${label}${on ? `<span class="coll-arrow" aria-hidden="true">${dir === "desc" ? "\u25BE" : "\u25B4"}</span>` : ""}</button>`;
+    };
     const BOT_LOOK_ICONS = { saved: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8h9v12.4L8 11.2l-4.5 3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
       random: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.6" y="1.6" width="12.8" height="12.8" rx="3.2" fill="currentColor"/><g fill="#fff8e1"><circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="5" cy="11" r="1.3"/><circle cx="11" cy="11" r="1.3"/></g></svg>' };
     const botLooks = `<div class="bot-looks"><div class="bl-head"><img class="bl-bot" src="avatars/av17.webp" alt="" draggable="false"><span class="bot-looks-label">Bot looks</span></div><div class="bot-looks-seg" role="radiogroup" aria-label="Bot looks">${[["saved", "Saved"], ["random", "Random"]].map(([v, t]) => `<button type="button" role="radio" class="bot-looks-opt${botLooksMode() === v ? " on" : ""}" data-bot-looks="${v}" aria-checked="${botLooksMode() === v}">${BOT_LOOK_ICONS[v]}${t}</button>`).join("")}</div><small class="bot-looks-help">${botLooksMode() === "random" ? "Random looks, but only what you\u2019ve unlocked on each bot\u2019s avatar." : "Bots wear what you saved on each avatar."}</small></div>`;
-    const head = botLooks + `<div class="collection-head">${chip("owned", "Owned")}${chip("locked", "Locked")}
+    const head = botLooks + `<div class="collection-head">${chip("rarity", "Rarity")}${chip("level", "Level")}
       <div class="items-stat-box"><div class="items-stat-value">${totalUnlocked} / ${AVATARS.length}</div><div class="items-stat-label">Discovered</div></div>
       <button type="button" id="collection-hide-switch" class="items-stat-box ach-hide-box${collectionHideLocked ? " on" : ""}" role="switch" aria-checked="${collectionHideLocked}" aria-label="Hide undiscovered"><span class="items-stat-label">Hide undiscovered</span><span class="ach-switch-mini"></span></button>
     </div>`;
     let position = 0; // across all groups, so only the first screenful of the whole grid loads straight away
-    let body = GACHA_TIER_ORDER.map((tier) => {
-      const list = byTier[tier];
-      if (!list.length) return "";
-      const unlockedCount = list.filter(isAvatarUnlocked).length;
-      const shown = list.filter(a=>collectionOwnership==="locked"?!isAvatarUnlocked(a):(collectionHideLocked||collectionOwnership==="owned")?isAvatarUnlocked(a):true);
-      if (!shown.length) return "";
-      const tiles = shown.map((a) => `<div class="collection-tile${isAvatarUnlocked(a) ? "" : " locked"}" role="button" tabindex="0">${avatarHtml(a, "", position++)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}</div>`).join("");
-      return `
+    const levelMode = collectionSort === "level", desc = collectionDir[collectionSort] === "desc";
+    const tierRank = (a) => GACHA_TIER_ORDER.indexOf(AVATAR_TIERS[a]);
+    // Level sorts by avatar points (which is what a level is made of); avatars you don't own yet always go last.
+    const byLevel = (x, y) => (isAvatarUnlocked(y) - isAvatarUnlocked(x)) || (isAvatarUnlocked(x) && (desc ? avatarPoints(y) - avatarPoints(x) : avatarPoints(x) - avatarPoints(y)));
+    const lvTag = (a) => levelMode && isAvatarUnlocked(a) && avatarLevel(a) > 0 ? `<i class="lv-tag">Lv ${avatarLevel(a)}</i>` : "";
+    const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? " locked" : ""}" role="button" tabindex="0">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
+    const visible = (list) => list.filter((a) => !collectionHideLocked || isAvatarUnlocked(a));
+    const group = (tier, list, title) => `
         <div class="collection-tier-group">
           <h3 class="collection-tier-title">
             <span class="collection-tier-dot" style="background:${GACHA_TIER_DOT_COLORS[tier]}"></span>
-            ${GACHA_TIER_DISPLAY_LABELS[tier]}
-            <span class="collection-tier-count">(${unlockedCount}/${list.length} unlocked)</span>
+            ${title}
+            <span class="collection-tier-count">(${list.filter(isAvatarUnlocked).length}/${list.length} unlocked)</span>
           </h3>
-          <div class="collection-grid">${tiles}</div>
+          <div class="collection-grid">${list.map((a) => tile(a, false, position++)).join("")}</div>
         </div>`;
-    }).join("");
-    const favList = AVATARS.filter((a) => isAvatarUnlocked(a) && isFavAvatar(a));
-    if (favList.length && collectionOwnership !== "locked") body = `<div class="collection-tier-group"><h3 class="collection-tier-title"><span class="fav-title-heart">${FAV_HEART}</span>Favorites<span class="collection-tier-count">(${favList.length})</span></h3><div class="collection-grid">${favList.map((a) => `<div class="collection-tile" role="button" tabindex="0">${avatarHtml(a, "", undefined, "")}<i class="fav-dot">${FAV_HEART}</i></div>`).join("")}</div></div>` + body;
+    let body;
+    if (levelMode) {
+      const all = visible(AVATARS.slice()).sort(byLevel);
+      body = all.length ? group("common", all, desc ? "Highest level first" : "Lowest level first") : "";
+    } else {
+      body = (desc ? GACHA_TIER_ORDER.slice().reverse() : GACHA_TIER_ORDER).map((tier) => {
+        const list = visible(byTier[tier]);
+        return list.length ? group(tier, list, GACHA_TIER_DISPLAY_LABELS[tier]) : "";
+      }).join("");
+    }
+    // Favorites stay on top whatever the sort is (they follow it, but never leave the top) and also stay in their normal place below.
+    const favList = AVATARS.filter((a) => isAvatarUnlocked(a) && isFavAvatar(a)).sort(levelMode ? byLevel : (x, y) => desc ? tierRank(y) - tierRank(x) : tierRank(x) - tierRank(y));
+    if (favList.length) body = `<div class="collection-tier-group"><h3 class="collection-tier-title"><span class="fav-title-heart">${FAV_HEART}</span>Favorites<span class="collection-tier-count">(${favList.length})</span></h3><div class="collection-grid">${favList.map((a) => `<div class="collection-tile" role="button" tabindex="0">${avatarHtml(a, "", undefined, "")}<i class="fav-dot">${FAV_HEART}</i>${lvTag(a)}</div>`).join("")}</div></div>` + body;
     if (!body) body = `<div class="ach-empty">${emptyHtml("icons/shop-starter-gift.webp", "No avatars yet", "Give the machine a spin!")}</div>`;
     collectionContentEl.innerHTML = head + body;
     stopCollectionLazy(); stopCollectionLazy = installLazyPictures(collectionContentEl);
