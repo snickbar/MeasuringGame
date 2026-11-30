@@ -668,3 +668,15 @@ button.art-start-game { position: relative; }
 .se-cols .se-sw img{width:36px;height:36px}
 .se-also .se-where{margin:6px 0 0;font-size:12px;line-height:1.25}
 .se-full .se-note{font-size:11.5px;margin-top:0}
+/* Supporter extras: centred layout, blocks spread evenly down the page */
+.se-full .ss-card{justify-content:space-evenly;gap:6px}
+.se-full .ss-top{justify-content:center;position:relative}
+.se-full .ss-x{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.se-full .se-prev{justify-content:center}
+.se-full .se-who{align-items:center}
+.se-main{text-align:center}
+.se-names{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.se-names .se-tile{flex:0 0 calc((100% - 18px) / 4)}
+.se-also{text-align:center}
+.se-also h3{margin-bottom:2px}
+.se-cols .se-tile{align-items:center}
