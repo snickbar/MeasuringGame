@@ -8,7 +8,7 @@ export function decorateKitchenFridge({hop,img,spec,extras}){
  // Use the exact source-to-scene mapping of the existing complete fridge.
  const scale=635/641,box={x:216,y:87+1328-1330*scale,w:635,h:480*scale};
  const upper=document.createElement('div');upper.className='hs-fridge-upper';upper.style.cssText=`left:${box.x/spec.sw*100}%;top:${box.y/spec.sh*100}%;width:${box.w/spec.sw*100}%;height:${box.h/spec.sh*100}%`;hop.appendChild(upper);
- const inside=extras.get('stories/kitchen-freezer-interior-v1.webp').cloneNode();inside.alt='';inside.className='hs-fridge-inside';upper.appendChild(inside);
+ const inside=extras.get('stories/kitchen-freezer-interior-v2.webp').cloneNode();inside.alt='';inside.className='hs-fridge-inside';upper.appendChild(inside);
  const door=document.createElement('div');door.className='hs-kitchen-door';upper.appendChild(door);
  door.appendChild(artCell(sheet,[210,85,641,480],[0,0,box.w,box.h],{sw:box.w,sh:box.h},'hs-fridge-door-front'));
  const pieces=[

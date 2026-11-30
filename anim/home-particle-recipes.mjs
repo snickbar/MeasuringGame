@@ -5,7 +5,7 @@ export const HOME_PARTICLES={
   sunflower:[['pollen',10],['petal',5,{colors:gold}],['puff',8]],
   games:[['spray',10,{coastal:true,dr:32}],['sparkle',3]],
   retro:[['pixel',8,{colors:['#ff75d0','#64e9f4','#ffd666'],dr:18}],['sparkle',3,{colors:['#ffb6e5','#a5f7ff','#ffe59a']}]],
-  house:[['fizz',5,{area:{x:[62,75],y:[34,39]},local:true,travel:28,duration:[4,7]}]],
+  house:[], // The can supplies its own hole-anchored fizz, so no second ambient source.
   snacks:[['pollen',6],['petal',4,{colors:green}]],
   town:[['petal',5,{colors:green}],['pollen',4]],
   corgi:[['petal',8,{colors:green}],['pollen',6]],

@@ -37,7 +37,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='toy-box')files.push('stories/toy-cubes-short-v2.webp','refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');
   if(scene==='house')files.push('refined/mouse-cheese-walk.webp','fridge-clean-v2.webp','fridge-magnets-v2.webp');
-  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v1.webp');
+  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v2.webp');
   if(scene==='wheels')files.push('stories/rider.webp','stories/launch-props.webp');
   if(scene==='toy-box')files.push('stories/jack.webp','stories/jack-lid-open-v2.webp');
   if(scene==='toy-box')files.push('stories/playroom-shelf.webp');
@@ -67,7 +67,7 @@ export function homeRigMotion(scene, rig, art) {
   if (!rig) return null;
   const result = { ...rig, parts: rig.parts.map(p => ({ ...p })), patches: rig.patches.map(p => ({ ...p })), fx: (rig.fx || []).map(p => ({ ...p })) };
   if (scene === "sunflower" || scene === "games") result.parts = []; // The same two complete covers now open from the resting back.
-  if (scene === "house") result.fx = result.fx.filter(f => f.anim !== "rise").map(f => ({ ...f, anim: "fizz", dur: 9.4, frameDur: .52, delay: 1.2 }));
+  if (scene === "house") result.fx = []; // Fizz belongs to the drinking-hole joint, not an offset splash sprite.
   if (scene === "wheels") result.fx = result.fx.map((f, i) => i === 0
     ? { ...f, anim: "engine", dur: 12, frameDur: .42 }
     : { ...f, anim: i === 1 ? "exhaustLeft" : "exhaustRight", dur: 12, frameDur: 1.15, delay: 0,
@@ -118,6 +118,16 @@ export function decorateHomeProps(scene, { hop, img, spec, extras }) {
 }
 
 export function decorateHomePart(scene, img, q, extras) {
+  if(scene==='house'&&q.anim==='tabJiggle'){
+    const tab=document.createElement('div');tab.className=img.className+' hs-can-tab';tab.style.cssText=img.style.cssText;
+    img.className='hs-can-tab-picture';img.removeAttribute('style');tab.appendChild(img);
+    const mouth=document.createElement('div');mouth.className='hs-can-mouth';mouth.style.cssText='left:35%;top:36%';tab.appendChild(mouth);
+    for(let i=0;i<12;i++){
+      const bubble=document.createElement('i');bubble.className='hs-soda-bubble';bubble.style.setProperty('--bi',i);bubble.style.setProperty('--bubble-dx',((i%7-3)*140)+'%');bubble.style.setProperty('--bubble-rise',-(850+i%4*180)+'%');mouth.appendChild(bubble);
+    }
+    return tab;
+  }
+
   if (scene === "toy-box" && q.anim === "armIdle") {
     const arm = document.createElement("div"); arm.className = img.className; arm.style.cssText = img.style.cssText;
     // Complete generated parts, aligned by the centres of their round sockets.
@@ -140,7 +150,6 @@ export function decorateHomeHero(scene, { hop, img, base, W, H, extras }) {
   if(scene==='games')return decorateBeachOysters({hop,img,W,H,extras});
   if(scene==='sunflower')return decorateGardenLadybug({hop,img,base,W,H,extras});
   const added=decorateNewHomeHero(scene,{hop,img,extras});if(added)return added;
-  if (scene === "house") for (let i = 0; i < 12; i++) { const bubble = document.createElement("i"); bubble.className = "hs-soda-bubble"; bubble.style.setProperty("--bi", i);bubble.style.setProperty("--bubble-x",(59+(i%5)*.6)+"%");bubble.style.setProperty("--bubble-dx",((i%7-3)*140)+"%");bubble.style.setProperty("--bubble-rise",-(850+i%4*180)+"%");hop.appendChild(bubble); }
   if (scene === "town") {
     const seam = (242 - base.y) / base.h * 100;
     const closed = img.cloneNode(); closed.classList.add("hs-mail-closed"); closed.style.clipPath = `inset(0 0 ${100-seam}% 0)`;

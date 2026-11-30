@@ -48,7 +48,7 @@ const rocket=homeRigMotion('wheels',HOME_RIG.wheels,HOME_ART.wheels);
 assert.equal(rocket.fx.filter(f=>f.anim==='exhaustLeft').length,2);assert.equal(rocket.fx.filter(f=>f.anim==='exhaustRight').length,2);
 assert(rocket.fx.every(f=>f.frameDur<f.dur),'Fast sprite frames, slower choreographed gestures');
 const house=homeRigMotion('house',HOME_RIG.house,HOME_ART.house);
-assert.equal(house.fx.length,1);assert.equal(house.fx[0].anim,'fizz');
+assert.equal(house.fx.length,0,'The offset splash is replaced by bubbles on the drinking-hole joint');
 assert.equal(homeRigMotion('dragon',HOME_RIG.dragon,HOME_ART.dragon).fx.length,1,'No miniature coin painted over coin');
 for(const art of Object.values(NEW_HOME_SPRITES)){
  assert(art.file.endsWith('.webp'));assert(fs.existsSync(new URL('../anim/home-art/'+art.file,import.meta.url)));
