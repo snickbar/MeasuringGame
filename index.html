@@ -2532,6 +2532,22 @@ if (location.protocol === "file:") {
   #player-list li.bot-row .player-avatar { margin-right: 4px; }
   .solo-lobby .screen-header { display: none; }
   #lobby-status:empty { display: none; }
+  .classic-wait-card { margin: 6px 12px 8px; padding: 14px 14px 12px; border-radius: 16px; background: #fff3d6; border: 2px solid #d9c7a1; text-align: center; box-shadow: inset 0 0 0 1px #fffbee; }
+  .classic-wait-card[hidden] { display: none; }
+  .cwc-title { margin: 0 0 4px; font: 800 19px/1.15 Fredoka, sans-serif; color: #6b3f10; }
+  .cwc-sub { margin: 0 0 10px; font: 600 14px/1.3 Fredoka, sans-serif; color: #5a4a3a; }
+  .cwc-dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c9862b; margin: 0 2px; opacity: .35; }
+  .cwc-dots { margin-left: 5px; }
+  .cwc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 14px; border: 3px solid #4a2c12; background: linear-gradient(#b9e07b, #7fb84a); box-shadow: 0 3px 0 #4a2c12; font: 800 18px/1 Fredoka, sans-serif; color: #1d2a0c; cursor: pointer; touch-action: manipulation; }
+  .cwc-btn span { text-align: left; }
+  .cwc-btn small { display: block; font: 600 12px/1.1 Fredoka, sans-serif; color: #2e4a14; margin-top: 2px; }
+  .cwc-btn:active { filter: brightness(1.08); }
+  .cwc-btn:focus-visible { outline: 3px solid #287cb8; outline-offset: 2px; }
+  .cwc-dots i { animation: cwc-dot 1.2s ease-in-out infinite; }
+  .cwc-dots i:nth-child(2) { animation-delay: .2s; }
+  .cwc-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes cwc-dot { 0%, 100% { opacity: .3; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .cwc-dots i { animation: none; opacity: .7; } }
   .solo-lobby .players-header { margin: 6px 0 0; padding-right: 70px; }
   .solo-lobby .players-header h3 { display: none; }
   .solo-lobby #host-start-btn { font-size: 14px; padding: 8px 6px; max-width: none; }
@@ -5721,6 +5737,14 @@ if (location.protocol === "file:") {
   </div>
   <p id="lobby-player-count" class="lobby-player-count"></p>
   <p id="lobby-status"></p>
+  <div id="classic-wait-card" class="classic-wait-card" hidden>
+    <p class="cwc-title">Waiting for another player<span class="cwc-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+    <p class="cwc-sub">Classic Party needs at least 2 people. Share the room code with a friend, or play a solo game now.</p>
+    <button type="button" id="classic-wait-quick-btn" class="cwc-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d2a0c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="#1d2a0c"/></svg>
+      <span>Play Quick Game instead<small>Just you and 3 bots</small></span>
+    </button>
+  </div>
   <ul id="player-list"></ul>
 </div>
 
@@ -20973,6 +20997,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     showNameAvatarScreen(pendingIsHost ? "create" : "join");
   }));
 
+  // "Play Quick Game instead" on the Classic Party waiting card: the room is closed and the Quick Game setup opens with the same
+  // name and avatar. The screen changes first; closing the room happens in the background (nothing waits on the network).
+  document.getElementById("classic-wait-quick-btn").addEventListener("click", () => {
+    const code = currentRoomCode, id = currentPlayerId;
+    if (!code || !id || !isHost || leavingGame || !classicPartyNeedsOpponent(roomState)) return; // a friend may have just joined
+    playSound("tap");
+    leavingGame = true; // silence the room listener while we leave
+    if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+    if (reactionsUnsub) { reactionsUnsub(); reactionsUnsub = null; }
+    if (takenAvatarsUnsub) { takenAvatarsUnsub(); takenAvatarsUnsub = null; }
+    currentRoomCode = null; currentPlayerId = null; isHost = false;
+    roomState = {}; currentPlayers = {}; renderedPlayerListIds = new Set(); roomAvatarLooks.clear();
+    leavingGame = false;
+    pendingRoomCode = null; pendingIsHost = false; pendingSettings = null;
+    pendingQrInvite.clear();
+    [hudRoomCodeGroupEl, hudRoundLabelEl, hudSubToolbarEl, bottomToolbarEl, pausedOverlayEl, kickModalEl].forEach((el) => el.classList.remove("active"));
+    soloFromHub = true; partyFromHub = false;
+    showCreateScreen("solo");
+    (async () => {
+      try {
+        const ownRef = ref(db, `rooms/${code}/players/${id}`);
+        onDisconnect(ownRef).cancel();
+        await remove(ownRef);
+        await set(ref(db, `rooms/${code}/phase`), "ended"); // anyone still inside gets the "closed" screen
+        await remove(ref(db, `rooms/${code}`)); // only you (and maybe bots) were in it
+      } catch (e) { console.warn("Couldn't close the empty room", e); }
+    })();
+  });
+
   let hostTransferModeChoice = "reassign";
   hostModeControlsEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".hostmode-btn");
@@ -21293,9 +21346,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       startingGame = false;
     }
   }
+  // Classic Party needs a second player. While testing a bot counts; at launch set this to true so it must be a real person
+  // (the lobby then shows the "Waiting for another player" card and offers a Quick Game instead). See docs/pre-launch.md.
+  const CLASSIC_NEEDS_HUMAN = false;
+  const isClassicLobby = (data) => { const { mode, solo } = data.settings || {}; return !solo && (!mode || mode === "classic"); };
   function classicPartyNeedsOpponent(data) {
-    const { mode, solo } = data.settings || {};
-    return !solo && (!mode || mode === "classic") && Object.keys(data.players || {}).length < 2;
+    const seats = Object.values(data.players || {}).filter((p) => !CLASSIC_NEEDS_HUMAN || !p.isBot).length;
+    return isClassicLobby(data) && seats < 2;
   }
   async function beginGameNow() {
     if (!isHost || classicPartyNeedsOpponent(roomState) || (roomState.settings?.mode === "teamworlds" && Object.keys(roomState.players || {}).length !== 2)) return;
@@ -26629,6 +26686,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     lobbyStatusEl.textContent = needsFriend && data.phase === "waiting" ? waitingMsg : "";
     const held = lobbyHeld(roomState) && data.phase === "waiting";
     lobbyScreenEl.classList.toggle("lobby-held", held);
+    // Classic Party alone in the lobby: a card says we're waiting for another player and offers a Quick Game; it replaces the hint line.
+    const showWaitCard = !!(needsFriend && data.phase === "waiting" && isHost && !held && isClassicLobby(data));
+    document.getElementById("classic-wait-card").hidden = !showWaitCard;
+    if (showWaitCard) lobbyStatusEl.textContent = "";
     if (held) {
       const ready = lobbyReady(roomState);
       hostStartBtn.textContent = "Continue game";

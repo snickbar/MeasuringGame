@@ -40,6 +40,6 @@ The game is not live yet (only the owner and a friend or two are testing), so no
   - [ ] Test every rule in the Firebase emulator on the owner's PC, then deploy only after all testers have updated the app.
   - [ ] Server-side checks for self-cheating (coins, XP), since owner-lock does not stop a player editing their own profile.
 - [x] Offline reconnect test: `npm run test:offline` opens the app in airplane mode, plays a whole solo Quick Game, reconnects and checks the earned coins are merged once (about 5 minutes).
-- [ ] Revisit whether Classic Party should require a second human (see polish-followups.md). Decided November 30: yes, it needs it, but do it before launch.
+- [ ] Classic Party must need a second human. Decided November 30: yes. Built November 30 (`npm run test:classic-wait`): a lone host sees a "Waiting for another player" card with a "Play Quick Game instead" button, and Start Game stays dimmed. While testing, + Add bot still counts as the second player. **At launch flip `CLASSIC_NEEDS_HUMAN` to `true` (index.html, next to `classicPartyNeedsOpponent`)** so bots no longer count, then run `npm run test:classic-wait`. Also check by hand that Quick Game offered from the card feels right when a real friend joins a moment later (the card disappears and Start Game lights up).
 - [ ] Marketing plan: the owner expects marketing to be the roadblock and asked to work on it when the time comes.
 - [ ] Interest in copyrighting the game.
