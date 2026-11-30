@@ -45,5 +45,5 @@ Generic names and designs for branded things (no logos, no known characters): Wa
 
 Open interpretations (change if wrong): "25c machine" = quarter gumball machine; "NY world's fair tower" = a Unisphere-style globe (43 m); McDonald's toys = one generic kids' meal toy; memorial wristband = plain rubber awareness wristband.
 
-- [ ] All 51 objects waiting for artwork (then add ids to `BATCH3_IMAGE_IDS`, set picker settings in the Object Orientation picker)
-- [ ] Retro Rewind World art: home screen, reveal backdrop, badge, survival emblem
+- [x] All 51 objects have artwork and are live (ids in `BATCH3_IMAGE_IDS`).
+- [x] Retro Rewind World art: Rec Room home screen, Roller Rink reveal backdrop and Worlds badges are in the game (checked November 30).

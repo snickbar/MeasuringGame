@@ -1,7 +1,7 @@
 // Isolated local fixtures only. No live service writes or user browser profile.
 const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),{spawn}=require('child_process');
 const root=path.resolve(__dirname,'..');
-exports.runFixture=async function({html,modules={},widths=[320,390,430],height=840,out='output/launch-polish',check}){
+exports.runFixture=async function({html,modules={},widths=[320,390,430],height=840,out='output/launch-polish',limitMs=120000,check}){
  // MG_PACKED=1 runs the check against the page the way it ships: its game module in app.mjs, not inline (scripts/pack-index.cjs).
  if(process.env.MG_PACKED){const packed=require('./pack-index.cjs').splitIndex(html);if(packed){html=packed.html;modules={...modules,'/app.mjs':packed.appModule}}else console.log('MG_PACKED: this page is not the game page, so it is used as it is')}
  const server=http.createServer((req,res)=>{
@@ -23,7 +23,7 @@ exports.runFixture=async function({html,modules={},widths=[320,390,430],height=8
   socket.onmessage=e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')errors.push(r.params.exceptionDetails.exception?.description||r.params.exceptionDetails.text);const p=pending.get(r.id);if(!p)return;pending.delete(r.id);r.error?p.no(Error(r.error.message)):p.yes(r.result)};
   const call=(method,params={},sessionId)=>new Promise((yes,no)=>{const id=++serial;pending.set(id,{yes,no});socket.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}))});
   fs.mkdirSync(path.join(root,out),{recursive:true});
-  timer=setTimeout(()=>{child.kill();server.close()},120000);
+  timer=setTimeout(()=>{child.kill();server.close()},limitMs);
   for(const width of widths){
    errors.length=0;
    const {targetId}=await call('Target.createTarget',{url:'about:blank'}),{sessionId}=await call('Target.attachToTarget',{targetId,flatten:true});

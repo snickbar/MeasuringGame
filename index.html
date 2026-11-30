@@ -7175,7 +7175,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (unwatchProfile) { unwatchProfile(); unwatchProfile = null; }
     const profileId = deviceId;
     // Offline changes waiting to merge are shown straight away, before the server answers.
-    if (offlineProfile.isDirty(profileId) && offlineProfile.local(profileId)) applyProfileData(profileId, offlineProfile.local(profileId));
+    // Not in this same turn: at app start this runs before the room variables further down the page exist, and touching them then stops the whole start-up.
+    if (offlineProfile.isDirty(profileId) && offlineProfile.local(profileId)) setTimeout(() => { if (profileId === deviceId && offlineProfile.isDirty(profileId)) applyProfileData(profileId, offlineProfile.local(profileId)); }, 0);
     unwatchProfile = onValue(ref(db, `profiles/${profileId}`), (snap) => {
       if (profileId !== deviceId) return;
       const shown = offlineProfile.serverSnapshot(profileId, snap.val());

@@ -31,8 +31,8 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 ## Already decided to do at launch (from earlier notes)
 - [ ] Real billing behind the purchase flow (purchases are fake until launch).
 - [ ] Kid-safe ads and a parental gate (the audience is all ages; revive-a-life ads are for solo modes only).
-- [ ] Anti-cheat: lock profiles to their owner.
-- [ ] Offline reconnect test (Quick Game solo must work offline, including airplane mode).
-- [ ] Revisit whether Classic Party should require a second human (see polish-followups.md).
+- [ ] Anti-cheat: lock profiles to their owner (plan and gaps in docs/anti-cheat.md; stage 1 needs Anonymous sign-in turned on in Firebase and the rules checked with the emulator on the owner's PC).
+- [x] Offline reconnect test: `npm run test:offline` opens the app in airplane mode, plays a whole solo Quick Game, reconnects and checks the earned coins are merged once (about 5 minutes).
+- [ ] Revisit whether Classic Party should require a second human (see polish-followups.md). Decided November 30: yes, it needs it, but do it before launch.
 - [ ] Marketing plan: the owner expects marketing to be the roadblock and asked to work on it when the time comes.
 - [ ] Interest in copyrighting the game.
