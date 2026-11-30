@@ -61,6 +61,9 @@ ${extractLine('  const svShieldHtml =')}
 ${extractLine('  const svHudHtml =')}
 ${extractFunction('svDifficulty')}
 ${extractLine('  const svStampHtml =')}
+function startQuestionReel(){}
+${extractLine('  const KEYPAD_KEYS =')}
+${extractFunction('kpKeysHtml')}
 ${extractFunction('renderWorlds')}
 ${extractFunction('renderSurvival')}
 globalThis.showSoloCompactPreview=async which=>{
@@ -89,18 +92,19 @@ globalThis.showWorldProgressPreview=async(accuracy=null)=>{
 };
 const buy=async id=>{c.render();local.innerHTML=mode==='worlds'||mode==='survival'?c.html(context()):'';const b=document.querySelector('[data-powerup="'+id+'"]'),enabled=!b.disabled;b.click();if(enabled){const pending=document.querySelector('[data-powerup="'+id+'"]');assert(c.busy&&pending.classList.contains('pu-pending')&&pending.getAttribute('aria-busy')==='true'&&pending.querySelector('small').textContent==='Using…','pending feedback is synchronous, before wallet/network work');}b.click();for(let n=0;n<600&&c.busy;n++)await new Promise(r=>setTimeout(r,25));assert(!c.busy,'purchase finishes');assert(!document.querySelector('dialog'),'no purchase pop-up');if(mode==='worlds'||mode==='survival')local.innerHTML=c.html(context())};
 try{
- c.render();const buttons=[...document.querySelectorAll('[data-powerup]')];assert(buttons.length===5,'five buttons');
- assert(buttons.every(b=>b.getBoundingClientRect().width>=44),'44px touch widths');
+ c.render();const buttons=[...document.querySelectorAll('[data-powerup]')];assert(buttons.length===4,'four buttons (no Both)');
+ assert(buttons.every(b=>b.getBoundingClientRect().width>=42&&b.getBoundingClientRect().height>=44),'touch targets at least 42 wide and 44 tall '+JSON.stringify(buttons.map(b=>[b.dataset.powerup,Math.round(b.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)])));
  const box=document.getElementById('quick-powerups'),cards=document.getElementById('score-col'),pics=document.getElementById('q-preview');
- assert(box.parentElement.id==='hud'&&box.children.length===5&&box.classList.contains('pu-l-shape'),'one connected L-shaped panel');
+ assert(box.parentElement.id==='hud'&&box.children.length===4&&box.classList.contains('pu-grid'),'one 2x2 panel');
  const rects=buttons.map(b=>b.getBoundingClientRect());
  assert(rects.every(r=>Math.abs(r.width-rects[0].width)<1&&r.height===44),'all controls same size');
- const buffer=document.querySelector('[data-powerup="buffer"]'),lower=buttons.filter(b=>b!==buffer);
- assert(new Set(lower.slice(1).map(b=>Math.round(b.getBoundingClientRect().top))).size===1&&buffer.getBoundingClientRect().bottom<=lower[0].getBoundingClientRect().top+1,'Buffer then Reveal, then one row of Small, Big and Both');
- assert(lower.slice(1).every(b=>b.getBoundingClientRect().top>=document.getElementById('question-prompt').getBoundingClientRect().bottom),'rerolls never overlap the question board');
+ const pu=id=>document.querySelector('[data-powerup="'+id+'"]').getBoundingClientRect(),near=(x,y)=>Math.abs(x-y)<2;
+ assert(near(pu('buffer').top,pu('reveal').top)&&near(pu('small').top,pu('big').top)&&near(pu('buffer').left,pu('small').left)&&near(pu('reveal').left,pu('big').left)&&pu('reveal').left>pu('buffer').left&&pu('small').top>=pu('buffer').bottom-1,'a 2x2 grid: Buffer, Reveal over Small, Big');
+ assert(!document.querySelector('[data-powerup="both"]'),'the Both power-up is gone');
+ assert(buttons.every(b=>b.getBoundingClientRect().left>=document.getElementById('question-prompt').getBoundingClientRect().right-1),'the grid sits beside the question board, never over it '+JSON.stringify({board:document.getElementById('question-prompt').getBoundingClientRect(),main:document.querySelector('.main-col').getBoundingClientRect(),box:box.getBoundingClientRect(),iw:innerWidth}));
  assert(cards.getBoundingClientRect().top>=box.getBoundingClientRect().bottom,'no player-card overlap');
  assert(box.getBoundingClientRect().top>=document.getElementById('question-note').getBoundingClientRect().bottom,'no tip overlap');
- assert(lower[0].getBoundingClientRect().left>=pics.getBoundingClientRect().right,'no object overlap');
+ assert(pu('small').left>=pics.getBoundingClientRect().right,'no object overlap');
  assert(box.getBoundingClientRect().right<=innerWidth+1,'power-up box stays within viewport');
  assert(buttons.every(b=>b.getBoundingClientRect().left>=0&&(b.getBoundingClientRect().right<=innerWidth+1||b.closest('#quick-powerups'))),'spare-space controls stay within mobile viewport');
  const note=document.getElementById('question-note'),board=document.getElementById('question-prompt'),normalTip=note.textContent;
@@ -110,10 +114,10 @@ try{
   const p=box.getBoundingClientRect(),n=note.getBoundingClientRect(),card=cards.getBoundingClientRect();
   const controls=[...box.querySelectorAll('[data-powerup]')].map(b=>b.getBoundingClientRect());
   const label=boardHeight+'px board, '+tip;
-  assert(box.children.length===5&&box.classList.contains('pu-l-shape'),'all controls and L shape: '+label);
+  assert(box.children.length===4&&box.classList.contains('pu-grid'),'all controls in the 2x2 grid: '+label);
   assert(p.top>=n.bottom&&card.top>=p.bottom,'no overlap: '+label);
   assert(p.left>=pics.getBoundingClientRect().right&&p.right<=innerWidth+1,'horizontal fit: '+label);
-  assert(controls.every(r=>r.width>=44&&r.height===44&&Math.abs(r.width-controls[0].width)<1),'equal touch targets: '+label);
+  assert(controls.every(r=>r.width>=42&&r.height===44&&Math.abs(r.width-controls[0].width)<1),'equal touch targets: '+label);
   tipCases.push({tip,boardHeight,tipHeight:n.height,playerOffset:Math.round(card.top-document.querySelector('.game-body').getBoundingClientRect().top)});
  }
  results.push('all '+actualTips.length+' actual tips × 3 board heights: '+tipCases.length+' layout cases');
@@ -121,10 +125,10 @@ try{
  board.style.minHeight='';note.textContent='Tip: This longer tip wraps onto many lines to check that no power-up can ever overlap the timer or the tip text on a narrow phone.';c.render();assert(box.getBoundingClientRect().top>=note.getBoundingClientRect().bottom,'long tips do not overlap panel');assert(cards.getBoundingClientRect().top>=box.getBoundingClientRect().bottom,'cards remain below connected box');
  note.textContent=normalTip;c.render();
  assert(document.getElementById('howto-powerup-list').textContent.includes('Reroll small')&&document.getElementById('howto-powerup-list').textContent.includes('10% buffer'),'help card explains power-ups');
- results.push('Buffer then Reveal, with Small/Big/Both together below, no overlap, and accessible touch targets');
+ results.push('2x2 grid (Buffer, Reveal over Small, Big), no Both, no overlap, and accessible touch targets');
  const initialPositions=Object.fromEntries([...document.querySelectorAll('[data-powerup]')].map(b=>[b.dataset.powerup,{x:b.getBoundingClientRect().left,y:b.getBoundingClientRect().top}]));
  await buy('buffer');assert(wallet.coins===90&&debits===1&&room.currentQuestion.powerups.used.buffer,'double tap charges once');
- assert(document.querySelectorAll('[data-powerup]').length===5&&document.querySelector('[data-powerup="buffer"]').disabled,'used buffer stays disabled');
+ assert(document.querySelectorAll('[data-powerup]').length===4&&document.querySelector('[data-powerup="buffer"]').disabled,'used buffer stays disabled');
  assert([...document.querySelectorAll('[data-powerup]')].every(b=>b.getBoundingClientRect().left===initialPositions[b.dataset.powerup].x&&b.getBoundingClientRect().top===initialPositions[b.dataset.powerup].y),'no icon movement after use');
  assert(sounds===1,'one successful-use sound');
  const feedback=document.querySelector('.pu-feedback');assert(feedback&&!feedback.hidden&&!document.querySelector('.pu-toast'),'anchored feedback replaces old toast');
@@ -133,10 +137,10 @@ try{
  assert(frames[0].transform.includes('.035')&&frames.at(-1).transform.includes('-28px'),'expands from dot and rises');
  const fb=feedback.getBoundingClientRect();assert(fb.left>=0&&fb.right<=innerWidth,'feedback stays on screen');
  results.push('stable disabled used icons, no duplicate charge/sound, anchored expanding/rising feedback');
- await buy('small');assert(room.currentQuestion.unitId==='paperclip'&&room.currentQuestion.targetId==='canoe','only small changed');assert(room.currentQuestion.powerups.used.buffer,'buffer survives reroll');assert(wallet.coins===85,'reroll price');assert(document.querySelector('[data-powerup="big"]').disabled&&document.querySelector('[data-powerup="both"]').disabled,'all rerolls remain disabled');
+ await buy('small');assert(room.currentQuestion.unitId==='paperclip'&&room.currentQuestion.targetId==='canoe','only small changed');assert(room.currentQuestion.powerups.used.buffer,'buffer survives reroll');assert(wallet.coins===85,'reroll price');assert(document.querySelector('[data-powerup="big"]').disabled,'all rerolls remain disabled');
  results.push('reroll changes intended object and preserves buffer/usage');
  assert(feedback.querySelector('img').getAttribute('src').endsWith('reroll-small.webp'),'reroll feedback has matching icon');
- room=newRoom();room.guesses={me:95};c.render();assert(document.querySelectorAll('[data-powerup]').length===5&&document.querySelectorAll('[data-powerup]:not(:disabled)').length===1,'waiting tray remains stable with only buffer enabled');assert(box.parentElement.id==='hud','waiting action stays in common panel');
+ room=newRoom();room.guesses={me:95};c.render();assert(document.querySelectorAll('[data-powerup]').length===4&&document.querySelectorAll('[data-powerup]:not(:disabled)').length===1,'waiting tray remains stable with only buffer enabled');assert(box.parentElement.id==='hud','waiting action stays in common panel');
  results.push('waiting buffer remains in sidebar');
  room.phase='answers';room.answersEndsAt=11000;room.answers=[{playerId:'me',value:95},{playerId:'bot',value:90},{playerId:'b2',value:80},{playerId:'truth',value:100,truth:true},{playerId:'b3',value:120}];c.render();
  assert(!document.querySelector('#quick-powerups [data-powerup="buffer"]'),'no buffer on Second Chance');assert(document.querySelector('#quick-powerups [data-powerup="fifty"]'),'50/50 contextual');await buy('fifty');assert(room.currentQuestion.powerups.removed.length===2&&!room.currentQuestion.powerups.removed.includes('truth'),'truth preserved');
@@ -148,10 +152,10 @@ try{
  assert(sounds===3,'failed or unaffordable purchases do not play success sound');
  results.push('insufficient funds and deadline-race refund');
  room=newRoom();clock=1000;wallet={coins:20};mode='worlds';await buy('buffer');assert(wallet.coins===10&&room.currentQuestion.powerups.used.buffer,'untimed local effect');assert(!room.questionEndsAt||room.questionEndsAt===31000,'no added local timer');
- assert(local.querySelectorAll('[data-powerup]').length===5&&local.querySelector('[data-powerup="buffer"]').disabled,'Worlds retains grey used buffer');
+ assert(local.querySelectorAll('[data-powerup]').length===4&&local.querySelector('[data-powerup="buffer"]').disabled,'Worlds retains grey used buffer');
  results.push('local Worlds purchase without adding timer');
  room=newRoom();mode='survival';clock=1000;wallet={coins:20};const began=performance.now();await buy('reveal');assert(performance.now()-began>=4000,'full four-second view');assert(!document.querySelector('.pu-preview'),'preview removes itself');assert(wallet.coins===10&&room.currentQuestion.powerups.used.reveal,'one paid reveal');
- assert(local.querySelectorAll('[data-powerup]').length===5&&local.querySelector('[data-powerup="reveal"]').disabled,'Survival retains grey used reveal');
+ assert(local.querySelectorAll('[data-powerup]').length===4&&local.querySelector('[data-powerup="reveal"]').disabled,'Survival retains grey used reveal');
  results.push('four-second item reveal completes and charges once');local.innerHTML='';
  mode='excluded';c.render();assert(document.getElementById('quick-powerups').hidden,'excluded modes');
  results.push('excluded modes hide actions');

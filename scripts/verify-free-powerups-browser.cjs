@@ -61,7 +61,7 @@ srv.listen(0, async () => {
   try { await p.waitForFunction(() => window.T, null, { timeout: 5000 }); } catch (e) { fail('page did not start: ' + errors[0]); process.exit(1); }
   const T = (fn, ...a) => p.evaluate(([f, args]) => window.T[f](...args), [fn, a]);
   // 1) 3 coins: every power-up costs more, so each one is free with an ad
-  for (const id of ['small', 'big', 'both', 'buffer', 'reveal']) { const v = await T('btn', id); check(v && v.free === 'true' && v.hasTag && /Free/.test(v.text) && !v.disabled && /free with a short ad/.test(v.label), `${id}: 3 coins -> green Free tag, tappable`); }
+  for (const id of ['small', 'big', 'buffer', 'reveal']) { const v = await T('btn', id); check(v && v.free === 'true' && v.hasTag && /Free/.test(v.text) && !v.disabled && /free with a short ad/.test(v.label), `${id}: 3 coins -> green Free tag, tappable`); }
   // 2) the Free tag fits inside its button
   const fit = await p.evaluate(() => [...document.querySelectorAll('[data-powerup]')].every((b) => { const t = b.querySelector('.pu-free').getBoundingClientRect(), r = b.getBoundingClientRect(); return t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= r.bottom + 0.5; }));
   check(fit, 'the Free tag fits inside every button');
@@ -79,8 +79,8 @@ srv.listen(0, async () => {
   check(s.ads === 1 && s.coins === 3 && !s.used.reroll && s.receipts.length === 0, 'an ad that does not finish uses nothing and leaves no receipt');
   // 6) enough coins: normal purchase, no ad
   await T('set', { fresh: true, adResult: true, coins: 20 }); await T('draw');
-  v = await T('btn', 'both'); check(v.free === 'false' && !v.hasTag && /10/.test(v.text), 'with enough coins the price shows, no Free tag');
-  await T('click', 'both'); s = await T('state');
+  v = await T('btn', 'buffer'); check(v.free === 'false' && !v.hasTag && /10/.test(v.text), 'with enough coins the price shows, no Free tag');
+  await T('click', 'buffer'); s = await T('state');
   check(s.ads === 0 && s.coins === 10 && s.receipts[0].cost === 10 && !s.receipts[0].ad, 'an affordable power-up still costs its coins and shows no ad');
   // 7) mix: 6 coins -> 5-coin rerolls cost coins, 10-coin ones are free
   await T('set', { fresh: true, coins: 6 }); await T('draw');

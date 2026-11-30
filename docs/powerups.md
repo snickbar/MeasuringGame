@@ -2,7 +2,7 @@
 
 Power-ups are available in Quick Game (solo, with bots), Worlds, and Survival. Party, Daily Challenge, and Monthly Challenge—including practice—do not offer them. They are bought for the current question, with no inventory.
 
-Quick Game keeps all five controls in one connected L-shaped panel: Buffer in the raised upper-right cell, with Reveal, Small, Big, and Both across the bottom. Every control uses the same compact dimensions (at least 44 pixels wide and 44 pixels tall). The shared background spans the gap beside the objects and the space above the player cards. It is anchored below the actual tip; taller tips move the panel safely down rather than overlapping it. The player cards reserve only the space beneath the panel's bottom row. Used or ineligible controls disappear, and the panel becomes a simple row when no raised Buffer cell is needed. Tapping immediately purchases and uses the action; unaffordable actions are disabled. Explanations and prices live in the Power-ups card in How to Play. Worlds and Survival retain their compact row and existing untimed flow without adding Second Chance; purchases there are also immediate.
+Quick Game keeps its four controls in one 2x2 grid beside the question board: Buffer and Reveal on the top row, Small and Big under them (the Both reroll was removed). Every control uses the same compact dimensions (at least 44 pixels wide and 44 pixels tall). It is anchored below the actual tip; taller tips move the panel safely down rather than overlapping it. The player cards reserve only the space beneath the panel's bottom row. Used or ineligible controls disappear, and the panel becomes a single button when only one is left. Tapping immediately purchases and uses the action; unaffordable actions are disabled. Explanations and prices live in the Power-ups card in How to Play. Worlds and Survival retain their compact row and existing untimed flow without adding Second Chance; purchases there are also immediate.
 
 Prices are centralized in `anim/powerups.mjs` and remain adjustable:
 
@@ -10,7 +10,6 @@ Prices are centralized in `anim/powerups.mjs` and remain adjustable:
 | --- | ---: | --- |
 | Reroll small | 5 | Replace the smaller object |
 | Reroll big | 5 | Replace the larger object |
-| Reroll both | 10 | Replace both objects |
 | 10% buffer | 10 | Move the guess toward the answer by 10% of the answer, capped at exact |
 | Item reveal | 10 | One four-second relative-size preview, without measurements |
 | 50/50 | 2 | Remove choices while retaining a correct and an incorrect alternative |
@@ -25,6 +24,6 @@ Purchases debit a profile transaction, save a receipt, and validate the question
 
 Run `npm test` for measurement/prompt checks, power-up rules, wallet idempotency, actual host scoring, and actual Worlds rewards/history. Run `npm run sync-www` to refresh the generated Android input.
 
-Run `node scripts/verify-powerups-browser.cjs` for the isolated Chromium controller check (Windows Chrome by default, or set `CHROME_PATH`). It uses actual emulated 320, 390, and 430 pixel mobile viewports and real animation frames. It checks one connected L-shaped panel, equal control sizes, one raised cell and four across the bottom, no overlap with tips/objects/cards, long tips, tall boards, help content, immediate purchases, double taps, phase rules, refunds, untimed modes, four-second reveal, and recovery. The wallet and room are isolated in memory. A live Firebase and native Android smoke test remains appropriate before merging.
+Run `node scripts/verify-powerups-browser.cjs` for the isolated Chromium controller check (Windows Chrome by default, or set `CHROME_PATH`). It uses actual emulated 320, 390, and 430 pixel mobile viewports and real animation frames. It checks one 2x2 panel, equal control sizes, Buffer/Reveal over Small/Big, no Both, no overlap with tips/objects/cards, long tips, tall boards, help content, immediate purchases, double taps, phase rules, refunds, untimed modes, four-second reveal, and recovery. The wallet and room are isolated in memory. A live Firebase and native Android smoke test remains appropriate before merging.
 
 The separate welcome/account achievements and end-of-game coin-screen plan are not implemented by this change.

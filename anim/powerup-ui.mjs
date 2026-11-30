@@ -50,7 +50,7 @@ export function createPowerupController(ports) {
   }
   function visibleIds(c) {
     if (!c?.q) return [];
-    if (c.phase === 'question') return ['small', 'big', 'both', 'buffer', 'reveal'];
+    if (c.phase === 'question') return ['small', 'big', 'buffer', 'reveal'];
     return c.phase === 'answers' ? ['fifty'] : [];
   }
   function button(id, compact, c) {
@@ -91,7 +91,8 @@ export function createPowerupController(ports) {
     const col = document.querySelector('.hud-timer-col'), main = document.querySelector('.main-col');
     const body = document.querySelector('.game-body');
     const raised = available.includes('buffer') && available.length > 1;
-    const lower = ['reveal', 'small', 'big', 'both', 'fifty'].filter(id => available.includes(id));
+    // Buffer and Reveal on the top row, Small and Big under them: a 2x2 block that sits wholly in the score column.
+    const lower = ['reveal', 'small', 'big', 'fifty'].filter(id => available.includes(id));
     const ordered = raised ? ['buffer', ...lower] : available;
     const content = ordered.map(id => button(id, false, c)).join('');
     // The same buttons in the same place, with every box they are placed from where it was: nothing to redo.
@@ -102,26 +103,21 @@ export function createPowerupController(ports) {
     const hudRect = hud.getBoundingClientRect(), colRect = col.getBoundingClientRect();
     const mainRect = main.getBoundingClientRect(), sideRect = side.getBoundingClientRect();
     const width = sideRect.right - mainRect.right - 6;
-    // Keep Small, Big and Both together; wrapping Both added an unwanted row.
-    const columns = 3;
+    // Four buttons make a 2x2 block (two columns, 44px rows) in the score column beside the question board.
+    const columns = 2, rows = 2;
     const cell = Math.max(44, (width - 10) / 4);
+    // The blackboard reaches a little way into the score column, so the grid starts where the board ends (never over it).
+    const boardRight = document.getElementById('question-prompt')?.getBoundingClientRect().right || 0;
+    const gridLeft = Math.max(mainRect.right + 6, boardRight + 2), gridWidth = Math.max(0, sideRect.right + 6 - gridLeft); // 6px past the cards' edge buys 42px-wide buttons
     const top = raised ? colRect.bottom + 6 : body.getBoundingClientRect().top + 4;
-    // Buffer and Reveal fit below the timer. The wider reroll row starts only
-    // after the question board ends, so it never covers question text/artwork.
-    const board = document.getElementById('question-prompt');
-    const spacer = raised ? Math.max(0, (board?.getBoundingClientRect().bottom || top) + 4 - (top + 90)) : 0;
-    const panelHeight = raised ? 136 + spacer : 48;
+    const panelHeight = raised ? rows * 44 + 4 : 48;
     tray.innerHTML = content;
-    tray.classList.toggle('pu-l-shape', raised);
+    tray.classList.toggle('pu-grid', raised);
     tray.classList.remove('pu-narrow');
     tray.style.setProperty('--pu-columns', columns);
-    tray.style.setProperty('--pu-lower-rows', Math.ceil(3 / columns));
-    tray.style.setProperty('--pu-spacer', `${spacer}px`);
     tray.style.setProperty('--pu-height', `${panelHeight}px`);
-    tray.style.setProperty('--pu-indent', `${(columns - 1) / columns * 100}%`);
-    tray.style.setProperty('--pu-lower-top', `${90 + spacer}px`);
-    tray.style.width = `${available.length === 1 ? cell + 4 : width}px`;
-    tray.style.left = `${(available.length === 1 ? sideRect.right - cell - 4 : mainRect.right + 6) - hudRect.left}px`;
+    tray.style.width = `${available.length === 1 ? cell + 4 : raised ? gridWidth : width}px`;
+    tray.style.left = `${(available.length === 1 ? sideRect.right - cell - 4 : raised ? gridLeft : mainRect.right + 6) - hudRect.left}px`;
     tray.style.top = `${top - hudRect.top}px`;
     tray.hidden = false;
     side.style.paddingTop = `${Math.max(0, top + panelHeight - body.getBoundingClientRect().top + 6)}px`;
@@ -245,7 +241,7 @@ export function createPowerupController(ports) {
       successSound();
       if (id === 'reveal') await preview(previewImages);
       if (c.mode === 'quick') await settle(owner, operation, true);
-      const result = { small: 'Small object replaced', big: 'Big object replaced', both: 'Both objects replaced', buffer: '10% buffer ready for your result!', reveal: 'Size preview complete', fifty: 'Wrong choices removed' }[id];
+      const result = { small: 'Small object replaced', big: 'Big object replaced', buffer: '10% buffer ready for your result!', reveal: 'Size preview complete', fifty: 'Wrong choices removed' }[id];
       say(result + (REROLLS.includes(id) && c.mode === 'quick' ? ' · timer restarted' : ''), origin, id);
     } catch (err) {
       // A network failure can leave an acknowledged debit or room write uncertain.

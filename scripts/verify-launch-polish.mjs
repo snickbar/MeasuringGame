@@ -19,11 +19,11 @@ const objects=Array.from({length:120},(_,i)=>({id:String(i),mm:i+1})),q={unitId:
 const allowed=(u,t)=>(Number(u.id)+Number(t.id))%3===0;
 // Preserve every valid choice and its order while reducing single-object searches.
 const legacy=kind=>objects.flatMap(u=>objects.filter(t=>!(kind==='big'?u.id!==q.unitId:u.id===q.unitId)&&!(kind==='small'?t.id!==q.targetId:t.id===q.targetId)&&u.id!==t.id&&u.mm<t.mm&&allowed(u,t)).map(t=>[u,t]));
-for(const kind of ['small','big','both']) {
+for(const kind of ['small','big']) {
   assert.deepEqual(replacementPairs(q,kind,objects,allowed),legacy(kind));
   assert.deepEqual(await replacementPairsResponsive(q,kind,objects,allowed,async()=>{}),legacy(kind));
 }
-assert.deepEqual(await replacementPairsResponsive(q,'both',objects,undefined,async()=>{}),replacementPairs(q,'both',objects),'optional eligibility filter stays optional');
+assert.deepEqual(await replacementPairsResponsive(q,'small',objects),replacementPairs(q,'small',objects),'optional eligibility filter stays optional');
 let owner='one',clock=0;
 const classes=()=>{const values=new Set();return {add:k=>values.add(k),has:k=>values.has(k),contains:k=>values.has(k)}};
 const star=()=>({classList:classes(),style:{setProperty(){}}});

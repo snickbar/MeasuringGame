@@ -11,10 +11,7 @@
 .pu-button:not(:disabled){box-shadow:inset 0 0 0 1px #cbb78e66;background:linear-gradient(#fffdf5,#f4ecd9)}
 .pu-button:not(:disabled):active{box-shadow:inset 0 2px 4px #80633c55;filter:brightness(.94)}
 .pu-button.pu-pending{opacity:1;filter:none;box-shadow:inset 0 0 0 2px #9882ba;background:#eee5fa}
-#quick-powerups.pu-l-shape{grid-template-columns:repeat(var(--pu-columns,3),minmax(0,1fr));grid-template-rows:44px 44px var(--pu-spacer,0px) repeat(var(--pu-lower-rows,1),44px);height:var(--pu-height,136px);clip-path:polygon(var(--pu-indent,66.667%) 0,100% 0,100% 100%,0 100%,0 var(--pu-lower-top,90px),var(--pu-indent,66.667%) var(--pu-lower-top,90px))}
-#quick-powerups.pu-l-shape .pu-button:first-child{grid-column:var(--pu-columns,3);grid-row:1}
-#quick-powerups.pu-l-shape .pu-button:nth-child(2){grid-column:var(--pu-columns,3);grid-row:2}
-#quick-powerups.pu-l-shape .pu-button:nth-child(n+3){grid-row:4}
+#quick-powerups.pu-grid{grid-template-columns:repeat(var(--pu-columns,2),minmax(0,1fr));grid-template-rows:repeat(2,44px);height:var(--pu-height,92px);row-gap:2px;column-gap:2px;padding:0}
 #quick-powerups .pu-button.pu-pending{background:#eee5fa}
 #quick-powerups .pu-button{font-size:9.5px}
 #quick-powerups .pu-button>img{width:22px;height:22px}

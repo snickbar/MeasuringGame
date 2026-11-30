@@ -21,7 +21,7 @@ const solo = { settings:{solo:true}, players:{me:{}, bot:{isBot:true}} };
 assert(quickEligible(solo,'me',true));
 for (const room of [{...solo,settings:{}},{...solo,players:{...solo.players,human:{}}},{}]) assert(!quickEligible(room,'me',true));
 assert(!quickEligible(solo,'me',false));
-assert.deepEqual(availablePowerups({},'question'),['small','big','both','buffer','reveal']);
+assert.deepEqual(availablePowerups({},'question'),['small','big','buffer','reveal']);
 assert.deepEqual(availablePowerups({},'question',true),['buffer']);
 assert.deepEqual(availablePowerups({},'answers'),['fifty']);
 assert.deepEqual(availablePowerups({powerups:{used:{reroll:true,buffer:true,reveal:true}}},'question'),[]);
@@ -38,7 +38,7 @@ const duplicateRemoved=eliminationChoices(tiedTruth,'me',100);
 assert.equal(duplicateRemoved.length,1);assert(['c','d'].includes(duplicateRemoved[0]));
 const objects = [1,2,3,4,5].map(n=>({id:String(n),mm:n}));
 const q={unitId:'2',targetId:'4'};
-for (const kind of ['small','big','both']) for(const [u,t] of replacementPairs(q,kind,objects)) {
+for (const kind of ['small','big']) for(const [u,t] of replacementPairs(q,kind,objects)) {
   assert(u.mm<t.mm);
   assert.equal(u.id===q.unitId,kind==='big'); assert.equal(t.id===q.targetId,kind==='small');
 }

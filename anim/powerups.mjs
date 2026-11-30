@@ -2,12 +2,11 @@
 export const POWERUPS = Object.freeze({
   small: { label: 'Small', name: 'Reroll small', cost: 5, icon: 'reroll-small', description: 'Replace the smaller object. One reroll per question; your timer starts fresh.' },
   big: { label: 'Big', name: 'Reroll big', cost: 5, icon: 'reroll-big', description: 'Replace the larger object. One reroll per question; your timer starts fresh.' },
-  both: { label: 'Both', name: 'Reroll both', cost: 10, icon: 'reroll-both', description: 'Replace both objects. One reroll per question; your timer starts fresh.' },
   buffer: { label: 'Buffer', name: '10% buffer', cost: 10, icon: 'percentage-buffer', description: 'Move your guess toward the answer by up to 10% of the correct answer, stopping at exact. All rewards use your improved guess. It stays hidden until results.' },
   reveal: { label: 'Reveal', name: 'Item reveal', cost: 10, icon: 'item-reveal', description: 'See the objects at their relative sizes for four seconds, once this question. No measurements are shown. The game timer keeps running.' },
   fifty: { label: '50/50', name: '50/50', cost: 2, icon: 'fifty-fifty', description: 'Remove half the available choices where possible. The correct answer stays, and at least two choices remain.' },
 });
-export const REROLLS = ['small', 'big', 'both'];
+export const REROLLS = ['small', 'big'];
 export function bufferedGuess(raw, answer, active) {
   if (!active || !Number.isFinite(raw) || !(answer > 0)) return raw;
   if (Math.abs(answer - raw) <= answer * 0.1) return answer;
@@ -47,16 +46,9 @@ export function replacementPairs(q, kind, objects, allowed = () => true) {
   return out;
 }
 
-// Yield between expensive chunks so the pending state and keypad keep painting.
-export async function replacementPairsResponsive(q, kind, objects, allowed = () => true, yieldFrame = () => new Promise(resolve => requestAnimationFrame(resolve))) {
-  if (kind !== 'both') return replacementPairs(q, kind, objects, allowed);
-  const out = [], units = objects.filter(u => u.id !== q.unitId), targets = objects.filter(t => t.id !== q.targetId);
-  let yieldedAt = performance.now();
-  for (const u of units) {
-    for (const t of targets) if (u.id !== t.id && u.mm < t.mm && allowed(u, t)) out.push([u, t]);
-    if (performance.now() - yieldedAt >= 8) { await yieldFrame(); yieldedAt = performance.now(); }
-  }
-  return out;
+// Small and Big each search only one side of the pair, so this is quick; it stays async so callers can await it.
+export async function replacementPairsResponsive(q, kind, objects, allowed = () => true) {
+  return replacementPairs(q, kind, objects, allowed);
 }
 // Idempotent wallet mutations. A receipt also makes an interrupted purchase recoverable.
 export function debitPowerup(profile, id, receipt) {
