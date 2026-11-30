@@ -37,7 +37,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='toy-box')files.push('stories/toy-cubes-short-v2.webp','refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');
   if(scene==='house')files.push('refined/mouse-cheese-walk.webp','fridge-clean-v2.webp','fridge-magnets-v2.webp');
-  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v2.webp');
+  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v2.webp',...Array.from({length:3},(_,i)=>`stories/kitchen-foam-v1-${i}.webp`));
   if(scene==='wheels')files.push('stories/rider.webp','stories/launch-props.webp');
   if(scene==='toy-box')files.push('stories/jack.webp','stories/jack-lid-open-v2.webp');
   if(scene==='toy-box')files.push('stories/playroom-shelf.webp');
@@ -122,6 +122,8 @@ export function decorateHomePart(scene, img, q, extras) {
     const tab=document.createElement('div');tab.className=img.className+' hs-can-tab';tab.style.cssText=img.style.cssText;
     img.className='hs-can-tab-picture';img.removeAttribute('style');tab.appendChild(img);
     const mouth=document.createElement('div');mouth.className='hs-can-mouth';mouth.style.cssText='left:35%;top:36%';tab.appendChild(mouth);
+    const foam=document.createElement('div');foam.className='hs-can-foam';mouth.appendChild(foam);
+    for(let i=0;i<3;i++){const pose=extras.get(`stories/kitchen-foam-v1-${i}.webp`).cloneNode();pose.alt='';pose.className='hs-soda-foam-pose hs-soda-foam-'+i;foam.appendChild(pose);}
     for(let i=0;i<12;i++){
       const bubble=document.createElement('i');bubble.className='hs-soda-bubble';bubble.style.setProperty('--bi',i);bubble.style.setProperty('--bubble-dx',((i%7-3)*140)+'%');bubble.style.setProperty('--bubble-rise',-(850+i%4*180)+'%');mouth.appendChild(bubble);
     }
