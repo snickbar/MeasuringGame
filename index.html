@@ -5962,6 +5962,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import {
     initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, GoogleAuthProvider, signInWithCredential, onAuthStateChanged, signOut as firebaseSignOut
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+  import * as authModule from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyB3RTyL0yxNExF8SuoabHy5MDCcb8kG4X8",
@@ -5986,7 +5987,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let dbConnected = null; // null until Firebase reports; set from .info/connected below
   const isOffline = () => (typeof navigator !== "undefined" && navigator.onLine === false) || dbConnected === false;
   // One short line saying how this phone sees its connection and account, shown on the save pill and in claim errors so a stuck save can be diagnosed.
-  const syncDiag = () => { try { return `db:${dbConnected === null ? "?" : dbConnected ? "on" : "off"} net:${navigator.onLine ? "on" : "off"} acct:${auth?.currentUser ? "in" : "guest"} dirty:${offlineProfile.isDirty(deviceId) ? 1 : 0} ${profileSizeDiag()}`; } catch (e) { return ""; } };
+  const syncDiag = () => { try { return `db:${dbConnected === null ? "?" : dbConnected ? "on" : "off"} net:${navigator.onLine ? "on" : "off"} acct:${realUser(auth?.currentUser) ? "in" : "guest"} dirty:${offlineProfile.isDirty(deviceId) ? 1 : 0} ${profileSizeDiag()}`; } catch (e) { return ""; } };
   // A profile that grows without limit makes every save and every reconnect re-send it all; this shows the size and the three biggest parts.
   const profileSizeDiag = () => { try { const p = myProfile || {}, sizes = Object.entries(p).map(([k, v]) => [k, JSON.stringify(v ?? null).length]).sort((a, b) => b[1] - a[1]); const total = sizes.reduce((n, x) => n + x[1], 0); return `size:${Math.round(total / 1024)}KB (${sizes.slice(0, 3).map(([k, n]) => k + " " + Math.round(n / 1024) + "KB").join(", ")})`; } catch (e) { return ""; } };
   // Read-modify-save for the profile without a transaction: apply fn to the current copy and send only what changed.
@@ -6098,7 +6099,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // priming bug earlier in this project's history. Sign-in simply not
   // working is an acceptable failure mode; the whole app not working is not.
   let auth = null;
-  if (isNativeApp) {
+  // The hidden "anonymous" sign-in (used only to prove which device owns a guest profile) is NOT a player account:
+  // everything that asks "is somebody signed in with Google?" goes through this.
+  function realUser(u) { return u && !u.isAnonymous ? u : null; }
+  {
     try {
       auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
     } catch (err) {
@@ -6949,7 +6953,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Do not mint a guest reward while a persisted Google session is still
       // restoring. Guest play itself remains available immediately.
       await starterAuthReady;
-      const user = auth?.currentUser;
+      const user = realUser(auth?.currentUser);
       if (user && user.uid !== profileId) return;
       const connected = user?.uid === profileId && user.providerData?.some(p => p.providerId === "google.com");
       let awarded = [];
@@ -11026,8 +11030,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // (which does repoint it, inside signInWithGoogle()). Fixed by doing
     // the same repoint here. A pending guest upgrade is resumed first;
     // ordinary session restores do not repeat the merge.
-    onAuthStateChanged(auth, async (user) => {
+    onAuthStateChanged(auth, async (rawUser) => {
+      const user = realUser(rawUser);
       resolveStarterAuth?.();
+      if (!user && !authFlowInProgress) setTimeout(() => { void claimGuestOwner(); }, 3000);
       accountUser = user;
       renderAccountUi();
       // Skip while an explicit sign-in/out is already running: signInCredential
@@ -11061,7 +11067,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             accountUser = null; renderAccountUi(); return;
           }
         }
-        if (auth.currentUser?.uid !== user.uid || authFlowInProgress) return;
+        if (realUser(auth.currentUser)?.uid !== user.uid || authFlowInProgress) return;
       }
       const targetId = user ? user.uid : localDeviceId;
       if (targetId !== deviceId) {
@@ -11079,6 +11085,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderCoinBalance();
     });
   }
+
+  // ---- Owner claim (anti-cheat stage 1) ----
+  // A guest profile is `profiles/<localDeviceId>`. The first time a device is online it signs in with Firebase's hidden anonymous sign-in
+  // (no screen, no info, nothing to type) and records `owners/<localDeviceId> = its anonymous uid`. Later, rules can say "only the owner may write
+  // this profile". Joining a party room never needs this. It never blocks play: offline, switched off in the console, or any error = skip quietly.
+  const OWNER_UID_KEY = "mg_owner_uid";
+  let ownerClaimBusy = false, ownerClaimNote = "";
+  async function claimGuestOwner() {
+    if (!auth || ownerClaimBusy || authFlowInProgress || isOffline() || realUser(auth.currentUser)) return;
+    if (typeof authModule.signInAnonymously !== "function") return;
+    if (!/^[a-f0-9]{32}$/.test(String(localDeviceId || ""))) return;
+    ownerClaimBusy = true;
+    try {
+      let user = auth.currentUser;
+      if (!user) { user = (await authModule.signInAnonymously(auth)).user; }
+      if (!user || !user.isAnonymous || authFlowInProgress || realUser(auth.currentUser)) return;
+      let cached = ""; try { cached = localStorage.getItem(OWNER_UID_KEY) || ""; } catch (e) {}
+      if (cached === user.uid) { ownerClaimNote = "owner ok"; return; }
+      const ownerRef = ref(db, `owners/${localDeviceId}`);
+      const existing = (await get(ownerRef)).val();
+      if (existing && existing !== user.uid) { ownerClaimNote = "owned by another sign-in"; console.warn("[measuring-game] This profile is already claimed by another anonymous sign-in"); return; }
+      if (!existing) await set(ownerRef, user.uid);
+      try { localStorage.setItem(OWNER_UID_KEY, user.uid); } catch (e) {}
+      ownerClaimNote = "owner ok";
+    } catch (err) {
+      ownerClaimNote = "claim skipped";
+      console.info("[measuring-game] Owner claim skipped", err && (err.code || err.message));
+    } finally { ownerClaimBusy = false; }
+  }
+  window.addEventListener("online", () => setTimeout(() => { void claimGuestOwner(); }, 4000));
 
   function confirmAccountProgress(account){return new Promise(resolve=>{
     const dialog=document.createElement('dialog');dialog.className='cozy-dialog';dialog.setAttribute('aria-label','Use saved Google progress');
@@ -11148,6 +11184,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } finally {
       authFlowInProgress = false;
       walletAuthReady = true;
+      setTimeout(() => { void claimGuestOwner(); }, 3000);
       try { syncHomeScreenPrefs(); } catch (e) {}
       renderCoinBalance();
     }

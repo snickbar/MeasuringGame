@@ -53,6 +53,14 @@
         }
       }
     },
+    "owners": {
+      ".read": false,
+      ".write": false,
+      "$id": {
+        ".read": "auth != null && $id.matches(/^[a-f0-9]{32}$/)",
+        ".write": "auth != null && $id.matches(/^[a-f0-9]{32}$/) && !data.exists() && newData.val() === auth.uid"
+      }
+    },
     "codes": {
       ".read": false,
       ".write": false,
