@@ -41,8 +41,6 @@ const script=String.raw`(async()=>{
  q('[data-avatar-sort="newest"]').click();await wait(200);
  out.newest={title:state().groups[state().groups.length-1],ids:srcs(state().groups.length-1).slice(0,3)};
  q('[data-avatar-sort="newest"]').click();await wait(200);out.oldestTitle=state().groups.at(-1);
- q('[data-avatar-sort="next"]').click();await wait(200);
- out.next={title:state().groups.at(-1),tags:state().tags,ids:srcs(state().groups.length-1).slice(0,4)};
  q('#collection-hide-switch').click();await wait(200);
  out.hidden=state().tiles;
  return JSON.stringify(out);
@@ -51,7 +49,7 @@ runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializ
  await evaluate("new Promise(r=>{const t=()=>document.getElementById('home-screen')?.classList.contains('active')?r(true):setTimeout(t,50);t()})");
  await evaluate('new Promise(r=>setTimeout(r,800))');
  const out=JSON.parse(await evaluate(script));
- assert(out.start.chips.length===4&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips.slice(1).join()==='Level,Newest,Next level','Rarity starts on: '+JSON.stringify(out.start.chips));
+ assert(out.start.chips.length===3&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips.slice(1).join()==='Level,Newest','Rarity starts on: '+JSON.stringify(out.start.chips));
  assert(!out.start.chips.some(c=>/Owned|Locked/.test(c)),'Owned and Locked chips are gone');
  assert(/Favorites/.test(out.start.groups[0]),'Favorites on top: '+JSON.stringify(out.start.groups));
  assert(/Default/.test(out.start.groups[1])&&/Ultra/.test(out.start.groups.at(-1)),'Rarity starts common to ultra-rare: '+JSON.stringify(out.start.groups));
@@ -66,7 +64,6 @@ runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializ
  const keys=[...source.slice(source.indexOf('const AVATAR_TIERS'),source.indexOf('};',source.indexOf('const AVATAR_TIERS'))).matchAll(/^\s+(av\d+): "/gm)].map(m=>m[1]);
  assert(out.newest.title.startsWith('Newest first')&&out.newest.ids[0]===keys.at(-1)&&out.newest.ids[1]===keys.at(-2),'Newest puts the last added first, locked ones included: '+JSON.stringify(out.newest));
  assert(out.oldestTitle.startsWith('Oldest first'),'second tap on Newest flips it: '+out.oldestTitle);
- assert(out.next.title.startsWith('Closest to leveling up')&&out.next.ids.slice(0,3).join()===[B,A,C].join()&&out.next.tags.slice(2,5).join()==='10 to go,12 to go,30 to go','Next level: closest to leveling up first, then others: '+JSON.stringify(out.next));
  assert(out.hidden>0&&out.hidden<out.level.tiles,'Hide undiscovered still hides locked avatars: '+out.hidden+' of '+out.level.tiles);
  // favorites appear on top AND in their normal place
  const dupes=out.levelAll.filter(x=>out.levelFav.includes(x));

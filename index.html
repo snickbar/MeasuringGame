@@ -891,11 +891,10 @@ if (location.protocol === "file:") {
   #collection-content .bot-looks .bot-looks-seg { align-self: stretch; justify-self: auto; gap: 3px; padding: 2px; border-radius: 13px; }
   #collection-content .bot-looks .bot-looks-opt { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 0 4px; justify-content: center; gap: 4px; font-size: 13px; }
   #collection-content .bot-looks .bot-looks-opt svg { width: 14px; height: 14px; }
-  #collection-content .collection-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; padding: 0; }
+  #collection-content .collection-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 6px; margin: 0 0 10px; padding: 0; }
   #collection-content .collection-head { grid-auto-rows: 56px; }
-  #collection-content .collection-head .ach-hide-box { grid-column: span 2; }
   #collection-content .collection-head > * { box-sizing: border-box; height: 100%; min-height: 0; margin: 0; }
-  #collection-content .collection-head .coll-chip { padding: 0 6px; font-size: 15px; }
+  #collection-content .collection-head .coll-chip { padding: 0 3px; font-size: 14px; }
   #collection-content .collection-head .items-stat-box { padding: 4px 6px; }
   #collection-content .collection-head button.items-stat-box.ach-hide-box { gap: 3px; }
   .coll-chip .coll-arrow { margin-left: 4px; font-size: 13px; }
@@ -18318,10 +18317,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const GACHA_TIER_ORDER = ["default", "common", "rare", "ultra"];
   const GACHA_TIER_DISPLAY_LABELS = { default: "Default", common: "Common", rare: "Rare", ultra: "Ultra-rare" };
   const GACHA_TIER_DOT_COLORS = { default: "#8a9a6f", common: "#7a8fa6", rare: "#9a6fc1", ultra: "#d9a441" };
-  // Sorting: one of Rarity / Level / Newest / Next level is active; tapping the active one flips its direction. Rarity starts common -> ultra-rare (asc); the others start with the high end first (desc).
+  // Sorting: one of Rarity / Level / Newest is active; tapping the active one flips its direction. Rarity starts common -> ultra-rare (asc); the others start with the high end first (desc).
   let collectionSort = "rarity";
-  const COLLECTION_SORTS = ["rarity", "level", "newest", "next"];
-  const collectionDir = { rarity: "asc", level: "desc", newest: "desc", next: "desc" };
+  const COLLECTION_SORTS = ["rarity", "level", "newest"];
+  const collectionDir = { rarity: "asc", level: "desc", newest: "desc" };
   let collectionHideLocked = false;
   let stopCollectionLazy = () => {}; // stops waking the previous grid's pictures when the grid is drawn again
   try { collectionHideLocked = localStorage.getItem("mg_coll_hide") === "1"; } catch (e) {}
@@ -18354,14 +18353,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const hideSwitch = `<button type="button" id="collection-hide-switch" class="items-stat-box ach-hide-box${collectionHideLocked ? " on" : ""}" role="switch" aria-checked="${collectionHideLocked}" aria-label="Hide undiscovered"><span class="items-stat-label">Hide undiscovered</span><span class="ach-switch-mini"></span></button>`;
     // Top row: how much you have found (30%) beside Bot looks (70%); under it the grid of sort options and the hide switch.
     const head = `<div class="collection-top"><div class="items-stat-box coll-found"><div class="items-stat-value">${totalUnlocked} / ${AVATARS.length}</div><div class="items-stat-label">Discovered</div></div>${botLooks}</div>
-      <div class="collection-head">${chip("rarity", "Rarity")}${chip("level", "Level")}${chip("newest", "Newest")}${chip("next", "Next level")}${hideSwitch}</div>`;
+      <div class="collection-head">${chip("rarity", "Rarity")}${chip("level", "Level")}${chip("newest", "Newest")}${hideSwitch}</div>`;
     let position = 0; // across all groups, so only the first screenful of the whole grid loads straight away
     const flat = collectionSort !== "rarity", desc = collectionDir[collectionSort] === "desc";
     const tierRank = (a) => GACHA_TIER_ORDER.indexOf(AVATAR_TIERS[a]);
     const added = new Map(AVATARS.map((a, i) => [a, i])); // the list grows at the end, so a later position means added to the game later
-    const goal = (a) => avatarLevelProgress(avatarPoints(a));
-    const toGo = (a) => { const g = goal(a); return g.span - g.into; };
-    // Level sorts by avatar points (what a level is made of). Next level: fewest AP still needed first, among avatars you have started; never-played ones follow, then maxed-out ones.
+    // Level sorts by avatar points (what a level is made of).
     // Avatars you don't own yet always go last, except in Newest, where seeing what was added lately is the point.
     const flatCmp = (x, y) => {
       if (collectionSort !== "newest") {
@@ -18369,15 +18366,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (owned || !isAvatarUnlocked(x)) return owned;
       }
       if (collectionSort === "level") return desc ? avatarPoints(y) - avatarPoints(x) : avatarPoints(x) - avatarPoints(y);
-      if (collectionSort === "newest") return desc ? added.get(y) - added.get(x) : added.get(x) - added.get(y);
-      const rank = (r) => goal(r).done ? 2 : avatarPoints(r) === 0 ? 1 : 0; // in progress, then never played, then maxed out
-      return rank(x) - rank(y) || (desc ? toGo(x) - toGo(y) : toGo(y) - toGo(x));
+      return desc ? added.get(y) - added.get(x) : added.get(x) - added.get(y);
     };
-    const FLAT_TITLES = { level: ["Highest level first", "Lowest level first"], newest: ["Newest first", "Oldest first"], next: ["Closest to leveling up", "Furthest from leveling up"] };
+    const FLAT_TITLES = { level: ["Highest level first", "Lowest level first"], newest: ["Newest first", "Oldest first"] };
     const lvTag = (a) => {
       if (!isAvatarUnlocked(a)) return "";
       if (collectionSort === "level" && avatarLevel(a) > 0) return `<i class="lv-tag">Lv ${avatarLevel(a)}</i>`;
-      if (collectionSort === "next" && !goal(a).done) return `<i class="lv-tag">${toGo(a)} to go</i>`;
       return "";
     };
     const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? " locked" : ""}" role="button" tabindex="0">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
