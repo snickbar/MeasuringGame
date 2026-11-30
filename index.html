@@ -18006,8 +18006,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <section class="se-main">
         <h3>Bonus just for supporters</h3>
         <p class="se-lead">Choose your name color</p>
-        <div class="se-grid" id="se-grid"></div>
-        <button type="button" class="sp-btn" id="se-equip"></button>
+        <div class="se-grid se-names" id="se-grid"></div>
       </section>
       <section class="se-also">
         <h3>Also available for supporters</h3>
@@ -18015,13 +18014,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div><h4>Borders</h4><div class="se-grid se-grid-sm" id="se-frames"></div></div>
           <div><h4>Auras</h4><div class="se-grid se-grid-sm" id="se-auras"></div></div>
         </div>
-        <p class="se-where">Pick them in any avatar's Borders (Avatar Level ${FRAME_LEVEL}) and Aura slot (Avatar Level ${AURA_LEVEL}): Choose your avatar, then Edit. Tap one here to preview it.</p>
+        <p class="se-where">Pick them in any avatar's Borders (Level ${FRAME_LEVEL}) and Aura slot (Level ${AURA_LEVEL}): Choose your avatar, then Edit.</p>
       </section>
       <p class="se-note">Only pass holders can see these. Everyone in your game sees them.</p>
     </div>`;
     document.body.appendChild(ov);
     const nm = () => currentName || "You";
-    const current = () => isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "";
     const paint = () => {
       const av = defaultAvatarId();
       const seAv = ov.querySelector("#se-av");
@@ -18033,9 +18031,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         + NAME_COLOURS.map((o) => tile("names", o, `<span class="se-sw se-name-sw"><span class="nc nc-${o.id}">Aa</span></span>`)).join("");
       ov.querySelector("#se-frames").innerHTML = frames.map((o) => tile("frame", o, `<span class="se-sw se-frame-sw player-frame-host">${avatarHtml(av)}${frameEdgeHtml(Number(o.id), 4)}</span>`)).join("");
       ov.querySelector("#se-auras").innerHTML = auras.map((o) => tile("aura", o, `<span class="se-sw se-aura-sw">${avatarHtml(av, "", undefined, { aura: o.id })}</span>`)).join("");
-      const eq = ov.querySelector("#se-equip"), sel = picks.names, same = sel === current(), label = sel ? NAME_COLOURS.find((o) => o.id === sel)?.name : "none";
-      eq.disabled = same;
-      eq.textContent = same ? (sel ? "Equipped" : "Nothing equipped") : sel ? `Equip ${label}` : "Take it off";
     };
     paint();
     ov.addEventListener("click", (e) => {
@@ -18043,12 +18038,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const pick = e.target.closest("[data-pick]");
       if (pick) {
         const [key, id] = pick.dataset.pick.split(":");
-        picks[key] = key !== "names" && picks[key] === id ? "" : id;   // tap a border or aura again to take the preview off
+        if (key === "names") { picks.names = id; setSupporterExtras({ supporterNameColor: id }); }   // a name colour is equipped the moment it is tapped (None takes it off)
+        else picks[key] = picks[key] === id ? "" : id;   // tap a border or aura again to take the preview off
         return paint();
-      }
-      if (e.target.closest("#se-equip")) {
-        const ok = setSupporterExtras({ supporterNameColor: picks.names });
-        if (ok) showAchToast(picks.names ? "Equipped!" : "Taken off."); paint();
       }
     });
   }

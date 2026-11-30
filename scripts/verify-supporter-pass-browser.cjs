@@ -126,8 +126,10 @@ srv.listen(0, async () => {
     check(/Bonus just for supporters/.test(txt) && /Choose your name color/.test(txt) && /Also available for supporters/.test(txt), `${tag}: the page has the bonus heading, the name colour prompt and the Also available box`);
     check((await p.locator('#se-grid .se-tile').count()) === 7 && (await p.locator('#se-frames .se-tile').count()) === 1 && /Jewel Setting/.test(await p.textContent('#se-frames')) && (await p.locator('#se-auras .se-tile').count()) === 1 && /Eclipse/.test(await p.textContent('#se-auras')), `${tag}: name colours (None + six) on top; the box lists the Jewel Setting border and the Eclipse aura`);
     check((await p.locator('#se-name .sup-medal').count()) === 1 && !(await p.getAttribute('#se-av img', 'data-aura')) && (await p.locator('#se-av .player-frame-art').count()) === 0, `${tag}: the avatar starts plain beside the name with the supporter medal`);
+    const noScroll = await p.evaluate(() => { const c = document.querySelector('#supporter-extras .ss-card'); return c.scrollHeight <= c.clientHeight + 1; });
+    if (w === 320) console.log(noScroll ? 'ok   320x568 (unsupported size) also fits' : 'note 320x568 (unsupported size) scrolls a little'); else check(noScroll, `${tag}: the extras page fits one screen with no scrolling`);
     const where = await p.textContent('#supporter-extras .se-where');
-    check(/Aura slot/.test(where) && /Level 6/.test(where) && /Level 3/.test(where), `${tag}: a note says where to pick the border (Level 3) and aura (Level 6)`);
+    check(/Aura slot/.test(where) && /Level 6/.test(where) && /Level 3/.test(where) && !/Avatar Level/.test(where), `${tag}: a note says where to pick the border (Level 3) and aura (Level 6)`);
     const fit = await p.evaluate(() => [...document.querySelectorAll('#supporter-extras .se-grid')].every((g) => { const r = g.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; }));
     check(fit, `${tag}: the tiles fit the width`);
     await click('#se-auras [data-pick="aura:eclipse"]');
@@ -138,10 +140,10 @@ srv.listen(0, async () => {
     if (process.env.SHOT && w === 360) { await p.evaluate(() => { const c = document.querySelector('#supporter-extras .ss-card'); c.scrollTop = c.scrollHeight; }); await p.screenshot({ path: process.env.SHOT + '/pass-extras-bottom.png' }); await p.evaluate(() => { document.querySelector('#supporter-extras .ss-card').scrollTop = 0; }); }
     await click('#se-auras [data-pick="aura:eclipse"]');
     check(!(await p.getAttribute('#se-av img', 'data-aura')), `${tag}: tapping the aura again takes the preview off`);
-    check(!(await p.$eval('#se-equip', (e) => e.hidden)) && (await p.locator('#se-name .nc').count()) === 0, `${tag}: the Equip button is on the name colours and the name starts plain`);
-    await click('#se-grid [data-pick="names:golden"]'); await click('#se-equip');
+    check((await p.locator('#se-equip').count()) === 0 && (await p.locator('#se-name .nc').count()) === 0, `${tag}: there is no Equip button and the name starts plain`);
+    await click('#se-grid [data-pick="names:golden"]');
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-extras-names.png' });
-    check((await T('store')).supporterNameColor === 'golden' && (await p.locator('#se-name .nc-golden').count()) === 1, `${tag}: equipping the golden name colour saves it and the preview glows`);
+    check((await T('store')).supporterNameColor === 'golden' && (await p.locator('#se-name .nc-golden').count()) === 1, `${tag}: tapping the golden name colour equips it at once and the preview glows`);
     const nameFit = await p.evaluate(() => { const r = document.querySelector('#se-name').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; });
     check(nameFit, `${tag}: the preview name fits the screen`);
     check((await T('setExtras', { supporterFrame: 24, supporterAura: 'eclipse' })) === true && !(await T('store')).supporterFrame && !(await T('store')).supporterAura, `${tag}: the page can no longer store a Founders border or aura`);
