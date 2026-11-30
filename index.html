@@ -19,10 +19,12 @@
     var force = /[?&]desktopframe=1\b/.test(location.search);
     if (/[?&]noframe\b/.test(location.search) || (navigator.webdriver && !force)) return;
     var w = window.innerWidth, h = window.innerHeight;
-    if (!force && (w < 700 || h < 640 || w / h <= 0.9)) return;
+    // Windows 480-639 tall (a 1080p laptop at 150% scaling gives a browser about 600 tall) still get the frame: the phone keeps its 640px height (the
+    // smallest the screens are built for) and is shrunk to fit. Under 480 tall is a phone on its side, which gets the game itself.
+    if (!force && (w < 700 || h < 480 || w / h <= 0.9)) return;
     var css =
       "html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff}" +
-      "body{display:grid;place-items:center;background:radial-gradient(ellipse 60% 22% at 18% 78%,#fff9 0,#fff0 70%),radial-gradient(ellipse 50% 18% at 84% 24%,#fff9 0,#fff0 70%),linear-gradient(#6bc6ff,#cfeeff)}" +
+      "body{display:grid;grid-template-rows:100%;place-items:center;background:radial-gradient(ellipse 60% 22% at 18% 78%,#fff9 0,#fff0 70%),radial-gradient(ellipse 50% 18% at 84% 24%,#fff9 0,#fff0 70%),linear-gradient(#6bc6ff,#cfeeff)}" +
       "#phone-frame{display:block;border:0;background:#c8ecff;border-radius:26px;box-shadow:0 0 0 6px #fff8,0 24px 70px #0a3a6a66;" +
       "height:min(100vh,max(640px,min(calc(100vh - 24px),932px)));width:min(100vw,clamp(360px,calc(min(100vh,932px) * .5),430px))}";
     // Swap the page's root element for the frame page. The browser goes on reading the rest of the original page into the old root, which is no longer part
@@ -39,6 +41,12 @@
     root.appendChild(head); root.appendChild(body);
     doc.replaceChild(root, doc.documentElement);
     frame.src = location.href;
+    // Short window: keep the phone 640 tall and shrink it to fit (the shrunk frame stays centered, taps and the keyboard work the same). Tall windows need nothing.
+    var fit = function () {
+      var hh = window.innerHeight, s = hh < 640 ? Math.max(0.5, (hh - 8) / 640) : 1;
+      frame.style.height = hh < 640 ? "640px" : ""; frame.style.transform = s < 1 ? "scale(" + s + ")" : "";
+    };
+    fit(); window.addEventListener("resize", fit);
     // The keyboard goes to whichever page has focus: keep it on the game, also after a click on the backdrop.
     var focusGame = function () { try { frame.contentWindow.focus(); } catch (e) {} };
     frame.addEventListener("load", focusGame);

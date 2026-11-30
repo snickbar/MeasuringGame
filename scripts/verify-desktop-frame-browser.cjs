@@ -1,7 +1,8 @@
 // Wide windows (laptop/desktop browsers) show the real game inside a phone-shaped frame (the first script in index.html). In a real browser this checks:
 //  - which windows get the frame and which never do (phones, portrait tablets, phones on their side, short windows, ?noframe)
 //  - the game starts ONCE, inside the frame (the outer page holds only the frame, so there is one database connection per player, not two)
-//  - inside the frame the game sees a phone-sized window, so every screen keeps its phone layout; the frame fits the window and stays at least 640 tall
+//  - inside the frame the game sees a phone-sized window, so every screen keeps its phone layout; the frame fits the window and the game inside always sees at least 640 tall
+//    (windows 480-639 tall, such as a 1080p laptop at 150% scaling, get the 640 tall phone shrunk to fit, not a wide unframed game)
 //  - the shipped page (www/index.html, with its Content-Security-Policy) is allowed to frame itself (run npm run sync-www first)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..'); let failed = 0;
@@ -11,7 +12,7 @@ const serve = (dir) => new Promise((res) => { const s = http.createServer((q, r)
 // [width, height, query, expect framed, label]
 const cases = [
   [1440, 900, '', true, 'laptop'], [1920, 1080, '', true, 'desktop'], [1366, 700, '', true, 'short laptop'], [1024, 768, '', true, 'tablet on its side'],
-  [390, 844, '', false, 'phone'], [768, 1024, '', false, 'tablet upright'], [844, 390, '', false, 'phone on its side'], [1366, 600, '', false, 'very short window'],
+  [390, 844, '', false, 'phone'], [768, 1024, '', false, 'tablet upright'], [844, 390, '', false, 'phone on its side'], [1366, 600, '', true, 'short window (frame shrinks to fit)'], [1280, 520, '', true, 'shorter window (frame shrinks to fit)'], [1366, 470, '', false, 'too short for a frame'],
   [1440, 900, '?noframe', false, 'laptop with ?noframe'], [390, 844, '?desktopframe=1', true, 'forced (for testing)'],
 ];
 (async () => {
