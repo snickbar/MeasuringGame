@@ -66,6 +66,7 @@ export const INFO_MEDALLIONS = {
   'Survive together': 'icons/mode-high-low.webp', "Don't run out of lives": 'icons/flair/heart.webp',
   'Find the real answer': 'icons/powerups/item-reveal.webp', 'Bet like poker': 'items/poker-chip.webp',
   'Outlast everyone': 'icons/reactions/trophy.webp',
+  'Needs a friend': 'icons/reactions/wave.webp', 'Bots can fill in': 'items/robot.webp',
 };
 
 export function addInfoMedallion(heading, src) {

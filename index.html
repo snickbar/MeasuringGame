@@ -14372,6 +14372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot"><div class="dc-big">Closest guess wins</div><div class="dc-note">Everyone sees the same two objects and guesses how many of one fit in the other. Whoever lands closest takes the round.</div></div>
       <div class="dc-card"><div class="dc-big">Scoring</div><div class="dc-note">Points for the closest guess, plus second chances, crowd favorite and accuracy bonuses. Highest score at the end wins the party.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">Every player earns coins based on their final score.</div></div>
+      <div class="dc-card"><div class="dc-big">Needs a friend</div><div class="dc-note">Classic Party starts once a second person joins. Playing alone? Quick Game in the Solo menu is the same game for one.</div></div>
       <h3 class="cs-h">Your personal best</h3>${classicBestHtml()}
       <div class="mode-games" data-kinds="classic" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="classic-start" data-fit-single-line="true">Create new room</button></div>`;
@@ -14426,6 +14427,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot"><div class="dc-big">Bracket the answer</div><div class="dc-note">Each round one of you is HIGH and picks a number the answer can't possibly be more than. The other is LOW and picks a number it can't possibly be less than. Roles swap randomly every round.</div></div>
       <div class="dc-card"><div class="dc-big">Survive together</div><div class="dc-note">You share 3 message bottles. You survive when the real answer sits between your two picks AND your bracket isn't too wide. HIGH &divide; LOW must stay within the max gap. It starts at ${HL_LIMIT_START}&times; and tightens by ${HL_LIMIT_STEP}&times; for every round you survive, down to ${HL_LIMIT_FLOOR}&times; after 10 wins. Cross your picks, miss the answer or go too wide and you lose a bottle. Survive 3 rounds to earn an empty bottle that breaks in place of a message bottle. You can hold one empty bottle at a time. Every fifth survival is a themed round worth double coins. A failed attempt keeps that theme.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">2 coins for every round you survive, every game. The free game ends at ${HL_FREE_CAP} rounds; Party Mode hosts can play endless.</div></div>
+      <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Nobody around to be your partner? Add a bot in the lobby and play right away.</div></div>
       <h3 class="cs-h">Your best runs</h3>${hlBestHtml()}
       <div class="mode-games" data-kinds="hl" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="hl-start" data-fit-single-line="true">Create new room</button></div>`;
@@ -14443,6 +14445,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </div>
       <div class="dc-card"><div class="dc-big">Bluffs can win</div><div class="dc-note">If everyone else folds, the pot is yours. If nobody still in picked correctly, the pot rolls over.</div></div>
       <div class="dc-card"><div class="dc-big">Outlast the table</div><div class="dc-note">Start with ${HS.HS_START_COINS} chips. The ante rises by 5 every 2 rounds. Run out of chips and you’re out. The last player standing or the biggest stack after ${HS.HS_MAX_ROUNDS} rounds wins.</div></div>
+      <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Short on players? Add bots in the lobby to fill empty seats. It's still best with friends.</div></div>
       <h3 class="cs-h">Your personal best</h3>${classicBestHtml("highstakes", "chips")}
       <div class="mode-games" data-kinds="highstakes" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="hs-start" data-fit-single-line="true">Create new room</button></div>`;
@@ -14475,6 +14478,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </div>
       <div class="dc-card"><div class="dc-big">Everyone takes a turn</div><div class="dc-note">Auto gives everyone two turns with 3 players, or one turn with 4 or more. Highest score wins. Vote accuracy breaks ties, and a complete tie shares the win.</div></div>
       <div class="dc-card"><div class="dc-big">On the clock</div><div class="dc-note">60 seconds to make a claim, then 60 seconds to vote. After you submit, you can change your vote for up to 10 seconds if time remains. Missed votes earn no points. No Second Chance or power-ups.</div></div>
+      <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">You need at least 3 players. Add bots in the lobby to fill empty seats. It's still best with friends.</div></div>
       <h3 class="cs-h">Your personal best</h3>${classicBestHtml("bluff", "points")}
       <div class="mode-games" data-kinds="bluff" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="bluff-start" data-fit-single-line="true">Create new room</button></div>`;
@@ -14546,6 +14550,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot"><div class="dc-big">Play as a team</div><div class="dc-note">Pick a team color with your partner in the lobby. Whoever guesses closest each round wins the point for the whole team, not just themselves. Teams can be uneven (2 v 1, 2 v 2 v 1...) with at least 3 players; a team of one earns double second-chance points to keep it fair, since a pair gets two picks (the host can turn that off in the room options).</div></div>
       <div class="dc-card"><div class="dc-big">Scoring</div><div class="dc-note">Same rules as Classic Party &mdash; closest guess, second chances, crowd favorite &mdash; just credited to your team. If you and your teammate tie for the round win, your team only gets it once.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">Both teammates earn the same full amount, based on your team's final score.</div></div>
+      <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">You need at least 3 players on 2 teams. Add bots in the lobby to fill empty seats.</div></div>
       <h3 class="cs-h">Your best teams</h3>${teamVTeamBestHtml()}
       <div class="mode-games" data-kinds="tvt" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="tvt-start" data-fit-single-line="true">Create new room</button></div>`;
@@ -15959,6 +15964,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     el.innerHTML = `<h2 class="dc-title">${escapeHtml(w.name)}</h2>${tourBtn('teamworlds')}
       <div class="dc-card dc-hot"><div class="dc-big">Play as a team</div><div class="dc-note">You and your partner each answer the same 5 questions independently - we average your two guesses and score that. Rated the same way as Solo Worlds: up to 3 stars for a great run.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">${WORLD_STAR_COINS} coins for every star your team earns, every game you play - replay for more.</div></div>
+      <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Nobody around to be your partner? Add a bot in the lobby and play right away.</div></div>
       <h3 class="cs-h">Your top 5 for ${escapeHtml(w.name)}</h3>${teamWorldsBestHtml(w.id)}
       <div class="mode-games" data-kinds="worlds" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="tw-start" data-fit-single-line="true">Create new room</button></div>`;
