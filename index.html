@@ -5075,11 +5075,11 @@ if (location.protocol === "file:") {
           <img class="host-unlock-icon" src="icons/shop-host-crown.webp" alt="">
           <div class="host-unlock-text">
             <h3 id="host-unlock-shop-title">Party Mode</h3>
-            <p id="host-unlock-shop-desc">Solo games are always free. Unlock Party Mode to play with friends.</p>
+            <p id="host-unlock-shop-desc">Solo games and games with bots are always free. Unlock Party Mode to host unlimited games with friends.</p>
           </div>
         </div>
         <ul class="host-perks">
-          <li>Host unlimited games, forever</li>
+          <li>Host unlimited games with friends, forever</li>
           <li>Friends join for free with a room code</li>
           <li>One-time purchase, no subscription</li>
         </ul>
@@ -5715,8 +5715,8 @@ if (location.protocol === "file:") {
   </div>
 
   <div id="host-unlock-banner">
-    <p>Solo games are always free. Unlock Party Mode to play with friends: one-time purchase, host unlimited games forever, plus 500 bonus coins.</p>
-    <button id="host-unlock-btn" type="button">Unlock for $4.99 &middot; One time</button>
+    <p>Bots are always free. Today's free game with friends is used up for this mode. Watch an ad for one more, or unlock unlimited games with friends for $4.99 (one time, plus 500 bonus coins).</p>
+    <button id="host-unlock-btn" type="button">Invite friends</button>
   </div>
 
   <div id="team-picker-row" class="cozy-panel" hidden>
@@ -14278,9 +14278,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   try { updateDailyBadge(); } catch (e) {}
 
   // ==================== Party Mode hub: Classic Party, Team vs Team ====================
-  function partyModeFreeToday(mode) {
-    return !myProfile.hostUnlocked && (myProfile.hostFreeDates || {})[mode] !== todayDateStr();
-  }
   // High/Low Survival is a variant of Team Worlds (settings.mode "teamworlds" + variant "hl"), so it reuses
   // that mode's question screen, reveal, summary and final screens; only the rules differ.
   // Hidden from the Party hub until it is finished: add ?hl=1 to the address (or set localStorage
@@ -14296,15 +14293,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const isHlSettings = (st) => !!(st && st.mode === "teamworlds" && st.variant === "hl");
   function renderPartyHub() {
     const card = (id, img, name, sub, mode, banner) => {
-      const badge = myProfile.hostUnlocked ? "" : hasHostAdGame(myProfile,mode)
-        ? `<span class="home-free-badge">Extra game ready!</span>` : partyModeFreeToday(mode)
-        ? `<span class="home-free-badge">&#11088; 1 free today!</span>`
-        : canWatchHostAd(myProfile,mode,todayDateStr()) ? `<span class="home-ad-badge"><span aria-hidden="true">▶</span> Watch ad</span>`
-        : `<span class="home-lock-badge"><img src="icons/reactions/padlock.webp" alt=""></span>`;
       const mm = bannerMascot(mode);
       const pl = { classic: ["2-10", "2 to 10"], bluff: ["3-10", "3 to 10"], highstakes: ["2-10", "2 to 10"], teamvteam: ["3-10", "3 to 10"], teamworlds: ["2", "2"], hlsurvival: ["2", "2"] }[mode];
       const players = pl ? `<img class="sh-players" src="icons/players-${pl[0]}.webp" alt="${pl[1]} players" draggable="false">` : "";
-      return `<button type="button" class="sh-card sh-banner" id="${id}"><img class="sh-bimg" src="${banner}" alt="" draggable="false">${mm ? `<img class="sh-bic sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style}">` : `<img class="sh-bic" src="${img}" alt="" draggable="false">`}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span>${players}${badge}</button>`;
+      return `<button type="button" class="sh-card sh-banner" id="${id}"><img class="sh-bimg" src="${banner}" alt="" draggable="false">${mm ? `<img class="sh-bic sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style}">` : `<img class="sh-bic" src="${img}" alt="" draggable="false">`}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span>${players}</button>`;
     };
     partyContentEl.innerHTML = `<div class="setup-header solo-mode-header"><h2 class="mode-heading-banner party-mode-heading">Party Mode</h2></div>
       ${card("pm-classic", "icons/shop-host-crown.webp", "Classic Party", "Everyone for themselves &mdash; closest guess wins the round", "classic", "icons/banner-blank-orange.webp")}
@@ -14453,7 +14445,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     overlayReturnScreen = partyScreenEl;
   }
   async function startHsFromInfo() {
-    const granted = await confirmAndPurchaseHostUnlock("highstakes");
+    const granted = claimPartyRoomAccess();
     if (!granted) return;
     pendingFreeGame = false;
     pendingWorldId = null;
@@ -14489,7 +14481,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       bindExtras:()=>teamvteamContentEl.querySelectorAll('[data-bluff-turns]').forEach(b=>b.onclick=()=>{bluffTurnsChoice=b.dataset.bluffTurns==='auto'?'auto':Number(b.dataset.bluffTurns);teamvteamContentEl.querySelectorAll('[data-bluff-turns]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}),
       onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
-      try{const granted=await confirmAndPurchaseHostUnlock('bluff');if(!granted)return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='bluff';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.bluffTurns=bluffTurnsChoice;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();let status='';await hostRoomNow(text=>{status=text;nameAvatarStatusEl.textContent=text;});if(!pendingRoomCode){openBluffInfo();showAchToast(status||'Could not create a room. Try again.');}}
+      try{const granted=claimPartyRoomAccess();if(!granted)return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='bluff';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.bluffTurns=bluffTurnsChoice;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();let status='';await hostRoomNow(text=>{status=text;nameAvatarStatusEl.textContent=text;});if(!pendingRoomCode){openBluffInfo();showAchToast(status||'Could not create a room. Try again.');}}
       catch{openBluffInfo();showAchToast('Could not create a room. Check your connection and try again.');}
       finally{if(button)button.disabled=false;}
     }});
@@ -14509,7 +14501,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return started.committed;
   }
   async function startClassicFromInfo() {
-    const granted = await confirmAndPurchaseHostUnlock("classic");
+    const granted = claimPartyRoomAccess();
     if (!granted) return;
     pendingFreeGame = granted === "free";
     partyFromHub = true;
@@ -14517,7 +14509,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     showCreateScreen("classic");
   }
   async function startHlFromInfo() {
-    const granted = await confirmAndPurchaseHostUnlock("hlsurvival");
+    const granted = claimPartyRoomAccess();
     if (!granted) return;
     pendingFreeGame = granted === "free"; // today's free game is capped at HL_FREE_CAP survived rounds
     pendingWorldId = null;
@@ -14567,7 +14559,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (hlBtn) { activateButton(hlBtn, () => showRoomOptions({ title: "High/Low Survival", like: { mode: "teamworlds", variant: "hl" }, back: openHlInfo, onCreate: () => startHlFromInfo() })); return; }
     if (!e.target.closest("#tvt-start")) return;
     activateButton(e.target.closest("#tvt-start"), async () => {
-      const granted = await confirmAndPurchaseHostUnlock("teamvteam");
+      const granted = claimPartyRoomAccess();
       if (!granted) return;
       pendingFreeGame = granted === "free";
       partyFromHub = true;
@@ -15985,7 +15977,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (b.id === "tw-start") {
       activateButton(b, () => showRoomOptions({ title: WORLDS.find((x) => x.id === twWorldId)?.name || "Team Worlds", like: { mode: "teamworlds" }, host: teamworldsContentEl, back: renderTeamWorldsScreen, onCreate: async () => {
-        const granted = await confirmAndPurchaseHostUnlock("teamworlds");
+        const granted = claimPartyRoomAccess();
         if (!granted) return;
         pendingFreeGame = granted === "free";
         pendingWorldId = twWorldId;
@@ -19786,9 +19778,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       hudRoomCodeEl.classList.remove("code-locked");
       return;
     }
-    // Being in a room at all means access was already granted (purchase, free daily game or ad game), so the code is never blurred
-    // here - it used to blur for a moment (or for good) when this ran before the room settings had arrived.
-    const unlocked = myProfile.hostUnlocked || !!currentRoomCode;
+    // A free host can always fill a room with bots. The room code (what friends join with) is hidden only while this mode's free
+    // friend game for the day is spent AND nobody else is in the room yet AND the game hasn't started. It never hides before the
+    // room settings have arrived (it used to blur for a moment, or for good, when this ran too early).
+    const roomSettings = roomState && roomState.settings, hostMode = hostModeOf(roomSettings);
+    const friendsOk = !roomSettings || !hostMode || roomState.phase !== 'waiting' || humanSeats(roomState.players) >= 2 || friendGameAvailable(hostMode);
+    const unlocked = myProfile.hostUnlocked || (!!currentRoomCode && friendsOk);
     hostUnlockBannerEl.classList.toggle("active", !unlocked);
     roomCodeDisplay.classList.toggle("code-locked", !unlocked);
     shareRoomBtn.style.display = unlocked ? "" : "none";
@@ -19819,6 +19814,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Shared by every host-unlock entry point (shop box, shop tab, each Party
   // Mode card) so they all show the same purchase popup and copy.
   // Returns true once hostUnlocked is actually set (already owned counts).
+  // Free players can create any party room and fill it with bots as often as they like. What is limited is FRIENDS: one
+  // started game per device per day per MODE with another human in it (an ad buys one more, the purchase removes the limit).
+  const hostModeOf = (settings) => !settings || settings.solo ? null : settings.freeHostMode || (isHlSettings(settings) ? 'hlsurvival' : settings.mode || 'classic');
+  const humanSeats = (players) => Object.values(players || {}).filter((p) => p && !p.isBot).length;
+  const friendGameAvailable = (mode) => !!myProfile.hostUnlocked || (myProfile.hostFreeDates || {})[mode] !== todayDateStr() || hasHostAdGame(myProfile, mode);
+  // Creating a room never asks for anything. "free" tells the create flow to use the free-game limits (5 rounds, the High/Low cap).
+  const claimPartyRoomAccess = () => (myProfile.hostUnlocked ? "unlocked" : "free");
   // One free started game per device per day per MODE (local calendar day,
   // same as the ad-coin cap) before the purchase prompt ever shows -
   // advertised on that mode's own card in the Party Mode hub.
@@ -19873,7 +19875,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function chooseExtraHostGame() {
     return new Promise(resolve=>{
       const ov=document.createElement('div');ov.id='fake-purchase-overlay';
-      ov.innerHTML=`<div class="fake-purchase-card" role="dialog" aria-modal="true" aria-labelledby="extra-host-title"><div class="fake-purchase-icon"><img src="icons/shop-host-crown.webp" alt=""></div><h3 class="fake-purchase-title" id="extra-host-title">Play another game</h3><p class="fake-purchase-desc">Watch an ad for one more free game in this mode, or unlock unlimited hosting.</p><button type="button" class="fake-purchase-buy-btn" data-choice="ad">Watch ad · Free game</button><button type="button" class="fake-purchase-cancel-btn" data-choice="buy">Unlimited · $4.99</button><button type="button" class="fake-purchase-cancel-btn" data-choice="cancel">Not now</button></div>`;
+      ov.innerHTML=`<div class="fake-purchase-card" role="dialog" aria-modal="true" aria-labelledby="extra-host-title"><div class="fake-purchase-icon"><img src="icons/shop-host-crown.webp" alt=""></div><h3 class="fake-purchase-title" id="extra-host-title">Play another game</h3><p class="fake-purchase-desc">Watch an ad for one more free game with friends in this mode, or unlock unlimited hosting.</p><button type="button" class="fake-purchase-buy-btn" data-choice="ad">Watch ad · Free game</button><button type="button" class="fake-purchase-cancel-btn" data-choice="buy">Unlimited · $4.99</button><button type="button" class="fake-purchase-cancel-btn" data-choice="cancel">Not now</button></div>`;
       const previous=document.activeElement;
       const close=value=>{document.removeEventListener('keydown',keys);ov.remove();previous?.focus();resolve(value);};
       const keys=e=>{if(e.key==='Escape')close('cancel');if(e.key==='Tab'){const buttons=[...ov.querySelectorAll('button')];const i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}};
@@ -19938,7 +19940,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const bought = await showFakePurchase({ icon: look[0], title: pack.name, price: priceText || "Unlock" });
     if (bought) purchaseThemedPack(packId);
   });
-  hostUnlockBtn.addEventListener("click", () => confirmAndPurchaseHostUnlock(roomState.settings?.mode === "teamvteam" ? "teamvteam" : "classic", true));
+  hostUnlockBtn.addEventListener("click", () => { confirmAndPurchaseHostUnlock(hostModeOf(roomState.settings) || "classic", true).then((granted) => { if (granted) renderHostUnlockUi(); }).catch(() => {}); });
   // allowFree is false here, so the mode argument is never actually read (claimFreeHostToday
   // is skipped entirely) - null makes that "not tied to a specific mode" explicit.
   hostUnlockShopBtn.addEventListener("click", () => confirmAndPurchaseHostUnlock(null, false));
@@ -21315,11 +21317,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (roomState.settings?.mode === 'teamworlds' && Object.keys(roomState.players || {}).length !== 2) return;
     if (roomState.settings?.mode === 'bluff' && Object.keys(roomState.players || {}).length < 3) return;
     startingGame = true;
-    const room = currentRoomCode, owner = deviceId, mode = roomState.settings?.solo ? null : roomState.settings?.freeHostMode || (isHlSettings(roomState.settings) ? 'hlsurvival' : roomState.settings?.mode || 'classic');
+    const room = currentRoomCode, owner = deviceId, mode = hostModeOf(roomState.settings);
     const ticket = {mode,room,day:todayDateStr(),now:Date.now()};
     let reserved = false, begun = false;
     try {
-      if (mode) {
+      // Only a game with another human in it uses up the day's free game; a room of you and bots is always free.
+      if (mode && humanSeats(roomState.players) >= 2) {
         // The free-game reservation is bookkeeping: if it can't be written (offline blip, auth hiccup) the game still starts.
         try {
           let attempt = await changeProfile(owner, p=>reserveHostStart(p,ticket));
@@ -26703,6 +26706,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       hostStartBtn.style.opacity = ready ? "" : ".5";
       lobbyStatusEl.textContent = !ready ? "The game is on hold until one more player is back." : (isHost ? "Another player is back. Continue when you're ready." : "Another player is back. Waiting for the host to continue.");
     }
+    renderHostUnlockUi(); // the room code hides when a free host has used today's friend game (see friendGameAvailable)
   }
   // A game held in the waiting lobby (see anim/solo-wait.mjs) is shown on the real lobby screen: the room keeps its live
   // phase underneath, but every screen decision treats it as 'waiting'.
