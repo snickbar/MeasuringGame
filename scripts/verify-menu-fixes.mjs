@@ -28,13 +28,16 @@ wallet.renderCoinBalance();assert.equal(walletText.textContent,'4366','Home refr
 wallet.walletAuthReady=true;wallet.deviceId='other-account';wallet.renderCoinBalance();
 assert.equal(walletText.textContent,'…','an actual account switch cannot reuse the prior owner’s coins');
 
-const accountElements=new Map();
+const accountElements=new Map(),chipText={};
 const account = vm.createContext({isNativeApp:true,accountUser:{displayName:'Test Player',email:'test@example.com'},
   settingsSignInBtn:{style:{}},settingsSignOutBox:{style:{}},settingsSignedInEmailEl:{},
+  homeAccountChip:{hidden:true,classList:{toggle(){}},querySelector:()=>chipText,setAttribute(){}},toolbarSettingsBtn:{classList:{toggle(){},remove(){}}},acctHintSeen:()=>false,
   document:{getElementById:id=>{if(!accountElements.has(id))accountElements.set(id,{});return accountElements.get(id);}}});
 vm.runInContext(actual('renderAccountUi'),account);account.renderAccountUi();
 assert.equal(accountElements.get('settings-account-label').textContent,'Signed in as Test Player');
 assert.equal(account.settingsSignedInEmailEl.textContent,'test@example.com');
+assert.equal(chipText.textContent,'Test','the home chip shows the first name');
+account.accountUser=null;account.renderAccountUi();assert.equal(chipText.textContent,'Guest · Sign in');account.accountUser={displayName:'Test Player',email:'test@example.com'};
 account.accountUser=null;account.renderAccountUi();assert.equal(account.settingsSignedInEmailEl.textContent,'');
 
 const recap=vm.createContext({currentPlayers:{me:{score:0,roundsCounted:0},bot:{score:0}},currentPlayerId:'me',currentRoomCode:'TEST',

@@ -71,7 +71,8 @@ const hook=source.match(/  async function grantStarterAchievements\(profileId\) 
 const db=database(),toasts=[];
 const context=vm.createContext({STARTER_AWARDS,starterAwardProfile,Map,auth:null,deviceId:'guest',
  starterAwardJobs:new Map(),starterAuthReady:Promise.resolve(),defaultProfile:defaults,db:{},ref:(_,path)=>path.split('/')[1],
- runTransaction:db.transaction,showAchToast:text=>toasts.push(text),console});
+ runTransaction:db.transaction,showAchToast:text=>toasts.push(text),console,
+ realUser:u=>u&&!u.isAnonymous?u:null,phoneWasSignedIn:()=>false});
 vm.runInContext(hook,context);
 await Promise.all(Array.from({length:8},()=>context.grantStarterAchievements('guest')));
 await context.grantStarterAchievements('guest');
@@ -85,6 +86,16 @@ const secondPhone=vm.createContext({...context,starterAwardJobs:new Map()});vm.r
 await secondPhone.grantStarterAchievements('google1');
 assert.equal(db.records.google1.coins,150);
 assert.equal(toasts.length,2,'returning sign-in is silent');
+// A phone that has been signed in before never pays a guest Welcome again, even if that guest never recorded the receipt.
+{
+ const legacy=database({oldguest:{coins:7}}),legacyToasts=[];
+ const phone=vm.createContext({...context,deviceId:'oldguest',db:{},runTransaction:legacy.transaction,showAchToast:t=>legacyToasts.push(t),
+  starterAwardJobs:new Map(),auth:null,phoneWasSignedIn:()=>true});vm.runInContext(hook,phone);
+ await phone.grantStarterAchievements('oldguest');
+ assert.equal(legacy.records.oldguest.coins,7,'no Welcome coins after sign-out on a phone that was signed in');
+ assert.equal(legacy.records.oldguest.achClaimed['welcome-size-em-up'],true,'receipt recorded so it is never paid later');
+ assert.equal(legacyToasts.length,0,'no reward notice');
+}
 let resolveAuth;
 const restoring=vm.createContext({...context,auth:{currentUser:null},deviceId:'guest',starterAwardJobs:new Map(),
  starterAuthReady:new Promise(resolve=>{resolveAuth=resolve})});
@@ -105,6 +116,7 @@ for(const failAt of [-1,1,'cancel']){
   ref:(_,path)=>path.split('/')[1],runTransaction:signDb.transaction,get:async id=>({val:()=>clone(signDb.records[id]??null)}),
   saveCachedProfile:(id,p)=>cache.set(id,clone(p)),loadCachedProfile:id=>cache.get(id),
   localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)},
+  realUser:u=>u&&!u.isAnonymous?u:null,markPhoneSignedIn(){},claimGuestOwner(){},authStateSeen:false,
   renderAccountUi(){},renderProfileDependentUi(){},watchMyProfile(){},renderCoinBalance(){},walletAuthReady:true,walletProfileOwner:'guest',console:{warn(){}},
   resolveStarterAuth:()=>{},onAuthStateChanged:(_,callback)=>{restoredCallback=callback}});
  vm.runInContext(source.match(/  async function signInWithGoogle\(\) \{[\s\S]*?\n  \}/)[0],sign);
@@ -115,7 +127,7 @@ for(const failAt of [-1,1,'cancel']){
  }
  if(failAt>=0){
   assert.equal(storage.get('pending'),'google1','upgrade intent persists across a failed sign-in');
-  vm.runInContext(source.match(/onAuthStateChanged\(auth, async \(user\) => \{[\s\S]*?\n    \}\);/)[0],sign);
+  vm.runInContext(source.match(/onAuthStateChanged\(auth, async \(rawUser\) => \{[\s\S]*?\n    \}\);/)[0],sign);
   await restoredCallback(sign.auth.currentUser);
  }
  assert.equal(sign.deviceId,'google1');

@@ -352,23 +352,25 @@ if (location.protocol === "file:") {
   #home-account-chip .hac-dot { width: 9px; height: 9px; border-radius: 50%; background: #b9a77e; flex: none; }
   #home-account-chip.signed .hac-dot { background: #5b9a52; }
   #home-account-chip .hac-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* First-launch choice (Android app only): two equal buttons, sign in or play as a guest. */
-  #account-choice { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(40,28,15,.62); color: #342415; font-family: inherit; overflow: hidden; }
-  #account-choice::backdrop { background: transparent; }
-  #account-choice .ac-card:focus, #account-choice .ac-btn:focus:not(:focus-visible) { outline: none; }
-  #account-choice .ac-card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 360px; max-height: calc(100dvh - 24px); overflow: auto; box-sizing: border-box;
+  /* First-launch choice and the sign-out message (Android app only): cream card with big buttons. */
+  dialog.ac-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(40,28,15,.62); color: #342415; font-family: inherit; overflow: hidden; }
+  dialog.ac-dialog::backdrop { background: transparent; }
+  dialog.ac-dialog .ac-card:focus, dialog.ac-dialog .ac-btn:focus:not(:focus-visible) { outline: none; }
+  dialog.ac-dialog .ac-card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 360px; max-height: calc(100dvh - 24px); overflow: auto; box-sizing: border-box;
     padding: 20px 18px; background: #fff9eb; border: 3px solid #c58a4a; border-radius: 22px; box-shadow: 0 12px 30px rgba(40,20,5,.4); text-align: center; }
-  #account-choice h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
-  #account-choice .ac-sub { margin: 0 0 14px; font-size: 14px; color: #7a5a3a; }
-  #account-choice .ac-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; border-radius: 16px; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; }
-  #account-choice .ac-google { background: #fff; color: #333; border: 2px solid #cdbf9c; }
-  #account-choice .ac-guest { background: transparent; color: #c8662a; border: 3px solid #e9923f; }
-  #account-choice .ac-btn:active { filter: brightness(1.08); }
-  #account-choice .ac-btn:disabled { opacity: .6; }
-  #account-choice .ac-note { margin: 6px 4px 14px; font-size: 12.5px; line-height: 1.35; color: #7a5a3a; }
-  #account-choice .ac-note:last-of-type { margin-bottom: 0; }
-  #account-choice .ac-status { min-height: 0; margin: 10px 0 0; font-size: 13px; color: #b03a2a; }
-  #account-choice .google-g-icon { width: 20px; height: 20px; flex: none; }
+  dialog.ac-dialog h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+  dialog.ac-dialog .ac-sub { margin: 0 0 14px; font-size: 14px; color: #7a5a3a; }
+  dialog.ac-dialog .ac-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; border-radius: 16px; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; }
+  dialog.ac-dialog .ac-google { background: #fff; color: #333; border: 2px solid #cdbf9c; }
+  dialog.ac-dialog .ac-guest { background: transparent; color: #c8662a; border: 3px solid #e9923f; }
+  dialog.ac-dialog .ac-btn:active { filter: brightness(1.08); }
+  dialog.ac-dialog .ac-btn:disabled { opacity: .6; }
+  dialog.ac-dialog .ac-note { margin: 6px 4px 14px; font-size: 12.5px; line-height: 1.35; color: #7a5a3a; }
+  dialog.ac-dialog .ac-note:last-of-type { margin-bottom: 0; }
+  dialog.ac-dialog .ac-status { min-height: 0; margin: 10px 0 0; font-size: 13px; color: #b03a2a; }
+  dialog.ac-dialog .google-g-icon { width: 20px; height: 20px; flex: none; }
+  dialog.ac-dialog .ac-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  dialog.ac-dialog .ac-solid { background: #e9923f; color: #fff; border: 3px solid #b86a24; }
   /* Red "!" on the Settings button while a guest has not looked at the Account section yet. */
   .toolbar-badge-btn.has-account-hint { position: relative; overflow: visible; }
   .toolbar-badge-btn.has-account-hint::after { content: "!"; position: absolute; top: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box;
@@ -4929,7 +4931,7 @@ if (location.protocol === "file:") {
   </div>
 </div>
 
-<dialog id="account-choice" aria-labelledby="account-choice-title"><section class="ac-card" tabindex="-1">
+<dialog id="account-choice" class="ac-dialog" aria-labelledby="account-choice-title"><section class="ac-card" tabindex="-1">
   <h2 id="account-choice-title">How do you want to play?</h2>
   <p class="ac-sub">You can change your mind later.</p>
   <button id="ac-google-btn" type="button" class="ac-btn ac-google"><span id="ac-google-icon" aria-hidden="true"></span><span>Sign in with Google</span></button>
@@ -4937,6 +4939,12 @@ if (location.protocol === "file:") {
   <button id="ac-guest-btn" type="button" class="ac-btn ac-guest">Play as guest</button>
   <p class="ac-note">Saved on this phone only. Sign in later from the Guest chip on the home screen.</p>
   <p id="ac-status" class="ac-status" role="status"></p>
+</section></dialog>
+
+<dialog id="sign-out-confirm" class="ac-dialog" aria-labelledby="sign-out-confirm-title"><section class="ac-card" tabindex="-1">
+  <h2 id="sign-out-confirm-title">Sign out?</h2>
+  <p class="ac-sub" style="margin-bottom:16px">Your coins and avatars stay saved on your Google account. You will start a fresh guest game on this phone until you sign in again.</p>
+  <div class="ac-pair"><button id="so-stay-btn" type="button" class="ac-btn ac-guest">Stay signed in</button><button id="so-go-btn" type="button" class="ac-btn ac-solid">Sign out</button></div>
 </section></dialog>
 
 <div id="gacha-screen" class="screen">
@@ -6988,6 +6996,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const PENDING_ACCOUNT_UPGRADE_KEY = "mg_pending_account_upgrade_" + localDeviceId;
   let resolveStarterAuth;
   const starterAuthReady = auth ? new Promise(resolve => { resolveStarterAuth = resolve; }) : Promise.resolve();
+  // Once this phone has been signed in to Google, a guest profile here must never be paid the Welcome bonus again
+  // (it was paid, or carried over, when the account was connected). Signing out must not pay it a second time.
+  const EVER_SIGNED_IN_KEY = "mg_everSignedIn";
+  function phoneWasSignedIn() { try { return localStorage.getItem(EVER_SIGNED_IN_KEY) === "1"; } catch { return false; } }
+  function markPhoneSignedIn() { try { localStorage.setItem(EVER_SIGNED_IN_KEY, "1"); } catch {} }
   async function grantStarterAchievements(profileId) {
     if (starterAwardJobs.has(profileId)) return starterAwardJobs.get(profileId);
     const job = (async () => {
@@ -6999,9 +7012,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const connected = user?.uid === profileId && user.providerData?.some(p => p.providerId === "google.com");
       let awarded = [];
       const result = await runTransaction(ref(db, `profiles/${profileId}`), current => {
-        const profile = current || defaultProfile();
+        const base = current || defaultProfile();
+        const skipWelcome = !connected && phoneWasSignedIn() && !base.achClaimed?.["welcome-size-em-up"];
+        const profile = skipWelcome ? { ...base, achClaimed: { ...base.achClaimed, "welcome-size-em-up": true } } : base;
         awarded = STARTER_AWARDS.filter(a => (a.id !== "account-connected" || connected) && !profile.achClaimed?.[a.id]);
-        return starterAwardProfile(profile, { connected }) || (current ? undefined : profile);
+        return starterAwardProfile(profile, { connected }) || (current && profile === base ? undefined : profile);
       }, { applyLocally: false });
       if (result.committed && awarded.length && deviceId === profileId) {
         showAchToast(awarded.map(a => `${a.name} +${a.reward} coins`).join(" · "));
@@ -11085,6 +11100,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     onAuthStateChanged(auth, async (rawUser) => {
       const user = realUser(rawUser);
       authStateSeen = true;
+      if (user) markPhoneSignedIn();
       resolveStarterAuth?.();
       if (!user && !authFlowInProgress) setTimeout(() => { void claimGuestOwner(); }, 3000);
       accountUser = user;
@@ -11189,6 +11205,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // sees auth.uid and every profile write gets rejected by the rules.
       const credential = GoogleAuthProvider.credential(idToken);
       const webResult = await signInWithCredential(auth, credential);
+      markPhoneSignedIn();
       const uid = webResult.user.uid;
       await careerLedger?.flush();
       const existingAccount=(await get(ref(db,'profiles/'+uid))).val();
@@ -11290,7 +11307,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } finally { acctGoogleBtn.disabled = false; }
     });
     setTimeout(maybeOfferAccountChoice, 2500);
-    settingsSignOutBtn.addEventListener("click", async () => {
+    const signOutDlg = document.getElementById("sign-out-confirm");
+    settingsSignOutBtn.addEventListener("click", () => { signOutDlg.showModal(); signOutDlg.querySelector(".ac-card").focus({ preventScroll: true }); });
+    document.getElementById("so-stay-btn").addEventListener("click", () => signOutDlg.close());
+    document.getElementById("so-go-btn").addEventListener("click", async () => {
+      signOutDlg.close();
       settingsSignOutBtn.disabled = true;
       try {
         await signOutOfGoogle();
