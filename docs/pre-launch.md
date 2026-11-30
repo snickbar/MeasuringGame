@@ -31,7 +31,13 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 ## Already decided to do at launch (from earlier notes)
 - [ ] Real billing behind the purchase flow (purchases are fake until launch).
 - [ ] Kid-safe ads and a parental gate (the audience is all ages; revive-a-life ads are for solo modes only).
-- [ ] Anti-cheat: lock profiles to their owner (plan and gaps in docs/anti-cheat.md; stage 1 needs Anonymous sign-in turned on in Firebase and the rules checked with the emulator on the owner's PC).
+- [ ] Anti-cheat: lock profiles to their owner (plan and gaps in docs/anti-cheat.md). Stage 1 is done and confirmed live November 30, 2026: Anonymous sign-in is on and each guest phone registers itself under `owners/<guestId>`. Still to do, ideally together with server-side checks (Blaze plan and Cloud Functions) in one pre-launch job:
+  - [ ] First check whether other players can ever see a guest's profile id (room data, leaderboards). If they can, this matters more.
+  - [ ] Strict profile rules: a guest profile can only be written by the phone that claimed it (checks `owners/<guestId>`), and a Google account profile only by that account.
+  - [ ] A re-claim path, so signing out (new anonymous user), reinstalling or clearing app data never locks a player out of their own progress. This is the risky part.
+  - [ ] Let the guest-to-account sign-in transfer still write to the retired guest profile.
+  - [ ] Test every rule in the Firebase emulator on the owner's PC, then deploy only after all testers have updated the app.
+  - [ ] Server-side checks for self-cheating (coins, XP), since owner-lock does not stop a player editing their own profile.
 - [x] Offline reconnect test: `npm run test:offline` opens the app in airplane mode, plays a whole solo Quick Game, reconnects and checks the earned coins are merged once (about 5 minutes).
 - [ ] Revisit whether Classic Party should require a second human (see polish-followups.md). Decided November 30: yes, it needs it, but do it before launch.
 - [ ] Marketing plan: the owner expects marketing to be the roadblock and asked to work on it when the time comes.
