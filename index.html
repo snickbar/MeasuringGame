@@ -5314,7 +5314,7 @@ if (location.protocol === "file:") {
 
   <div class="settings-card" id="settings-presets-card">
     <h3>Game Rules Presets</h3>
-    <p class="settings-profile-hint">Your favourite rules, ready for your next game.</p>
+    <p class="settings-profile-hint">Your favorite rules, ready for your next game.</p>
     <button id="edit-preset-settings-btn" type="button" class="settings-nav-row"><span>Edit game rules<small>Timer, rounds and object choices</small></span></button>
   </div>
 
@@ -5409,7 +5409,7 @@ if (location.protocol === "file:") {
 
   <details class="howto-section" id="howto-powerups"><summary>Power-ups</summary><div class="howto-body">
     <p>Available in <b>Quick Game, Worlds, and Survival</b>. Tap an available power-up to use it immediately for the displayed coin price. There is no confirmation pop-up. Unaffordable power-ups are dimmed.</p>
-    <p>Use rerolls, buffer, and reveal before submitting. In Quick Game, you can still add a buffer while waiting, before Second Chance begins. Only 50/50 is available during Second Chance. Used power-ups stay in their places, greyed out and marked Used; only one reroll is allowed per question.</p>
+    <p>Use rerolls, buffer, and reveal before submitting. In Quick Game, you can still add a buffer while waiting, before Second Chance begins. Only 50/50 is available during Second Chance. Used power-ups stay in their places, grayed out and marked Used; only one reroll is allowed per question.</p>
     <div id="howto-powerup-list"></div>
     <p>Worlds and Survival stay untimed and have no Second Chance. A reroll does not add a timer. Power-ups are unavailable in Party, Daily, and Monthly challenges, including practice.</p>
   </div></details>
@@ -8730,7 +8730,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     av208: "CheesyChip", av209: "BuzzyBea", av210: "SnailySadie", av211: "WhaleWinston",
     av212: "SplashSkip", av213: "SeahorseRena", av214: "JellyJune", av215: "PuffyPaxton",
     av216: "NarwhalNoa", av217: "WalrusWade", av218: "SealySage", av219: "TrikeTrina",
-    av220: "StegoStevie", av221: "MammothMaple", av222: "SabreSasha", av223: "DodoDax",
+    av220: "StegoStevie", av221: "MammothMaple", av222: "SaberSasha", av223: "DodoDax",
     av224: "AxieAria", av234: "NessieNoodle", av235: "MimicMax", av236: "ShroomieShay",
     av237: "TimberTrent", av238: "PumpkinPenny", av248: "QueenQuincy", av249: "KnightKellan",
     av250: "SorceressSiv", av251: "ArcticAsher",
@@ -11312,7 +11312,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const idToken = r && r.credential && r.credential.idToken;
           if (!idToken) throw new Error("no token");
           if (typeof authModule.reauthenticateWithCredential === "function") await authModule.reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
-        } catch (e) { say("Deleting was cancelled. Nothing was removed."); return; }
+        } catch (e) { say("Deleting was canceled. Nothing was removed."); return; }
       }
       // Nothing on this phone may write the profile back while it is being removed.
       if (unwatchProfile) { unwatchProfile(); unwatchProfile = null; }
@@ -11383,7 +11383,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         settingsAccountStatusEl.textContent = "";
       } catch (err) {
         console.error("[measuring-game] Google sign-in failed", err);
-        settingsAccountStatusEl.textContent = "Sign-in failed or cancelled.";
+        settingsAccountStatusEl.textContent = "Sign-in failed or canceled.";
       } finally {
         settingsSignInBtn.disabled = false;
       }
@@ -11417,7 +11417,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         else acctChoiceStatus.textContent = "Not signed in. Try again, or play as guest.";
       } catch (err) {
         console.error("[measuring-game] Google sign-in failed", err);
-        acctChoiceStatus.textContent = "Sign-in failed or cancelled. Try again, or play as guest.";
+        acctChoiceStatus.textContent = "Sign-in failed or canceled. Try again, or play as guest.";
       } finally { acctGoogleBtn.disabled = false; }
     });
     setTimeout(maybeOfferAccountChoice, 2500);
@@ -20027,7 +20027,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const cards = season.map((id) => ({ id, title: MONTH_PACKS.find((x) => x.id === id).name,
       desc: "Free this month. Unlock to use it all year round.", tag: "THIS MONTH", has: !!owned[id] }));
     cards.push({ id: "sampler", title: SAMPLER_PACK.name,
-      desc: "One favourite from every pack, all year round." + (season.length ? "" : " Free this month."), tag: "MIX", has: !!owned.sampler });
+      desc: "One favorite from every pack, all year round." + (season.length ? "" : " Free this month."), tag: "MIX", has: !!owned.sampler });
     const cardHtml = (list) => list.map((c) => {
       const look = PACK_LOOK[c.id] || PACK_LOOK.sampler;
       return `<div class="tp-card tp-object-card${c.has ? " unlocked" : ""}" style="--tp-a:${look[1]};--tp-b:${look[2]}">

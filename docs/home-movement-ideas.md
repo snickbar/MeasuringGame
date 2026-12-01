@@ -43,7 +43,7 @@ All detail animations use the scene's existing pause/disposal and reduced-motion
 - Wheels: a small robot rides a unicycle behind the rocket/cones. Articulated legs follow the pedals; wheel rotation matches linear travel and reverses visually on return crossings.
 - Toy Box: an independently layered jack-in-the-box opens automatically and on tap. Active taps never queue or restart it. The beach ball now has separate horizontal, vertical and rotation layers, keeping its sideways speed steady through each bounce.
 - Missing measurement objects are recorded in `docs/object-backlog.md`. The subsequent approved batch integrated cherry, mouse, spinning top, toy jack, seal, satellite, crab, tumbleweed, spaghetti strainer and soup ladle as regular measurement objects.
-- Make Believe: a grey rabbit hops along the farther path, pauses in a settled pose, and passes behind the foreground. Original fairy remains.
+- Make Believe: a gray rabbit hops along the farther path, pauses in a settled pose, and passes behind the foreground. Original fairy remains.
 - Surfboard beach: a slow distant cruise ship and occasional dolphin leap with entry/exit splashes. Dolphin stays clipped below the water before/after the leap; both sit behind foreground subjects.
 
 ### Home object audit for discussion

@@ -12,7 +12,7 @@ The game is not live yet, so none of this blocks playtesting. This is the checke
 2. **The id is a bearer password.** Whoever gets the 32 characters (a backup, a screenshot of debug info, malware) is that player. There is no sign-in behind it for guests.
 3. **Rooms accept writes from anyone who knows the 4-letter code.** `rooms/$roomCode` is writable by any client; a modified app can rewrite another player's score or answers in a room it joined, or in one it guessed. Host-authoritative game logic runs inside the host's browser.
 4. **Leaderboards trust the submitted score**, within the rule limits. A cheater can post the maximum.
-5. **Supporter fields** (`supporterUntil`, medal, name colour) are written by the app. Already on the launch list: write them only from a verified purchase receipt on a server.
+5. **Supporter fields** (`supporterUntil`, medal, name color) are written by the app. Already on the launch list: write them only from a verified purchase receipt on a server.
 
 ## Plan, in order
 **Stage 1 - lock each profile to its owner (no running cost, needs a Firebase console setting).**
