@@ -11236,6 +11236,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } finally { ownerClaimBusy = false; }
   }
   window.addEventListener("online", () => setTimeout(() => { void claimGuestOwner(); }, 4000));
+  // Party rooms can require a signed-in user (the config/requireAuth switch in the database, see docs/anti-cheat.md).
+  // Every phone already signs in quietly in the background; this waits a few seconds for that before the first room
+  // request, so a fresh install that tries a room straight away is not turned away. Never blocks when offline.
+  async function ensureRoomSignIn() {
+    if (!auth || auth.currentUser || isOffline()) return;
+    void claimGuestOwner();
+    for (let i = 0; i < 20 && !auth.currentUser; i++) await new Promise((r) => setTimeout(r, 200));
+  }
 
   function confirmAccountProgress(account){return new Promise(resolve=>{
     const dialog=document.createElement('dialog');dialog.className='cozy-dialog';dialog.setAttribute('aria-label','Use saved Google progress');
@@ -21212,7 +21220,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       do { roomCode = "0" + generateRoomCode().slice(1); } while (localRooms.owns("rooms/" + roomCode));
       localRooms.create(roomCode, { phase: "waiting", round: 0, settings });
     }
-    else for (let attempt = 0; attempt < 5; attempt++) {
+    else { await ensureRoomSignIn(); for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = generateRoomCode();
       const result = await runTransaction(ref(db, `rooms/${candidate}`), (existing) => {
         if (existing !== null) return; // abort — code taken, try another
@@ -21221,7 +21229,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           : { phase: "waiting", round: 0, settings };
       });
       if (result.committed) { roomCode = candidate; break; }
-    }
+    } }
     if (!roomCode) { onStatus("Couldn't create a room, please try again."); return; }
     pendingRoomCode = roomCode;
     pendingIsHost = true;
@@ -21242,7 +21250,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     joinContinueBtn.disabled = true;
     joinStatusEl.textContent = "Checking room code...";
     let snap;
-    try{snap=await get(ref(db, `rooms/${code}`));}
+    try{await ensureRoomSignIn();snap=await get(ref(db, `rooms/${code}`));}
     catch{joinStatusEl.textContent='Could not check the room. Try again when connected.';return;}
     finally{joinContinueBtn.disabled=false;}
     if(!joinScreen.classList.contains('active')||codeInput.value.trim().toUpperCase()!==code)return;

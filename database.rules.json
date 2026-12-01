@@ -6,8 +6,8 @@
       ".read": false,
       ".write": false,
       "$roomCode": {
-        ".read": "$roomCode.matches(/^[A-Z0-9]{4}$/)",
-        ".write": "$roomCode.matches(/^[A-Z0-9]{4}$/)",
+        ".read": "$roomCode.matches(/^[A-Z0-9]{4}$/) && (root.child('config/requireAuth').val() !== true || auth != null)",
+        ".write": "$roomCode.matches(/^[A-Z0-9]{4}$/) && (root.child('config/requireAuth').val() !== true || auth != null)",
         "players": {
           "$pid": {
             ".validate": "$pid.matches(/^[A-Za-z0-9_-]{1,64}$/)",

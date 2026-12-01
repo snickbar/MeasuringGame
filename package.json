@@ -71,6 +71,7 @@
     "test:name-screen": "node scripts/verify-name-screen.cjs",
     "test:delete-account": "node scripts/verify-delete-account-browser.cjs",
     "test:delete-rules": "firebase emulators:exec --only database --project demo-delete-rules --config firebase.profile-test.json \"node scripts/verify-delete-rules.mjs\"",
+    "test:room-auth-rules": "firebase emulators:exec --only database --project demo-room-auth-rules --config firebase.profile-test.json \"node scripts/verify-room-auth-rules.mjs\"",
     "test:error-report": "node scripts/verify-error-report.mjs && node scripts/verify-error-report-browser.cjs",
     "test:result-layout": "node scripts/verify-result-layout-kept.mjs",
     "test:result-fit": "set PLAY_LAYOUT_RESULTS=1&& set PLAY_LAYOUT_SIZES=[[360,640],[360,740],[393,786],[412,915]]&& node scripts/verify-play-layout-browser.cjs",
