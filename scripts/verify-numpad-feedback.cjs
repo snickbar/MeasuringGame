@@ -16,7 +16,7 @@ for (const [name, text] of need) if (!html.includes(text)) { console.log('MISSIN
 // Any new keypad of a kind this check does not know about must be added to it.
 const kinds = new Set([...html.matchAll(/class="(num-btn|dc-key)"/g)].map(m => m[1]));
 for (const k of kinds) console.log('ok   keypad kind covered: ' + k);
-const other = [...html.matchAll(/<button[^>]*class="([^"]*(?:key|pad)[^"]*)"/g)].map(m => m[1].split(' ')[0]).filter(c => !['num-btn', 'dc-key'].includes(c) && !c.startsWith('kbd-key') && !c.startsWith('hs-key'));
+const other = [...html.matchAll(/<button[^>]*class="([^"]*(?:key|pad)[^"]*)"/g)].map(m => m[1].split(' ')[0]).filter(c => !['num-btn', 'dc-key'].includes(c) && !c.startsWith('kbd-key') && !c.startsWith('hs-key') && !c.startsWith('se-tile'));   // se-tile is a Supporter extras tile (its code mentions picks[key]), not a keypad
 if (other.length) { console.log('NEW KEYPAD CLASS? ' + [...new Set(other)].join(', ') + ' - add the touch-down press and numpadFeedback to it'); bad++; }
 console.log(bad ? 'Numpad feedback check FAILED' : 'Numpad feedback check passed');
 process.exit(bad ? 1 : 0);
