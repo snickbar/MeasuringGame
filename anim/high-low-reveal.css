@@ -354,6 +354,31 @@ html[data-motion=reduce] .hl-pips i{animation:none}
 @keyframes hlWaitBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @keyframes hlWaitSwim{0%,100%{transform:translateX(-6px) rotate(-2deg)}50%{transform:translateX(6px) rotate(2deg)}}
 html[data-motion=reduce] .hl-wait-mascot{animation:none}
+/* Waiting scene backdrop: HIGH (bird) waits in a sky with drifting clouds, LOW (shark) in water with rising bubbles.
+   Only transform and opacity move, and every moving piece fades in and out inside the box, so nothing needs clipping. */
+.hl-wait{position:relative;background:linear-gradient(#bfe8ff,#eaf8ff 70%,#fff8e6)}
+.hl-wait[data-role=low]{background:linear-gradient(#a9eaf2,#5fc3d8 60%,#3a9fc0)}
+.hl-wait-bg{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
+.hl-wait-bg>i{position:absolute;display:block;opacity:0}
+.hl-wait-mascot,.hl-wait-text{position:relative;z-index:1}
+.hl-wait[data-role=low] .hl-wait-text b{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.hl-wait[data-role=low] .hl-wait-text span{color:#12404f}
+.hl-wait-bg>.c1,.hl-wait-bg>.c2,.hl-wait-bg>.c3{height:14px;border-radius:999px;background:#fff;box-shadow:12px -7px 0 2px #fff;animation:hlWaitCloud 9s linear infinite}
+.hl-wait-bg>.c1{top:14%;left:8%;width:46px}
+.hl-wait-bg>.c2{top:36%;left:8%;width:34px;animation-duration:12s;animation-delay:-5s}
+.hl-wait-bg>.c3{top:58%;left:8%;width:40px;animation-duration:10.5s;animation-delay:-8s}
+.hl-wait-bg>[class^=b]{border:2px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(255,255,255,.18);bottom:6%;animation:hlWaitBubble 5s ease-in infinite}
+.hl-wait-bg>.b1{left:12%;width:9px;height:9px}
+.hl-wait-bg>.b2{left:30%;width:6px;height:6px;animation-delay:-1.6s;animation-duration:4.2s}
+.hl-wait-bg>.b3{left:48%;width:12px;height:12px;animation-delay:-3s;animation-duration:6s}
+.hl-wait-bg>.b4{left:66%;width:7px;height:7px;animation-delay:-.8s;animation-duration:4.6s}
+.hl-wait-bg>.b5{left:82%;width:10px;height:10px;animation-delay:-2.4s;animation-duration:5.4s}
+.hl-wait-bg>.b6{left:92%;width:6px;height:6px;animation-delay:-4s}
+.hl-wait:not([data-role=low]) .hl-wait-bg>[class^=b],.hl-wait[data-role=low] .hl-wait-bg>[class^=c]{display:none}
+@keyframes hlWaitCloud{0%{transform:translateX(0);opacity:0}15%{opacity:.95}85%{opacity:.95}100%{transform:translateX(150px);opacity:0}}
+@keyframes hlWaitBubble{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}80%{opacity:.7}100%{transform:translate(6px,-120px);opacity:0}}
+html[data-motion=reduce] .hl-wait-bg>i{animation:none;opacity:.8}
+
 
 /* High/Low player cards wear the equipped frame; the frame art sits over the card edge. */
 #hud #question-view.tw-mode .tw-qs-half.player-frame-host{--player-frame-edge:9px;border-color:transparent;position:relative}
