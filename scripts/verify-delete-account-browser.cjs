@@ -86,17 +86,25 @@ const addFriend = (p) => p.evaluate(async () => {
   await btn.click(); await p.waitForTimeout(500);
   const dlg = await p.evaluate(() => ({ title: document.getElementById('exit-confirm-title').textContent, yes: document.getElementById('exit-confirm-yes-btn').textContent, no: document.getElementById('exit-confirm-no-btn').textContent, shown: document.getElementById('exit-confirm-overlay').classList.contains('show') }));
   dlg.shown && /Delete everything/.test(dlg.title) && /Delete everything/.test(dlg.yes) && /Keep my account/.test(dlg.no) ? ok('it asks "Delete everything?" with Delete everything / Keep my account') : fail('dialog: ' + JSON.stringify(dlg));
+  // the typed word: the red button does nothing until DELETE is typed
+  const gate = async (text) => { await p.fill('#exit-confirm-type', text); return p.evaluate(() => document.getElementById('exit-confirm-yes-btn').disabled); };
+  const startState = await p.evaluate(() => ({ field: getComputedStyle(document.getElementById('exit-confirm-type')).display !== 'none', disabled: document.getElementById('exit-confirm-yes-btn').disabled, typed: document.getElementById('exit-confirm-type').value }));
+  startState.field && startState.disabled && startState.typed === '' ? ok('the dialog shows an empty DELETE field and the red button is off') : fail('start state: ' + JSON.stringify(startState));
+  (await gate('delet')) && (await gate('DELETE ME')) && (await gate('yes')) ? ok('a wrong or partial word keeps the red button off') : fail('a wrong word turned the button on');
+  await p.evaluate(() => document.getElementById('exit-confirm-yes-btn').click());   // a forced click must still be ignored
+  await p.waitForTimeout(300);
+  (await p.evaluate(() => document.getElementById('exit-confirm-overlay').classList.contains('show') && !window.__mgDeleted)) ? ok('a forced tap without the word does nothing') : fail('a forced tap went through');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/delete-dialog.png' });
   await p.locator('#exit-confirm-no-btn').click(); await p.waitForTimeout(500);
   JSON.stringify(await profileIds()) === JSON.stringify(idsBefore) && !(await p.evaluate(() => window.__mgDeleted)) ? ok('Keep my account removes nothing') : fail('cancel removed something');
   // offline
   await p.context().setOffline(true); await p.waitForTimeout(300);
-  await btn.click(); await p.waitForTimeout(400); await p.locator('#exit-confirm-yes-btn').click(); await p.waitForTimeout(800);
+  await btn.click(); await p.waitForTimeout(400); await p.fill('#exit-confirm-type', 'delete'); await p.locator('#exit-confirm-yes-btn').click(); await p.waitForTimeout(800);
   const offMsg = await p.textContent('#settings-account-status');
   /internet/i.test(offMsg) && JSON.stringify(await profileIds()) === JSON.stringify(idsBefore) ? ok('offline: it says to connect and removes nothing') : fail('offline: ' + offMsg + ' ' + JSON.stringify(await profileIds()));
   await p.context().setOffline(false); await p.waitForTimeout(400);
   // delete for real
-  await btn.click(); await p.waitForTimeout(400); await p.locator('#exit-confirm-yes-btn').click(); await p.waitForTimeout(900);
+  await btn.click(); await p.waitForTimeout(400); await p.fill('#exit-confirm-type', 'DELETE'); await p.locator('#exit-confirm-yes-btn').click(); await p.waitForTimeout(900);
   const after = await p.evaluate(() => ({ deleted: window.__mgDeleted, profiles: Object.keys(window.__fakeDB.read('profiles') || {}), ls: Object.keys(localStorage).filter((k) => k.startsWith('mg_')), msg: document.getElementById('settings-account-status').textContent }));
   after.deleted && after.profiles.length === 0 ? ok('the profile is removed from the database') : fail('after delete: ' + JSON.stringify(after));
   after.ls.length === 0 ? ok('this phone is cleared (no saved game data left)') : fail('left on the phone: ' + after.ls.join());

@@ -2983,6 +2983,13 @@ if (location.protocol === "file:") {
   #exit-confirm-card:not(.exit-card) h2 { margin: 0 0 8px; font-size: 18px; color: #000; text-shadow: none; }
   #exit-confirm-card:not(.exit-card) p { margin: 0 0 16px; font-size: 13px; font-weight: 600; color: var(--text); }
   #exit-confirm-buttons { display: flex; flex-direction: column; gap: 8px; }
+  /* Deleting an account asks for the word DELETE first, so one stray tap can never do it. */
+  #exit-confirm-type { display: none; width: 100%; box-sizing: border-box; margin: 0 0 14px; padding: 10px 12px; text-align: center; text-transform: uppercase; letter-spacing: .14em;
+    font: 700 18px 'Fredoka', sans-serif; color: #3b2a1a; background: #fffdf6; border: 3px solid #c9a97a; border-radius: 14px; }
+  #exit-confirm-type.show { display: block; }
+  #exit-confirm-type:focus { outline: none; border-color: #b0462e; }
+  #exit-confirm-type::placeholder { color: #b9a68a; letter-spacing: .04em; text-transform: none; font-weight: 600; }
+  #exit-confirm-yes-btn:disabled { opacity: .4; filter: grayscale(.55); cursor: not-allowed; }
   #exit-confirm-yes-btn, #exit-confirm-no-btn {
     width: 100%; margin: 0; color: #fff;
     font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14px; padding: 10px 14px;
@@ -4903,6 +4910,7 @@ if (location.protocol === "file:") {
     <div class="exit-icon exit-hero confirm-card-art" aria-hidden="true"><img id="exit-confirm-art" alt=""></div>
     <h2 id="exit-confirm-title">Exit the game?</h2>
     <p class="exit-reason" id="exit-confirm-message">Are you sure you want to exit?</p>
+    <input id="exit-confirm-type" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="12" placeholder="Type DELETE" aria-label="Type DELETE to confirm">
     <div id="exit-confirm-buttons">
       <button id="exit-confirm-yes-btn" type="button" data-fit-single-line="true">Yes</button>
       <button id="exit-confirm-alt-btn" type="button" class="menu-action-art art-confirm-ack" data-fit-single-line="true" style="display:none">Leave for now</button>
@@ -10990,6 +10998,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const exitConfirmTitleEl = document.getElementById("exit-confirm-title");
   const exitConfirmMessageEl = document.getElementById("exit-confirm-message");
   const exitConfirmYesBtn = document.getElementById("exit-confirm-yes-btn");
+  const exitConfirmTypeEl = document.getElementById("exit-confirm-type");
+  const deleteWordTyped = () => exitConfirmTypeEl.value.trim().toUpperCase() === "DELETE";
+  exitConfirmTypeEl.addEventListener("input", () => { if (pendingExitAction === "deleteAccount") exitConfirmYesBtn.disabled = !deleteWordTyped(); });
   const exitConfirmNoBtn = document.getElementById("exit-confirm-no-btn");
   const exitConfirmCancelBtn = document.getElementById("exit-confirm-cancel-btn");
   const exitConfirmAltBtn = document.getElementById("exit-confirm-alt-btn");
@@ -11358,7 +11369,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   }
   settingsDeleteAccountBtn.addEventListener("click", () => {
-    openExitConfirm("deleteAccount", "Delete everything?", "This permanently deletes your profile, coins, avatars, stats and progress from the game and from this phone. It can't be undone.", "Delete everything", "Keep my account");
+    openExitConfirm("deleteAccount", "Delete everything?", "This permanently deletes your profile, coins, avatars, stats and progress from the game and from this phone. It can't be undone. To go ahead, type DELETE below.", "Delete everything", "Keep my account");
   });
 
   async function signOutOfGoogle() {
@@ -13341,6 +13352,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     exitConfirmNoBtn.style.display = noLabel === null ? "none" : "";
     exitConfirmTitleEl.textContent = title;
     exitConfirmMessageEl.textContent = message;
+    exitConfirmTypeEl.classList.toggle("show", deleteAcct); exitConfirmTypeEl.value = "";
+    exitConfirmYesBtn.disabled = deleteAcct;   // deleting needs the word typed first (see exitConfirmTypeEl)
     exitConfirmOverlayEl.setAttribute("role","dialog");exitConfirmOverlayEl.setAttribute("aria-modal","true");exitConfirmOverlayEl.setAttribute("aria-labelledby","exit-confirm-title");
     exitConfirmOverlayEl.classList.add("show");
     (noLabel === null ? exitConfirmYesBtn : exitConfirmNoBtn).focus({ preventScroll: true });
@@ -13673,6 +13686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (action === "hostGame" || action === "leaveGame") closeAfter(hostLeaveForNow(), thenExit);
   });
   exitConfirmYesBtn.addEventListener("click", () => {
+    if (pendingExitAction === "deleteAccount" && !deleteWordTyped()) return;   // never without the typed word
     const action = pendingExitAction;
     const nav = pendingNavAction;
     const thenExit = exitAppAfterLeave; exitAppAfterLeave = false;
