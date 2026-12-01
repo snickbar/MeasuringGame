@@ -18781,7 +18781,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const groups = {};
       NORMAL_LIST.forEach((obj) => {
         const o = mk(obj.id, obj.name, obj.image, seenSet[obj.id]);
-        (groups[o.display.charAt(0).toUpperCase()] = groups[o.display.charAt(0).toUpperCase()] || []).push(o);
+        const key = /^[0-9]/.test(o.display) ? "#" : o.display.charAt(0).toUpperCase();   // names starting with a digit share one "#" group
+        (groups[key] = groups[key] || []).push(o);
       });
       const letters = Object.keys(groups).sort();
       letters.forEach((l) => groups[l].sort((a, b) => a.display.localeCompare(b.display)));
