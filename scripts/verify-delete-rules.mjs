@@ -28,6 +28,15 @@ await allowed('an account posts a Survival score', 'PUT', `survival/${ME}`, { n:
 await denied('someone else deleting an account Daily row', 'DELETE', `daily/${day}/${ME}`, undefined, YOU);
 await denied('a signed-out user deleting an account Monthly row', 'DELETE', `monthly/${month}/${ME}`);
 await denied('someone else deleting an account Survival row', 'DELETE', `survival/${ME}`, undefined, YOU);
+// each row on its own first, so a failure names the board that refuses (an existing Survival row used to block the owner: its "must beat the old score" check compared a deleted value)
+await allowed('the account deleting its own Daily row', 'DELETE', `daily/${day}/${ME}`, undefined, ME);
+await allowed('the account deleting its own Monthly row', 'DELETE', `monthly/${month}/${ME}`, undefined, ME);
+await allowed('the account deleting its own Survival row', 'DELETE', `survival/${ME}`, undefined, ME);
+await allowed('an account re-posts a Daily score', 'PUT', `daily/${day}/${ME}`, row, ME);
+await allowed('an account re-posts a Monthly score', 'PUT', `monthly/${month}/${ME}`, { n: 'Sam', s: 100, a: [30, 30, 40], t: Date.now() }, ME);
+await allowed('an account re-posts a Survival score', 'PUT', `survival/${ME}`, { n: 'Sam', s: 12, t: Date.now() }, ME);
+await allowed('a better Survival score still replaces the old one', 'PUT', `survival/${ME}`, { n: 'Sam', s: 20, t: Date.now() }, ME);
+await denied('a worse Survival score cannot replace the old one', 'PUT', `survival/${ME}`, { n: 'Sam', s: 5, t: Date.now() }, ME);
 await allowed('the account deleting its own rows in one multi-path update', 'PATCH', '', { [`daily/${day}/${ME}`]: null, [`monthly/${month}/${ME}`]: null, [`survival/${ME}`]: null }, ME);
 assert((await req('GET', `survival/${ME}`)).body === null, 'the Survival row is gone');
 // guests: their rows (a one-way board id) cannot be deleted by a stranger
