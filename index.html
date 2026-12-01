@@ -1411,6 +1411,7 @@ if (location.protocol === "file:") {
   .wb-cards { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin: 8px 0; }
   .wb-card { flex: 1 1 0; min-width: 0; max-width: 170px; box-sizing: border-box; padding: 10px 8px; background: #fffdf6; border: 3px solid #ecdcc0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; color: #000; cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
   .wb-card img { display: block; width: 100%; height: 110px; object-fit: contain; }
+  .wb-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* a long press opens the measure popup, not the phone's image menu */
   .wb-card .wb-n { font-size: 13px; line-height: 1.15; text-transform: uppercase; letter-spacing: .3px; }
   .wb-card .wb-d { font-size: 11px; color: #7a6446; }
   /* The picked card: bold orange border, warm fill, glow and a check badge; the other card fades back (no layout shift, nothing clipped). */
@@ -23422,6 +23423,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     openMeasurePopup({ ids: objs.map(o => o.id), startId: me.id, getObject: (x) => OBJECT_BY_ID.get(x), sound: playSound, brightClock: true, onClose: mpSchedule });
     mpSchedule();
   });
+  // Which Is Bigger: a tap picks a card, so the "how is this measured?" popup opens with a long press (about half a second) on either object.
+  // Moving the finger, lifting early or scrolling cancels it; after it opens, the release does not count as a pick.
+  (function wbLongPress() {
+    let timer = 0, sx = 0, sy = 0, fired = 0;
+    const cancel = () => { clearTimeout(timer); timer = 0; };
+    wbContentEl.addEventListener("pointerdown", (e) => {
+      const card = e.target.closest?.(".wb-card"); if (!card || card.disabled || !wb || !wb.pair || e.button > 0) return;
+      sx = e.clientX; sy = e.clientY; cancel();
+      timer = setTimeout(() => {
+        timer = 0; if (document.getElementById("measure-popup") || !wb.pair) return;
+        fired = performance.now(); vibrate(12);
+        openMeasurePopup({ ids: [wb.pair.left.id, wb.pair.right.id], startId: card.dataset.id, getObject: (x) => OBJECT_BY_ID.get(x), sound: playSound });
+      }, 480);
+    });
+    wbContentEl.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    for (const t of ["pointerup", "pointercancel", "pointerleave"]) wbContentEl.addEventListener(t, cancel);
+    wbContentEl.addEventListener("contextmenu", (e) => { if (e.target.closest?.(".wb-card")) e.preventDefault(); });
+    // the click that follows a long press must not pick the card
+    wbContentEl.addEventListener("click", (e) => { if (fired && performance.now() - fired < 1500) { fired = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
   const twQuestionProgressEl = document.getElementById("tw-question-progress");
   const twQuestionPicsEl = document.getElementById("tw-question-pics");
   const twQuestionPromptEl = document.getElementById("tw-question-prompt");
