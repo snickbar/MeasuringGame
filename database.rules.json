@@ -178,6 +178,53 @@
           ".validate": false
         }
       }
+    },
+    "errors": {
+      ".read": false,
+      ".write": false,
+      "$day": {
+        ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+        "$id": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['m','t']) && newData.child('m').isString() && newData.child('m').val().length >= 1 && newData.child('m').val().length <= 300",
+          "m": {
+            ".validate": "newData.isString()"
+          },
+          "s": {
+            ".validate": "newData.isString() && newData.val().length <= 700"
+          },
+          "w": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "v": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "p": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "a": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "u": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "i": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

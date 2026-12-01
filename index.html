@@ -5988,6 +5988,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const DEBUG_TOOLS = true; // Settings > Debug / Admin tools. Set to false to remove the section for a public release.
   var debugTools;
   import { enforceSingleScreen } from "./anim/screen-visibility.mjs";
+  import { createReporter } from "./anim/error-report.mjs";
   import * as HS from "./anim/high-stakes.mjs";
   import { electedHost, transferHost, returnHost, admitPlayer, soloRepair, roomCapacity, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture, chooseHost, handHostOver, nextHostId } from "./anim/room-safety.mjs";
   import { SOLO_WAIT_MS, soloWaitState, lastHumanStanding, startSoloWait, clearSoloWait, holdForLobby, keepPlaying, lobbyReady, takeLobbyHost, clearLobbyHold } from "./anim/solo-wait.mjs";
@@ -8783,6 +8784,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // For showing names that arrived from elsewhere (leaderboards): swap a blocked name for a neutral one.
   const safeDisplayName = (n) => (checkName(n) ? "Player" : n);
+  // The same screen for names inside a room, remembered per name so a busy room does not re-run every pattern on each update.
+  const roomNameCache = new Map();
+  function roomSafeName(n) {
+    if (typeof n !== "string") return "Player";
+    let r = roomNameCache.get(n);
+    if (r === undefined) { r = checkName(n) ? "Player" : n.slice(0, 24); if (roomNameCache.size > 600) roomNameCache.clear(); roomNameCache.set(n, r); }
+    return r;
+  }
   let currentName = localStorage.getItem("mg_name") || "";
   if (checkName(currentName)) { currentName = ""; try { localStorage.removeItem("mg_name"); } catch (e) {} }
   let currentAvatar = localStorage.getItem("mg_avatar") || AVATARS.find((a) => AVATAR_TIERS[a] === "default") || AVATARS[0];
@@ -27057,6 +27066,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   let lastRandomRollKey = null;
   let timerBarDeadline = null, timerBarTotal = 1000;
+  // ---- Crash and error reporting ----
+  // Errors on players' phones are added to errors/<day> (never read back by the game) so a bug you cannot see is still found. Profile ids are
+  // stripped, the same error is sent once per session and a loop cannot flood it (anim/error-report.mjs). Not sent from a dev machine unless the URL has ?errlog.
+  {
+    const dev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]errlog\b/.test(location.search);
+    let appVersion = "";
+    fetch("app-version.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { appVersion = String(j.version || ""); }).catch(() => {});
+    const installTag = () => { let h = 5381; const id = String(deviceId || ""); for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) >>> 0; return id ? h.toString(36) : ""; };   // a short one-way tag, not the id
+    const report = createReporter({
+      context: () => ({
+        version: appVersion, platform: window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? "app" : "web",
+        screen: (document.querySelector('[id$="-screen"].active, #hud.active') || {}).id || "", detail: (document.body.dataset.mode || "") + "/" + ((typeof roomState === "object" && roomState && roomState.phase) || ""),
+        ua: navigator.userAgent, install: installTag(),
+      }),
+      send: (rec) => {
+        if (dev) return Promise.resolve();
+        const day = new Date().toISOString().slice(0, 10);
+        return fbSet(fbPush(fbRef(db, "errors/" + day)), rec);
+      },
+    });
+    window.addEventListener("error", (e) => report(e));
+    window.addEventListener("unhandledrejection", (e) => report(e));
+  }
+
   let roomUnsub = null, reactionsUnsub = null; // so stepping out of a room can stop listening to it
   let lastRoomSig = null; // the room (minus reactions) as of the last full render
   function watchRoom(roomCode) {
@@ -27070,6 +27103,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const data = snapshot.val() || {};
       // Player ids are room keys that anyone can write, and they are put into HTML attributes (data-id, data-drag-pid ...) all
       // over the game. Real ones are "p_..." / "bot_..."; a key with any other character (a quote, < or >) is dropped here, once.
+      // Names come from other phones too, so a modified app could send a blocked one. Screen them here, once, so no screen ever shows it.
+      if (data.players && typeof data.players === "object") for (const pl of Object.values(data.players)) if (pl && typeof pl === "object" && "name" in pl) pl.name = roomSafeName(pl.name);
       for (const k of ["players", "finishedPlayers"]) {
         const map = data[k];
         if (map && typeof map === "object" && Object.keys(map).some((id) => !SAFE_PLAYER_ID.test(id))) {

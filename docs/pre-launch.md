@@ -22,6 +22,13 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 **Name**
 - [ ] Search the name "Size Em Up" before a public or store launch. A small downloadable Windows game called Size Em' Up already exists on itch.io (a different, single-player game). Get a lawyer's view if a trademark is wanted.
 
+## Reliability and safety (added November 30, 2026)
+- [x] Error reporting built (`docs/error-reporting.md`, `npm run test:error-report`). **Deploy the database rules for it to work.**
+- [ ] Add Firebase Crashlytics to the Android app for native crashes the web logger cannot see.
+- [ ] Turn on Firebase App Check (Play Integrity) so only the real app can write to the database.
+- [ ] Turn on automatic Realtime Database backups.
+- [ ] In-app account and data deletion (Google Play requires it for apps with accounts).
+
 ## Ads and the Supporter Pass (added November 27, 2026)
 - [ ] Real rewarded ads replace the fake ad (it is one function, `showFakeAd`). Decide what happens to a timed Quick Game question while a real ad plays (the fake ad is only 2 seconds, a real one is 15-30), for example pause the timer.
 - [ ] Log ads offered and ads watched per player, so the frequency of every ad spot can be tuned from real numbers.
