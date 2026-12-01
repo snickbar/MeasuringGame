@@ -5294,6 +5294,7 @@ if (location.protocol === "file:") {
     <button id="settings-sign-out-btn" type="button" class="settings-cream-btn">Sign out</button>
   </div>
   <p id="settings-account-status"></p>
+  <button id="settings-delete-account-btn" type="button" class="settings-delete-link">Delete my account and data</button>
   </div>
 
   <div class="settings-card" id="settings-game-card">
@@ -6094,6 +6095,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return r;
   };
   const isLocalRef = (r) => localRooms.isLocalRef(r);
+  // While "Delete my account and data" runs, nothing may write a profile back (a late save would re-create what was just removed).
+  let profileWritesStopped = false;
+  const profileWriteStopped = (r) => profileWritesStopped && !!(r && r.__path && String(r.__path).startsWith("profiles/"));
   // Is this a write to the player's own profile while offline? -> { id, rel }
   const offlineProfileOp = (r, opts) => {
     if (opts && opts.applyLocally === false) return null;
@@ -6117,18 +6121,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const get = (r) => (isLocalRef(r) ? localRooms.get(r) : fbGet(r));
   const set = (r, v) => {
     if (isLocalRef(r)) return localRooms.set(r, v);
+    if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.set(op.id, op.rel, v); refreshFromLocalProfile(op.id); return Promise.resolve(); }
     return fbSet(r, v);
   };
   const update = (r, v) => {
     if (isLocalRef(r)) return localRooms.update(r, v);
+    if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.update(op.id, op.rel, v); refreshFromLocalProfile(op.id); return Promise.resolve(); }
     return fbUpdate(r, v);
   };
   const remove = (r) => {
     if (isLocalRef(r)) return localRooms.remove(r);
+    if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.set(op.id, op.rel, null); refreshFromLocalProfile(op.id); return Promise.resolve(); }
     return fbRemove(r);
@@ -6139,6 +6146,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const onDisconnect = (r) => (isLocalRef(r) ? localRooms.onDisconnect(r) : fbOnDisconnect(r));
   const runTransaction = (r, fn, opts) => {
     if (isLocalRef(r)) return localRooms.runTransaction(r, fn);
+    if (profileWriteStopped(r)) return Promise.resolve({ committed: false, snapshot: localSnap(r.__path, null) });
     const op = offlineProfileOp(r, opts);
     if (op) {
       const res = offlineProfile.transaction(op.id, op.rel, fn);
@@ -11048,6 +11056,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const settingsSignedInEmailEl = document.getElementById("settings-signed-in-email-text");
   const settingsSignOutBtn = document.getElementById("settings-sign-out-btn");
   const settingsAccountStatusEl = document.getElementById("settings-account-status");
+  const settingsDeleteAccountBtn = document.getElementById("settings-delete-account-btn");
 
   // ==================== Google Sign-In (native app only) ====================
   // Reuses the existing profiles/{id} collection - `deviceId` just points at
@@ -11281,6 +11290,68 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderCoinBalance();
     }
   }
+
+  // ---- Delete my account and data ----
+  // Removes everything the game keeps about this player (Google Play and the privacy policy both expect an in-app way to do it):
+  // the profile (the account's and this phone's guest one), the owner claim, a signed-in player's leaderboard rows and the sign-in itself,
+  // then clears this phone and starts over as a new guest. A guest's leaderboard rows sit under a one-way id that cannot be tied back to
+  // them once the profile is gone (see anim/board-id.mjs); a server job to purge those is on the pre-launch list. Needs a connection.
+  let deletingAccount = false;
+  async function deleteMyAccountAndData() {
+    if (deletingAccount) return;
+    const say = (t) => { settingsAccountStatusEl.textContent = t; };
+    if (isOffline()) { say("Connect to the internet to delete your data."); return; }
+    deletingAccount = true; settingsDeleteAccountBtn.disabled = true;
+    const user = auth && auth.currentUser, account = realUser(user);
+    try {
+      say("Deleting...");
+      // A signed-in Google account asks Google to confirm it is really them first (Firebase requires a recent sign-in to delete an account).
+      if (account && isNativeApp) {
+        try {
+          const r = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+          const idToken = r && r.credential && r.credential.idToken;
+          if (!idToken) throw new Error("no token");
+          if (typeof authModule.reauthenticateWithCredential === "function") await authModule.reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
+        } catch (e) { say("Deleting was cancelled. Nothing was removed."); return; }
+      }
+      // Nothing on this phone may write the profile back while it is being removed.
+      if (unwatchProfile) { unwatchProfile(); unwatchProfile = null; }
+      profileWritesStopped = true;
+      const guestId = String(localDeviceId || ""), uid = account ? account.uid : "";
+      const profileIds = [...new Set([guestId, uid, String(deviceId || "")].filter(Boolean))];
+      const problems = [];
+      const step = async (label, fn) => { try { await fn(); } catch (e) { problems.push(label); console.warn("[measuring-game] delete step failed:", label, e && (e.code || e.message)); } };
+      for (const id of profileIds) await step("profile", () => fbRemove(fbRef(db, "profiles/" + id)));
+      if (uid) {   // a signed-in player's leaderboard rows are keyed by their account id: one multi-path delete (about 14 months of days and 26 months)
+        const gone = {}; gone["survival/" + uid] = null;
+        const day = new Date(); for (let i = 0; i < 420; i++) { gone["daily/" + new Date(day.getTime() - i * 86400000).toISOString().slice(0, 10) + "/" + uid] = null; }
+        for (let i = 0; i < 26; i++) { const m = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() - i, 1)); gone["monthly/" + m.toISOString().slice(0, 7) + "/" + uid] = null; }
+        await step("scores", () => fbUpdate(fbRef(db), gone));
+      }
+      if (/^[a-f0-9]{32}$/.test(guestId)) await step("owner", () => fbRemove(fbRef(db, "owners/" + guestId)));
+      if (problems.includes("profile")) {   // the one thing that matters did not go: keep this phone as it is so they can try again
+        profileWritesStopped = false; watchMyProfile();
+        say("Couldn't delete everything. Check your connection and try again.");
+        return;
+      }
+      if (user && typeof authModule.deleteUser === "function") await step("sign-in", () => authModule.deleteUser(user));
+      try { await window.Capacitor.Plugins.FirebaseAuthentication.signOut(); } catch (e) {}
+      try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+      window.__mgDeleted = { problems };
+      say(problems.length ? "Your data was deleted. A few leftovers will be cleared later." : "Your data was deleted.");
+      // One more removal just before the restart, in case anything slipped a write in while this was running.
+      setTimeout(async () => { for (const id of profileIds) { try { await Promise.race([fbRemove(fbRef(db, "profiles/" + id)), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {} } location.reload(); }, 1600);
+    } catch (e) {
+      console.warn("[measuring-game] delete failed", e);
+      profileWritesStopped = false; if (!window.__mgDeleted) watchMyProfile();
+      say("Couldn't delete your data. Try again.");
+    } finally {
+      deletingAccount = false; settingsDeleteAccountBtn.disabled = false;
+    }
+  }
+  settingsDeleteAccountBtn.addEventListener("click", () => {
+    openExitConfirm("deleteAccount", "Delete everything?", "This permanently deletes your profile, coins, avatars, stats and progress from the game and from this phone. It can't be undone.", "Delete everything", "Keep my account");
+  });
 
   async function signOutOfGoogle() {
     walletAuthReady = false;
@@ -13235,24 +13306,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const resume = action === "quickResume";
     const slotNotice = action === "reactionSlotNotice";
     const unlock = action.startsWith("unlockSlot");
-    const illustrated = soloSave || start || exit || join || roomNotFound || resume || slotNotice || unlock;
+    const deleteAcct = action === "deleteAccount";
+    const illustrated = soloSave || start || exit || join || roomNotFound || resume || slotNotice || unlock || deleteAcct;
     exitConfirmTitleEl.parentElement.classList.toggle("exit-card", illustrated);
     exitConfirmYesBtn.classList.toggle("menu-action-art", illustrated);
-    exitConfirmYesBtn.classList.toggle("art-confirm-red", soloSave || exit);
+    exitConfirmYesBtn.classList.toggle("art-confirm-red", soloSave || exit || deleteAcct);
     exitConfirmYesBtn.classList.toggle("art-confirm-ack", roomNotFound || slotNotice);
     exitConfirmYesBtn.classList.toggle("art-confirm-green", unlock);
     exitConfirmYesBtn.classList.toggle("art-start-game", start || resume || join);
     const keepPlaying = illustrated && noLabel === "Keep playing";
-    exitConfirmNoBtn.classList.toggle("menu-action-art", start || resume || keepPlaying);
+    exitConfirmNoBtn.classList.toggle("menu-action-art", start || resume || keepPlaying || deleteAcct);
     exitConfirmNoBtn.classList.toggle("art-confirm-red", start);
-    exitConfirmNoBtn.classList.toggle("art-confirm-green", keepPlaying || resume); // "Start new" is green; the red button on that prompt is Cancel
+    exitConfirmNoBtn.classList.toggle("art-confirm-green", keepPlaying || resume || deleteAcct); // "Start new" is green; the red button on that prompt is Cancel
     exitConfirmCancelBtn.style.display = resume ? "" : "none";
     exitConfirmAltBtn.style.display = altLabel ? "" : "none"; // an extra choice between Yes and No (the host's "Leave for now")
     if (altLabel) exitConfirmAltBtn.textContent = altLabel;
     exitConfirmNoBtn.classList.toggle("art-play-icon", keepPlaying);
     if (illustrated) {
       document.getElementById("exit-confirm-art").src = start || resume ? "icons/start-medallion.webp"
-        : exit ? "icons/exit-door.webp"
+        : exit || deleteAcct ? "icons/exit-door.webp"
         : slotNotice || unlock ? "icons/reactions/padlock.webp"
         : roomNotFound ? "icons/room-code-search.webp" : "icons/rejoin-door.webp";
     }
@@ -13613,6 +13685,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       closeAfter(isHost ? hostExit() : guestExit(), thenExit);
       return;
     }
+    if (action === "deleteAccount") { void deleteMyAccountAndData(); return; }
     // Capacitor auto-registers installed native plugins as globals - no
     // import needed since this page has no bundler. Outside the installed
     // app (plain browser, no @capacitor/app bridge present) there's no real

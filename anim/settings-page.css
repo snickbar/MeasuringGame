@@ -103,3 +103,10 @@
 #settings-screen .settings-card, #settings-screen .settings-card *, #settings-screen > #settings-back-game { color: #000 !important; text-shadow: none !important; }
 #settings-screen .settings-card input::placeholder { color: #000; opacity: 1; }
 #settings-screen .settings-card :is(button,summary)::after { color: #000 !important; }
+
+/* Delete my account and data: a quiet text link at the bottom of the Account card, not a big button */
+.settings-delete-link{display:block;margin:6px auto 0;min-height:44px;padding:8px 12px;background:none;border:0;color:#9c3b2b;font:600 14px 'Fredoka',sans-serif;text-decoration:underline;cursor:pointer}
+.settings-delete-link:active{filter:brightness(.9)}
+.settings-delete-link:disabled{opacity:.5}
+#settings-screen #settings-account-card #settings-account-status{order:4}
+#settings-screen #settings-account-card .settings-delete-link{flex:1 1 100%;order:5;margin:2px 0 0}

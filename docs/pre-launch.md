@@ -27,7 +27,8 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 - [ ] Add Firebase Crashlytics to the Android app for native crashes the web logger cannot see.
 - [ ] Turn on Firebase App Check (Play Integrity) so only the real app can write to the database.
 - [ ] Turn on automatic Realtime Database backups.
-- [ ] In-app account and data deletion (Google Play requires it for apps with accounts).
+- [x] In-app account and data deletion built November 30, 2026 (Settings > Account > Delete my account and data; `npm run test:delete-account`). It removes the profile(s), the owner claim, a signed-in player's leaderboard rows and the sign-in, then clears the phone. **Still to do:** run `npm run test:delete-rules` on the owner's PC (the rules emulator cannot run in the cloud workspace) and then deploy the rules; test the Google reconfirm step on a real phone (it only exists in the Android app); decide how to purge a guest's leaderboard rows (a server job, because the rules cannot tell whose a hashed row is); Google Play also wants a web page or link where people can ask for deletion, add it to the Play listing.
+- [ ] **Privacy policy review** (`privacy.html`): it was written when the game had no accounts. On November 30, 2026 added Google sign-in, error reports and the deletion route, but it still needs a full review before launch (leaderboards and nicknames, ads and kid-safe ad settings, purchases and the Supporter Pass, the Play Data safety form).
 
 ## Ads and the Supporter Pass (added November 27, 2026)
 - [ ] Real rewarded ads replace the fake ad (it is one function, `showFakeAd`). Decide what happens to a timed Quick Game question while a real ad plays (the fake ad is only 2 seconds, a real one is 15-30), for example pause the timer.
