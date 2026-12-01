@@ -59,6 +59,13 @@ export function applyCareerRecord(profile,record){
     result.objectDiscoveries=recordDiscoveries(profile,[record.history.u,record.history.g],{t:record.history.t,round:key,session:record.history.match,mode:'bluff'});
     return discover(result,record.history.u,record.history.g);
   }
+  if(record.kind==='discovery'){   // objects seen in a mode with no scored round (Which Is Bigger): only the Objects page and Recently discovered, no stats or combinations
+    const ids=[...new Set([record.u,record.g].filter(Boolean))];
+    if(!ids.length||ids.every(id=>profile.seenObjects?.[id]))return profile;
+    return {...profile,
+      objectDiscoveries:recordDiscoveries(profile,ids,{t:record.t??0,round:key,session:record.session||key,mode:record.mode||''}),
+      seenObjects:{...profile.seenObjects,...Object.fromEntries(ids.map(id=>[id,true]))}};
+  }
   if(record.kind==='round'){
     if(profile.careerRounds?.[key])return profile;
     const h=record.history,answered=h?.answered!==false&&Number.isFinite(h?.r);

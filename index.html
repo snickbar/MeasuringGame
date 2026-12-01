@@ -17638,6 +17638,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (b.id === "wb-lock" && wb.phase === "question" && wb.picked) {
       wb.ok = isCorrectPick(wb.pair, wb.picked);
+      try { if (careerLedger) careerLedger.save({ kind: "discovery", key: "wbseen_" + wb.pair.left.id + "_" + wb.pair.right.id, mode: "whichbigger", t: Date.now(), u: wb.pair.left.id, g: wb.pair.right.id }); } catch (err) {}   // both objects count as seen (Objects page)
       wb.reactionVariant = wbPickReaction(wb.ok ? "correct" : "miss", wb.ok ? ["spray", "bow", "bounce"] : ["stomp", "shake", "hop"]);
       wb.prevStreak = wb.streak || 0;
       wb.quip = wbQuip(wb.ok, wb.pair.ratio); wb.side = null;

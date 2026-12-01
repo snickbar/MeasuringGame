@@ -4,6 +4,17 @@ import vm from 'node:vm';
 import {applyCareerRecord,createCareerLedger,historyRows,topScores,objectFrequency} from '../anim/career-ledger.mjs';
 import {MONTHLY_FORMAT} from '../anim/monthly-challenge.mjs';
 const fresh=()=>({coins:100,stats:{},worlds:{},seenObjects:{},seenCombos:{},history:[]});
+// Which Is Bigger has no scored round: a "discovery" record adds both objects to Objects and Recently discovered, and nothing else.
+{
+ const base=fresh(),rec={kind:'discovery',key:'wbseen_ant_whale',mode:'whichbigger',t:1234,u:'ant',g:'whale'};
+ const got=applyCareerRecord(base,rec);
+ assert(got.seenObjects.ant&&got.seenObjects.whale,'both objects are seen');
+ assert.equal(got.objectDiscoveries.ant.mode,'whichbigger');assert.equal(got.objectDiscoveries.whale.t,1234);
+ assert.deepEqual(got.seenCombos,{},'no combination is counted');assert.equal(got.modeStats,undefined,'no stats are counted');assert.equal(got.coins,100);
+ assert.equal(applyCareerRecord(got,rec),got,'a repeat changes nothing');
+ const half=applyCareerRecord({...base,seenObjects:{ant:true}},{...rec,key:'wbseen_ant_cat',g:'cat'});
+ assert(half.seenObjects.cat&&half.objectDiscoveries.cat&&!half.objectDiscoveries.ant,'only the new object gets a discovery time');
+}
 // A global Monthly reset retires old offline records before both the profile
 // transaction and its leaderboard/ad callbacks, while other modes still save.
 {
