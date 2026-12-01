@@ -43,12 +43,17 @@ export function mountHighLowReveal(container, data, options={}) {
  }
 // The green bar is the accepted gap (e.g. 2.5x) drawn to the same scale as the picks, always centred between the two guess lines:
 // a win overflows both ends equally, a miss is shorter than the stretch between the guesses.
+ // Screen distances are divided by this so they stay right when a parent scales the scene (a transform makes rects bigger or smaller than the CSS pixels used for top/height).
+ function scaleK(){const h=stage.offsetHeight,r=stage.getBoundingClientRect().height;return h>0&&r>0?r/h:1;}
  function placeGreen(){
   const c=model,green=gap.querySelector('.cw-green');if(!p)return;
   if(!(c.hi>0&&c.lo>0)){green.style.height='0px';return;}
-  const tr=gap.querySelector('.cw-track').getBoundingClientRect(),mid=(r=>r.top+r.height/2)(bird.getBoundingClientRect())/2+(r=>r.top+r.height/2)(shark.getBoundingClientRect())/2-tr.top;
+  const k=scaleK(),tr=gap.querySelector('.cw-track').getBoundingClientRect(),mid=((r=>r.top+r.height/2)(bird.getBoundingClientRect())/2+(r=>r.top+r.height/2)(shark.getBoundingClientRect())/2-tr.top)/k;
   const g=Math.sqrt(c.hi*c.lo),half=Math.sqrt(limit),u=v=>Math.asinh(Math.log(v/answer)*3)*p.h*.215,height=Math.abs(u(g/half)-u(g*half));
-  green.style.top=(mid-height/2)+'px';green.style.height=height+'px';
+  let top=mid-height/2,bottom=mid+height/2;
+  // A survived round never shows red between the two pick lines: whatever the animals are doing, the green reaches both lines.
+  if(c.passed){const ys=[bird,shark].map(el=>{const r=el.getBoundingClientRect();return (r.top+r.height/2-tr.top)/k;});top=Math.min(top,...ys);bottom=Math.max(bottom,...ys);}
+  green.style.top=top+'px';green.style.height=(bottom-top)+'px';
  }
  function layout(){
   const c=model,w=stage.clientWidth,h=stage.clientHeight,size=bird.offsetWidth,sea=h*.51;
@@ -86,9 +91,9 @@ export function mountHighLowReveal(container, data, options={}) {
  }
 
 function syncMeterMarks(){
- const bounds=stage.getBoundingClientRect(),off=gap.getBoundingClientRect().top-bounds.top,positions=[];
+ const k=scaleK(),bounds=stage.getBoundingClientRect(),off=(gap.getBoundingClientRect().top-bounds.top)/k,positions=[];
  for(const [animal,selector,revealAt]of [[bird,'.cw-high',2],[shark,'.cw-low',3]]){
-  const r=animal.getBoundingClientRect(),cy=r.top+r.height/2-bounds.top,visible=step>=revealAt&&Number.isFinite(animal===bird?model.hi:model.lo)&&r.right>bounds.left&&r.left<bounds.right&&cy>=0&&cy<=bounds.height;
+  const r=animal.getBoundingClientRect(),cy=(r.top+r.height/2-bounds.top)/k,visible=step>=revealAt&&Number.isFinite(animal===bird?model.hi:model.lo)&&r.right>bounds.left&&r.left<bounds.right&&cy>=0&&cy<=stage.offsetHeight;
   const mark=gap.querySelector(selector);mark.style.top=(cy-off)+'px';mark.style.opacity=visible?'1':'0';positions.push({cy:cy-off,visible});
  }
  placeGreen();
@@ -99,8 +104,8 @@ function syncMeterMarks(){
   if(ht<=lt){const overlap=ht+diameter+separation-lt;ht-=overlap/2;lt+=overlap/2;}
   else{const innerHigh=positions[0].cy-diameter-2,innerLow=positions[1].cy+2;if(innerHigh>=innerLow+diameter+separation){ht=innerHigh;lt=innerLow;}else ht=Math.min(ht,lt-diameter-separation);}
  }
- ht=Math.max(4,Math.min(bounds.height-diameter-4,ht));lt=Math.max(4,Math.min(bounds.height-diameter-4,lt));
- for(const [circle,pos,top]of [[high,positions[0],ht],[low,positions[1],lt]]){circle.style.top=top+'px';const fits=circle===high?pos.cy>=diameter+6:pos.cy<=bounds.height-diameter-6;circle.style.opacity=pos.visible&&fits?'1':'0';}
+ ht=Math.max(4,Math.min(stage.offsetHeight-diameter-4,ht));lt=Math.max(4,Math.min(stage.offsetHeight-diameter-4,lt));
+ for(const [circle,pos,top]of [[high,positions[0],ht],[low,positions[1],lt]]){circle.style.top=top+'px';const fits=circle===high?pos.cy>=diameter+6:pos.cy<=stage.offsetHeight-diameter-6;circle.style.opacity=pos.visible&&fits?'1':'0';}
  for(const [selector,cy,top,naturalTop]of [['.cw-link-high',positions[0].cy,ht,positions[0].cy-diameter-pad],['.cw-link-low',positions[1].cy,lt,positions[1].cy+pad]]){
   const link=gap.querySelector(selector),edge=top+diameter/2;link.style.top=Math.min(edge,cy)+'px';link.style.height=Math.max(1,Math.abs(edge-cy))+'px';link.style.opacity=Math.abs(top-naturalTop)>2&&positions[0].visible&&positions[1].visible?'1':'0';
  }
