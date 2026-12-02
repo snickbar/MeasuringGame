@@ -1,5 +1,6 @@
 // Only the trusted service runs this reducer. Answers and ownership never enter
 // the readable room. A single bounded transaction arbitrates queue/seat races.
+import {ensureBotProfile,scheduleBotTurn,planBotReaction,emitBotReaction} from './public-bots.mjs';
 export const WAIT_MS = 30000, RECONNECT_MS = 300000, LEASE_MS = 20000;
 export const SETTINGS = Object.freeze({ mode: 'classic', publicMatch: true, totalRounds: 5,
   timerSeconds: 60, autoAdvanceEnabled: true, autoAdvanceSeconds: 5,
@@ -63,7 +64,8 @@ function beginQuestion(game, now) {
   r.questionEndsAt=now+60000; r.questionClock={key:r.currentQuestion.powerupKey,duration:60000,waitUntil:now,startedAt:now};
   // Reclaim only at a question boundary, retaining every cosmetic and score.
   for(const m of humans(game)) if(m.pendingReturn && now-m.seenAt<LEASE_MS) { r.players[m.seat].isBot=false; m.pendingReturn=false; m.disconnectedAt=null; }
-  game.botAt={}; for(const [id,p] of Object.entries(r.players)) if(p.isBot) game.botAt[id]=now+4500+Math.floor(game.random()*11000);
+  game.botAt={};game.botPlans={};delete game.botReaction;
+  for(const [id,p] of Object.entries(r.players)) if(p.isBot) scheduleBotTurn(game,id,'question',now);
 }
 function start(game, now) {
   const r=game.room, used=new Set(Object.values(r.players).map(p=>p.name));
@@ -72,6 +74,7 @@ function start(game, now) {
     const n=Object.keys(r.players).length, name=botName(used,game.random); used.add(name);
     const avatar=randomPick(game.avatarIds.filter(id=>!avatars.has(id)),game.random)||game.avatarIds[0]; avatars.add(avatar);
     r.players['bot_'+n]={name,avatar,isBot:true,isHost:false,connected:true,score:0,frameIndex:n,joinedAt:now};
+    ensureBotProfile(game,'bot_'+n);
   }
   r.phase='countdown'; r.countdownRound=1; r.countdownEndsAt=now+3000; r.round=1;
 }
@@ -81,8 +84,9 @@ function step(game, now) {
   for(const m of humans(game)) if(now-m.seenAt>=LEASE_MS && r.players[m.seat]) {
     if(!m.disconnectedAt) m.disconnectedAt=m.seenAt+LEASE_MS;
     if(now-m.disconnectedAt>=RECONNECT_MS) m.left=true;
+    const takeover=!r.players[m.seat].isBot;
     r.players[m.seat].isBot=true;
-    if(!game.botAt[m.seat]) game.botAt[m.seat]=now+1200;
+    if(takeover||!game.botAt[m.seat]) scheduleBotTurn(game,m.seat,r.phase,now);
   }
   if(!humans(game).length) return false;
   if(!active(game,now).length) {
@@ -95,8 +99,11 @@ function step(game, now) {
     if(r.lobbyEndsAt) r.lobbyEndsAt+=delta;
     for(const key of phases) if(r[key]) r[key]+=delta;
     for(const key of Object.keys(game.botAt||{})) game.botAt[key]+=delta;
+    if(game.botReaction) game.botReaction.at+=delta;
+    if(game.nextBotReactionAt) game.nextBotReactionAt+=delta;
     r.paused=false; r.pausedAt=null;
   }
+  emitBotReaction(game,now);
   if(r.phase==='waiting') {
     const present=active(game,now);
     if(present.length && present.every(m=>m.ready) || now>=r.lobbyEndsAt) start(game,now);
@@ -105,20 +112,23 @@ function step(game, now) {
   if(r.phase==='countdown' && now>=r.countdownEndsAt) beginQuestion(game,now);
   const q=game.questions[r.round-1];
   if(r.phase==='question') {
-    for(const [id,p] of Object.entries(r.players)) if(p.isBot && r.guesses[id]===undefined && now>=game.botAt[id]) {
-      const ratio=.45+game.random()*1.1; r.guesses[id]=Math.max(.01,Math.round(q.answer*ratio*100)/100);
+    for(const [id,p] of Object.entries(r.players)) if(p.isBot && r.guesses[id]===undefined) {
+      if(game.botPlans?.[id]?.phase!=='question'||game.botPlans[id].round!==r.round) scheduleBotTurn(game,id,'question',now);
+      if(now<Math.min(r.questionEndsAt,r.graceEndsAt||Infinity)&&now>=game.botAt[id]&&game.botPlans?.[id]) r.guesses[id]=game.botPlans[id].guess;
     }
     if(Object.keys(r.guesses).length===5 && !r.graceEndsAt) r.graceEndsAt=Math.min(r.questionEndsAt,now+5000);
     if(now>=Math.min(r.graceEndsAt||Infinity,r.questionEndsAt)) {
       const answers=Object.entries(r.guesses).map(([playerId,value])=>({playerId,value})), truth=Math.round(q.answer*100)/100;
       if(answers.length>=2 && !answers.some(e=>Math.abs(e.value-truth)<.005)) answers.push({playerId:'__truth__',value:truth,truth:true});
       r.answers=answers.sort((a,b)=>a.value-b.value).map((e,slot)=>({...e,slot})); r.phase='answers'; r.answersEndsAt=now+15000;
-      for(const [id,p] of Object.entries(r.players)) if(p.isBot) game.botAt[id]=now+2500+Math.floor(game.random()*6500);
+      game.botAt={};game.botPlans={};
+      for(const [id,p] of Object.entries(r.players)) if(p.isBot) scheduleBotTurn(game,id,'answers',now);
+      planBotReaction(game,'answers',now);
     }
   } else if(r.phase==='answers') {
-    for(const [id,p] of Object.entries(r.players)) if(p.isBot && !r.picks[id] && now>=game.botAt[id]) {
-      const options=r.answers.filter(e=>e.playerId!==id), target=randomPick(options,game.random);
-      r.picks[id]=game.random()<.25 ? {type:'doubledown',targetPlayerId:id} : target ? {type:'pick',targetPlayerId:target.playerId} : {type:'doubledown',targetPlayerId:id};
+    for(const [id,p] of Object.entries(r.players)) if(p.isBot && !r.picks[id]) {
+      if(game.botPlans?.[id]?.phase!=='answers'||game.botPlans[id].round!==r.round) scheduleBotTurn(game,id,'answers',now);
+      if(now<r.answersEndsAt&&now>=game.botAt[id]&&game.botPlans?.[id]?.pick) r.picks[id]=game.botPlans[id].pick;
     }
     if(now>=r.answersEndsAt) {
       Object.assign(r,scoreRound(r,q.answer)); r.currentQuestion.answer=q.answer;
@@ -133,6 +143,7 @@ function step(game, now) {
       const sorted=Object.keys(r.players).sort((a,b)=>r.players[b].score-r.players[a].score);
       r.rankDeltas=Object.fromEntries(sorted.map((id,i)=>[id,r.previousRankOrder?.includes(id)?r.previousRankOrder.indexOf(id)-i:0]));
       r.previousRankOrder=sorted; r.phase='summary'; r.summaryAdvanceAt=now+6000;
+      delete game.botReaction;planBotReaction(game,'summary',now);
     }
   } else if(r.phase==='summary' && now>=r.summaryAdvanceAt) {
     if(r.round>=5) { r.phase='final'; game.finishedAt=now; }
@@ -196,7 +207,7 @@ export function reduceParty(input, uid, request, now, deps) {
     if(now-(m.reactionAt||0)<1200) error('Please wait a moment.'); m.reactionAt=now;
     r.reactions ||= {}; r.reactions['r_'+now+'_'+m.seat]={emoji:key,sentAt:now,playerId:m.seat,name:r.players[m.seat].name};
   }
-  if(request.action==='leave') { m.left=true; r.players[m.seat].isBot=true; game.botAt[m.seat]=now+1000; if(r.phase==='waiting') { delete r.players[m.seat]; delete game.members[uid]; } }
+  if(request.action==='leave') { m.left=true; r.players[m.seat].isBot=true; scheduleBotTurn(game,m.seat,r.phase,now); if(r.phase==='waiting') { delete r.players[m.seat]; delete game.members[uid]; } }
   const keep=step(game,now); if(!keep) delete state.games[game.code];
   result={code:game.code,playerId:m.seat};
   for(const [code,g] of Object.entries(state.games)) { delete g.random; delete g.avatarIds; g.version=(input?.games?.[code]?.version||0)+1; }

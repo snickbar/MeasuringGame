@@ -23,6 +23,17 @@ try {
  assert.equal((await read(b)).guesses[one.playerId],7);
  await call(a,'leave');a.left=true;await call(b,'tick');
  room=await read(b);assert.equal(room.players[one.playerId].isBot,true);assert.equal(room.players[one.playerId].playerFrame,24);
+ if(process.env.PUBLIC_BOT_LIVE_TEST==='1') {
+   const botIds=Object.keys(room.players).filter(id=>room.players[id].isBot&&id!==one.playerId);
+   for(let i=0;i<28&&botIds.filter(id=>room.guesses?.[id]!==undefined).length<2;i++) {
+     await new Promise(resolve=>setTimeout(resolve,2000));await call(b,'tick');room=await read(b);
+   }
+   const submitted=botIds.filter(id=>room.guesses?.[id]!==undefined);
+   assert(submitted.length>=2,'Live bots must submit their planned answers');
+   assert(submitted.every(id=>Number.isFinite(room.guesses[id])&&room.guesses[id]>=.01&&room.guesses[id]<=99999999.99));
+   assert.equal(room.botProfiles,undefined);assert.equal(room.botPlans,undefined);
+   console.log('Live bot plans submitted valid guesses without exposing their private personalities.');
+ }
  console.log('Live Public Party passed: two identities matched, bots filled seats, answer stayed hidden, guess synced, takeover kept the equipped frame.');
 } finally {
  for(const u of users) {

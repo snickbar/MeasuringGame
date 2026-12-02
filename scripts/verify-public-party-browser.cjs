@@ -34,7 +34,8 @@ const modules={
  '/firebase-database.js':sandbox.parts.dbStub+'\nwindow.__publicSeed=(path,value)=>{put(path,value);notify(path);};',
  '/firebase-auth.js':auth,
  '/test-public-server.mjs':fake,
- '/test-party-engine.mjs':fs.readFileSync('functions/party-engine.mjs','utf8')
+ '/test-party-engine.mjs':fs.readFileSync('functions/party-engine.mjs','utf8'),
+ '/public-bots.mjs':fs.readFileSync('functions/public-bots.mjs','utf8')
 };
 runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',check:async({evaluate,screenshot,width})=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));

@@ -22,7 +22,7 @@ act('Sam','guess',{value:7,questionKey:key});act('Sam','guess',{value:13,questio
 assert.throws(()=>act('Maria','guess',{value:NaN,questionKey:key}));assert.throws(()=>act('Maria','guess',{value:7,questionKey:'old'}));
 const tickBoth=()=>{act('Sam','tick');act('Maria','tick');};
 now+=2000;act('Maria','guess',{value:10,questionKey:key});
-for(let i=0;i<30 && room().phase==='question';i++){now+=1000;tickBoth();}
+for(let i=0;i<65 && room().phase==='question';i++){now+=1000;tickBoth();}
 assert.equal(room().phase,'answers');assert.equal(room().currentQuestion.answer,undefined);
 act('Sam','pick',{value:{type:'pick',targetPlayerId:two.playerId},questionKey:key});
 assert.throws(()=>act('Sam','pick',{value:{type:'pick',targetPlayerId:'unknown'},questionKey:key}));
