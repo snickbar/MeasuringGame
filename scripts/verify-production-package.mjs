@@ -3,6 +3,9 @@ const require=createRequire(import.meta.url),{list,SOUNDS}=require('./production
 const files=list(),pack=new Set(files),root=process.cwd();
 const {splitIndex,assertPacked,FILE:APP_FILE}=require('./pack-index.cjs');
 const sourcePage=fs.readFileSync('index.html','latin1'),packedPage=splitIndex(sourcePage);
+// A development page can reach a service that the installed page's policy
+// refuses. Keep the public controller covered by the normal package audit.
+await import('./verify-public-party-policy.mjs');
 for(const file of files){assert(fs.existsSync(path.join('www',file)),'Packaged file '+file);if(file==='index.html'&&packedPage)continue;assert(fs.readFileSync(file).equals(fs.readFileSync(path.join('www',file))),'Runtime bytes preserved '+file);}
 // index.html ships with its game module moved into app.mjs; together they are exactly the repository page, byte for byte.
 // (A page that cannot be split ships unchanged and was compared above; verify-pack-index.mjs is what insists it can be split.)

@@ -39,6 +39,7 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  await evaluate('window.__onlineTest.classic()');await wait(250);
  assert(await evaluate('!!document.getElementById("classic-online")'),'Online entry exists in Classic Party');
  assert(await evaluate('document.getElementById("classic-online").classList.contains("menu-action-art")'),'Online uses matching illustrated action style');
+ assert(await evaluate('document.getElementById("classic-online").parentElement.matches(".classic-online-entry.dc-card")&&document.getElementById("classic-online").parentElement.querySelector(".dc-note")'),'Button and description share one card');
  assert(await evaluate('document.getElementById("classic-start").getBoundingClientRect().bottom<=document.querySelector(".classic-online-entry").getBoundingClientRect().top+1'),'Online sits below Create new room');
  await screenshot('online-menu-'+width+'.png');
  await evaluate('window.__onlineTest.prepare();window.scrollTo(0,600);document.getElementById("classic-online").click()');await wait(400);

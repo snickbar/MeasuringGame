@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),{splitIndex}=require('./pack-index.cjs');
+const page=splitIndex(fs.readFileSync(new URL('../index.html',import.meta.url),'latin1')).html;
+const policy=page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+const directives=Object.fromEntries(policy.split(';').map(s=>{const [key,...values]=s.trim().split(/\s+/);return [key,values];}));
+assert(directives['connect-src'].includes('https://us-central1-measuring-game.cloudfunctions.net'),'The installed app must be allowed to reach its public controller');
+assert(!directives['connect-src'].some(value=>['*','https:'].includes(value)),'Public games must not allow every network destination');
+assert(!directives['script-src'].some(value=>value.includes('cloudfunctions.net')),'The game controller needs network access, not permission to load scripts');
+assert(directives['script-src'].includes("'self'")&&!directives['script-src'].includes("'unsafe-inline'"));
+console.log('Shipped security policy permits the public game controller while keeping script restrictions intact.');

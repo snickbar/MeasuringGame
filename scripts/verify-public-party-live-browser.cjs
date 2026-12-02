@@ -3,6 +3,8 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const {runFixture}=require('./browser-fixture.cjs');
 assert.equal(process.env.PUBLIC_PARTY_LIVE_TEST,'1','Explicit live test only');
+// Always enforce the real shipped policy; development HTML has no CSP.
+process.env.MG_PACKED='1';
 const source=fs.readFileSync('index.html','utf8'),apiKey=source.match(/apiKey:\s*"([^"]+)"/)[1],databaseURL=source.match(/databaseURL:\s*"([^"]+)"/)[1];
 const endpoint='https://us-central1-measuring-game.cloudfunctions.net/publicParty';
 let user;
@@ -25,6 +27,7 @@ let user;
    const wait=ms=>new Promise(r=>setTimeout(r,ms));
    for(let i=0;i<150&&!await evaluate('!!window.__liveFlow');i++)await wait(100);
    assert(await evaluate('!!window.__liveFlow'),'Game loaded');
+   assert(await evaluate('!!document.querySelector(\'meta[http-equiv="Content-Security-Policy"]\')'),'Live browser test must enforce shipped security policy');
    await evaluate('window.__liveFlow.open()');await wait(200);
    await evaluate('document.getElementById("classic-online").click()');await wait(250);
    await evaluate('document.getElementById("join-lobby-btn").click()');
