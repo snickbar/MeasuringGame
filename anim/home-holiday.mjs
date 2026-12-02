@@ -10,8 +10,10 @@ export function installHoliday(root,home,extras,onTap){
  for(let i=0;i<7;i++){
   const leaf=document.createElement('i');leaf.className='hs-holiday-leaf';leaf.style.cssText=`--leaf-x:${18+i%4*18}%;--leaf-y:${18+i%3*8}%;--leaf-drift:${(i%2?1:-1)*(12+i*4)}px;--leaf-delay:${i*.18}s;--leaf-color:${['#d96022','#f0ad26','#b9412a'][i%3]}`;body.appendChild(leaf);
  }
- tree.appendChild(body);back.appendChild(tree);stage.insertBefore(back,stage.querySelector('.hs-layer'));
- const stopTaps=installMovingHomeTaps(root,home,onTap,[{selector:'.hs-holiday-tree',body:'.hs-holiday-tree-body',subject:'holiday-tree',label:'Shake autumn leaves from the tree',bounds:[0,0,1,1],origin:'50% 96%',duration:1700,keyframes:[0,-2,2,-1.6,1,0].map(a=>({transform:`rotate(${a}deg)`,easing:'ease-in-out'})),extraAnimations:[{selector:'.hs-holiday-leaf',keyframes:[{opacity:0,transform:'translate(0,0) rotate(0deg)'},{opacity:1,offset:.12},{opacity:.9,offset:.7},{opacity:0,transform:'translate(var(--leaf-drift),90px) rotate(170deg)'}],timing:{duration:1500,easing:'ease-out'}}]}]);
+ tree.appendChild(body);back.appendChild(tree);
+ const bank=extras.get('stories/holiday-tree-snowbank-v1.webp').cloneNode();bank.alt='';bank.className='hs-holiday-tree-snowbank';back.appendChild(bank);
+ stage.insertBefore(back,stage.querySelector('.hs-layer'));
+ const stopTaps=installMovingHomeTaps(root,home,onTap,[{selector:'.hs-holiday-tree',body:'.hs-holiday-tree-body',subject:'holiday-tree',label:'Shake autumn leaves from the tree',bounds:[0,0,1,1],origin:'50% 88%',duration:1700,keyframes:[0,-2,2,-1.6,1,0].map(a=>({transform:`rotate(${a}deg)`,easing:'ease-in-out'})),extraAnimations:[{selector:'.hs-holiday-leaf',keyframes:[{opacity:0,transform:'translate(0,0) rotate(0deg)'},{opacity:1,offset:.12},{opacity:.9,offset:.7},{opacity:0,transform:'translate(var(--leaf-drift),90px) rotate(170deg)'}],timing:{duration:1500,easing:'ease-out'}}]}]);
  let timer=0,disposed=false,bursts=[];
  const clear=()=>{clearTimeout(timer);bursts.forEach(({el,motions})=>{motions.forEach(a=>{a.onfinish=null;a.cancel();});el.remove();});bursts=[];};
  const schedule=first=>{clearTimeout(timer);timer=setTimeout(()=>{if(disposed||!gate.isActive())return;burst();schedule(false);},first?6000+Math.random()*5000:14000+Math.random()*12000);};

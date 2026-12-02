@@ -596,9 +596,10 @@ html[data-motion=reduce] #home-art .hs-can-foam{display:none}
 /* Holiday Mix-Up: summer shore and autumn canopy behind the winter subjects. */
 #home-art[data-scene=holiday-mix] .hs-layer{z-index:2}
 #home-art .hs-holiday-seasons{position:absolute;inset:0;pointer-events:none}
-#home-art .hs-holiday-tree{position:absolute;left:-4%;top:32%;width:37%;height:34%}
+#home-art .hs-holiday-tree{position:absolute;left:-4%;top:33%;width:37%;aspect-ratio:2/3}
 #home-art .hs-holiday-tree-body{position:absolute;inset:0}
 #home-art .hs-holiday-tree-body img{position:absolute;width:100%;height:100%;object-fit:contain}
+#home-art .hs-holiday-tree-snowbank{position:absolute;left:-5%;top:54%;width:36%;height:auto;pointer-events:none}
 #home-art .hs-holiday-leaf{position:absolute;left:var(--leaf-x);top:var(--leaf-y);width:8px;height:5px;border-radius:70% 0 70% 0;background:var(--leaf-color);opacity:0;animation:hsHolidayLeaf 27s ease-out var(--leaf-delay) infinite;pointer-events:none}
 @keyframes hsHolidayLeaf{0%,70%,100%{opacity:0;transform:translate(0,0) rotate(0deg)}73%{opacity:.9}86%{opacity:0;transform:translate(var(--leaf-drift),80px) rotate(150deg)}}
 #home-art .hs-holiday-firework{position:absolute;width:0;height:0;pointer-events:none}
