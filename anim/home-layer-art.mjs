@@ -34,6 +34,15 @@ export function assembleHomeProp(scene,{hop,img,spec,extras},sheets) {
   }else hop.appendChild(artCell(image,sheet.base,p.base,spec,'hs-complete-stack',true));
   const top=document.createElement('div');top.className='hs-detail '+p.cls;top.style.transformOrigin=p.pivot;
   top.appendChild(artCell(image,sheet.top,p.top,spec,'hs-isolated-top'));hop.appendChild(top);
+  if(scene==='penguin'){
+    // The reaction wrapper spans the full source canvas. Register its pivot
+    // to the cube's actual opaque bottom tip, not the canvas's upper area.
+    const [cx,cy,cw,ch]=sheet.top,c=document.createElement('canvas');c.width=cw;c.height=ch;
+    const g=c.getContext('2d');g.drawImage(image,cx,cy,cw,ch,0,0,cw,ch);const pixels=g.getImageData(0,0,cw,ch).data;
+    let row=ch-1,xs=[];for(;row>=0;row--){for(let x=0;x<cw;x++)if(pixels[(row*cw+x)*4+3]>180)xs.push(x);if(xs.length)break;}
+    const k=Math.min(p.top[2]/cw,p.top[3]/ch),x=p.top[0]+(p.top[2]-cw*k)/2+(xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:cw/2)*k,y=p.top[1]+p.top[3]-ch*k+Math.max(0,row)*k;
+    top.style.transformOrigin=`${x/spec.sw*100}% ${y/spec.sh*100}%`;
+  }
   if(scene==='corgi'){
     const bowl=top.firstChild,well=document.createElement('div');well.className='hs-kibble-well';
     const pile=document.createElement('div');pile.className='hs-kibble-pile';
