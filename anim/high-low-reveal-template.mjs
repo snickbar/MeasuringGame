@@ -16,7 +16,7 @@ export const oceanTemplate = `  <main class="rs-main">
   <div class="oc-splash bird-splash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="oc-splash shark-splash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <i class="oc-bubble a"></i><i class="oc-bubble b"></i><i class="oc-bubble c"></i>
  <div class="rs-gap vg-overlay" data-ready="false" role="group" aria-label="Gap between your picks">
- <div class="vg-caption"><span>WATERLINE ZONE</span><strong data-ratio>—</strong><small data-gap-status>Both picks needed</small></div>
+ <div class="vg-caption"><span>WATERLINE ZONE</span><strong data-ratio>—</strong><small data-gap-status>Both picks needed</small><small data-off-combined hidden></small></div>
  <div class="cw-meter" role="meter" aria-label="Green gap zone around the answer, with HIGH and LOW guess markers" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
  <div class="cw-track"><span class="cw-green"></span></div>
  <span class="cw-waterline" aria-hidden="true"></span>

@@ -71,13 +71,14 @@ export function mountHighLowReveal(container, data, options={}) {
   gap.querySelector('.cw-meter').setAttribute('aria-label','HIGH '+fmt(c.hi)+', LOW '+fmt(c.lo)+'. Correct answer '+fmt(answer)+'. Maximum gap '+fmt(limit)+' times.');
   formatBottleNumbers();
  }
- function resetGap(){gap.dataset.ready='false';gap.classList.remove('bad','crossed');gap.querySelector('.cw-meter').dataset.result='waiting';root.querySelector('[data-ratio]').textContent='—';root.querySelector('[data-gap-status]').textContent='Both picks needed';verdict.replaceChildren();verdict.className='rs-verdict';delete boat.dataset.broken;boat.querySelector('.oc-bottle-pieces').classList.remove('hl-bottle-splitting');}
+ function resetGap(){gap.dataset.ready='false';gap.classList.remove('bad','crossed');gap.querySelector('.cw-meter').dataset.result='waiting';root.querySelector('[data-ratio]').textContent='—';root.querySelector('[data-gap-status]').textContent='Both picks needed';{const o=root.querySelector('[data-off-combined]');o.hidden=true;o.textContent='';}verdict.replaceChildren();verdict.className='rs-verdict';delete boat.dataset.broken;boat.querySelector('.oc-bottle-pieces').classList.remove('hl-bottle-splitting');}
  function revealGap(animateBreak){
   const c=model,missing=c.hi==null||c.lo==null,crossed=!missing&&c.lo>c.hi,ratio=!missing&&c.lo>0?c.hi/c.lo:Infinity,wide=ratio>limit;
   gap.dataset.ready='true';gap.classList.toggle('bad',!c.passed);gap.classList.toggle('crossed',crossed);gap.querySelector('.cw-meter').dataset.result=c.passed?'won':'lost';
   root.querySelector('[data-ratio]').textContent=missing?'No pick':crossed?'Crossed':Number.isFinite(ratio)?fmt(ratio)+'×':'Too wide';
   if(animateBreak&&Number.isFinite(ratio)&&!missing&&!crossed)roll(root.querySelector('[data-ratio]'),700);
   root.querySelector('[data-gap-status]').textContent=missing?'Both picks required':crossed?'Picks crossed':wide?'Gap too wide':'Gap fits';
+  {const o=root.querySelector('[data-off-combined]'),show=!missing&&!crossed&&answer>0;o.hidden=!show;o.textContent=show?Math.round((c.hi-c.lo)/answer*100)+'% off combined':'';}
   const meter=gap.querySelector('.cw-meter');meter.setAttribute('aria-valuenow',String(Math.max(1,Math.min(4,ratio))));
   verdict.className='rs-verdict final'+(c.passed||c.saved?'':' bad');
   if(options.verdictHtml)verdict.innerHTML=options.verdictHtml(data);else verdict.textContent=c.passed?'Survived!':c.saved?'Empty bottle saved you!':'Lost a bottle';
