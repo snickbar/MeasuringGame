@@ -1,0 +1,20 @@
+Classic Party public games
+=========================
+
+Deploy with `firebase deploy --only functions:public-party,database --project measuring-game`. The source predeploy builds the object catalog and exact reveal timing from the game. Backend dependencies and catalog files never enter the installed app. Hosting/app-update workflows publish the client separately.
+
+The server owns seats, questions, bot decisions, scores and phase transitions. Queue admission transacts on the matchmaking root; existing games transact only on their own game. An authenticated caller must own a non-departed membership. Private ownership and unrevealed answers are never projected into readable rooms. Database rules permit membership-based reads and refuse every client write to public games.
+
+Visible clients ask the controller to tick every two seconds; each request uses server time and an atomic reducer. No human receives host privileges. A scheduled sweep also handles abandoned rooms each minute. A 20-second presence lease distinguishes a lost connection from ordinary request jitter. All-human disconnects pause the game, then expire after five minutes. Returning seats resume at the next question boundary. Explicit departure is final for that seat. No late admission after countdown begins.
+
+This first release caps simultaneous rooms at 32. Finished rooms expire within an hour; closed projections are small non-readable tombstones that prevent delayed events reviving a closed room. Monitor room count and callable latency before increasing capacity. Public names do not depend on avatar selection. Coin rewards use the existing finished-game receipt flow.
+
+Checks:
+
+- `node scripts/verify-public-party.mjs`
+- `node scripts/verify-public-party-browser.cjs`
+- `firebase emulators:exec --only database --project demo-db-rules --config firebase.profile-test.json "node scripts/verify-public-party-controller.mjs"` exercises the actual callable handlers and five rounds through real database serialization.
+- `firebase emulators:exec --only database --project demo-db-rules --config firebase.profile-test.json "node scripts/verify-db-rules.mjs && node scripts/verify-public-party-rules.mjs"`
+- `$env:PUBLIC_PARTY_LIVE_TEST='1'; node scripts/verify-public-party-live.mjs` runs an explicitly enabled live smoke test with temporary accounts, cleans up its seats and deletes those accounts.
+
+Rebuild the catalog after changing object measurements, names, membership, orientation or entry styles. Do not store secrets in these files. Cloud credentials remain in Firebase/Google Cloud.

@@ -4834,6 +4834,14 @@ if (location.protocol === "file:") {
     #question-view.tw-mode #tw-question-stats { margin: 4px 0; }
     #question-view.tw-mode .tw-qs-half { padding: 3px 5px; }
   }
+  #lobby-screen.public-party .lobby-room-box, #lobby-screen.public-party #host-unlock-banner,
+  #lobby-screen.public-party .lobby-bots-row, #lobby-screen.public-party #classic-wait-card,
+  #lobby-screen.public-party #lobby-rules { display:none!important; }
+  #online-lobby {color:#201a13;}
+  #online-lobby h3 {font-size:20px;margin:0 0 8px;}
+  #online-disclosure, #online-ready-status {font-size:14px;line-height:1.35;margin:8px 0;}
+  #online-lobby .online-actions {display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  #online-countdown {font-size:1.25em;font-weight:800;}
 </style>
 <link rel="stylesheet" href="anim/game-setup.css">
 <link rel="stylesheet" href="anim/settings-page.css">
@@ -6040,6 +6048,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>`;
   }
 
+  import { createPublicParty, ONLINE_DISCLOSURE } from "./anim/public-party.mjs";
+  var onlineParty;
+  let pendingOnlineParty = false;
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
   import {
     getDatabase, ref as fbRef, get as fbGet, set as fbSet, update as fbUpdate, remove as fbRemove, push as fbPush, onValue as fbOnValue, onChildAdded as fbOnChildAdded, serverTimestamp, onDisconnect as fbOnDisconnect, runTransaction as fbRunTransaction, query, orderByChild, limitToLast, limitToFirst, startAfter
@@ -6102,7 +6113,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   const ref = (database, path) => {
     if (typeof path === "string" && localRooms.owns(path)) return localRooms.ref(path);
-    const r = fbRef(database, path);
+    const publicPath = onlineParty?.owns(path) ? path : null;
+    const r = fbRef(database, publicPath ? path.replace(/^rooms\//, "publicViews/rooms/") : path);
+    if (publicPath) r.__publicPath = publicPath;
     if (typeof path === "string" && path.startsWith("profiles/")) r.__path = path;
     return r;
   };
@@ -6132,6 +6145,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const localSnap = (path, value) => ({ key: path.split("/").pop(), val: () => (value === undefined ? null : JSON.parse(JSON.stringify(value))), exists: () => value !== null && value !== undefined });
   const get = (r) => (isLocalRef(r) ? localRooms.get(r) : fbGet(r));
   const set = (r, v) => {
+    if (r?.__publicPath) return Promise.resolve(onlineParty.write(r.__publicPath, v));
     if (isLocalRef(r)) return localRooms.set(r, v);
     if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
@@ -6139,6 +6153,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return fbSet(r, v);
   };
   const update = (r, v) => {
+    if (r?.__publicPath) return Promise.resolve();
     if (isLocalRef(r)) return localRooms.update(r, v);
     if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
@@ -6146,17 +6161,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return fbUpdate(r, v);
   };
   const remove = (r) => {
+    if (r?.__publicPath) return Promise.resolve(onlineParty.write(r.__publicPath, null));
     if (isLocalRef(r)) return localRooms.remove(r);
     if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.set(op.id, op.rel, null); refreshFromLocalProfile(op.id); return Promise.resolve(); }
     return fbRemove(r);
   };
-  const push = (r, v) => (isLocalRef(r) ? localRooms.push(r, v) : fbPush(r, v));
+  const push = (r, v) => r?.__publicPath ? { __publicPath: r.__publicPath + "/r_" + crypto.randomUUID() } : (isLocalRef(r) ? localRooms.push(r, v) : fbPush(r, v));
   const onValue = (r, cb, opts) => (isLocalRef(r) ? localRooms.onValue(r, cb, opts) : fbOnValue(r, cb, opts));
   const onChildAdded = (r, cb, opts) => (isLocalRef(r) ? localRooms.onChildAdded(r, cb) : fbOnChildAdded(r, cb, opts));
-  const onDisconnect = (r) => (isLocalRef(r) ? localRooms.onDisconnect(r) : fbOnDisconnect(r));
+  const onDisconnect = (r) => r?.__publicPath ? { update:()=>Promise.resolve(),cancel:()=>Promise.resolve(),remove:()=>Promise.resolve() } : (isLocalRef(r) ? localRooms.onDisconnect(r) : fbOnDisconnect(r));
   const runTransaction = (r, fn, opts) => {
+    if (r?.__publicPath) return get(r).then(snapshot=>({committed:false,snapshot}));
     if (isLocalRef(r)) return localRooms.runTransaction(r, fn);
     if (profileWriteStopped(r)) return Promise.resolve({ committed: false, snapshot: localSnap(r.__path, null) });
     const op = offlineProfileOp(r, opts);
@@ -6213,6 +6230,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   }
 
+  onlineParty = createPublicParty({ app, auth, signInAnonymously: authModule.signInAnonymously,
+    room:()=>currentRoomCode, seat:()=>currentPlayerId, question:()=>roomState.currentQuestion,
+    notify:message=>showAchToast(message), onClosed:message=>{ detachRoom(); showLeftScreen(message,{title:"Online game closed"}); }
+  });
   // ---- Server-synced clock: every client counts down from a shared deadline ----
   let serverTimeOffsetMs = 0;
   onValue(ref(db, ".info/serverTimeOffset"), (snap) => { serverTimeOffsetMs = snap.val() || 0; });
@@ -13438,6 +13459,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // writing to it. Leaving without this kept the old room attached in the background, and the next reconnect
   // marked the seat you had just left as "here" again.
   function detachRoom() {
+    onlineParty?.stop();
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     if (reactionsUnsub) { reactionsUnsub(); reactionsUnsub = null; }
     currentRoomCode = null; currentPlayerId = null; isHost = false;
@@ -14497,9 +14519,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot"><div class="dc-big">Closest guess wins</div><div class="dc-note">Everyone sees the same two objects and guesses how many of one fit in the other. Whoever lands closest takes the round.</div></div>
       <div class="dc-card"><div class="dc-big">Scoring</div><div class="dc-note">Points for the closest guess, plus second chances, crowd favorite and accuracy bonuses. Highest score at the end wins the party.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">Every player earns coins based on their final score.</div></div>
-      <div class="dc-card"><div class="dc-big">Needs a friend</div><div class="dc-note">Classic Party starts once a second person joins. Playing alone? Quick Game in the Solo menu is the same game for one.</div></div>
+      <div class="dc-card"><div class="dc-big">Host a private party</div><div class="dc-note">Create a room and invite friends with its code. For an automatically run match with online players, choose Play Online below.</div></div>
       <h3 class="cs-h">Your personal best</h3>${classicBestHtml()}
       <div class="mode-games" data-kinds="classic" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
+      <div class="dc-card"><div class="dc-big">Play Online</div><div class="dc-note">Five rounds with online players. ${ONLINE_DISCLOSURE}</div><button type="button" class="back-btn" id="classic-online">${onlineParty.saved() ? 'Resume online game' : 'Play Online'}</button></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="classic-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();
     overlayReturnScreen = partyScreenEl;
@@ -14688,6 +14711,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     overlayReturnScreen = partyScreenEl;
   }
   teamvteamContentEl.addEventListener("click", (e) => {
+    if (e.target.closest("#classic-online")) { activateButton(e.target.closest("#classic-online"),()=>{
+      if (onlineParty.saved()) { void joinOnlineParty().catch(error=>showAchToast(error.message)); return; }
+      pendingOnlineParty=true; pendingRoomCode=null; pendingSettings={mode:"classic",publicMatch:true};
+      showNameAvatarScreen("online"); joinLobbyBtn.textContent="Play Online";
+    }); return; }
     const classicBtn = e.target.closest("#classic-start"), hlBtn = e.target.closest("#hl-start"), hsBtn = e.target.closest("#hs-start");
     if (hsBtn) { activateButton(hsBtn, () => showRoomOptions({ title: "High Stakes", like: { mode: "highstakes" }, back: openHsInfo, onCreate: () => startHsFromInfo() })); return; }
     if (classicBtn) { activateButton(classicBtn, () => startClassicFromInfo()); return; }
@@ -20575,8 +20603,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       playerList.appendChild(li);
     });
     const playerCount = Object.keys(currentPlayers).length;
-    lobbyPlayerCountEl.innerHTML = `<span class="seat-label">Seats</span><b class="seat-num">${playerCount} / ${FRAME_COUNT}</b><span class="seat-dots" aria-hidden="true">${Array.from({ length: FRAME_COUNT }, (_, i) => `<i class="${i < playerCount ? "on" : ""}"></i>`).join("")}</span>`;
-    lobbyPlayerCountEl.setAttribute("aria-label", `${playerCount} of ${FRAME_COUNT} seats taken`);
+    const seatCount = roomState.settings?.publicMatch ? 5 : FRAME_COUNT;
+    lobbyPlayerCountEl.innerHTML = `<span class="seat-label">Seats</span><b class="seat-num">${playerCount} / ${seatCount}</b><span class="seat-dots" aria-hidden="true">${Array.from({ length: seatCount }, (_, i) => `<i class="${i < playerCount ? "on" : ""}"></i>`).join("")}</span>`;
+    lobbyPlayerCountEl.setAttribute("aria-label", `${playerCount} of ${seatCount} seats taken`);
     if (!isFirstRender && roomState.phase === "waiting") {
       for (const id of renderedPlayerListIds) {
         if (!newIds.has(id)) { playSound("leave"); break; }
@@ -21071,6 +21100,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function showNameAvatarScreen(cameFrom) {
     nameAvatarCameFrom = cameFrom;
+    pendingOnlineParty = cameFrom === "online";
     nameAvatarStatusEl.textContent = "";
     nameInput.value = currentName;
     setNameKeyboardOpen(false);
@@ -21343,6 +21373,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!name) { nameAvatarStatusEl.textContent = "Enter your name first."; return; }
     const badName = checkName(name);
     if (badName) { nameAvatarStatusEl.textContent = badName; return; }
+    if (pendingOnlineParty) {
+      joinLobbyBtn.disabled=true;
+      try { currentName=name; localStorage.setItem("mg_name",name); await joinOnlineParty(); pendingOnlineParty=false; }
+      catch(e) { nameAvatarStatusEl.textContent=e.message; }
+      finally { joinLobbyBtn.disabled=false; }
+      return;
+    }
     if (editingFromLobby) {
       // A lightweight update to the existing player record, not the full
       // join flow below - re-running that here (which only knows how to
@@ -21425,6 +21462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // One-tap shortcut from "Last game" — bypasses the code/name/avatar screens
   // entirely and rejoins under the remembered name/avatar.
   async function rejoinRoom(code) {
+    if (onlineParty.owns("rooms/"+code)) { try { await joinOnlineParty(); } catch(e) { showAchToast(e.message); } return; }
     if (!currentName) {
       joinStatusEl.textContent = "Set a default name in Settings first, or join manually below.";
       return;
@@ -21512,6 +21550,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const CLASSIC_NEEDS_HUMAN = false;
   const isClassicLobby = (data) => { const { mode, solo } = data.settings || {}; return !solo && (!mode || mode === "classic"); };
   function classicPartyNeedsOpponent(data) {
+    if (data.settings?.publicMatch) return false;
     const seats = Object.values(data.players || {}).filter((p) => !CLASSIC_NEEDS_HUMAN || !p.isBot).length;
     return isClassicLobby(data) && seats < 2;
   }
@@ -21574,6 +21613,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   const hostTransfers = new Set();
   function maybeReassignHost(data, roomCode) {
+    if (data.settings?.publicMatch) { isHost = false; return; }
     const wasHost = isHost;
     isHost = !!data.players?.[currentPlayerId]?.isHost && data.players[currentPlayerId].connected !== false;
     if (wasHost && !isHost && data.players?.[currentPlayerId] && !data.players[currentPlayerId].isHost) onDisconnect(ref(db, `rooms/${roomCode}/pendingHostReclaim`)).cancel().catch(() => {}); // handed the room over on purpose: do not reclaim it later
@@ -23086,6 +23126,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     await leaveCompletedRoom(reward);
   }
   async function leaveCompletedRoom({ roomCode, playerId, key }) {
+    if (roomState.settings?.publicMatch) { await leaveOnlineParty(); return true; }
     if (leavingGame) return false;
     leavingGame = true;
     cancelRevealEffects();
@@ -23211,6 +23252,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   async function guestExit() {
+    if (roomState.settings?.publicMatch) { if (isGameOver() && gameRewards.pending) { gameRewards.open(); return; } await leaveOnlineParty(); return; }
     if (isGameOver()) return exitCompletedGame();
     const tiles = gameRecapTiles();
     leavingGame = true;
@@ -23628,6 +23670,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   submitGuessBtn.addEventListener("click", async () => {
+    if (roomState.settings?.publicMatch && currentPlayers[currentPlayerId]?.isBot) { showAchToast('Your computer-controlled seat returns to you at the next question.'); return; }
     if (guessLocked || hasSubmittedThisRound || roomState.paused || powerups?.busy) return;
     const guessNum = parseFloat(currentGuessStr);
     if (isNaN(guessNum)) { setGuessStatus("Enter a number first."); playSound("error"); return; }
@@ -23638,8 +23681,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // The screen moves on at once; the save goes out behind it. (Offline, Firebase queues it and sends it on reconnect, so it
     // only fails when the write is refused.) Try twice more; if it still fails in this same question, give Lock it in back.
     const room = currentRoomCode, me = currentPlayerId, round = roomState.round;
+    const guessRef = ref(db, `rooms/${room}/guesses/${me}`);
+    const publicQuestionKey = roomState.settings?.publicMatch ? roomState.currentQuestion?.powerupKey : null;
     for (let attempt = 0; attempt < 3; attempt++) {
-      try { await set(ref(db, `rooms/${room}/guesses/${me}`), guessNum); return; }
+      try {
+        if (publicQuestionKey) await onlineParty.request('guess', {value:guessNum,questionKey:publicQuestionKey});
+        else await set(guessRef, guessNum);
+        return;
+      }
       catch (err) {
         console.warn("[measuring-game] guess save failed (attempt " + (attempt + 1) + ")", err);
         if (attempt < 2) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
@@ -24230,6 +24279,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.addEventListener("resize", () => { if (document.getElementById("answers-view").classList.contains("active")) fitAnswerPapers(); });
 
   async function choosePick(type, targetPlayerId, alreadyActive) {
+    if (roomState.settings?.publicMatch && currentPlayers[currentPlayerId]?.isBot) { showAchToast('Your seat returns to you at the next question.'); return; }
     if (roomState.paused || powerups?.busy || roomState.phase !== "answers" || nowMs() >= roomState.answersEndsAt) return;
     if (nowMs() < answersPhaseInputLockedUntil) return;
     if ((roomState.currentQuestion?.powerups?.removed || []).includes(targetPlayerId)) return;
@@ -25115,6 +25165,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let soloWaitBusy = false;
   const clockText = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   function soloWaitTick() {
+    if (roomState.settings?.publicMatch) return;
     if (!currentRoomCode || !roomState || !roomState.players || leavingGame || soloWaitBusy) return;
     const me = roomState.players[currentPlayerId];
     if (!me || me.isBot || me.connected === false) return; // only a human who is actually here runs it
@@ -26040,6 +26091,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     finalHomeBtn.textContent=closed&&!gameRewards.pending?'Back to home':collected&&party?'Leave party':'Finish & collect coins';
     let note=document.getElementById('final-party-note');if(!note){note=document.createElement('p');note.id='final-party-note';note.className='cs-note';finalListEl.after(note);}
     note.textContent=closed?'The party has closed.':party?(collected?(isHost?'Start a rematch to keep this party together.':'Coins collected. Waiting for the host to start a rematch.'):'Collect your coins, then stay for the next game.'):'Your completed game and coins are saved once.';
+    if (roomState.settings?.publicMatch) note.textContent='Collect your coins to finish this online match. Play Online finds a new group for your next game.';
   }
 
   // ==================== Sound / confetti ====================
@@ -26975,6 +27027,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     hostStartBtn.style.display = isHost ? "flex" : "none";
     botControlsEl.style.display = isHost && !lobbyHeld(data) ? "flex" : "none";
     applyLobbyMode(data);
+    renderOnlineLobby(data);
     hudEl.classList.toggle("active", isHudActive);
     hudSubToolbarEl.classList.toggle("active", isHudActive || phase==='bluff');
     hudRoomCodeGroupEl.classList.toggle("active", (isHudActive || phase==='bluff') && !(data.settings && data.settings.solo));
@@ -27218,6 +27271,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   let roomUnsub = null, reactionsUnsub = null; // so stepping out of a room can stop listening to it
   let lastRoomSig = null; // the room (minus reactions) as of the last full render
+  async function joinOnlineParty() {
+    const result=await onlineParty.join({name:currentName,avatar:currentAvatar||defaultAvatarId(),lvl:avatarLevel(currentAvatar),
+      playerFrame:equippedPlayerFrame(),avatarColor:equippedAvatarColor(),avatarSticker:equippedAvatarSticker(),avatarAura:equippedAvatarAura()});
+    ALL_SCREEN_ELS.forEach(el=>el.classList.remove("active")); overlayReturnScreen=null; syncOverlayReturnFlag();
+    currentRoomCode=result.code; currentPlayerId=result.playerId; isHost=false;
+    addRecentRoom(result.code,result.playerId); startHudTicker(); watchRoom(result.code); watchReactions(result.code); onlineParty.start();
+  }
+  async function leaveOnlineParty() {
+    await onlineParty.leave(); leavingGame=true; cancelRevealEffects(); removeRecentRoom(currentRoomCode); detachRoom();
+    ALL_SCREEN_ELS.forEach(el=>el.classList.remove("active")); homeScreen.classList.add("active");
+  }
+  function renderOnlineLobby(data) {
+    const isOnline=!!data.settings?.publicMatch;
+    lobbyScreenEl.classList.toggle("public-party",isOnline);
+    let panel=document.getElementById("online-lobby");
+    if(!panel) {
+      panel=document.createElement("section"); panel.id="online-lobby"; panel.className="dc-card";
+      panel.innerHTML='<h3>Classic Party · Play Online</h3><p id="online-disclosure"></p><p id="online-countdown" aria-live="polite"></p><p id="online-ready-status"></p><div class="online-actions"><button type="button" class="back-btn" data-online="ready">Ready to play</button><button type="button" class="back-btn" data-online="extend">Wait another 30 seconds</button><button type="button" class="back-btn" data-online="leave">Leave</button></div>';
+      document.getElementById("player-list").before(panel); panel.querySelector("#online-disclosure").textContent=ONLINE_DISCLOSURE;
+      panel.addEventListener("click",async e=>{
+        const button=e.target.closest("[data-online]"); if(!button||button.disabled)return;
+        button.disabled=true;
+        try { if(button.dataset.online==="leave") await leaveOnlineParty(); else await onlineParty.request(button.dataset.online); }
+        catch(error){showAchToast(error.message);} finally{button.disabled=false;}
+      });
+    }
+    panel.hidden=!isOnline||data.phase!=="waiting";
+    if(panel.hidden)return;
+    panel.querySelector('[data-online="extend"]').hidden=data.humanCount!==1;
+    panel.querySelector('[data-online="ready"]').disabled=!!data.onlineReady?.[currentPlayerId];
+    panel.querySelector("#online-ready-status").textContent=Object.values(data.onlineReady||{}).filter(Boolean).length+' ready · '+(data.humanCount||1)+' of 5 seats filled. Computer players fill remaining seats when we start.';
+    const drawTime=()=>{if(roomState.phase==='waiting') panel.querySelector("#online-countdown").textContent='Starting in '+Math.max(0,Math.ceil((roomState.lobbyEndsAt-nowMs())/1000))+' seconds';};
+    drawTime(); if(!panel._ticker)panel._ticker=setInterval(drawTime,500);
+  }
   function watchRoom(roomCode) {
     if (roomUnsub) roomUnsub();
     leavingGame = false; // a new room is being watched (the old listener is gone). "Leave for now" never cleared this, so the next Quick Game drew nothing.
@@ -27240,7 +27327,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Reactions live inside the room, so every reaction (and its fade-away removal) re-fires this listener with
       // nothing else changed. Re-rendering the whole screen for that made summaries, second-chance circles and
       // answers flash and reload, so when ONLY reactions changed we skip the redraw (the host timers still run).
-      const { reactions: _reactionsOnly, ...roomWithoutReactions } = data;
+      const { reactions: _reactionsOnly, _serviceVersion: _onlineRevision, ...roomWithoutReactions } = data;
       const roomSig = JSON.stringify(roomWithoutReactions);
       const onlyReactionsChanged = roomSig === lastRoomSig && data.phase !== "final";
       lastRoomSig = roomSig;

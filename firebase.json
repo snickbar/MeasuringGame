@@ -120,5 +120,14 @@
         ]
       }
     ]
-  }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "public-party",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", ".git", "firebase-debug.log"],
+      "predeploy": ["node scripts/build-public-party-catalog.mjs"]
+    }
+  ]
 }
