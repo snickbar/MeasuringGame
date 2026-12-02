@@ -61,6 +61,9 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  await evaluate('document.getElementById("classic-online").click()');await wait(250);
  await evaluate('document.getElementById("join-lobby-btn").click()');await wait(800);
  assert(await evaluate('document.getElementById("lobby-screen").classList.contains("public-party")'),'Public lobby displayed');
+ assert(await evaluate('getComputedStyle(document.getElementById("lobby-rules")).display!=="none"'),'Online shows the shared rules panel');
+ assert(await evaluate('["5 rounds","60 seconds","Anything goes","Power-ups off","Automatic rounds","Standard + monthly","Closest guess: +3"].every(text=>document.getElementById("lobby-rules").textContent.includes(text))'),'Online shows its actual rules and scoring');
+ assert(await evaluate('[...document.querySelectorAll("#online-lobby [data-online]")].every(button=>button.classList.contains("menu-action-art"))'),'Online actions use the same illustrated buttons as the other modes');
  assert(await evaluate('document.getElementById("online-countdown").textContent.includes("30")'),'30-second default');
  assert(await evaluate('document.querySelectorAll("#player-list .player-frame-art").length===1'),'Equipped frame in lobby');
  assert(await evaluate('getComputedStyle(document.querySelector(".lobby-room-box")).display==="none"'),'No private invitation in public room');
@@ -69,6 +72,7 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  assert(await evaluate('document.querySelector("[data-online=extend]").hidden'),'Extension only when alone');
  await evaluate('document.querySelector("[data-online=ready]").click()');await wait(250);
  assert.equal(await evaluate('window.__onlineTest.state().phase'),'waiting');
+ assert(await evaluate('document.querySelector("[data-online=ready]").disabled&&document.querySelector("[data-online=ready]").textContent.includes("ready")'),'Ready state stays selected while waiting for the other player');
  await evaluate('window.__onlineServer.ready()');await wait(400);
  assert.equal(await evaluate('window.__onlineTest.state().phase'),'countdown');
  await evaluate('window.__onlineServer.advance(3100)');await wait(1000);

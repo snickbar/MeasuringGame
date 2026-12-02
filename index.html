@@ -4835,13 +4835,17 @@ if (location.protocol === "file:") {
     #question-view.tw-mode .tw-qs-half { padding: 3px 5px; }
   }
   #lobby-screen.public-party .lobby-room-box, #lobby-screen.public-party #host-unlock-banner,
-  #lobby-screen.public-party .lobby-bots-row, #lobby-screen.public-party #classic-wait-card,
-  #lobby-screen.public-party #lobby-rules { display:none!important; }
-  #online-lobby {color:#201a13;}
-  #online-lobby h3 {font-size:20px;margin:0 0 8px;}
-  #online-disclosure, #online-ready-status {font-size:14px;line-height:1.35;margin:8px 0;}
-  #online-lobby .online-actions {display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
-  #online-countdown {font-size:1.25em;font-weight:800;}
+  #lobby-screen.public-party .lobby-bots-row, #lobby-screen.public-party #classic-wait-card { display:none!important; }
+  #online-lobby {color:var(--cozy-ink,#201a13);margin:8px 0 12px;}
+  #online-lobby h3 {font-size:20px;margin:0 0 5px;text-align:center;color:inherit;}
+  #online-disclosure {font-size:12.5px;line-height:1.35;margin:10px 0 0;}
+  #online-ready-status {font-size:13px;line-height:1.3;margin:5px 0 9px;text-align:center;}
+  #online-lobby .online-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  #online-lobby .online-actions button {--menu-action-height:40px;--menu-action-font-size:15px;margin:0;font:700 var(--menu-action-font-size)/1 Fredoka,sans-serif;}
+  #online-lobby .online-actions [data-online=ready] {grid-column:1/-1;--menu-action-height:48px;--menu-action-font-size:22px;}
+  #online-lobby .online-actions:has([data-online=extend][hidden]) [data-online=leave] {grid-column:1/-1;}
+  #online-lobby [hidden] {display:none!important;}
+  #online-countdown {font-size:22px;font-weight:800;margin:5px 0;text-align:center;}
 </style>
 <link rel="stylesheet" href="anim/game-setup.css">
 <link rel="stylesheet" href="anim/settings-page.css">
@@ -26958,9 +26962,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (hlMode) { lrKey='hlsurvival'; lrTitle='High/Low Survival'; lrChips=[chip(img(HL_MESSAGE_BOTTLE), `${data.settings?.lives || HL_LIVES} bottles`), chip(data.settings?.cap ? '🏁' : '♾️', data.settings?.cap ? `Up to ${data.settings.cap} rounds` : 'Endless')]; }
     else if (worldsMode) { lrKey='teamworlds'; lrTitle='Team Worlds'; lrChips=[chip('🌍', escapeHtml(WORLDS.find((w) => w.id === data.settings?.worldId)?.name || 'World')), chip('❓','5 questions')]; }
     else { lrKey = solo ? 'quick' : 'classic'; lrTitle = solo ? 'Quick Game' : 'Classic Party'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} rounds`), chip(img('icons/ui-stopwatch.webp'), `${data.settings?.timerSeconds || DEFAULT_ROUND_SECONDS} seconds`), chip('🎯', data.settings?.itemSelectionMode==='relative'?'Keep it relative':'Anything goes'), chip(img('icons/flair/bolt.webp'), `Power-ups ${solo?'on':'off'}`)]; }
+    if (data.settings?.publicMatch) {
+      lrTitle='Classic Party · Online';
+      lrChips.push(chip('⏭️','Automatic rounds'),chip('📦','Standard + monthly'));
+    }
     const lrIcon = MENU_BANNERS[lrKey]?.[1];
     rules.dataset.mode = lrKey;
     rules.innerHTML = `<div class="lr-head">${lrIcon ? img(lrIcon) : ''}<h2>${lrTitle}</h2></div><div class="lr-chips">${lrChips.join('')}</div>`;
+    if (data.settings?.publicMatch) rules.insertAdjacentHTML('beforeend','<p class="lr-notes">Closest guess: +3 · Within 1%: +5<br>Winning double down: +2 · Second chance: +1 · Crowd favorite: +1</p>');
     hostStartBtn.textContent='Start Game';
     hostStartBtn.disabled = needsFriend;
     hostStartBtn.style.opacity = hostStartBtn.disabled ? ".5" : "";
@@ -27321,22 +27330,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     lobbyScreenEl.classList.toggle("public-party",isOnline);
     let panel=document.getElementById("online-lobby");
     if(!panel) {
-      panel=document.createElement("section"); panel.id="online-lobby"; panel.className="dc-card";
-      panel.innerHTML='<h3>Classic Party · Play Online</h3><p id="online-disclosure"></p><p id="online-countdown" aria-live="polite"></p><p id="online-ready-status"></p><div class="online-actions"><button type="button" class="back-btn" data-online="ready">Ready to play</button><button type="button" class="back-btn" data-online="extend">Wait another 30 seconds</button><button type="button" class="back-btn" data-online="leave">Leave</button></div>';
+      panel=document.createElement("section"); panel.id="online-lobby"; panel.className="cozy-panel";
+      panel.innerHTML='<h3>Waiting for players</h3><p id="online-countdown" role="timer"></p><p id="online-ready-status" aria-live="polite"></p><div class="online-actions"><button type="button" class="menu-action-art art-confirm-green" data-online="ready">Ready to play</button><button type="button" class="menu-action-art art-confirm-ack" data-online="extend" aria-label="Wait another 30 seconds">Wait +30 sec</button><button type="button" class="menu-action-art art-confirm-red" data-online="leave">Leave</button></div><p id="online-disclosure"></p>';
       document.getElementById("player-list").before(panel); panel.querySelector("#online-disclosure").textContent=ONLINE_DISCLOSURE;
       panel.addEventListener("click",async e=>{
         const button=e.target.closest("[data-online]"); if(!button||button.disabled)return;
         button.disabled=true;
         try { if(button.dataset.online==="leave") await leaveOnlineParty(); else await onlineParty.request(button.dataset.online); }
-        catch(error){showAchToast(error.message);} finally{button.disabled=false;}
+        catch(error){showAchToast(error.message);} finally{button.disabled=button.dataset.online==='ready'&&!!roomState.onlineReady?.[currentPlayerId];}
       });
     }
     panel.hidden=!isOnline||data.phase!=="waiting";
-    if(panel.hidden)return;
+    if(panel.hidden){clearInterval(panel._ticker);panel._ticker=null;return;}
     panel.querySelector('[data-online="extend"]').hidden=data.humanCount!==1;
-    panel.querySelector('[data-online="ready"]').disabled=!!data.onlineReady?.[currentPlayerId];
-    panel.querySelector("#online-ready-status").textContent=Object.values(data.onlineReady||{}).filter(Boolean).length+' ready · '+(data.humanCount||1)+' of 5 seats filled. Computer players fill remaining seats when we start.';
-    const drawTime=()=>{if(roomState.phase==='waiting') panel.querySelector("#online-countdown").textContent='Starting in '+Math.max(0,Math.ceil((roomState.lobbyEndsAt-nowMs())/1000))+' seconds';};
+    const readyButton=panel.querySelector('[data-online="ready"]'), ready=!!data.onlineReady?.[currentPlayerId];
+    readyButton.disabled=ready;readyButton.textContent=ready?"You're ready":'Ready to play';
+    panel.querySelector("#online-ready-status").textContent=Object.values(data.onlineReady||{}).filter(Boolean).length+' / '+(data.humanCount||1)+' ready · '+(data.humanCount===1?'Ready starts now, or wait for more players.':'Starts early when everyone is ready.');
+    const drawTime=()=>{if(!panel.hidden&&roomState.phase==='waiting'&&roomState.settings?.publicMatch) panel.querySelector("#online-countdown").textContent='Starting in '+Math.max(0,Math.ceil((roomState.lobbyEndsAt-nowMs())/1000))+' seconds';};
     drawTime(); if(!panel._ticker)panel._ticker=setInterval(drawTime,500);
   }
   function watchRoom(roomCode) {
