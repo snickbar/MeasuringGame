@@ -14413,10 +14413,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const HL_LIVES = 3, HL_FREE_CAP = 5;
   // Bracket-tightness rule: the team survives when the real answer sits between LOW and HIGH AND
   // HIGH / LOW stays within the current limit. The limit starts at HL_LIMIT_START and tightens by
-  // HL_LIMIT_STEP for every round the team has survived, down to HL_LIMIT_FLOOR (10 wins). Losing a
+  // HL_LIMIT_STEP for every round the team has survived, down to HL_LIMIT_FLOOR (20 wins). Losing a
   // life never tightens it.
-  const HL_LIMIT_START = 2.5, HL_LIMIT_STEP = 0.1, HL_LIMIT_FLOOR = 1.5;
+  const HL_LIMIT_START = 2.5, HL_LIMIT_STEP = 0.05, HL_LIMIT_FLOOR = 1.5;
   const hlLimit = (wins) => Math.max(HL_LIMIT_FLOOR, Math.round((HL_LIMIT_START - HL_LIMIT_STEP * Math.max(0, wins || 0)) * 100) / 100);
+  // The gap as plain numbers: "2.45" and the combined % off it allows when the answer sits in the middle of the picks (HIGH's miss plus LOW's miss).
+  const hlLimitText = (l) => String(Math.round(l * 100) / 100);
+  const hlCombinedPct = (l) => Math.round((Math.sqrt(l) - 1 / Math.sqrt(l)) * 100);
   const isHlSettings = (st) => !!(st && st.mode === "teamworlds" && st.variant === "hl");
   function renderPartyHub() {
     const card = (id, img, name, sub, mode, banner) => {
@@ -14544,7 +14547,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function openHlInfo() {
     teamvteamContentEl.innerHTML = `<h2 class="dc-title">High/Low Survival</h2>${tourBtn('hl')}
       <div class="dc-card dc-hot"><div class="dc-big">Bracket the answer</div><div class="dc-note">Each round one of you is HIGH and picks a number the answer can't possibly be more than. The other is LOW and picks a number it can't possibly be less than. Roles swap randomly every round.</div></div>
-      <div class="dc-card"><div class="dc-big">Survive together</div><div class="dc-note">You share 3 message bottles. You survive when the real answer sits between your two picks AND your bracket isn't too wide. HIGH &divide; LOW must stay within the max gap. It starts at ${HL_LIMIT_START}&times; and tightens by ${HL_LIMIT_STEP}&times; for every round you survive, down to ${HL_LIMIT_FLOOR}&times; after 10 wins. Cross your picks, miss the answer or go too wide and you lose a bottle. Survive 3 rounds to earn an empty bottle that breaks in place of a message bottle. You can hold one empty bottle at a time. Every fifth survival is a themed round worth double coins. A failed attempt keeps that theme.</div></div>
+      <div class="dc-card"><div class="dc-big">Survive together</div><div class="dc-note">You share 3 message bottles. You survive when the real answer sits between your two picks AND your bracket isn't too wide. HIGH &divide; LOW must stay within the max gap. It starts at ${HL_LIMIT_START}&times; and tightens by ${HL_LIMIT_STEP}&times; for every round you survive, down to ${HL_LIMIT_FLOOR}&times; after ${Math.round((HL_LIMIT_START - HL_LIMIT_FLOOR) / HL_LIMIT_STEP)} wins. The gap also works out to a combined % off: your two picks' misses added together. That is about ${hlCombinedPct(HL_LIMIT_START)}% at first and about ${hlCombinedPct(HL_LIMIT_FLOOR)}% at the tightest. Cross your picks, miss the answer or go too wide and you lose a bottle. Survive 3 rounds to earn an empty bottle that breaks in place of a message bottle. You can hold one empty bottle at a time. Every fifth survival is a themed round worth double coins. A failed attempt keeps that theme.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">2 coins for every round you survive, every game. You keep going until you run out of bottles.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Nobody around to be your partner? Add a bot in the lobby and play right away.</div></div>
       <h3 class="cs-h">Your best runs</h3>${hlBestHtml()}
@@ -23524,7 +23527,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const hlRoles = roomState.hlRoles || {};
     renderQuestionMarkup(twQuestionProgressEl, hl ? hlBottlesHtml(roomState, true) : worldProgressBarHtml(teamAvg, true));
     const hlGapEl = document.getElementById("hl-gap-chip");
-    if (hlGapEl) { hlGapEl.hidden = !hl; if (hl) hlGapEl.innerHTML = `Max gap ${hlLimit(roomState.hlSurvived || 0)}&times;`; }
+    if (hlGapEl) { hlGapEl.hidden = !hl; if (hl) { const lim = hlLimit(roomState.hlSurvived || 0); hlGapEl.innerHTML = `Max gap ${hlLimitText(lim)}&times; &middot; ~${hlCombinedPct(lim)}% off`; } }
     const pair = q ? questionObjects(q) : null;
     renderQuestionMarkup(twQuestionPicsEl, pair ? pair.map((o) => `<div class="dc-pic"><img src="${o.image}" alt="" draggable="false"><span>${escapeHtml(o.name)}</span></div>`).join("") : "");
     if (hl && q) {
@@ -24449,7 +24452,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </div>
       <div class="hl-wm" role="progressbar" aria-label="Bracket width against the limit" aria-valuemin="1" aria-valuemax="${HL_METER_MAX}" aria-valuenow="${ratio == null ? HL_METER_MAX : ratio}">
         <div class="hl-wm-bar"><span class="hl-wm-safe" style="width:${meterPct(limit)}%"></span><span class="hl-wm-fill${tooWide || crossed ? " bad" : ""}" style="--w:0%" data-w="${fillPct}"></span></div>
-        <span class="hl-wm-tick" style="left:${meterPct(limit)}%"><i></i><b>MAX GAP ${limit.toFixed(1)}&times;</b></span>
+        <span class="hl-wm-tick" style="left:${meterPct(limit)}%"><i></i><b>MAX GAP ${hlLimitText(limit)}&times;</b></span>
         <div class="hl-wm-ends"><span>Tight</span><span>Wide</span></div>
       </div>
     </div>`;
@@ -24458,17 +24461,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function hlVerdictHtml(data, shown) {
     const l = data.hlLast || {};
     const q = data.currentQuestion, ans = q ? twFmt(q.answer) : "";
-    const limit = (l.limit || HL_LIMIT_START).toFixed(1);
+    const limit = hlLimitText(l.limit || HL_LIMIT_START), combined = q && q.answer > 0 && typeof l.high === "number" && typeof l.low === "number" && l.high >= l.low ? ` &middot; ${Math.round((l.high - l.low) / q.answer * 100)}% off combined` : "";
     let cls, title, sub;
     if (l.passed) {
       cls = "ok"; title = "Survived!";
-      sub = `Answer inside your bracket${data.hlSyncStreak > 1 ? ` · ${data.hlSyncStreak} in a row` : ""}`;
+      sub = `Answer inside your bracket${combined}${data.hlSyncStreak > 1 ? ` · ${data.hlSyncStreak} in a row` : ""}`;
     } else if (l.crossed) {
       cls = "bad"; title = "Lost a bottle"; sub = "Your picks crossed - LOW went above HIGH";
     } else if (!l.inSync) {
       cls = "bad"; title = "Lost a bottle"; sub = `The answer (${ans}) fell outside your bracket`;
     } else {
-      cls = "bad"; title = "Lost a bottle"; sub = `Answer was inside, but the bracket is ${l.ratio == null ? "too" : Number(l.ratio).toFixed(1) + "&times;"} wide. Limit is ${limit}&times;.`;
+      cls = "bad"; title = "Lost a bottle"; sub = `Answer was inside, but the bracket is ${l.ratio == null ? "too" : Number(l.ratio).toFixed(1) + "&times;"} wide. Limit is ${limit}&times;${combined}.`;
     }
     if (l.saved) { title = "Empty bottle saved you!"; cls = "ok"; sub = `${sub.replace(/[.!?]$/, "")}. Your team keeps its message bottles. This round doesn't count as survived.`; }
     const charged = l.passed && !l.earned && !l.previousShield && (data.hlShieldCharge || 0) > (l.previousCharge || 0) ? (data.hlShieldCharge || 0) : 0;
