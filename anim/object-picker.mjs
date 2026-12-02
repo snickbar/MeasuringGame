@@ -44,7 +44,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
 
   let cur = sorted[0] && sorted[0].id, filter = latest.size ? "latest" : "all", query = "";
   const last = (() => { try { return localStorage.getItem(KEY + "-last"); } catch (e) { return null; } })();
-  if (last && byId.has(last) && (filter !== "latest" || latest.has(last))) cur = last;
+  if (last && byId.has(last) && filter !== "latest") cur = last;
 
   const select = el("select", "dbg-input"); select.style.width = "100%"; select.setAttribute("aria-label", "Object");
   const search = el("input", "dbg-input"); search.type = "search"; search.placeholder = "Search objects"; search.style.width = "100%"; search.setAttribute("aria-label", "Search objects");
@@ -71,7 +71,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
     if (!list.some((o) => o.id === cur)) cur = list[0] ? list[0].id : null;
     if (cur) select.value = cur;
     const nNew = objects.filter((o) => isNew(o.id)).length, nChg = Object.keys(drafts).length;
-    [...filterSel.options].forEach((o) => { o.textContent = ({ latest: `Latest artwork (${latest.size}) — November 28`, all: `All objects (${objects.length})`, new: `New, never set (${nNew})`, changed: `My changes (${nChg})`, unsent: `Changed, not sent yet (${Object.keys(drafts).filter((id) => !isSent(id)).length})` })[o.value]; });
+    [...filterSel.options].forEach((o) => { o.textContent = ({ latest: `${LATEST_OBJECT_ART.label} (${latest.size})`, all: `All objects (${objects.length})`, new: `New, never set (${nNew})`, changed: `My changes (${nChg})`, unsent: `Changed, not sent yet (${Object.keys(drafts).filter((id) => !isSent(id)).length})` })[o.value]; });
     summary.textContent = `${list.length} shown · ${nChg} changed · ${nNew} new`;
   }
   [...(latest.size ? ["latest"] : []), "all", "new", "changed", "unsent"].forEach((v) => { const o = el("option", "", v); o.value = v; filterSel.appendChild(o); });

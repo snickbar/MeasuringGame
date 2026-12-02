@@ -4,6 +4,23 @@
   "label": "Latest artwork — December 2",
   "objects": [
     {
+      "id": "wooden-block",
+      "source": "art-source/object-description-audit-2026-12-02/originals/wooden-block.webp",
+      "original": "art-source/object-description-audit-2026-12-02/originals/wooden-block.webp",
+      "runtime": "items/wooden-block.webp",
+      "prompt": "Restore the existing original rectangular wooden block byte-for-byte; no new image generation. Measure its 75 mm end-to-end length.",
+      "generator": "restored original asset",
+      "originalSha256": "70b688c5ae4bc17b1a3838595c0b67d540edef35c0757a6e2d390ff029003a18",
+      "runtimeSha256": "70b688c5ae4bc17b1a3838595c0b67d540edef35c0757a6e2d390ff029003a18",
+      "width": 512,
+      "height": 166,
+      "bytes": 13346,
+      "status": "restored-per-user",
+      "revisionReason": "User clarified this is a Jenga-style rectangular block. Restore the original picture and measure its 75 mm length, not a cube edge.",
+      "supersededSource": "art-source/object-description-audit-2026-12-02/generated/wooden-block-v2.png",
+      "archivedGenerationPrompt": "Create a picture. Edit the attached game item to fix its measurement or identification. Replace the long rectangular cuboid with ONE genuine wooden CUBE: all three physical dimensions equal, a 75mm toy cube. Front face SQUARE, equally deep side and top faces seen in a subtle three-quarter perspective. Honey-colored polished wood, simple gentle woodgrain, softly rounded corners, thick dark brown outline and glossy soft highlights matching reference. No letters, no logo. NOT a long rectangular block. Match the existing glossy casual-game illustration style, thick clean dark brown outlines, rich colors, friendly simple readable shapes, softly shaded. Single object, full silhouette uncut, centered with generous clear margin. Genuine transparent background, clean tightly defined edges. NO surrounding glow, halo, shadow, light haze, ground, scenery, measurements, labels or border. Fully opaque object interiors; transparency only outside and real holes."
+    },
+    {
       "id": "bald-eagle",
       "source": "art-source/object-description-audit-2026-12-02/generated/bald-eagle-v2.png",
       "original": "art-source/object-description-audit-2026-12-02/originals/bald-eagle.webp",
@@ -41,19 +58,6 @@
       "width": 768,
       "height": 733,
       "bytes": 416436
-    },
-    {
-      "id": "wooden-block",
-      "source": "art-source/object-description-audit-2026-12-02/generated/wooden-block-v2.png",
-      "original": "art-source/object-description-audit-2026-12-02/originals/wooden-block.webp",
-      "runtime": "items/wooden-block.webp",
-      "prompt": "Create a picture. Edit the attached game item to fix its measurement or identification. Replace the long rectangular cuboid with ONE genuine wooden CUBE: all three physical dimensions equal, a 75mm toy cube. Front face SQUARE, equally deep side and top faces seen in a subtle three-quarter perspective. Honey-colored polished wood, simple gentle woodgrain, softly rounded corners, thick dark brown outline and glossy soft highlights matching reference. No letters, no logo. NOT a long rectangular block. Match the existing glossy casual-game illustration style, thick clean dark brown outlines, rich colors, friendly simple readable shapes, softly shaded. Single object, full silhouette uncut, centered with generous clear margin. Genuine transparent background, clean tightly defined edges. NO surrounding glow, halo, shadow, light haze, ground, scenery, measurements, labels or border. Fully opaque object interiors; transparency only outside and real holes.",
-      "generator": "built-in image_gen",
-      "originalSha256": "70b688c5ae4bc17b1a3838595c0b67d540edef35c0757a6e2d390ff029003a18",
-      "runtimeSha256": "83497c1f56d5cb4e8ef21a13950b14d5f2e1a7dff568ef193b0b9a113de4df12",
-      "width": 744,
-      "height": 768,
-      "bytes": 372128
     },
     {
       "id": "yoga-mat",

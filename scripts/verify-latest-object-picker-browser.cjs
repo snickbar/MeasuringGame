@@ -12,6 +12,7 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  for(let i=0;i<400&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));assert(await evaluate('window.ready'));
  const ids=await evaluate("[...document.querySelector('select[aria-label=Object]').options].map(o=>o.value)");assert.deepEqual(ids,spec.objects.map(o=>o.id));
  assert.equal(await evaluate("document.querySelector('select[aria-label=Show]').value"),'latest');
+ assert((await evaluate("document.querySelector('select[aria-label=Show]').selectedOptions[0].textContent")).includes('December 2'),'latest-art label follows the active review batch');
  assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').value"),spec.objects[0].id,'old selection cannot hide the new batch');
  assert(await evaluate("[...document.querySelector('select[aria-label=Object]').options].every(o=>o.textContent.includes('NEW ART')||o.textContent.startsWith('●'))"));
  assert.deepEqual(await evaluate("JSON.parse(localStorage.getItem('object-picker-drafts-v1'))"),{ant:{orient:{rot:90,flip:true,leanL:'none',leanR:'none',mirR:true}},'lucy-the-elephant':{orient:{rot:90,flip:false,leanL:'none',leanR:'none',mirR:false}}});
@@ -21,7 +22,7 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  await evaluate("choose('Show','all');{const s=document.querySelector('input[type=search]');s.value='Lucy';s.dispatchEvent(new Event('input',{bubbles:true}));}true");
  assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').options.length"),1);
  assert.equal(await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='90°').classList.contains('dbg-on')"),true,'saved phone draft remains active');
- await evaluate("{const s=document.querySelector('input[type=search]');s.value='';s.dispatchEvent(new Event('input',{bubbles:true}));choose('Show','latest');choose('Object','bald-eagle');}true");
+ await evaluate("{const s=document.querySelector('input[type=search]');s.value='';s.dispatchEvent(new Event('input',{bubbles:true}));choose('Show','latest');choose('Object','wooden-block');}true");
  await screenshot('latest-audit-'+width+'.png');
  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='◀ Prev').click();true");assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').value"),ids.at(-1),'Prev wraps within the batch');
  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Next ▶').click();true");assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').value"),ids[0]);

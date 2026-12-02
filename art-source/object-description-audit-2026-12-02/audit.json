@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "objectsReviewed": 900,
-  "artworksRedrawn": 16,
+  "artworksRedrawn": 15,
   "wordingOrGuideOnly": 9,
   "method": "Visual review of all 900 catalogue pictures on 25 labelled contact sheets, compared with runtime object names, declared dimensions, numerical sizes, measurement-popup sentences and saved poses. Direct inspection of candidate originals and before/after review of each replacement. This is an illustration/measurement consistency audit, not a new scientific survey of every representative size.",
   "sources": [
@@ -24502,8 +24502,8 @@
       "id": "wooden-block",
       "name": "wooden block",
       "contactSheet": 25,
-      "status": "redrawn",
-      "reason": "Show a true cube for the declared edge length instead of a long cuboid.",
+      "status": "restored-per-user",
+      "reason": "User clarified this is a Jenga-style rectangular block. Restore the original picture and measure its 75 mm length, not a cube edge.",
       "before": {
         "mm": 75,
         "measurement": {
@@ -24516,14 +24516,14 @@
       "after": {
         "mm": 75,
         "measurement": {
-          "dimension": "edge"
+          "dimension": "length"
         },
         "description": [
-          "Measured along one edge of the cube."
+          "Measured from one end of the rectangular wooden block to the other, along its longest side."
         ]
       },
       "runtimeImage": "items/wooden-block.webp",
-      "runtimeSha256": "83497c1f56d5cb4e8ef21a13950b14d5f2e1a7dff568ef193b0b9a113de4df12"
+      "runtimeSha256": "70b688c5ae4bc17b1a3838595c0b67d540edef35c0757a6e2d390ff029003a18"
     },
     {
       "id": "woolly-mammoth",
@@ -24786,5 +24786,6 @@
       "runtimeImage": "items/zipper-ride.webp",
       "runtimeSha256": "2aac0f67d70da9ad67bf883badd7c0f473f4de21d74fbc7381c8c500c0b7fcbf"
     }
-  ]
+  ],
+  "artworksRestored": 1
 }

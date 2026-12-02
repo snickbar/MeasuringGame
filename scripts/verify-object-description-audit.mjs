@@ -16,6 +16,7 @@ for(const row of manifest.objects){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(row.original)).digest('hex'),row.originalSha256,'Preserved original '+row.id);
  assert(row.width<=1024&&row.height<=1024);assert(row.bytes<600*1024,'No oversized export '+row.id);
 }
+const block=objects.find(o=>o.id==='wooden-block');assert.equal(block.mm,75);assert.equal(block.measurement.dimension,'length');assert.match(MEASURE_DETAILS[block.id][0],/rectangular.*longest/);assert.equal(manifest.objects.find(o=>o.id===block.id).runtimeSha256,manifest.objects.find(o=>o.id===block.id).originalSha256,'Original Jenga-style art restored');assert.equal(objects.find(o=>o.id==='letter-block').measurement.dimension,'edge','Alphabet block remains a cube');
 const eagle=objects.find(o=>o.id==='bald-eagle');assert.equal(eagle.mm,2040);assert.equal(eagle.measurement.dimension,'wingspan');
 assert.match(eagle.questionAsBig,/wingspan/);assert.match(MEASURE_DETAILS[eagle.id][0],/wing tip/);
 assert.equal(measurementGuideAxis(eagle,{width:100,height:60}),'horizontal');
@@ -31,6 +32,6 @@ assert.equal(new Set(audit.objects.map(o=>o.id)).size,900);
 for(const reviewed of audit.objects){
  const current=objects.find(o=>o.id===reviewed.id);assert(current);assert.equal(current.mm,reviewed.after.mm);assert.deepEqual(current.measurement,reviewed.after.measurement);
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
- if(current.id!=='bald-eagle'){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
+ if(!['bald-eagle','wooden-block'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
 }
 console.log('PASS all 900 audited entries; 16 reviewed cutouts, preserved originals, coherent eagle wingspan, corrected measurement wording/axes and latest-art grouping.');

@@ -344,5 +344,12 @@
     },
     "reason": "December 2 picture/description audit: user requested full wing-to-wing pose. The new picture shows wingspan; 900 mm was body length and must not be reused for spread wings.",
     "source": "https://www.allaboutbirds.org/guide/Bald_Eagle/id"
+  },
+  "wooden-block": {
+    "mm": 75,
+    "measurement": {
+      "dimension": "length"
+    },
+    "reason": "User clarified this is a Jenga-style rectangular block. Restore the original picture and measure its 75 mm length, not a cube edge."
   }
 }

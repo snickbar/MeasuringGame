@@ -23,5 +23,5 @@ runFixture({html,widths:[320,390,430],height:740,out:'output/object-audit/browse
   if(width===390&&['bald-eagle','coil-spring-toy','wooden-block','roller-skate','mona-lisa-painting','dreamcatcher'].includes(id))await screenshot('measurement-'+id+'.png');
  }
  await evaluate('popup.close();true');
- console.log('PASS all 16 cutouts, all 25 corrected entries across four card templates, transparent corners, coherent popup arrows and phone fit',width);
+ console.log('PASS current reviewed cutouts, all 25 corrected entries across four card templates, transparent corners, coherent popup arrows and phone fit',width);
 }}).catch(e=>{console.error(e);process.exitCode=1});

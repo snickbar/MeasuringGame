@@ -797,7 +797,7 @@ export const MEASURE_DETAILS = {"dreamcatcher":["Measured straight across the ci
 "witch-broom":["Measured from the top of the handle to the bottom of the bristles."],
 "witch-hat":["Measured from the bottom of the brim to the top of the hat.",["✓ Includes the tip"]],
 "wolf":["Measured from the nose to the tip of the tail."],
-"wooden-block":["Measured along one edge of the cube."],
+"wooden-block":["Measured from one end of the rectangular wooden block to the other, along its longest side."],
 "worlds-fair-globe":["Measured from the ground to the very top of the globe.",["✓ Includes the base"]],
 "wristwatch":["Measured straight across the face, edge to edge."],
 "yarn-hair-doll":["Measured from the top of the head to the bottom of the feet."],

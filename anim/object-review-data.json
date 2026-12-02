@@ -2033,6 +2033,53 @@
         "motionSmall": "slide",
         "motionBig": "slide"
       }
+    },
+    "wooden-block": {
+      "before": {
+        "mm": 75,
+        "measurement": {
+          "dimension": "edge"
+        },
+        "orientation": {
+          "rot": 0,
+          "flip": false,
+          "leanL": "ccw",
+          "leanR": "cw",
+          "mirR": true
+        },
+        "motionSmall": "slide",
+        "motionBig": "slide"
+      },
+      "requested": {
+        "mm": 75,
+        "measurement": {
+          "dimension": "edge"
+        },
+        "orientation": {
+          "rot": 0,
+          "flip": false,
+          "leanL": "ccw",
+          "leanR": "cw",
+          "mirR": true
+        },
+        "motionSmall": "slide",
+        "motionBig": "slide"
+      },
+      "applied": {
+        "mm": 75,
+        "measurement": {
+          "dimension": "length"
+        },
+        "orientation": {
+          "rot": 0,
+          "flip": false,
+          "leanL": "ccw",
+          "leanR": "cw",
+          "mirR": true
+        },
+        "motionSmall": "slide",
+        "motionBig": "slide"
+      }
     }
   },
   "objects": [
@@ -27840,7 +27887,7 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "edge"
+        "dimension": "length"
       },
       "orientation": {
         "rot": 0,
@@ -27853,7 +27900,7 @@
       "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "tabletop",
-      "questionAsBig": "How many pennies across is the edge length of a wooden block?",
+      "questionAsBig": "How many pennies across is the length of a wooden block?",
       "questionAsSmall": "How many wooden blocks long is the height of the Eiffel Tower?",
       "alternateImage": null
     },

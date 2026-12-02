@@ -1,11 +1,11 @@
-// December 2 description/art audit; keep these refreshed objects together for comparison.
+// Refreshed review batch; restored Jenga-style block first for the user to inspect.
 export const LATEST_OBJECT_ART = {
   "label": "Latest artwork — December 2",
   "ids": [
+    "wooden-block",
     "bald-eagle",
     "ambulance",
     "coil-spring-toy",
-    "wooden-block",
     "yoga-mat",
     "cranberry",
     "frog",
