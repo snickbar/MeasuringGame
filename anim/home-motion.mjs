@@ -1,4 +1,5 @@
 import {decorateKingdomDragon} from './home-kingdom.mjs';
+import {decorateReefShells} from './home-reef.mjs';
 import {decorateKitchenFridge} from './home-kitchen.mjs';
 import {decorateToyCubes} from './home-cubes.mjs';
 import {decorateBeachOysters,oysterOpening} from './home-beach-oysters.mjs';
@@ -38,12 +39,12 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='toy-box')files.push('stories/toy-cubes-short-v2.webp','refined/robot-arm-parts.webp','../../items/beach-ball.webp');
   if(scene==='corgi')files.push('refined/kibble.webp','stories/park-dog-run.webp','../../items/frisbee.webp');
   if(scene==='house')files.push('refined/mouse-cheese-walk.webp','fridge-clean-v2.webp','fridge-magnets-v2.webp');
-  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v2.webp',...Array.from({length:3},(_,i)=>`stories/kitchen-foam-v1-${i}.webp`));
+  if(scene==='house')files.push('idle/kitchen-clean.webp','idle/kitchen-utensils.webp','stories/kitchen-freezer-interior-v2.webp','stories/kitchen-lower-interior-v1.webp',...Array.from({length:3},(_,i)=>`stories/kitchen-foam-v1-${i}.webp`));
   if(scene==='wheels')files.push('stories/rider.webp','stories/launch-props.webp');
   if(scene==='toy-box')files.push('stories/jack.webp','stories/jack-lid-open-v2.webp');
   if(scene==='toy-box')files.push('stories/playroom-shelf.webp');
   if(scene==='giraffe')files.push('stories/safari-acacias-v2.webp');
-  if(scene==='underwater')files.push('../../items/clownfish.webp','../../items/tropical-fish.webp');
+  if(scene==='underwater')files.push('../../items/clownfish.webp','../../items/tropical-fish.webp',...['hermit-shell','hermit-shell-front','hermit-crab'].map(n=>'stories/'+n+'-v1.webp'));
   if(scene==='snacks')files.push('stories/picnic-basket-v2.webp');
   if(scene==='penguin')files.push('stories/polar-bear-walk-v2.webp');
   if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-fitted-jetpack-v4.webp','top/space-fx0-0.webp');
@@ -95,6 +96,7 @@ function sheen(parent, img, cls = "") {
 }
 
 export function decorateHomeProps(scene, { hop, img, spec, extras }) {
+  if(scene==='underwater')return decorateReefShells({hop,img,spec,extras});
   if(scene==='toy-box')return decorateToyCubes({hop,img,spec,extras});
   if(scene==='lighthouse')return decorateLighthouseTreasure({hop,img,spec,extras});
   const added=decorateNewHomeProp(scene,{hop,img,extras});if(added)return added;

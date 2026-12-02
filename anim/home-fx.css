@@ -25,12 +25,12 @@
 /* twinkling sparkles / stars (placed anywhere) */
 #home-fx .hf-star { top: var(--y, 20%); background: radial-gradient(circle, #fff, rgba(255,255,255,0) 70%); animation-name: hfTwinkle; animation-timing-function: ease-in-out; }
 #home-fx .hf-sparkle { top: var(--y, 20%); border-radius: 0; background: var(--c, #fff7c2); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 3px rgba(255,190,60,.95)); animation-name: hfTwinkle; animation-timing-function: ease-in-out; }
-#home-fx .hf-shoot { top: var(--y, 8%); width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); animation-name: hfShoot; animation-timing-function: ease-in; transform-origin: 100% 50%; }
+#home-fx .hf-shoot { top: var(--y, 8%); width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); animation-name: hfShoot; animation-timing-function: ease-in; transform-origin: 0 50%; }
 @keyframes hfRise { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 12% { opacity: var(--o, .85); } 85% { opacity: var(--o, .85); } 100% { opacity: 0; transform: translate(var(--dr, 24px), -105vh) scale(1); } }
 @keyframes hfFall { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: var(--o, .9); } 90% { opacity: var(--o, .9); } 100% { opacity: 0; transform: translate(var(--dr, 30px), 108vh); } }
 @keyframes hfFallSpin { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 10% { opacity: var(--o, .9); } 90% { opacity: var(--o, .9); } 100% { opacity: 0; transform: translate(var(--dr, 40px), 108vh) rotate(540deg); } }
 @keyframes hfTwinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: var(--o, 1); transform: scale(1.25); } }
-@keyframes hfShoot { 0% { opacity: 0; transform: translate(0, 0) rotate(28deg); } 4% { opacity: 1; } 12% { opacity: 0; transform: translate(-260px, 130px) rotate(28deg); } 100% { opacity: 0; transform: translate(-260px, 130px) rotate(28deg); } }
+@keyframes hfShoot { 0% { opacity: 0; transform: translate(0, 0) rotate(-26.565deg); } 4% { opacity: 1; } 12% { opacity: 0; transform: translate(-260px, 130px) rotate(-26.565deg); } 100% { opacity: 0; transform: translate(-260px, 130px) rotate(-26.565deg); } }
 
 /* Setting-specific ambient pieces. All are small code-drawn shapes, not extra image downloads. */
 #home-fx :is(.hf-pollen,.hf-seed,.hf-fizz,.hf-steam,.hf-smoke,.hf-spray,.hf-caustic,.hf-music,.hf-heat,.hf-rune){bottom:-4%;animation-name:hfRise}

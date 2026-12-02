@@ -51,7 +51,7 @@ export function decorateNewHomeHero(scene,{hop,img,extras}){
   const tail=cell(extras,'unicorn-tail-v3',2,[0,845,175,265],'nh-unicorn-tail');
   const body=cell(extras,'unicorn-tail-v3',0,[80,717,320,438],'nh-unicorn-body');
   const wink=cell(extras,'unicorn-tail-v3',1,[80,717,320,438],'nh-unicorn-wink');
-  hop.append(tail,body,wink);return {};
+  const pose=document.createElement('div');pose.className='nh-unicorn-pose';pose.append(body,wink);hop.append(tail,pose);return {};
  }
  const left=cell(extras,'snowman-parts-v2',1,[0,790,130,135],'nh-snow-arm nh-snow-arm-left');
  const right=cell(extras,'snowman-parts-v2',2,[305,790,140,135],'nh-snow-arm nh-snow-arm-right');

@@ -20,18 +20,30 @@ export function artCell(image, crop, placement, spec, cls, byHeight=false) {
 }
 
 export function assembleHomeProp(scene,{hop,img,spec,extras},sheets) {
-  const p=HOME_LAYER_PLACEMENTS[scene];if(!p)return null;
-  const sheet=sheets[p.id],image=extras.get(sheet.file);
+  let p=HOME_LAYER_PLACEMENTS[scene];if(!p)return null;
+  let sheet=sheets[p.id];const image=extras.get(sheet.file);
+  if(scene==='penguin'){
+    // Remove one complete cube at its natural seam; retain the seven lower cubes at their original size.
+    const removed=210,scale=p.base[3]/sheet.base[3],rise=removed*scale;
+    sheet={...sheet,base:[sheet.base[0],sheet.base[1]+removed,sheet.base[2],sheet.base[3]-removed]};
+    p={...p,base:[p.base[0],p.base[1]+rise,p.base[2],p.base[3]-rise],top:[p.top[0],p.top[1]+rise,p.top[2],p.top[3]]};
+  }
   img.hidden=true;img.style.display='none';
   const base=artCell(image,sheet.base,p.base,spec,'hs-complete-stack',true);hop.appendChild(base);
   const top=document.createElement('div');top.className='hs-detail '+p.cls;top.style.transformOrigin=p.pivot;
   top.appendChild(artCell(image,sheet.top,p.top,spec,'hs-isolated-top'));hop.appendChild(top);
   if(scene==='corgi'){
     const bowl=top.firstChild,well=document.createElement('div');well.className='hs-kibble-well';
+    const pile=document.createElement('div');pile.className='hs-kibble-pile';
     for(let i=0;i<23;i++){
+      const piece=extras.get('refined/kibble.webp').cloneNode();piece.alt='';piece.className='hs-kibble-settled';
+      const row=Math.floor(i/6),col=i%6;piece.style.cssText=`left:${17+col*11+(row%2)*4}%;top:${9+row*6.5}%;width:${11+i%3}%;`;pile.appendChild(piece);
+    }
+    bowl.appendChild(pile);
+    for(let i=0;i<12;i++){
       const piece=extras.get('refined/kibble.webp').cloneNode();piece.alt='';piece.className='hs-kibble-piece';
-      const row=Math.floor(i/6),col=i%6;
-      piece.style.cssText=`--ki:${i};--dx:${i%2?1:-1};--turn:${(i%5-2)*8}deg;left:${17+col*11+(row%2)*4}%;top:${9+row*6.5}%;width:${11+i%3}%;--kd:${i%7*.025}s`;
+      const row=Math.floor(i/4),col=i%4;
+      piece.style.cssText=`--ki:${i};--dx:${i%2?1:-1};--turn:${(i%5-2)*12}deg;left:${25+col*13+(row%2)*3}%;top:${20+row*6}%;width:${9+i%3}%;--kd:${i%4*.07}s`;
       well.appendChild(piece);
     }
     bowl.appendChild(well);

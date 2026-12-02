@@ -1,4 +1,6 @@
 import {installKingdom} from './home-kingdom.mjs';
+import {refinedHomeLayout} from './home-refinement-layout.mjs';
+import {installPaintedBirds} from './home-painted-birds.mjs';
 import {installHoliday} from './home-holiday.mjs';
 import {installKitchen} from './home-kitchen.mjs';
 // Living Home scenes: when a scene has its separate artwork (anim/home-art/) the flat Home picture is swapped for a stage
@@ -134,7 +136,7 @@ async function buildHomeScene(home, scene, current) {
     return;
   }
   if (!homeSceneHasArt(scene)) throw Error("No layered Home scene");
-  const art = HOME_ART[scene], motion = HOME_MOTION[scene], cfg = { ...CONFIG[scene], hero: motion.hero, hero2: motion.prop, dropFx: [] };
+  const art = refinedHomeLayout(scene,HOME_ART[scene],{width:home.clientWidth||innerWidth,height:home.clientHeight||innerHeight}), motion = HOME_MOTION[scene], cfg = { ...CONFIG[scene], hero: motion.hero, hero2: motion.prop, dropFx: [] };
   // Extra character art (redrawn base without its moving parts, the moving parts themselves, expression patches). All or nothing.
   let rig = HOME_RIG[scene], rigImgs = null;
   if (rig && (cfg.rig === false || rig.W !== art.hero.sw || rig.H !== art.hero.sh)) rig = null;
@@ -348,6 +350,7 @@ async function buildHomeScene(home, scene, current) {
   decorateHomeIdle(root,scene,extras,KITCHEN_TOOL_CROPS);
   const disposeStories=decorateHomeStories(root,home,scene,extras,()=>boing(scene,0));
   mountHomeStage(home, scene, root, stage, HOME_ART_REF, () => {
+    const disposePaintedBirds=installPaintedBirds(root,scene,plate);
     const melonPush=scene==='ants'?installWatermelonPush(root,home,extras,()=>boing(scene,1)):null;
     const disposeBugs=scene==='ants'?installBackyardBugs(root,home,()=>boing(scene,0)):()=>{};
     const disposeTown=scene==='town'?installTownHome(root,home,extras,()=>boing(scene,0)):()=>{};
@@ -368,7 +371,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>(role===0&&kingdom?.reactDragon())||lighthouse?.react(role)||melonPush?.react(role));
-    return () => { interactions.cleanup(); kingdom?.cleanup(); disposeHoliday(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    return () => { interactions.cleanup(); disposePaintedBirds(); kingdom?.cleanup(); disposeHoliday(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {

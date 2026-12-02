@@ -12,7 +12,7 @@ runFixture({html,widths:[360,390,430,653],height:840,out:'output/picnic-controls
   const fit=await evaluate(`(()=>{const b=document.querySelector('.hs-picnic-basket').getBoundingClientRect(),row=document.querySelector('#home-btn-row').getBoundingClientRect(),hit=document.querySelector('.hs-moving-hit[data-subject=picnic-basket]'),r=hit.getBoundingClientRect();return{gap:row.top-b.bottom,left:b.left,right:b.right,visible:[.1,.5,.9].some(x=>[.1,.5,.9].some(y=>document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)===hit)),height:b.height}})()`);
   assert(fit.gap>=11.5,'basket clears the real play tiles at '+width+'x'+height);assert(fit.visible,'basket remains tappable above the real controls');assert(fit.left>=0&&fit.right<=width&&fit.height>40);
   await screenshot('closed-'+width+'x'+height+'.png');
-  await evaluate("document.querySelector('.hs-moving-hit[data-subject=picnic-basket]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.querySelector('.hs-picnic-lid').getAnimations()[0].pause();document.querySelector('.hs-picnic-lid').getAnimations()[0].currentTime=1600;true");await screenshot('open-'+width+'x'+height+'.png');
+  await evaluate("document.querySelector('.hs-moving-hit[data-subject=picnic-basket]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));for(const a of document.querySelector('.hs-picnic-lid').getAnimations({subtree:true})){a.pause();a.currentTime=1600;}true");await screenshot('open-'+width+'x'+height+'.png');
   await evaluate("document.querySelector('.hs-picnic-basket .hs-moving-gesture').getAnimations()[0].finish();true");await new Promise(r=>setTimeout(r,20));
   console.log('PASS picnic basket clears real Home controls',width,height,fit.gap);
  }

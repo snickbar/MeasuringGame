@@ -10,8 +10,18 @@ import { watermelonPushPose } from '../anim/home-watermelon.mjs';
 import { lighthouseSweepSpeed } from '../anim/home-lighthouse.mjs';
 import { oysterOpening } from '../anim/home-beach-oysters.mjs';
 import { kingdomDragonStory } from '../anim/home-kingdom.mjs';
+import {refinedHomeLayout} from '../anim/home-refinement-layout.mjs';
 const css=['home-motion.css','home-new-scenes.css'].map(file=>fs.readFileSync(new URL('../anim/'+file,import.meta.url),'utf8')).join('\n');
 assert.equal(Object.keys(HOME_MOTION).length,18);
+for(const scene of ['corgi','underwater']){
+ const original=JSON.stringify(HOME_ART[scene]),before=HOME_ART[scene].hero;
+ for(const viewport of [{width:320,height:840},{width:390,height:840}]){
+  const after=refinedHomeLayout(scene,HOME_ART[scene],viewport).hero,foot=s=>s.y/100*1520+s.w/100*704*s.sh/s.sw*s.oy/100;
+  assert(after.w>before.w&&Math.abs(foot(before)-foot(after))<.001,'Larger '+scene+' stays on its original ground plane');
+  assert.equal(after.sh/after.sw,before.sh/before.sw,'Uniform proportions preserved');
+ }
+ assert.equal(JSON.stringify(HOME_ART[scene]),original,'Generated layout metadata stays untouched');
+}
 for(const [scene,motion]of Object.entries(HOME_MOTION)){
  const original=JSON.stringify(HOME_RIG[scene]),rig=homeRigMotion(scene,HOME_RIG[scene],HOME_ART[scene]);
  assert.equal(JSON.stringify(HOME_RIG[scene]),original,'Generated art metadata stays untouched');

@@ -12,23 +12,25 @@ export function kingdomDragonStory(kind,from=0){
 
 export function installKingdom(root,home,onTap){
  const stage=root.querySelector('.hs-stage'),body=root.querySelector('.hs-kingdom-dragon'),files=JSON.parse(body.dataset.frames);
+ const puffs=Array.from({length:3},(_,i)=>{const puff=document.createElement('i');puff.className='hs-dragon-huff';puff.style.cssText=`width:${3+i}%;height:${3+i}%`;body.appendChild(puff);return puff;});let puffMotions=[];
  // Keep the background unfiltered: whole-image SVG displacement can flicker in Android WebView.
  const NS='http://www.w3.org/2000/svg';
  const lights=document.createElementNS(NS,'svg');lights.classList.add('hs-kingdom-windows');lights.setAttribute('viewBox','0 0 853 1843');lights.setAttribute('preserveAspectRatio','none');
  const windows=[[230,829,35,51],[73,960,16,28],[405,958,14,24],[171,1047,15,28],[309,1047,15,28],[73,1082,17,42],[405,1080,15,43]];
  lights.innerHTML=windows.map(([x,y,w,h])=>`<g class="hs-castle-window" transform="translate(${x} ${y})"><path fill="#fff4ab" d="M0 ${h}V${w/2}Q${w/2} ${-w/2} ${w} ${w/2}V${h}Z"/><path d="M${w/2} 1V${h}M1 ${h*.62}H${w-1}" fill="none" stroke="#aa6a2a" stroke-width="2"/></g>`).join('');stage.insertBefore(lights,stage.querySelector('.hs-layer'));
  let dragonMotion=null,dragonTimer=0,dragonBusy=false,castleMotions=[],castleBusy=false,disposed=false;
- const stopDragon=()=>{clearTimeout(dragonTimer);dragonTimer=0;if(dragonMotion){dragonMotion.onfinish=null;dragonMotion.cancel();dragonMotion=null;}dragonBusy=false;delete body.dataset.action;};
+ const stopDragon=()=>{clearTimeout(dragonTimer);dragonTimer=0;if(dragonMotion){dragonMotion.onfinish=null;dragonMotion.cancel();dragonMotion=null;}puffMotions.forEach(a=>a.cancel());puffMotions=[];dragonBusy=false;delete body.dataset.action;};
  const stopCastle=()=>{castleMotions.forEach(a=>{a.onfinish=null;a.cancel();});castleMotions=[];castleBusy=false;delete lights.dataset.lit;};
  const schedule=()=>{clearTimeout(dragonTimer);dragonTimer=setTimeout(()=>{if(!disposed&&gate.isActive())playDragon('idle');},14000+Math.random()*8000);};
  function playDragon(kind){
   const visible=getComputedStyle(body).backgroundImage,from=Math.max(0,files.findIndex(f=>visible.includes(f)));stopDragon();const story=kingdomDragonStory(kind,from);dragonBusy=kind==='tap';body.dataset.action=kind;
   dragonMotion=body.animate(story.poses.map(p=>({offset:p.offset,backgroundImage:`url("${files[p.frame]}")`,easing:'steps(1,end)'})),{duration:story.duration,fill:'both'});dragonMotion.onfinish=()=>{stopDragon();if(gate.isActive())schedule();};
+  if(kind==='tap')puffMotions=puffs.map((puff,i)=>puff.animate([{opacity:0,transform:'translate(0,0) scale(.35)'},{offset:.43+i*.025,opacity:0,transform:'translate(0,0) scale(.35)'},{offset:.49+i*.025,opacity:.75,transform:'translate(4px,-3px) scale(.65)'},{offset:.68+i*.025,opacity:.35,transform:'translate(13px,-12px) scale(1)'},{offset:.82+i*.025,opacity:0,transform:'translate(24px,-24px) scale(1.2)'},{opacity:0}],{duration:story.duration,fill:'both'}));
  }
  const gate=watchActive(home,root,active=>{if(active)schedule();else{stopDragon();stopCastle();}});
  return {
   reactDragon(){if(dragonBusy||disposed)return true;onTap();if(gate.isActive())playDragon('tap');return true;},
   reactCastle(){if(castleBusy||disposed||document.hidden||!home.classList.contains('active'))return;onTap();if(!gate.isActive())return;castleBusy=true;lights.dataset.lit='true';castleMotions=[...lights.children].map((win,i)=>win.animate([{opacity:0},{opacity:.9,offset:.2},{opacity:.55,offset:.52},{opacity:1,offset:.72},{opacity:0}],{duration:1600,delay:i*100,fill:'both'}));castleMotions.at(-1).onfinish=stopCastle;},
-  cleanup(){disposed=true;gate.stop();stopDragon();stopCastle();lights.remove();}
+  cleanup(){disposed=true;gate.stop();stopDragon();stopCastle();lights.remove();puffs.forEach(p=>p.remove());}
  };
 }

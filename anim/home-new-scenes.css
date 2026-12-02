@@ -2,6 +2,12 @@
 #home-art[data-scene=make-believe] .hs-flutter .hs-crit-img { animation:hsBobG 2.4s ease-in-out infinite; }
 /* Body poses share an anchor; only the facial expression changes during a wink. */
 #home-art .nh-unicorn-wink { opacity:0; }
+#home-art .nh-unicorn-pose{position:absolute;inset:0;transform-origin:34% 76%;animation:nhUnicornWeightShift 18s ease-in-out infinite}
+@keyframes nhUnicornWeightShift{0%,35%,70%,100%{transform:rotate(0deg)}44%{transform:rotate(.8deg)}56%{transform:rotate(-.5deg)}}
+#home-art[data-reaction~=unicorn-greet] .nh-unicorn-pose{animation:nhUnicornGreetLean 2.2s ease-in-out both}
+@keyframes nhUnicornGreetLean{0%,100%{transform:rotate(0deg)}24%,46%{transform:rotate(-1.6deg)}70%{transform:rotate(.7deg)}}
+#home-art[data-reaction~=unicorn-greet] .nh-unicorn-tail{animation:nhUnicornTailFlick 2.2s ease-in-out both}
+@keyframes nhUnicornTailFlick{0%,100%{transform:rotate(0deg)}20%,55%{transform:rotate(8deg)}38%,72%{transform:rotate(-5deg)}}
 #home-art .nh-unicorn-tail { transform-origin:92% 25%;animation:nhTailSway 7.6s ease-in-out infinite; }
 @keyframes nhTailSway { 0%,15%,85%,100% { transform:rotate(0deg) translateY(0); } 35% { transform:rotate(4deg) translateY(-1%); } 62% { transform:rotate(-3deg) translateY(1%); } }
 #home-art[data-reaction~=unicorn-greet] .nh-unicorn-body { animation:nhUnicornNeutral 2.2s steps(1,end) both; }

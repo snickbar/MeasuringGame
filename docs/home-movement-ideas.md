@@ -107,3 +107,15 @@ Holiday Mixup seasonal pass: preserve the snowman, gifts, turkey surprise, ghost
 Holiday seasonal correction: remove the large left Christmas pine from the background behind the autumn tree; instead decorate the distant evergreen at the far right above the beach. Preserve the separate autumn tree, tap leaves, foreground snowman and gifts. Enlarge fireworks to 24 longer sparks spanning roughly twice the earlier diameter, with a 1.9-second expansion/fade; calculate their position below the title and left of the gifts. Fireworks stay behind the tree and main subjects. Refresh the Style preview and retire the overlapping-tree plate from runtime packaging.
 
 Holiday tree grounding: lower the autumn tree slightly and match its reaction box to the tree artwork's 2:3 canvas, moving the sway pivot to the visible trunk base. An independent illustrated snowbank sits over the roots but behind the snowman and gifts. Check the trunk's solid-alpha base against the snowbank's actual alpha pixels at rest and during a tap on all three phone widths; retain haptics and refresh the Style preview.
+
+December 2 Home refinement batch:
+- Dog Park: uniformly enlarge the main corgi around its foot anchor, with a smaller increase on very narrow phones. Preserve the full settled food pile; independent loose kibble hops above the bowl without being cut by its old elliptical window, then settles behind the front lip.
+- Underwater: enlarge the turtle around the same ground anchor. Five unchanged lower shells support a new turquoise hermit-crab shell; its separate orange head peeks from behind the cavity rim on tap and withdraws completely at rest. Preserve the fish, jellyfish, weeds and haptics.
+- Arctic: remove one complete upright cube at its natural seam, preserving the remaining cubes' size, fixed bottom and original turning cap.
+- Kitchen: the lower fridge handle now opens an independently hinged door with its own cool interior, shelves, milk and apples. Both doors keep their original cream artwork and close fully; repeat taps do not queue.
+- Kingdom: three small, local smoke puffs leave the dragon's nostril during the raised-head part of its tap story. No whole-background filters return.
+- Make Believe: a restrained rigid weight shift and stronger tap tail flick supplement the existing wink; no body scaling or pose-size changes.
+- Picnic: two hinged half-lids open beneath the original fixed wooden handle, replacing the full lid's inverted scale-through-handle motion.
+- Space: leftward shooting stars put the bright head at the leading end, with the trail aligned behind their travel direction. The existing correctly oriented detailed shooting star stays intact.
+- Backyard, Safari and Seaside: extract the small painted sky-bird silhouettes into independently gliding/flapping halves. Repair only their tiny clear-sky patches at runtime; preserve source plates and all approved scenery. Reduced motion shows them at rest.
+Refresh affected Style previews at their existing optimized dimensions. Keep all existing tap feedback, active-scene pause/cleanup and no queued reactions.
