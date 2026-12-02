@@ -5,6 +5,7 @@ vm.runInNewContext(polish.slice(polish.indexOf('const dbStub='),polish.indexOf('
 let html=fs.readFileSync('index.html','utf8').replace(/https:\/\/www.gstatic.com\/firebasejs\/10.13.0\//g,'/');
 const injected=`
 window.__onlineTest={join:async()=>{currentName='Sam';currentAvatar='av01';await joinOnlineParty();},
+  prepare:()=>{currentName='Daddiooo';nameInput.value=currentName;},
   state:()=>roomState,seat:()=>currentPlayerId,classic:()=>openClassicInfo(),leave:()=>leaveOnlineParty(),
   submit:()=>{currentGuessStr='7';hasSubmittedThisRound=false;document.getElementById('lock-in-btn')?.click();},
   api:onlineParty,code:()=>currentRoomCode,ref:path=>ref(db,path),write:(path,value)=>set(ref(db,path),value)};
@@ -17,8 +18,8 @@ import {reduceParty,publicView} from '/test-party-engine.mjs';
 let state=null,seq=0,now=Date.now();
 const deps={id:()=> 'O_'+String(++seq).padStart(18,'0'),random:()=>.5,avatarIds:['av01','av02','av03','av04','av05'],reactions:[],player:p=>({...p,playerFrame:24}),
  questions:()=>Array.from({length:5},()=>({unitId:'ant',targetId:'door',unitName:'ant',targetName:'door',prompt:'How many ants long is the height of a door?',answer:400,animationMs:1500}))};
-function run(uid,action,extra={}){const next=reduceParty(state,uid,{action,...extra},now,deps);state=next.state;window.__publicSeed('publicViews',publicView(state));return next.result;}
-const realFetch=window.fetch;window.fetch=async(url,opts)=>{if(!String(url).includes('cloudfunctions.net/publicParty'))return realFetch(url,opts);try{const data=JSON.parse(opts.body).data;return new Response(JSON.stringify({result:run('test',data.action,data)}),{status:200});}catch(e){return new Response(JSON.stringify({error:{message:e.message,status:'FAILED_PRECONDITION'}}),{status:400});}};
+function run(uid,action,extra={}){now=Math.max(now,Date.now());const next=reduceParty(state,uid,{action,...extra},now,deps);state=next.state;window.__publicSeed('publicViews',publicView(state));return next.result;}
+const realFetch=window.fetch;window.fetch=async(url,opts)=>{if(!String(url).includes('cloudfunctions.net/publicParty'))return realFetch(url,opts);if(window.__onlineFailOnce){window.__onlineFailOnce=false;await new Promise(r=>setTimeout(r,200));return new Response(JSON.stringify({error:{message:'Connection test: please try again.',status:'UNAVAILABLE'}}),{status:503});}try{const data=JSON.parse(opts.body).data;return new Response(JSON.stringify({result:run('test',data.action,data)}),{status:200});}catch(e){return new Response(JSON.stringify({error:{message:e.message,status:'FAILED_PRECONDITION'}}),{status:400});}};
 window.__onlineServer={advance:ms=>{now+=ms;return run('test','tick');},friend:()=>run('friend','join',{player:{name:'Maria',avatar:'av02'}}),ready:()=>run('friend','ready'),leaveFriend:()=>run('friend','leave')};
 `;
 // Import the fake service before any app work can call fetch.
@@ -37,7 +38,23 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  assert(await evaluate('!!window.__onlineTest'),'Game must load');
  await evaluate('window.__onlineTest.classic()');await wait(250);
  assert(await evaluate('!!document.getElementById("classic-online")'),'Online entry exists in Classic Party');
- await evaluate('window.__onlineTest.join()');await wait(800);
+ assert(await evaluate('document.getElementById("classic-online").classList.contains("menu-action-art")'),'Online uses matching illustrated action style');
+ assert(await evaluate('document.getElementById("classic-start").getBoundingClientRect().bottom<=document.querySelector(".classic-online-entry").getBoundingClientRect().top+1'),'Online sits below Create new room');
+ await screenshot('online-menu-'+width+'.png');
+ await evaluate('window.__onlineTest.prepare();window.scrollTo(0,600);document.getElementById("classic-online").click()');await wait(400);
+ assert(await evaluate('document.getElementById("name-avatar-screen").classList.contains("active")'),'Actual Online button opens avatar setup');
+ assert.equal(await evaluate('window.scrollY'),0,'Avatar screen resets inherited page scroll');
+ await evaluate('window.__onlineFailOnce=true;document.getElementById("join-lobby-btn").click()');await wait(40);
+ assert(await evaluate('document.getElementById("join-lobby-btn").disabled&&document.getElementById("name-avatar-status").textContent.includes("Connecting")'),'Button immediately shows connection progress');
+ await wait(400);
+ assert(await evaluate('document.getElementById("name-avatar-status").textContent.includes("Connection test")'),'Connection error is visible near the action');
+ assert(await evaluate('document.getElementById("name-avatar-status").getBoundingClientRect().bottom<innerHeight'),'Failure never hides below the avatar grid');
+ assert(await evaluate('!document.getElementById("join-lobby-btn").disabled'),'Retry button is usable');
+ await screenshot('online-avatar-'+width+'.png');
+ await evaluate('document.getElementById("name-avatar-back-btn").click()');await wait(250);
+ assert(await evaluate('document.getElementById("classic-online")?.offsetWidth>0'),'Back returns to Classic Party');
+ await evaluate('document.getElementById("classic-online").click()');await wait(250);
+ await evaluate('document.getElementById("join-lobby-btn").click()');await wait(800);
  assert(await evaluate('document.getElementById("lobby-screen").classList.contains("public-party")'),'Public lobby displayed');
  assert(await evaluate('document.getElementById("online-countdown").textContent.includes("30")'),'30-second default');
  assert(await evaluate('document.querySelectorAll("#player-list .player-frame-art").length===1'),'Equipped frame in lobby');

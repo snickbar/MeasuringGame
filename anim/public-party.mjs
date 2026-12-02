@@ -1,22 +1,32 @@
 // Public rooms share the existing game renderer, but never its host writes.
 export const ONLINE_DISCLOSURE='Online matches may include computer-controlled players. Computer players fill empty seats and take over when someone disconnects.';
-export function createPublicParty({app,auth,signInAnonymously,room,seat,question,notify,onClosed}) {
+export function createPublicParty({app,auth,signInAnonymously,room,seat,question,notify,onClosed,requestTimeoutMs=25000}) {
   let busy=false, timer=null, leaving=false;
   const owns=path=>/^rooms\/O_[a-f0-9]{18}(?:\/|$)/.test(path||'');
   const storageKey='mg_public_party';
   async function request(action,extra={}) {
     if(!auth) throw Error('Online games need a connection. Please try again.');
-    await auth.authStateReady();
-    const user=auth.currentUser||(await signInAnonymously(auth)).user;
-    const token=await user.getIdToken();
-    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),25000);
-    try {
+    const controller=new AbortController();
+    const timeoutError=Error('Connecting took too long. Please check your connection and try Play Online again.');
+    let timeout;
+    const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>{controller.abort();reject(timeoutError);},requestTimeoutMs);});
+    const connect=async()=>{
+      await auth.authStateReady();
+      const user=auth.currentUser||(await signInAnonymously(auth)).user;
+      const token=await user.getIdToken();
+      if(controller.signal.aborted) throw timeoutError;
       const response=await fetch(`https://us-central1-${app.options.projectId}.cloudfunctions.net/publicParty`,{
         method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
         body:JSON.stringify({data:{action,code:room(),...extra}}),signal:controller.signal});
       const body=await response.json();
       if(!response.ok||body.error) { const e=Error(body.error?.message||'Could not connect to an online game.'); e.code=body.error?.status; throw e; }
       return body.result||body.data;
+    };
+    try {
+      return await Promise.race([connect(),deadline]);
+    } catch(error) {
+      if(error instanceof TypeError||error.code==='auth/network-request-failed') throw Error('Could not connect. Please check your connection and try Play Online again.');
+      throw error;
     } finally { clearTimeout(timeout); }
   }
   async function tick() {

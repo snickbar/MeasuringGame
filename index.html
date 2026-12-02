@@ -5703,6 +5703,7 @@ if (location.protocol === "file:") {
   <div class="setup-header">
     <button type="button" class="menu-action-art art-join-lobby" id="join-lobby-btn" data-fit-single-line="true">Join Lobby</button>
   </div>
+  <p id="name-avatar-status" role="status" aria-live="polite"></p>
 
   <div class="settings-profile-row name-avatar-row">
     <div class="frame-picker-avatar-slot"><div id="name-avatar-big" class="settings-avatar-big" aria-hidden="true"></div><button type="button" id="room-frame-edit" class="frame-edit-btn" aria-haspopup="dialog">Edit</button></div>
@@ -5717,7 +5718,6 @@ if (location.protocol === "file:") {
 
   <div id="avatar-grid"></div>
 
-  <p id="name-avatar-status"></p>
 </div>
 
 <div id="lobby-screen" class="screen">
@@ -14519,10 +14519,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot"><div class="dc-big">Closest guess wins</div><div class="dc-note">Everyone sees the same two objects and guesses how many of one fit in the other. Whoever lands closest takes the round.</div></div>
       <div class="dc-card"><div class="dc-big">Scoring</div><div class="dc-note">Points for the closest guess, plus second chances, crowd favorite and accuracy bonuses. Highest score at the end wins the party.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">Every player earns coins based on their final score.</div></div>
-      <div class="dc-card"><div class="dc-big">Host a private party</div><div class="dc-note">Create a room and invite friends with its code. For an automatically run match with online players, choose Play Online below.</div></div>
+      <div class="dc-card"><div class="dc-big">Host a private party</div><div class="dc-note">Create a room and invite friends with its code. For an automatically run match with online players, choose Play Online.</div></div>
       <h3 class="cs-h">Your personal best</h3>${classicBestHtml()}
+      <div class="classic-online-entry"><button type="button" class="menu-action-art art-join-lobby dc-btn" id="classic-online" data-fit-single-line="true">${onlineParty.saved() ? 'Resume online game' : 'Play Online'}</button><div class="dc-card"><div class="dc-note">Five rounds with online players. ${ONLINE_DISCLOSURE}</div></div></div>
       <div class="mode-games" data-kinds="classic" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
-      <div class="dc-card"><div class="dc-big">Play Online</div><div class="dc-note">Five rounds with online players. ${ONLINE_DISCLOSURE}</div><button type="button" class="back-btn" id="classic-online">${onlineParty.saved() ? 'Resume online game' : 'Play Online'}</button></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="classic-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();
     overlayReturnScreen = partyScreenEl;
@@ -21112,6 +21112,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));
     nameAvatarScreenEl.classList.add("active");
     renderAvatarGrid();
+    // Setup screens share the page's scroll position. Reset after rendering and
+    // after the menu artwork settles, including when returning from a long menu.
+    const resetSetupScroll = () => {
+      if (!nameAvatarScreenEl.classList.contains('active')) return;
+      nameAvatarScreenEl.scrollTop = 0;
+      window.scrollTo({top:0,behavior:'instant'});
+    };
+    resetSetupScroll();
+    requestAnimationFrame(() => requestAnimationFrame(resetSetupScroll));
   }
   // Backing out of the name/avatar screen as the HOST of a room just created for this game closes
   // that room (after asking), so no empty room is left behind; a guest just goes back to Join.
@@ -21126,6 +21135,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function leaveNameAvatarScreen() {
     nameAvatarScreenEl.classList.remove("active");
     if (takenAvatarsUnsub) { takenAvatarsUnsub(); takenAvatarsUnsub = null; }
+    if (nameAvatarCameFrom === 'online') {
+      pendingOnlineParty = false; pendingSettings = null;
+      openClassicInfo(); window.scrollTo({top:0,behavior:'instant'});
+      return;
+    }
     if (nameAvatarCameFrom === "create" && lastRoomOpts && (createMode === "hlsurvival" || createMode === "highstakes" || createMode === "bluff" || createMode === "teamworlds")) {
       // These modes skip the Create Room screen: Back goes one page back, to the room settings page you just left.
       const r = lastRoomOpts;
@@ -21375,9 +21389,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (badName) { nameAvatarStatusEl.textContent = badName; return; }
     if (pendingOnlineParty) {
       joinLobbyBtn.disabled=true;
+      joinLobbyBtn.textContent='Finding a game…';
+      nameAvatarStatusEl.textContent='Connecting to an online lobby…';
       try { currentName=name; localStorage.setItem("mg_name",name); await joinOnlineParty(); pendingOnlineParty=false; }
       catch(e) { nameAvatarStatusEl.textContent=e.message; }
-      finally { joinLobbyBtn.disabled=false; }
+      finally { joinLobbyBtn.disabled=false; joinLobbyBtn.textContent='Play Online'; }
       return;
     }
     if (editingFromLobby) {

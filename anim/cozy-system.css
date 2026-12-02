@@ -249,6 +249,9 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 
 /* Games in progress for this mode: directly under the Create new room button, above "Watch how to play". */
 :is(#teamvteam-content,#teamworlds-content):has(> .mode-menu-header) > .mode-games{order:-1;margin:0 0 10px}
+#teamvteam-content:has(> .mode-menu-header) > .classic-online-entry{order:-1;margin:0 0 10px}
+.classic-online-entry > .dc-btn{margin:0 0 8px}
+.classic-online-entry > .dc-card{margin:0}
 
 /* Banners are titles: flat, squarer, in the mode's colour. Buttons are glossy and rounded. */
 .dc-title.polish-banner.matching-mode-banner[data-menu-banner],.dc-title.polish-banner.plain-banner,.dc-title.polish-banner.matching-mode-banner[data-menu-banner]:is(h1,h2,div){

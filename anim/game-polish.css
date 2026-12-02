@@ -516,6 +516,8 @@ button.menu-action-art:is(.art-confirm-ack,.art-confirm-red,.art-confirm-green) 
   background: url('../icons/watch-play.webp') center / contain no-repeat;
 }
 #name-avatar-screen .na-pin > .setup-header { padding-right: 0; }
+#name-avatar-status {margin:6px 0;color:#21190f;font-size:15px;font-weight:600;line-height:1.3;}
+#name-avatar-status:empty {display:none;}
 #name-avatar-screen > #na-banner:empty { display: block; min-height: 48px; visibility: hidden; }
 #host-start-btn.menu-action-art, #join-game-title.menu-action-art,
 #create-screen #create-room-btn.menu-action-art, #name-avatar-screen #join-lobby-btn.menu-action-art {

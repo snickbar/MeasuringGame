@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createPublicParty} from '../anim/public-party.mjs';
+globalThis.document={hidden:false,addEventListener(){}};
+const saved=new Map();globalThis.localStorage={getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)};
+const user={getIdToken:async()=>'test'};
+const client=auth=>createPublicParty({app:{options:{projectId:'demo'}},auth,room:()=>null,seat:()=>null,question:()=>null,requestTimeoutMs:25});
+let requests=0;
+globalThis.fetch=async()=>{requests++;return new Response(JSON.stringify({result:{code:'O_000000000000000001',playerId:'p_test'}}));};
+await assert.rejects(client({authStateReady:()=>new Promise(()=>{}),currentUser:user}).join({}),/took too long/,'Auth initialization cannot leave button stuck');
+await assert.rejects(client({authStateReady:async()=>{},currentUser:{getIdToken:()=>new Promise(()=>{})}}).join({}),/took too long/,'Token refresh cannot leave button stuck');
+assert.equal(requests,0,'Timed-out authentication must not create a late game');
+const ready=client({authStateReady:async()=>{},currentUser:user});
+assert.equal((await ready.join({})).playerId,'p_test');assert(ready.saved());
+globalThis.fetch=async()=>{throw new TypeError('Failed to fetch');};
+await assert.rejects(ready.join({}),/check your connection/);
+console.log('Public Party connection: auth and token deadlines, successful join and clear network errors passed.');
