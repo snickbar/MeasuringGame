@@ -61,16 +61,19 @@
     },
     {
       "id": "yoga-mat",
-      "source": "art-source/object-description-audit-2026-12-02/generated/yoga-mat-v2.png",
+      "source": "art-source/object-description-audit-2026-12-02/generated/yoga-mat-v3.png",
       "original": "art-source/object-description-audit-2026-12-02/originals/yoga-mat.webp",
       "runtime": "items/yoga-mat.webp",
-      "prompt": "Create a picture. Edit the attached game item to fix its measurement or identification. Redraw the SAME purple yoga mat COMPLETELY UNROLLED and laid perfectly flat, in a straight overhead top-down view. One long rectangular mat about 3 times longer than its width, oriented horizontally; all four corners visible and gently rounded. Smooth purple foam with a subtle thin edge and soft highlight. No rolled end, no cylinder, no folds, no strap. Show the entire 1730mm end-to-end length unambiguously. Match the existing glossy casual-game illustration style, thick clean dark brown outlines, rich colors, friendly simple readable shapes, softly shaded. Single object, full silhouette uncut, centered with generous clear margin. Genuine transparent background, clean tightly defined edges. NO surrounding glow, halo, shadow, light haze, ground, scenery, measurements, labels or border. Fully opaque object interiors; transparency only outside and real holes.",
+      "prompt": "Create a picture. Redesign the attached purple rectangle into a clearly recognizable premium YOGA / EXERCISE MAT for a cartoon measuring game. Keep the mat FULLY UNROLLED with its entire long end-to-end length visible, laid horizontally, long edges level, no diagonal rotation. The actual MAT shape must be approximately THREE TIMES as long as it is wide (not an extremely skinny strip). On a 1536x1024 landscape canvas the mat should occupy about 1350px width and 450px height, centered with transparent space all around. Rich lavender-purple textured rubber foam with rounded corners, a slim darker plum bottom layer visibly showing its foam thickness along the lower edge, a neatly embossed inset border, subtle fine parallel nonslip grip ridges, one simple tone-on-tone lotus emblem embossed at the center, and a small pair of understated symmetrical foot/hand placement marks near each short end. These details should be broad and readable at phone size, tasteful and clearly fitness equipment. Match the reference's cheerful glossy mobile-game style: thick clean dark brown outline, softly shaded purple colors, restrained soft highlights. Keep the rubber surface gently matte rather than shiny glass. Exactly ONE complete mat, no rolled end, no straps, no person, no floor, no scenery, no cast shadow, no external glow or halo, no text, no measurements or UI. Real transparent background, clean alpha edges and fully opaque mat interior.",
       "generator": "built-in image_gen",
       "originalSha256": "839c98329303bf328f7eba7bdfe2f0cfa21ad904e8d2e44b00a20a414933d8c0",
-      "runtimeSha256": "94847b8663a9b89518ee653c9f3931031e23688acf858a91a553a1a2d537d137",
+      "runtimeSha256": "0cbce64237ff51c2355bac31c4ea655763c957716e225bfd64aa007c695995c3",
       "width": 768,
-      "height": 192,
-      "bytes": 90176
+      "height": 235,
+      "bytes": 181932,
+      "previousSource": "art-source/object-description-audit-2026-12-02/generated/yoga-mat-v2.png",
+      "artVersion": 3,
+      "revisionReason": "User requested a more recognisable yoga mat: textured grip surface, rounded layered foam edge, embossed lotus and placement marks, fully unrolled."
     },
     {
       "id": "cranberry",
