@@ -9,6 +9,7 @@ expected['cat-room']='anim/home-art/home-thumbs/cat-room.webp';
 expected.games='anim/home-art/home-thumbs/games.webp';
 expected.house='anim/home-art/home-thumbs/house.webp';
 expected.dragon='anim/home-art/home-thumbs/dragon.webp';
+expected['holiday-mix']='anim/home-art/home-thumbs/holiday-mix.webp';
 expected.sunflower='anim/home-art/home-thumbs/sunflower.webp';
 expected.lighthouse='anim/home-art/home-thumbs/lighthouse.webp';
 expected['birds-bugs']='anim/home-art/home-thumbs/birds-bugs.webp';
@@ -24,9 +25,9 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/home-preview-dialog
  for(const [id,file]of Object.entries(expected)){
   await evaluate(`showHome('${id}')`);
   const result=await evaluate(`(async()=>{const bg=document.querySelector('.cosm-pv-bg'),url=bg.style.backgroundImage.slice(5,-2),im=new Image();im.src=url;await im.decode();const card=document.querySelector('.cosm-pv-card').getBoundingClientRect();return{url:im.src,width:im.naturalWidth,height:im.naturalHeight,inside:card.left>=0&&card.right<=innerWidth&&card.top>=0&&card.bottom<=innerHeight,close:document.querySelector('.cosm-pv-btns button').textContent}})()`);
-  assert(result.url.endsWith('/'+file));assert.equal(result.width,854);assert.equal(result.height,1844);assert(result.inside);assert.equal(result.close,'Close');
+  assert(result.url.endsWith('/'+file));assert([600,854].includes(result.width),'Current and optimized preview widths are supported');assert(Math.abs(result.height/result.width-1844/854)<.003,'Preview keeps the tall Home aspect ratio');assert(result.inside);assert.equal(result.close,'Close');
   if(width===390)await screenshot(id+'.png');
   await evaluate("document.querySelector('.cosm-pv-btns button').click()");assert(await evaluate("!document.getElementById('cosm-pv-overlay')"),'preview closes normally');
  }
- console.log('PASS nineteen current Home previews, dialog fit, close behavior and remaining 6 fallbacks',width);
+ console.log('PASS twenty current Home previews, dialog fit, close behavior and remaining 5 fallbacks',width);
 }}).catch(e=>{console.error(e);process.exitCode=1});

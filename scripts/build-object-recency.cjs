@@ -12,6 +12,7 @@ try {
   // Commits that only re-encoded or resized pictures (the object did not change), so they must not make it "new" in the picker.
   const SAME_PICTURE_COMMITS = new Set([
     '4c405680', // 2026-11-25: 56 items resized from 1254 px to 512 px to save 33 MB
+    '1cff75a1', // Picture-size optimization only; keep the existing Object picker order.
   ]);
   const latest = {}; let stamp = 0, skip = false;
   for (const line of git(['log', '--no-renames', '--name-only', '--format=@%ct %H', '--', 'items']).split('\n')) {

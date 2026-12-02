@@ -51,7 +51,7 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp','stories/beach-oyster-closed-v1.webp',...Array.from({length:8},(_,i)=>`stories/beach-oyster-drawn-v5-${i}.webp`));
   if(scene==='dragon')files.push('flying-dragon-parts-v2.webp',...Array.from({length:8},(_,i)=>`stories/kingdom-dragon-v1-${i}.webp`));
   if(scene==='make-believe')files.push('unicorn-tail-v3.webp','books-make-believe.webp','spellbook-textures-v2.webp','fairy-parts-v2.webp');
-  if(scene==='holiday-mix')files.push('snowman-parts-v2.webp','gifts-holiday-mix.webp','gift-lid-v2.webp','gift-turkey-v2.webp','holiday-rainbow-v2.webp');
+  if(scene==='holiday-mix')files.push('snowman-parts-v2.webp','gifts-holiday-mix.webp','gift-lid-v2.webp','gift-turkey-v2.webp','holiday-rainbow-v2.webp','stories/holiday-autumn-tree-v1.webp');
   return [scene,files];
 }));
 

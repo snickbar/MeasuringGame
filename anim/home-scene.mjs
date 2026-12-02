@@ -1,4 +1,5 @@
 import {installKingdom} from './home-kingdom.mjs';
+import {installHoliday} from './home-holiday.mjs';
 import {installKitchen} from './home-kitchen.mjs';
 // Living Home scenes: when a scene has its separate artwork (anim/home-art/) the flat Home picture is swapped for a stage
 // built from a clean background plate, the two foreground subjects (which sway / breathe) and critters that wander across.
@@ -140,7 +141,7 @@ async function buildHomeScene(home, scene, current) {
   rig = homeRigMotion(scene, rig, art);
   const extraFiles = HOME_EXTRA_ART[scene] || [];
   // Optimized builds omit the old whole hero when a rig supplies its base.
-  const refreshedPlate={ants:'plate-ants-v2.webp',town:'plate-town-v2.webp',corgi:'plate-corgi-v2.webp',wheels:'plate-launch-site-v2.webp','toy-box':'plate-playroom-v2.webp',penguin:'plate-penguin-v2.webp'}[scene];
+  const refreshedPlate={ants:'plate-ants-v2.webp',town:'plate-town-v2.webp',corgi:'plate-corgi-v2.webp',wheels:'plate-launch-site-v2.webp','toy-box':'plate-playroom-v2.webp',penguin:'plate-penguin-v2.webp','holiday-mix':'plate-holiday-seasons-v1.webp'}[scene];
   const files = [scene==='house' ? null : refreshedPlate?{file:refreshedPlate}:art.plate, rig?.base ? null : art.hero, art.hero2, ...art.critters];
   const rigFiles = rig ? [rig.base, rig.hero2, ...rig.parts, ...rig.patches, ...(rig.fx || []).flatMap(f => f.frames), ...(rig.critFrames || []).flatMap(f => f.frames)].filter(Boolean) : [];
   const [extraImages, [loadedPlate, originalHero, originalHero2, ...crits], rigImages] = await Promise.all([
@@ -354,6 +355,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
     kingdom=scene==='dragon'?installKingdom(root,home,()=>boing(scene,0)):null;
+    const disposeHoliday=scene==='holiday-mix'?installHoliday(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeKitchen=scene==='house'?installKitchen(root,home,role=>boing(scene,role)):()=>{};
     const disposeOysters=scene==='games'?installBeachOysters(root,home):()=>{};
     const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,()=>boing(scene,0)):()=>{};
@@ -366,7 +368,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>(role===0&&kingdom?.reactDragon())||lighthouse?.react(role)||melonPush?.react(role));
-    return () => { interactions.cleanup(); kingdom?.cleanup(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    return () => { interactions.cleanup(); kingdom?.cleanup(); disposeHoliday(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {
