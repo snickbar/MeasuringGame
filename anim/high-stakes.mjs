@@ -352,7 +352,8 @@ export function hsFinishRound(hsIn) {
 // ---------- bots ----------
 // A bot forms its own estimate of the answer (noisier on easy), picks the option closest to that estimate
 // (in log terms) and reports how sure it is: 1 = estimate sits right on the pick and far from the next option.
-const BOT_NOISE = { easy: 1.1, medium: 0.8, hard: 0.22 }; // sigma of ln(estimate / answer)
+const BOT_NOISE = { easy: 1.7, medium: 0.8, hard: 0.17 }; // sigma of ln(estimate / answer)
+const BOT_SURE_SIGMA = { easy: 1.1, medium: 0.8, hard: 0.22 }; // what confidence is scaled by, kept as it was so betting and folding behave the same
 export function hsBotPick(options, answer, difficulty = "medium", rng = Math.random) {
   const sigma = BOT_NOISE[difficulty] ?? BOT_NOISE.medium;
   const u1 = Math.max(1e-9, rng()), u2 = rng();
@@ -363,7 +364,7 @@ export function hsBotPick(options, answer, difficulty = "medium", rng = Math.ran
   d.forEach((v, i) => { if (v < d[pick]) pick = i; });
   const sorted = [...d].sort((a, b) => a - b);
   const margin = (sorted[1] - sorted[0]) / (sorted[1] + sorted[0] + 1e-9); // 0 = coin flip between two options, ->1 = clear
-  return { pick, confidence: Math.max(0, Math.min(1, margin * (1 - Math.min(1, sigma / 1.2)))) };
+  return { pick, confidence: Math.max(0, Math.min(1, margin * (1 - Math.min(1, (BOT_SURE_SIGMA[difficulty] ?? BOT_SURE_SIGMA.medium) / 1.2)))) };
 }
 // What a bot does on its turn, given its confidence from hsBotPick. Confidence is first scaled to what that difficulty can reach
 // (easy bots are never very sure, hard bots often are), so every level bets, bluffs, calls and folds - hard ones are just right more often.

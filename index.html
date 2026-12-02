@@ -3119,6 +3119,8 @@ if (location.protocol === "file:") {
   }
   /* Add-bot difficulty pills: green, orange, red, as 9-slice pictures. */
   #bot-controls { flex: 0 1 auto; min-width: 0; }
+  .bot-acc-hint { margin: 4px 8px 0; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; color: #5b3a1c; }
+  .bot-acc-hint[hidden] { display: none; }
   #bot-all-row { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   #bot-all-row .bot-btn { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 2px; font-size: clamp(10px, 3vw, 13px); border-width: 0 clamp(8px, 3vw, 14px); white-space: nowrap; }
   .bot-btn {
@@ -5749,6 +5751,7 @@ if (location.protocol === "file:") {
       <button type="button" class="bot-btn bot-all-btn" data-difficulty="hard">All High</button>
     </div>
   </div>
+  <p id="bot-acc-hint" class="bot-acc-hint" hidden></p>
   <p id="lobby-player-count" class="lobby-player-count"></p>
   <p id="lobby-status"></p>
   <div id="classic-wait-card" class="classic-wait-card" hidden>
@@ -8642,7 +8645,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // slack (limit - 1): High-accuracy bots stay close (tight bracket), Low-accuracy bots use most of the slack
   // (so the human must be sharp to keep the bracket within the limit), and always stays on the correct side of
   // the answer, including rounding. Capped below 100% of the slack so a perfect human partner can always survive.
-  const HL_BOT_LEVELS = { easy: { lo: 0.35, hi: 0.85, miss: 0.08 }, medium: { lo: 0.25, hi: 0.7, miss: 0.04 }, hard: { lo: 0.05, hi: 0.2, miss: 0.02 } };
+  const HL_BOT_LEVELS = { easy: { lo: 0.35, hi: 0.85, miss: 0.08 }, medium: { lo: 0.25, hi: 0.7, miss: 0.04 }, hard: { lo: 0.02, hi: 0.1, miss: 0.02 } };
   function hlBotGuess(answer, difficulty, role, limit, avatar) {
     const c = HL_BOT_LEVELS[difficulty] || HL_BOT_LEVELS.medium;
     const slack = Math.max(0.1, (limit || HL_LIMIT_START) - 1);
@@ -26843,6 +26846,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const addBtn = document.getElementById("solo-add-bot-btn");
     addBtn.style.display = "";
     document.getElementById("bot-all-row").style.display = Object.values(data.players || {}).some((p) => p.isBot) && isHost ? "flex" : "none";
+    // A short, rule-free note on what bot accuracy means in the two modes where it works differently.
+    { const hint = document.getElementById("bot-acc-hint"), text = isHlSettings(data.settings) ? "High accuracy bots stay close to the answer, so you can focus on your own side. Low accuracy bots can wander, so your side has to cover more." : isHsSettings(data.settings) ? "Higher accuracy bots are better at spotting the real number." : ""; hint.textContent = text; hint.hidden = !text || !isHost; }
     // Team Worlds is always exactly 2 players (you + one partner, no up-to-5-teams concept
     // like Team vs Team) - cap joining/adding bots there instead of the usual room-wide FRAME_COUNT.
     addBtn.disabled = Object.keys(data.players || {}).length >= (worldsMode ? 2 : FRAME_COUNT);
