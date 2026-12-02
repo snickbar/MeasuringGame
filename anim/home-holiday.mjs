@@ -16,13 +16,19 @@ export function installHoliday(root,home,extras,onTap){
  const clear=()=>{clearTimeout(timer);bursts.forEach(({el,motions})=>{motions.forEach(a=>{a.onfinish=null;a.cancel();});el.remove();});bursts=[];};
  const schedule=first=>{clearTimeout(timer);timer=setTimeout(()=>{if(disposed||!gate.isActive())return;burst();schedule(false);},first?6000+Math.random()*5000:14000+Math.random()*12000);};
  function burst(){
-  const el=document.createElement('div');el.className='hs-holiday-firework';el.style.left=(33+Math.random()*16)+'%';el.style.top='32%';
-  const color=['#e8649b','#d58b1c','#9974d8'][Math.floor(Math.random()*3)],motions=[];
-  for(let i=0;i<16;i++){
-   const ray=document.createElement('i'),angle=i*Math.PI/8,radius=24+(i%2)*9;ray.style.backgroundColor=color;el.appendChild(ray);
-   motions.push(ray.animate([{opacity:0,transform:`translate(0,0) rotate(${i*22.5}deg)`},{opacity:1,offset:.12},{opacity:.8,offset:.55},{opacity:0,transform:`translate(${Math.cos(angle)*radius}px,${Math.sin(angle)*radius+9}px) rotate(${i*22.5}deg)`}],{duration:1500,easing:'ease-out'}));
+  const bounds=stage.getBoundingClientRect(),title=home.querySelector('#home-title-img')?.getBoundingClientRect(),gift=root.querySelector('.nh-gift-stack')?.getBoundingClientRect();
+  const size=Math.min(72,innerWidth*.18),clearance=size+10;
+  // Keep the entire larger burst below the title and to the left of the gifts.
+  const left=Math.min(bounds.left+bounds.width*(.35+Math.random()*.06),(gift?.left??innerWidth)-clearance);
+  const top=Math.max(bounds.top+bounds.height*.32,(title?.bottom??bounds.top+bounds.height*.25)+clearance);
+  const el=document.createElement('div');el.className='hs-holiday-firework';el.style.left=(Math.max(clearance,left)-bounds.left)+'px';el.style.top=(top-bounds.top)+'px';
+  const color=['#ce3981','#bd7616','#8050c8'][Math.floor(Math.random()*3)],motions=[];
+  for(let i=0;i<24;i++){
+   const ray=document.createElement('i'),angle=i*Math.PI/12,radius=size*(i%2?.82:1),rotation=i*15;ray.style.backgroundColor=color;el.appendChild(ray);
+   const pose=(fraction,fall=0)=>`translate(${Math.cos(angle)*radius*fraction}px,${Math.sin(angle)*radius*fraction+fall}px) rotate(${rotation}deg)`;
+   motions.push(ray.animate([{opacity:0,transform:pose(0)},{opacity:1,offset:.12,transform:pose(.28)},{opacity:1,offset:.42,transform:pose(.84)},{opacity:.8,offset:.65,transform:pose(1,4)},{opacity:0,transform:pose(1.04,14)}],{duration:1900,easing:'ease-out'}));
   }
-  back.appendChild(el);const entry={el,motions};bursts.push(entry);motions.at(-1).onfinish=()=>{el.remove();bursts=bursts.filter(b=>b!==entry);};
+  back.insertBefore(el,tree);const entry={el,motions};bursts.push(entry);motions.at(-1).onfinish=()=>{el.remove();bursts=bursts.filter(b=>b!==entry);};
  }
  const gate=watchActive(home,root,active=>{if(active)schedule(true);else clear();});
  return()=>{disposed=true;gate.stop();clear();stopTaps();back.remove();};

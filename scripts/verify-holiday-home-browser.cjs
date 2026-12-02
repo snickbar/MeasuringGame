@@ -12,7 +12,7 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/holiday-home-v1',ch
  for(let i=0;i<200&&!await evaluate('window.ready');i++)await new Promise(r=>setTimeout(r,20));assert(await evaluate('window.ready'));
  await evaluate("for(const a of document.getAnimations()){a.pause();a.currentTime=0}true");
  assert(await evaluate("[...document.querySelectorAll('#home-art img')].every(i=>i.complete&&i.naturalWidth>0)"));
- assert(await evaluate("document.querySelector('.hs-plate').src.endsWith('/plate-holiday-seasons-v1.webp')"));
+ assert(await evaluate("document.querySelector('.hs-plate').src.endsWith('/plate-holiday-seasons-v2.webp')"));
  assert(await evaluate("getComputedStyle(document.querySelector('.hs-plate')).filter==='none'"));
  assert.equal(await evaluate("document.querySelectorAll('.hs-holiday-leaf').length"),7);
  const subjects=await evaluate("[...document.querySelectorAll('.nh-snowman,.nh-gift-stack')].map(e=>e.getBoundingClientRect().toJSON())");
@@ -23,11 +23,15 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/holiday-home-v1',ch
  await click();assert.equal(await evaluate('buzzes.length'),1,'Repeated taps do not queue or restart');
  assert(await evaluate("document.querySelector('.hs-holiday-tree').dataset.reacting==='true'"));
  await evaluate("for(const a of document.querySelector('.hs-holiday-tree').getAnimations({subtree:true})){if(a.effect.getTiming().iterations===1){a.pause();a.currentTime=600}}holidayTimers.get(6000)();for(const a of document.querySelector('.hs-holiday-firework').getAnimations({subtree:true})){a.pause();a.currentTime=450}true");
- assert.equal(await evaluate("document.querySelectorAll('.hs-holiday-firework i').length"),16);
+ assert.equal(await evaluate("document.querySelectorAll('.hs-holiday-firework i').length"),24);
  assert.deepEqual(await evaluate("[...document.querySelectorAll('.nh-snowman,.nh-gift-stack')].map(e=>e.getBoundingClientRect().toJSON())"),subjects,'Scenery never moves the main subjects');
  assert(await evaluate("(()=>{const title=document.querySelector('#home-title-img').getBoundingClientRect();return [...document.querySelectorAll('.hs-holiday-firework i')].every(e=>{const r=e.getBoundingClientRect();return r.top>title.bottom&&r.left>=0&&r.right<=innerWidth})})()"),'Fireworks stay below title and inside screen');
  assert(await evaluate("[...document.querySelectorAll('#home-art .hs-layer')].every(e=>Number(getComputedStyle(e).zIndex)>(parseFloat(getComputedStyle(document.querySelector('.hs-holiday-seasons')).zIndex)||0))"),'Seasonal details remain behind subjects');
  await screenshot('tree-fireworks-'+width+'.png');
+ await evaluate("for(const a of document.querySelector('.hs-holiday-firework').getAnimations({subtree:true})){a.pause();a.currentTime=1000}true");
+ const span=await evaluate("(()=>{const r=[...document.querySelectorAll('.hs-holiday-firework i')].map(e=>e.getBoundingClientRect());return Math.max(...r.map(e=>e.right))-Math.min(...r.map(e=>e.left))})()");assert(span>=width*.27,'Fireworks have a clearly visible expanded diameter');
+ assert(await evaluate("(()=>{const title=document.querySelector('#home-title-img').getBoundingClientRect(),gift=document.querySelector('.nh-gift-stack').getBoundingClientRect();return [...document.querySelectorAll('.hs-holiday-firework i')].every(e=>{const r=e.getBoundingClientRect();return r.top>title.bottom&&r.right<gift.left})})()"),'Expanded fireworks stay clear of the title and gift stack');
+ await screenshot('large-fireworks-'+width+'.png');
  await evaluate("document.querySelector('#home-screen').classList.remove('active');true");await new Promise(r=>setTimeout(r,20));
  assert.equal(await evaluate("document.querySelectorAll('.hs-holiday-firework').length"),0,'Leaving Home removes fireworks');
  assert(!await evaluate("document.querySelector('.hs-holiday-tree').dataset.reacting"));

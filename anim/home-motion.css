@@ -602,5 +602,5 @@ html[data-motion=reduce] #home-art .hs-can-foam{display:none}
 #home-art .hs-holiday-leaf{position:absolute;left:var(--leaf-x);top:var(--leaf-y);width:8px;height:5px;border-radius:70% 0 70% 0;background:var(--leaf-color);opacity:0;animation:hsHolidayLeaf 27s ease-out var(--leaf-delay) infinite;pointer-events:none}
 @keyframes hsHolidayLeaf{0%,70%,100%{opacity:0;transform:translate(0,0) rotate(0deg)}73%{opacity:.9}86%{opacity:0;transform:translate(var(--leaf-drift),80px) rotate(150deg)}}
 #home-art .hs-holiday-firework{position:absolute;width:0;height:0;pointer-events:none}
-#home-art .hs-holiday-firework i{position:absolute;width:5px;height:2px;border-radius:2px;opacity:0;pointer-events:none}
+#home-art .hs-holiday-firework i{position:absolute;width:12px;height:3px;border-radius:2px;opacity:0;pointer-events:none}
 html[data-motion=reduce] #home-art :is(.hs-holiday-leaf,.hs-holiday-firework){display:none}

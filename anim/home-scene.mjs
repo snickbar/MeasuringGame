@@ -141,7 +141,7 @@ async function buildHomeScene(home, scene, current) {
   rig = homeRigMotion(scene, rig, art);
   const extraFiles = HOME_EXTRA_ART[scene] || [];
   // Optimized builds omit the old whole hero when a rig supplies its base.
-  const refreshedPlate={ants:'plate-ants-v2.webp',town:'plate-town-v2.webp',corgi:'plate-corgi-v2.webp',wheels:'plate-launch-site-v2.webp','toy-box':'plate-playroom-v2.webp',penguin:'plate-penguin-v2.webp','holiday-mix':'plate-holiday-seasons-v1.webp'}[scene];
+  const refreshedPlate={ants:'plate-ants-v2.webp',town:'plate-town-v2.webp',corgi:'plate-corgi-v2.webp',wheels:'plate-launch-site-v2.webp','toy-box':'plate-playroom-v2.webp',penguin:'plate-penguin-v2.webp','holiday-mix':'plate-holiday-seasons-v2.webp'}[scene];
   const files = [scene==='house' ? null : refreshedPlate?{file:refreshedPlate}:art.plate, rig?.base ? null : art.hero, art.hero2, ...art.critters];
   const rigFiles = rig ? [rig.base, rig.hero2, ...rig.parts, ...rig.patches, ...(rig.fx || []).flatMap(f => f.frames), ...(rig.critFrames || []).flatMap(f => f.frames)].filter(Boolean) : [];
   const [extraImages, [loadedPlate, originalHero, originalHero2, ...crits], rigImages] = await Promise.all([
