@@ -21,6 +21,7 @@ import { installDogPark } from './home-dog-park.mjs';
 import { installLaunchSite } from './home-launch-site.mjs';
 import { installPlayroom } from './home-playroom.mjs';
 import {installBeachOysters} from './home-beach-oysters.mjs';
+import {installBeachVisitors} from './home-beach-visitors.mjs';
 import { installGarden } from './home-garden.mjs';
 import { installSafari } from './home-safari.mjs';
 import { installReef } from './home-reef.mjs';
@@ -361,6 +362,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeHoliday=scene==='holiday-mix'?installHoliday(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeKitchen=scene==='house'?installKitchen(root,home,role=>boing(scene,role)):()=>{};
     const disposeOysters=scene==='games'?installBeachOysters(root,home):()=>{};
+    const disposeBeach=scene==='games'?installBeachVisitors(root,home,()=>boing(scene,0)):()=>{};
     const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
     const disposeReef=scene==='underwater'?installReef(root,home,extras,()=>boing(scene,0)):()=>{};
@@ -371,7 +373,7 @@ async function buildHomeScene(home, scene, current) {
     const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>(role===0&&kingdom?.reactDragon())||lighthouse?.react(role)||melonPush?.react(role));
-    return () => { interactions.cleanup(); disposePaintedBirds(); kingdom?.cleanup(); disposeHoliday(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
+    return () => { interactions.cleanup(); disposePaintedBirds(); kingdom?.cleanup(); disposeHoliday(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeBeach(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
   });
 }
 function mountHomeStage(home, scene, root, stage, ref, start) {

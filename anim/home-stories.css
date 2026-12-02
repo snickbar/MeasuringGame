@@ -1,5 +1,14 @@
 /* New background stories stay behind the foreground and share its pause rules. */
 #home-art .hs-story-background{position:absolute;inset:0;z-index:0;pointer-events:none}
+#home-art .hs-beach-ship-body{position:relative;width:100%}
+#home-art .hs-beach-steam{position:absolute;left:calc(30% - var(--puff)*5%);top:calc(2% - var(--puff)*12%);width:17%;aspect-ratio:1.3;border-radius:50%;background:#f0eee4;border:1px solid #b2b4b5;opacity:0;pointer-events:none}
+#home-art .hs-beach-dolphin-hit{inset:10% 5% 15%;width:90%;height:75%}
+#home-art .hs-beach-grass{position:absolute;pointer-events:none}
+#home-art .hs-beach-grass-body{position:absolute;inset:0;transform-origin:50% 100%;animation:hsBeachGrass 4.6s ease-in-out infinite alternate}
+#home-art .hs-beach-grass svg{display:block;width:100%;height:100%}
+#home-art .hs-beach-crab-base{display:block;width:100%;height:100%}
+#home-art .hs-beach-claw{position:absolute;inset:0;width:100%;height:100%}
+@keyframes hsBeachGrass{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 #home-art .hs-story-background img{max-width:none;pointer-events:none}
 #home-art .hs-cycle-travel{position:absolute;left:0;top:62%;width:18%;aspect-ratio:1000/1200;container-type:inline-size;opacity:0;animation:hsCycleTravel 30s linear -3s infinite}
 @keyframes hsCycleTravel{0%,14%{opacity:0;transform:translateX(calc(var(--sw)*-.22))}14.01%{opacity:1}78%{opacity:1;transform:translateX(calc(var(--sw)*1.2))}78.01%,100%{opacity:0;transform:translateX(calc(var(--sw)*1.2))}}
