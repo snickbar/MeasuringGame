@@ -5914,7 +5914,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { normalizeCode, resolveCode, applyRedeem, BUILT_IN_CODES, CODE_MAX_LENGTH } from "./anim/redeem-codes.mjs";
   import { questionClockPending, questionReadyToken, beginQuestionClock, boardReadingMs } from "./anim/question-clock.mjs";
   import { botDecisionScope, commitBotDecision } from "./anim/bot-decisions.mjs";
-  import { personalityFor, shapeRatio, shapeDelay, shapeConfidence, shapeMiss, PERSONALITY_UNLOCK_ROUNDS } from "./anim/bot-personalities.mjs";
+  import { personalityFor, shapeGuess, shapeRatio, shapeDelay, shapeConfidence, shapeMiss, PERSONALITY_UNLOCK_ROUNDS } from "./anim/bot-personalities.mjs";
   import { factFor } from "./anim/avatar-facts.mjs";
   import { colorChoices, colorHue, recoloredAvatar, makeRecoloredAvatar, colorKey, randomStickerSpot } from "./anim/avatar-colors.mjs";
   import { AURAS, SUPPORTER_AURAS, isAura, isSupporterAura, auraName, installAuras } from "./anim/avatar-auras.mjs";
@@ -21698,10 +21698,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   });
 
-  function botGuessValue(answer, difficulty, avatar) {
+  function botGuessValue(answer, difficulty, avatar, ctx) {
     const range = BOT_DIFFICULTY_RANGES[difficulty] || BOT_DIFFICULTY_RANGES.medium;
-    const ratio = shapeRatio(range[0] + Math.random() * (range[1] - range[0]), personalityFor(avatar));
-    return Math.max(0, Math.round(answer * ratio * 100) / 100);
+    return Math.max(0, Math.round(shapeGuess(answer, range[0] + Math.random() * (range[1] - range[0]), personalityFor(avatar), ctx) * 100) / 100);
   }
 
   function scheduleBotGuesses(roomCode, q, freshRound = false, round = roomState.round, fast = false) {
@@ -21724,7 +21723,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (roomState.phase !== "question") return;
         if (questionClockPending(roomState)) return;
         if (!roomState.currentQuestion || roomState.currentQuestion.prompt !== q.prompt) return;
-        let val = botGuessValue(q.answer, p.botDifficulty, p.avatar);
+        let val = botGuessValue(q.answer, p.botDifficulty, p.avatar, { round, totalRounds: roomState.settings?.totalRounds, seed: id, others: Object.entries(roomState.guesses || {}).filter(([gid, v]) => gid !== id && typeof v === "number").map(([, v]) => v) });
         // High/Low Survival: a bot partner plays its role, and how tight a bracket it makes depends on its accuracy level.
         if (isHlSettings(roomState.settings)) val = hlBotGuess(q.answer, p.botDifficulty, (roomState.hlRoles || {})[id], hlLimit(roomState.hlSurvived || 0), p.avatar);
         if (!commitBotDecision(roomState, scope, hostId, id, "guesses", val, nowMs())) return;

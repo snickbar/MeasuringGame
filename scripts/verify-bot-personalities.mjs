@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { shapeConfidence, shapeMiss, PERSONALITIES, PERSONALITY_IDS, personalityIdFor, shapeRatio, shapeDelay, PERSONALITY_UNLOCK_ROUNDS } from '../anim/bot-personalities.mjs';
+import { shapeGuess, niceNumber, shapeConfidence, shapeMiss, PERSONALITIES, PERSONALITY_IDS, personalityIdFor, shapeRatio, shapeDelay, PERSONALITY_UNLOCK_ROUNDS } from '../anim/bot-personalities.mjs';
 assert.equal(PERSONALITY_UNLOCK_ROUNDS, 25);
 assert.equal(personalityIdFor('av300'), personalityIdFor('av300'), 'the same avatar always gets the same personality');
 const seen = new Set(Array.from({ length: 309 }, (_, i) => personalityIdFor('av' + (i + 1))));
@@ -12,4 +12,19 @@ assert.ok(shapeDelay(3000, PERSONALITIES.speedster, 30000) < shapeDelay(3000, PE
 assert.ok(shapeDelay(4000, PERSONALITIES.overthinker, 5000) <= 5000 * 0.85, 'never waits past the round');
 assert.ok(shapeConfidence(0.5, PERSONALITIES.gambler) > 0.5 && shapeConfidence(0.5, PERSONALITIES.cautious) < 0.5 && shapeConfidence(0.98, PERSONALITIES.gambler) <= 1 && shapeConfidence(0.02, PERSONALITIES.cautious) >= 0);
 assert.ok(shapeMiss(1, PERSONALITIES.gambler) > 1 && shapeMiss(1, PERSONALITIES.overthinker) < 1);
+const P = PERSONALITIES;
+assert.deepEqual([37, 133, 4.55, 900, 0.34].map(niceNumber), [35, 150, 4.5, 900, 0.35], 'nice numbers snap to half powers of ten');
+assert.equal(niceNumber(0), 0);
+assert.equal(shapeGuess(100, 1, P.steady), 100, 'steady is unchanged');
+assert.equal(shapeGuess(100, 1.4, P.lowballer), 100 * shapeRatio(1.4, P.lowballer), 'the older styles still go through shapeRatio');
+assert.equal(shapeGuess(133, 1, P.rounder), 150, 'a Rounder snaps to a round number');
+const hot = [], cold = [];
+for (let r = 0; r < 30; r++) { const e = Math.abs(shapeGuess(100, 1.3, P.streaky, { seed: 'a', round: r }) - 100); (e < 30 ? hot : cold).push(r); }
+assert.ok(hot.length && cold.length, 'a Streaky bot has hot and cold stretches');
+assert.deepEqual(hot.filter((r) => Math.floor(r / 3) === Math.floor(hot[0] / 3)).length > 1, true, 'streaks last a few rounds');
+assert.ok(Math.abs(shapeGuess(100, 1.5, P.clutch, { round: 10, totalRounds: 10 }) - 100) < Math.abs(shapeGuess(100, 1.5, P.clutch, { round: 1, totalRounds: 10 }) - 100), 'Clutch gets sharper late');
+assert.ok(Math.abs(shapeGuess(100, 2, P.copycat, { others: [100] }) - 100) < Math.abs(shapeGuess(100, 2, P.copycat, {}) - 100), 'a Copycat is pulled toward what others guessed');
+assert.equal(shapeGuess(100, 2, P.copycat, { others: [] }), 200, 'with nobody to copy it plays its level');
+let silly = 0; for (let i = 0; i < 4000; i++) { const g = shapeGuess(100, 1, P.joker, {}, () => (i % 10 === 0 ? 0.01 : 0.5)); if (g !== 100) silly++; }
+assert.equal(silly, 400, 'a Joker goes silly about one round in ten');
 console.log('Bot personalities: stable per avatar, all used, bias/spread/speed behave.');

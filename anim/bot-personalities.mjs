@@ -17,8 +17,15 @@ export const PERSONALITIES = {
   gambler:     { label: "Gambler",     bias: 1,    spread: 1.3,  speed: 0.9,  risk: 0.95, blurb: "Swings big and doubles down." },
   cautious:    { label: "Cautious",    bias: 1,    spread: 0.8,  speed: 1.2,  risk: 0.05, blurb: "Plays it safe." },
   wildcard:    { label: "Wildcard",    bias: 1,    spread: 1.1,  speed: 1,    risk: 0.7, blurb: "Different every round." },
+  // These play differently, not just higher or lower. Their effect lives in shapeGuess (below), and none of them change the accuracy level.
+  rounder:     { label: "Rounder",     bias: 1,    spread: 1,    speed: 1,    risk: 0.4, blurb: "Loves a nice round number." },
+  streaky:     { label: "Streaky",     bias: 1,    spread: 1,    speed: 0.9,  risk: 0.6, blurb: "Hot and cold in streaks." },
+  clutch:      { label: "Clutch",      bias: 1,    spread: 1,    speed: 1.1,  risk: 0.6, blurb: "Gets sharper as the game goes on." },
+  copycat:     { label: "Copycat",     bias: 1,    spread: 1,    speed: 1.5,  risk: 0.3, blurb: "Peeks at what others guessed." },
+  joker:       { label: "Joker",       bias: 1,    spread: 1,    speed: 0.8,  risk: 0.8, blurb: "Sometimes guesses something silly." },
 };
 export const PERSONALITY_IDS = Object.keys(PERSONALITIES);
+const NEWER_IDS = ["rounder", "streaky", "clutch", "copycat", "joker"], CLASSIC_IDS = PERSONALITY_IDS.filter((id) => !NEWER_IDS.includes(id));
 
 // A themed pick for avatars we have chosen by hand. Any avatar not listed gets a stable one from its id,
 // so a new avatar has a personality the moment it exists and the same one on every device.
@@ -50,9 +57,38 @@ function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) 
 
 export function personalityIdFor(avatarId) {
   const id = String(avatarId || "");
-  return PERSONALITY_BY_AVATAR[id] || PERSONALITY_IDS[hash("p:" + id) % PERSONALITY_IDS.length];
+  if (PERSONALITY_BY_AVATAR[id]) return PERSONALITY_BY_AVATAR[id];
+  // About a third of the avatars with no hand-picked style get one of the newer styles; the rest keep the pick they always had.
+  if (hash("n:" + id) % 100 < 38) return NEWER_IDS[hash("m:" + id) % NEWER_IDS.length];
+  return CLASSIC_IDS[hash("p:" + id) % CLASSIC_IDS.length];
 }
 export const personalityFor = (avatarId) => PERSONALITIES[personalityIdFor(avatarId)];
+
+// Snaps a guess to a "nice" number: steps of 5 / 50 / .5 (half of its power of ten), so 37 becomes 35 and 133 becomes 150.
+export function niceNumber(v) {
+  if (!(v > 0)) return 0;
+  const step = Math.pow(10, Math.floor(Math.log10(v))) / 2;
+  return Math.round(Math.max(step, Math.round(v / step) * step) * 1e6) / 1e6;
+}
+
+// The full guess for modes where a bot types a number. ratio is the plain accuracy level's guess divided by the answer.
+// ctx (all optional): { round, totalRounds, seed (stable text for this bot), others: [numbers other players already guessed this round] }
+export function shapeGuess(answer, ratio, personality, ctx = {}, rand = Math.random) {
+  const p = personality || PERSONALITIES.steady;
+  let spread = 1, r = ratio;
+  if (p === PERSONALITIES.streaky) spread = hash(String(ctx.seed || "") + ":" + Math.floor((Number(ctx.round) || 0) / 3)) % 2 ? 0.6 : 1.5; // a few rounds hot, then a few cold
+  if (p === PERSONALITIES.clutch) { const total = Number(ctx.totalRounds) > 0 ? Number(ctx.totalRounds) : 10, done = Math.min(1, (Number(ctx.round) || 1) / total); spread = 1.4 - 0.8 * done; }
+  r = 1 + (r - 1) * spread;
+  if (p === PERSONALITIES.joker && rand() < 0.1) r *= [0.1, 0.3, 3, 10][Math.floor(rand() * 4)];
+  r = Math.max(0, shapeRatio(r, p, rand));
+  let guess = answer * r;
+  if (p === PERSONALITIES.copycat) {
+    const seen = (ctx.others || []).filter((v) => v > 0 && Number.isFinite(v));
+    if (seen.length && guess > 0) { const crowd = Math.exp(seen.reduce((t, v) => t + Math.log(v), 0) / seen.length); guess = Math.exp(0.75 * Math.log(guess) + 0.25 * Math.log(crowd)); }
+  }
+  if (p === PERSONALITIES.rounder) guess = niceNumber(guess);
+  return Math.max(0, guess);
+}
 
 // ratio = the plain accuracy level's guess divided by the answer. Returns the ratio after the personality.
 export function shapeRatio(ratio, personality, rand = Math.random) {
