@@ -33,7 +33,7 @@ export function createPublicParty({app,auth,signInAnonymously,room,seat,question
     if(busy||leaving||!owns('rooms/'+room())||document.hidden) return;
     const code=room(); busy=true;
     try { await request('tick'); const saved=readSaved(); if(saved?.code===code) localStorage.setItem(storageKey,JSON.stringify({...saved,seenAt:Date.now()})); }
-    catch(e) { if(e.code==='FAILED_PRECONDITION'&&room()===code) { stop(); onClosed(e.message); } }
+    catch(e) { if(!leaving&&e.code==='FAILED_PRECONDITION'&&room()===code) { stop(); onClosed(e.message); } }
     finally { busy=false; }
   }
   function stop(){clearInterval(timer);timer=null;}

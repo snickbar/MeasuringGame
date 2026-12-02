@@ -13399,7 +13399,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // One shared safety net covers every mode, result page, menu and toolbar.
   (function guardScreenStacking() {
     const chrome=[hudSubToolbarEl,hudRoomCodeGroupEl,hudRoundLabelEl,bottomToolbarEl,pausedOverlayEl,kickModalEl];
-    const enforce=()=>enforceSingleScreen({screens:ALL_SCREEN_ELS,menus:OVERLAY_SCREENS,terminals:[leftScreenEl,endedScreenEl,finalScreenEl],chrome});
+    const enforce=()=>enforceSingleScreen({screens:ALL_SCREEN_ELS,menus:[homeScreen,...OVERLAY_SCREENS],terminals:[leftScreenEl,endedScreenEl,finalScreenEl],chrome});
     const mo=new MutationObserver(enforce);
     ALL_SCREEN_ELS.concat(chrome).forEach(el=>mo.observe(el,{attributes:true,attributeFilter:['class']}));
     enforce();
@@ -13460,6 +13460,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // marked the seat you had just left as "here" again.
   function detachRoom() {
     onlineParty?.stop();
+    if (hudTickHandle) { clearInterval(hudTickHandle); hudTickHandle = null; }
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     if (reactionsUnsub) { reactionsUnsub(); reactionsUnsub = null; }
     currentRoomCode = null; currentPlayerId = null; isHost = false;
@@ -13541,7 +13542,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } else if (isHost) {
       openHostLeaveConfirm("leaveGame", "Leaving ends the game for everyone in the room.");
     } else {
-      openExitConfirm("leaveGame", "Leave the game?", "You'll leave this game. You can use the room code to rejoin.", "Leave game", "Keep playing");
+      openExitConfirm("leaveGame", "Leave the game?", roomState.settings?.publicMatch ? "A computer player will take your seat and the others can keep playing." : "You'll leave this game. You can use the room code to rejoin.", "Leave game", "Keep playing");
     }
   }
   function guardToolbarNav(action) {
@@ -23121,6 +23122,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   finalHomeBtn.addEventListener("click", exitCompletedGame);
   async function finishCompletedGame(reward) {
     const { roomCode, playerId, key } = reward;
+    // Public matches have no client host/rematch transaction. Once this
+    // receipt is settled, leave through the same complete Home cleanup.
+    if (onlineParty.owns(`rooms/${roomCode}`)) {
+      if (currentRoomCode === roomCode) await leaveOnlineParty();
+      else await goHomeNow(); // A recovered receipt may outlive its room.
+      return;
+    }
     const roomRef = ref(db, `rooms/${roomCode}`);
     const live = (await get(roomRef)).val();
     if (live) {
@@ -27295,8 +27303,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     addRecentRoom(result.code,result.playerId); startHudTicker(); watchRoom(result.code); watchReactions(result.code); onlineParty.start();
   }
   async function leaveOnlineParty() {
-    await onlineParty.leave(); leavingGame=true; cancelRevealEffects(); removeRecentRoom(currentRoomCode); detachRoom();
-    ALL_SCREEN_ELS.forEach(el=>el.classList.remove("active")); homeScreen.classList.add("active");
+    if (leavingGame) return;
+    const code=currentRoomCode;
+    leavingGame=true; // Silence room updates before the server removes our membership.
+    try { await onlineParty.leave(); }
+    catch(error) {
+      leavingGame=false;
+      if(currentRoomCode===code) watchRoom(code);
+      throw error;
+    }
+    cancelRevealEffects(); stopAnimation(); clearReactionBubbles();
+    removeRecentRoom(code); detachRoom();
+    await goHomeNow();
   }
   function renderOnlineLobby(data) {
     const isOnline=!!data.settings?.publicMatch;

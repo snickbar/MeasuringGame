@@ -3,9 +3,13 @@ const {runFixture}=require('./browser-fixture.cjs');
 const polish=fs.readFileSync('scripts/verify-game-polish-browser.cjs','utf8'),sandbox={};
 vm.runInNewContext(polish.slice(polish.indexOf('const dbStub='),polish.indexOf('let checks='))+';globalThis.parts={dbStub,authStub};',sandbox);
 let html=fs.readFileSync('index.html','utf8').replace(/https:\/\/www.gstatic.com\/firebasejs\/10.13.0\//g,'/');
+// Each viewport is a separate phone/account. An unfinished receipt from a
+// previous viewport must not be restored over the next phone's toolbar test.
+html=html.replace('<head>','<head><script>localStorage.clear();</script>');
 const injected=`
 window.__onlineTest={join:async()=>{currentName='Sam';currentAvatar='av01';await joinOnlineParty();},
   prepare:()=>{currentName='Daddiooo';nameInput.value=currentName;},
+  navState:()=>({phase:roomState.phase,active:ALL_SCREEN_ELS.filter(el=>el.classList.contains('active')).map(el=>el.id),rewardActive:gameRewards.active,rewardPending:gameRewards.pending,qrGuard:Date.now()<qrScanGuardUntil}),
   state:()=>roomState,seat:()=>currentPlayerId,classic:()=>openClassicInfo(),leave:()=>leaveOnlineParty(),
   submit:()=>{currentGuessStr='7';hasSubmittedThisRound=false;document.getElementById('lock-in-btn')?.click();},
   api:onlineParty,code:()=>currentRoomCode,ref:path=>ref(db,path),write:(path,value)=>set(ref(db,path),value)};
@@ -75,6 +79,25 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  await evaluate('window.__onlineTest.write("rooms/"+window.__onlineTest.code()+"/guesses/"+window.__onlineTest.seat(),7)');
  // Use the actual adapter reference so a legacy caller cannot bypass the service.
  assert(await evaluate('Object.values(window.__onlineTest.state().guesses||{}).includes(7)'),'Guess reaches trusted service');
+ // Exercise the visible navigation controls during a live question, rather
+ // than only calling the leave helper after results.
+ for(const button of ['toolbar-home-btn','exit-btn-guest']) {
+   const prior=await evaluate('({code:window.__onlineTest.code(),state:window.__onlineTest.state()})');
+   await evaluate(`document.getElementById(${JSON.stringify(button)}).click()`);await wait(100);
+   assert(await evaluate('document.getElementById("exit-confirm-overlay").classList.contains("show")'),'Leaving a live online game asks for confirmation: '+button+' '+JSON.stringify(await evaluate('window.__onlineTest.navState()')));
+   await evaluate('document.getElementById("exit-confirm-yes-btn").click()');await wait(400);
+   assert(await evaluate('document.getElementById("home-screen").classList.contains("active")'),'Confirmed leave returns home');
+   assert(await evaluate('window.__onlineTest.code()===null'),'Room is detached');
+   const chrome=['hud-sub-toolbar','hud-room-code-group','hud-round-label','bottom-toolbar'];
+   assert(await evaluate(`!${JSON.stringify(chrome)}.some(id=>document.getElementById(id)?.classList.contains('active'))`),'Home has no stale game bars or reactions');
+   await evaluate(`window.__publicSeed('publicViews/rooms/'+${JSON.stringify(prior.code)},${JSON.stringify(prior.state)});document.getElementById('hud-sub-toolbar').classList.add('active');document.getElementById('bottom-toolbar').classList.add('active')`);await wait(100);
+   assert(await evaluate('!document.getElementById("hud-sub-toolbar").classList.contains("active")&&!document.getElementById("bottom-toolbar").classList.contains("active")'),'Late updates cannot restore game controls over Home');
+   await screenshot('online-left-'+button+'-'+width+'.png');
+   await evaluate('window.__onlineTest.join()');await wait(200);
+   await evaluate('document.querySelector("[data-online=ready]").click()');await wait(100);
+   await evaluate('window.__onlineServer.advance(3100)');await wait(200);
+   assert.equal(await evaluate('window.__onlineTest.state().phase'),'question','A new online match starts normally after leaving');
+ }
  await evaluate('window.__onlineServer.leaveFriend()');
  for(let i=0;i<200&&await evaluate('window.__onlineTest.state().phase!=="final"');i++) {
    await evaluate('window.__onlineServer.advance(5000)');await wait(35);
@@ -83,7 +106,12 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  assert(await evaluate('document.getElementById("final-screen").classList.contains("active")'),'Final results visible');
  assert(await evaluate('document.querySelectorAll("#final-list .player-frame-art").length>=1'),'Equipped frame survives final results');
  await screenshot('online-final-'+width+'.png');
- await evaluate('window.__onlineTest.leave()');await wait(300);
+ // Finish the receipt through its real Continue button so no unfinished reward
+ // is restored in the next phone-size test and blocks toolbar navigation.
+ await wait(500);
+ const rewardOpen=await evaluate('!document.getElementById("coin-reward-screen").hidden');
+ if(rewardOpen) { await evaluate('document.querySelector("#coin-reward-screen [data-continue]").click()');await wait(500); }
+ else { await evaluate('window.__onlineTest.leave()');await wait(300); }
  assert(await evaluate('document.getElementById("home-screen").classList.contains("active")'),'Leave returns home');
  console.log('Public Party browser passed at '+width+'px');
 }}).catch(e=>{console.error(e);process.exitCode=1;});
