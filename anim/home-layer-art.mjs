@@ -23,13 +23,15 @@ export function assembleHomeProp(scene,{hop,img,spec,extras},sheets) {
   let p=HOME_LAYER_PLACEMENTS[scene];if(!p)return null;
   let sheet=sheets[p.id];const image=extras.get(sheet.file);
   if(scene==='penguin'){
-    // Remove one complete cube at its natural seam; retain the seven lower cubes at their original size.
-    const removed=210,scale=p.base[3]/sheet.base[3],rise=removed*scale;
-    sheet={...sheet,base:[sheet.base[0],sheet.base[1]+removed,sheet.base[2],sheet.base[3]-removed]};
-    p={...p,base:[p.base[0],p.base[1]+rise,p.base[2],p.base[3]-rise],top:[p.top[0],p.top[1]+rise,p.top[2],p.top[3]]};
+    // Seven complete sprites replace a cut through overlapping source cubes.
+    const height=194+6*162,rise=p.base[3]-height;
+    p={...p,base:[p.base[0],p.base[1]+rise,p.base[2],height],top:[p.top[0],p.top[1]+rise,p.top[2],p.top[3]]};
   }
   img.hidden=true;img.style.display='none';
-  const base=artCell(image,sheet.base,p.base,spec,'hs-complete-stack',true);hop.appendChild(base);
+  if(scene==='penguin'){
+    const base=document.createElement('div');base.className='hs-complete-stack hs-ice-whole-stack';const [x,y,w,h]=p.base;base.style.cssText=`left:${x/spec.sw*100}%;top:${y/spec.sh*100}%;width:${w/spec.sw*100}%;height:${h/spec.sh*100}%`;
+    for(let i=6;i>=0;i--){const cube=extras.get('stories/arctic-complete-cube-v1.webp').cloneNode();cube.alt='';cube.className='hs-ice-upright';cube.style.cssText=`top:${i*162/h*100}%;height:${194/h*100}%`;base.appendChild(cube);}hop.appendChild(base);
+  }else hop.appendChild(artCell(image,sheet.base,p.base,spec,'hs-complete-stack',true));
   const top=document.createElement('div');top.className='hs-detail '+p.cls;top.style.transformOrigin=p.pivot;
   top.appendChild(artCell(image,sheet.top,p.top,spec,'hs-isolated-top'));hop.appendChild(top);
   if(scene==='corgi'){
@@ -46,7 +48,8 @@ export function assembleHomeProp(scene,{hop,img,spec,extras},sheets) {
       piece.style.cssText=`--ki:${i};--dx:${i%2?1:-1};--turn:${(i%5-2)*12}deg;left:${25+col*13+(row%2)*3}%;top:${20+row*6}%;width:${9+i%3}%;--kd:${i%4*.07}s`;
       well.appendChild(piece);
     }
-    bowl.appendChild(well);
+    // Food in flight must not inherit the art cell's rectangular crop.
+    well.style.cssText=bowl.style.cssText;top.appendChild(well);
     const lip=artCell(image,sheet.top,p.top,spec,'hs-bowl-front');top.appendChild(lip);
     return {top};
   }

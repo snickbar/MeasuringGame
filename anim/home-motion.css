@@ -158,11 +158,12 @@
 #home-art[data-reaction~=flower-nod] .hs-back > .hs-hop { animation:hsNod 1.5s ease-in-out 1; }
 #home-art[data-reaction~=board-rock] .hs-back > .hs-hop { animation:hsRock 1.5s ease-in-out 1; }
 #home-art .hs-reef-shell-base,#home-art .hs-hermit-top{position:absolute}
-#home-art .hs-hermit-shell-back,#home-art .hs-hermit-shell-front{position:absolute;left:17%;top:0;width:83%;height:100%;object-fit:contain;max-width:none}
-#home-art .hs-hermit-peek{position:absolute;left:13%;top:15%;width:44%;height:auto;max-width:none;transform:translateX(85%)}
-#home-art .hs-hermit-head-track{position:absolute;inset:0;clip-path:inset(0 51% 0 -30%)} /* Shell cavity occludes the withdrawn crab, not UI content. */
+#home-art .hs-hermit-shell-viewport{position:absolute;left:17%;top:50%;width:83%;aspect-ratio:400/331;transform:translateY(-50%)}
+#home-art .hs-hermit-shell-back,#home-art .hs-hermit-shell-front{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+#home-art .hs-hermit-peek{position:absolute;left:15%;top:48%;width:34%;height:auto;max-width:none;transform:translateX(120%)}
+#home-art .hs-hermit-head-track{position:absolute;inset:0;-webkit-mask:var(--hermit-aperture) 0 0/100% 100% no-repeat;mask:var(--hermit-aperture) 0 0/100% 100% no-repeat} /* Exact source aperture, not a rectangular crop or a UI clipping edge. */
 #home-art[data-reaction~=shell-rock] .hs-hermit-peek{animation:hsHermitPeek 2.4s ease-in-out both}
-@keyframes hsHermitPeek{0%,100%{transform:translateX(85%) rotate(0deg)}28%,64%{transform:translateX(-60%) rotate(-3deg)}46%{transform:translateX(-66%) rotate(3deg)}82%{transform:translateX(30%) rotate(0deg)}}
+@keyframes hsHermitPeek{0%,100%{transform:translateX(120%)}28%,64%{transform:translateX(-8%)}46%{transform:translateX(-14%)}82%{transform:translateX(55%)}}
 @keyframes hsNod { 0%,100% { transform:rotate(0); } 28% { transform:rotate(2deg); } 60% { transform:rotate(-1.5deg); } }
 @keyframes hsRock { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-2deg); } 60% { transform:rotate(1.2deg); } }
 #home-art[data-reaction~=cube-turn] .hs-twistS { animation:hsCubeTurn 1.8s ease-in-out 1; }
@@ -285,7 +286,9 @@ html[data-motion=reduce] #home-art .hs-sheen,html[data-motion=reduce] #home-art 
 #home-art .hs-art-cell { position:absolute;overflow:hidden;pointer-events:none; }
 #home-art .hs-cell-image { position:absolute;display:block;max-width:none;object-fit:fill; }
 #home-art .hs-kibble-well { position:absolute;inset:0;pointer-events:none; }
-#home-art .hs-kibble-pile{position:absolute;inset:0;clip-path:ellipse(39% 17% at 50% 30%);pointer-events:none}
+#home-art .hs-ice-whole-stack{position:absolute}
+#home-art .hs-ice-upright{position:absolute;left:0;width:100%;max-width:none}
+#home-art .hs-kibble-pile{position:absolute;inset:0;pointer-events:none}
 #home-art .hs-kibble-settled{position:absolute;height:auto}
 #home-art .hs-kibble-piece { position:absolute;height:auto;transform-origin:50% 50%;opacity:1; }
 #home-art .hs-bowl-front { clip-path:inset(43% 0 0 0); }
@@ -480,11 +483,13 @@ html[data-motion=reduce] #home-art *, html[data-motion=reduce] #home-art *::befo
 #home-art[data-scene=snacks] .hs-route{z-index:2}
 #home-art .hs-picnic-basket{position:absolute;left:40%;bottom:23%;width:22%;z-index:1;pointer-events:none}
 #home-art .hs-picnic-basket-body{position:absolute;inset:0}
-#home-art .hs-picnic-basket-art{z-index:1}
-#home-art .hs-picnic-lid{position:absolute;left:26%;top:32%;width:56%;z-index:2;transform-origin:50% 0;transform:scaleY(.8);perspective:450px}
-#home-art .hs-picnic-flap{position:absolute;top:0;left:0;width:50%;height:100%;transform-origin:0 50%}
-#home-art .hs-picnic-flap-1{left:50%;transform-origin:100% 50%}
-#home-art .hs-picnic-fixed-handle{z-index:4;clip-path:polygon(16% 53%,15% 45%,17% 30%,22% 18%,31% 8%,44% 1%,56% 0%,67% 5%,76% 16%,82% 30%,86% 45%,76% 48%,72% 32%,66% 20%,58% 11%,49% 8%,40% 12%,32% 24%,27% 38%,26% 51%)} /* Isolated artwork arch, never a clipping edge in the UI. */
+#home-art .hs-picnic-basket-art{position:absolute;inset:0;width:100%;height:100%}
+#home-art .hs-picnic-flower{position:absolute;left:12%;top:54%;width:8.5%;z-index:1;pointer-events:none}
+#home-art .hs-picnic-flower[data-flower="1"]{left:83%;top:52%;width:8%}
+#home-art .hs-picnic-flower-body{position:relative;width:100%}
+#home-art .hs-picnic-flower::after{content:"";position:absolute;bottom:0;left:28%;width:46%;height:6%;border-radius:50%;background:#76a846;pointer-events:none}
+#home-art .hs-picnic-flower-body img{display:block;width:100%;height:auto}
+#home-art .hs-picnic-pollen{position:absolute;width:3px;height:3px;border-radius:50%;background:#efbf32;opacity:0;pointer-events:none}
 #home-art[data-scene=penguin] .hs-layer{z-index:3}
 #home-art[data-scene=penguin] .hs-route{z-index:2}
 #home-art[data-scene=penguin] .hs-polar-route{z-index:1}
@@ -604,7 +609,7 @@ html[data-motion=reduce] #home-art .hs-can-foam{display:none}
 #home-art .hs-kingdom-dragon{position:absolute;background-size:100% 100%;background-repeat:no-repeat}
 #home-art .hs-kingdom-windows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #home-art .hs-castle-window{opacity:0}
-#home-art .hs-dragon-huff{position:absolute;left:82%;top:48%;border-radius:50%;background:radial-gradient(ellipse,#b2c4cbe0 15%,#78929c88 58%,transparent 75%);opacity:0;pointer-events:none}
+#home-art .hs-dragon-huff{position:absolute;left:82%;top:48%;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath fill='%23c3d0d6' stroke='%23667e8b' stroke-width='2.5' d='M16 42C3 43 1 25 12 22C8 10 24 3 32 12C42 0 61 13 54 25C69 34 56 47 44 42C36 49 22 49 16 42Z'/%3E%3C/svg%3E");opacity:0;pointer-events:none}
 
 /* Holiday Mix-Up: summer shore and autumn canopy behind the winter subjects. */
 #home-art[data-scene=holiday-mix] .hs-layer{z-index:2}

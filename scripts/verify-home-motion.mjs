@@ -19,6 +19,10 @@ for(const scene of ['corgi','underwater']){
   const after=refinedHomeLayout(scene,HOME_ART[scene],viewport).hero,foot=s=>s.y/100*1520+s.w/100*704*s.sh/s.sw*s.oy/100;
   assert(after.w>before.w&&Math.abs(foot(before)-foot(after))<.001,'Larger '+scene+' stays on its original ground plane');
   assert.equal(after.sh/after.sw,before.sh/before.sw,'Uniform proportions preserved');
+  if(scene==='underwater'){
+   const right=after.x+after.w*(after.ab.x+after.ab.width)/after.sw,shell=HOME_ART[scene].hero2,left=shell.x+shell.w*233/shell.sw;
+   assert(right<left,'Turtle silhouette stays clear of the shell stack');
+  }
  }
  assert.equal(JSON.stringify(HOME_ART[scene]),original,'Generated layout metadata stays untouched');
 }

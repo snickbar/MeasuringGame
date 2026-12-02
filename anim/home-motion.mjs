@@ -44,9 +44,9 @@ export const HOME_EXTRA_ART = Object.fromEntries(Object.entries(HOME_MOTION).map
   if(scene==='toy-box')files.push('stories/jack.webp','stories/jack-lid-open-v2.webp');
   if(scene==='toy-box')files.push('stories/playroom-shelf.webp');
   if(scene==='giraffe')files.push('stories/safari-acacias-v2.webp');
-  if(scene==='underwater')files.push('../../items/clownfish.webp','../../items/tropical-fish.webp',...['hermit-shell','hermit-shell-front','hermit-crab'].map(n=>'stories/'+n+'-v1.webp'));
-  if(scene==='snacks')files.push('stories/picnic-basket-v2.webp');
-  if(scene==='penguin')files.push('stories/polar-bear-walk-v2.webp');
+  if(scene==='underwater')files.push('../../items/clownfish.webp','../../items/tropical-fish.webp',...['hermit-shell','hermit-shell-front','hermit-crab','hermit-aperture'].map(n=>'stories/'+n+'-v1.webp'));
+  if(scene==='snacks')files.push('stories/picnic-open-basket-v3.webp','../../items/daisy.webp','../../items/tulip.webp');
+  if(scene==='penguin')files.push('stories/polar-bear-walk-v2.webp','stories/arctic-complete-cube-v1.webp');
   if(scene==='space')files.push('plate-space-v3.webp','stories/space-ringed-planet-v3.webp','stories/space-fitted-jetpack-v4.webp','top/space-fx0-0.webp');
   if(scene==='make-believe')files.push('stories/rabbit.webp','critter-snacks-a.webp','../../items/daisy.webp');
   if(scene==='games')files.push('../../items/dolphin.webp','../../items/cruise-ship.webp','stories/beach-oyster-closed-v1.webp',...Array.from({length:8},(_,i)=>`stories/beach-oyster-drawn-v5-${i}.webp`));
@@ -78,7 +78,7 @@ export function homeRigMotion(scene, rig, art) {
   if (scene === "lighthouse") result.fx = result.fx.slice(2).map(f => ({ ...f, anim: 'lantern', dur: 6 }));
   if (scene === "underwater") result.fx = result.fx.map((f, i) => ({ ...f, x: 700, y: 590, anim: "mouthBubbles", dur: 8.4, delay: i * 3.2 }));
   if (scene === "penguin") result.fx = result.fx.map((f, i) => propEffect({ ...f, dur: 8.2 + i * 1.7 }, art.hero2,
-    [{ x: 333, y: 225, w: 64, h: 65 }, { x: 477, y: 720, w: 57, h: 63 }, { x: 348, y: 1260, w: 58, h: 60 }][i]));
+    [{ x: 333, y: 397, w: 64, h: 65 }, { x: 477, y: 720, w: 57, h: 63 }, { x: 348, y: 1260, w: 58, h: 60 }][i]));
   if (scene === "cactus") result.fx = result.fx.map(f => propEffect({ ...f, anim: "bloom", dur: 11, delay: 0 }, art.hero2,
     { x: 349, y: 17, w: 170, h: 143 }));
   // The old glint frames contain another miniature coin. The solid cylinder

@@ -5,9 +5,10 @@ export function decorateReefShells({hop,img,spec,extras}){
  hop.appendChild(artCell(img,[233,635,423,1118],[233,635,423,1118],spec,'hs-reef-shell-base'));
  img.hidden=true;img.style.display='none';
  const top=document.createElement('div');top.className='hs-hermit-top';top.style.cssText=`left:${215/spec.sw*100}%;top:${315/spec.sh*100}%;width:${460/spec.sw*100}%;height:${360/spec.sh*100}%`;
+ const shell=document.createElement('div');shell.className='hs-hermit-shell-viewport';shell.style.setProperty('--hermit-aperture',`url("${extras.get('stories/hermit-aperture-v1.webp').src}")`);top.appendChild(shell);
  for(const [name,cls]of [['hermit-shell','hs-hermit-shell-back'],['hermit-crab','hs-hermit-peek'],['hermit-shell-front','hs-hermit-shell-front']]){
   const part=extras.get('stories/'+name+'-v1.webp').cloneNode();part.alt='';part.className=cls;
-  if(name==='hermit-crab'){const track=document.createElement('div');track.className='hs-hermit-head-track';track.appendChild(part);top.appendChild(track);}else top.appendChild(part);
+  if(name==='hermit-crab'){const track=document.createElement('div');track.className='hs-hermit-head-track';track.appendChild(part);shell.appendChild(track);}else shell.appendChild(part);
  }
  hop.appendChild(top);return {top};
 }

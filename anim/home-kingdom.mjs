@@ -12,7 +12,7 @@ export function kingdomDragonStory(kind,from=0){
 
 export function installKingdom(root,home,onTap){
  const stage=root.querySelector('.hs-stage'),body=root.querySelector('.hs-kingdom-dragon'),files=JSON.parse(body.dataset.frames);
- const puffs=Array.from({length:3},(_,i)=>{const puff=document.createElement('i');puff.className='hs-dragon-huff';puff.style.cssText=`width:${3+i}%;height:${3+i}%`;body.appendChild(puff);return puff;});let puffMotions=[];
+ const puffs=Array.from({length:3},(_,i)=>{const puff=document.createElement('i');puff.className='hs-dragon-huff';puff.style.cssText=`width:${8+i*2}%;height:${6.5+i*1.8}%`;body.appendChild(puff);return puff;});let puffMotions=[];
  // Keep the background unfiltered: whole-image SVG displacement can flicker in Android WebView.
  const NS='http://www.w3.org/2000/svg';
  const lights=document.createElementNS(NS,'svg');lights.classList.add('hs-kingdom-windows');lights.setAttribute('viewBox','0 0 853 1843');lights.setAttribute('preserveAspectRatio','none');
@@ -25,7 +25,7 @@ export function installKingdom(root,home,onTap){
  function playDragon(kind){
   const visible=getComputedStyle(body).backgroundImage,from=Math.max(0,files.findIndex(f=>visible.includes(f)));stopDragon();const story=kingdomDragonStory(kind,from);dragonBusy=kind==='tap';body.dataset.action=kind;
   dragonMotion=body.animate(story.poses.map(p=>({offset:p.offset,backgroundImage:`url("${files[p.frame]}")`,easing:'steps(1,end)'})),{duration:story.duration,fill:'both'});dragonMotion.onfinish=()=>{stopDragon();if(gate.isActive())schedule();};
-  if(kind==='tap')puffMotions=puffs.map((puff,i)=>puff.animate([{opacity:0,transform:'translate(0,0) scale(.35)'},{offset:.43+i*.025,opacity:0,transform:'translate(0,0) scale(.35)'},{offset:.49+i*.025,opacity:.75,transform:'translate(4px,-3px) scale(.65)'},{offset:.68+i*.025,opacity:.35,transform:'translate(13px,-12px) scale(1)'},{offset:.82+i*.025,opacity:0,transform:'translate(24px,-24px) scale(1.2)'},{opacity:0}],{duration:story.duration,fill:'both'}));
+  if(kind==='tap')puffMotions=puffs.map((puff,i)=>puff.animate([{opacity:0,transform:'translate(0,0) scale(.55)'},{offset:.43+i*.025,opacity:0,transform:'translate(0,0) scale(.55)'},{offset:.49+i*.025,opacity:.95,transform:'translate(4px,-3px) scale(.95)'},{offset:.68+i*.025,opacity:.65,transform:'translate(13px,-12px) scale(1)'},{offset:.82+i*.025,opacity:0,transform:'translate(24px,-24px) scale(1.4)'},{opacity:0}],{duration:story.duration,fill:'both'}));
  }
  const gate=watchActive(home,root,active=>{if(active)schedule();else{stopDragon();stopCastle();}});
  return {
