@@ -18,8 +18,12 @@ for(const row of monthlyArt)assert.equal(objects.get(row.file.slice(6,-5)).month
 const orient=JSON.parse(fs.readFileSync(new URL('../anim/orient-data.js',import.meta.url),'utf8').match(/ORIENT = (\{[^\n]*\});/)[1]);
 const engine=fs.readFileSync(new URL('../anim/stack-anim.js',import.meta.url),'utf8');
 const motion=vm.runInNewContext('('+engine.match(/const MOTION = (\{[\s\S]*?\n\});/)[1]+')');
-const latestChoices=JSON.parse(fs.readFileSync(new URL('./object-choices-2026-11-28.json',import.meta.url),'utf8'));
-for(const [id,choice] of Object.entries(latestChoices.drafts)){
+const latestChoices={};
+for(const file of ['object-choices-2026-11-28.json','object-choices-2026-12-02.json']){
+ const choices=JSON.parse(fs.readFileSync(new URL('./'+file,import.meta.url),'utf8'));
+ for(const [id,choice] of Object.entries(choices.drafts))latestChoices[id]={...latestChoices[id],...choice};
+}
+for(const [id,choice] of Object.entries(latestChoices)){
  assert(objects.has(id),'Uploaded choice has a live object '+id);
  if(choice.orient)assert.deepEqual(orient[id],choice.orient,'Uploaded orientation '+id);
  if(choice.motion)assert.equal(motion[id],choice.motion==='auto'?undefined:choice.motion,'Uploaded entrance '+id);

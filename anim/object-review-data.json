@@ -3173,8 +3173,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "waddle",
@@ -7293,8 +7293,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       },
       "motionSmall": "skitter",
@@ -7964,8 +7964,8 @@
         "leanR": "none",
         "mirR": true
       },
-      "motionSmall": "tumble",
-      "motionBig": "tumble",
+      "motionSmall": "roll",
+      "motionBig": "roll",
       "effect": "auto",
       "scenery": "snow",
       "questionAsBig": "How many pennies across is the diameter of a cranberry?",
@@ -10949,8 +10949,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "only-slide",
@@ -14578,8 +14578,8 @@
         "leanR": "none",
         "mirR": false
       },
-      "motionSmall": "slide",
-      "motionBig": "slide",
+      "motionSmall": "bounce",
+      "motionBig": "bounce",
       "effect": "auto",
       "scenery": "retro",
       "questionAsBig": "How many pennies across is the length of a kids' meal toy?",
@@ -18055,10 +18055,10 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
+        "flip": true,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "drive",
       "motionBig": "drive",
@@ -19273,10 +19273,10 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
+        "flip": true,
         "leanL": "none",
         "leanR": "none",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "only-slide",
       "motionBig": "only-slide",

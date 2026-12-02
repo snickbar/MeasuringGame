@@ -573,7 +573,7 @@ const MOTION = {
   "countdown-sign": "bounce",
   "cow": "walk",
   "cowboy-hat": "walk",
-  "cranberry": "tumble",
+  "cranberry": "roll",
   "crayon": "drive",
   "cream-pie": "walk",
   "credit-card": "waddle",
@@ -1036,7 +1036,8 @@ const MOTION = {
   "wall-payphone": "waddle",
   "weed-whacker": "drive",
   "worlds-fair-globe": "only-slide",
-  "yarn-hair-doll": "bounce"
+  "yarn-hair-doll": "bounce",
+  "kids-meal-toy": "bounce"
 };
 // The entrance saved for an object (one style for both sides), or null when it uses the automatic one. Used by the Object picker.
 export function savedEntranceOf(id) {

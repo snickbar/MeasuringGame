@@ -1,5 +1,6 @@
 const fs=require('fs'),assert=require('assert/strict'),{runFixture}=require('./browser-fixture.cjs');
 const spec=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/manifest.json','utf8')),objects=JSON.parse(fs.readFileSync('anim/object-review-data.json','utf8')).objects;
+const changedChoices=JSON.parse(fs.readFileSync('art-source/object-review/choices-2026-12-02-report.json','utf8')).changes.map(o=>o.id);
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><style>body{margin:12px;font:16px system-ui;background:#fff8ec;color:#302516}.dbg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.dbg-input{font:inherit;box-sizing:border-box;min-height:40px}.dbg-btn{padding:10px}.dbg-label{font-weight:bold}.dbg-note{font-size:14px}</style><main></main><script type="module">
 import {buildObjectPicker} from './anim/object-picker.mjs';import * as real from './anim/stack-anim.js';
 const objects=${JSON.stringify(objects)};
@@ -28,9 +29,12 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Next ▶').click();true");assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').value"),ids[0]);
  if(width===390){
   const decoded=await evaluate(`(async()=>{let n=0;for(const id of ${JSON.stringify(ids)}){const im=new Image();im.src='items/'+id+'.webp';await im.decode();if(im.naturalWidth<100||im.naturalHeight<100)throw Error('Invalid image '+id);n++}return n})()`);assert.equal(decoded,ids.length);
-  for(const [id,partner]of [['bald-eagle','cranberry'],['wooden-block','frog'],['glue-stick','plastic-food-container'],['earbuds','parthenon']]){
+  for(const id of changedChoices)for(const partner of ['grain-of-rice','eiffel-tower']){
    await evaluate(`choose('Object','${id}');choose('Test against','${partner}');[...document.querySelectorAll('button')].find(b=>b.textContent==='▶ Watch it enter').click();true`);
    let note='';for(let i=0;i<300;i++){note=await evaluate("[...document.querySelectorAll('p')].map(p=>p.textContent).find(t=>t.includes('stacked.')||t.startsWith(\"That didn't play:\"))||''");if(note)break;await new Promise(r=>setTimeout(r,20));}assert(note.includes('stacked.'),id+': '+note);
+   const expected=objects.find(o=>o.id===id);assert(note.includes(expected.name+(partner==='grain-of-rice'?' (big)':' (small)')),id+' versus '+partner+': '+note);
+   assert.equal(await evaluate("document.querySelector('select[aria-label=\"Small object lean\"]').value"),expected.orientation.leanL,'saved small pose '+id);
+   assert.equal(await evaluate("document.querySelector('select[aria-label=\"Big object lean\"]').value"),expected.orientation.leanR,'saved big pose '+id);
   }
  }
  await evaluate("choose('Show','changed');[...document.querySelectorAll('button')].find(b=>b.textContent==='Copy choices').click();true");

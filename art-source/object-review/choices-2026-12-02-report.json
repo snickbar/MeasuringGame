@@ -1,0 +1,144 @@
+{
+  "source": "scripts/object-choices-2026-12-02.json",
+  "reviewedEntries": 764,
+  "changes": [
+    {
+      "id": "bald-eagle",
+      "name": "bald eagle",
+      "fields": {
+        "orientation": {
+          "before": {
+            "rot": 0,
+            "flip": true,
+            "leanL": "none",
+            "leanR": "none",
+            "mirR": true
+          },
+          "after": {
+            "rot": 0,
+            "flip": true,
+            "leanL": "ccw",
+            "leanR": "cw",
+            "mirR": true
+          }
+        }
+      }
+    },
+    {
+      "id": "coil-spring-toy",
+      "name": "coil spring toy",
+      "fields": {
+        "orientation": {
+          "before": {
+            "rot": 0,
+            "flip": false,
+            "leanL": "ccw",
+            "leanR": "cw",
+            "mirR": false
+          },
+          "after": {
+            "rot": 0,
+            "flip": false,
+            "leanL": "none",
+            "leanR": "none",
+            "mirR": false
+          }
+        }
+      }
+    },
+    {
+      "id": "cranberry",
+      "name": "cranberry",
+      "fields": {
+        "motionSmall": {
+          "before": "tumble",
+          "after": "roll"
+        },
+        "motionBig": {
+          "before": "tumble",
+          "after": "roll"
+        }
+      }
+    },
+    {
+      "id": "frog",
+      "name": "frog",
+      "fields": {
+        "orientation": {
+          "before": {
+            "rot": 0,
+            "flip": true,
+            "leanL": "none",
+            "leanR": "none",
+            "mirR": true
+          },
+          "after": {
+            "rot": 0,
+            "flip": true,
+            "leanL": "ccw",
+            "leanR": "cw",
+            "mirR": true
+          }
+        }
+      }
+    },
+    {
+      "id": "kids-meal-toy",
+      "name": "kids' meal toy",
+      "fields": {
+        "motionSmall": {
+          "before": "slide",
+          "after": "bounce"
+        },
+        "motionBig": {
+          "before": "slide",
+          "after": "bounce"
+        }
+      }
+    },
+    {
+      "id": "parthenon",
+      "name": "Parthenon",
+      "fields": {
+        "orientation": {
+          "before": {
+            "rot": 0,
+            "flip": false,
+            "leanL": "ccw",
+            "leanR": "cw",
+            "mirR": false
+          },
+          "after": {
+            "rot": 0,
+            "flip": true,
+            "leanL": "ccw",
+            "leanR": "cw",
+            "mirR": true
+          }
+        }
+      }
+    },
+    {
+      "id": "plastic-food-container",
+      "name": "plastic food container",
+      "fields": {
+        "orientation": {
+          "before": {
+            "rot": 0,
+            "flip": false,
+            "leanL": "none",
+            "leanR": "none",
+            "mirR": false
+          },
+          "after": {
+            "rot": 0,
+            "flip": true,
+            "leanL": "none",
+            "leanR": "none",
+            "mirR": true
+          }
+        }
+      }
+    }
+  ]
+}
