@@ -129,6 +129,53 @@
         "motionBig": "slide"
       }
     },
+    "bald-eagle": {
+      "before": {
+        "mm": 900,
+        "measurement": {
+          "dimension": "length"
+        },
+        "orientation": {
+          "rot": 0,
+          "flip": true,
+          "leanL": "none",
+          "leanR": "none",
+          "mirR": true
+        },
+        "motionSmall": "slide",
+        "motionBig": "slide"
+      },
+      "requested": {
+        "mm": 900,
+        "measurement": {
+          "dimension": "length"
+        },
+        "orientation": {
+          "rot": 0,
+          "flip": true,
+          "leanL": "none",
+          "leanR": "none",
+          "mirR": true
+        },
+        "motionSmall": "slide",
+        "motionBig": "slide"
+      },
+      "applied": {
+        "mm": 2040,
+        "measurement": {
+          "dimension": "wingspan"
+        },
+        "orientation": {
+          "rot": 0,
+          "flip": true,
+          "leanL": "none",
+          "leanR": "none",
+          "mirR": true
+        },
+        "motionSmall": "slide",
+        "motionBig": "slide"
+      }
+    },
     "basketball-backboard": {
       "before": {
         "mm": 1830,
@@ -3066,7 +3113,7 @@
       "id": "bald-eagle",
       "name": "bald eagle",
       "plural": "bald eagles",
-      "mm": 900,
+      "mm": 2040,
       "image": "items/bald-eagle.webp",
       "group": "Seasonal",
       "collection": "new-2026-10",
@@ -3074,7 +3121,7 @@
       "pack": "july",
       "properNoun": false,
       "measurement": {
-        "dimension": "length"
+        "dimension": "wingspan"
       },
       "orientation": {
         "rot": 0,
@@ -3087,8 +3134,8 @@
       "motionBig": "waddle",
       "effect": "auto",
       "scenery": "mountain",
-      "questionAsBig": "How many pennies across is the length of a bald eagle?",
-      "questionAsSmall": "How many bald eagles long is the height of the Eiffel Tower?",
+      "questionAsBig": "How many pennies across is the wingspan of a bald eagle?",
+      "questionAsSmall": "How many bald eagles across is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {

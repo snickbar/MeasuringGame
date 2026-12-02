@@ -20,7 +20,7 @@
     "measurement": {
       "dimension": "height"
     },
-    "reason": "Ordinary direct-drive unicycle pictured; use representative 90 cm total height within the manufacturer 80\u201394 cm adjustment range.",
+    "reason": "Ordinary direct-drive unicycle pictured; use representative 90 cm total height within the manufacturer 80–94 cm adjustment range.",
     "source": "https://www.vidaxl.co.uk/e/green-adjustable-unicycle-20-inch/8718475918127.html"
   },
   "black-cat": {
@@ -336,5 +336,13 @@
       "dimension": "height"
     },
     "reason": "Measurement corrected after the archived phone export (later change recorded so the archive check stays honest)."
+  },
+  "bald-eagle": {
+    "mm": 2040,
+    "measurement": {
+      "dimension": "wingspan"
+    },
+    "reason": "December 2 picture/description audit: user requested full wing-to-wing pose. The new picture shows wingspan; 900 mm was body length and must not be reused for spread wings.",
+    "source": "https://www.allaboutbirds.org/guide/Bald_Eagle/id"
   }
 }

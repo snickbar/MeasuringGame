@@ -14,7 +14,8 @@ assert.equal(measurementGuideAxis(object('key'),{width:80,height:25}),'horizonta
 // Big Ben and the broom are now saved upright, so their height arrows run up and down.
 assert.equal(measurementGuideAxis(object('big-ben','height'),{width:30,height:90}),'vertical');
 assert.equal(measurementGuideAxis(object('broom','height'),{width:20,height:90}),'vertical');
-assert.equal(measurementGuideAxis(object('bald-eagle'),{width:80,height:80}),'vertical');
+assert.equal(measurementGuideAxis(object('bald-eagle','wingspan'),{width:160,height:80}),'horizontal','spread eagle is measured wingtip to wingtip');
+for(const id of ['ice-skates','roller-skate'])assert.equal(measurementGuideAxis(object(id),{width:50,height:80}),'horizontal',id+' is measured heel to toe, not boot height');
 assert.equal(measurementGuideAxis(object('manta-ray','width'),{width:50,height:80}),'horizontal');
 assert.equal(measurementGuideAxis(object('grand-canyon','depth'),{width:80,height:50}),'vertical');
 for(const id of ['horseshoe','confetti','pizza-slice','seashell','stingray','textbook'])assert.equal(measurementGuideAxis(object(id),{width:100,height:90}),'vertical',id);

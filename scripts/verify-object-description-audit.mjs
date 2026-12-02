@@ -1,0 +1,36 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import {MEASURE_DETAILS} from '../anim/measure-details.mjs';
+import {LATEST_OBJECT_ART} from '../anim/latest-object-art.mjs';
+const orientations=fs.readFileSync('anim/orient-data.js','utf8').match(/export const ORIENT = ([^;]+);/)[1];
+const source=fs.readFileSync('anim/measurement-guides.mjs','utf8').replace("import {ORIENT} from './orient-data.js';",'const ORIENT = '+orientations+';');
+const {measurementGuideAxis,REGIONS}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const manifest=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/manifest.json'));
+const objects=JSON.parse(fs.readFileSync('anim/object-review-data.json')).objects;
+assert.equal(objects.length,900);assert.equal(manifest.objects.length,16);
+assert.deepEqual(LATEST_OBJECT_ART.ids,manifest.objects.map(o=>o.id));
+for(const row of manifest.objects){
+ const o=objects.find(o=>o.id===row.id);assert(o,row.id);assert.equal(o.image,row.runtime);
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync(row.runtime)).digest('hex'),row.runtimeSha256,'Reviewed cutout '+row.id);
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync(row.original)).digest('hex'),row.originalSha256,'Preserved original '+row.id);
+ assert(row.width<=1024&&row.height<=1024);assert(row.bytes<600*1024,'No oversized export '+row.id);
+}
+const eagle=objects.find(o=>o.id==='bald-eagle');assert.equal(eagle.mm,2040);assert.equal(eagle.measurement.dimension,'wingspan');
+assert.match(eagle.questionAsBig,/wingspan/);assert.match(MEASURE_DETAILS[eagle.id][0],/wing tip/);
+assert.equal(measurementGuideAxis(eagle,{width:100,height:60}),'horizontal');
+for(const id of ['ice-skates','roller-skate'])assert.equal(measurementGuideAxis(objects.find(o=>o.id===id),{width:50,height:80}),'horizontal',id);
+assert.match(MEASURE_DETAILS['calculator-watch'][0],/watch case/);
+assert.match(MEASURE_DETAILS['plastic-army-man'][0],/base.*helmet/);
+assert.match(MEASURE_DETAILS['coil-spring-toy'][0],/compressed/);
+assert.match(MEASURE_DETAILS['yoga-mat'][0],/fully unrolled/);
+assert(!REGIONS.cranberry,'Single cranberry needs no cluster workaround');
+for(const [id,r] of Object.entries(REGIONS)){assert(r.every(v=>v>=0&&v<=1),id);assert(r[0]<r[2]&&r[1]<r[3],id);}
+const audit=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/audit.json'));
+assert.equal(new Set(audit.objects.map(o=>o.id)).size,900);
+for(const reviewed of audit.objects){
+ const current=objects.find(o=>o.id===reviewed.id);assert(current);assert.equal(current.mm,reviewed.after.mm);assert.deepEqual(current.measurement,reviewed.after.measurement);
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
+ if(current.id!=='bald-eagle'){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
+}
+console.log('PASS all 900 audited entries; 16 reviewed cutouts, preserved originals, coherent eagle wingspan, corrected measurement wording/axes and latest-art grouping.');
