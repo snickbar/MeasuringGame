@@ -101,7 +101,7 @@ function boing(scene, role) {
   try {
     if (localStorage.getItem("mg_vibrationEnabled") !== "false" && navigator.vibrate) navigator.vibrate(12);
     if (localStorage.getItem("mg_soundEnabled") === "false") return;
-    const vol = 1;
+    const vol = .55;   // home taps are quiet: about 40% below the first version
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     if(!actx||actx.state==='closed')actx=new AC();
     if (actx.state === "suspended"||actx.state==='interrupted') actx.resume().catch(()=>{});
