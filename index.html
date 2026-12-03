@@ -7448,12 +7448,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ov.addEventListener("click", (e) => { if (e.target === ov) close(false); });
     });
   }
-  // ---- Supporter Pass ($2.99 a month or $19.99 a year) ----
+  // ---- Supporter Pass ($4.99 a month or $34.99 a year) ----
   // Perks: "Double coins" needs no ad (still one tap, still only double, never 4x), one free random capsule pull a day, and exclusive
   // aura / border / name-colour options with a small medal beside the name. The pass is a time window (supporterUntil, in server ms), so
   // it simply stops when the time runs out; renewing adds time on top of what is left.
   const SUPPORTER_DAY_MS = 86400000;
-  const SUPPORTER_PLANS = { month: { days: 30, price: "$2.99", label: "Monthly", per: "month" }, year: { days: 365, price: "$19.99", label: "Yearly", per: "year" } };
+  const SUPPORTER_PLANS = { month: { days: 30, price: "$4.99", label: "Monthly", per: "month" }, year: { days: 365, price: "$34.99", label: "Yearly", per: "year" } };
   function isSupporter(profile = myProfile) { return !!profile && (+profile.supporterUntil || 0) > nowMs(); }
   function supporterDaysLeft(profile = myProfile) { return Math.max(0, Math.ceil(((+profile?.supporterUntil || 0) - nowMs()) / SUPPORTER_DAY_MS)); }
   // The "watch an ad" step of any double-coins offer: supporters skip the ad (the tap itself stays), everyone else sees the ad.

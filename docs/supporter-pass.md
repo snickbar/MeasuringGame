@@ -3,7 +3,7 @@
 Decided with the owner on November 27, 2026. Prices and limits are a proposal that can change; everything is built with a fake purchase and a fake ad until launch (see pre-launch.md).
 
 ## The pass
-- $2.99 a month or $19.99 a year. It is a time window (`profile.supporterUntil`, server milliseconds, plus `supporterPlan`), so it simply stops when the time runs out. Buying again adds time on top.
+- $4.99 a month or $34.99 a year. It is a time window (`profile.supporterUntil`, server milliseconds, plus `supporterPlan`), so it simply stops when the time runs out. Buying again adds time on top.
 - Shop > Offers: the pass card sits under the Party Mode card until Party Mode is owned, then goes on top (`renderSupporterUi`). The card opens a details sheet with Monthly / Yearly.
 - Perks:
   1. **Double coins with no ad.** Every "watch an ad to double" button becomes "Double coins · Free". It is still one tap, and still only double, never 4x. All the sites go through `adOrPass()`; the game reward screen gets the same through its `ad` and `free` ports (anim/game-rewards.mjs).

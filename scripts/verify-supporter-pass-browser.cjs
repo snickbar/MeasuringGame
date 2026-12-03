@@ -24,7 +24,7 @@ check(/supporterUntil: Math\.max\(0, \+data\.supporterUntil \|\| 0\)/.test(src) 
 const passBox = '<div id="supporter-pass-box" class="supporter-pass-box"></div>';
 const hostBox = '<div id="host-unlock-shop-box" class="host-unlock-shop-box"><h3>Party Mode</h3></div>';
 const pullCard = between('<div id="pass-pull-card"', '<p id="gacha-status">');
-const purchaseCode = between('  function showFakePurchase(', '  // ---- Supporter Pass ($2.99').replace(/^[\s\S]*?(?=  function showFakePurchase)/, '');
+const purchaseCode = between('  function showFakePurchase(', '  // ---- Supporter Pass ($4.99').replace(/^[\s\S]*?(?=  function showFakePurchase)/, '');
 const code = [between('  const SUPPORTER_DAY_MS', '  // ---- "Watch an ad to double your coins"'), between('  // ---- Supporter Pass UI', '  coinPackBtns.forEach((btn) => {'),
   between('  function todayDateStr()', '  // TEMP stand-in for a real rewarded ad')].join('\n');
 const js = `
@@ -67,7 +67,7 @@ srv.listen(0, async () => {
     const fits = (sel) => p.evaluate((s) => { const e = document.querySelector(s).getBoundingClientRect(); return e.left >= 0 && e.right <= innerWidth + 0.5; }, sel);
     // 1) no pass yet
     check(!(await T('isSupporter')), `${tag}: a new player is not a supporter`);
-    check((await p.locator('#supporter-pass-box .sp-ribbon').count()) === 1 && /Get the pass/.test(await p.locator('#supporter-pass-box [data-sp-open]').textContent()) && /\$2\.99 a month/.test(await p.textContent('#supporter-pass-box')) && /\$19\.99 a year/.test(await p.textContent('#supporter-pass-box')), `${tag}: the card offers the pass with both prices`);
+    check((await p.locator('#supporter-pass-box .sp-ribbon').count()) === 1 && /Get the pass/.test(await p.locator('#supporter-pass-box [data-sp-open]').textContent()) && /\$4\.99 a month/.test(await p.textContent('#supporter-pass-box')) && /\$34\.99 a year/.test(await p.textContent('#supporter-pass-box')), `${tag}: the card offers the pass with both prices`);
     check((await p.locator('#supporter-pass-box .sp-perks li').count()) === 3, `${tag}: the card lists the three perks`);
     check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'host-unlock-shop-box', `${tag}: Party Mode is on top until it is owned`);
     check(await fits('#supporter-pass-box'), `${tag}: the card fits the screen width`);
@@ -75,9 +75,9 @@ srv.listen(0, async () => {
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-a.png', fullPage: true });
     // 2) the sheet
     await click('#supporter-pass-box [data-sp-open]');
-    check((await p.locator('#supporter-sheet').count()) === 1 && /\$2\.99/.test(await p.textContent('#ss-price')) && (await p.getAttribute('[data-plan="month"]', 'aria-pressed')) === 'true', `${tag}: the sheet opens on Monthly at $2.99`);
+    check((await p.locator('#supporter-sheet').count()) === 1 && /\$4\.99/.test(await p.textContent('#ss-price')) && (await p.getAttribute('[data-plan="month"]', 'aria-pressed')) === 'true', `${tag}: the sheet opens on Monthly at $4.99`);
     await click('[data-plan="year"]');
-    check(/\$19\.99/.test(await p.textContent('#ss-price')) && /year/.test(await p.textContent('#ss-price')) && (await p.getAttribute('[data-plan="year"]', 'aria-pressed')) === 'true', `${tag}: Yearly shows $19.99 / year`);
+    check(/\$34\.99/.test(await p.textContent('#ss-price')) && /year/.test(await p.textContent('#ss-price')) && (await p.getAttribute('[data-plan="year"]', 'aria-pressed')) === 'true', `${tag}: Yearly shows $34.99 / year`);
     const buyBox = await p.locator('#ss-buy').boundingBox();
     check(buyBox.y + buyBox.height <= h + 0.5 && buyBox.height >= 40, `${tag}: the Start button is fully on screen and a comfortable target`);
     // 3) cancel the purchase: nothing changes
@@ -98,7 +98,7 @@ srv.listen(0, async () => {
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-sheet.png' });
     await T('setBuy', true); await click('#ss-buy');
     const bought = await T('bought');
-    check(/Yearly/.test(bought[bought.length - 1].title) && /19\.99/.test(bought[bought.length - 1].price), `${tag}: the purchase asks for the yearly price`);
+    check(/Yearly/.test(bought[bought.length - 1].title) && /34\.99/.test(bought[bought.length - 1].price), `${tag}: the purchase asks for the yearly price`);
     check((await T('isSupporter')) && (await T('days')) >= 364 && (await T('days')) <= 366 && (await T('store')).supporterPlan === 'year', `${tag}: the yearly pass lasts about 365 days`);
     check((await p.locator('#supporter-sheet').count()) === 0 && /ACTIVE/.test(await p.textContent('#supporter-pass-box')) && /36[4-6] days left/.test(await p.textContent('#supporter-pass-box')), `${tag}: the sheet closes and the card shows ACTIVE with the days left`);
     check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'host-unlock-shop-box', `${tag}: the pass still sits under an unowned Party Mode`);
