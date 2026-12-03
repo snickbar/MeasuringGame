@@ -69,6 +69,29 @@ function puff(c, k, x, y, color, bt0, n = 14, spread = 150) {
   }
 }
 
+// The dragon spray's three little pictures (soft glow dots in fire and ice colours, an ember, an ice sparkle), drawn once and reused.
+let dragonSpriteCache = null;
+function dragonSprites() {
+  if (dragonSpriteCache) return dragonSpriteCache;
+  const mk = (w, h, draw) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); return cv; };
+  const blob = (col) => mk(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 45); r.addColorStop(0, col); r.addColorStop(0.38, col); r.addColorStop(0.58, col + "cc"); r.addColorStop(0.76, col + "00"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+  dragonSpriteCache = {
+    fire: ["#fff6c2", "#ffc23a", "#ff7a1f", "#e8401a"].map(blob), ice: ["#ffffff", "#c9f1ff", "#7fd3ff", "#4a9bff"].map(blob),
+    ember: mk(24, 56, (g) => {
+      const r = g.createLinearGradient(0, 12, 0, 44); r.addColorStop(0, "#fffbe0"); r.addColorStop(0.45, "#ffd23a"); r.addColorStop(1, "#ff7a1f");
+      g.shadowColor = "#ff8a2a"; g.shadowBlur = 6; g.fillStyle = r; g.strokeStyle = "#c8400f"; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(8, 12, 8, 32, 4); g.fill(); g.shadowBlur = 0; g.stroke();
+    }),
+    sparkle: mk(64, 64, (g) => {
+      g.shadowColor = "#1f6fd8"; g.shadowBlur = 5; g.fillStyle = "#fff";
+      g.beginPath(); g.moveTo(32, 5); g.quadraticCurveTo(32, 32, 59, 32); g.quadraticCurveTo(32, 32, 32, 59); g.quadraticCurveTo(32, 32, 5, 32); g.quadraticCurveTo(32, 32, 32, 5); g.fill();
+      g.shadowColor = "#5cc3ff"; g.shadowBlur = 9; g.fill();
+      const r = g.createRadialGradient(32, 32, 0, 32, 32, 12); r.addColorStop(0, "#fff"); r.addColorStop(0.5, "#9fe3ff"); r.addColorStop(1, "#9fe3ff00"); g.shadowBlur = 0; g.fillStyle = r; g.fillRect(20, 20, 24, 24);
+    }),
+  };
+  return dragonSpriteCache;
+}
+
 const SCENES = {
   // Water rises from the bottom, rubber ducks drop in from the top, land on the surface and bob.
   ducks(c, k) {
@@ -269,60 +292,65 @@ const SCENES = {
   },
 
   // Baby dragons swoop across the whole screen on gentle waves, each facing the way it flies, and spray a jet of fire (or ice for the blue one) out of the mouth, ahead of them.
+  // The spray is hundreds of tiny particles, so it is drawn on one canvas (not one element each), which keeps it smooth.
   dragons(c, k) {
-    const { W, H, f } = c, N = 8, jets = { fire: ["#fff6c2", "#ffc23a", "#ff7a1f", "#e8401a"], ice: ["#ffffff", "#c9f1ff", "#7fd3ff", "#4a9bff"] };
+    const { W, H, f } = c, N = 8, spr = dragonSprites(), jets = { fire: spr.fire, ice: spr.ice };
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"), ctx = cv.getContext("2d"), parts = [];
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;`;
+    let endAt = 0;
     for (let i = 0; i < N; i++) {
-      const name = f.pics[i % f.pics.length], sz = c.size * rnd(3.5, 4.6), e = k.img(name, sz), dir = i % 2 === 0 ? 1 : -1, cols = name === "dragon-blue" ? jets.ice : jets.fire, fire = cols === jets.fire;
+      const name = f.pics[i % f.pics.length], sz = c.size * rnd(3.5, 4.6), e = k.img(name, sz), dir = i % 2 === 0 ? 1 : -1, fire = name !== "dragon-blue", blobs = fire ? jets.fire : jets.ice;
       const speed = rnd(300, 400), dur = (W + sz * 2) / speed * 1000, dl = i * rnd(330, 520), y0 = rnd(H * 0.14, H * 0.76), amp = rnd(30, 60), cyc = rnd(0.7, 1.3), ph = rnd(0, TAU);
-      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextSpray = 0;
+      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextSpray = 0; endAt = Math.max(endAt, dl + dur);
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) return false;
         const p = t / dur, x = sx0 + (sx1 - sx0) * p, y = y0 + Math.sin(p * TAU * cyc + ph) * amp + Math.sin(t / 130) * 4;
         const vy = Math.cos(p * TAU * cyc + ph) * amp * TAU * cyc / (dur / 1000), o = faceSide(dir * speed, vy, 1), rot = o.rot * 0.6; // drawn facing right
         e.style.opacity = Math.min(1, p * 10) * fade(p, 1, 0.05);
         e.style.transform = tf(x, y, rot, o.sx, 1);
-        if (bt >= nextSpray && p > 0.02 && p < 0.97) { // the jet: a few bright puffs every instant, thrown forward from the mouth in a widening cone
+        if (bt >= nextSpray && p > 0.02 && p < 0.97) { // the jet: soft puffs every instant, thrown forward from the mouth in a widening cone, plus sharp bits
           nextSpray = bt + 20;
           const r = rot / DEG, fx = dir * Math.cos(r), fy = dir * Math.sin(r); // the way the dragon faces
           const mx = x + fx * sz * 0.47 - fy * sz * 0.07 * dir, my = y + fy * sz * 0.47 + fx * sz * 0.07 * dir;
+          const aim = (spread, jet) => { const cs = Math.cos(spread), sn = Math.sin(spread); return [(fx * cs - fy * sn) * jet + dir * speed * 0.5, (fy * cs + fx * sn) * jet + vy * 0.5]; };
           for (let n = 0; n < 2; n++) {
-            const spread = rnd(-0.3, 0.3), cs = Math.cos(spread), sn = Math.sin(spread), jet = rnd(520, 900), life = rnd(520, 900);
-            const vx = (fx * cs - fy * sn) * jet + dir * speed * 0.5, vy2 = (fy * cs + fx * sn) * jet + vy * 0.5;
-            const s0 = rnd(16, 28), s1 = s0 * rnd(2, 2.8), col = cols[Math.floor(Math.pow(Math.random(), 1.4) * cols.length)], b0 = bt, rise = fire ? -rnd(30, 90) : rnd(10, 40);
-            const d = k.box(`width:${s0}px;height:${s0}px;border-radius:50%;will-change:auto;background:radial-gradient(circle,${col} 0 38%,${col}cc 58%,${col}00 76%);`);
-            k.add(d, (t2) => {
-              const q = (t2 - b0) / life; if (q >= 1) return false; const tt = (t2 - b0) / 1000, drag = 1 - 0.45 * q;
-              d.style.opacity = Math.min(0.85, (1 - q) * 1.4);
-              d.style.transform = tf(mx + vx * tt * drag, my + vy2 * tt * drag + rise * tt * tt * 6, 0, (s0 + (s1 - s0) * q) / s0);
-              return true;
-            });
+            const [vx, vy2] = aim(rnd(-0.3, 0.3), rnd(520, 900)), s0 = rnd(16, 28);
+            parts.push({ k: 0, img: blobs[Math.floor(Math.pow(Math.random(), 1.4) * blobs.length)], x: mx, y: my, vx, vy: vy2, b0: bt, life: rnd(520, 900), s0, s1: s0 * rnd(2, 2.8), rise: fire ? -rnd(30, 90) : rnd(10, 40) });
           }
-          for (let m = 0; m < (fire ? 2 : 1); m++) { // small sharp bits on top of the soft jet: ice sparkles, or glowing embers that streak and fall
-            const spread = rnd(-0.5, 0.5), cs = Math.cos(spread), sn = Math.sin(spread), jet = rnd(560, 1000), life = rnd(650, 1100), b0 = bt;
-            let ex = mx, ey = my, evx = (fx * cs - fy * sn) * jet + dir * speed * 0.5, evy = (fy * cs + fx * sn) * jet + vy * 0.5, last = bt;
-            if (fire) {
-              const w = rnd(4, 6), l = rnd(14, 24), d = k.box(`width:${w}px;height:${l}px;border-radius:99px;will-change:auto;background:linear-gradient(to bottom,#fffbe0,#ffd23a 45%,#ff7a1f);box-shadow:0 0 0 1.5px #c8400f,0 0 9px 2px #ff8a2a;`);
-              k.add(d, (t2) => {
-                const q = (t2 - b0) / life; if (q >= 1) return false; const dt = Math.min(0.05, (t2 - last) / 1000); last = t2;
-                evy += 420 * dt; evx *= 1 - 0.9 * dt; ex += evx * dt; ey += evy * dt; // embers fall as they slow
-                d.style.opacity = Math.min(1, (1 - q) * 1.8);
-                d.style.transform = tf(ex, ey, Math.atan2(evy, evx) * DEG - 90, 1 - q * 0.4); return true;
-              });
-            } else {
-              const sz = rnd(28, 48), spin = rnd(-240, 240), rot0 = rnd(0, 90), tw = rnd(0, TAU);
-              const d = k.box(`width:${sz}px;height:${sz}px;will-change:auto;filter:drop-shadow(0 0 3px #1f6fd8) drop-shadow(0 0 7px #5cc3ff);background:radial-gradient(ellipse 50% 7% at 50% 50%,#fff 0,#d6f4ff 45%,#d6f4ff00 100%),radial-gradient(ellipse 7% 50% at 50% 50%,#fff 0,#d6f4ff 45%,#d6f4ff00 100%),radial-gradient(circle,#fff 0 14%,#9fe3ff 30%,#9fe3ff00 50%);`);
-              k.add(d, (t2) => {
-                const q = (t2 - b0) / life; if (q >= 1) return false; const dt = Math.min(0.05, (t2 - last) / 1000); last = t2;
-                evx *= 1 - 0.7 * dt; evy *= 1 - 0.7 * dt; ex += evx * dt; ey += evy * dt; // sparkles drift ahead, turn and twinkle
-                d.style.opacity = Math.min(1, (1 - q) * 1.8) * (0.65 + 0.35 * Math.sin((t2 - b0) / 70 + tw));
-                d.style.transform = tf(ex, ey, rot0 + spin * (t2 - b0) / 1000, 1 - q * 0.5); return true;
-              });
-            }
+          for (let m = 0; m < (fire ? 2 : 1); m++) {
+            const [vx, vy2] = aim(rnd(-0.5, 0.5), rnd(560, 1000)), life = rnd(650, 1100);
+            if (fire) parts.push({ k: 1, img: spr.ember, x: mx, y: my, vx, vy: vy2, b0: bt, life, s0: rnd(4, 6), last: bt });
+            else parts.push({ k: 2, img: spr.sparkle, x: mx, y: my, vx, vy: vy2, b0: bt, life, s0: rnd(28, 48), rot0: rnd(0, 90), spin: rnd(-240, 240), tw: rnd(0, TAU), last: bt });
           }
         }
         return true;
       });
     }
+    c.layer.appendChild(cv); // on top of the dragons
+    k.add(cv, (bt) => {
+      if (bt > endAt + 1300 && !parts.length) return false;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      let w = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const q = parts[i], age = bt - q.b0, u = age / q.life; if (u >= 1) continue; parts[w++] = q;
+        const dt = Math.min(0.05, (bt - (q.last ?? bt)) / 1000); q.last = bt; const tt = age / 1000, grow = Math.min(1, u * 10); // eases in, so nothing pops into view
+        let X, Y, rot = 0, size, alpha, aspect = 1;
+        if (q.k === 0) { // soft puff: slows as it goes, rises (fire) or drifts (ice), swells and fades
+          const drag = 1 - 0.45 * u; X = q.x + q.vx * tt * drag; Y = q.y + q.vy * tt * drag + q.rise * tt * tt * 6;
+          size = (q.s0 + (q.s1 - q.s0) * u) * (0.6 + 0.4 * grow); alpha = Math.min(0.85, (1 - u) * 1.4) * grow;
+        } else if (q.k === 1) { // ember: streaks along its path and falls as it slows
+          q.vy += 420 * dt; q.vx *= 1 - 0.9 * dt; q.x += q.vx * dt; q.y += q.vy * dt; X = q.x; Y = q.y;
+          rot = Math.atan2(q.vy, q.vx) - Math.PI / 2; size = q.s0 * 3 * (1 - u * 0.4); aspect = 56 / 24; alpha = Math.min(1, (1 - u) * 1.8) * grow;
+        } else { // ice sparkle: drifts ahead, turns, twinkles gently
+          q.vx *= 1 - 0.7 * dt; q.vy *= 1 - 0.7 * dt; q.x += q.vx * dt; q.y += q.vy * dt; X = q.x; Y = q.y;
+          rot = (q.rot0 + q.spin * tt) / DEG; size = q.s0 * (1 - u * 0.5); alpha = Math.min(1, (1 - u) * 1.8) * (0.8 + 0.2 * Math.sin(age / 180 + q.tw)) * grow;
+        }
+        ctx.globalAlpha = clamp(alpha); const cs = Math.cos(rot) * dpr, sn = Math.sin(rot) * dpr;
+        ctx.setTransform(cs, sn, -sn, cs, X * dpr, Y * dpr); ctx.drawImage(q.img, -size / 2, -size * aspect / 2, size, size * aspect);
+      }
+      parts.length = w; return true;
+    });
   },
 
   // One big disco ball is lowered from the top on a pole, spins, and throws glittering light all around in the same spinning pattern.
