@@ -1552,11 +1552,12 @@ export function createStackAnimation(container, options = {}) {
     // ---- Sound cues: moments on the timeline where a sound belongs. The engine only announces
     // them (opts.onCue); the page decides what to play. ----
     const cues = [];
-    cues.push({ t: 0.05, name: 'swipe', vol: 0.5, rate: 1 });                         // the big one arrives
+    cues.push({ t: 0.05, name: 'swipe', vol: 0.5, rate: 1, kind: bigKind });          // the big one arrives (the page may play its way of travelling instead of the swipe)
     cues.push({ t: tZ0, name: 'swipe', vol: 0.35, rate: 1.25 });                      // camera zooms in
     for (let i = 0; i < nHop; i++) {                                                  // each hop lands
       cues.push({ t: starts[i] + durs[i], name: 'tap', vol: 0.45, rate: 0.9 + 0.5 * (i / Math.max(1, nHop - 1)) });
     }
+    if (smKind !== 'slide') cues.push({ t: starts[0] + 0.02, name: 'entry', vol: 0.4, rate: 1, kind: smKind });   // the first small one comes in its own way
     if (M >= 1) {                                                                     // the stream
       // Copies keep clicking one by one; the fast ticking only joins for big answers, partway through.
       const fastOn = R >= FAST_TICK_MIN;
@@ -2229,9 +2230,10 @@ export function createStackAnimation(container, options = {}) {
     const tEnd = tZ1 + CMP_END;
 
     const cues = [
-      { t: 0.05, name: 'swipe', vol: 0.5, rate: 1 },
+      { t: 0.05, name: 'swipe', vol: 0.5, rate: 1, kind: firstIsBig ? bigKind : smKind },
       { t: tDrop, name: 'tap', vol: 0.6, rate: 0.8 },
       { t: tZ0, name: 'swipe', vol: 0.35, rate: 1.25 },
+      ...(sKind !== 'slide' ? [{ t: tE0, name: 'entry', vol: 0.4, rate: 1, kind: sKind }] : []),
       { t: tE1, name: 'tap', vol: 0.5, rate: 1 },
       { t: tEnd, name: 'reveal', vol: 0.5, rate: 1 },
     ];

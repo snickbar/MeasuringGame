@@ -22147,14 +22147,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       animAudioInit();
       if (!animAudio) return;
       if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
-      const buf = animAudio.bufs[cue.name];
+      // An arrival tagged with how the object travels plays that sound (the swipe stays for a plain slide, or if the sound has not loaded).
+      const entryBuf = cue.kind && animAudio.bufs["entry-" + cue.kind];
+      if (cue.name === "entry" && !entryBuf) return;
+      const buf = entryBuf || animAudio.bufs[cue.name];
       if (!buf) return;
       const ctx = animAudio.ctx;
       const src = audioLifecycle.source(ctx.createBufferSource());
       src.buffer = buf;
       src.playbackRate.value = cue.rate || 1;
       const g = ctx.createGain();
-      g.gain.value = cue.vol * (1);
+      g.gain.value = cue.vol * (entryBuf ? (ENTRY_SOUND_GAIN[cue.kind] || 1) : 1);
       src.connect(g);
       g.connect(ctx.destination);
       src.start();
@@ -26981,7 +26984,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     tick: "sfx/crisp/tick.flac",
     cardflip: "sfx/cardflip.mp3",
     zoomback: "sfx/crisp/anim-zoomback.flac",
+    // One soft sound for each way an object can come in on the measuring screen ("slide" keeps the swipe). The animation tags its arrival cues with the kind.
+    // (written out one by one so the build, which only ships sounds it can find by name, includes them)
+    "entry-walk": "sfx/ui/entry-walk.flac", "entry-drive": "sfx/ui/entry-drive.flac", "entry-fly": "sfx/ui/entry-fly.flac", "entry-sail": "sfx/ui/entry-sail.flac", "entry-roll": "sfx/ui/entry-roll.flac", "entry-bounce": "sfx/ui/entry-bounce.flac", "entry-scoot": "sfx/ui/entry-scoot.flac", "entry-waddle": "sfx/ui/entry-waddle.flac", "entry-skitter": "sfx/ui/entry-skitter.flac", "entry-skid": "sfx/ui/entry-skid.flac", "entry-flap": "sfx/ui/entry-flap.flac", "entry-tumble": "sfx/ui/entry-tumble.flac", "entry-swim": "sfx/ui/entry-swim.flac",
   };
+  // Relative loudness of those sounds (they were made at the same peak, so the louder-sounding ones come down).
+  const ENTRY_SOUND_GAIN = { walk: 1, drive: 0.5, fly: 1, sail: 1.1, roll: 1, bounce: 1, scoot: 1.1, waddle: 1, skitter: 1.4, skid: 0.9, flap: 0.9, tumble: 1, swim: 1 };
   // Reviewed clips use the same gain as the comparison page. Kept cues retain their original mix.
   const SFX_VOLUME = {
     "particle-pop": .85,

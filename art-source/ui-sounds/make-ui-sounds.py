@@ -120,3 +120,76 @@ save("tally", x)
 start("tallyend"); x = np.zeros(int(0.5 * SR))
 place(x, bell(1046.5, 0.45, 0.12, 0.8, ((1, 1), (2, 0.35), (3, 0.12))), 0.0); place(x, thump(180, 100, 0.1, 0.03) * 0.3, 0.0)
 save("tallyend", x)
+
+# ---- how the object comes in on the measuring screen (one soft sound per way of travelling; "slide" keeps the old swipe) -------
+def swell(n, a=0.35, b=0.65):  # smooth rise and fall over n samples
+    k = np.linspace(0, 1, n); return np.minimum(1, k / a) * np.minimum(1, (1 - k) / (1 - b))
+def step(x, at, f=170, a=0.8, bright=0.3):
+    place(x, thump(f * 1.0, f * 0.5, 0.09, 0.028) * a, at); place(x, lp(tick(0.03, 500, 3000, 0.008), 3000) * bright * a, at)
+
+start("entry-walk"); x = np.zeros(int(0.85 * SR))
+for i, at in enumerate((0.0, 0.2, 0.4, 0.6)): step(x, at, 160 + 25 * (i % 2), 0.8 - 0.1 * i)
+save("entry-walk", x)
+
+start("entry-drive"); x = np.zeros(int(0.9 * SR)); t = T(0.9)
+f = 62 + 40 * np.sin(np.pi * np.clip(t / 0.9, 0, 1))             # an engine note that rises and settles
+eng = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * t)); eng += 0.4 * np.sin(2 * np.pi * np.cumsum(2 * f) / SR)
+x = lp(eng, 400) * swell(len(t), 0.2, 0.6) + lp(bp(noise(len(t)), 300, 2500), 1800) * swell(len(t), 0.3, 0.7) * 0.12
+save("entry-drive", x)
+
+start("entry-fly"); x = np.zeros(int(0.9 * SR))
+for at in (0.0, 0.17, 0.34, 0.5):
+    n = int(0.16 * SR); place(x, lp(bp(noise(n), 250, 2200), 1800) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.7, at)
+t = T(0.9); x += lp(noise(len(t)), 900) * swell(len(t), 0.3, 0.55) * 0.12
+save("entry-fly", x)
+
+start("entry-sail"); x = np.zeros(int(1.0 * SR)); t = T(1.0)
+x = lp(bp(noise(len(t)), 150, 1400), 1000) * (0.55 + 0.45 * np.sin(2 * np.pi * 3.2 * t)) * swell(len(t), 0.25, 0.6) * 0.5
+for at in (0.12, 0.45, 0.75): place(x, lp(tick(0.12, 300, 1600, 0.04), 1400) * 0.35, at)
+save("entry-sail", x)
+
+start("entry-roll"); x = np.zeros(int(0.9 * SR)); t = T(0.9)
+x = lp(noise(len(t)), 260) * (0.6 + 0.4 * np.sin(2 * np.pi * 6.5 * t)) * swell(len(t), 0.2, 0.7) * 1.0
+x += lp(bp(noise(len(t)), 500, 2500), 1500) * (0.5 + 0.5 * np.sin(2 * np.pi * 6.5 * t + 1.2)) * swell(len(t), 0.2, 0.7) * 0.15
+save("entry-roll", x)
+
+start("entry-bounce"); x = np.zeros(int(0.85 * SR))
+for at, f, a in ((0.0, 190, 0.9), (0.24, 170, 0.65), (0.42, 150, 0.45), (0.56, 135, 0.3)):
+    place(x, thump(f * 1.5, f, 0.16, 0.05) * a, at)
+save("entry-bounce", x)
+
+start("entry-scoot"); x = np.zeros(int(0.8 * SR))
+for at in (0.0, 0.15, 0.3, 0.45):
+    n = int(0.1 * SR); place(x, lp(bp(noise(n), 700, 4500), 3500) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.5, at)
+save("entry-scoot", x)
+
+start("entry-waddle"); x = np.zeros(int(0.9 * SR))
+for i, at in enumerate((0.0, 0.2, 0.4, 0.6)):
+    step(x, at, 150, 0.6, 0.2); place(x, ping(520 + 130 * (i % 2), 0.1, 0.02, 0.18), at)
+save("entry-waddle", x)
+
+start("entry-skitter"); x = np.zeros(int(0.7 * SR))
+for at in np.cumsum(rng.uniform(0.035, 0.07, 10)) - 0.05:
+    place(x, lp(tick(0.018, 1000, 4500, 0.004), 4200) * rng.uniform(0.3, 0.6), max(0, at))
+save("entry-skitter", x)
+
+start("entry-skid"); x = np.zeros(int(0.75 * SR)); t = T(0.45)
+place(x, lp(bp(noise(len(t)), 1200, 4500), 3800) * swell(len(t), 0.15, 0.35) * 0.4 * (1 - 0.6 * t / 0.45), 0.0)
+place(x, lp(bp(noise(int(0.3 * SR)), 200, 1500), 1200) * swell(int(0.3 * SR), 0.1, 0.5) * 0.3, 0.3)
+save("entry-skid", x)
+
+start("entry-flap"); x = np.zeros(int(0.8 * SR))
+for at, a in ((0.0, 0.8), (0.15, 0.7), (0.3, 0.6), (0.44, 0.45)):
+    place(x, thump(220, 110, 0.1, 0.03) * a * 0.6, at)
+    n = int(0.12 * SR); place(x, lp(bp(noise(n), 400, 2500), 2000) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.5 * a, at)
+save("entry-flap", x)
+
+start("entry-tumble"); x = np.zeros(int(0.9 * SR))
+for at, f, a in ((0.0, 210, 0.8), (0.17, 190, 0.7), (0.32, 175, 0.6), (0.45, 160, 0.45), (0.56, 150, 0.3)):
+    place(x, thump(f * 1.3, f, 0.1, 0.035) * a * 0.8, at); place(x, lp(tick(0.04, 400, 2500, 0.01), 2500) * a * 0.3, at)
+save("entry-tumble", x)
+
+start("entry-swim"); x = np.zeros(int(1.0 * SR)); t = T(1.0)
+x = lp(bp(noise(len(t)), 300, 3000), 2400) * (0.5 + 0.5 * np.sin(2 * np.pi * 4.5 * t)) ** 1.5 * swell(len(t), 0.25, 0.6) * 0.45
+for at, f in ((0.1, 700), (0.33, 900), (0.55, 800), (0.72, 1000)): place(x, glide(f, f * 1.5, 0.07, 3) * np.exp(-T(0.07) / 0.03) * 0.25, at)
+save("entry-swim", x)
