@@ -26295,38 +26295,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // size = px, items = how many circle the card, burst = how many fly out when it flips.
   const FLAIR_DRUM_MS = 2300;
   const FLAIRS = {
-    classic:   { pics: ["star"], move: "twinkle", burst: "radial", lap: 3000, size: 33, items: 10, burstN: 32 },
-    rainbow:   { pics: ["star"], move: "twinkle", burst: "radial", rainbow: true, lap: 3000, size: 36, items: 10, burstN: 18 },
-    hearts:    { pics: ["heart"], move: "pulse", burst: "flutterup", lap: 2400, size: 41, items: 6, burstN: 28, life: 5000 },
-    lightning: { pics: ["bolt"], move: "flicker", burst: "zigzag", lap: 2200, size: 44, items: 6, burstN: 14, life: 1800 },
-    fire:      { pics: ["flame"], move: "flame", burst: "spiral", lap: 3000, size: 41, items: 12, burstN: 36, life: 4000 },
-    butterfly: { pics: ["butterfly-monarch", "butterfly-gold", "butterfly-green"], move: "flap", burst: "linger", lap: 3000, size: 31, items: 12, burstN: 18, life: 6000 },
-    snow:      { pics: ["snow-simple", "snow-hex", "snow-leaf"], move: "spin", burst: "fall", lap: 3000, size: 27, items: 12, burstN: 40, life: 5000 },
-    coinshower: { pics: ["coin"], move: "coin", burst: "coinfall", lap: 3000, size: 40, items: 12, burstN: 40, life: 4000 },
-    fireworks: { pics: ["rocket"], move: "rocket", burst: "show", lap: 3000, size: 36, items: 10, burstN: 5, life: 2600 },
-    leaves:    { pics: ["leaf-maple", "leaf-oak", "leaf-yellow"], move: "spin", burst: "fall", lap: 3000, size: 30, items: 12, burstN: 40, life: 5200 },
-    planes:    { pics: ["plane-blue", "plane-white", "plane-white2"], move: "plane", burst: "glide", lap: 3000, size: 40, items: 9, burstN: 9, life: 5200 },
-    popper:    { pics: ["popper"], move: "pulse", burst: "radial", burstPics: ["conf-1","conf-2","conf-3","conf-4","conf-5","conf-6","conf-7","conf-8","conf-9","conf-10","conf-11","conf-12","conf-13","conf-14","conf-15","conf-16","conf-17","conf-18"], lap: 2600, size: 40, items: 6, burstN: 70, life: 1500, burstSize: 14 },
+    classic:   { snd: [["sparkle", 0, 1.15, 1]], pics: ["star"], move: "twinkle", burst: "radial", lap: 3000, size: 33, items: 10, burstN: 32 },
+    rainbow:   { snd: [["rainbow", 0, 1, 1]], pics: ["star"], move: "twinkle", burst: "radial", rainbow: true, lap: 3000, size: 36, items: 10, burstN: 18 },
+    hearts:    { snd: [["hearts", 0, 1, 1]], pics: ["heart"], move: "pulse", burst: "flutterup", lap: 2400, size: 41, items: 6, burstN: 28, life: 5000 },
+    lightning: { snd: [["thunder", 0, 1, 1]], pics: ["bolt"], move: "flicker", burst: "zigzag", lap: 2200, size: 44, items: 6, burstN: 14, life: 1800 },
+    fire:      { snd: [["blaze", 0, 1, 1]], pics: ["flame"], move: "flame", burst: "spiral", lap: 3000, size: 41, items: 12, burstN: 36, life: 4000 },
+    butterfly: { snd: [["flutter", 100, 1, 1]], pics: ["butterfly-monarch", "butterfly-gold", "butterfly-green"], move: "flap", burst: "linger", lap: 3000, size: 31, items: 12, burstN: 18, life: 6000 },
+    snow:      { snd: [["snow", 0, 1, 1]], pics: ["snow-simple", "snow-hex", "snow-leaf"], move: "spin", burst: "fall", lap: 3000, size: 27, items: 12, burstN: 40, life: 5000 },
+    coinshower: { snd: [["coinshower", 0, 1, 1]], pics: ["coin"], move: "coin", burst: "coinfall", lap: 3000, size: 40, items: 12, burstN: 40, life: 4000 },
+    fireworks: { snd: [["firework", 0, 1, 1], ["firework", 700, 0.92, 0.8], ["firework", 1400, 1.08, 0.7]], pics: ["rocket"], move: "rocket", burst: "show", lap: 3000, size: 36, items: 10, burstN: 5, life: 2600 },
+    leaves:    { snd: [["rustle", 0, 1, 1]], pics: ["leaf-maple", "leaf-oak", "leaf-yellow"], move: "spin", burst: "fall", lap: 3000, size: 30, items: 12, burstN: 40, life: 5200 },
+    planes:    { snd: [["swish", 0, 1, 0.8], ["swish", 500, 0.9, 0.7], ["swish", 1100, 1.1, 0.7]], pics: ["plane-blue", "plane-white", "plane-white2"], move: "plane", burst: "glide", lap: 3000, size: 40, items: 9, burstN: 9, life: 5200 },
+    popper:    { snd: [["popper", 0, 1, 1]], pics: ["popper"], move: "pulse", burst: "radial", burstPics: ["conf-1","conf-2","conf-3","conf-4","conf-5","conf-6","conf-7","conf-8","conf-9","conf-10","conf-11","conf-12","conf-13","conf-14","conf-15","conf-16","conf-17","conf-18"], lap: 2600, size: 40, items: 6, burstN: 70, life: 1500, burstSize: 14 },
     // Orbit uses only soap (the box circles with just soap bars); the bubbleup burst below picks its own mix (mostly bubbles, one duck).
-    soap:      { pics: ["soap"], move: "bob", burst: "bubbleup", lap: 3000, size: 36, items: 12, burstN: 34, life: 5200 },
+    soap:      { snd: [["bubbles", 0, 1, 1]], pics: ["soap"], move: "bob", burst: "bubbleup", lap: 3000, size: 36, items: 12, burstN: 34, life: 5200 },
     // Orbit shows only the full flowers; the burst falls as petals only (see burstPics), a darker-pink subset via tintSome.
-    blossom:   { pics: ["blossom", "blossom-side"], burstPics: ["petal"], tintSome: { filter: "brightness(.72) saturate(1.35)", frac: 0.38 }, move: "spin", burst: "fall", lap: 3200, size: 30, items: 12, burstN: 72, life: 5600 },
+    blossom:   { snd: [["blossom", 0, 1, 1]], pics: ["blossom", "blossom-side"], burstPics: ["petal"], tintSome: { filter: "brightness(.72) saturate(1.35)", frac: 0.38 }, move: "spin", burst: "fall", lap: 3200, size: 30, items: 12, burstN: 72, life: 5600 },
     // Orbit shows only the two notes (no clef); the clef joins the notes in the row-slide burst below.
-    notes:     { pics: ["note-purple", "notes-blue"], move: "bob", burst: "rows", lap: 2800, size: 34, items: 9, burstN: 30, life: 5200 },
-    fireflies: { pics: ["firefly"], move: "glow", burst: "linger", glow: true, mirrorRandom: true, lap: 3600, size: 26, items: 16, burstN: 32, life: 7000 },
+    notes:     { snd: [["marimba", 0, 1, 1]], pics: ["note-purple", "notes-blue"], move: "bob", burst: "rows", lap: 2800, size: 34, items: 9, burstN: 30, life: 5200 },
+    fireflies: { snd: [["glow", 0, 1, 1]], pics: ["firefly"], move: "glow", burst: "linger", glow: true, mirrorRandom: true, lap: 3600, size: 26, items: 16, burstN: 32, life: 7000 },
     // Flair Pack 4
-    balloons:  { pics: ["balloon-red", "balloon-blue", "balloon-yellow"], move: "bob", burst: "flutterup", popPics: ["pop-red", "pop-blue", "pop-yellow"], lap: 3200, size: 34, items: 9, burstN: 26, life: 6500 },
-    gems:      { pics: ["gem-diamond", "gem-ruby", "gem-emerald"], move: "gemspin", burst: "gemfall", lap: 3000, size: 32, items: 12, burstN: 40, life: 5000 },
-    paws:      { pics: ["paw-dog", "paw-cat", "paw-bear"], move: "pulse", burst: "trail", lap: 3000, size: 38, items: 10, burstN: 27, life: 7000 },
-    food:      { pics: ["pizza", "donut", "cookie"], move: "bob", burst: "fall", lap: 3000, size: 36, items: 9, burstN: 36, life: 5200 },
-    applause:  { pics: ["clap"], move: "clap", burst: "claps", lap: 3000, size: 34, items: 10, burstN: 16, life: 4200 },
+    balloons:  { snd: [["balloon", 0, 1, 1]], pics: ["balloon-red", "balloon-blue", "balloon-yellow"], move: "bob", burst: "flutterup", popPics: ["pop-red", "pop-blue", "pop-yellow"], lap: 3200, size: 34, items: 9, burstN: 26, life: 6500 },
+    gems:      { snd: [["gems", 0, 1, 1]], pics: ["gem-diamond", "gem-ruby", "gem-emerald"], move: "gemspin", burst: "gemfall", lap: 3000, size: 32, items: 12, burstN: 40, life: 5000 },
+    paws:      { snd: [["paws", 0, 1, 1]], pics: ["paw-dog", "paw-cat", "paw-bear"], move: "pulse", burst: "trail", lap: 3000, size: 38, items: 10, burstN: 27, life: 7000 },
+    food:      { snd: [["plops", 0, 1, 1]], pics: ["pizza", "donut", "cookie"], move: "bob", burst: "fall", lap: 3000, size: 36, items: 9, burstN: 36, life: 5200 },
+    applause:  { snd: [["applause", 0, 1, 1]], pics: ["clap"], move: "clap", burst: "claps", lap: 3000, size: 34, items: 10, burstN: 16, life: 4200 },
     // Flair Pack 5 and 6. None of these move the card or anything else on screen: only their own pictures move.
     ducks:     { pics: ["duck-classic", "duck-sailor", "duck-shades"], move: "bob", orient: "flip", center: true, scene: "ducks", lap: 3200, size: 36, items: 9, life: 5600 },
-    bees:      { pics: ["bee-classic", "bee-fuzzy", "bee-honey"], move: "buzz", orient: "face", center: true, scene: "bees", lap: 2400, size: 30, items: 12, life: 5800 },
-    ladybugs:  { pics: ["ladybug-red", "ladybug-orange", "ladybug-yellow"], move: "pulse", orient: "free", head: -90, center: true, scene: "ladybugs", lap: 3400, size: 30, items: 12, life: 6200 },
-    cranes:    { pics: ["crane-pink", "crane-blue", "crane-gold"], move: "bob", orient: "face", nat: -1, center: true, scene: "cranes", lap: 3200, size: 40, items: 9, life: 5000 },
-    fish:      { pics: ["fish-orange", "fish-blue", "fish-yellow"], move: "bob", orient: "face", center: true, scene: "fish", lap: 3000, size: 34, items: 12, life: 4800 },
-    dice:      { pics: ["die-white", "card-spade", "die-red", "card-heart"], move: "spin", center: true, scene: "dice", lap: 3000, size: 34, items: 12, life: 5400 },
+    bees:      { snd: [["buzz", 0, 1, 1], ["buzz", 800, 1.12, 0.8], ["buzz", 1700, 0.9, 0.7]], pics: ["bee-classic", "bee-fuzzy", "bee-honey"], move: "buzz", orient: "face", center: true, scene: "bees", lap: 2400, size: 30, items: 12, life: 5800 },
+    ladybugs:  { snd: [["skitter", 0, 1, 1], ["skitter", 1500, 0.9, 0.8]], pics: ["ladybug-red", "ladybug-orange", "ladybug-yellow"], move: "pulse", orient: "free", head: -90, center: true, scene: "ladybugs", lap: 3400, size: 30, items: 12, life: 6200 },
+    cranes:    { snd: [["origami", 0, 1, 1]], pics: ["crane-pink", "crane-blue", "crane-gold"], move: "bob", orient: "face", nat: -1, center: true, scene: "cranes", lap: 3200, size: 40, items: 9, life: 5000 },
+    fish:      { snd: [["splash", 0, 1.2, 0.6], ["blub", 100, 1, 1], ["blub", 1700, 1.1, 0.8], ["blub", 3200, 0.9, 0.7]], pics: ["fish-orange", "fish-blue", "fish-yellow"], move: "bob", orient: "face", center: true, scene: "fish", lap: 3000, size: 34, items: 12, life: 4800 },
+    dice:      { snd: [["swish", 250, 1, 0.8], ["swish", 530, 1.1, 0.7], ["swish", 810, 0.95, 0.7], ["rattle", 450, 1, 1], ["rattle", 1100, 1.1, 0.8], ["rattle", 1800, 0.9, 0.7]], pics: ["die-white", "card-spade", "die-red", "card-heart"], move: "spin", center: true, scene: "dice", lap: 3000, size: 34, items: 12, life: 5400 },
     shootingstars: { pics: ["shootingstar-gold", "shootingstar-ice", "shootingstar-pink"], move: "twinkle", center: true, scene: "shootingstars", lap: 2200, size: 40, items: 8, life: 4600 },
     disco:     { pics: ["disco-silver"], move: "pulse", center: true, scene: "disco", lap: 3200, size: 36, items: 9, life: 6200 },
     potions:   { pics: ["potion-red", "potion-blue", "potion-green", "wand"], move: "bob", center: true, scene: "potions", lap: 3200, size: 38, items: 10, life: 5000 },
@@ -26747,6 +26747,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const layer = document.createElement("div");
     layer.className = "flair-layer";
     reactionsPanelEl.appendChild(layer);
+    // Sounds for the plain bursts: f.snd is a list of [name, delay ms, pitch, loudness]. A sound that comes due after the burst was cancelled (layer removed) stays silent.
+    if (f.snd) f.snd.forEach(([nm, at, rate, vol]) => setTimeout(() => { if (layer.isConnected) flairSfx(nm, rate, vol); }, at));
     if (f.burst === "zap") {
       const fl = document.createElement("div");
       fl.style.cssText = "position:absolute;inset:0;background:#fff;opacity:.9;";
@@ -26914,6 +26916,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
     "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
     "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
+    "flair-hearts": "sfx/flair/hearts.flac", "flair-rainbow": "sfx/flair/rainbow.flac", "flair-coinshower": "sfx/flair/coinshower.flac", "flair-snow": "sfx/flair/snow.flac", "flair-rustle": "sfx/flair/rustle.flac", "flair-thunder": "sfx/flair/thunder.flac", "flair-blaze": "sfx/flair/blaze.flac", "flair-firework": "sfx/flair/firework.flac", "flair-flutter": "sfx/flair/flutter.flac", "flair-popper": "sfx/flair/popper.flac", "flair-bubbles": "sfx/flair/bubbles.flac", "flair-blossom": "sfx/flair/blossom.flac", "flair-marimba": "sfx/flair/marimba.flac", "flair-glow": "sfx/flair/glow.flac", "flair-balloon": "sfx/flair/balloon.flac", "flair-gems": "sfx/flair/gems.flac", "flair-paws": "sfx/flair/paws.flac", "flair-plops": "sfx/flair/plops.flac", "flair-applause": "sfx/flair/applause.flac", "flair-quack": "sfx/flair/quack.flac", "flair-splash": "sfx/flair/splash.flac", "flair-buzz": "sfx/flair/buzz.flac", "flair-skitter": "sfx/flair/skitter.flac", "flair-origami": "sfx/flair/origami.flac", "flair-blub": "sfx/flair/blub.flac", "flair-rattle": "sfx/flair/rattle.flac",
   };
   // Animation choices are independent of UI choices, including original files kept in the review.
   // The answer-reveal bell remains synthesized; zoomback now uses the selected Cozy sample.
@@ -26931,6 +26934,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     swipe: 0.85, shuffle: 0.85, "avatar-ultra": 0.85, roundwin: 0.85,
     streak: 0.85, winner: 0.85, powerup: 0.85, coins: 0.85, drumroll: 0.85,
     "flair-boing": 0.5, "flair-fire": 0.4, "flair-ice": 0.4, "flair-ufo": 0.4, "flair-lift": 0.3, "flair-disco": 0.4, "flair-pop": 0.5, "flair-sparkle": 0.35, "flair-swish": 0.3,
+    "flair-hearts": 0.4, "flair-rainbow": 0.35, "flair-coinshower": 0.35, "flair-snow": 0.4, "flair-rustle": 0.4, "flair-thunder": 0.45, "flair-blaze": 0.35, "flair-firework": 0.4, "flair-flutter": 0.4, "flair-popper": 0.45, "flair-bubbles": 0.4, "flair-blossom": 0.4, "flair-marimba": 0.4, "flair-glow": 0.35, "flair-balloon": 0.4, "flair-gems": 0.35, "flair-paws": 0.45, "flair-plops": 0.45, "flair-applause": 0.4, "flair-quack": 0.4, "flair-splash": 0.45, "flair-buzz": 0.3, "flair-skitter": 0.4, "flair-origami": 0.4, "flair-blub": 0.45, "flair-rattle": 0.5,
   };
   const activeSfx = new Set();
   let lastSfxAt = 0;

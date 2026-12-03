@@ -116,6 +116,7 @@ const SCENES = {
       const sz = c.size * rnd(1.25, 1.7), x0 = W * (i + 0.5) / N + rnd(-W * 0.03, W * 0.03), dl = 250 + i * rnd(150, 210), fall = rnd(750, 1000);
       const dir = Math.random() < 0.5 ? -1 : 1, ph = rnd(0, TAU), sway = rnd(8, 18), name = c.f.pics[i % c.f.pics.length];
       const e = k.img(name, sz), surf = restTop - sz * 0.2 + rnd(-6, 10);
+      let landed = false;
       k.add(e, (bt) => {
         if (bt >= L) return false;
         const t = bt - dl, out = fade(bt, L, 700);
@@ -123,7 +124,7 @@ const SCENES = {
         const p = clamp(t / fall), drift = dir * 0.012 * t;
         let y, rot = 0, sq = 1;
         if (p < 1) { y = -sz + (surf + sz) * p * p; rot = dir * Math.sin(p * 6 + ph) * 10; }
-        else { const s = t - fall; y = surf + Math.sin(s / 330 + ph) * 5 + 7 * Math.exp(-s / 260); rot = Math.sin(s / 520 + ph) * 6; sq = 1 + 0.12 * Math.exp(-s / 160) * Math.sin(s / 60); }
+        else { if (!landed) { landed = true; if (i % 2 === 0) c.sfx("splash", rnd(0.9, 1.15), 0.7); if (i % 3 === 1) c.sfx("quack", rnd(0.9, 1.2), 0.8); } const s = t - fall; y = surf + Math.sin(s / 330 + ph) * 5 + 7 * Math.exp(-s / 260); rot = Math.sin(s / 520 + ph) * 6; sq = 1 + 0.12 * Math.exp(-s / 160) * Math.sin(s / 60); }
         e.style.opacity = Math.min(1, t / 120) * out;
         e.style.transform = tf(x0 + drift + Math.sin(t / 700 + ph) * sway * (p < 1 ? 0.4 : 1), y, rot, dir * sq, 1 / sq);
         return true;
