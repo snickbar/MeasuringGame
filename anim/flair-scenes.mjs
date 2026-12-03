@@ -256,6 +256,7 @@ const SCENES = {
       let a = edge(), b = edge(); for (let tries = 0; tries < 8 && Math.hypot(a[0] - b[0], a[1] - b[1]) < Math.min(W, H) * 0.9; tries++) b = edge();
       const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * DEG, dl = i * rnd(120, 190), dur = len / rnd(480, 700) * 1000, trail = rnd(170, 280);
       const e = k.img(name, sz), tr = k.box(`width:${trail}px;height:${Math.round(sz * 0.2)}px;border-radius:99px;transform-origin:0 50%;background:linear-gradient(to right,transparent,${col} 70%,#fff);filter:drop-shadow(0 0 6px ${col});`);
+      c.layer.insertBefore(tr, e); // the trail sits behind the star, so the star itself is in front
       const ph = rnd(0, TAU); // the star stays upright (the trail shows where it is going)
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) { tr.style.display = "none"; return false; }

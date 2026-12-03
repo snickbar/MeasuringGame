@@ -850,10 +850,18 @@ if (location.protocol === "file:") {
   /* The coin slot: a picture (gold-rimmed). gacha-slot-metal.webp is the other option. */
   .gacha-slot { position: relative; display: block; width: 24px; height: 49px; background: url(icons/gacha-slot-gold.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
   /* The price of a pull, big, at the bottom of the panel (the corner coins sit either side of it). */
-  #gacha-cost { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; min-height: 34px;
-    font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1; color: #fff;
+  #gacha-cost { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px;
+    font-family: 'Fredoka', sans-serif; font-weight: 700; line-height: 1; color: #fff;
     text-shadow: -1.5px -1.5px 0 #4b0d0c, 1.5px -1.5px 0 #4b0d0c, -1.5px 1.5px 0 #4b0d0c, 1.5px 1.5px 0 #4b0d0c, 0 -1.5px 0 #4b0d0c, 0 1.5px 0 #4b0d0c, -1.5px 0 0 #4b0d0c, 1.5px 0 0 #4b0d0c; }
-  #gacha-cost img { width: 30px; height: 30px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  /* Coins toward the next pull: the gold bar fills as coins are earned and turns green once a pull is affordable. The pull button above stays the button. */
+  #gacha-meter { position: relative; width: calc(100% - 100px); height: 30px; box-sizing: border-box; border: 3px solid #f2c75a; border-radius: 99px;
+    background: linear-gradient(180deg, #5e1714, #7d211c); box-shadow: inset 0 3px 6px rgba(0,0,0,.5), 0 2px 0 #a8741f; }
+  #gacha-meter-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: linear-gradient(180deg, #ffe27a, #f3b51f); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); transition: width .35s ease-out; }
+  #gacha-meter.ready #gacha-meter-fill { background: linear-gradient(180deg, #9be86a, #3fae2f); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 10px rgba(155,232,106,.8); }
+  #gacha-meter-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; white-space: nowrap; font-size: 16px; }
+  #gacha-meter-text img { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  #gacha-pity { min-height: 16px; font-size: 14px; font-weight: 600; color: #ffe9a6; }
+  #gacha-pity:empty { display: none; }
   /* Only problems show under the panel ("Not enough coins!"); progress and success messages are gone, the reveal card says it all. */
   #gacha-status:not(.error) { display: none; }
   .gacha-cat.done { opacity: .65; filter: grayscale(.6); }
@@ -5158,7 +5166,10 @@ if (location.protocol === "file:") {
         <button type="button" class="gacha-cat" data-cat="board"><span class="gacha-cat-name">Boards</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
         <button type="button" class="gacha-cat" data-cat="scene"><span class="gacha-cat-name">Scenes</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
       </div>
-      <div id="gacha-cost"><img src="icons/coin-v2.webp" alt=""><span id="gacha-cost-text"></span></div>
+      <div id="gacha-cost">
+        <div id="gacha-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Coins toward the next pull"><i id="gacha-meter-fill"></i><span id="gacha-meter-text"><img src="icons/coin-v2.webp" alt=""><span id="gacha-cost-text"></span></span></div>
+        <div id="gacha-pity"></div>
+      </div>
     </div>
     <div id="ad-meter-card" class="ad-meter-card">
       <div class="am-text">
@@ -18680,6 +18691,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // button while a pull is still playing out. Without this, spamming the
   // button let multiple pulls' machine/capsule animations run concurrently.
   let gachaPullInProgress = false;
+  // The coin meter under the machine: coins toward the next pull, "N pulls ready" once one is affordable, and how far the Ultra guarantee is.
+  function renderGachaMeter() {
+    const meter = document.getElementById("gacha-meter"), coins = Math.max(0, myProfile.coins | 0);
+    const pulls = Math.floor(coins / GACHA_COST), extra = coins % GACHA_COST, ready = pulls > 0;
+    document.getElementById("gacha-meter-fill").style.width = (ready ? 100 : (coins / GACHA_COST) * 100) + "%";
+    meter.classList.toggle("ready", ready);
+    meter.setAttribute("aria-valuenow", String(ready ? 100 : coins));
+    document.getElementById("gacha-cost-text").textContent = ready
+      ? (extra ? `${pulls} ready \u00b7 ${extra} to next` : `${pulls} pull${pulls === 1 ? "" : "s"} ready`)
+      : `${coins} / ${GACHA_COST}`;
+    const pity = document.getElementById("gacha-pity"), left = GACHA_PITY - (myProfile.pityPulls | 0);
+    const ultraLeft = GACHA_CATEGORIES.some((c) => gachaPool(c).some((id) => itemTier(c, id) === "ultra"));
+    pity.textContent = !ultraLeft ? "" : left <= 1 ? "Your next pull is a sure Ultra!" : `Sure Ultra in ${left} pulls`;
+  }
   function renderGachaScreen() {
     const anyLocked = gachaAnyRemaining();
     if (!gachaPullInProgress) {
@@ -18698,7 +18723,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
 
-    document.getElementById("gacha-cost-text").textContent = `${GACHA_COST} coins`;
+    renderGachaMeter();
     // One pill per category, each saying how many are still in the machine.
     gachaCatRowEl.querySelectorAll(".gacha-cat").forEach((b) => {
       const left = gachaRemaining(b.dataset.cat);
