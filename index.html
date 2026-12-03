@@ -26460,7 +26460,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const end = () => { // when it finishes, or when the player taps to cancel it: remove everything this preview drew
       clearTimeout(burstTimer); clearTimeout(endTimer); stopTap();
       document.querySelectorAll(".flair-layer").forEach((l) => { if (!before.has(l)) l.remove(); });
-      card.remove(); flairPreviewBusy = false;
+      card.remove(); flairPreviewBusy = false; stopAllSfx();
     };
     const endTimer = setTimeout(end, drumMs + Math.max(2500, f.life || 0) + 300);
     stopTap = cancelOnTap(end);
@@ -26468,8 +26468,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // The newer flair bursts. They fill the whole screen (the layer is fixed over the viewport), centred on the winner's card.
   // Each particle's position is a function of time, so a longer "life" simply lasts longer. Returns true when it handled the flair.
+  // A sound for a flair scene (name, pitch, loudness 0..1). Many can ask at once (a pile of bounces), so each sound is spaced out and only a few play together.
+  const flairSfxLast = {};
+  function flairSfx(name, rate = 1, vol = 1) {
+    const now = performance.now(); if (now - (flairSfxLast[name] || 0) < 45 || activeSfx.size > 14) return;
+    flairSfxLast[name] = now; sfx("flair-" + name, null, rate, vol);
+  }
   function flairBurstNew(layer, f, li, r, cx, cy) {
-    if (f.scene) return runFlairScene(f.scene, { layer, W: window.innerWidth, H: window.innerHeight, cx, cy, r, size: f.size, f, pic: flairPic });
+    if (f.scene) return runFlairScene(f.scene, { layer, W: window.innerWidth, H: window.innerHeight, cx, cy, r, size: f.size, f, pic: flairPic, sfx: flairSfx });
     const b = f.burst;
     if (!["spiral", "zigzag", "show", "fall", "coinfall", "flutterup", "linger", "bubbleup", "glide", "rows", "trail", "claps", "gemfall"].includes(b)) return false;
     const W = window.innerWidth, H = window.innerHeight, L = f.life || 3000, N = f.burstN, size = f.size;
@@ -26905,6 +26911,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     emoji: "sfx/crisp/emoji.flac",
     start: "sfx/start.mp3",
     powerup: "sfx/reviewed/powerup.flac",
+    // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
+    "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
+    "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
   };
   // Animation choices are independent of UI choices, including original files kept in the review.
   // The answer-reveal bell remains synthesized; zoomback now uses the selected Cozy sample.
@@ -26921,10 +26930,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "shield-block": .65, "ocean-splash": .4, "ocean-flutter": .4, "podium-thud": 0.8, "bluff-thud": 1, "bluff-thud-2": 1, tick: 1, count: 0.9, timesup: 0.8, join: 0.8, leave: 0.7, emoji: 0.7,
     swipe: 0.85, shuffle: 0.85, "avatar-ultra": 0.85, roundwin: 0.85,
     streak: 0.85, winner: 0.85, powerup: 0.85, coins: 0.85, drumroll: 0.85,
+    "flair-boing": 0.5, "flair-fire": 0.4, "flair-ice": 0.4, "flair-ufo": 0.4, "flair-lift": 0.3, "flair-disco": 0.4, "flair-pop": 0.5, "flair-sparkle": 0.35, "flair-swish": 0.3,
   };
   const activeSfx = new Set();
   let lastSfxAt = 0;
-  function sfx(name, onEnded, rate) {
+  function sfx(name, onEnded, rate, vol) {
     lastSfxAt = Date.now();
     if (!audioLifecycle.canPlay()) return;
     if (["tick","count","timesup","drumroll","drumroll-end"].includes(name) && !gameplayAudioVisible()) return;
@@ -26933,7 +26943,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!file) return;
     try {
       const node = new Audio(file);
-      node.volume = (SFX_VOLUME[name] ?? 0.6) * (1);
+      node.volume = Math.min(1, (SFX_VOLUME[name] ?? 0.6) * (vol ?? 1));
       if (rate && rate !== 1) { try { node.preservesPitch = false; node.webkitPreservesPitch = false; node.mozPreservesPitch = false; node.playbackRate = rate; } catch (e) { /* ignore */ } }
       activeSfx.add(node);
       const after = onEnded && audioLifecycle.guard(onEnded);

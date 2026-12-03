@@ -280,9 +280,10 @@ const SCENES = {
       const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * DEG, dl = i * rnd(120, 190), dur = len / rnd(480, 700) * 1000, trail = rnd(170, 280);
       const e = k.img(name, sz), tr = k.box(`width:${trail}px;height:${Math.round(sz * 0.2)}px;border-radius:99px;transform-origin:0 50%;background:linear-gradient(to right,transparent,${col} 70%,#fff);filter:drop-shadow(0 0 6px ${col});`);
       c.layer.insertBefore(tr, e); // the trail sits behind the star, so the star itself is in front
-      const ph = rnd(0, TAU); // the star stays upright (the trail shows where it is going)
+      const ph = rnd(0, TAU); let said = false; // the star stays upright (the trail shows where it is going)
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) { tr.style.display = "none"; return false; }
+        if (!said) { said = true; if (i % 2 === 0) c.sfx("swish", rnd(0.85, 1.2), 0.8); }
         const p = t / dur, x = a[0] + dx * p, y = a[1] + dy * p, o = Math.min(1, p * 10) * fade(p, 1, 0.06);
         e.style.opacity = o; e.style.transform = tf(x, y, Math.sin(t / 160 + ph) * 12, 1);
         tr.style.opacity = o; tr.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) translate(${-trail}px, ${-sz * 0.1}px)`;
@@ -302,13 +303,14 @@ const SCENES = {
     for (let i = 0; i < N; i++) {
       const name = f.pics[i % f.pics.length], sz = c.size * rnd(3.5, 4.6), e = k.img(name, sz), dir = i % 2 === 0 ? 1 : -1, fire = name !== "dragon-blue", blobs = fire ? jets.fire : jets.ice;
       const speed = rnd(300, 400), dur = (W + sz * 2) / speed * 1000, dl = i * rnd(330, 520), y0 = rnd(H * 0.14, H * 0.76), amp = rnd(30, 60), cyc = rnd(0.7, 1.3), ph = rnd(0, TAU);
-      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextSpray = 0; endAt = Math.max(endAt, dl + dur);
+      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextSpray = 0, breathed = false; endAt = Math.max(endAt, dl + dur);
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) return false;
         const p = t / dur, x = sx0 + (sx1 - sx0) * p, y = y0 + Math.sin(p * TAU * cyc + ph) * amp + Math.sin(t / 130) * 4;
         const vy = Math.cos(p * TAU * cyc + ph) * amp * TAU * cyc / (dur / 1000), o = faceSide(dir * speed, vy, 1), rot = o.rot * 0.6; // drawn facing right
         e.style.opacity = Math.min(1, p * 10) * fade(p, 1, 0.05);
         e.style.transform = tf(x, y, rot, o.sx, 1);
+        if (!breathed && p > 0.05) { breathed = true; c.sfx(fire ? "fire" : "ice", rnd(0.92, 1.08), 0.9); }
         if (bt >= nextSpray && p > 0.02 && p < 0.97) { // the jet: soft puffs every instant, thrown forward from the mouth in a widening cone, plus sharp bits
           nextSpray = bt + 20;
           const r = rot / DEG, fx = dir * Math.cos(r), fy = dir * Math.sin(r); // the way the dragon faces
@@ -364,7 +366,10 @@ const SCENES = {
       const b = { e, d, dl, x: cx, y: cy, vx: rnd(-760, 760), vy: -rnd(700, 1900), rot: rnd(0, 360), w: rnd(-300, 300), bounce: rnd(0.8, 0.9), hit: -1e9, nx: 0, ny: 1, amt: 0, last: null, born: false };
       balls.push(b);
     }
-    const squash = (b, bt, nx, ny, speed) => { b.hit = bt; b.nx = nx; b.ny = ny; b.amt = clamp(speed / 1600, 0.06, 0.3); };
+    const squash = (b, bt, nx, ny, speed) => {
+      b.hit = bt; b.nx = nx; b.ny = ny; b.amt = clamp(speed / 1600, 0.06, 0.3);
+      if (speed > 200) c.sfx("boing", clamp(70 / b.d, 0.8, 1.3) * rnd(0.95, 1.06), clamp(speed / 1500, 0.2, 1)); // a heavier hit is louder; a bigger ball is lower
+    };
     balls.forEach((b) => k.add(b.e, (bt) => {
       if (bt >= L) return false;
       const t = bt - b.dl; if (t < 0) { b.e.style.opacity = 0; b.last = bt; return true; }
@@ -407,6 +412,7 @@ const SCENES = {
   // One big disco ball is lowered from the top on a pole, spins, and throws glittering light all around in the same spinning pattern.
   disco(c, k) {
     const { W, H, f } = c, L = f.life, bs = Math.min(W * 0.5, 250), cxB = W / 2, restY = H * 0.3, downMs = 1000, upAt = L - 1000;
+    let beat = false; k.add(k.box(""), (bt) => { if (!beat && bt > 250) { beat = true; c.sfx("disco", 1, 1); } return bt < 400; });
     const pole = k.box(`width:6px;height:${H}px;transform-origin:50% 100%;background:linear-gradient(90deg,#8c929c,#f4f6fa 45%,#8c929c);border-radius:3px;box-shadow:0 0 6px #0005;`);
     const frames = [1, 2, 3, 4].map((n) => k.img(`disco-spin-${n}`, bs * 0.85)), ball = frames[0], glow = k.box(`width:${bs * 2.1}px;height:${bs * 2.1}px;border-radius:50%;background:radial-gradient(circle,#ffffffaa,#ffffff33 35%,transparent 65%);`);
     c.layer.insertBefore(glow, ball);
@@ -464,15 +470,16 @@ const SCENES = {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; last = bt; return true; }
         if (popped) return false;
         const dt = Math.min(0.04, (bt - last) / 1000); last = bt; vy += 1250 * dt; x += vx * dt; y += vy * dt; rot += vr * dt;
-        if (vy >= 0) { popped = true; puff(c, k, x, y, cols[name], bt, 22, 230); return false; }
+        if (vy >= 0) { popped = true; puff(c, k, x, y, cols[name], bt, 22, 230); c.sfx("pop", name === "potion-blue" ? 1.2 : name === "potion-green" ? 1 : 0.88, 0.9); return false; }
         e.style.opacity = Math.min(1, t / 80); e.style.transform = tf(x, y, rot, 1); return true;
       });
     }
     // The wand rises from the bottom of the screen and waves left and right, pivoting at the end of its handle, throwing sparkles from the star.
     const ww = Math.min(W * 0.42, 170), wh = ww * 256 / 184, wand = k.img("wand", ww), wDl = 350, wDur = 3400, px0 = W * (0.5 + rnd(-0.12, 0.12));
-    wand.style.transformOrigin = "0 0"; let nextSpark = 0;
+    wand.style.transformOrigin = "0 0"; let nextSpark = 0, shimmered = false;
     k.add(wand, (bt) => {
       const t = bt - wDl; if (t < 0) { wand.style.opacity = 0; return true; } if (t > wDur) return false;
+      if (!shimmered) { shimmered = true; c.sfx("sparkle", 1, 0.9); }
       const rise = easeOut(clamp(t / 650)) * (1 - ease(clamp((t - (wDur - 550)) / 550)));
       const py = H + wh * 0.35 - (wh * 0.35 + 6) * rise, a = -35 + Math.sin(Math.max(0, t - 500) / 330) * 42 * clamp((t - 300) / 500); // degrees: the wand is drawn leaning right, so -35 is upright
       wand.style.opacity = 1;
@@ -497,7 +504,8 @@ const SCENES = {
     const poly = svg.querySelector("#fw-beam-poly"), ufo = k.img("ufo-green", us);
     const uy = (bt) => bt < downMs ? -us + (restY + us) * easeOut(bt / downMs) : bt > leaveAt ? restY - (restY + us) * ease(clamp((bt - leaveAt) / 1000)) * 1.1 : restY + Math.sin((bt - downMs) / 400) * 6;
     const beamOn = (bt) => clamp((bt - 1200) / 400) * fade(bt, L - 1600, 500);
-    k.add(ufo, (bt) => { if (bt >= L) return false; ufo.style.opacity = 1; ufo.style.transform = tf(ux, uy(bt), Math.sin(bt / 500) * 3, 1); return true; });
+    let hummed = false;
+    k.add(ufo, (bt) => { if (bt >= L) return false; if (!hummed) { hummed = true; c.sfx("ufo", 1, 1); } ufo.style.opacity = 1; ufo.style.transform = tf(ux, uy(bt), Math.sin(bt / 500) * 3, 1); return true; });
     k.add(svg, (bt) => {
       if (bt >= L) return false; const o = beamOn(bt), y = uy(bt) + us * 0.28, tw = us * 0.16, bw = us * 0.62;
       svg.style.opacity = o * (0.8 + 0.2 * Math.sin(bt / 90));
@@ -506,6 +514,7 @@ const SCENES = {
     // Three little aliens (full body, facing us) walk in from the sides to the beam and are lifted into the ship.
     const aliens = [["alien-body-green", 0.602], ["alien-body-purple", 0.648], ["alien-body-blue", 0.375]], ah = c.size * 2.3;
     aliens.forEach(([name, ratio], i) => {
+      let lifted = false;
       const aw = ah * ratio, e = k.img(name, aw), side = i === 1 ? 1 : -1, x0 = side < 0 ? -aw : W + aw, dl = 1000 + i * 700, speed = 150, targetX = ux + (i - 1) * 24, walkMs = Math.abs(x0 - targetX) / speed * 1000, liftMs = 1300;
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (bt >= L) return false;
@@ -513,6 +522,7 @@ const SCENES = {
         const feet = ground - ah / 2; // the centre of the picture while the feet are on the ground
         if (t < walkMs) { const p = t / walkMs, x = x0 + (targetX - x0) * p; e.style.transform = tf(x, feet - Math.abs(Math.sin(t / 130)) * 9, Math.sin(t / 130) * 5, 1); return true; }
         const q = (t - walkMs) / liftMs; if (q >= 1) return false; // gone into the ship
+        if (!lifted) { lifted = true; c.sfx("lift", 0.9 + i * 0.12, 0.9); }
         const y1 = uy(bt) + us * 0.3, y = feet + (y1 - feet) * ease(q), s = 1 - 0.8 * q;
         e.style.opacity = 1 - clamp((q - 0.8) / 0.2);
         e.style.transform = tf(targetX + Math.sin(q * 12) * 8 * (1 - q), y, Math.sin(q * 9) * 14 * (1 - q * 0.5), s); return true;
@@ -523,6 +533,7 @@ const SCENES = {
 
 export function runFlairScene(name, c) {
   const scene = SCENES[name]; if (!scene) return false;
+  if (!c.sfx) c.sfx = () => {};
   const k = kit(c); scene(c, k); k.run(); return true;
 }
 export const FLAIR_SCENE_NAMES = Object.keys(SCENES);
