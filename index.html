@@ -8010,7 +8010,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     close.type = "button"; close.textContent = "Close";
     close.addEventListener("click", () => ov.remove());
     ov.querySelector(".cosm-pv-btns").appendChild(close);
-    ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+    ov.addEventListener("click", (e) => { if (!e.target.closest("button")) ov.remove(); }); // a tap anywhere closes it
   }
   function renderHomeRows(container) {
     if (!container) return;
@@ -8118,7 +8118,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     close.type = "button"; close.textContent = "Close";
     close.addEventListener("click", () => ov.remove());
     ov.querySelector(".cosm-pv-btns").appendChild(close);
-    ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+    ov.addEventListener("click", (e) => { if (!e.target.closest("button")) ov.remove(); }); // a tap anywhere closes it
   }
   // The real question card is borrowed for the preview (so every board animates exactly as in a game) and put back on close.
   function openBoardPreview(id, label) {
@@ -8171,7 +8171,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ov.remove();
     };
     close.addEventListener("click", done);
-    ov.addEventListener("click", (e) => { if (e.target === ov) done(); });
+    ov.addEventListener("click", (e) => { if (!e.target.closest("button")) done(); }); // a tap anywhere closes it
     const btns = ov.querySelector(".cosm-pv-btns");
     btns.appendChild(replay); btns.appendChild(close);
     play();
@@ -26429,8 +26429,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     requestAnimationFrame(frame);
   }
   // Shop previews: play a reaction, or a whole flair (orbit, then burst), on a stand-in card in the middle of the screen.
+  // While a Style-section preview plays, a tap anywhere on the screen cancels it (the tap does nothing else). Returns a function that stops listening.
+  function cancelOnTap(cancel) {
+    let timer = 0;
+    const onClick = (e) => { e.preventDefault(); e.stopPropagation(); stop(); cancel(); };
+    const stop = () => { clearTimeout(timer); document.removeEventListener("click", onClick, true); };
+    timer = setTimeout(() => document.addEventListener("click", onClick, true), 60); // not the tap that started the preview
+    return stop;
+  }
   function previewReaction(emoji) {
     renderReactionBubble({ playerId: "__preview__", emoji, previewAt: { x: window.innerWidth / 2, y: window.innerHeight / 2 } });
+    const stop = cancelOnTap(clearReactionBubbles);
+    setTimeout(stop, rxLifeMs(emoji) + 600);
   }
   let flairPreviewBusy = false;
   function previewFlair(flairId) {
@@ -26440,11 +26450,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     card.textContent = currentName || "Player";
     card.style.cssText = "position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:200px;height:84px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#fffaf0;border:4px solid #d9a441;box-shadow:0 6px 18px rgba(0,0,0,.25);font:700 20px 'Fredoka',sans-serif;color:#5a4a3a;pointer-events:none;";
     reactionsPanelEl.appendChild(card);
-    const drumMs = flairDrumMs(), f = FLAIRS[flairId];
+    const drumMs = flairDrumMs(), f = FLAIRS[flairId], before = new Set(document.querySelectorAll(".flair-layer"));
     playSound("drumroll");
     flairOrbit(card, flairId, drumMs);
-    setTimeout(() => { flairBurst(card, flairId); playSound("roundwin"); }, drumMs);
-    setTimeout(() => { card.remove(); flairPreviewBusy = false; }, drumMs + Math.max(2500, f.life || 0) + 300);
+    let stopTap = () => {};
+    const burstTimer = setTimeout(() => { flairBurst(card, flairId); playSound("roundwin"); }, drumMs);
+    const end = () => { // when it finishes, or when the player taps to cancel it: remove everything this preview drew
+      clearTimeout(burstTimer); clearTimeout(endTimer); stopTap();
+      document.querySelectorAll(".flair-layer").forEach((l) => { if (!before.has(l)) l.remove(); });
+      card.remove(); flairPreviewBusy = false;
+    };
+    const endTimer = setTimeout(end, drumMs + Math.max(2500, f.life || 0) + 300);
+    stopTap = cancelOnTap(end);
   }
 
   // The newer flair bursts. They fill the whole screen (the layer is fixed over the viewport), centred on the winner's card.
