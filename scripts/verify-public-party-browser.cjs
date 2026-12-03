@@ -105,12 +105,20 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
    await evaluate(`window.__publicSeed('publicViews/rooms/'+${JSON.stringify(prior.code)},${JSON.stringify(prior.state)});document.getElementById('hud-sub-toolbar').classList.add('active');document.getElementById('bottom-toolbar').classList.add('active')`);await wait(100);
    assert(await evaluate('!document.getElementById("hud-sub-toolbar").classList.contains("active")&&!document.getElementById("bottom-toolbar").classList.contains("active")'),'Late updates cannot restore game controls over Home');
    await screenshot('online-left-'+button+'-'+width+'.png');
+   if(button==='toolbar-home-btn') {
+     assert(await evaluate('!!window.__onlineTest.api.saved()'),'Home keeps a resume marker while a friend is playing');
+     await evaluate('window.__onlineTest.classic()');await wait(200);
+     await evaluate('document.getElementById("classic-online").click()');await wait(500);
+     assert.equal(await evaluate('window.__onlineTest.code()'),prior.code,'Resume reclaims original game');
+     assert(await evaluate('document.querySelectorAll(".score-card .player-frame-art").length>=1'),'Resumed player keeps equipped frame');
+     await evaluate('window.__onlineServer.leaveFriend()');await wait(100);
+     continue;
+   }
    await evaluate('window.__onlineTest.join()');await wait(200);
    await evaluate('document.querySelector("[data-online=ready]").click()');await wait(100);
    await evaluate('window.__onlineServer.advance(3100)');await wait(200);
    assert.equal(await evaluate('window.__onlineTest.state().phase'),'question','A new online match starts normally after leaving');
  }
- await evaluate('window.__onlineServer.leaveFriend()');
  for(let i=0;i<200&&await evaluate('window.__onlineTest.state().phase!=="final"');i++) {
    await evaluate('window.__onlineServer.advance(5000)');await wait(35);
  }

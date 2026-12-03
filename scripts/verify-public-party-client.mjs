@@ -30,3 +30,11 @@ try {
  finishLeave(new Response(JSON.stringify({result:{code:'O_000000000000000001'}})));await leaving;
 }finally{globalThis.setInterval=realInterval;globalThis.clearInterval=realClear;}
 console.log('Public Party leave: late heartbeat cannot replace Home with a closed-room screen.');
+const old={code:'O_000000000000000001',playerId:'p_test',seenAt:Date.now()-3600000};
+saved.set('mg_public_party',JSON.stringify(old));assert.equal(ready.saved().code,old.code,'local age cannot expire a server-held seat');
+const resumable=createPublicParty({app:{options:{projectId:'demo'}},auth:{authStateReady:async()=>{},currentUser:user},room:()=>old.code,seat:()=>old.playerId,question:()=>null});
+globalThis.fetch=async()=>new Response(JSON.stringify({result:{...old,canRejoin:true}}));
+assert.equal((await resumable.leave()).canRejoin,true);assert(resumable.saved(),'Home preserves resumable seat');
+globalThis.fetch=async(_,options)=>{assert.equal(JSON.parse(options.body).data.resumeCode,old.code);return new Response(JSON.stringify({error:{status:'FAILED_PRECONDITION',message:'That online game has ended.'}}),{status:400});};
+await assert.rejects(resumable.join({},old.code),/ended/);assert.equal(resumable.saved(),null,'expired server reservation clears local marker');
+console.log('Public Party saved seats: server-authoritative expiry, Home reservation and targeted resume passed.');

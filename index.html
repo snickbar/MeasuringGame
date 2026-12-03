@@ -14717,7 +14717,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   teamvteamContentEl.addEventListener("click", (e) => {
     if (e.target.closest("#classic-online")) { activateButton(e.target.closest("#classic-online"),()=>{
-      if (onlineParty.saved()) { void joinOnlineParty().catch(error=>showAchToast(error.message)); return; }
+      if (onlineParty.saved()) { void joinOnlineParty().catch(error=>{openClassicInfo();showAchToast(error.message);}); return; }
       pendingOnlineParty=true; pendingRoomCode=null; pendingSettings={mode:"classic",publicMatch:true};
       showNameAvatarScreen("online"); joinLobbyBtn.textContent="Play Online";
     }); return; }
@@ -21491,7 +21491,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // One-tap shortcut from "Last game" — bypasses the code/name/avatar screens
   // entirely and rejoins under the remembered name/avatar.
   async function rejoinRoom(code) {
-    if (onlineParty.owns("rooms/"+code)) { try { await joinOnlineParty(); } catch(e) { showAchToast(e.message); } return; }
+    if (onlineParty.owns("rooms/"+code)) { try { await joinOnlineParty(code); } catch(e) { showAchToast(e.message); } return; }
     if (!currentName) {
       joinStatusEl.textContent = "Set a default name in Settings first, or join manually below.";
       return;
@@ -27312,9 +27312,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   let roomUnsub = null, reactionsUnsub = null; // so stepping out of a room can stop listening to it
   let lastRoomSig = null; // the room (minus reactions) as of the last full render
-  async function joinOnlineParty() {
-    const result=await onlineParty.join({name:currentName,avatar:currentAvatar||defaultAvatarId(),lvl:avatarLevel(currentAvatar),
-      playerFrame:equippedPlayerFrame(),avatarColor:equippedAvatarColor(),avatarSticker:equippedAvatarSticker(),avatarAura:equippedAvatarAura()});
+  async function joinOnlineParty(resumeCode=null) {
+    const target=resumeCode||onlineParty.saved()?.code||null;
+    let result;
+    try { result=await onlineParty.join({name:currentName,avatar:currentAvatar||defaultAvatarId(),lvl:avatarLevel(currentAvatar),
+      playerFrame:equippedPlayerFrame(),avatarColor:equippedAvatarColor(),avatarSticker:equippedAvatarSticker(),avatarAura:equippedAvatarAura()},target); }
+    catch(error){if(target&&error.code==='FAILED_PRECONDITION')removeRecentRoom(target);throw error;}
     ALL_SCREEN_ELS.forEach(el=>el.classList.remove("active")); overlayReturnScreen=null; syncOverlayReturnFlag();
     currentRoomCode=result.code; currentPlayerId=result.playerId; isHost=false;
     addRecentRoom(result.code,result.playerId); startHudTicker(); watchRoom(result.code); watchReactions(result.code); onlineParty.start();
@@ -27323,14 +27326,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (leavingGame) return;
     const code=currentRoomCode;
     leavingGame=true; // Silence room updates before the server removes our membership.
-    try { await onlineParty.leave(); }
+    let departure;
+    try { departure=await onlineParty.leave(); }
     catch(error) {
       leavingGame=false;
       if(currentRoomCode===code) watchRoom(code);
       throw error;
     }
     cancelRevealEffects(); stopAnimation(); clearReactionBubbles();
-    removeRecentRoom(code); detachRoom();
+    if(!departure?.canRejoin)removeRecentRoom(code);
+    detachRoom();
     await goHomeNow();
   }
   function renderOnlineLobby(data) {

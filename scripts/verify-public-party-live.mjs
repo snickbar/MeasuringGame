@@ -22,8 +22,12 @@ try {
  assert.equal(Object.keys(room.players).length,5);assert.equal(room.players[one.playerId].playerFrame,24);
  await call(a,'guess',{value:7,questionKey:room.currentQuestion.powerupKey});
  assert.equal((await read(b)).guesses[one.playerId],7);
- await call(a,'leave');a.left=true;await call(b,'tick');
+ const departure=await call(a,'leave');a.left=true;assert.equal(departure.canRejoin,true);await call(b,'tick');
  room=await read(b);assert.equal(room.players[one.playerId].isBot,true);assert.equal(room.players[one.playerId].playerFrame,24);
+ assert.equal((await read(a)).phase,'question','reserved seat can still read its game');
+ const resumed=await call(a,'join',{resumeCode:a.code,player:{name:'ShouldNotReplace',avatar:'av05'}});a.left=false;
+ assert.equal(resumed.playerId,one.playerId);assert.equal(resumed.code,one.code);
+ const returned=await read(a);assert.equal(returned.players[one.playerId].name,'OnlineCheck');assert.equal(returned.players[one.playerId].playerFrame,24);assert.equal(returned.guesses[one.playerId],7);assert.equal(returned.players[one.playerId].isBot,true,'current question stays with bot');
  if(process.env.PUBLIC_BOT_LIVE_TEST==='1') {
    const botIds=Object.keys(room.players).filter(id=>room.players[id].isBot&&id!==one.playerId);
    for(let i=0;i<28&&botIds.filter(id=>room.guesses?.[id]!==undefined).length<2;i++) {

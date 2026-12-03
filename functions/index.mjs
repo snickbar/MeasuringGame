@@ -43,6 +43,7 @@ export const publicParty=onCall({region:'us-central1',maxInstances:4,timeoutSeco
   if(!request.auth) throw new HttpsError('unauthenticated','Please reconnect and try again.');
   const data=request.data||{};
   if(!actions.has(data.action)) throw new HttpsError('invalid-argument','Unknown online action.');
+  if(data.resumeCode!==undefined&&!/^O_[a-f0-9]{18}$/.test(data.resumeCode)) throw new HttpsError('invalid-argument','Invalid saved online game.');
   if(JSON.stringify(data).length>2500) throw new HttpsError('invalid-argument','Request is too large.');
   // Anonymous identities are real signed Firebase identities, not a supplied device ID.
   const now=Date.now(), uid=request.auth.uid, join=data.action==='join';

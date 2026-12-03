@@ -235,7 +235,7 @@
       ".write": false,
       "rooms": {
         "$room": {
-          ".read": "auth != null && root.child('publicMatchState/games').child($room).child('members').child(auth.uid).child('seat').isString() && root.child('publicMatchState/games').child($room).child('members').child(auth.uid).child('left').val() !== true"
+          ".read": "auth != null && root.child('publicMatchState/games').child($room).child('members').child(auth.uid).child('seat').isString() && (root.child('publicMatchState/games').child($room).child('members').child(auth.uid).child('left').val() !== true || (root.child('publicMatchState/games').child($room).child('members').child(auth.uid).child('canRejoin').val() === true && root.child('publicMatchState/games').child($room).child('room/phase').isString() && root.child('publicMatchState/games').child($room).child('room/phase').val().matches(/^(countdown|question|answers|animation|reveal|summary)$/)))"
         }
       }
     }

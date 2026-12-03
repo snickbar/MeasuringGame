@@ -11,6 +11,11 @@ const phases = ['questionEndsAt','graceEndsAt','answersEndsAt','countdownEndsAt'
 const copy = value => structuredClone(value);
 const humans = game => Object.values(game.members || {}).filter(m => !m.left);
 const active = (game, now) => humans(game).filter(m => now - m.seenAt < LEASE_MS);
+const inProgress = game => ['countdown','question','answers','animation','reveal','summary'].includes(game.room.phase);
+const ownsReturnableSeat = (game,uid) => {
+  const member=game?.members?.[uid];
+  return !!(member&&game.room.players?.[member.seat]&&(!member.left||inProgress(game)&&humans(game).length));
+};
 const error = message => { throw new Error(message); };
 const randomPick = (xs, random) => xs[Math.min(xs.length - 1, Math.floor(random() * xs.length))];
 function hydrate(game,deps) {
@@ -85,14 +90,18 @@ function step(game, now) {
   for(const [id,reaction] of Object.entries(r.reactions||{})) if(now-reaction.sentAt>2000) delete r.reactions[id];
   for(const m of humans(game)) if(now-m.seenAt>=LEASE_MS && r.players[m.seat]) {
     if(!m.disconnectedAt) m.disconnectedAt=m.seenAt+LEASE_MS;
-    if(now-m.disconnectedAt>=RECONNECT_MS) m.left=true;
     const takeover=!r.players[m.seat].isBot;
     r.players[m.seat].isBot=true;
     if(takeover||!game.botAt[m.seat]) scheduleBotTurn(game,m.seat,r.phase,now);
   }
   if(!humans(game).length) return false;
   if(!active(game,now).length) {
-    if(!r.paused) { r.paused=true; r.pausedAt=Math.min(now,...humans(game).map(m=>m.seenAt+LEASE_MS)); }
+    if(!r.paused) {
+      r.paused=true;
+      // The grace starts when the LAST human goes away, even if someone else
+      // has been absent for much longer while a friend kept playing.
+      r.pausedAt=Math.min(now,Math.max(...Object.values(game.members).map(m=>m.left?(m.leftAt||m.seenAt):m.seenAt+LEASE_MS)));
+    }
     return now-r.pausedAt<RECONNECT_MS;
   }
   if(r.paused) {
@@ -162,8 +171,11 @@ export function reduceParty(input, uid, request, now, deps) {
     hydrate(g,deps);
     if(!step(g,now)) delete state.games[code];
   }
-  let game=Object.values(state.games).find(g=>g.members?.[uid]&&!g.members[uid].left), result;
+  let game=request.action==='join'&&request.resumeCode
+    ? (ownsReturnableSeat(state.games[request.resumeCode],uid)?state.games[request.resumeCode]:null)
+    : Object.values(state.games).find(g=>request.action==='join'?ownsReturnableSeat(g,uid):g.members?.[uid]&&!g.members[uid].left), result;
   if(request.action==='join') {
+    if(request.resumeCode&&!game) error('That online game has ended. Start a new online game.');
     if(!game) {
       game=Object.values(state.games).find(g=>g.room.phase==='waiting'&&!g.room.paused&&now<g.room.lobbyEndsAt&&humans(g).length<5);
       if(!game) {
@@ -181,7 +193,7 @@ export function reduceParty(input, uid, request, now, deps) {
     }
   } else if(!game) error('This online game has closed. Join a new game.');
   const m=game.members[uid], r=game.room;
-  if(m.disconnectedAt && now-m.disconnectedAt>=RECONNECT_MS) error('Your return window has ended. Join a new game.');
+  if(request.action==='join') { m.left=false; m.canRejoin=false; delete m.leftAt; }
   m.seenAt=now;
   if(r.players[m.seat].isBot && !m.left) m.pendingReturn=true;
   if(r.phase==='waiting') { r.players[m.seat].isBot=false; m.pendingReturn=false; m.disconnectedAt=null; }
@@ -212,9 +224,13 @@ export function reduceParty(input, uid, request, now, deps) {
     if(now-(m.reactionAt||0)<1200) error('Please wait a moment.'); m.reactionAt=now;
     r.reactions ||= {}; r.reactions['r_'+now+'_'+m.seat]={emoji:key,sentAt:now,playerId:m.seat,name:r.players[m.seat].name};
   }
-  if(request.action==='leave') { m.left=true; r.players[m.seat].isBot=true; scheduleBotTurn(game,m.seat,r.phase,now); if(r.phase==='waiting') { delete r.players[m.seat]; delete game.members[uid]; } }
+  if(request.action==='leave') {
+    m.left=true;m.leftAt=now;m.canRejoin=inProgress(game)&&humans(game).length>0;
+    r.players[m.seat].isBot=true;scheduleBotTurn(game,m.seat,r.phase,now);
+    if(r.phase==='waiting') { delete r.players[m.seat]; delete game.members[uid]; }
+  }
   const keep=step(game,now); if(!keep) delete state.games[game.code];
-  result={code:game.code,playerId:m.seat};
+  result={code:game.code,playerId:m.seat,canRejoin:!!(keep&&inProgress(game)&&m.canRejoin)};
   for(const [code,g] of Object.entries(state.games)) { delete g.random; delete g.avatarIds; g.version=(input?.games?.[code]?.version||0)+1; }
   state.version=(state.version||0)+1; return {state,result};
 }

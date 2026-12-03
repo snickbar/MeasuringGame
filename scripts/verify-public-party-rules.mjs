@@ -25,4 +25,9 @@ for(const [label,method,p,body,uid] of [
 ])assert(!(await req(method,p,body,uid)).ok,label+' must be refused');
 assert((await req('PUT','publicMatchState/games/'+code+'/members/alice/left',true,undefined,true)).ok);
 assert(!(await req('GET',path,undefined,'alice')).ok,'leaving revokes access');
+assert((await req('PATCH','publicMatchState/games/'+code,{room:{phase:'question'},members:{alice:{seat:'p_a',left:true,canRejoin:true},bob:{seat:'p_b'}}},undefined,true)).ok);
+assert((await req('GET',path,undefined,'alice')).ok,'reserved owner can read their resumable game');
+assert(!(await req('PUT','publicMatchState/games/'+code+'/members/eve',{seat:'p_a',canRejoin:true},'eve')).ok,'stranger cannot grant a reserved seat');
+assert((await req('PUT','publicMatchState/games/'+code+'/room/phase','final',undefined,true)).ok);
+assert(!(await req('GET',path,undefined,'alice')).ok,'departed reservation expires at final');
 console.log('Public Party database rules: membership isolation, hidden answers and denied client mutations passed.');
