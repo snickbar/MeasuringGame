@@ -1,0 +1,303 @@
+{
+  "version": "flair-art-v1",
+  "requestedGroups": 11,
+  "receivedGroups": 10,
+  "pictureCount": 35,
+  "canvas": [
+    1024,
+    1024
+  ],
+  "generation": "Built-in image generator",
+  "transparency": "Real alpha; no magenta keying needed",
+  "reference": "icons/flair/heart.webp",
+  "rule": "Only a flair's own pictures may move. Never move, lift, shift or transform a player card or other screen content. Light effects use soft glow without dark outlines.",
+  "missing": "The 11th flair group was not present in the supplied message.",
+  "assets": [
+    {
+      "group": "Rubber Ducks",
+      "rarity": "Common",
+      "id": "duck-classic",
+      "file": "icons/flair/duck-classic.webp",
+      "prompt": "Create a picture of a classic yellow rubber duck facing right, orange beak, tiny black eye, smooth shiny plastic. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/duck-classic.png"
+    },
+    {
+      "group": "Rubber Ducks",
+      "rarity": "Common",
+      "id": "duck-sailor",
+      "file": "icons/flair/duck-sailor.webp",
+      "prompt": "Create a picture of a rubber duck facing right wearing a tiny white sailor hat, light blue body, orange beak. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/duck-sailor.png"
+    },
+    {
+      "group": "Rubber Ducks",
+      "rarity": "Common",
+      "id": "duck-shades",
+      "file": "icons/flair/duck-shades.webp",
+      "prompt": "Create a picture of a pink rubber duck facing right wearing small round sunglasses, orange beak. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/duck-shades.png"
+    },
+    {
+      "group": "Honeybees",
+      "rarity": "Common",
+      "id": "bee-classic",
+      "file": "icons/flair/bee-classic.webp",
+      "prompt": "Create a picture of a cute honeybee in side view facing right, yellow and black stripes, small clear blue-tinted wings, tiny stinger, happy face. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/bee-classic.png"
+    },
+    {
+      "group": "Honeybees",
+      "rarity": "Common",
+      "id": "bee-fuzzy",
+      "file": "icons/flair/bee-fuzzy.webp",
+      "prompt": "Create a picture of a round fuzzy bumblebee in side view facing right, soft fuzzy yellow and black body, small wings, chubby and cheerful. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/bee-fuzzy.png"
+    },
+    {
+      "group": "Honeybees",
+      "rarity": "Common",
+      "id": "bee-honey",
+      "file": "icons/flair/bee-honey.webp",
+      "prompt": "Create a picture of a cute honeybee in side view facing right carrying one glossy golden honey drop in its tiny arms. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/bee-honey.png"
+    },
+    {
+      "group": "Ladybugs",
+      "rarity": "Common",
+      "id": "ladybug-red",
+      "file": "icons/flair/ladybug-red.webp",
+      "prompt": "Create a picture of a cute red ladybug seen from above, black spots, black head with two tiny antennae, shiny shell. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/ladybug-red.png"
+    },
+    {
+      "group": "Ladybugs",
+      "rarity": "Common",
+      "id": "ladybug-orange",
+      "file": "icons/flair/ladybug-orange.webp",
+      "prompt": "Create a picture of a cute orange ladybug seen from above, black spots, black head with two tiny antennae, shiny shell. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/ladybug-orange.png"
+    },
+    {
+      "group": "Ladybugs",
+      "rarity": "Common",
+      "id": "ladybug-yellow",
+      "file": "icons/flair/ladybug-yellow.webp",
+      "prompt": "Create a picture of a cute yellow ladybug seen from above, black spots, black head with two tiny antennae, shiny shell. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/ladybug-yellow.png"
+    },
+    {
+      "group": "Origami Cranes",
+      "rarity": "Rare",
+      "id": "crane-pink",
+      "file": "icons/flair/crane-pink.webp",
+      "prompt": "Create a picture of a folded paper origami crane in pink paper, side view, wings spread, crisp visible fold lines. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/crane-pink.png"
+    },
+    {
+      "group": "Origami Cranes",
+      "rarity": "Rare",
+      "id": "crane-blue",
+      "file": "icons/flair/crane-blue.webp",
+      "prompt": "Create a picture of a folded paper origami crane in blue paper, side view, wings spread, crisp visible fold lines. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/crane-blue.png"
+    },
+    {
+      "group": "Origami Cranes",
+      "rarity": "Rare",
+      "id": "crane-gold",
+      "file": "icons/flair/crane-gold.webp",
+      "prompt": "Create a picture of a folded paper origami crane in shiny gold foil paper, side view, wings spread, crisp visible fold lines. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/crane-gold.png"
+    },
+    {
+      "group": "Fish School",
+      "rarity": "Rare",
+      "id": "fish-orange",
+      "file": "icons/flair/fish-orange.webp",
+      "prompt": "Create a picture of a cute round tropical fish in side view facing right, orange with white stripes, big friendly eye, fins out. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/fish-orange.png"
+    },
+    {
+      "group": "Fish School",
+      "rarity": "Rare",
+      "id": "fish-blue",
+      "file": "icons/flair/fish-blue.webp",
+      "prompt": "Create a picture of a cute round tropical fish in side view facing right, bright blue with yellow fins, big friendly eye. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/fish-blue.png"
+    },
+    {
+      "group": "Fish School",
+      "rarity": "Rare",
+      "id": "fish-yellow",
+      "file": "icons/flair/fish-yellow.webp",
+      "prompt": "Create a picture of a cute round tropical fish in side view facing right, sunny yellow with a black stripe, big friendly eye. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/fish-yellow.png"
+    },
+    {
+      "group": "Dice and Cards",
+      "rarity": "Rare",
+      "id": "die-white",
+      "file": "icons/flair/die-white.webp",
+      "prompt": "Create a picture of a glossy white six-sided die with rounded corners, tilted so three faces show, black pips, face showing five on top. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "revisions/die-white-v2.png",
+      "revision": 2,
+      "refinementPrompt": "Edit ONLY the pips on the visible RIGHT face of this white die: replace its two pips with exactly ONE black pip centered on that face. Keep exactly FIVE black pips on the top face and exactly THREE black pips on the left face. These are three adjacent faces of a physically plausible die. Preserve the same die, thick brown outline, glossy highlights, colors, perspective, size, centered composition and complete edges. Genuine transparent background, no text, no ground shadow, no extra objects."
+    },
+    {
+      "group": "Dice and Cards",
+      "rarity": "Rare",
+      "id": "die-red",
+      "file": "icons/flair/die-red.webp",
+      "prompt": "Create a picture of a glossy red six-sided die with rounded corners, tilted so three faces show, white pips, face showing six on top. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "revisions/die-red-v2.png",
+      "revision": 2,
+      "refinementPrompt": "Edit ONLY the pips on the visible RIGHT face of this red die: replace its four pips with exactly TWO white pips diagonally opposite on that face. Keep exactly SIX white pips on top and exactly THREE white pips on the left face. These are three adjacent faces of a physically plausible die. Preserve the same die, thick brown outline, glossy highlights, colors, perspective, size, centered composition and complete edges. Genuine transparent background, no text, no ground shadow, no extra objects."
+    },
+    {
+      "group": "Dice and Cards",
+      "rarity": "Rare",
+      "id": "card-spade",
+      "file": "icons/flair/card-spade.webp",
+      "prompt": "Create a picture of a single playing card, white with a big black spade symbol in the middle and small spade symbols in the corners, no letters or numbers, slightly tilted. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/card-spade.png"
+    },
+    {
+      "group": "Dice and Cards",
+      "rarity": "Rare",
+      "id": "card-heart",
+      "file": "icons/flair/card-heart.webp",
+      "prompt": "Create a picture of a single playing card, white with a big red heart symbol in the middle and small heart symbols in the corners, no letters or numbers, slightly tilted. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/card-heart.png"
+    },
+    {
+      "group": "Shooting Stars",
+      "rarity": "Rare",
+      "id": "shootingstar-gold",
+      "file": "icons/flair/shootingstar-gold.webp",
+      "prompt": "Create a picture of a chubby five-point golden star flying toward the lower left, with a short sparkling tail trailing to the upper right, tiny sparkles in the tail. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/shootingstar-gold.png"
+    },
+    {
+      "group": "Shooting Stars",
+      "rarity": "Rare",
+      "id": "shootingstar-ice",
+      "file": "icons/flair/shootingstar-ice.webp",
+      "prompt": "Create a picture of a chubby five-point icy blue star flying toward the lower left, with a short sparkling tail trailing to the upper right, tiny sparkles in the tail. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/shootingstar-ice.png"
+    },
+    {
+      "group": "Shooting Stars",
+      "rarity": "Rare",
+      "id": "shootingstar-pink",
+      "file": "icons/flair/shootingstar-pink.webp",
+      "prompt": "Create a picture of a chubby five-point pink star flying toward the lower left, with a short sparkling tail trailing to the upper right, tiny sparkles in the tail. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/shootingstar-pink.png"
+    },
+    {
+      "group": "Disco Ball",
+      "rarity": "Ultra",
+      "id": "disco-silver",
+      "file": "icons/flair/disco-silver.webp",
+      "prompt": "Create a picture of a silver disco ball made of shiny square mirror tiles, small cap and loop on top, a few tiny sparkle stars on its surface, hanging pose. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/disco-silver.png"
+    },
+    {
+      "group": "Disco Ball",
+      "rarity": "Ultra",
+      "id": "disco-gold",
+      "file": "icons/flair/disco-gold.webp",
+      "prompt": "Create a picture of a gold disco ball made of shiny square mirror tiles, small cap and loop on top, a few tiny sparkle stars on its surface, hanging pose. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/disco-gold.png"
+    },
+    {
+      "group": "Disco Ball",
+      "rarity": "Ultra",
+      "id": "disco-purple",
+      "file": "icons/flair/disco-purple.webp",
+      "prompt": "Create a picture of a purple and magenta disco ball made of shiny square mirror tiles, small cap and loop on top, a few tiny sparkle stars on its surface, hanging pose. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/disco-purple.png"
+    },
+    {
+      "group": "Disco Ball",
+      "rarity": "Ultra",
+      "id": "disco-sparkle",
+      "file": "icons/flair/disco-sparkle.webp",
+      "prompt": "Create a picture of one bright white four-point sparkle star with a soft glow, glossy cartoon style. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one. IMPORTANT override for this light effect: NO dark outline; use soft luminous transparent glow, preserving feathered alpha, no black background.",
+      "source": "originals/disco-sparkle.png"
+    },
+    {
+      "group": "Disco Ball",
+      "rarity": "Ultra",
+      "id": "disco-ray",
+      "file": "icons/flair/disco-ray.webp",
+      "prompt": "Create a picture of one soft glowing spotlight ray, a long narrow translucent cone of warm white light that fades out at the far end, pointing diagonally, no outline, smooth gradient glow. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one. IMPORTANT override for this light effect: NO dark outline; use soft luminous transparent glow, preserving feathered alpha, no black background.",
+      "source": "revisions/disco-ray-v2.png",
+      "revision": 2,
+      "refinementPrompt": "Redraw this effect as ONLY a soft translucent spotlight BEAM OF LIGHT, not a shiny physical object. Keep its diagonal direction from upper left toward lower right. Long narrow warm-white cone, narrow softly lit origin near upper left, broadening gently toward lower right and fading fully to transparency at the far end and feathered sides. Smooth soft luminous gradient. NO dark outline, NO shiny plastic highlight shapes, NO hard ellipse or cap at the origin, NO solid tube, NO border, NO cast shadow, NO background, NO stars, no text or extra objects. One isolated light-effect texture on genuine transparent background, square canvas, centered with a small empty margin. All edges of the glow fade smoothly to transparent."
+    },
+    {
+      "group": "Potions and Wand",
+      "rarity": "Ultra",
+      "id": "potion-red",
+      "file": "icons/flair/potion-red.webp",
+      "prompt": "Create a picture of a round glass potion bottle with a cork, filled with glowing red liquid and a few bubbles, tiny heart-shaped label with no text. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/potion-red.png"
+    },
+    {
+      "group": "Potions and Wand",
+      "rarity": "Ultra",
+      "id": "potion-blue",
+      "file": "icons/flair/potion-blue.webp",
+      "prompt": "Create a picture of a tall glass potion bottle with a cork, filled with glowing blue liquid and a few bubbles, tiny star-shaped label with no text. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/potion-blue.png"
+    },
+    {
+      "group": "Potions and Wand",
+      "rarity": "Ultra",
+      "id": "potion-green",
+      "file": "icons/flair/potion-green.webp",
+      "prompt": "Create a picture of a flask-shaped glass potion bottle with a cork, filled with glowing green liquid and a few bubbles, tiny moon-shaped label with no text. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/potion-green.png"
+    },
+    {
+      "group": "Potions and Wand",
+      "rarity": "Ultra",
+      "id": "wand",
+      "file": "icons/flair/wand.webp",
+      "prompt": "Create a picture of a magic wand, dark brown wooden stick with a gold tip topped by a glowing yellow star, tilted diagonally, a few tiny sparkles at the tip. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/wand.png"
+    },
+    {
+      "group": "UFO and Aliens",
+      "rarity": "Ultra",
+      "id": "ufo-green",
+      "file": "icons/flair/ufo-green.webp",
+      "prompt": "Create a picture of a cute flying saucer UFO seen from the side, silver metal body, green glass dome, small colored lights around the rim. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/ufo-green.png"
+    },
+    {
+      "group": "UFO and Aliens",
+      "rarity": "Ultra",
+      "id": "ufo-purple",
+      "file": "icons/flair/ufo-purple.webp",
+      "prompt": "Create a picture of a cute flying saucer UFO seen from the side, purple metal body, light blue glass dome, small colored lights around the rim. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/ufo-purple.png"
+    },
+    {
+      "group": "UFO and Aliens",
+      "rarity": "Ultra",
+      "id": "alien-green",
+      "file": "icons/flair/alien-green.webp",
+      "prompt": "Create a picture of a cute little green alien, round head, two big black eyes, two antennae with glowing tips, tiny smile, head and shoulders only. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/alien-green.png"
+    },
+    {
+      "group": "UFO and Aliens",
+      "rarity": "Ultra",
+      "id": "alien-purple",
+      "file": "icons/flair/alien-purple.webp",
+      "prompt": "Create a picture of a cute little purple alien with one big eye, one antenna with a glowing tip, tiny smile, head and shoulders only. Glossy cartoon game sprite in a sticker style: thick dark brown outline, soft white highlight shapes, simple cel shading, bright saturated colors, cute and friendly. One single object, centered, upright, fully inside the frame with a small margin. No text, no letters, no watermark, no ground shadow, no background, no extra objects. Transparent background, square 1024x1024. The attached heart is a style reference only, do not draw a heart unless the subject calls for one.",
+      "source": "originals/alien-purple.png"
+    }
+  ]
+}

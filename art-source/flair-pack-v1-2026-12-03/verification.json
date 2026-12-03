@@ -1,0 +1,706 @@
+{
+  "version": "flair-art-v1",
+  "pictures": [
+    {
+      "file": "icons/flair/duck-classic.webp",
+      "png": "png/duck-classic.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        36,
+        992,
+        987
+      ],
+      "bytes": 407920,
+      "sha256": "fc52f36122a7338be44036d6338ea77e5e933ff046484ec3eac3ba4670766b47"
+    },
+    {
+      "file": "icons/flair/duck-sailor.webp",
+      "png": "png/duck-sailor.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        43,
+        43,
+        980,
+        992
+      ],
+      "bytes": 387028,
+      "sha256": "85085388cb7f24b26e4d773e5e383eec0ad203b83b5f371fc37f5d9a14de45eb"
+    },
+    {
+      "file": "icons/flair/duck-shades.webp",
+      "png": "png/duck-shades.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        92,
+        32,
+        931,
+        992
+      ],
+      "bytes": 417136,
+      "sha256": "580025e378df2c7fef41333d4a49a595da9299881219a28c5c9770445e905278"
+    },
+    {
+      "file": "icons/flair/bee-classic.webp",
+      "png": "png/bee-classic.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        61,
+        32,
+        963,
+        992
+      ],
+      "bytes": 406140,
+      "sha256": "4e138d9eedeb5363ae72bcce827747a9b55d356d602fb1b75cabdd683da24e45"
+    },
+    {
+      "file": "icons/flair/bee-fuzzy.webp",
+      "png": "png/bee-fuzzy.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        37,
+        32,
+        987,
+        992
+      ],
+      "bytes": 518104,
+      "sha256": "192a4a4d594118261aa5ee8c58b4ae945fbff55562eac76889c51ad4e94b399a"
+    },
+    {
+      "file": "icons/flair/bee-honey.webp",
+      "png": "png/bee-honey.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        39,
+        992,
+        985
+      ],
+      "bytes": 446332,
+      "sha256": "a903e73d1175aac8d6385629a02715913d528ec00f570c728833b5d8a6b37b87"
+    },
+    {
+      "file": "icons/flair/ladybug-red.webp",
+      "png": "png/ladybug-red.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        35,
+        992,
+        988
+      ],
+      "bytes": 427702,
+      "sha256": "15f137fd66fd45d9ce5081c5a4df0285ca587c095dbc24cca807eb7c30ac78b3"
+    },
+    {
+      "file": "icons/flair/ladybug-orange.webp",
+      "png": "png/ladybug-orange.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        38,
+        32,
+        985,
+        992
+      ],
+      "bytes": 427784,
+      "sha256": "2b03c0140417c0a36e56453a7c702c99bcf8e39762fd9c614d467adbd385120e"
+    },
+    {
+      "file": "icons/flair/ladybug-yellow.webp",
+      "png": "png/ladybug-yellow.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        60,
+        32,
+        963,
+        992
+      ],
+      "bytes": 411232,
+      "sha256": "177c9697f1331921b32462d279a3f1c55c8837d1830a8f1dd0f27791ec152ce9"
+    },
+    {
+      "file": "icons/flair/crane-pink.webp",
+      "png": "png/crane-pink.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        98,
+        992,
+        925
+      ],
+      "bytes": 271858,
+      "sha256": "fea735eb63b3390b929981174e163b5bb7939bbf2070d7b7504c83331703dc45"
+    },
+    {
+      "file": "icons/flair/crane-blue.webp",
+      "png": "png/crane-blue.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        34,
+        992,
+        989
+      ],
+      "bytes": 328154,
+      "sha256": "33544a2f4340c368462702de1064bcf7c8a3e00cfd53a49c488402cb292e77bf"
+    },
+    {
+      "file": "icons/flair/crane-gold.webp",
+      "png": "png/crane-gold.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        38,
+        992,
+        985
+      ],
+      "bytes": 334698,
+      "sha256": "2b0a2f718bda39c9e2c5d9c1b95eb0784e41310639d170ec13420f104281dec8"
+    },
+    {
+      "file": "icons/flair/fish-orange.webp",
+      "png": "png/fish-orange.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        39,
+        992,
+        985
+      ],
+      "bytes": 430448,
+      "sha256": "11d7438629c4f224312893c70fab83a77f9c021f5617c714d3e3e9759a2c0e32"
+    },
+    {
+      "file": "icons/flair/fish-blue.webp",
+      "png": "png/fish-blue.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        45,
+        992,
+        979
+      ],
+      "bytes": 464914,
+      "sha256": "c32ab48c83a568eb91fa88ae3ab11735ee38204f9ff9b048ddc212e3e9b1dfa5"
+    },
+    {
+      "file": "icons/flair/fish-yellow.webp",
+      "png": "png/fish-yellow.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        54,
+        32,
+        970,
+        992
+      ],
+      "bytes": 458936,
+      "sha256": "f237b1eeee48d4c1769ba25e3baea7fa45f6af723c999c4595c6aa06a66991a9"
+    },
+    {
+      "file": "icons/flair/die-white.webp",
+      "png": "png/die-white.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        57,
+        992,
+        966
+      ],
+      "bytes": 439654,
+      "sha256": "2a411d439c0b49d30c2265df07f125ec37642065134a5f8f3d955293a3c6a350"
+    },
+    {
+      "file": "icons/flair/die-red.webp",
+      "png": "png/die-red.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        36,
+        992,
+        987
+      ],
+      "bytes": 432106,
+      "sha256": "e8c8b1ea7cd9ba72ac6f99ffd3e2145b5a7d8bb3938e2b981d99d351c9d35b83"
+    },
+    {
+      "file": "icons/flair/card-spade.webp",
+      "png": "png/card-spade.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        32,
+        992,
+        992
+      ],
+      "bytes": 435814,
+      "sha256": "a4cdc44591a6059586e2b91e6cf75d1318bc6053e2c0861a9a07bf03f90410d5"
+    },
+    {
+      "file": "icons/flair/card-heart.webp",
+      "png": "png/card-heart.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        39,
+        32,
+        985,
+        992
+      ],
+      "bytes": 470802,
+      "sha256": "6366541e82bb936d8970a7e164807eff4fc4cbfbb59c2c2c0d1e6136dc0cea59"
+    },
+    {
+      "file": "icons/flair/shootingstar-gold.webp",
+      "png": "png/shootingstar-gold.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        41,
+        32,
+        982,
+        992
+      ],
+      "bytes": 326342,
+      "sha256": "70a630a6b5b22e4e5f8834096082d1944cdf49ff5bbbdf45dab6c0223462445a"
+    },
+    {
+      "file": "icons/flair/shootingstar-ice.webp",
+      "png": "png/shootingstar-ice.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        34,
+        32,
+        989,
+        992
+      ],
+      "bytes": 320288,
+      "sha256": "83e2f1f4a89c67a35c250754756b7ba3ad1ae8651e7aa9f6bda91e8e1caa4466"
+    },
+    {
+      "file": "icons/flair/shootingstar-pink.webp",
+      "png": "png/shootingstar-pink.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        41,
+        32,
+        982,
+        992
+      ],
+      "bytes": 317542,
+      "sha256": "192afaade4c9abc025498d7f8d15f1e447fcb87c39f6c2e11ac484bb2fdd6174"
+    },
+    {
+      "file": "icons/flair/disco-silver.webp",
+      "png": "png/disco-silver.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        47,
+        992,
+        976
+      ],
+      "bytes": 430890,
+      "sha256": "bb17d0e138ed24d9e56ded84bc2434cc31cf29f9dad8db07196674af05957230"
+    },
+    {
+      "file": "icons/flair/disco-gold.webp",
+      "png": "png/disco-gold.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        73,
+        32,
+        950,
+        992
+      ],
+      "bytes": 443676,
+      "sha256": "3f0bfcc5e6182a2ace73d22c17f1c8ce62c1ce69005348ec0297817b8350c3de"
+    },
+    {
+      "file": "icons/flair/disco-purple.webp",
+      "png": "png/disco-purple.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        39,
+        992,
+        985
+      ],
+      "bytes": 448552,
+      "sha256": "0311d5b3854f351284037ce29ff675cb8645fd02e65cf9b7c50e082d03a1fe17"
+    },
+    {
+      "file": "icons/flair/disco-sparkle.webp",
+      "png": "png/disco-sparkle.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "bounds": [
+        32,
+        32,
+        992,
+        992
+      ],
+      "bytes": 452092,
+      "sha256": "dd88994a342bb00fd9884c6bbc7131bff501d26e31cd84f6a67fb9717fc0a835"
+    },
+    {
+      "file": "icons/flair/disco-ray.webp",
+      "png": "png/disco-ray.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        249
+      ],
+      "bounds": [
+        32,
+        32,
+        992,
+        992
+      ],
+      "bytes": 381712,
+      "sha256": "f19c6ccae7a4d7812962f5545364a90a084d555ccf29240a5c1d998db9625243"
+    },
+    {
+      "file": "icons/flair/potion-red.webp",
+      "png": "png/potion-red.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        35,
+        992,
+        989
+      ],
+      "bytes": 400044,
+      "sha256": "53b3654b4f959b881d86d3e0147d99b08feb9e2efed5fc26dad5287150ba5fb9"
+    },
+    {
+      "file": "icons/flair/potion-blue.webp",
+      "png": "png/potion-blue.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        43,
+        32,
+        980,
+        992
+      ],
+      "bytes": 272312,
+      "sha256": "0e9426e1fa8615ce691abbdf4b33179e25557d4d209197c71c710e1978b7dcd1"
+    },
+    {
+      "file": "icons/flair/potion-green.webp",
+      "png": "png/potion-green.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        45,
+        33,
+        978,
+        992
+      ],
+      "bytes": 397824,
+      "sha256": "1c1e782ba07df4a4199604cbb3363fae11430ecd65fbaf2e5803776fafd84804"
+    },
+    {
+      "file": "icons/flair/wand.webp",
+      "png": "png/wand.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        34,
+        32,
+        990,
+        992
+      ],
+      "bytes": 179984,
+      "sha256": "7040d724cf395be5cdbd493898840ee16456eac4253d5fc18bf71f8958bf63e7"
+    },
+    {
+      "file": "icons/flair/ufo-green.webp",
+      "png": "png/ufo-green.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        47,
+        992,
+        976
+      ],
+      "bytes": 348734,
+      "sha256": "1d45dd7c0fcb7851b7a3bb085e34b64b094061561754ffafd98ea739902b7750"
+    },
+    {
+      "file": "icons/flair/ufo-purple.webp",
+      "png": "png/ufo-purple.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        32,
+        87,
+        992,
+        937
+      ],
+      "bytes": 340264,
+      "sha256": "59f898e304cee452ec824ed34eccee5ecbec600676febc115162f3d0772cd55c"
+    },
+    {
+      "file": "icons/flair/alien-green.webp",
+      "png": "png/alien-green.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        37,
+        32,
+        978,
+        992
+      ],
+      "bytes": 409872,
+      "sha256": "e25c1bb81c9bfc273a717ad3f281f0c1f4f86160884a4015369f7967dd8f6a72"
+    },
+    {
+      "file": "icons/flair/alien-purple.webp",
+      "png": "png/alien-purple.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "bounds": [
+        47,
+        32,
+        976,
+        992
+      ],
+      "bytes": 379264,
+      "sha256": "57b0d5ef61c5183146b160b8e657dd1c9418f58929f60c157fa7099fb01c5793"
+    }
+  ],
+  "passed": true
+}
