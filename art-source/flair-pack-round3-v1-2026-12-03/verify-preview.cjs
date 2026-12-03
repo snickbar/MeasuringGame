@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('node:assert/strict');
+const {runFixture}=require('../../scripts/browser-fixture.cjs');
+const folder='art-source/flair-pack-round3-v1-2026-12-03';
+const html=fs.readFileSync(__dirname+'/preview.html','utf8').replace('<html lang="en">','<html lang="en"><base href="/'+folder+'/">');
+runFixture({html,widths:[390,960],height:1100,out:'output/flair-art-round3-v1',check:async({evaluate,screenshot,width})=>{
+ for(let i=0;i<100&&!await evaluate('document.images.length===6');i++)await new Promise(r=>setTimeout(r,50));
+ assert.equal(await evaluate('(async()=>{await Promise.all([...document.images].map(i=>i.decode()));return document.images.length})()'),6);
+ assert(await evaluate('[...document.images].every(i=>i.naturalWidth===1024&&i.naturalHeight===1024)'));
+ assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ await screenshot('round3-'+width+'.png');
+ console.log('Six transparent ball assets decoded, 1024px, phone fit passed at '+width+'px');
+}}).catch(e=>{console.error(e);process.exitCode=1;});
