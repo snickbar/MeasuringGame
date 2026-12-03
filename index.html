@@ -22157,11 +22157,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       src.buffer = buf;
       src.playbackRate.value = cue.rate || 1;
       const g = ctx.createGain();
-      g.gain.value = cue.vol * (entryBuf ? (ENTRY_SOUND_GAIN[cue.kind] || 1) : 1);
+      const level = cue.vol * (entryBuf ? (ENTRY_SOUND_GAIN[cue.kind] || 1) : 1);
+      g.gain.value = level;
       src.connect(g);
       g.connect(ctx.destination);
+      const now = ctx.currentTime;
+      // A way of travelling plays for as long as the object is still on its way, easing out as it arrives.
+      const ride = entryBuf && cue.dur > 0 ? Math.min(cue.dur, entryBuf.duration) : 0;
+      if (ride) { g.gain.setValueAtTime(level, now + Math.max(0, ride - Math.min(.45, ride * .4))); g.gain.linearRampToValueAtTime(0, now + ride); }
       src.start();
-      src.stop(ctx.currentTime + 1);   // the click files carry a long silent tail; don't keep them alive
+      src.stop(now + (ride || 1));   // the click files carry a long silent tail; don't keep them alive
     } catch (e) { /* sound is never worth breaking the round */ }
   }
   async function getAnimCtl() {
@@ -27002,7 +27007,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "entry-walk": "sfx/ui/entry-walk.flac", "entry-drive": "sfx/ui/entry-drive.flac", "entry-fly": "sfx/ui/entry-fly.flac", "entry-sail": "sfx/ui/entry-sail.flac", "entry-roll": "sfx/ui/entry-roll.flac", "entry-bounce": "sfx/ui/entry-bounce.flac", "entry-scoot": "sfx/ui/entry-scoot.flac", "entry-waddle": "sfx/ui/entry-waddle.flac", "entry-skitter": "sfx/ui/entry-skitter.flac", "entry-skid": "sfx/ui/entry-skid.flac", "entry-flap": "sfx/ui/entry-flap.flac", "entry-tumble": "sfx/ui/entry-tumble.flac", "entry-swim": "sfx/ui/entry-swim.flac",
   };
   // Relative loudness of those sounds (they were made at the same peak, so the louder-sounding ones come down).
-  const ENTRY_SOUND_GAIN = { walk: 1, drive: 0.5, fly: 1, sail: 1.1, roll: 1, bounce: 1, scoot: 1.1, waddle: 1, skitter: 1.4, skid: 0.9, flap: 0.9, tumble: 1, swim: 1 };
+  const ENTRY_SOUND_GAIN = { walk: 1.05, drive: 0.45, fly: 1, sail: 1, roll: 0.9, bounce: 1.1, scoot: 1.1, waddle: 1, skitter: 1.8, skid: 1.05, flap: 0.9, tumble: 1, swim: 1 };
   // Reviewed clips use the same gain as the comparison page. Kept cues retain their original mix.
   const SFX_VOLUME = {
     "particle-pop": .85,

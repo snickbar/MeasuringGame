@@ -127,71 +127,86 @@ def swell(n, a=0.35, b=0.65):  # smooth rise and fall over n samples
 def step(x, at, f=170, a=0.8, bright=0.3):
     place(x, thump(f * 1.0, f * 0.5, 0.09, 0.028) * a, at); place(x, lp(tick(0.03, 500, 3000, 0.008), 3000) * bright * a, at)
 
-start("entry-walk"); x = np.zeros(int(0.85 * SR))
-for i, at in enumerate((0.0, 0.2, 0.4, 0.6)): step(x, at, 160 + 25 * (i % 2), 0.8 - 0.1 * i)
+# Every entry sound is ENTRY_LEN long, the longest an object ever takes to arrive (a lying big object walking in and leaning up: 2.2 s of
+# animation, played 1.2x slower). The game fades a sound out at the moment its object arrives, so a shorter entrance just ends it earlier.
+ENTRY_LEN = 2.7
+def over(period, first=0.0, jitter=0.0):  # moments spaced `period` apart (with a little jitter) until the sound ends
+    out, at = [], first
+    while at < ENTRY_LEN - 0.12:
+        out.append(at); at += period * (1 + (rng.uniform(-jitter, jitter) if jitter else 0))
+    return out
+def bed(): return np.zeros(int(ENTRY_LEN * SR)), T(ENTRY_LEN)
+
+start("entry-walk"); x, t = bed()
+for i, at in enumerate(over(0.22)): step(x, at, 160 + 25 * (i % 2), 0.8 - 0.08 * (i % 3))
 save("entry-walk", x)
 
-start("entry-drive"); x = np.zeros(int(0.9 * SR)); t = T(0.9)
-f = 62 + 40 * np.sin(np.pi * np.clip(t / 0.9, 0, 1))             # an engine note that rises and settles
+start("entry-drive"); x, t = bed()
+f = 62 + 38 * np.sin(np.pi * np.clip(t / 1.1, 0, 1) * 0.5) ** 2 + 4 * np.sin(2 * np.pi * 0.9 * t)   # an engine note that rises, then purrs on
 eng = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * t)); eng += 0.4 * np.sin(2 * np.pi * np.cumsum(2 * f) / SR)
-x = lp(eng, 400) * swell(len(t), 0.2, 0.6) + lp(bp(noise(len(t)), 300, 2500), 1800) * swell(len(t), 0.3, 0.7) * 0.12
+x = lp(eng, 400) * swell(len(t), 0.1, 0.85) + lp(bp(noise(len(t)), 300, 2500), 1800) * swell(len(t), 0.15, 0.85) * 0.12
 save("entry-drive", x)
 
-start("entry-fly"); x = np.zeros(int(0.9 * SR))
-for at in (0.0, 0.17, 0.34, 0.5):
-    n = int(0.16 * SR); place(x, lp(bp(noise(n), 250, 2200), 1800) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.7, at)
-t = T(0.9); x += lp(noise(len(t)), 900) * swell(len(t), 0.3, 0.55) * 0.12
+start("entry-fly"); x, t = bed()
+for at in over(0.17, 0.0, 0.08):
+    n = int(0.16 * SR); place(x, lp(bp(noise(n), 250, 2200), 1800) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * rng.uniform(0.5, 0.75), at)
+x += lp(noise(len(t)), 900) * swell(len(t), 0.2, 0.85) * 0.12
 save("entry-fly", x)
 
-start("entry-sail"); x = np.zeros(int(1.0 * SR)); t = T(1.0)
-x = lp(bp(noise(len(t)), 150, 1400), 1000) * (0.55 + 0.45 * np.sin(2 * np.pi * 3.2 * t)) * swell(len(t), 0.25, 0.6) * 0.5
-for at in (0.12, 0.45, 0.75): place(x, lp(tick(0.12, 300, 1600, 0.04), 1400) * 0.35, at)
+start("entry-sail"); x, t = bed()
+x = lp(bp(noise(len(t)), 150, 1400), 1000) * (0.55 + 0.45 * np.sin(2 * np.pi * 3.2 * t)) * swell(len(t), 0.15, 0.85) * 0.5
+for at in over(0.42, 0.12, 0.2): place(x, lp(tick(0.12, 300, 1600, 0.04), 1400) * rng.uniform(0.25, 0.4), at)
 save("entry-sail", x)
 
-start("entry-roll"); x = np.zeros(int(0.9 * SR)); t = T(0.9)
-x = lp(noise(len(t)), 260) * (0.6 + 0.4 * np.sin(2 * np.pi * 6.5 * t)) * swell(len(t), 0.2, 0.7) * 1.0
-x += lp(bp(noise(len(t)), 500, 2500), 1500) * (0.5 + 0.5 * np.sin(2 * np.pi * 6.5 * t + 1.2)) * swell(len(t), 0.2, 0.7) * 0.15
+start("entry-roll"); x, t = bed()
+x = lp(noise(len(t)), 260) * (0.6 + 0.4 * np.sin(2 * np.pi * 6.5 * t)) * swell(len(t), 0.1, 0.88) * 1.0
+x += lp(bp(noise(len(t)), 500, 2500), 1500) * (0.5 + 0.5 * np.sin(2 * np.pi * 6.5 * t + 1.2)) * swell(len(t), 0.1, 0.88) * 0.15
 save("entry-roll", x)
 
-start("entry-bounce"); x = np.zeros(int(0.85 * SR))
-for at, f, a in ((0.0, 190, 0.9), (0.24, 170, 0.65), (0.42, 150, 0.45), (0.56, 135, 0.3)):
-    place(x, thump(f * 1.5, f, 0.16, 0.05) * a, at)
+start("entry-bounce"); x, t = bed(); at, gap, a, k = 0.0, 0.38, 0.9, 0
+while at < ENTRY_LEN - 0.15:
+    f = 190 - 6 * k; place(x, thump(f * 1.5, f, 0.16, 0.05) * a, at); at += gap; gap = max(0.2, gap * 0.93); a = max(0.3, a * 0.9); k += 1
 save("entry-bounce", x)
 
-start("entry-scoot"); x = np.zeros(int(0.8 * SR))
-for at in (0.0, 0.15, 0.3, 0.45):
-    n = int(0.1 * SR); place(x, lp(bp(noise(n), 700, 4500), 3500) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.5, at)
+start("entry-scoot"); x, t = bed()
+for at in over(0.16, 0.0, 0.1):
+    n = int(0.1 * SR); place(x, lp(bp(noise(n), 700, 4500), 3500) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * rng.uniform(0.4, 0.55), at)
 save("entry-scoot", x)
 
-start("entry-waddle"); x = np.zeros(int(0.9 * SR))
-for i, at in enumerate((0.0, 0.2, 0.4, 0.6)):
+start("entry-waddle"); x, t = bed()
+for i, at in enumerate(over(0.22)):
     step(x, at, 150, 0.6, 0.2); place(x, ping(520 + 130 * (i % 2), 0.1, 0.02, 0.18), at)
 save("entry-waddle", x)
 
-start("entry-skitter"); x = np.zeros(int(0.7 * SR))
-for at in np.cumsum(rng.uniform(0.035, 0.07, 10)) - 0.05:
-    place(x, lp(tick(0.018, 1000, 4500, 0.004), 4200) * rng.uniform(0.3, 0.6), max(0, at))
+start("entry-skitter"); x, t = bed(); at = 0.0
+while at < ENTRY_LEN - 0.15:                       # little runs of fast taps with a tiny pause between them
+    for _ in range(int(rng.integers(6, 11))):
+        place(x, lp(tick(0.018, 1000, 4500, 0.004), 4200) * rng.uniform(0.3, 0.6), at); at += rng.uniform(0.035, 0.07)
+    at += rng.uniform(0.08, 0.2)
 save("entry-skitter", x)
 
-start("entry-skid"); x = np.zeros(int(0.75 * SR)); t = T(0.45)
-place(x, lp(bp(noise(len(t)), 1200, 4500), 3800) * swell(len(t), 0.15, 0.35) * 0.4 * (1 - 0.6 * t / 0.45), 0.0)
-place(x, lp(bp(noise(int(0.3 * SR)), 200, 1500), 1200) * swell(int(0.3 * SR), 0.1, 0.5) * 0.3, 0.3)
+start("entry-skid"); x, t = bed()
+tk = T(1.5)
+place(x, lp(bp(noise(len(tk)), 1200, 4500), 3800) * swell(len(tk), 0.1, 0.3) * 0.4 * (1 - 0.7 * tk / 1.5), 0.0)       # a long scrape that slows down
+place(x, lp(bp(noise(int(1.4 * SR)), 200, 1500), 1200) * swell(int(1.4 * SR), 0.1, 0.5) * 0.3, 1.2)                      # then a soft low settle
 save("entry-skid", x)
 
-start("entry-flap"); x = np.zeros(int(0.8 * SR))
-for at, a in ((0.0, 0.8), (0.15, 0.7), (0.3, 0.6), (0.44, 0.45)):
+start("entry-flap"); x, t = bed()
+for i, at in enumerate(over(0.16, 0.0, 0.06)):
+    a = 0.8 - 0.1 * (i % 3)
     place(x, thump(220, 110, 0.1, 0.03) * a * 0.6, at)
     n = int(0.12 * SR); place(x, lp(bp(noise(n), 400, 2500), 2000) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.5 * a, at)
 save("entry-flap", x)
 
-start("entry-tumble"); x = np.zeros(int(0.9 * SR))
-for at, f, a in ((0.0, 210, 0.8), (0.17, 190, 0.7), (0.32, 175, 0.6), (0.45, 160, 0.45), (0.56, 150, 0.3)):
+start("entry-tumble"); x, t = bed()
+for at in over(0.2, 0.0, 0.3):
+    f = rng.uniform(150, 215); a = rng.uniform(0.45, 0.8)
     place(x, thump(f * 1.3, f, 0.1, 0.035) * a * 0.8, at); place(x, lp(tick(0.04, 400, 2500, 0.01), 2500) * a * 0.3, at)
 save("entry-tumble", x)
 
-start("entry-swim"); x = np.zeros(int(1.0 * SR)); t = T(1.0)
-x = lp(bp(noise(len(t)), 300, 3000), 2400) * (0.5 + 0.5 * np.sin(2 * np.pi * 4.5 * t)) ** 1.5 * swell(len(t), 0.25, 0.6) * 0.45
-for at, f in ((0.1, 700), (0.33, 900), (0.55, 800), (0.72, 1000)): place(x, glide(f, f * 1.5, 0.07, 3) * np.exp(-T(0.07) / 0.03) * 0.25, at)
+start("entry-swim"); x, t = bed()
+x = lp(bp(noise(len(t)), 300, 3000), 2400) * (0.5 + 0.5 * np.sin(2 * np.pi * 4.5 * t)) ** 1.5 * swell(len(t), 0.15, 0.85) * 0.45
+for at in over(0.23, 0.1, 0.25): f = rng.uniform(650, 1050); place(x, glide(f, f * 1.5, 0.07, 3) * np.exp(-T(0.07) / 0.03) * 0.25, at)
 save("entry-swim", x)
 
 # ---- Bluff: your own result on the summary --------------------------------------------------------------------------------
