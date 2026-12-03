@@ -120,3 +120,76 @@ F3 = interp([(0, 2600), (1, 3300)], n)
 x = voice(f0, [F1, F2, F3], [100, 160, 240], [1.0, 0.8, 0.45], rough=0.02, breath=0.05)
 x *= env(n, 0.03, 0.1) * interp([(0, .7), (.15, 1), (.3, .85), (.6, 1), (1, .5)], n)
 x = lp(x, 6500); save("gator", x)
+
+# ---- monkey: "oo-oo-oo-AH-AH" (rising hoots, then excited chatter) ---------------------------------------------------------------
+def syl(dur, pitches, v1, v2, rough=0.04, breath=0.05, bw=(110, 170, 240), vib=0.0, shape=None):
+    """One sung/called syllable: pitch curve points, and the first two vowel resonances as (start, end) pairs."""
+    n = int(dur * SR); tt = np.arange(n) / SR
+    f0 = interp(pitches, n) * (1 + vib * np.sin(2 * np.pi * 6.5 * tt))
+    F1 = interp([(0, v1[0]), (1, v1[1])], n); F2 = interp([(0, v2[0]), (1, v2[1])], n); F3 = interp([(0, 2800), (1, 2900)], n)
+    y = voice(f0, [F1, F2, F3], list(bw), [1.0, 0.7, 0.3], rough=rough, breath=breath)
+    return y * env(n, 0.012, 0.03) * (interp(shape, n) if shape else 1)
+start("monkey"); x = np.zeros(int(1.15 * SR))
+for k, at in enumerate((0.0, 0.17, 0.34)):                 # oo, oo, oo : each hoot rises a little higher
+    p = 520 + 60 * k; place(x, syl(0.13, [(0, p * .8), (.5, p), (1, p * 1.12)], (330, 360), (800, 900)), at)
+for k, at in enumerate((0.58, 0.8)):                       # AH, AH : an open-mouthed shriek, higher and rougher
+    p = 880 - 60 * k; place(x, syl(0.19, [(0, p * 1.1), (.3, p * 1.35), (1, p * .85)], (700, 820), (1250, 1150), rough=0.22, vib=0.02), at)
+save("monkey", x)
+
+# ---- elephant: a brassy trumpet that swoops up, blares and tails off ----------------------------------------------------------------
+start("elephant"); d = 1.05; n = int(d * SR); tt = np.arange(n) / SR
+f0 = interp([(0, 300), (.12, 480), (.3, 760), (.62, 800), (.8, 720), (1, 430)], n) * (1 + 0.018 * np.sin(2 * np.pi * 9 * tt) * np.clip((tt - .25) / .2, 0, 1) + 0.006 * lp(noise(n), 40, 1) * 10)
+F1 = interp([(0, 550), (.3, 700), (1, 620)], n); F2 = interp([(0, 1100), (.3, 1500), (1, 1250)], n); F3 = interp([(0, 2600), (1, 2900)], n)
+x = voice(f0, [F1, F2, F3], [160, 220, 300], [1.0, 0.9, 0.5], rough=0.3, breath=0.2)
+x *= env(n, 0.04, 0.2) * interp([(0, .45), (.25, 1), (.7, .9), (1, .35)], n)
+x = lp(x, 7000); save("elephant", x)
+
+# ---- frog: "rib-bit" (two low croaks, each a fast rattle of pulses) ------------------------------------------------------------------
+start("frog"); x = np.zeros(int(0.7 * SR))
+for at, d, pitch, rate in ((0.0, 0.2, 210, 52), (0.26, 0.3, 175, 44)):
+    n = int(d * SR); tt = np.arange(n) / SR
+    f0 = interp([(0, pitch * 1.25), (.4, pitch), (1, pitch * .85)], n)
+    src = voice(f0, [interp([(0, 500), (1, 650)], n), interp([(0, 1400), (1, 1000)], n), interp([(0, 2500), (1, 2300)], n)], [140, 200, 280], [1.0, .7, .3], rough=0.12, breath=0.06)
+    gate = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(2 * np.pi * rate * tt - np.pi / 2)) ** 2          # the throat sac fluttering
+    place(x, src * gate * env(n, 0.01, 0.05) * interp([(0, .8), (.5, 1), (1, .5)], n), at)
+save("frog", x)
+
+# ---- parrot: a raspy "squaaawk" with a cheeky little "hello" after it ------------------------------------------------------------------
+start("parrot"); x = np.zeros(int(0.85 * SR))
+place(x, syl(0.3, [(0, 900), (.15, 1500), (.5, 1250), (1, 800)], (900, 700), (1700, 1300), rough=0.35, breath=0.15, bw=(160, 230, 320), vib=0.015,
+             shape=[(0, .5), (.15, 1), (.7, .8), (1, .3)]), 0.0)
+place(x, syl(0.12, [(0, 700), (1, 900)], (450, 700), (1500, 1400), rough=0.08, bw=(130, 180, 260)), 0.42)          # "hel-"
+place(x, syl(0.2, [(0, 900), (.5, 850), (1, 620)], (800, 380), (1300, 900), rough=0.08, bw=(130, 180, 260)), 0.56)  # "-lo"
+save("parrot", x)
+
+# ---- penguin: a honking "aak-aak-aaak" bray ---------------------------------------------------------------------------------------------
+start("penguin"); x = np.zeros(int(0.8 * SR))
+for at, d, p in ((0.0, 0.16, 520), (0.2, 0.16, 500), (0.4, 0.34, 470)):
+    place(x, syl(d, [(0, p * 1.15), (.3, p), (1, p * .82)], (700, 600), (1300, 1100), rough=0.28, breath=0.12, bw=(170, 230, 320),
+                 shape=[(0, .6), (.2, 1), (1, .5)]), at)
+save("penguin", x)
+
+# ---- dragon: a deep rumbling growl that swells, with a hot breath on top -----------------------------------------------------------------
+start("dragon"); d = 1.2; n = int(d * SR); tt = np.arange(n) / SR
+f0 = interp([(0, 70), (.3, 88), (.6, 80), (1, 55)], n) * (1 + 0.05 * lp(noise(n), 25, 1) * 8)
+rumble = voice(f0, [interp([(0, 300), (1, 250)], n), interp([(0, 700), (1, 500)], n), interp([(0, 1500), (1, 1200)], n)], [120, 200, 300], [1.0, .6, .25], rough=0.25, breath=0.1)
+rumble *= 0.6 + 0.4 * (0.5 + 0.5 * np.sin(2 * np.pi * 28 * tt))                                       # the throat vibrating
+breath = bp(noise(n), 500, 3500) * np.sin(np.pi * np.clip((tt - .25) / .85, 0, 1)) ** 2 * 0.5            # fire breath swelling in
+x = (rumble + breath) * env(n, 0.05, 0.25) * interp([(0, .5), (.3, 1), (.7, .85), (1, .3)], n)
+x = lp(x, 4500); save("dragon", x)
+
+# ---- hamster: a quick run of squeaks, "eek-eek-eek" ------------------------------------------------------------------------------------
+start("hamster"); x = np.zeros(int(0.6 * SR))
+for k, at in enumerate((0.0, 0.14, 0.28, 0.42)):
+    p = 2000 + 150 * (k % 2) + 60 * k
+    place(x, syl(0.1, [(0, p * .85), (.35, p * 1.15), (1, p * .9)], (900, 1000), (2800, 2600), rough=0.02, breath=0.03, bw=(120, 180, 260), shape=[(0, .6), (.3, 1), (1, .4)]) * (1 - .08 * k), at)
+save("hamster", x)
+
+# ---- sleigh bells: a quick shake, a dozen small bells ringing over each other ------------------------------------------------------------
+start("bells"); x = np.zeros(int(0.9 * SR))
+for k in range(16):
+    at = rng.random() ** 1.3 * 0.42; f = rng.choice([2500, 2900, 3300, 3700, 4200]) * rng.uniform(.97, 1.03); m = int(0.34 * SR); tt = np.arange(m) / SR
+    bell = sum(a * np.sin(2 * np.pi * f * r * tt) * np.exp(-tt / dec) for r, a, dec in ((1, 1, .11), (1.51, .6, .07), (2.76, .35, .045), (4.1, .2, .03)))
+    place(x, bell * rng.uniform(.25, 1) * np.minimum(1, tt / 0.0006), at)
+x = x * np.exp(-np.arange(len(x)) / SR / 0.45)
+save("bells", x)

@@ -92,6 +92,9 @@ const FILE_VOICES = {
   "cat-room:luna": ["sfx/home/meow.flac", .3], "corgi:0": ["sfx/home/bark.flac", .4], "corgi:park-dog": ["sfx/home/bark.flac", .4],
   "house:0": ["sfx/home/fizz.flac", .38], "gadgets:saw": ["sfx/home/rev.flac", .38], "dragon:1": ["sfx/home/coin.flac", .3],
   "bedroom:fire": ["sfx/home/fire.flac", .36], "space:0": ["sfx/home/gator.flac", .26],
+  "jungle:monkey": ["sfx/home/monkey.flac", .34], "wild:elephant": ["sfx/home/elephant.flac", .22], "birds-bugs:frog": ["sfx/home/frog.flac", .34],
+  "cat-room:parrot": ["sfx/home/parrot.flac", .26], "cat-room:hamster": ["sfx/home/hamster.flac", .36], "penguin:0": ["sfx/home/penguin.flac", .2],
+  "dragon:0": ["sfx/home/dragon.flac", .22], "holiday-mix:0": ["sfx/home/bells.flac", .4],
 };
 const homeFiles = new Map();
 function playHomeFile([path, level]) {
@@ -104,8 +107,6 @@ function playHomeFile([path, level]) {
   node.play().catch(done);
 }
 const VOICES = {
-  "cat-room:parrot": ["sawtooth", .13, .34, [[0, 900], [.05, 1300, 1], [.12, 800, 1], [.2, 1200, 1], [.32, 700, 1]], [[0, .0001], [.01, 1], [.1, .5], [.18, 1], [.32, .0001]]],   // a squawk
-  "cat-room:hamster": CHIRPS("sine", .1, [1500, 2000, 1700, 2100, 1800], .06, .05),                                                                                  // eek-eek-eek
   "cat-room:fish": ["sine", .13, .3, [[0, 420], [.09, 950, 1], [.16, 520], [.22, 1100, 1]], PULSES(.3, 0, .16)],                                                      // bloop-bloop
   "jungle:sloth": ["triangle", .13, .65, [[0, 450], [.25, 380, 1], [.55, 320, 1]], [[0, .0001], [.15, 1], [.4, .8], [.65, .0001]]],                                     // a slow sleepy "mmm"
   "gadgets:bulbs": CHIRPS("sine", .12, [1000, 1300, 1700, 2200, 2800], .07, .06),                                                                                    // lights pinging up
@@ -137,7 +138,7 @@ const VOICES = {
   lighthouse: ["sawtooth", .09, .5, [[0, 330], [.3, 300, 1]], [[0, .0001], [.1, 1], [.34, 1], [.5, .0001]]],       // a foghorn
   underwater: ["sine", .13, .42, [[0, 400], [.1, 900, 1], [.14, 500], [.24, 1000, 1], [.28, 600], [.38, 1200, 1]], PULSES(.42, 0, .14, .28)], // bubbles
   "toy-box": ["triangle", .16, .38, [[0, 784], [.1, 988], [.2, 1175]], [[0, .0001], [.01, 1], [.09, .3], [.11, 1], [.19, .3], [.21, 1], [.38, .0001]]], // toy piano
-  penguin: ["sawtooth", .10, .3, [[0, 460], [.07, 380, 1], [.17, 490], [.26, 370, 1]], PULSES(.3, 0, .17)],       // ak ak
+  "penguin:1": ["sine", .14, .34, [[0, 2093], [.1, 2637]], [[0, .0001], [.006, 1], [.09, .35], [.11, .9], [.34, .0001]]],   // an icy ting
   cactus: ["sawtooth", .14, .42, [[0, 440], [.05, 330, 1], [.1, 420, 1], [.15, 340, 1], [.2, 410, 1], [.3, 330, 1]], [[0, .0001], [.008, 1], [.42, .0001]]], // a banjo twang
   giraffe: ["triangle", .13, .42, [[0, 330], [.08, 350, 1], [.16, 330, 1], [.24, 350, 1], [.4, 305, 1]], [[0, .0001], [.07, 1], [.3, .8], [.42, .0001]]], // a soft hoot
   dragon: ["sawtooth", .10, .46, [[0, 310], [.2, 330, 1], [.46, 300, 1]], [[0, .0001], [.03, 1], [.07, .35], [.11, 1], [.15, .35], [.19, 1], [.23, .35], [.27, 1], [.31, .35], [.35, .8], [.46, .0001]]], // a rumbling growl
