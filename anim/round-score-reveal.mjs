@@ -22,14 +22,16 @@ export function roundScoreFrame(amounts, total, age) {
 }
 
 export function createRoundScoreReveal({now = () => performance.now(), request = requestAnimationFrame, cancel = cancelAnimationFrame,
-  visible = () => true, reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches} = {}) {
-  let key, started = 0, raf, rows = [];
+  visible = () => true, own = () => null, sound = () => {}, reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches} = {}) {
+  let key, started = 0, raf, rows = [], heardMap = new Map();
+  // Sounds are only for the player's own row (a tick for each bonus line, then the landing), so a full table does not rattle.
   function paint(time, instant = false) {
     let allDone = true;
     rows.forEach((row, i) => {
       const age = instant ? Infinity : time - started - Math.min(i, 3) * 100;
       const state = roundScoreFrame(row.amounts, row.total, age);
       row.steps.forEach((step, j) => {
+        if (row.mine && !instant && state.steps[j].current && !row.heard.has(j)) { row.heard.add(j); sound('step', j); }
         const target = step.closest('.team-breakdown-line') || step;
         target.style.opacity = state.steps[j].visible ? '1' : '0';
         target.style.transform = state.steps[j].visible ? 'translateY(0)' : 'translateY(5px)';
@@ -40,6 +42,7 @@ export function createRoundScoreReveal({now = () => performance.now(), request =
       const pulse = !instant && row.total > 0 && state.complete && age < state.finishAt + 500;
       if (pulse && !row.counter.classList.contains('score-total-land')) row.counter.style.setProperty('--score-final-age', `${-(age - state.finishAt)}ms`);
       row.counter.classList.toggle('score-total-land', pulse);
+      if (row.mine && pulse && !row.heard.has('land')) { row.heard.add('land'); sound('land'); }
       allDone &&= state.complete && age >= state.finishAt + 500;
     });
     return allDone;
@@ -51,7 +54,7 @@ export function createRoundScoreReveal({now = () => performance.now(), request =
   return {
     mount(root, nextKey) {
       cancel(raf);
-      if (key !== nextKey) { key = nextKey; started = now(); }
+      if (key !== nextKey) { key = nextKey; started = now(); heardMap = new Map(); }
       rows = [...root.querySelectorAll('.summary-row')].map((el, i) => {
         el.classList.add('score-reveal');
         el.style.animationDelay = `${-(now() - started - Math.min(i, 3) * 100)}ms`;
@@ -65,7 +68,8 @@ export function createRoundScoreReveal({now = () => performance.now(), request =
         const total = Number(counter.dataset.scoreTotal) || 0;
         counter.style.animationDelay = '0s'; counter.style.opacity = '1';
         counter.setAttribute('aria-label', `${total} points this round`);
-        return {counter, steps, amounts: steps.map(s => Number(s.dataset.scoreAmount)), total};
+        const mine = !!own() && el.dataset.id === own();
+        return {counter, steps, amounts: steps.map(s => Number(s.dataset.scoreAmount)), total, mine, heard: heardMap.get(el.dataset.id) || heardMap.set(el.dataset.id, new Set()).get(el.dataset.id)};
       }).filter(Boolean);
       paint(now(), reduced());
       if (!reduced()) raf = request(tick);

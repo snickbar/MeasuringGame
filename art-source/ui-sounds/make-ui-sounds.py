@@ -98,3 +98,25 @@ place(x, bp(tick(0.05, 1500, 7000, 0.008), 1500, 7000) * 0.9, 0.0); place(x, pin
 for i, f in enumerate((1568, 2093, 2637)):
     place(x, ping(f, 0.4, 0.09, 0.3), 0.04 + 0.04 * i)
 save("capcrack", x)
+
+# ---- other players locking in -----------------------------------------------------------------------------------------------
+# lockin: a tiny soft "bip" when another player locks in (the game raises the pitch a little for each one)
+start("lockin"); x = np.zeros(int(0.16 * SR))
+place(x, ping(880, 0.15, 0.03, 0.8), 0.0); place(x, ping(1760, 0.1, 0.015, 0.15), 0.0)
+save("lockin", x)
+
+# allin: everyone has locked in: two quick rising notes, a little brighter than the single bip
+start("allin"); x = np.zeros(int(0.4 * SR))
+place(x, bell(784, 0.3, 0.08, 0.7, ((1, 1), (2, 0.3), (3, 0.1))), 0.0); place(x, bell(1175, 0.3, 0.12, 0.8, ((1, 1), (2, 0.3), (3, 0.1))), 0.08)
+save("allin", x)
+
+# ---- round score tally (your own row counting up) ---------------------------------------------------------------------------
+# tally: a small dry "tick" with a tiny ping, one for each bonus line that appears (the game raises the pitch a little for each one)
+start("tally"); x = np.zeros(int(0.14 * SR))
+place(x, lp(tick(0.02, 1200, 6000, 0.004), 6000) * 0.6, 0.0); place(x, ping(1500, 0.12, 0.025, 0.7), 0.0)
+save("tally", x)
+
+# tallyend: the total lands: a soft two-partial bell
+start("tallyend"); x = np.zeros(int(0.5 * SR))
+place(x, bell(1046.5, 0.45, 0.12, 0.8, ((1, 1), (2, 0.35), (3, 0.12))), 0.0); place(x, thump(180, 100, 0.1, 0.03) * 0.3, 0.0)
+save("tallyend", x)
