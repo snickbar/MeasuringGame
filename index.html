@@ -7692,6 +7692,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       { id: "disco", label: "Disco Balls", cost: 100, pic: "disco-silver" },
       { id: "potions", label: "Potions and Wand", cost: 100, pic: "potion-blue" },
       { id: "ufo", label: "UFOs and Aliens", cost: 100, pic: "ufo-green" },
+      { id: "dragons", label: "Baby Dragons", cost: 100, pic: "dragon-green" },
     ],
     colors: [
       { id: "default", label: "Default", cost: 0, color: "#3B2A1A" },
@@ -8307,6 +8308,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     { id: "fpack4", label: "Flair Pack 4", price: "$1.49", flairs: ["balloons", "gems", "paws", "food", "applause"] },
     { id: "fpack5", label: "Flair Pack 5", price: "$1.49", flairs: ["ducks", "bees", "ladybugs", "cranes", "fish"] },
     { id: "fpack6", label: "Flair Pack 6", price: "$1.49", flairs: ["dice", "shootingstars", "disco", "potions", "ufo"] },
+    { id: "fpack7", label: "Flair Pack 7", price: "$1.49", flairs: ["dragons"] },
   ];
   const emojiKey = (e) => Array.from(e).map((c) => c.codePointAt(0).toString(16)).join("-");
   function emojiPackOf(e) { return EMOJI_PACK_CATALOG.find((p) => p.emojis.includes(e)); }
@@ -8506,7 +8508,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Rarity of every item the machine can give. Anything not listed is common. Avatars keep their own tiers (AVATAR_TIERS).
   const ITEM_TIERS = {
     reaction: { ultra: ["\u{1F451}", "\u{1F92F}", "\u{1F60E}"], rare: ["\u{1F3C6}", "\u{1F62D}", "\u{1F913}", "\u{1FAE3}", "\u{1F370}", "\u{1F926}", "\u2620\uFE0F"] },
-    flair: { ultra: ["fireworks", "lightning", "fireflies", "disco", "potions", "ufo"], rare: ["fire", "planes", "butterfly", "paws", "blossom", "food", "cranes", "fish", "dice", "shootingstars"] },
+    flair: { ultra: ["fireworks", "lightning", "fireflies", "disco", "potions", "ufo", "dragons"], rare: ["fire", "planes", "butterfly", "paws", "blossom", "food", "cranes", "fish", "dice", "shootingstars"] },
     board: { ultra: ["neon", "tv"], rare: ["terminal", "sand", "phone"] },
     scene: { ultra: ["nature-meadow", "nature-beach", "candy-lollipops"], rare: ["table-card", "table-coffee", "nature-snow", "nature-water", "candy-cottoncandy", "candy-gumdrops", "candy-chocolate"] },
   };
@@ -26328,6 +26330,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     disco:     { pics: ["disco-silver"], move: "pulse", center: true, scene: "disco", lap: 3200, size: 36, items: 9, life: 6200 },
     potions:   { pics: ["potion-red", "potion-blue", "potion-green", "wand"], move: "bob", center: true, scene: "potions", lap: 3200, size: 38, items: 10, life: 5000 },
     ufo:       { pics: ["ufo-green", "ufo-purple"], move: "bob", center: true, scene: "ufo", lap: 3000, size: 44, items: 7, life: 6200 },
+    dragons:   { pics: ["dragon-green", "dragon-red", "dragon-blue"], move: "bob", orient: "face", center: true, scene: "dragons", lap: 3000, size: 38, items: 7, life: 5600 },
     // Monthly flairs (the Mega level of each Monthly Challenge): monthly/motion.js plays the whole orbit and burst (see mmFlairPlay).
     mf01: { monthly: 1, pics: ["star"], life: 5600 }, mf02: { monthly: 2, pics: ["star"], life: 5600 }, mf03: { monthly: 3, pics: ["star"], life: 5600 },
     mf04: { monthly: 4, pics: ["star"], life: 5600 }, mf05: { monthly: 5, pics: ["star"], life: 5600 }, mf06: { monthly: 6, pics: ["star"], life: 5600 },

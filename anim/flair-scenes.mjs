@@ -268,11 +268,34 @@ const SCENES = {
     }
   },
 
+  // Baby dragons swoop across the whole screen on gentle waves, each facing the way it flies, breathing a trail of embers (or icy sparkles for the blue one).
+  dragons(c, k) {
+    const { W, H, f } = c, N = 8, embers = { "dragon-green": "#ffb347", "dragon-red": "#ff8a3d", "dragon-blue": "#bfeaff" };
+    for (let i = 0; i < N; i++) {
+      const name = f.pics[i % f.pics.length], sz = c.size * rnd(2.7, 3.6), e = k.img(name, sz), dir = i % 2 === 0 ? 1 : -1, col = embers[name] || "#ffb347";
+      const speed = rnd(300, 420), dur = (W + sz * 2) / speed * 1000, dl = i * rnd(330, 520), y0 = rnd(H * 0.12, H * 0.78), amp = rnd(30, 60), cyc = rnd(0.7, 1.3), ph = rnd(0, TAU);
+      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextEmber = 0;
+      k.add(e, (bt) => {
+        const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) return false;
+        const p = t / dur, x = sx0 + (sx1 - sx0) * p, y = y0 + Math.sin(p * TAU * cyc + ph) * amp + Math.sin(t / 130) * 4;
+        const vy = Math.cos(p * TAU * cyc + ph) * amp * TAU * cyc / (dur / 1000), o = faceSide(dir * speed, vy, 1); // drawn facing right
+        e.style.opacity = Math.min(1, p * 10) * fade(p, 1, 0.05);
+        e.style.transform = tf(x, y, o.rot * 0.6, o.sx, 1);
+        if (bt >= nextEmber && p > 0.03 && p < 0.97) { // an ember leaves the mouth
+          nextEmber = bt + 65; const mx = x + dir * sz * 0.5, my = y - sz * 0.02, es = rnd(8, 16), b0 = bt, life = rnd(500, 800), dx = dir * rnd(20, 70), dy = rnd(-20, 40);
+          const d = k.box(`width:${es}px;height:${es}px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,${col} 60%,transparent 72%);`);
+          k.add(d, (t2) => { const q = (t2 - b0) / life; if (q >= 1) return false; d.style.opacity = 1 - q; d.style.transform = tf(mx + dx * q, my + dy * q, 0, 1 - q * 0.5); return true; });
+        }
+        return true;
+      });
+    }
+  },
+
   // One big disco ball is lowered from the top on a pole, spins, and throws glittering light all around in the same spinning pattern.
   disco(c, k) {
     const { W, H, f } = c, L = f.life, bs = Math.min(W * 0.5, 250), cxB = W / 2, restY = H * 0.3, downMs = 1000, upAt = L - 1000;
     const pole = k.box(`width:6px;height:${H}px;transform-origin:50% 100%;background:linear-gradient(90deg,#8c929c,#f4f6fa 45%,#8c929c);border-radius:3px;box-shadow:0 0 6px #0005;`);
-    const ball = k.img("disco-silver", bs * 0.85), glow = k.box(`width:${bs * 2.1}px;height:${bs * 2.1}px;border-radius:50%;background:radial-gradient(circle,#ffffffaa,#ffffff33 35%,transparent 65%);`);
+    const frames = [1, 2, 3, 4].map((n) => k.img(`disco-spin-${n}`, bs * 0.85)), ball = frames[0], glow = k.box(`width:${bs * 2.1}px;height:${bs * 2.1}px;border-radius:50%;background:radial-gradient(circle,#ffffffaa,#ffffff33 35%,transparent 65%);`);
     c.layer.insertBefore(glow, ball);
     const ballY = (bt) => {
       if (bt < downMs) return -bs + (restY + bs) * easeOut(bt / downMs) + 0;
@@ -287,14 +310,15 @@ const SCENES = {
       if (bt >= L) return false; glow.style.opacity = clamp((bt - 700) / 500) * fade(bt, L, 900) * (0.75 + 0.25 * Math.sin(bt / 140));
       glow.style.transform = tf(cxB, ballY(bt), 0, 1); return true;
     });
-    k.add(ball, (bt) => {
-      if (bt >= L) return false; ball.style.opacity = 1;
-      ball.style.filter = `brightness(${1 + 0.18 * Math.sin(bt / 120)})`;
-      ball.style.transform = tf(cxB, ballY(bt), Math.sin(bt / 650) * 5, 1); return true;
-    });
+    // The ball turns: four pictures of the same ball with the mirror tiles shifted a quarter tile each, swapped quickly in a loop.
+    frames.forEach((fr, i) => k.add(fr, (bt) => {
+      if (bt >= L) return false; fr.style.opacity = Math.floor(bt / 110) % 4 === i ? 1 : 0;
+      fr.style.filter = `brightness(${1 + 0.18 * Math.sin(bt / 120)})`;
+      fr.style.transform = tf(cxB, ballY(bt), Math.sin(bt / 650) * 5, 1); return true;
+    }));
     // glints sweep across the ball's face as it turns
-    for (let g = 0; g < 5; g++) {
-      const gl = k.img("disco-sparkle", bs * 0.3), ph = g / 5;
+    for (let g = 0; g < 3; g++) {
+      const gl = k.img("disco-sparkle", bs * 0.3), ph = g / 3;
       k.add(gl, (bt) => {
         if (bt >= L) return false; if (bt < downMs * 0.6 || bt > upAt) { gl.style.opacity = 0; return true; }
         const q = ((bt / 1300 + ph) % 1), a = q * TAU, face = bs * 0.34;
@@ -366,16 +390,19 @@ const SCENES = {
       svg.style.opacity = o * (0.8 + 0.2 * Math.sin(bt / 90));
       poly.setAttribute("points", `${ux - tw},${y} ${ux + tw},${y} ${ux + bw},${ground + 24} ${ux - bw},${ground + 24}`); return true;
     });
-    const names = ["alien-green", "alien-purple", "alien-green"], sz = c.size * 1.7;
-    names.forEach((name, i) => {
-      const e = k.img(name, sz), side = i === 1 ? 1 : -1, x0 = side < 0 ? -sz : W + sz, dl = 1000 + i * 700, speed = 150, targetX = ux + (i - 1) * 24, walkMs = Math.abs(x0 - targetX) / speed * 1000, liftMs = 1300;
+    // Three little aliens (full body, facing us) walk in from the sides to the beam and are lifted into the ship.
+    const aliens = [["alien-body-green", 0.602], ["alien-body-purple", 0.648], ["alien-body-blue", 0.375]], ah = c.size * 2.3;
+    aliens.forEach(([name, ratio], i) => {
+      const aw = ah * ratio, e = k.img(name, aw), side = i === 1 ? 1 : -1, x0 = side < 0 ? -aw : W + aw, dl = 1000 + i * 700, speed = 150, targetX = ux + (i - 1) * 24, walkMs = Math.abs(x0 - targetX) / speed * 1000, liftMs = 1300;
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (bt >= L) return false;
         e.style.opacity = 1;
-        if (t < walkMs) { const p = t / walkMs, x = x0 + (targetX - x0) * p; e.style.transform = tf(x, ground - Math.abs(Math.sin(t / 130)) * 9, Math.sin(t / 130) * 8, 1); return true; }
+        const feet = ground - ah / 2; // the centre of the picture while the feet are on the ground
+        if (t < walkMs) { const p = t / walkMs, x = x0 + (targetX - x0) * p; e.style.transform = tf(x, feet - Math.abs(Math.sin(t / 130)) * 9, Math.sin(t / 130) * 5, 1); return true; }
         const q = (t - walkMs) / liftMs; if (q >= 1) return false; // gone into the ship
-        const y0 = ground, y1 = uy(bt) + us * 0.3, y = y0 + (y1 - y0) * ease(q), s = 1 - 0.8 * q;
-        e.style.transform = tf(targetX + Math.sin(q * 12) * 8 * (1 - q), y, q * 160, s); return true;
+        const y1 = uy(bt) + us * 0.3, y = feet + (y1 - feet) * ease(q), s = 1 - 0.8 * q;
+        e.style.opacity = 1 - clamp((q - 0.8) / 0.2);
+        e.style.transform = tf(targetX + Math.sin(q * 12) * 8 * (1 - q), y, Math.sin(q * 9) * 14 * (1 - q * 0.5), s); return true;
       });
     });
   },
