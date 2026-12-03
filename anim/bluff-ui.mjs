@@ -251,10 +251,10 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     if(me===s.maker){
       const fooled=s.result?.wrong||0;
       if(s.autoClaim){return;}
-      if(fooled>0){toast('FOOLED '+fooled+'! +'+pts);vibrate([35,60,45,60,70]);}
-      else{toast('NO TAKERS');vibrate(18);}
-    }else if(s.votes?.[me]===s.claim.kind){toast('NAILED IT +2');vibrate([40,50,40,50,70]);}
-    else if(s.votes?.[me]){toast('FOOLED!');vibrate([60,40,60]);}
+      if(fooled>0){toast('FOOLED '+fooled+'! +'+pts);sound('bluff-gotcha');vibrate([35,60,45,60,70]);}
+      else{toast('NO TAKERS');sound('bluff-notakers');vibrate(18);}
+    }else if(s.votes?.[me]===s.claim.kind){toast('NAILED IT +2');sound('bluff-nailed');vibrate([40,50,40,50,70]);}
+    else if(s.votes?.[me]){toast('FOOLED!');sound('bluff-fooled');vibrate([60,40,60]);}
   }
   // Tick sounds and haptics for each dropped avatar, scheduled once per round from the summary's start.
   function cancelRevealTimers(){timers.forEach(clearTimeout);timers=[];}

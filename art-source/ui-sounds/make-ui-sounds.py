@@ -193,3 +193,29 @@ start("entry-swim"); x = np.zeros(int(1.0 * SR)); t = T(1.0)
 x = lp(bp(noise(len(t)), 300, 3000), 2400) * (0.5 + 0.5 * np.sin(2 * np.pi * 4.5 * t)) ** 1.5 * swell(len(t), 0.25, 0.6) * 0.45
 for at, f in ((0.1, 700), (0.33, 900), (0.55, 800), (0.72, 1000)): place(x, glide(f, f * 1.5, 0.07, 3) * np.exp(-T(0.07) / 0.03) * 0.25, at)
 save("entry-swim", x)
+
+# ---- Bluff: your own result on the summary --------------------------------------------------------------------------------
+def pluck(freq, dur, decay, amp=1.0):  # a soft plucked-string note
+    t = T(dur); return amp * (np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(2 * np.pi * 2 * freq * t) * np.exp(-t / (decay * 0.5))) * np.exp(-t / decay) * np.minimum(1, t / 0.002)
+
+# bluff-nailed: you found the truth: two bright rising bell notes and a little sparkle
+start("bluff-nailed"); x = np.zeros(int(0.8 * SR))
+place(x, bell(784, 0.5, 0.2, 0.8, ((1, 1), (2, 0.35), (3, 0.12))), 0.0); place(x, bell(1175, 0.6, 0.28, 0.9, ((1, 1), (2, 0.35), (3, 0.12))), 0.11)
+for i, f in enumerate((2349, 2794, 3136)): place(x, ping(f, 0.2, 0.05, 0.12), 0.2 + 0.05 * i)
+save("bluff-nailed", x)
+
+# bluff-fooled: you were fooled: a soft wobbly "bonk" that slides down (kind, not harsh)
+start("bluff-fooled"); x = np.zeros(int(0.55 * SR)); t = T(0.45)
+f = 420 - 150 * np.clip(t / 0.4, 0, 1); body = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.012 * np.sin(2 * np.pi * 7 * t))) / SR) * np.exp(-t / 0.15)
+place(x, lp(body, 1200) * 0.8, 0.0); place(x, thump(160, 90, 0.1, 0.03) * 0.4, 0.0)
+save("bluff-fooled", x)
+
+# bluff-gotcha: the faker fooled people: three sly plucks, rising, the last one longer
+start("bluff-gotcha"); x = np.zeros(int(0.9 * SR))
+for at, f, d, a in ((0.0, 392, 0.2, 0.7), (0.13, 494, 0.2, 0.75), (0.26, 587, 0.5, 0.95)): place(x, pluck(f, d + 0.1, d * 0.5, a), at)
+save("bluff-gotcha", x)
+
+# bluff-notakers: nobody fell for it: one small hollow "dud"
+start("bluff-notakers"); x = np.zeros(int(0.6 * SR)); t = T(0.5)
+place(x, lp(np.sin(2 * np.pi * 196 * t) * np.exp(-t / 0.14), 900) * 0.7, 0.0); place(x, thump(140, 80, 0.12, 0.04) * 0.5, 0.0)
+save("bluff-notakers", x)
