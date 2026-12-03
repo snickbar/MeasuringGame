@@ -25011,6 +25011,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (isWinner) {
             li.classList.add("winner");
             setRoundWinner(entry.playerId);
+            // Reveal all still gives the round winner their moment: sounds, confetti and the equipped flair around the answer card.
+            try {
+              if (entry.isPerfect) playSound("perfect");
+              else if (entry.isSpotOn) playSound("roundwin");
+              if (entry.consecutiveWins >= 2) playSound("streak");
+              celebrate(confettiTierFor(entry));
+              flairBurst(li, flairIdFor(entry));
+              if (entry.isPerfect) {
+                perfectFlashEl.classList.remove("flash");
+                void perfectFlashEl.offsetWidth;
+                perfectFlashEl.classList.add("flash");
+              }
+            } catch (e) { /* the flourish is optional */ }
             showAnswerReveal();
           }
         }
