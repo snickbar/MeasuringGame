@@ -288,14 +288,36 @@ const SCENES = {
           for (let n = 0; n < 2; n++) {
             const spread = rnd(-0.3, 0.3), cs = Math.cos(spread), sn = Math.sin(spread), jet = rnd(520, 900), life = rnd(520, 900);
             const vx = (fx * cs - fy * sn) * jet + dir * speed * 0.5, vy2 = (fy * cs + fx * sn) * jet + vy * 0.5;
-            const s0 = rnd(20, 34), s1 = s0 * rnd(2, 3), col = cols[Math.floor(Math.pow(Math.random(), 1.4) * cols.length)], b0 = bt, rise = fire ? -rnd(30, 90) : rnd(10, 40);
+            const s0 = rnd(16, 28), s1 = s0 * rnd(2, 2.8), col = cols[Math.floor(Math.pow(Math.random(), 1.4) * cols.length)], b0 = bt, rise = fire ? -rnd(30, 90) : rnd(10, 40);
             const d = k.box(`width:${s0}px;height:${s0}px;border-radius:50%;will-change:auto;background:radial-gradient(circle,${col} 0 38%,${col}cc 58%,${col}00 76%);`);
             k.add(d, (t2) => {
               const q = (t2 - b0) / life; if (q >= 1) return false; const tt = (t2 - b0) / 1000, drag = 1 - 0.45 * q;
-              d.style.opacity = Math.min(1, (1 - q) * 1.6);
+              d.style.opacity = Math.min(0.85, (1 - q) * 1.4);
               d.style.transform = tf(mx + vx * tt * drag, my + vy2 * tt * drag + rise * tt * tt * 6, 0, (s0 + (s1 - s0) * q) / s0);
               return true;
             });
+          }
+          for (let m = 0; m < (fire ? 2 : 1); m++) { // small sharp bits on top of the soft jet: ice sparkles, or glowing embers that streak and fall
+            const spread = rnd(-0.5, 0.5), cs = Math.cos(spread), sn = Math.sin(spread), jet = rnd(560, 1000), life = rnd(650, 1100), b0 = bt;
+            let ex = mx, ey = my, evx = (fx * cs - fy * sn) * jet + dir * speed * 0.5, evy = (fy * cs + fx * sn) * jet + vy * 0.5, last = bt;
+            if (fire) {
+              const w = rnd(4, 6), l = rnd(14, 24), d = k.box(`width:${w}px;height:${l}px;border-radius:99px;will-change:auto;background:linear-gradient(to bottom,#fffbe0,#ffd23a 45%,#ff7a1f);box-shadow:0 0 0 1.5px #c8400f,0 0 9px 2px #ff8a2a;`);
+              k.add(d, (t2) => {
+                const q = (t2 - b0) / life; if (q >= 1) return false; const dt = Math.min(0.05, (t2 - last) / 1000); last = t2;
+                evy += 420 * dt; evx *= 1 - 0.9 * dt; ex += evx * dt; ey += evy * dt; // embers fall as they slow
+                d.style.opacity = Math.min(1, (1 - q) * 1.8);
+                d.style.transform = tf(ex, ey, Math.atan2(evy, evx) * DEG - 90, 1 - q * 0.4); return true;
+              });
+            } else {
+              const sz = rnd(28, 48), spin = rnd(-240, 240), rot0 = rnd(0, 90), tw = rnd(0, TAU);
+              const d = k.box(`width:${sz}px;height:${sz}px;will-change:auto;filter:drop-shadow(0 0 3px #1f6fd8) drop-shadow(0 0 7px #5cc3ff);background:radial-gradient(ellipse 50% 7% at 50% 50%,#fff 0,#d6f4ff 45%,#d6f4ff00 100%),radial-gradient(ellipse 7% 50% at 50% 50%,#fff 0,#d6f4ff 45%,#d6f4ff00 100%),radial-gradient(circle,#fff 0 14%,#9fe3ff 30%,#9fe3ff00 50%);`);
+              k.add(d, (t2) => {
+                const q = (t2 - b0) / life; if (q >= 1) return false; const dt = Math.min(0.05, (t2 - last) / 1000); last = t2;
+                evx *= 1 - 0.7 * dt; evy *= 1 - 0.7 * dt; ex += evx * dt; ey += evy * dt; // sparkles drift ahead, turn and twinkle
+                d.style.opacity = Math.min(1, (1 - q) * 1.8) * (0.65 + 0.35 * Math.sin((t2 - b0) / 70 + tw));
+                d.style.transform = tf(ex, ey, rot0 + spin * (t2 - b0) / 1000, 1 - q * 0.5); return true;
+              });
+            }
           }
         }
         return true;
