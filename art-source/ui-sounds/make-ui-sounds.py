@@ -53,3 +53,48 @@ start("fold"); t = T(0.3); n = len(t)
 x = lp(bp(noise(n), 500, 4000), 3500) * np.sin(np.pi * np.clip(t / 0.16, 0, 1)) ** 1.5 * (t < 0.16) * 0.6
 place(x, lp(tick(0.08, 700, 3000, 0.02), 3200) * 1.0, 0.15); place(x, thump(260, 130, 0.12, 0.035) * 0.5, 0.15)
 save("fold", x)
+
+# ---- shop purchases and the capsule machine ---------------------------------------------------------------------------------
+# spend: coins paid out, three quick metal clinks
+start("spend"); x = np.zeros(int(0.5 * SR))
+for at, f, a in ((0.0, 2350, 0.8), (0.07, 2750, 0.7), (0.15, 3100, 0.6)):
+    place(x, bell(f, 0.3, 0.07, a, ((1, 1), (2.4, 0.4), (4.1, 0.15))), at); place(x, lp(tick(0.02, 3000, 9000, 0.004), 9000) * 0.4, at)
+save("spend", x)
+
+# equip: a tidy snap with a small rising "ding"
+start("equip"); x = np.zeros(int(0.35 * SR))
+place(x, lp(tick(0.03, 900, 5000, 0.006), 5000) * 0.9, 0.0); place(x, thump(300, 170, 0.08, 0.025) * 0.5, 0.0)
+place(x, ping(1320, 0.3, 0.07, 0.5), 0.03); place(x, ping(1980, 0.3, 0.09, 0.4), 0.075)
+save("equip", x)
+
+# coin-in: a coin dropped into the slot: a bright clink and a short slide
+start("coin-in"); x = np.zeros(int(0.45 * SR))
+place(x, bell(2600, 0.25, 0.06, 0.8, ((1, 1), (2.3, 0.45), (3.9, 0.2))), 0.0)
+t = T(0.16); place(x, bp(noise(len(t)), 1500, 5000) * np.sin(np.pi * t / 0.16) * 0.18, 0.03)
+place(x, thump(220, 120, 0.1, 0.03) * 0.35, 0.2)
+save("coin-in", x)
+
+# crank: the capsule machine's handle turning: a ratchet of clicks that slow down, with a low rumble underneath
+start("crank"); x = np.zeros(int(0.95 * SR)); at = 0.0; gap = 0.045
+while at < 0.8:
+    place(x, lp(tick(0.025, 600, 3500, 0.006), 3500) * 0.8, at); place(x, thump(150, 90, 0.05, 0.015) * 0.25, at); at += gap; gap *= 1.07
+t = T(0.95); place(x, lp(noise(len(t)), 220) * np.sin(np.pi * np.clip(t / 0.95, 0, 1)) * 0.25, 0.0)
+save("crank", x)
+
+# capdrop: a capsule rolling out and falling: a short whoosh, then two hollow plastic knocks that get softer
+start("capdrop"); x = np.zeros(int(0.8 * SR))
+t = T(0.22); place(x, lp(bp(noise(len(t)), 400, 3000), 2600) * np.sin(np.pi * t / 0.22) ** 2 * 0.35, 0.0)
+for at, a, f in ((0.24, 0.9, 520), (0.4, 0.5, 600), (0.5, 0.25, 680)):
+    place(x, ping(f, 0.12, 0.018, a), at); place(x, lp(tick(0.03, 800, 4000, 0.006), 4000) * a * 0.5, at)
+save("capdrop", x)
+
+# cappulse: one low thump as the capsule shakes (the game raises the pitch for each pulse)
+start("cappulse"); x = np.zeros(int(0.22 * SR)); place(x, thump(150, 70, 0.2, 0.06) * 0.9, 0.0); place(x, lp(tick(0.03, 500, 2500, 0.008), 2500) * 0.25, 0.0)
+save("cappulse", x)
+
+# capcrack: the capsule snaps open: a plastic crack and a soft shimmer
+start("capcrack"); x = np.zeros(int(0.6 * SR))
+place(x, bp(tick(0.05, 1500, 7000, 0.008), 1500, 7000) * 0.9, 0.0); place(x, ping(900, 0.1, 0.02, 0.4), 0.0)
+for i, f in enumerate((1568, 2093, 2637)):
+    place(x, ping(f, 0.4, 0.09, 0.3), 0.04 + 0.04 * i)
+save("capcrack", x)

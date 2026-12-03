@@ -8082,6 +8082,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function buyBackgroundWithCoins(bg, money = false) {
     const cost = money ? 0 : itemCoinCost("scene", bg.id);
     if ((myProfile.coins || 0) < cost) { cosmNote("Not enough coins yet."); return; }
+    if (cost > 0) sfx("spend");
     await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
       const profile = current || defaultProfile();
       const cosmetics = profile.cosmetics || defaultCosmeticState();
@@ -8268,6 +8269,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function buyBoardWithCoins(b, money = false) {
     const cost = money ? 0 : itemCoinCost("board", b.id);
     if ((myProfile.coins || 0) < cost) { cosmNote("Not enough coins yet."); return; }
+    if (cost > 0) sfx("spend");
     await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
       const profile = current || defaultProfile();
       const cosmetics = profile.cosmetics || defaultCosmeticState();
@@ -8337,6 +8339,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function buyEmojiWithCoins(e, money = false) {
     const cost = money ? 0 : itemCoinCost("reaction", e);
     if ((myProfile.coins || 0) < cost) { cosmNote("Not enough coins yet."); return; }
+    if (cost > 0) sfx("spend");
     const key = emojiKey(e);
     await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
       const profile = current || defaultProfile();
@@ -8361,6 +8364,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (ownedReactionSlots() >= n) return;
     if (n > ownedReactionSlots() + 1) { cosmNote(`Unlock slot ${n - 1} first.`); return; }
     if ((myProfile.coins || 0) < cost) { cosmNote("Not enough coins yet."); return; }
+    if (cost > 0) sfx("spend");
     await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
       const profile = current || defaultProfile();
       const extra = profile.reactionSlotsExtra | 0;
@@ -8371,6 +8375,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function buyFlairWithCoins(item, money = false) {
     const wasOwned=ownsFlair(item),buyer=deviceId;let purchased=false;const cost = money || item.cost === 0 ? 0 : itemCoinCost("flair", item.id);
     if ((myProfile.coins || 0) < cost) { cosmNote("Not enough coins yet."); return; }
+    if (cost > 0) sfx("spend");
     const result=await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
       purchased=false;
       const profile = current || defaultProfile();
@@ -8381,7 +8386,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return { ...profile, coins: (profile.coins || 0) - cost,
         cosmetics: { ...cosmetics, owned: { ...cosmetics.owned, effects: { ...owned, [item.id]: true } } } };
     });
-    if(result.committed&&purchased&&!wasOwned&&buyer===deviceId)uiDelight?.unlock({name:item.name||item.label||"New flair",image:`icons/flair/${item.pic}.webp`,equip:()=>equipUnlockedCosmetic(buyer,{"cosmetics/equipped/effects":item.id,"randomEquip/flairs":false})});
+    if(result.committed&&purchased&&!wasOwned&&buyer===deviceId)uiDelight?.unlock({tier:itemTier("flair",item.id),name:item.name||item.label||"New flair",image:`icons/flair/${item.pic}.webp`,equip:()=>equipUnlockedCosmetic(buyer,{"cosmetics/equipped/effects":item.id,"randomEquip/flairs":false})});
   }
   async function equipFlair(id) {
     await saveStyleSelection('flairs',ids=>[...new Set([...ids,id])]);
@@ -19846,25 +19851,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     gachaRevealWrapEl.style.setProperty("--tier-color", tierColor);
 
     await coinsLanded;
-    playSound("tap");
+    if (paysCoins) sfx("coin-in"); else playSound("tap");
     spawnGachaCoinBurst(10);
     await gachaWait(400);
 
     gachaRetrigger(gachaMachineEl, "jostle");
     gachaRetrigger(gachaGlobeEl, "agitate");
     gachaRetrigger(gachaKnobEl, "spin");
-    playSound("shuffle");
+    sfx("crank");
     await gachaWait(900);
 
     gachaCapsuleEl.classList.add("drop");
-    playSound("swipe");
+    sfx("capdrop");
     await gachaWait(500);
 
     const stars = GACHA_TIER_STARS[tier];
     const pulses = stars > 2 ? stars - 1 : 1;
     for (let i = 0; i < pulses; i++) {
       gachaRetrigger(gachaCapsuleEl, "pulse");
-      playSound("tap");
+      sfx("cappulse", null, 0.9 + 0.12 * i);
       await gachaWait(320);
     }
 
@@ -19873,7 +19878,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     gachaRevealWrapEl.classList.add("show");
     gachaStatusEl.textContent = `New ${GACHA_CAT_LABEL[pulled.cat].toLowerCase()} unlocked!`;
 
-    playSound(tier === "ultra" ? "avatar-ultra" : tier === "rare" ? "roundwin" : "avatar-unlock");
+    sfx("capcrack");
+    setTimeout(() => playSound(tier === "ultra" ? "avatar-ultra" : tier === "rare" ? "roundwin" : "avatar-unlock"), 140);
     celebrate(tier === "ultra" ? "perfect" : tier === "rare" ? "spotOn" : "normal");
     spawnTrophyBurst(gachaRevealWrapEl, "icons/gacha-capsule-open.webp");
     if (tier === "ultra") gachaRetrigger(gachaFlashEl, "go");
@@ -26943,6 +26949,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     powerup: "sfx/reviewed/powerup.flac",
     // Small game-moment sounds (made by art-source/ui-sounds/make-ui-sounds.py).
     turn: "sfx/ui/turn.flac", fold: "sfx/ui/fold.flac",
+    spend: "sfx/ui/spend.flac", equip: "sfx/ui/equip.flac", "coin-in": "sfx/ui/coin-in.flac", crank: "sfx/ui/crank.flac", capdrop: "sfx/ui/capdrop.flac", cappulse: "sfx/ui/cappulse.flac", capcrack: "sfx/ui/capcrack.flac",
     // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
     "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
     "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
@@ -26965,6 +26972,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     swipe: 0.85, shuffle: 0.85, "avatar-ultra": 0.85, roundwin: 0.85,
     streak: 0.85, winner: 0.85, powerup: 0.85, coins: 0.85, drumroll: 0.85,
     turn: 0.55, fold: 0.6,
+    spend: 0.5, equip: 0.5, "coin-in": 0.5, crank: 0.45, capdrop: 0.55, cappulse: 0.6, capcrack: 0.55,
     "flair-boing": 0.5, "flair-fire": 0.4, "flair-ice": 0.4, "flair-ufo": 0.4, "flair-lift": 0.3, "flair-disco": 0.4, "flair-pop": 0.5, "flair-sparkle": 0.35, "flair-swish": 0.3,
     "flair-hearts": 0.4, "flair-rainbow": 0.35, "flair-coinshower": 0.35, "flair-snow": 0.4, "flair-rustle": 0.28, "flair-thunder": 0.45, "flair-blaze": 0.35, "flair-firework": 0.4, "flair-flutter": 0.28, "flair-popper": 0.45, "flair-bubbles": 0.4, "flair-blossom": 0.4, "flair-marimba": 0.4, "flair-glow": 0.35, "flair-balloon": 0.35, "flair-gems": 0.35, "flair-paws": 0.45, "flair-munch": 0.4, "flair-applause": 0.4, "flair-quack": 0.28, "flair-splash": 0.35, "flair-buzz": 0.3, "flair-skitter": 0.4, "flair-origami": 0.4, "flair-blub": 0.45, "flair-rattle": 0.5,
     "flair-bpop": 0.5, "flair-rain": 0.3, "flair-whack": 0.45, "flair-candy": 0.4, "flair-wave": 0.4, "flair-stamp": 0.5, "flair-ghost": 0.35, "flair-harvest": 0.4, "flair-sleighbells": 0.3,
@@ -27778,7 +27786,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   gamePolish = createPolish({ reduced: prefersReducedMotion, sound: playSound });
   new MutationObserver(records => { if (records.some(r => ALL_SCREEN_ELS.includes(r.target))) applyBackground(); }).observe(document.body, {attributes:true, attributeFilter:['class'], subtree:true});
   applyBackground();
-  uiDelight = createUIDelight({ screens: ALL_SCREEN_ELS, reduced: prefersReducedMotion });
+  uiDelight = createUIDelight({ screens: ALL_SCREEN_ELS, reduced: prefersReducedMotion,
+    // The "Unlocked!" popup chimes by rarity (the same three chimes as a capsule reveal) when it is told a tier (a shop purchase); achievement claims already played their own chime, so they stay quiet here. Equip gets a small snap.
+    sound: (kind, tier) => { if (kind === "equip") sfx("equip"); else if (tier) playSound(tier === "ultra" ? "avatar-ultra" : tier === "rare" ? "roundwin" : "avatar-unlock"); } });
   discoveryUI = createDiscoveryPresentation({profile:()=>({owner:deviceId,data:myProfile}),object:id=>OBJECT_BY_ID.get(id),reduced:prefersReducedMotion,context:()=>{
       const active=id=>document.getElementById(id)?.classList.contains('active');
       if(active('final-screen'))return {session:gameRewardKey(currentRoomCode,roomState),element:finalScreenEl.querySelector('.tw-final-row:has(.tw-space--final)') || document.querySelector('#final-session-recap,#final-screen .tw-fin-card')};

@@ -1,5 +1,5 @@
 // Presentation only. Rewards and ownership are committed by the existing game code.
-export function createUIDelight({screens, reduced, document:doc=document}) {
+export function createUIDelight({screens, reduced, sound=()=>{}, document:doc=document}) {
   const known=new Set(screens), active=new WeakMap(), shown=new WeakSet(), outcomes=new Set();
   const route=[];let queued=false;
   const unlockQueue=[];
@@ -55,8 +55,8 @@ export function createUIDelight({screens, reduced, document:doc=document}) {
   });
   observer.observe(doc.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   refresh();
-  async function unlock({name,image,equip,wide=false}){
-    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide});return;}
+  async function unlock({name,image,equip,wide=false,tier}){
+    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,tier});return;}
     const previous=doc.activeElement,dialog=doc.createElement('dialog');dialog.id='unlock-spotlight';
     dialog.setAttribute('aria-labelledby','unlock-spotlight-title');
     const title=doc.createElement('h2');title.id='unlock-spotlight-title';title.textContent='Unlocked!';
@@ -70,9 +70,9 @@ export function createUIDelight({screens, reduced, document:doc=document}) {
     buttons.append(use,keep);dialog.append(title,mat,label,status,buttons);doc.body.append(dialog);
     dialog.addEventListener('close',()=>{dialog.remove();const next=unlockQueue.shift();if(next)unlock(next);else if(previous?.isConnected)previous.focus({preventScroll:true});},{once:true});
     keep.onclick=()=>dialog.close();
-    use.onclick=async()=>{use.disabled=true;keep.disabled=true;try{await equip();dialog.close();}catch{status.textContent='Could not equip. Please try again.';use.disabled=false;keep.disabled=false;}};
+    use.onclick=async()=>{sound('equip');use.disabled=true;keep.disabled=true;try{await equip();dialog.close();}catch{status.textContent='Could not equip. Please try again.';use.disabled=false;keep.disabled=false;}};
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-    dialog.showModal();use.focus({preventScroll:true});
+    dialog.showModal();use.focus({preventScroll:true});sound('unlock',tier);
     // Fade only. Scaling the picture inside the dialog made the whole card slide toward the bottom right on the phone (a compositing glitch with transforms inside a modal dialog), so nothing inside it moves.
     if(!reduced())mat.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
   }
