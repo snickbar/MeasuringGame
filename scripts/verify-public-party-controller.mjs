@@ -2,6 +2,7 @@
 // database, rather than only the pure reducer or a fake browser database.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
 const host=process.env.FIREBASE_DATABASE_EMULATOR_HOST;
 assert(host&&/^(localhost|127\.0\.0\.1):/.test(host),'Local emulator only');
 process.env.FIREBASE_CONFIG=JSON.stringify({projectId:'demo-db-rules',databaseURL:'https://demo-db-rules-default-rtdb.firebaseio.com'});
@@ -22,6 +23,12 @@ await assert.rejects(()=>call('alice','tick',{code:'O_000000000000000000'}),/clo
 assert((await db.ref('publicMatchState/games/'+a.code).get()).exists(),'missing-room request cannot delete a real match');
 await call('alice','leave',{code:a.code});
 r=(await db.ref('publicViews/rooms/'+a.code).get()).val();assert.equal(r.players[a.playerId].isBot,true);
+// A fresh function instance has no local root cache. It must fetch the real
+// membership rather than aborting a valid saved-seat resume on its first null.
+const coldScript=`import {publicParty} from './functions/index.mjs';import {createRequire} from 'node:module';const require=createRequire(new URL('./functions/package.json',import.meta.url));const result=await publicParty.run({auth:{uid:'alice'},data:{action:'join',resumeCode:${JSON.stringify(a.code)}}});process.stdout.write(JSON.stringify(result));await require('firebase-admin/database').getDatabase().app.delete();`;
+const cold=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',coldScript],{encoding:'utf8'}));
+assert.equal(cold.code,a.code);assert.equal(cold.playerId,a.playerId);
+await call('alice','leave',{code:a.code});
 let now=Date.now();const realNow=Date.now;Date.now=()=>now;
 try {
   for(let i=0;i<250&&r.phase!=='final';i++) {

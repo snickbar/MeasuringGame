@@ -52,6 +52,9 @@ export const publicParty=onCall({region:'us-central1',maxInstances:4,timeoutSeco
   const path=join?'publicMatchState':'publicMatchState/games/'+data.code;
   const tx=await db.ref(path).transaction(value=>{
     result=undefined;
+    // A resume must also warm the root transaction's empty local cache before
+    // deciding that a saved game has ended (new joins naturally retried writes).
+    if(join&&data.resumeCode&&!value) { failure='That online game has ended. Start a new online game.'; return null; }
     // A cold Admin SDK transaction first sees its empty local cache. Returning
     // null submits the empty hash, so the database sends the real game and
     // retries; aborting here incorrectly reports an existing game as closed.
