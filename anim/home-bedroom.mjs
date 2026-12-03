@@ -46,7 +46,7 @@ export async function build(home, load, current) {
     <div class="l-pend-clip" style="${place(922, 906, 82, 86)}"><div class="l-pendulum" style="left:${(936 - 922) / 82 * 100}%;top:${(844 - 906) / 86 * 100}%;width:${48 / 82 * 100}%">${img(D + 'pendulum.webp')}</div></div>
     ${SLICES.map(([t, b], i) => `<div class="l-static" data-i="${i}" style="${place(CLOCK.x, CLOCK.y + t, CLOCK.w, b - t)}overflow:hidden">${img(D + 'clocks.webp', 'l-static-img', `left:0;top:${(-t / (b - t) * 100).toFixed(3)}%;width:100%;`)}</div>`).join('')}
     ${clocks}
-    ${hit('fire', FIRE.x, FIRE.y - 40, FIRE.w, FIRE.h + 80, 'Stoke the fire')}
+    ${hit('fire', 140, 1290, 343, 320, 'Stoke the fire')}   <!-- the whole hearth under the mantle, not only the flames -->
     ${hit('lamp', 280, 960 + FIRE_DY, 116, 210, 'Shake the lava lamp')}
   </div>`;
 
@@ -54,7 +54,12 @@ export async function build(home, load, current) {
     const q = s => root.querySelector(s), fire = q('.l-fire'), sparks = q('.l-sparks'), lamp = q('.l-lamp');
     const timers = new Set(), stops = [];
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
-    const flash = (el, name, ms) => { delete el.dataset[name]; void el.offsetWidth; el.dataset[name] = ''; later(() => delete el.dataset[name], ms); };
+    // A tap restarts the effect and its own timer. (The old timer of an earlier tap used to switch it off early, so tapping again while it was lit cut the fire short.)
+    const flashTimers = new WeakMap();
+    const flash = (el, name, ms) => {
+      const mine = flashTimers.get(el) || {}; flashTimers.set(el, mine); clearTimeout(mine[name]);
+      delete el.dataset[name]; void el.offsetWidth; el.dataset[name] = ''; mine[name] = later(() => delete el.dataset[name], ms);
+    };
     function spark() {
       const el = img(D + `spark-${1 + Math.floor(Math.random() * 6)}.webp`, 'l-spark'), tpl = document.createElement('template'); tpl.innerHTML = el;
       const s = tpl.content.firstElementChild, w = 12 + Math.random() * 10;
@@ -65,7 +70,7 @@ export async function build(home, load, current) {
     root.addEventListener('click', e => {
       const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || !gate.isActive()) return;
       play(kind);
-      if (kind === 'fire') { flash(root, 'stoked', 2800); for (let i = 0; i < 6; i++) later(spark, i * 160); }
+      if (kind === 'fire') { flash(root, 'stoked', 3200); flash(root, 'flare', 650); for (let i = 0; i < 10; i++) later(spark, i * 110); }
       else if (kind === 'clock') { const c = e.target.closest('.l-clock'), st = q(`.l-static[data-i="${c.dataset.i}"]`); st.dataset.hole = ''; clearTimeout(st._t); st._t = later(() => { delete st.dataset.hole; }, 900); c.dataset.rattle = ''; clearTimeout(c._t); c._t = later(() => { delete c.dataset.rattle; }, 900); c.animate(RATTLE, { duration: 900, easing: 'ease-in-out' }); }
       else if (kind === 'lamp') flash(lamp, 'shake', 1500);
     });

@@ -13,7 +13,8 @@ class AudioContext {
  createGain(){return {gain:param(),connect(){}};}
  createOscillator(){const node={frequency:param(),connect(){},start(){events.push(['start',node.type]);},stop(){events.push(['stop']);}};return node;}
 }
-const ctx=vm.createContext({window:{AudioContext},localStorage:{getItem:key=>settings.get(key)??null},navigator:{vibrate(){}}});
+class Audio{constructor(src){this.src=src;}cloneNode(){return new Audio(this.src);}addEventListener(){}play(){events.push(['start','file',this.src]);return Promise.resolve();}pause(){events.push(['stop']);}}
+const ctx=vm.createContext({Audio,homeSfxUrl:path=>path,window:{AudioContext},localStorage:{getItem:key=>settings.get(key)??null},navigator:{vibrate(){}}});
 vm.runInContext('let actx=null;const tapSounds=new Set();'+sound+stop+';globalThis.play=boing;globalThis.stop=stopHomeSound;',ctx);
 const own=(source.match(/\n  (?:"[\w-]+"|\w+): \["(?:sine|triangle|square|sawtooth)"/g)||[]).map(m=>m.match(/(?:"([\w-]+)"|(\w+)):/)).map(m=>m[1]||m[2]);
 const indexHtml=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),shipped=[...indexHtml.matchAll(/\{ id: "([\w-]+)", file: "home-/g)].map(m=>m[1]);
@@ -36,6 +37,16 @@ for(const [room,pattern] of [['cat-room',/tap\('(\w+)'/g],['jungle',/hit\('(\w+)
   events.length=0;ctx.play(room,c);assert.equal(events.filter(e=>e[0]==='start').length,1,room+' '+c+' makes one sound');ctx.stop();
  }
 }
+// Voices made as small sound files: the file exists, one tap plays it once, and leaving the screen stops it.
+const fileRefs=[...source.matchAll(/\["(sfx\/home\/[\w-]+\.flac)", \.\d+\]/g)].map(m=>m[1]);
+assert(fileRefs.length>=7,'found the Home sound files');
+for(const file of fileRefs)assert(fs.existsSync(new URL('../'+file,import.meta.url)),'Home sound file exists: '+file);
+for(const [scene,role] of [['cat-room','luna'],['corgi',0],['corgi','park-dog'],['house',0],['gadgets','saw'],['dragon',1],['bedroom','fire'],['space',0]]){
+ events.length=0;ctx.play(scene,role);assert.deepEqual(events.filter(e=>e[0]==='start').map(e=>e[1]),['file'],scene+' '+role+' plays its sound file once');
+ ctx.stop();assert(events.some(e=>e[0]==='stop'),scene+' '+role+' stops when leaving');
+}
+events.length=0;ctx.play('space','space-ufo');assert.equal(events.filter(e=>e[0]==='start'&&e[1]==='file').length,0,'Other Space taps do not use the creature call');
+events.length=0;ctx.play('corgi','park-frisbee');assert.equal(events.filter(e=>e[0]==='start'&&e[1]==='file').length,0,'Other Dog Park taps do not bark');ctx.stop();
 for(const state of ['suspended','interrupted']){contexts.at(-1).state=state;events.length=0;ctx.play('wheels',1);assert(events.some(e=>e[0]==='resume'));ctx.stop();}
 contexts.at(-1).state='closed';const before=contexts.length;ctx.play('dragon',0);assert.equal(contexts.length,before+1,'Closed audio context is replaced');ctx.stop();
 for(const [key,value]of [['mg_soundEnabled','false']]){settings.set(key,value);events.length=0;ctx.play('dragon',1);assert(!events.some(e=>e[0]==='start'),'Mute remains silent');settings.delete(key);}

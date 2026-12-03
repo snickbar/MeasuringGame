@@ -28,7 +28,7 @@ export function installMovingHomeTaps(root,home,onTap,definitions){
     };
     const react=e=>{
       e.preventDefault();e.stopPropagation();if(!visible()||animation)return;
-      onTap();if(!motion())return;
+      onTap(def.subject);if(!motion())return;
       fast=[...gesture.querySelectorAll(def.speedSelector||'.hs-wing,.hs-flight-wing')].flatMap(wing=>wing.getAnimations().map(a=>[a,a.playbackRate]));
       fast.forEach(([wing,speed])=>wing.updatePlaybackRate(speed*(def.speed||4)));
       if(def.spriteFrames){

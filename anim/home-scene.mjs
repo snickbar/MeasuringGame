@@ -72,6 +72,7 @@ const CONFIG = {
 };
 let actx = null;
 const tapSounds = new Set();
+const homeSfxUrl = (path) => new URL('../' + path, import.meta.url).href;   // (kept outside the voice code so the audio test can run that code on its own)
 // Each home scene's tap has its own little character voice, made live with one oscillator (no sound files): [wave, loudness, seconds, pitch steps, loudness shape].
 // A pitch step is [time, hertz] (a jump) or [time, hertz, 1] (a glide from the last pitch). A loudness shape is [time, level] points (levels are 0..1 of the loudness).
 // Every pitch stays at 300 Hz or more so tiny phone speakers still play it. The second object in a scene (role 1) sounds a major third higher.
@@ -85,12 +86,28 @@ const WOBBLE = ["triangle", .18, .38, [[0, 500], [.06, 700, 1], [.12, 450, 1], [
 const PEEP = ["sine", .12, .3, [[0, 1100], [.05, 1500, 1], [.1, 1100, 1], [.16, 1500], [.21, 1900, 1]], [[0, .0001], [.01, 1], [.09, .3], [.15, .0001], [.16, 1], [.3, .0001]]];
 // Voices for the separate characters in the hand-built Home rooms, named "scene:character". A room's own voice below (no character) is used for any character
 // that has none, and the room's main character (cat, monkey, elephant, frog) uses it.
+// Voices that are too characterful for one oscillator are made as small sound files (art-source/home-sounds/make-home-sounds.py): ["file", loudness].
+// Keyed "scene:role" like the voices below (a role is 0 for the main character, 1 for the prop, or a character name).
+const FILE_VOICES = {
+  "cat-room:luna": ["sfx/home/meow.flac", .3], "corgi:0": ["sfx/home/bark.flac", .4], "corgi:park-dog": ["sfx/home/bark.flac", .4],
+  "house:0": ["sfx/home/fizz.flac", .38], "gadgets:saw": ["sfx/home/rev.flac", .38], "dragon:1": ["sfx/home/coin.flac", .3],
+  "bedroom:fire": ["sfx/home/fire.flac", .36], "space:0": ["sfx/home/gator.flac", .26],
+};
+const homeFiles = new Map();
+function playHomeFile([path, level]) {
+  let master = homeFiles.get(path);
+  if (!master) { master = new Audio(homeSfxUrl(path)); master.preload = "auto"; homeFiles.set(path, master); }
+  const node = master.cloneNode(true); node.volume = Math.min(1, level);
+  tapSounds.add(node);
+  const done = () => tapSounds.delete(node);
+  node.addEventListener("ended", done, { once: true }); node.addEventListener("error", done, { once: true });
+  node.play().catch(done);
+}
 const VOICES = {
   "cat-room:parrot": ["sawtooth", .13, .34, [[0, 900], [.05, 1300, 1], [.12, 800, 1], [.2, 1200, 1], [.32, 700, 1]], [[0, .0001], [.01, 1], [.1, .5], [.18, 1], [.32, .0001]]],   // a squawk
   "cat-room:hamster": CHIRPS("sine", .1, [1500, 2000, 1700, 2100, 1800], .06, .05),                                                                                  // eek-eek-eek
   "cat-room:fish": ["sine", .13, .3, [[0, 420], [.09, 950, 1], [.16, 520], [.22, 1100, 1]], PULSES(.3, 0, .16)],                                                      // bloop-bloop
   "jungle:sloth": ["triangle", .13, .65, [[0, 450], [.25, 380, 1], [.55, 320, 1]], [[0, .0001], [.15, 1], [.4, .8], [.65, .0001]]],                                     // a slow sleepy "mmm"
-  "gadgets:saw": ["sawtooth", .08, .6, [[0, 300], [.2, 700, 1], [.3, 500, 1], [.4, 900, 1], [.55, 350, 1]], [[0, .0001], [.03, 1], [.5, .9], [.6, .0001]]],            // a buzzing rev
   "gadgets:bulbs": CHIRPS("sine", .12, [1000, 1300, 1700, 2200, 2800], .07, .06),                                                                                    // lights pinging up
   "gadgets:squirrel": CHIRPS("triangle", .12, [1800, 2300, 1900, 2400, 1800, 2300, 2000], .055, .045),                                                              // chitter-chitter
   "gadgets:vane": ["sawtooth", .12, .5, [[0, 420], [.15, 520, 1], [.3, 400, 1], [.45, 500, 1]], [[0, .0001], [.05, 1], [.25, .6], [.5, .0001]]],                    // a creaky spin
@@ -108,7 +125,6 @@ const VOICES = {
   "birds-bugs:reeds": CHIRPS("triangle", .1, [440, 480, 430, 490, 440, 520, 600, 760], .04, .035),                                                                    // bugs buzzing off
   "birds-bugs:stack": WOBBLE, "birds-bugs:top": PEEP,
   "bedroom:clock": ["sine", .15, .62, [[0, 1047], [.17, 831]], [[0, .0001], [.01, 1], [.14, .3], [.17, 1], [.62, .0001]]],                                            // cuckoo
-  "bedroom:fire": ["sawtooth", .16, .5, [[0, 420], [.06, 330], [.07, 560], [.17, 380], [.18, 300], [.3, 500], [.31, 350], [.4, 450]], [[0, .0001], [.004, 1], [.04, .0001], [.07, .0001], [.074, 1], [.1, .0001], [.18, .0001], [.184, .8], [.22, .0001], [.3, .0001], [.304, 1], [.34, .0001], [.4, .0001], [.404, .8], [.5, .0001]]], // crackle
   "bedroom:lamp": ["triangle", .18, .4, [[0, 1500], [.025, 1500], [.03, 700], [.4, 700]], [[0, .0001], [.004, 1], [.02, .0001], [.03, .0001], [.035, .8], [.4, .0001]]], // click, then a soft ting
   ants: ["sine", .16, .22, [[0, 900], [.05, 1250, 1], [.12, 1100, 1]], PLUCK(.22)],                                // a tiny cheep
   sunflower: ["triangle", .15, .32, [[0, 523], [.12, 659]], [[0, .0001], [.012, 1], [.11, .35], [.13, 1], [.32, .0001]]], // two soft plinks
@@ -116,7 +132,7 @@ const VOICES = {
   house: ["sine", .15, .55, [[0, 1047]], [[0, .0001], [.008, 1], [.55, .0001]]],                                  // a kitchen bell
   snacks: ["sine", .14, .26, [[0, 700], [.06, 330, 1], [.13, 520], [.19, 330, 1]], PULSES(.26, 0, .13)],          // pop-pop
   town: ["triangle", .15, .65, [[0, 523], [.28, 530]], [[0, .0001], [.01, 1], [.3, .45], [.65, .0001]]],           // a church bell
-  corgi: ["sawtooth", .11, .34, [[0, 520], [.09, 330, 1], [.2, 560], [.29, 340, 1]], PULSES(.34, 0, .2)],         // wuf wuf
+  corgi: ["sine", .14, .22, [[0, 880], [.05, 1320, 1], [.14, 1100, 1]], PLUCK(.22)],                              // a soft plink (frisbee, butterfly, leaf)
   wheels: ["square", .06, .3, [[0, 440], [.17, 440]], [[0, .0001], [.01, 1], [.1, 1], [.11, .0001], [.17, .0001], [.18, 1], [.27, 1], [.3, .0001]]], // beep beep
   lighthouse: ["sawtooth", .09, .5, [[0, 330], [.3, 300, 1]], [[0, .0001], [.1, 1], [.34, 1], [.5, .0001]]],       // a foghorn
   underwater: ["sine", .13, .42, [[0, 400], [.1, 900, 1], [.14, 500], [.24, 1000, 1], [.28, 600], [.38, 1200, 1]], PULSES(.42, 0, .14, .28)], // bubbles
@@ -140,12 +156,14 @@ function boing(scene, role) {
   try {
     if (localStorage.getItem("mg_vibrationEnabled") !== "false" && navigator.vibrate) navigator.vibrate(12);
     if (localStorage.getItem("mg_soundEnabled") === "false") return;
+    const fileVoice = FILE_VOICES[scene + ":" + role];
+    if (fileVoice) { playHomeFile(fileVoice); return; }
     const vol = .55;   // home taps are quiet: about 40% below the first version
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     if(!actx||actx.state==='closed')actx=new AC();
     if (actx.state === "suspended"||actx.state==='interrupted') actx.resume().catch(()=>{});
     const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-    const own = typeof role === "string" ? VOICES[scene + ":" + role] : null, voice = own || VOICES[scene];
+    const own = VOICES[scene + ":" + role], voice = own || VOICES[scene];
     if (voice) {
       const [wave, level, len, steps, shape] = voice, up = !own && role === 1 ? 1.26 : 1;
       o.type = wave;
@@ -166,7 +184,7 @@ function load(src) {
   return new Promise((yes, no) => { const img = new Image(); img.decoding = "async"; img.onload = async () => { try { await img.decode(); yes(img); } catch (e) { no(e); } }; img.onerror = no; img.src = src; });
 }
 let request = 0, pendingScene, resizeStage = () => {}, disposeScene = () => {};
-function stopHomeSound() { for (const node of tapSounds) { try { node.stop(); } catch {} } tapSounds.clear(); }
+function stopHomeSound() { for (const node of tapSounds) { try { if (node.stop) node.stop(); else node.pause(); } catch {} } tapSounds.clear(); }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopHomeSound(); });
 addEventListener("resize", () => resizeStage());
 export async function installHomeScene() {
@@ -421,28 +439,28 @@ async function buildHomeScene(home, scene, current) {
     castleTap.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();kingdom?.reactCastle();});stage.appendChild(castleTap);
   }
   decorateHomeIdle(root,scene,extras,KITCHEN_TOOL_CROPS);
-  const disposeStories=decorateHomeStories(root,home,scene,extras,()=>boing(scene,0));
+  const disposeStories=decorateHomeStories(root,home,scene,extras,s=>boing(scene,s||0));
   mountHomeStage(home, scene, root, stage, HOME_ART_REF, () => {
     const disposePaintedBirds=installPaintedBirds(root,scene,plate);
     const melonPush=scene==='ants'?installWatermelonPush(root,home,extras,()=>boing(scene,1)):null;
-    const disposeBugs=scene==='ants'?installBackyardBugs(root,home,()=>boing(scene,0)):()=>{};
-    const disposeTown=scene==='town'?installTownHome(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposePark=scene==='corgi'?installDogPark(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,()=>boing(scene,0)):()=>{};
-    kingdom=scene==='dragon'?installKingdom(root,home,()=>boing(scene,0)):null;
-    const disposeHoliday=scene==='holiday-mix'?installHoliday(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeBugs=scene==='ants'?installBackyardBugs(root,home,s=>boing(scene,s||0)):()=>{};
+    const disposeTown=scene==='town'?installTownHome(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposePark=scene==='corgi'?installDogPark(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposeLaunch=scene==='wheels'?installLaunchSite(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposePlayroom=scene==='toy-box'?installPlayroom(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    kingdom=scene==='dragon'?installKingdom(root,home,s=>boing(scene,s||0)):null;
+    const disposeHoliday=scene==='holiday-mix'?installHoliday(root,home,extras,s=>boing(scene,s||0)):()=>{};
     const disposeKitchen=scene==='house'?installKitchen(root,home,role=>boing(scene,role)):()=>{};
     const disposeOysters=scene==='games'?installBeachOysters(root,home):()=>{};
-    const disposeBeach=scene==='games'?installBeachVisitors(root,home,()=>boing(scene,0)):()=>{};
-    const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposeReef=scene==='underwater'?installReef(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposePicnic=scene==='snacks'?installPicnic(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposeArctic=scene==='penguin'?installArctic(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,()=>boing(scene,0)):()=>{};
-    const disposeWestern=scene==='cactus'?installWestern(root,home,()=>boing(scene,0)):()=>{};
-    const disposeSpace=scene==='space'?installSpace(root,home,extras,()=>boing(scene,0)):()=>{};
+    const disposeBeach=scene==='games'?installBeachVisitors(root,home,s=>boing(scene,s||0)):()=>{};
+    const disposeGarden=scene==='sunflower'?installGarden(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposeSafari=scene==='giraffe'?installSafari(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposeReef=scene==='underwater'?installReef(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposePicnic=scene==='snacks'?installPicnic(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposeArctic=scene==='penguin'?installArctic(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposeUnicorn=scene==='make-believe'?installUnicorn(root,home,extras,s=>boing(scene,s||0)):()=>{};
+    const disposeWestern=scene==='cactus'?installWestern(root,home,s=>boing(scene,s||0)):()=>{};
+    const disposeSpace=scene==='space'?installSpace(root,home,extras,s=>boing(scene,s||0)):()=>{};
     const lighthouse=scene==='lighthouse'?installLighthouse(root,home,role=>boing(scene,role)):null;
     interactions = installHomeInteractions(root, home, scene, boing, stopHomeSound, role=>(role===0&&kingdom?.reactDragon())||lighthouse?.react(role)||melonPush?.react(role));
     return () => { interactions.cleanup(); disposePaintedBirds(); kingdom?.cleanup(); disposeHoliday(); lighthouse?.cleanup(); melonPush?.cleanup(); disposeBugs(); disposeTown(); disposePark(); disposeLaunch(); disposePlayroom(); disposeKitchen(); disposeOysters(); disposeBeach(); disposeGarden(); disposeSafari(); disposeReef(); disposePicnic(); disposeArctic(); disposeUnicorn(); disposeWestern(); disposeSpace(); disposeStories(); };
