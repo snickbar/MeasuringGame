@@ -223,11 +223,11 @@ save("bluff-notakers", x)
 # ---- the app-open jingle ("open") --------------------------------------------------------------------------------------------
 # A tape measure is pulled out (ratchet clicks speeding up under a rising whistle), it SNAPS, a tiny "pip" is answered by a big
 # round "BOMP" (small, then BIG: the whole game in two notes), then a marimba tumbles up a whole-tone ladder (no ordinary major/minor
-# tune, so it does not sound like anything else), ends on a springy boing and a bright ting that lands one step "off" the ladder.
+# tune, so it does not sound like anything else), ends on a bright ting that lands one step "off" the ladder.
 def marimba(freq, dur=0.5, amp=1.0):
     t = T(dur); return amp * (np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.22) + 0.45 * np.sin(2 * np.pi * freq * 3.99 * t) * np.exp(-t / 0.03)
                               + 0.12 * np.sin(2 * np.pi * freq * 9.9 * t) * np.exp(-t / 0.012)) * np.minimum(1, t / 0.002)
-start("open"); x = np.zeros(int(2.3 * SR))
+start("open"); x = np.zeros(int(2.25 * SR))
 # 1. the tape pulled out: clicks that speed up, plus a thin rising whistle
 at, gap, k = 0.0, 0.085, 0
 while at < 0.42:
@@ -246,8 +246,6 @@ ladder = [587.3, 659.3, 740.0, 830.6, 932.3, 1046.5, 1174.7]
 at = 1.18
 for i, f in enumerate(ladder):
     place(x, marimba(f, 0.6 if i == len(ladder) - 1 else 0.3, 0.4 + 0.04 * i), at); at += 0.115 * (0.9 ** i)
-# 5. a springy boing (a wobbling glide) and a final bright ting that lands a half step off the ladder
-tg = T(0.4); fg = 700 + 650 * np.sin(np.pi * np.clip(tg / 0.4, 0, 1)) ** 0.8; fg = fg * (1 + 0.025 * np.sin(2 * np.pi * 14 * tg))
-place(x, lp(np.sin(2 * np.pi * np.cumsum(fg) / SR) * np.exp(-tg / 0.2), 2600) * 0.35, 1.78)
-place(x, bell(1568.0, 0.6, 0.22, 0.5, ((1, 1), (2.76, 0.4), (5.4, 0.15))), 2.0)
+# 5. a bright ting that lands a half step off the ladder, rung together with the last marimba note (there used to be a rising "boing" before it; removed)
+place(x, bell(1568.0, 0.6, 0.22, 0.5, ((1, 1), (2.76, 0.4), (5.4, 0.15))), 1.74)
 save("open", x)
