@@ -1,6 +1,7 @@
 // How each object is measured: [sentence, optional "what counts" chips]. Chips start with a tick (counts) or a cross (does not count).
 // Reviewed picture by picture. Edit here, then npm run sync-www.
 export const MEASURE_DETAILS = {"dreamcatcher":["Measured straight across the circular hoop.",["✗ Not the feathers or hanging loop"]],
+"cymbal-monkey":["Measured from the bottom of the seated toy's feet to the top of its hat.",["✓ The whole musical toy", "✗ Not the width of its cymbals"]],
 "crystal-ball":["Measured straight across the glass ball.",["✗ Not the stand"]],
 "mona-lisa-painting":["Measured from the top edge of the painted panel to its bottom edge.",["✗ Not the decorative frame"]],
 "plastic-food-container":["Measured from the bottom of one container to the top of its fitted lid."],

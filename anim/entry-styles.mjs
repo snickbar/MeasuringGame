@@ -91,6 +91,7 @@ export function entryPose(kind, uIn, { thick = 40, dist = 200, dir = 1 } = {}) {
 
 // Looked up in this order; the first match wins. Plain object ids.
 const RULES = [
+  ['waddle', /^cymbal-monkey$/],
   // Batch 3 (retro + everyday objects), chosen per object.
   ['tumble', /^(sugar-cube|retro-game-system|pruning-shears|portable-cassette-player|drawing-screen-toy|handheld-game-system|videotape|tv-dinner|plastic-food-container|calculator-watch|combo-video-player|video-rental-card|disposable-camera|graphing-calculator|comic-book)$/],
   ['scoot', /^(briefcase|dumpling-squishy|double-cheeseburger|hay-bale|baggy-pants|coil-spring-toy|bean-bag-chair|pet-rock|slap-bracelet|photo-booth-strip)$/],

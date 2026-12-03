@@ -1,7 +1,8 @@
 // Refreshed review batch; restored Jenga-style block first for the user to inspect.
 export const LATEST_OBJECT_ART = {
-  "label": "Latest artwork — December 2",
+  "label": "Latest artwork — December 2–3",
   "ids": [
+    "cymbal-monkey",
     "wooden-block",
     "bald-eagle",
     "ambulance",

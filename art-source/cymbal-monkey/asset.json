@@ -1,0 +1,13 @@
+{
+  "id": "cymbal-monkey",
+  "name": "musical cymbal monkey",
+  "plural": "musical cymbal monkeys",
+  "measurement": { "mm": 280, "dimension": "height", "description": "Bottom of the seated toy's feet to the top of its hat" },
+  "source": { "title": "Yamani Monkey Cymbal Toy Figure — HARUYAMA", "url": "https://haruyama365.com/products/free-shipping-naughty-monkey-cymbal-11293", "listedHeightCm": 28, "listedWidthCm": 18, "listedDepthCm": 21, "note": "Representative real toy height; the game uses original, unbranded cartoon art." },
+  "worlds": ["toy-box", "retro"],
+  "scenery": "retro",
+  "orientation": { "rot": 0, "flip": false, "leanL": "none", "leanR": "none", "mirR": false },
+  "entrance": "waddle",
+  "art": { "source": "art-source/cymbal-monkey/cymbal-monkey.png", "runtime": "items/cymbal-monkey.webp", "generation": "built-in image generator", "reference": "items/jack-in-the-box.webp", "export": "Trimmed alpha bounds, 512px longest side, lossless WebP" },
+  "prompt": "Create a picture of one friendly vintage mechanical musical cymbal-playing monkey toy, front view, seated upright and perfectly vertical. Match the attached jack-in-the-box's glossy cartoon shading, thick clean dark brown outlines and warm rich colors. Brown fur, tan face and round ears, small friendly eyes, short hair tuft, joyful smile, red vest with gold edging, blue trousers and rounded feet. Each hand grips one brass-gold cymbal, angled toward the other with a narrow gap, below the face. Small silver winding key at the side. Complete uncropped object, small transparent margin, genuine transparent background. No scenery, ground, cast shadow, text or logos. Simple clear shapes and rounded highlights."
+}

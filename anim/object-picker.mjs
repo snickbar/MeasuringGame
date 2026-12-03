@@ -234,7 +234,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
   resetThis.classList.add("dbg-warn");
 
   wrap.append(
-    el("p", "dbg-note", "The latest 99 artwork items are grouped together first. Choose All objects to review the rest. Stand each one the way you want it, pick how it enters, and press Test."),
+    el("p", "dbg-note", "The latest artwork items are grouped together first. Choose All objects to review the rest. Stand each one the way you want it, pick how it enters, and press Test."),
     search, field("Show", filterSel), field("Object", select), summary,
     row(btn("◀ Prev", () => step(-1)), btn("Next ▶", () => step(1))),
     row(btn("Next unset ▶▶", nextUnset)),

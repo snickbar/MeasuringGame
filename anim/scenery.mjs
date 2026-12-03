@@ -54,6 +54,7 @@ for (const [id, scene] of Object.entries(SCENE_MOVES)) SCENERY_BY_OBJECT[id] = s
 // Retro Rewind objects (the Retro Rewind World) reveal in the roller rink and arcade.
 for (const id of `rotary-phone lava-lamp vinyl-record retro-cartridge typewriter retro-game-system rubber-wristband baggy-pants yarn-hair-doll fashion-doll wall-payphone cat-wall-clock coil-spring-toy fortune-ball drawing-screen-toy potato-toy egg-digital-pet handheld-game-system floor-jukebox stuffed-bean-toy tv-dinner smiley-pin plastic-food-container roller-skate mood-ring pet-rock three-ring-binder calculator-watch slap-bracelet quarter-gumball-machine school-folder graphing-calculator plasma-globe kids-meal-toy`.split(' ')) SCENERY_BY_OBJECT[id] = 'retro';
 SCENERY_BY_OBJECT['arcade-machine'] = 'retro';
+SCENERY_BY_OBJECT['cymbal-monkey'] = 'retro';
 // Movie-night and road-trip Retro Rewind objects reveal at the drive-in.
 for (const id of `videotape video-rental-card combo-video-player boombox portable-cassette-player disposable-camera photo-booth-strip red-toy-wagon pump-water-blaster comic-book worlds-fair-globe plastic-army-man bean-bag-chair transforming-robot-toy`.split(' ')) SCENERY_BY_OBJECT[id] = 'drivein';
 // Diner meals, retro diner things and road traffic reveal at the roadside diner.
