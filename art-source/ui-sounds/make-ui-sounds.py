@@ -219,3 +219,35 @@ save("bluff-gotcha", x)
 start("bluff-notakers"); x = np.zeros(int(0.6 * SR)); t = T(0.5)
 place(x, lp(np.sin(2 * np.pi * 196 * t) * np.exp(-t / 0.14), 900) * 0.7, 0.0); place(x, thump(140, 80, 0.12, 0.04) * 0.5, 0.0)
 save("bluff-notakers", x)
+
+# ---- the app-open jingle ("open") --------------------------------------------------------------------------------------------
+# A tape measure is pulled out (ratchet clicks speeding up under a rising whistle), it SNAPS, a tiny "pip" is answered by a big
+# round "BOMP" (small, then BIG: the whole game in two notes), then a marimba tumbles up a whole-tone ladder (no ordinary major/minor
+# tune, so it does not sound like anything else), ends on a springy boing and a bright ting that lands one step "off" the ladder.
+def marimba(freq, dur=0.5, amp=1.0):
+    t = T(dur); return amp * (np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.22) + 0.45 * np.sin(2 * np.pi * freq * 3.99 * t) * np.exp(-t / 0.03)
+                              + 0.12 * np.sin(2 * np.pi * freq * 9.9 * t) * np.exp(-t / 0.012)) * np.minimum(1, t / 0.002)
+start("open"); x = np.zeros(int(2.3 * SR))
+# 1. the tape pulled out: clicks that speed up, plus a thin rising whistle
+at, gap, k = 0.0, 0.085, 0
+while at < 0.42:
+    place(x, lp(tick(0.02, 900, 5000, 0.004), 5000) * (1.1 + 0.05 * k), at); place(x, thump(210, 120, 0.04, 0.012) * 0.4, at)
+    at += gap; gap = max(0.022, gap * 0.82); k += 1
+t = T(0.42); place(x, np.sin(2 * np.pi * np.cumsum(500 + 900 * (t / 0.42) ** 2) / SR) * np.sin(np.pi * t / 0.42) ** 2 * 0.16, 0.0)
+# 2. the snap: the tape locks
+place(x, lp(tick(0.03, 1200, 7000, 0.006), 7000) * 1.1, 0.46); place(x, thump(380, 190, 0.07, 0.02) * 0.5, 0.46)
+# 3. small, then BIG
+place(x, ping(2349, 0.16, 0.035, 0.55), 0.6)
+tb = T(0.5); fb = 262 + 80 * np.exp(-tb / 0.05)
+bomp = (np.sin(2 * np.pi * np.cumsum(fb) / SR) + 0.5 * np.sin(2 * np.pi * np.cumsum(2 * fb) / SR) + 0.25 * np.sin(2 * np.pi * np.cumsum(3 * fb) / SR)) * np.exp(-tb / 0.17) * np.minimum(1, tb / 0.004)
+place(x, lp(bomp, 1400) * 0.95, 0.78); place(x, thump(170, 90, 0.12, 0.04) * 0.5, 0.78)
+# 4. the marimba tumbles up a whole-tone ladder (D E F# G# A# C D), quickening, the last note rings
+ladder = [587.3, 659.3, 740.0, 830.6, 932.3, 1046.5, 1174.7]
+at = 1.18
+for i, f in enumerate(ladder):
+    place(x, marimba(f, 0.6 if i == len(ladder) - 1 else 0.3, 0.4 + 0.04 * i), at); at += 0.115 * (0.9 ** i)
+# 5. a springy boing (a wobbling glide) and a final bright ting that lands a half step off the ladder
+tg = T(0.4); fg = 700 + 650 * np.sin(np.pi * np.clip(tg / 0.4, 0, 1)) ** 0.8; fg = fg * (1 + 0.025 * np.sin(2 * np.pi * 14 * tg))
+place(x, lp(np.sin(2 * np.pi * np.cumsum(fg) / SR) * np.exp(-tg / 0.2), 2600) * 0.35, 1.78)
+place(x, bell(1568.0, 0.6, 0.22, 0.5, ((1, 1), (2.76, 0.4), (5.4, 0.15))), 2.0)
+save("open", x)
