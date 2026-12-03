@@ -8496,10 +8496,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }, extra));
     container.classList.toggle("cosm-random-on", rndOn("flairs")); container.dataset.rndCat = "flairs"; cosmRowCat = "flairs";
     const items = COSMETIC_CATALOG.effects;
+    // Free first, then common, rare and ultra (stable, so each rarity keeps its pack order).
     items.filter((i) => i.cost === 0).forEach((i) => container.appendChild(row(i)));
-    FLAIR_PACK_CATALOG.forEach((pack) => {
-      pack.flairs.forEach((id) => { const it = items.find((x) => x.id === id); if (it) container.appendChild(row(it)); });
-    });
+    const packed = FLAIR_PACK_CATALOG.flatMap((pack) => pack.flairs).map((id) => items.find((x) => x.id === id)).filter(Boolean);
+    ["common", "rare", "ultra"].forEach((tier) => packed.filter((it) => itemTier("flair", it.id) === tier).forEach((it) => container.appendChild(row(it))));
   }
 
   // <gacha-pools>
