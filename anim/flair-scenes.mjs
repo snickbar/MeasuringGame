@@ -353,6 +353,57 @@ const SCENES = {
     });
   },
 
+  // Rubber bouncy balls pop out from behind the winner's card and bounce all over the screen: off the sides, the floor and sometimes the ceiling.
+  // They have weight (gravity, losing a little speed each bounce), spring (they squash flat when they hit and stretch when they fly) and they knock into each other.
+  bouncyballs(c, k) {
+    const { W, H, cx, cy, r, f } = c, L = f.life, N = 9, G = 2100, balls = [], R = (b) => b.d / 2;
+    // the card stays in front of the balls the whole time (so they really come out from behind it)
+    c.layer.style.clipPath = `path(evenodd, 'M0 0H${W}V${H}H0Z M${r.left + 1} ${r.top + 1}h${r.width - 2}v${r.height - 2}h${-(r.width - 2)}Z')`;
+    for (let i = 0; i < N; i++) {
+      const d = c.size * rnd(1.4, 2.0), e = k.img(f.pics[i % f.pics.length], d), dl = 120 + i * 170;
+      const b = { e, d, dl, x: cx, y: cy, vx: rnd(-760, 760), vy: -rnd(700, 1900), rot: rnd(0, 360), w: rnd(-300, 300), bounce: rnd(0.8, 0.9), hit: -1e9, nx: 0, ny: 1, amt: 0, last: null, born: false };
+      balls.push(b);
+    }
+    const squash = (b, bt, nx, ny, speed) => { b.hit = bt; b.nx = nx; b.ny = ny; b.amt = clamp(speed / 1600, 0.06, 0.3); };
+    balls.forEach((b) => k.add(b.e, (bt) => {
+      if (bt >= L) return false;
+      const t = bt - b.dl; if (t < 0) { b.e.style.opacity = 0; b.last = bt; return true; }
+      if (!b.born) { b.born = true; b.e.style.opacity = 1; }
+      const dt = Math.min(0.033, (bt - b.last) / 1000); b.last = bt;
+      for (let s = 0; s < 2; s++) {
+        const h = dt / 2, rad = R(b);
+        b.vy += G * h; b.x += b.vx * h; b.y += b.vy * h;
+        if (b.x < rad) { b.x = rad; if (b.vx < 0) { squash(b, bt, 1, 0, -b.vx); b.vx = -b.vx * b.bounce; b.w = b.vy / rad * 0.5; } }
+        else if (b.x > W - rad) { b.x = W - rad; if (b.vx > 0) { squash(b, bt, 1, 0, b.vx); b.vx = -b.vx * b.bounce; b.w = -b.vy / rad * 0.5; } }
+        if (b.y > H - rad) { b.y = H - rad; if (b.vy > 0) { squash(b, bt, 0, 1, b.vy); b.vy = -b.vy * b.bounce; if (b.vy > -60) b.vy = 0; b.vx *= 0.95; b.w = b.w * 0.5 + b.vx / rad * 0.5; } }
+        else if (b.y < rad) { b.y = rad; if (b.vy < 0) { squash(b, bt, 0, 1, -b.vy); b.vy = -b.vy * b.bounce; } }
+        if (b.y >= H - rad - 0.5 && Math.abs(b.vy) < 1) b.vx *= 1 - 0.8 * h; // rolling to a stop on the floor
+        // ball against ball: equal rubber balls swap their speed along the line between them
+        for (const o of balls) {
+          if (o === b || o.dl > t + b.dl || !o.born) continue;
+          const dx = o.x - b.x, dy = o.y - b.y, dist = Math.hypot(dx, dy) || 1, min = rad + R(o);
+          if (dist < min) {
+            const nx = dx / dist, ny = dy / dist, push = (min - dist) / 2; b.x -= nx * push; b.y -= ny * push; o.x += nx * push; o.y += ny * push;
+            const rv = (b.vx - o.vx) * nx + (b.vy - o.vy) * ny;
+            if (rv > 0) { const j = rv * 0.92; b.vx -= j * nx; b.vy -= j * ny; o.vx += j * nx; o.vy += j * ny; squash(b, bt, nx, ny, rv * 0.6); squash(o, bt, nx, ny, rv * 0.6); }
+          }
+        }
+      }
+      b.rot += b.w * dt * DEG * 0.6 + b.vx * dt * 0.25;
+      // springy: flat on the hit, then a small overshoot, settling back; stretched along the way it is flying
+      const since = bt - b.hit, d = since < 400 ? Math.exp(-since / 85) * Math.cos(since / 38) : 0, a = b.amt * d;
+      const fly = clamp(Math.hypot(b.vx, b.vy) / 7000, 0, 0.14);
+      let sx = 1, sy = 1; // along the screen axes (the picture turns inside this)
+      if (since < 400) { sx = 1 - a * b.nx + a * 0.75 * b.ny; sy = 1 - a * b.ny + a * 0.75 * b.nx; }
+      const ang = Math.atan2(b.vy, b.vx), sp = fly * (0.4 + 0.6 * Math.abs(Math.sin(ang)));
+      sy *= 1 + sp * Math.abs(Math.sin(ang)) * 1.4; sx *= 1 + sp * Math.abs(Math.cos(ang)) * 1.4;
+      const out = fade(bt, L, 900), appear = clamp(t / 140);
+      b.e.style.opacity = out;
+      b.e.style.transform = `translate(${b.x}px, ${b.y}px) translate(-50%, -50%) scale(${sx * (0.5 + 0.5 * appear)}, ${sy * (0.5 + 0.5 * appear)}) rotate(${b.rot}deg)`;
+      return true;
+    }));
+  },
+
   // One big disco ball is lowered from the top on a pole, spins, and throws glittering light all around in the same spinning pattern.
   disco(c, k) {
     const { W, H, f } = c, L = f.life, bs = Math.min(W * 0.5, 250), cxB = W / 2, restY = H * 0.3, downMs = 1000, upAt = L - 1000;
