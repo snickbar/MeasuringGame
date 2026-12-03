@@ -14967,7 +14967,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const me = currentPlayerId, k = `${hs.round}:${hs.bet.n || 0}`;
     if (hsActSent === k) return; // already sent for this turn: ignore double taps
     hsActSent = k;
-    if (action === "fold") playSound("swipe"); else if (action === "check") hsKnock(); else playSound("tap");
+    if (action === "fold") playSound("fold"); else if (action === "check") hsKnock(); else playSound("tap");
     vibrate(action === "raise" ? 25 : 15);
     // instant feedback: lock the buttons and mark the one tapped
     hsContentEl.querySelectorAll(".hs-acts [data-hs-act]").forEach((b) => { b.disabled = true; b.classList.toggle("sent", b.dataset.hsAct === action); });
@@ -15649,7 +15649,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (stage === "bet" && b?.turn === me && !revealing) {
       const tk = `${data.gameId}:${hs.round}:${b.n || 0}`;
-      if (hsTurnAlerted !== tk) { hsTurnAlerted = tk; try { playSound("powerup"); } catch (e) { /* optional */ } vibrate([120, 80, 120]); hsTurnToast(); }
+      if (hsTurnAlerted !== tk) { hsTurnAlerted = tk; try { playSound("turn"); } catch (e) { /* optional */ } vibrate([120, 80, 120]); hsTurnToast(); }
     }
   }
   hsContentEl.addEventListener("click", (e) => {
@@ -26477,7 +26477,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     playSound("drumroll");
     flairOrbit(card, flairId, drumMs);
     let stopTap = () => {};
-    const burstTimer = setTimeout(() => { flairBurst(card, flairId); playSound("roundwin"); }, drumMs);
+    const burstTimer = setTimeout(() => { flairBurst(card, flairId); sfx("roundwin", null, 1, 0.5); }, drumMs); // the flair has its own sound now, so the win chime under it is gentler
     const end = () => { // when it finishes, or when the player taps to cancel it: remove everything this preview drew
       clearTimeout(burstTimer); clearTimeout(endTimer); stopTap();
       document.querySelectorAll(".flair-layer").forEach((l) => { if (!before.has(l)) l.remove(); });
@@ -26941,6 +26941,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     emoji: "sfx/crisp/emoji.flac",
     start: "sfx/start.mp3",
     powerup: "sfx/reviewed/powerup.flac",
+    // Small game-moment sounds (made by art-source/ui-sounds/make-ui-sounds.py).
+    turn: "sfx/ui/turn.flac", fold: "sfx/ui/fold.flac",
     // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
     "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
     "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
@@ -26962,6 +26964,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "shield-block": .65, "ocean-splash": .4, "ocean-flutter": .4, "podium-thud": 0.8, "bluff-thud": 1, "bluff-thud-2": 1, tick: 1, count: 0.9, timesup: 0.8, join: 0.8, leave: 0.7, emoji: 0.7,
     swipe: 0.85, shuffle: 0.85, "avatar-ultra": 0.85, roundwin: 0.85,
     streak: 0.85, winner: 0.85, powerup: 0.85, coins: 0.85, drumroll: 0.85,
+    turn: 0.55, fold: 0.6,
     "flair-boing": 0.5, "flair-fire": 0.4, "flair-ice": 0.4, "flair-ufo": 0.4, "flair-lift": 0.3, "flair-disco": 0.4, "flair-pop": 0.5, "flair-sparkle": 0.35, "flair-swish": 0.3,
     "flair-hearts": 0.4, "flair-rainbow": 0.35, "flair-coinshower": 0.35, "flair-snow": 0.4, "flair-rustle": 0.28, "flair-thunder": 0.45, "flair-blaze": 0.35, "flair-firework": 0.4, "flair-flutter": 0.28, "flair-popper": 0.45, "flair-bubbles": 0.4, "flair-blossom": 0.4, "flair-marimba": 0.4, "flair-glow": 0.35, "flair-balloon": 0.35, "flair-gems": 0.35, "flair-paws": 0.45, "flair-munch": 0.4, "flair-applause": 0.4, "flair-quack": 0.28, "flair-splash": 0.35, "flair-buzz": 0.3, "flair-skitter": 0.4, "flair-origami": 0.4, "flair-blub": 0.45, "flair-rattle": 0.5,
     "flair-bpop": 0.5, "flair-rain": 0.3, "flair-whack": 0.45, "flair-candy": 0.4, "flair-wave": 0.4, "flair-stamp": 0.5, "flair-ghost": 0.35, "flair-harvest": 0.4, "flair-sleighbells": 0.3,
