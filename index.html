@@ -19866,11 +19866,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Tapping the room code in the game row copies it, and the chip says "Copied!" for a moment.
   let hudCodeCopied = false, hudCodeCopiedTimer = null;
   function renderHudRoomCode() {
-    hudRoomCodeEl.classList.toggle("copied", hudCodeCopied);
-    hudRoomCodeEl.innerHTML = hudCodeCopied ? "Copied!" : `<span class="room-icon"></span>${currentRoomCode}`;
+    const publicGame=!!roomState.settings?.publicMatch||onlineParty.owns(`rooms/${currentRoomCode}`);
+    hudRoomCodeEl.disabled=publicGame;
+    hudRoomCodeEl.setAttribute('aria-label',publicGame?'Online game':'Room code. Tap to copy.');
+    hudRoomCodeEl.classList.toggle('public-game-label',publicGame);
+    hudRoomCodeEl.classList.toggle("copied", !publicGame&&hudCodeCopied);
+    hudRoomCodeEl.innerHTML = publicGame ? '<span class="room-icon"></span>Online game' : hudCodeCopied ? "Copied!" : `<span class="room-icon"></span>${currentRoomCode}`;
   }
   hudRoomCodeEl.addEventListener("click", async () => {
-    if (!currentRoomCode || hudRoomCodeEl.classList.contains("code-locked")) return;
+    if (!currentRoomCode || onlineParty.owns(`rooms/${currentRoomCode}`) || roomState.settings?.publicMatch || hudRoomCodeEl.classList.contains("code-locked")) return;
     if (window.qrcode) { openPartyQr(true); return; }
     const copied = await copyTextToClipboard(currentRoomCode);
     if (!copied) return;
@@ -19918,6 +19922,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   let partyQrDialog = null;
   function openPartyQr(inGame) {
+    if(roomState.settings?.publicMatch||onlineParty.owns(`rooms/${currentRoomCode}`))return;
     if (!currentRoomCode) return;
     if (!window.qrcode) { void sendRoomInvite().then((ok) => { if (!ok) void copyTextToClipboard(joinLinkFor(currentRoomCode)); }); return; }
     partyQrDialog?.close();
@@ -20367,7 +20372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const btn = document.createElement("button");
       btn.textContent = "Rejoin";
       // From a mode page the Join screen is not showing, and rejoin reports progress and problems there: go to it first.
-      btn.addEventListener("click", () => { if (opts) { showJoinScreen(); setJoinCode(r.code); } rejoinRoom(r.code); });
+      btn.addEventListener("click", () => { if (opts) { showJoinScreen(); if(!onlineParty.owns(`rooms/${r.code}`))setJoinCode(r.code); } rejoinRoom(r.code); });
       const btns = document.createElement("div");
       btns.className = "rr-btns";
       btns.appendChild(btn);
@@ -20379,6 +20384,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const d = snap.val();
         if (pausedTooLong(d)) { closeIfPausedTooLong(r.code, d); removeRecentRoom(r.code); row.remove(); return; }
         if (d && d.phase && d.phase !== "ended") {
+          const publicGame=!!d.settings?.publicMatch||onlineParty.owns(`rooms/${r.code}`);
           const humans = Object.values(d.players || {}).filter((p) => p && !p.isBot);
           const n = humans.length;
           const where = d.phase === "waiting" ? "In the lobby" : (d.round ? `Round ${d.round}` : "In progress");
@@ -20393,10 +20399,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             : ["classic", "\uD83D\uDCCF", "Classic Party"];
           if (only && !only.includes(kk)) { row.remove(); return; }
           row.dataset.kind = kk;
+          row.dataset.publicMatch=String(publicGame);
           // The host can close the game for everyone (tap twice to confirm).
           const mine = (r.playerId && d.players && d.players[r.playerId]) || Object.values(d.players || {}).find((p) => p && p.isHost && p.name === currentName);
           btns.querySelector(".rr-close")?.remove();
-          if (mine && mine.isHost) {
+          if (mine && mine.isHost && !publicGame) {
             const close = document.createElement("button");
             close.type = "button"; close.className = "rr-close"; close.textContent = "Close game";
             let armed = null;
@@ -20413,9 +20420,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           kindEl.textContent = kind;
           sub.innerHTML = "";
           const chip = document.createElement("span"); chip.className = "rr-chip"; chip.textContent = where;
-          const code = document.createElement("span"); code.className = "rr-code"; code.textContent = r.code;
+          const code = document.createElement("span"); code.className = "rr-code"; code.textContent = publicGame?'Online game':r.code;
           sub.append(chip, code);
-          people.innerHTML = humans.slice(0, 5).map((p) => avatarHtml(p.avatar)).join("") + `<span class="rr-more">${n} player${n === 1 ? "" : "s"}</span>`;
+          people.hidden=publicGame;
+          people.innerHTML = publicGame?'':humans.slice(0, 5).map((p) => avatarHtml(p.avatar)).join("") + `<span class="rr-more">${n} player${n === 1 ? "" : "s"}</span>`;
           row.style.display = "";
           recentRoomsSection.style.display = "block";
         } else {

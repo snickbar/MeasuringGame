@@ -11,6 +11,7 @@ window.__onlineTest={join:async()=>{currentName='Sam';currentAvatar='av01';await
   prepare:()=>{currentName='Daddiooo';nameInput.value=currentName;},
   navState:()=>({phase:roomState.phase,active:ALL_SCREEN_ELS.filter(el=>el.classList.contains('active')).map(el=>el.id),rewardActive:gameRewards.active,rewardPending:gameRewards.pending,qrGuard:Date.now()<qrScanGuardUntil}),
   state:()=>roomState,seat:()=>currentPlayerId,classic:()=>openClassicInfo(),leave:()=>leaveOnlineParty(),
+  savedRows:()=>{window.__fakeDB.put('rooms/ABCD',{phase:'waiting',settings:{mode:'classic'},players:{p_friend:{name:'Private friend',avatar:'av02'}}});addRecentRoom('ABCD','p_friend');renderRecentRooms();},
   submit:()=>{currentGuessStr='7';hasSubmittedThisRound=false;document.getElementById('lock-in-btn')?.click();},
   api:onlineParty,code:()=>currentRoomCode,ref:path=>ref(db,path),write:(path,value)=>set(ref(db,path),value)};
 `;
@@ -78,6 +79,12 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  assert.equal(await evaluate('window.__onlineTest.state().phase'),'countdown');
  await evaluate('window.__onlineServer.advance(3100)');await wait(1000);
  assert.equal(await evaluate('window.__onlineTest.state().phase'),'question');
+ assert(await evaluate('document.getElementById("hud-room-code").textContent.includes("Online game")&&!document.getElementById("hud-room-code").textContent.includes(window.__onlineTest.code())'),'Public header uses a generic label, not its internal ID');
+ assert(await evaluate('document.getElementById("hud-room-code").disabled'),'Public label has no copy/share action');
+ await evaluate('window.__onlineTest.savedRows()');await wait(150);
+ assert(await evaluate('document.querySelector("#recent-rooms-list [data-public-match=true] .rr-code").textContent==="Online game"'),'Saved public game uses a generic label');
+ assert(await evaluate('!document.querySelector("#recent-rooms-list [data-public-match=true] .rr-people").textContent&&!document.querySelector("#recent-rooms-list [data-public-match=true] .rr-people img")'),'Saved public game has no human count or human-only avatar strip');
+ assert(await evaluate('document.querySelector("#recent-rooms-list [data-public-match=false] .rr-code").textContent==="ABCD"&&document.querySelector("#recent-rooms-list [data-public-match=false] .rr-people").textContent.includes("1 player")'),'Private saved game retains its code and player count');
  assert(await evaluate('window.__onlineTest.state().currentQuestion.answer===undefined'),'Answer hidden on question screen');
  assert(await evaluate('document.querySelectorAll(".score-card .player-frame-art").length>=1'),'Frame preserved in play');
  await screenshot('online-question-'+width+'.png');

@@ -14,7 +14,8 @@ try {
  const one=await call(a,'join',{player:{name:'OnlineCheck',avatar:'av01',playerFrame:24}});a.code=one.code;
  const two=await call(b,'join',{player:{name:'OnlineCheck2',avatar:'av02'}});b.code=two.code;
  assert.equal(a.code,b.code,'Two humans must share the waiting lobby');
- assert.equal((await read(a)).settings.publicMatch,true);
+ const lobby=await read(a);assert.equal(lobby.settings.publicMatch,true);
+ assert.equal(lobby.settings.autoAdvanceSeconds,2.5,'Live online games use the shorter reveal interval');
  await call(a,'ready');await call(b,'ready');
  await new Promise(r=>setTimeout(r,3200));await call(a,'tick');
  let room=await read(a);assert.equal(room.phase,'question');assert.equal(room.currentQuestion.answer,undefined);

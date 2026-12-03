@@ -2,8 +2,9 @@
 // the readable room. A single bounded transaction arbitrates queue/seat races.
 import {ensureBotProfile,scheduleBotTurn,planBotReaction,emitBotReaction} from './public-bots.mjs';
 export const WAIT_MS = 30000, RECONNECT_MS = 300000, LEASE_MS = 20000;
+export const REVEAL_GAP_MS=2500, WINNER_HOLD_MS=5500;
 export const SETTINGS = Object.freeze({ mode: 'classic', publicMatch: true, totalRounds: 5,
-  timerSeconds: 60, autoAdvanceEnabled: true, autoAdvanceSeconds: 5,
+  timerSeconds: 60, autoAdvanceEnabled: true, autoAdvanceSeconds: REVEAL_GAP_MS/1000,
   animationReveal: true, includeMakeBelieve: false, hostTransferMode: 'service' });
 const NAMES = 'Sam Maria Jonathan Mike Alex Jamie Taylor Jordan Casey Morgan Riley Robin Chris Charlie Dana Jules Lee Jesse Pat Avery Cameron Dylan Erin Finley Frankie Harper Hayden Jade Kai Kelly Logan Max Nico Parker Quinn Reese Rory Sasha Sidney Skyler Terry Toby'.split(' ');
 const phases = ['questionEndsAt','graceEndsAt','answersEndsAt','countdownEndsAt','animStartAt','animEndsAt','revealAdvanceAt','summaryAdvanceAt'];
@@ -16,6 +17,7 @@ function hydrate(game,deps) {
   // RTDB removes empty maps; restore them before applying a server action.
   game.botAt ||= {}; game.members ||= {}; game.room.players ||= {};
   game.room.guesses ||= {}; game.room.picks ||= {};
+  game.room.answers ||= []; game.room.revealOrder ||= [];
   game.random=deps.random; game.avatarIds=deps.avatarIds;
 }
 export function botName(used, random = Math.random) {
@@ -136,9 +138,12 @@ function step(game, now) {
       r.bestGuessRounds['r'+r.round]=best ? r.revealOrder.filter(e=>best.accuracyPercent===100 ? e.accuracyPercent===100 : e===best).map(e=>({id:e.playerId,name:e.name,avatar:r.players[e.playerId].avatar,percent:e.accuracyPercent,guess:e.guess,answer:q.answer,prompt:q.prompt,round:r.round})) : [];
       r.phase='animation'; r.animStartAt=now+1000; r.animEndsAt=r.animStartAt+q.animationMs+1500;
     }
-  } else if(r.phase==='animation' && now>=r.animEndsAt) { r.phase='reveal'; r.revealAdvanceAt=now+5000; }
+  } else if(r.phase==='animation' && now>=r.animEndsAt) {
+    r.phase='reveal';r.revealIndex=Math.min(1,r.revealOrder.length);
+    r.revealAdvanceAt=now+(r.revealOrder.length===1?WINNER_HOLD_MS:REVEAL_GAP_MS);
+  }
   else if(r.phase==='reveal' && now>=r.revealAdvanceAt) {
-    if(r.revealIndex<r.revealOrder.length) { r.revealIndex++; r.revealAdvanceAt=now+(r.revealIndex===r.revealOrder.length ? 8000:5000); }
+    if(r.revealIndex<r.revealOrder.length) { r.revealIndex++; r.revealAdvanceAt=now+(r.revealIndex===r.revealOrder.length ? WINNER_HOLD_MS:REVEAL_GAP_MS); }
     else {
       const sorted=Object.keys(r.players).sort((a,b)=>r.players[b].score-r.players[a].score);
       r.rankDeltas=Object.fromEntries(sorted.map((id,i)=>[id,r.previousRankOrder?.includes(id)?r.previousRankOrder.indexOf(id)-i:0]));

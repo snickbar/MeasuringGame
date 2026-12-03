@@ -11,10 +11,13 @@ This first release caps simultaneous rooms at 32. Finished rooms expire within a
 
 Online bot profiles are assigned per seat for the whole match, independently of names and avatars. A roster mixes casual, regular and strong abilities with rounding/precision habits, pace, bias and risk preferences. Guess/pick plans and deadlines are saved privately once per phase. Second-chance choices use each bot's own estimate, never the hidden truth marker. Emoji favorites are unique within a room, with quiet bots, at most one bot reaction per round and at most two per bot per match.
 
+Public reveal pacing is fixed at 2.5 seconds between ordinary papers and a 5.5-second winner hold. The first paper starts immediately after the stacking animation. Private-party pacing remains client/host configurable. Public room IDs are internal reconnect identifiers; the client labels them Online game and omits human-only counts/avatar strips in saved-game lists.
+
 Checks:
 
 - `node scripts/verify-public-party.mjs`
 - `node scripts/verify-public-bots.mjs`
+- `node scripts/verify-public-reveal-timing.mjs`
 - `node scripts/verify-public-party-browser.cjs`
 - `firebase emulators:exec --only database --project demo-db-rules --config firebase.profile-test.json "node scripts/verify-public-party-controller.mjs"` exercises the actual callable handlers and five rounds through real database serialization.
 - `firebase emulators:exec --only database --project demo-db-rules --config firebase.profile-test.json "node scripts/verify-db-rules.mjs && node scripts/verify-public-party-rules.mjs"`
