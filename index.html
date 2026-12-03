@@ -26305,7 +26305,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     coinshower: { snd: [["coinshower", 0, 1, 1]], pics: ["coin"], move: "coin", burst: "coinfall", lap: 3000, size: 40, items: 12, burstN: 40, life: 4000 },
     fireworks: { snd: [["firework", 0, 1, 1], ["firework", 700, 0.92, 0.8], ["firework", 1400, 1.08, 0.7]], pics: ["rocket"], move: "rocket", burst: "show", lap: 3000, size: 36, items: 10, burstN: 5, life: 2600 },
     leaves:    { snd: [["rustle", 0, 1, 1]], pics: ["leaf-maple", "leaf-oak", "leaf-yellow"], move: "spin", burst: "fall", lap: 3000, size: 30, items: 12, burstN: 40, life: 5200 },
-    planes:    { snd: [["swish", 0, 1, 0.8], ["swish", 500, 0.9, 0.7], ["swish", 1100, 1.1, 0.7]], pics: ["plane-blue", "plane-white", "plane-white2"], move: "plane", burst: "glide", lap: 3000, size: 40, items: 9, burstN: 9, life: 5200 },
+    planes:    { pics: ["plane-blue", "plane-white", "plane-white2"], move: "plane", burst: "glide", lap: 3000, size: 40, items: 9, burstN: 9, life: 5200 },
     popper:    { snd: [["popper", 0, 1, 1]], pics: ["popper"], move: "pulse", burst: "radial", burstPics: ["conf-1","conf-2","conf-3","conf-4","conf-5","conf-6","conf-7","conf-8","conf-9","conf-10","conf-11","conf-12","conf-13","conf-14","conf-15","conf-16","conf-17","conf-18"], lap: 2600, size: 40, items: 6, burstN: 70, life: 1500, burstSize: 14 },
     // Orbit uses only soap (the box circles with just soap bars); the bubbleup burst below picks its own mix (mostly bubbles, one duck).
     soap:      { snd: [["bubbles", 0, 1, 1]], pics: ["soap"], move: "bob", burst: "bubbleup", lap: 3000, size: 36, items: 12, burstN: 34, life: 5200 },
@@ -26318,7 +26318,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     balloons:  { snd: [["balloon", 0, 1, 1]], pics: ["balloon-red", "balloon-blue", "balloon-yellow"], move: "bob", burst: "flutterup", popPics: ["pop-red", "pop-blue", "pop-yellow"], lap: 3200, size: 34, items: 9, burstN: 26, life: 6500 },
     gems:      { snd: [["gems", 0, 1, 1]], pics: ["gem-diamond", "gem-ruby", "gem-emerald"], move: "gemspin", burst: "gemfall", lap: 3000, size: 32, items: 12, burstN: 40, life: 5000 },
     paws:      { snd: [["paws", 0, 1, 1]], pics: ["paw-dog", "paw-cat", "paw-bear"], move: "pulse", burst: "trail", lap: 3000, size: 38, items: 10, burstN: 27, life: 7000 },
-    food:      { snd: [["plops", 0, 1, 1]], pics: ["pizza", "donut", "cookie"], move: "bob", burst: "fall", lap: 3000, size: 36, items: 9, burstN: 36, life: 5200 },
+    food:      { snd: [["munch", 0, 1, 1]], pics: ["pizza", "donut", "cookie"], move: "bob", burst: "fall", lap: 3000, size: 36, items: 9, burstN: 36, life: 5200 },
     applause:  { snd: [["applause", 0, 1, 1]], pics: ["clap"], move: "clap", burst: "claps", lap: 3000, size: 34, items: 10, burstN: 16, life: 4200 },
     // Flair Pack 5 and 6. None of these move the card or anything else on screen: only their own pictures move.
     ducks:     { pics: ["duck-classic", "duck-sailor", "duck-shades"], move: "bob", orient: "flip", center: true, scene: "ducks", lap: 3200, size: 36, items: 9, life: 5600 },
@@ -26339,6 +26339,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     mf07: { monthly: 7, pics: ["star"], life: 5600 }, mf08: { monthly: 8, pics: ["star"], life: 5600 }, mf09: { monthly: 9, pics: ["star"], life: 5600 },
     mf10: { monthly: 10, pics: ["star"], life: 5600 }, mf11: { monthly: 11, pics: ["star"], life: 5600 }, mf12: { monthly: 12, pics: ["star"], life: 5600 },
   };
+  // Sounds for the monthly flairs, by month: [sound, ms from the start of the whole flair (the burst is at FLAIR_DRUM_MS = 2300), pitch, loudness].
+  // The times follow the pictures in monthly/motion.js (ball bounces, balloon bursts, the pinata crack, stamp hits...).
+  const MONTHLY_FLAIR_SND = {
+    1: [["popper", 2300, 1, 0.9], ["sparkle", 2450, 1.25, 0.6], ["sparkle", 2830, 1.1, 0.5], ["sparkle", 3210, 1.35, 0.5], ["sparkle", 3550, 1.2, 0.5], ["sparkle", 3850, 1.4, 0.5]],
+    2: [["hearts", 2300, 1, 0.8], ["rustle", 2500, 1.4, 0.5]],
+    3: [["rainbow", 2300, 1, 1], ["sparkle", 2350, 1, 0.7]],
+    4: [["rain", 2300, 1, 1], ["blossom", 2700, 1, 0.8]],
+    5: [["swish", 2400, 0.9, 0.7], ["whack", 3790, 1, 1], ["candy", 3900, 1, 1]],
+    6: [["sparkle", 2300, 1.1, 0.5], ["boing", 3300, 0.95, 0.7], ["boing", 4300, 0.95, 0.6], ["boing", 3400, 1.1, 0.7], ["boing", 4150, 1.1, 0.6], ["boing", 4900, 1.1, 0.5],
+      ["boing", 4000, 0.85, 0.8], ["boing", 5000, 0.85, 0.6], ["boing", 4600, 1.2, 0.6], ["boing", 5200, 1.2, 0.5], ["boing", 5800, 1.2, 0.4], ["boing", 4800, 1, 0.6], ["boing", 5800, 1, 0.5]],
+    7: [["splash", 2950, 1, 1], ["bpop", 2950, 1, 0.6], ["splash", 3450, 1.1, 1], ["bpop", 3450, 1, 0.6], ["splash", 4090, 0.95, 1], ["bpop", 4090, 1.1, 0.6], ["splash", 4200, 1.15, 0.9], ["bpop", 4200, 0.95, 0.6],
+      ["splash", 4870, 1, 1], ["bpop", 4870, 1.05, 0.6], ["splash", 5340, 0.9, 1], ["bpop", 5340, 1, 0.6], ["splash", 5550, 1.1, 1], ["bpop", 5550, 0.9, 0.6]],
+    8: [["wave", 2300, 1, 1]],
+    9: [["stamp", 2710, 1, 0.9], ["stamp", 3510, 0.95, 0.9], ["stamp", 4310, 0.8, 1]],
+    10: [["ghost", 2300, 1, 0.9], ["flutter", 2450, 0.8, 0.5], ["flutter", 3050, 0.8, 0.5], ["ghost", 3300, 0.85, 0.7]],
+    11: [["rustle", 2300, 0.8, 0.5], ["harvest", 3500, 1, 1]],
+    12: [["sleighbells", 2300, 1, 1], ["sparkle", 4800, 1, 0.5]],
+  };
   // Plays a monthly flair around a card. From the drumroll it is called twice (orbit, then burst): the first call plays the whole thing, so the burst call only has to start it when nothing is already playing (a solo celebration).
   function mmFlairPlay(li, f, burstOnly) {
     const key = "f" + f.monthly;
@@ -26355,6 +26373,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const hl = r.left + r.width / 2 - 150 * s, ht = r.top + r.height / 2 - 215 * s; // the host's corner: falling items run from the top of the screen to the bottom of it
       MM.buildFlair(key, host, r.width / s, r.height / s, { vt: -ht / s, vb: (window.innerHeight - ht) / s, vl: -hl / s, vr: (window.innerWidth - hl) / s });
       if (burstOnly) host.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = FLAIR_DRUM_MS; });
+      // the sounds follow the same timeline; a burst-only start has already skipped the drumroll, so those that would have come before it are left out
+      const skip = burstOnly ? FLAIR_DRUM_MS : 0;
+      (MONTHLY_FLAIR_SND[f.monthly] || []).forEach(([nm, at, rate, vol]) => { if (at >= skip) setTimeout(() => { if (host.isConnected) flairSfx(nm, rate, vol); }, at - skip); });
       setTimeout(() => host.remove(), MM.info(key).D + 300);
     }).catch(() => host.remove());
   }
@@ -26600,8 +26621,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const [xx, y] = pos(p), rot = Math.sin(p * fq * 6 + ph) * 16, sc = s * (0.9 + 0.12 * Math.sin(bt / 260 + ph));
           el.style.transform = tf(xx, y, rot, sc, sc); el.style.opacity = Math.min(1, p * 8) * (p > 0.85 ? (1 - p) / 0.15 : 1); return true;
         });
+        let popHeard = false;
         if (pop) add(pop, (bt) => {
           const pt = bt - dl - popAt * fd; if (pt < 0) { pop.style.opacity = 0; return true; } if (pt > 520) return false;
+          if (!popHeard) { popHeard = true; flairSfx("bpop", rnd(0.92, 1.1), 0.9); } // the sound lands exactly when the pop picture appears
           const [px, py] = pos(popAt), q = pt / 520, sc = (0.5 + 0.7 * Math.min(1, q * 2.2)) * s * 1.1;
           pop.style.transform = tf(px - size * 0.35, py - size * 0.2, 0, sc, sc); pop.style.opacity = 1 - q * q; return true;
         });
@@ -26642,8 +26665,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const th = Math.max(0, Math.min(1, (p - lp) / lw)) * 6.2832;
           return [x0 + vx * p + Math.sin(p * 9 + ph) * sway + dir * R * Math.sin(th), y0 + vy * p - R * (1 - Math.cos(th))];
         };
+        let flew = false, looped = false, seenP = 0; // seenP: how far along its flight the plane first shows on screen
+        while (seenP < 0.5 && pos(seenP)[1] + sz / 2 < 0) seenP += 0.004;
         add(el, (bt) => {
           const p = (bt - dl) / fd; if (p >= 1) return false; if (p < 0) { el.style.opacity = 0; return true; }
+          // a swish as the plane comes into view (every other plane), and a softer one as it starts its loop (every third), so each is heard when it is seen
+          if (!flew && p >= seenP + 0.012) { flew = true; if (k % 2 === 0) flairSfx("swish", rnd(0.95, 1.1), 0.8); }
+          if (!looped && p >= lp) { looped = true; if (k % 3 === 0) flairSfx("swish", rnd(0.8, 0.9), 0.6); }
           const a = pos(p), c = pos(Math.min(1, p + 0.01)), d = pos(Math.max(0, p - 0.01));
           const ang = Math.atan2(c[1] - d[1], c[0] - d[0]) * 57.3;
           el.style.transform = tf(a[0] - sz / 2, a[1] - sz / 2, ang, 1, 1);
@@ -26916,7 +26944,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
     "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
     "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
-    "flair-hearts": "sfx/flair/hearts.flac", "flair-rainbow": "sfx/flair/rainbow.flac", "flair-coinshower": "sfx/flair/coinshower.flac", "flair-snow": "sfx/flair/snow.flac", "flair-rustle": "sfx/flair/rustle.flac", "flair-thunder": "sfx/flair/thunder.flac", "flair-blaze": "sfx/flair/blaze.flac", "flair-firework": "sfx/flair/firework.flac", "flair-flutter": "sfx/flair/flutter.flac", "flair-popper": "sfx/flair/popper.flac", "flair-bubbles": "sfx/flair/bubbles.flac", "flair-blossom": "sfx/flair/blossom.flac", "flair-marimba": "sfx/flair/marimba.flac", "flair-glow": "sfx/flair/glow.flac", "flair-balloon": "sfx/flair/balloon.flac", "flair-gems": "sfx/flair/gems.flac", "flair-paws": "sfx/flair/paws.flac", "flair-plops": "sfx/flair/plops.flac", "flair-applause": "sfx/flair/applause.flac", "flair-quack": "sfx/flair/quack.flac", "flair-splash": "sfx/flair/splash.flac", "flair-buzz": "sfx/flair/buzz.flac", "flair-skitter": "sfx/flair/skitter.flac", "flair-origami": "sfx/flair/origami.flac", "flair-blub": "sfx/flair/blub.flac", "flair-rattle": "sfx/flair/rattle.flac",
+    "flair-hearts": "sfx/flair/hearts.flac", "flair-rainbow": "sfx/flair/rainbow.flac", "flair-coinshower": "sfx/flair/coinshower.flac", "flair-snow": "sfx/flair/snow.flac", "flair-rustle": "sfx/flair/rustle.flac", "flair-thunder": "sfx/flair/thunder.flac", "flair-blaze": "sfx/flair/blaze.flac", "flair-firework": "sfx/flair/firework.flac", "flair-flutter": "sfx/flair/flutter.flac", "flair-popper": "sfx/flair/popper.flac", "flair-bubbles": "sfx/flair/bubbles.flac", "flair-blossom": "sfx/flair/blossom.flac", "flair-marimba": "sfx/flair/marimba.flac", "flair-glow": "sfx/flair/glow.flac", "flair-balloon": "sfx/flair/balloon.flac", "flair-gems": "sfx/flair/gems.flac", "flair-paws": "sfx/flair/paws.flac", "flair-munch": "sfx/flair/munch.flac", "flair-applause": "sfx/flair/applause.flac", "flair-quack": "sfx/flair/quack.flac", "flair-splash": "sfx/flair/splash.flac", "flair-buzz": "sfx/flair/buzz.flac", "flair-skitter": "sfx/flair/skitter.flac", "flair-origami": "sfx/flair/origami.flac", "flair-blub": "sfx/flair/blub.flac", "flair-rattle": "sfx/flair/rattle.flac",
+    "flair-bpop": "sfx/flair/bpop.flac", "flair-rain": "sfx/flair/rain.flac", "flair-whack": "sfx/flair/whack.flac", "flair-candy": "sfx/flair/candy.flac", "flair-wave": "sfx/flair/wave.flac", "flair-stamp": "sfx/flair/stamp.flac", "flair-ghost": "sfx/flair/ghost.flac", "flair-harvest": "sfx/flair/harvest.flac", "flair-sleighbells": "sfx/flair/sleighbells.flac",
   };
   // Animation choices are independent of UI choices, including original files kept in the review.
   // The answer-reveal bell remains synthesized; zoomback now uses the selected Cozy sample.
@@ -26934,7 +26963,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     swipe: 0.85, shuffle: 0.85, "avatar-ultra": 0.85, roundwin: 0.85,
     streak: 0.85, winner: 0.85, powerup: 0.85, coins: 0.85, drumroll: 0.85,
     "flair-boing": 0.5, "flair-fire": 0.4, "flair-ice": 0.4, "flair-ufo": 0.4, "flair-lift": 0.3, "flair-disco": 0.4, "flair-pop": 0.5, "flair-sparkle": 0.35, "flair-swish": 0.3,
-    "flair-hearts": 0.4, "flair-rainbow": 0.35, "flair-coinshower": 0.35, "flair-snow": 0.4, "flair-rustle": 0.4, "flair-thunder": 0.45, "flair-blaze": 0.35, "flair-firework": 0.4, "flair-flutter": 0.4, "flair-popper": 0.45, "flair-bubbles": 0.4, "flair-blossom": 0.4, "flair-marimba": 0.4, "flair-glow": 0.35, "flair-balloon": 0.4, "flair-gems": 0.35, "flair-paws": 0.45, "flair-plops": 0.45, "flair-applause": 0.4, "flair-quack": 0.4, "flair-splash": 0.45, "flair-buzz": 0.3, "flair-skitter": 0.4, "flair-origami": 0.4, "flair-blub": 0.45, "flair-rattle": 0.5,
+    "flair-hearts": 0.4, "flair-rainbow": 0.35, "flair-coinshower": 0.35, "flair-snow": 0.4, "flair-rustle": 0.28, "flair-thunder": 0.45, "flair-blaze": 0.35, "flair-firework": 0.4, "flair-flutter": 0.28, "flair-popper": 0.45, "flair-bubbles": 0.4, "flair-blossom": 0.4, "flair-marimba": 0.4, "flair-glow": 0.35, "flair-balloon": 0.35, "flair-gems": 0.35, "flair-paws": 0.45, "flair-munch": 0.4, "flair-applause": 0.4, "flair-quack": 0.28, "flair-splash": 0.35, "flair-buzz": 0.3, "flair-skitter": 0.4, "flair-origami": 0.4, "flair-blub": 0.45, "flair-rattle": 0.5,
+    "flair-bpop": 0.5, "flair-rain": 0.3, "flair-whack": 0.45, "flair-candy": 0.4, "flair-wave": 0.4, "flair-stamp": 0.5, "flair-ghost": 0.35, "flair-harvest": 0.4, "flair-sleighbells": 0.3,
   };
   const activeSfx = new Set();
   let lastSfxAt = 0;

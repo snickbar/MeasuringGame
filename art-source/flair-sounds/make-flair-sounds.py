@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the winner-flair sound effects (synthesized, no samples) and writes them to sfx/flair/*.flac.
 Run from the repo root:  python3 art-source/flair-sounds/make-flair-sounds.py
-Needs numpy, scipy and ffmpeg. Every sound is mono, 44.1 kHz and peaks at about -3 dB; the game sets the real volume (SFX_VOLUME)."""
+Needs numpy, scipy and ffmpeg. Note: from the second set on every sound has its own random seed (so editing one never changes the others); the sounds approved before that change (applause, blaze, blossom, blub, bubbles, coinshower, firework, gems, origami, paws, popper, rattle, rustle, skitter, snow, thunder) keep their approved files, and regenerating them only changes tiny random details. Every sound is mono, 44.1 kHz and peaks at about -3 dB; the game sets the real volume (SFX_VOLUME)."""
 import numpy as np, subprocess, os, tempfile
 from scipy.signal import butter, lfilter
 from scipy.io import wavfile
@@ -25,7 +25,10 @@ def place(buf, snd, at):
     if n > 0: buf[i:i + n] += snd[:n]
 def fades(x, a=0.004, r=0.02):
     x = x.copy(); na, nr = int(a * SR), int(r * SR); x[:na] *= np.linspace(0, 1, na); x[-nr:] *= np.linspace(1, 0, nr); return x
+SEEDED = False; COUNT = 0
 def save(name, x, peak=0.7):
+    global rng, COUNT
+    if SEEDED: COUNT += 1; rng = np.random.default_rng(1000 + COUNT)  # second set: each sound has its own random stream
     x = fades(x); x = x / (np.max(np.abs(x)) + 1e-9) * peak
     with tempfile.TemporaryDirectory() as d:
         w = os.path.join(d, name + ".wav"); wavfile.write(w, SR, (x * 32767).astype(np.int16))
@@ -120,6 +123,7 @@ save("swish", sw)
 
 
 # ================================ second set: the rest of the flairs ===========================================================
+SEEDED = True; rng = np.random.default_rng(1000)
 def bell(freq, dur, decay, amp=1.0, partials=((1, 1.0), (2.76, 0.5), (5.4, 0.25), (8.93, 0.12))):
     t = T(dur); x = sum(a * np.sin(2 * np.pi * freq * r * t) * np.exp(-t / (decay / (1 + 0.6 * i))) for i, (r, a) in enumerate(partials))
     return amp * x * np.minimum(1, t / 0.001)
@@ -157,10 +161,11 @@ for at in rng.uniform(0.1, 3.0, 70):
 crk = hp(crk, 1200) * np.minimum(1, (3.4 - t) / 1.0)
 save("blaze", roar + whoomp + crk * 1.5)
 
-# flutter: soft wing flaps and a few tiny bells
+# flutter: soft, rounded wing flaps and three gentle low bells
 t = T(1.9); n = len(t)
-x = lp(bp(noise(n), 1500, 5500) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 13 * t))) * 0.5 * np.sin(np.pi * np.clip(t / 1.9, 0, 1)) ** 0.8, 4500)
-for f, at in ((2637, 0.2), (3322, 0.7), (3951, 1.2)): place(x, bell(f, 0.6, 0.2, 0.35, ((1, 1), (2.76, 0.2))), at)
+flap = lp(bp(noise(n), 250, 1700), 1800) * (0.5 + 0.5 * np.sin(2 * np.pi * 8 * t)) ** 2 * np.sin(np.pi * np.clip(t / 1.9, 0, 1)) ** 0.8
+x = flap * 1.0
+for f, at in ((1568, 0.25), (1976, 0.75), (2349, 1.25)): place(x, bell(f, 0.9, 0.35, 0.22, ((1, 1), (2.0, 0.12))), at)
 save("flutter", x)
 
 # snow: a soft breeze and tiny bells
@@ -218,12 +223,13 @@ t = T(3.4); x = sum(np.sin(2 * np.pi * f * t + p) * a for f, p, a in ((220, 0, 1
 for f, at in ((3136, 0.4), (3951, 1.0), (4699, 1.6), (2637, 2.1), (3322, 2.5)): place(x, bell(f, 0.9, 0.4, 0.3, ((1, 1), (2.01, 0.2))), at)
 save("glow", x)
 
-# balloon: a stretchy squeak, then a few pops
-t = T(2.4); n = len(t); x = np.zeros(n); sq = T(0.4)
-place(x, (np.sin(2 * np.pi * np.cumsum(1100 + 1600 * (sq / 0.4) ** 1.3 + 60 * np.sin(2 * np.pi * 45 * sq)) / SR) * 0.4 + bp(noise(len(sq)), 2000, 5000) * 0.15) * np.sin(np.pi * sq / 0.4) ** 0.5, 0.0)
-for at, a, f in ((0.75, 1.0, 1.0), (1.25, 0.85, 1.2), (1.6, 0.75, 0.9), (2.0, 0.85, 1.1)):
-    pt = T(0.25); place(x, (lp(noise(len(pt)), 2800 * f) * np.exp(-pt / 0.022) * 1.4 + np.sin(2 * np.pi * np.cumsum(160 * f * (1 - 0.6 * (1 - np.exp(-pt / 0.03)))) / SR) * np.exp(-pt / 0.05)) * a, at)
+# balloon: a stretchy rubbery squeak (the pops come from "bpop", timed to each real pop)
+t = T(0.5); sq = T(0.45)
+x = np.zeros(len(t)); place(x, lp(np.sin(2 * np.pi * np.cumsum(900 + 1100 * (sq / 0.45) ** 1.3 + 40 * np.sin(2 * np.pi * 40 * sq)) / SR) * 0.4 + bp(noise(len(sq)), 1500, 3500) * 0.1, 3500) * np.sin(np.pi * sq / 0.45) ** 0.6, 0.0)
 save("balloon", x)
+# bpop: one rubbery balloon pop
+pt = T(0.3); n = len(pt)
+save("bpop", lp(noise(n), 3200) * np.exp(-pt / 0.014) * 1.4 + np.sin(2 * np.pi * np.cumsum(190 - 90 * (1 - np.exp(-pt / 0.03))) / SR) * np.exp(-pt / 0.05) * 1.1 + bp(noise(n), 500, 2000) * np.exp(-pt / 0.06) * 0.35)
 
 # gems: glassy clinks cascading
 t = T(2.8); x = np.zeros(len(t))
@@ -238,11 +244,13 @@ for i in range(15):
     at += 0.2 if i % 2 == 0 else 0.3
 save("paws", x)
 
-# plops: cartoon plops of falling food
-t = T(2.8); x = np.zeros(len(t))
-for at in np.sort(rng.uniform(0, 2.3, 9)):
-    f0 = rng.uniform(600, 1100); g = T(0.2); place(x, np.sin(2 * np.pi * np.cumsum(f0 * (0.35 + 0.65 * np.exp(-g / 0.04))) / SR) * np.exp(-g / 0.06) * rng.uniform(0.5, 1.0), at)
-save("plops", x)
+# munch: a soft sizzle, four crunchy bites and a little kitchen bell
+t = T(2.6); n = len(t); x = lp(hp(noise(n), 2500), 6000) * np.minimum(1, t / 0.1) * np.exp(-t / 0.25) * 0.08
+for at in (0.45, 0.68, 0.92, 1.2):
+    for k in range(7): place(x, lp(tick(0.03, 1200, 4500, 0.007), 4800) * rng.uniform(0.4, 1.0), at + rng.uniform(0, 0.07))
+    place(x, np.sin(2 * np.pi * np.cumsum(150 - 60 * (1 - np.exp(-T(0.1) / 0.03))) / SR) * np.exp(-T(0.1) / 0.04) * 0.7, at)
+place(x, bell(1760, 1.1, 0.5, 0.6, ((1, 1), (2.01, 0.15))), 1.6); place(x, bell(2349, 1.0, 0.45, 0.4, ((1, 1), (2.01, 0.15))), 1.75)
+save("munch", x)
 
 # applause: a crowd clapping, swelling and fading
 t = T(4.0); n = len(t); x = np.zeros(n); env = np.clip(t / 0.6, 0, 1) * np.clip((4.0 - t) / 1.1, 0, 1)
@@ -252,18 +260,18 @@ for at in rng.uniform(0, 3.9, 640):
 x += wind(n, 1000, 3500, env * 0.07)
 save("applause", x)
 
-# quack: a squeaky rubber-duck quack
-def quack_one(base=330):
-    t = T(0.3); f = base + 260 * np.exp(-t / 0.05); car = 2 * ((np.cumsum(f) / SR) % 1) - 1
-    car *= 1 + 0.5 * np.sin(2 * np.pi * 70 * t)
-    return (bp(car, 700, 1300) + 0.7 * bp(car, 2000, 3200)) * np.minimum(1, t / 0.008) * np.exp(-t / 0.09)
-q = np.zeros(int(0.42 * SR)); place(q, quack_one(), 0.0); place(q, quack_one(280) * 0.45, 0.16)
+# quack: a soft, rounded rubber-duck quack (low-passed, no sharp edge)
+def quack_one(base=300):
+    t = T(0.3); f = base + 140 * np.exp(-t / 0.06); car = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sin(4 * np.pi * np.cumsum(f) / SR) + 0.25 * np.sin(6 * np.pi * np.cumsum(f) / SR)
+    car *= 1 + 0.25 * np.sin(2 * np.pi * 55 * t)
+    return lp(bp(car, 350, 1400), 1500) * np.minimum(1, t / 0.015) * np.exp(-t / 0.1) * np.minimum(1, (0.3 - t) / 0.05)
+q = np.zeros(int(0.42 * SR)); place(q, quack_one(), 0.0); place(q, quack_one(260) * 0.45, 0.17)
 save("quack", q)
 
-# splash: a quick watery splash and drips
-t = T(0.8); n = len(t); x = bp(noise(n), 400, 4500) * np.exp(-t / 0.12) * np.minimum(1, t / 0.006)
-g = T(0.3); place(x, np.sin(2 * np.pi * np.cumsum(220 + 250 * np.exp(-g / 0.05)) / SR) * np.exp(-g / 0.08) * 0.8, 0.0)
-for at in (0.12, 0.22, 0.31): place(x, np.sin(2 * np.pi * np.cumsum(700 + 800 * (1 - np.exp(-T(0.09) / 0.03))) / SR) * np.exp(-T(0.09) / 0.03) * 0.35, at)
+# splash: a gentle watery plop with a few drips (low-passed)
+t = T(0.8); n = len(t); x = lp(bp(noise(n), 250, 2200), 2500) * np.exp(-t / 0.11) * np.minimum(1, t / 0.012)
+g = T(0.3); place(x, np.sin(2 * np.pi * np.cumsum(200 + 200 * np.exp(-g / 0.05)) / SR) * np.exp(-g / 0.08) * 0.7, 0.0)
+for at in (0.12, 0.22, 0.31): place(x, np.sin(2 * np.pi * np.cumsum(600 + 600 * (1 - np.exp(-T(0.09) / 0.03))) / SR) * np.exp(-T(0.09) / 0.03) * 0.25 * np.minimum(1, (0.09 - T(0.09)) / 0.02), at)
 save("splash", x)
 
 # buzz: a bee flying past (pitch rises then falls), with a rough wing buzz
@@ -306,3 +314,53 @@ for i, f in enumerate([523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 15
 place(x, bell(3136, 1.0, 0.5, 0.5, ((1, 1), (2, 0.3), (3, 0.1))), 1.05); place(x, bell(4186, 0.9, 0.4, 0.35, ((1, 1), (2, 0.2))), 1.12)
 sw = T(1.2); place(x, np.sin(2 * np.pi * np.cumsum(900 + 3200 * (sw / 1.2)) / SR) * np.sin(np.pi * sw / 1.2) * 0.06, 0.0)
 save("rainbow", x)
+
+
+# ================================ monthly flairs ===============================================================================
+# rain: soft spring rain
+t = T(4.0); n = len(t)
+x = lp(bp(noise(n), 1500, 7000), 6000) * 0.2 * np.minimum(1, t / 0.6) * np.minimum(1, (4.0 - t) / 0.9)
+for at in rng.uniform(0, 3.8, 90): place(x, ping(rng.uniform(1500, 3000), 0.08, 0.02, rng.uniform(0.05, 0.25)), at)
+save("rain", x)
+
+# whack: a stick hitting a pinata (thump, crack, paper crunch)
+t = T(0.55); n = len(t)
+x = np.sin(2 * np.pi * np.cumsum(200 - 110 * (1 - np.exp(-t / 0.03))) / SR) * np.exp(-t / 0.07) * 1.2 + bp(noise(n), 700, 3500) * np.exp(-t / 0.02) * 1.2 + bp(noise(n), 1500, 5000) * np.exp(-t / 0.12) * np.minimum(1, t / 0.02) * 0.25
+save("whack", x)
+
+# candy: candy spilling and rattling
+t = T(1.8); n = len(t); x = np.zeros(n)
+for at in np.sort(1.5 * rng.beta(1.2, 2.2, 55)): place(x, lp(tick(0.03, 2000, 6500, 0.006), 6500) * rng.uniform(0.3, 1.0), at)
+for at in np.sort(1.4 * rng.beta(1.2, 2.0, 12)): place(x, ping(rng.uniform(2200, 3800), 0.12, 0.04, rng.uniform(0.15, 0.5)), at)
+x += lp(bp(noise(n), 2500, 7000), 6000) * 0.05 * np.exp(-t / 0.8)
+save("candy", x)
+
+# wave: a rolling wave swells, crests and fizzes away
+t = T(3.6); n = len(t)
+swell = np.exp(-((t - 1.3) / 0.8) ** 2)
+x = lp(noise(n), 450, 2) * swell * 5 + lp(bp(noise(n), 300, 2500), 2800) * np.sin(np.pi * np.clip(t / 3.6, 0, 1)) * 0.25 + lp(hp(noise(n), 2500), 6000) * np.exp(-((t - 1.8) / 0.9) ** 2) * 0.1
+save("wave", x)
+
+# stamp: a rubber stamp thumping onto paper
+t = T(0.4); n = len(t)
+x = np.sin(2 * np.pi * np.cumsum(130 - 70 * (1 - np.exp(-t / 0.03))) / SR) * np.exp(-t / 0.06) * 1.2 + lp(bp(noise(n), 600, 3000), 3200) * np.exp(-t / 0.025) * 0.9
+save("stamp", x)
+
+# ghost: a wavering, breathy "ooooo"
+t = T(2.0); n = len(t); f = 420 + 220 * np.sin(np.pi * np.clip(t / 2.0, 0, 1)) + 12 * np.sin(2 * np.pi * 5.5 * t)
+ph = 2 * np.pi * np.cumsum(f) / SR; env = np.sin(np.pi * np.clip(t / 2.0, 0, 1)) ** 1.2
+x = (np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * env * (0.8 + 0.2 * np.sin(2 * np.pi * 6 * t)) + lp(noise(n), 900) * env * 0.12
+save("ghost", x)
+
+# harvest: a basket rustle and soft produce thumps
+t = T(3.4); n = len(t); x = wind(n, 300, 1400, np.sin(np.pi * np.clip(t / 3.4, 0, 1)) * 0.12)
+for at in np.sort(rng.uniform(0.2, 3.0, 11)):
+    f0 = rng.uniform(80, 140); g = T(0.14); place(x, (np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.8 * np.exp(-g / 0.03))) / SR) * np.exp(-g / 0.05) + lp(noise(len(g)), 600) * np.exp(-g / 0.02) * 0.4) * rng.uniform(0.5, 1.0), at)
+save("harvest", x)
+
+# sleighbells: a gentle jingle that shakes along
+t = T(3.4); n = len(t); x = np.zeros(n)
+for at in np.arange(0.0, 3.0, 0.3):
+    for k in range(9): place(x, lp(bell(rng.uniform(2200, 4200), 0.25, 0.07, rng.uniform(0.15, 0.4), ((1, 1), (2.7, 0.3))), 7000), at + rng.uniform(0, 0.12))
+x *= np.minimum(1, t / 0.3) * np.minimum(1, (3.4 - t) / 0.8)
+save("sleighbells", x)
