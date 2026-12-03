@@ -39,8 +39,13 @@ try {
   assert.equal(r.phase,'final','Actual database game completes all five rounds');
   assert.equal(r.round,5);assert.equal(r.players[b.playerId].roundsCounted,5);
 } finally {Date.now=realNow;}
+const expired=(await db.ref('publicMatchState/games/'+a.code).get()).val();
 await call('bob','leave',{code:a.code});assert(!(await db.ref('publicMatchState/games/'+a.code).get()).exists());
-// Minute cleanup works even if nobody has called this instance before.
+// A stale game with a recent heartbeat is still removed by the scheduled
+// absolute deadline, independently of the ordinary all-human-offline cleanup.
+expired.expiresAt=Date.now()-1;expired.members.bob.seenAt=Date.now();
+await db.ref('publicMatchState/games/'+a.code).set(expired);
 await publicPartyCleanup.run({scheduleTime:new Date().toISOString()});
+assert(!(await db.ref('publicMatchState/games/'+a.code).get()).exists(),'scheduled sweep removes expired active game');
 console.log('Actual Public Party callable: admission, cold transactions, publication, authorization and last-leave cleanup passed.');
 await db.app.delete();

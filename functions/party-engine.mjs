@@ -3,6 +3,10 @@
 import {ensureBotProfile,scheduleBotTurn,planBotReaction,emitBotReaction} from './public-bots.mjs';
 export const WAIT_MS = 30000, RECONNECT_MS = 300000, LEASE_MS = 20000;
 export const REVEAL_GAP_MS=2500, WINNER_HOLD_MS=5500;
+export const CLEANUP_BUFFER_MS=120000, FINAL_KEEP_MS=120000, LOBBY_MAX_MS=120000;
+const COUNTDOWN_MS=3000, QUESTION_MS=60000, SECOND_CHANCE_MS=15000, ANIMATION_LEAD_MS=1000, ANIMATION_TAIL_MS=1500, SUMMARY_MS=6000;
+// Five papers: the first appears immediately, four gaps, then the winner hold.
+export const matchMaxDuration = questions => questions.reduce((total,q) => total + COUNTDOWN_MS + QUESTION_MS + SECOND_CHANCE_MS + ANIMATION_LEAD_MS + q.animationMs + ANIMATION_TAIL_MS + 4*REVEAL_GAP_MS + WINNER_HOLD_MS + SUMMARY_MS,0);
 export const SETTINGS = Object.freeze({ mode: 'classic', publicMatch: true, totalRounds: 5,
   timerSeconds: 60, autoAdvanceEnabled: true, autoAdvanceSeconds: REVEAL_GAP_MS/1000,
   animationReveal: true, includeMakeBelieve: false, hostTransferMode: 'service' });
@@ -68,7 +72,7 @@ function beginQuestion(game, now) {
   r.currentQuestion.powerupKey=r.gameId+'_'+r.round;
   r.phase='question'; r.guesses={}; r.picks={}; r.answers=[]; r.revealOrder=[]; r.revealIndex=0;
   r.lastRoundPoints={}; r.truthPickedBy=[]; r.graceEndsAt=null; r.animStartAt=null; r.animEndsAt=null;
-  r.questionEndsAt=now+60000; r.questionClock={key:r.currentQuestion.powerupKey,duration:60000,waitUntil:now,startedAt:now};
+  r.questionEndsAt=now+QUESTION_MS; r.questionClock={key:r.currentQuestion.powerupKey,duration:QUESTION_MS,waitUntil:now,startedAt:now};
   // Reclaim only at a question boundary, retaining every cosmetic and score.
   for(const m of humans(game)) if(m.pendingReturn && now-m.seenAt<LEASE_MS) { r.players[m.seat].isBot=false; m.pendingReturn=false; m.disconnectedAt=null; }
   game.botAt={};game.botPlans={};delete game.botReaction;
@@ -76,6 +80,8 @@ function beginQuestion(game, now) {
 }
 function start(game, now) {
   const r=game.room, used=new Set(Object.values(r.players).map(p=>p.name));
+  game.startedAt=now;
+  game.expiresAt=now+matchMaxDuration(game.questions)+CLEANUP_BUFFER_MS+RECONNECT_MS;
   const avatars=new Set(Object.values(r.players).map(p=>p.avatar));
   while(Object.keys(r.players).length<5) {
     const n=Object.keys(r.players).length, name=botName(used,game.random); used.add(name);
@@ -83,10 +89,18 @@ function start(game, now) {
     r.players['bot_'+n]={name,avatar,isBot:true,isHost:false,connected:true,score:0,frameIndex:n,joinedAt:now};
     ensureBotProfile(game,'bot_'+n);
   }
-  r.phase='countdown'; r.countdownRound=1; r.countdownEndsAt=now+3000; r.round=1;
+  r.phase='countdown'; r.countdownRound=1; r.countdownEndsAt=now+COUNTDOWN_MS; r.round=1;
 }
 function step(game, now) {
   const r=game.room;
+  // Deadline is private and absolute: heartbeats, bot control and repeated
+  // reconnects never extend it. The grace is budgeted once for the whole game.
+  if(r.phase==='waiting'&&!game.expiresAt) game.expiresAt=(r.createdAt||now)+LOBBY_MAX_MS+RECONNECT_MS+CLEANUP_BUFFER_MS;
+  if(r.phase!=='waiting'&&!game.expiresAt) {
+    game.startedAt ||= r.createdAt || now;
+    if(game.questions.every(q=>Number.isFinite(q.animationMs))) game.expiresAt=game.startedAt+matchMaxDuration(game.questions)+CLEANUP_BUFFER_MS+RECONNECT_MS;
+  }
+  if(game.expiresAt&&now>=game.expiresAt || game.finishedAt&&now-game.finishedAt>=FINAL_KEEP_MS) return false;
   for(const [id,reaction] of Object.entries(r.reactions||{})) if(now-reaction.sentAt>2000) delete r.reactions[id];
   for(const m of humans(game)) if(now-m.seenAt>=LEASE_MS && r.players[m.seat]) {
     if(!m.disconnectedAt) m.disconnectedAt=m.seenAt+LEASE_MS;
@@ -131,7 +145,7 @@ function step(game, now) {
     if(now>=Math.min(r.graceEndsAt||Infinity,r.questionEndsAt)) {
       const answers=Object.entries(r.guesses).map(([playerId,value])=>({playerId,value})), truth=Math.round(q.answer*100)/100;
       if(answers.length>=2 && !answers.some(e=>Math.abs(e.value-truth)<.005)) answers.push({playerId:'__truth__',value:truth,truth:true});
-      r.answers=answers.sort((a,b)=>a.value-b.value).map((e,slot)=>({...e,slot})); r.phase='answers'; r.answersEndsAt=now+15000;
+      r.answers=answers.sort((a,b)=>a.value-b.value).map((e,slot)=>({...e,slot})); r.phase='answers'; r.answersEndsAt=now+SECOND_CHANCE_MS;
       game.botAt={};game.botPlans={};
       for(const [id,p] of Object.entries(r.players)) if(p.isBot) scheduleBotTurn(game,id,'answers',now);
       planBotReaction(game,'answers',now);
@@ -145,7 +159,7 @@ function step(game, now) {
       Object.assign(r,scoreRound(r,q.answer)); r.currentQuestion.answer=q.answer;
       r.bestGuessRounds ||= {}; const best=[...r.revealOrder].sort((a,b)=>b.accuracyPercent-a.accuracyPercent)[0];
       r.bestGuessRounds['r'+r.round]=best ? r.revealOrder.filter(e=>best.accuracyPercent===100 ? e.accuracyPercent===100 : e===best).map(e=>({id:e.playerId,name:e.name,avatar:r.players[e.playerId].avatar,percent:e.accuracyPercent,guess:e.guess,answer:q.answer,prompt:q.prompt,round:r.round})) : [];
-      r.phase='animation'; r.animStartAt=now+1000; r.animEndsAt=r.animStartAt+q.animationMs+1500;
+      r.phase='animation'; r.animStartAt=now+ANIMATION_LEAD_MS; r.animEndsAt=r.animStartAt+q.animationMs+ANIMATION_TAIL_MS;
     }
   } else if(r.phase==='animation' && now>=r.animEndsAt) {
     r.phase='reveal';r.revealIndex=Math.min(1,r.revealOrder.length);
@@ -156,14 +170,14 @@ function step(game, now) {
     else {
       const sorted=Object.keys(r.players).sort((a,b)=>r.players[b].score-r.players[a].score);
       r.rankDeltas=Object.fromEntries(sorted.map((id,i)=>[id,r.previousRankOrder?.includes(id)?r.previousRankOrder.indexOf(id)-i:0]));
-      r.previousRankOrder=sorted; r.phase='summary'; r.summaryAdvanceAt=now+6000;
+      r.previousRankOrder=sorted; r.phase='summary'; r.summaryAdvanceAt=now+SUMMARY_MS;
       delete game.botReaction;planBotReaction(game,'summary',now);
     }
   } else if(r.phase==='summary' && now>=r.summaryAdvanceAt) {
     if(r.round>=5) { r.phase='final'; game.finishedAt=now; }
-    else { r.round++; r.phase='countdown'; r.countdownRound=r.round; r.countdownEndsAt=now+3000; }
+    else { r.round++; r.phase='countdown'; r.countdownRound=r.round; r.countdownEndsAt=now+COUNTDOWN_MS; }
   }
-  return !game.finishedAt || now-game.finishedAt<3600000;
+  return !game.finishedAt || now-game.finishedAt<FINAL_KEEP_MS;
 }
 export function reduceParty(input, uid, request, now, deps) {
   const state=copy(input||{games:{},version:0}); state.games ||= {};
@@ -182,7 +196,7 @@ export function reduceParty(input, uid, request, now, deps) {
         if(Object.keys(state.games).length>=32) error('Online games are busy. Please try again shortly.');
         const code=deps.id();
         if(state.games[code]) error('Please try again.');
-        game={code,questions:deps.questions(now),members:{},botAt:{},random:deps.random,avatarIds:deps.avatarIds,
+        game={code,questions:deps.questions(now),expiresAt:now+LOBBY_MAX_MS+RECONNECT_MS+CLEANUP_BUFFER_MS,members:{},botAt:{},random:deps.random,avatarIds:deps.avatarIds,
           room:{phase:'waiting',gameId:code+'_'+now,createdAt:now,lastActive:now,settings:copy(SETTINGS),lobbyEndsAt:now+WAIT_MS,players:{}}};
         state.games[code]=game;
       }
@@ -200,7 +214,7 @@ export function reduceParty(input, uid, request, now, deps) {
   if(request.action==='ready') { if(r.phase!=='waiting') error('The game has already started.'); m.ready=true; }
   if(request.action==='extend') {
     if(r.phase!=='waiting'||humans(game).length!==1) error('You can wait longer while you are the only person here.');
-    r.lobbyEndsAt=Math.max(now,r.lobbyEndsAt)+WAIT_MS; m.ready=false;
+    r.lobbyEndsAt=Math.min(r.createdAt+LOBBY_MAX_MS,Math.max(now,r.lobbyEndsAt)+WAIT_MS); m.ready=false;
   }
   if(['guess','pick'].includes(request.action)) {
     if(r.players[m.seat].isBot) error('Your seat returns to you at the next question.');
