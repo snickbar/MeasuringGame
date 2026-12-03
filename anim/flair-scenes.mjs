@@ -268,23 +268,35 @@ const SCENES = {
     }
   },
 
-  // Baby dragons swoop across the whole screen on gentle waves, each facing the way it flies, breathing a trail of embers (or icy sparkles for the blue one).
+  // Baby dragons swoop across the whole screen on gentle waves, each facing the way it flies, and spray a jet of fire (or ice for the blue one) out of the mouth, ahead of them.
   dragons(c, k) {
-    const { W, H, f } = c, N = 8, embers = { "dragon-green": "#ffb347", "dragon-red": "#ff8a3d", "dragon-blue": "#bfeaff" };
+    const { W, H, f } = c, N = 8, jets = { fire: ["#fff6c2", "#ffc23a", "#ff7a1f", "#e8401a"], ice: ["#ffffff", "#c9f1ff", "#7fd3ff", "#4a9bff"] };
     for (let i = 0; i < N; i++) {
-      const name = f.pics[i % f.pics.length], sz = c.size * rnd(2.7, 3.6), e = k.img(name, sz), dir = i % 2 === 0 ? 1 : -1, col = embers[name] || "#ffb347";
-      const speed = rnd(300, 420), dur = (W + sz * 2) / speed * 1000, dl = i * rnd(330, 520), y0 = rnd(H * 0.12, H * 0.78), amp = rnd(30, 60), cyc = rnd(0.7, 1.3), ph = rnd(0, TAU);
-      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextEmber = 0;
+      const name = f.pics[i % f.pics.length], sz = c.size * rnd(3.5, 4.6), e = k.img(name, sz), dir = i % 2 === 0 ? 1 : -1, cols = name === "dragon-blue" ? jets.ice : jets.fire, fire = cols === jets.fire;
+      const speed = rnd(300, 400), dur = (W + sz * 2) / speed * 1000, dl = i * rnd(330, 520), y0 = rnd(H * 0.14, H * 0.76), amp = rnd(30, 60), cyc = rnd(0.7, 1.3), ph = rnd(0, TAU);
+      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz; let nextSpray = 0;
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) return false;
         const p = t / dur, x = sx0 + (sx1 - sx0) * p, y = y0 + Math.sin(p * TAU * cyc + ph) * amp + Math.sin(t / 130) * 4;
-        const vy = Math.cos(p * TAU * cyc + ph) * amp * TAU * cyc / (dur / 1000), o = faceSide(dir * speed, vy, 1); // drawn facing right
+        const vy = Math.cos(p * TAU * cyc + ph) * amp * TAU * cyc / (dur / 1000), o = faceSide(dir * speed, vy, 1), rot = o.rot * 0.6; // drawn facing right
         e.style.opacity = Math.min(1, p * 10) * fade(p, 1, 0.05);
-        e.style.transform = tf(x, y, o.rot * 0.6, o.sx, 1);
-        if (bt >= nextEmber && p > 0.03 && p < 0.97) { // an ember leaves the mouth
-          nextEmber = bt + 65; const mx = x + dir * sz * 0.5, my = y - sz * 0.02, es = rnd(8, 16), b0 = bt, life = rnd(500, 800), dx = dir * rnd(20, 70), dy = rnd(-20, 40);
-          const d = k.box(`width:${es}px;height:${es}px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,${col} 60%,transparent 72%);`);
-          k.add(d, (t2) => { const q = (t2 - b0) / life; if (q >= 1) return false; d.style.opacity = 1 - q; d.style.transform = tf(mx + dx * q, my + dy * q, 0, 1 - q * 0.5); return true; });
+        e.style.transform = tf(x, y, rot, o.sx, 1);
+        if (bt >= nextSpray && p > 0.02 && p < 0.97) { // the jet: a few bright puffs every instant, thrown forward from the mouth in a widening cone
+          nextSpray = bt + 20;
+          const r = rot / DEG, fx = dir * Math.cos(r), fy = dir * Math.sin(r); // the way the dragon faces
+          const mx = x + fx * sz * 0.47 - fy * sz * 0.07 * dir, my = y + fy * sz * 0.47 + fx * sz * 0.07 * dir;
+          for (let n = 0; n < 2; n++) {
+            const spread = rnd(-0.3, 0.3), cs = Math.cos(spread), sn = Math.sin(spread), jet = rnd(520, 900), life = rnd(520, 900);
+            const vx = (fx * cs - fy * sn) * jet + dir * speed * 0.5, vy2 = (fy * cs + fx * sn) * jet + vy * 0.5;
+            const s0 = rnd(20, 34), s1 = s0 * rnd(2, 3), col = cols[Math.floor(Math.pow(Math.random(), 1.4) * cols.length)], b0 = bt, rise = fire ? -rnd(30, 90) : rnd(10, 40);
+            const d = k.box(`width:${s0}px;height:${s0}px;border-radius:50%;will-change:auto;background:radial-gradient(circle,${col} 0 38%,${col}cc 58%,${col}00 76%);`);
+            k.add(d, (t2) => {
+              const q = (t2 - b0) / life; if (q >= 1) return false; const tt = (t2 - b0) / 1000, drag = 1 - 0.45 * q;
+              d.style.opacity = Math.min(1, (1 - q) * 1.6);
+              d.style.transform = tf(mx + vx * tt * drag, my + vy2 * tt * drag + rise * tt * tt * 6, 0, (s0 + (s1 - s0) * q) / s0);
+              return true;
+            });
+          }
         }
         return true;
       });
@@ -312,7 +324,7 @@ const SCENES = {
     });
     // The ball turns: four pictures of the same ball with the mirror tiles shifted a quarter tile each, swapped quickly in a loop.
     frames.forEach((fr, i) => k.add(fr, (bt) => {
-      if (bt >= L) return false; fr.style.opacity = Math.floor(bt / 110) % 4 === i ? 1 : 0;
+      if (bt >= L) return false; fr.style.opacity = (4 - Math.floor(bt / 110) % 4) % 4 === i ? 1 : 0; // frames run backwards so the tiles turn the same way the light swirls
       fr.style.filter = `brightness(${1 + 0.18 * Math.sin(bt / 120)})`;
       fr.style.transform = tf(cxB, ballY(bt), Math.sin(bt / 650) * 5, 1); return true;
     }));
