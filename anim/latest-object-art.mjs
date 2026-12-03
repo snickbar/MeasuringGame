@@ -2,6 +2,7 @@
 export const LATEST_OBJECT_ART = {
   "label": "Latest artwork — December 2–3",
   "ids": [
+    "mine-cart",
     "cymbal-monkey",
     "wooden-block",
     "bald-eagle",

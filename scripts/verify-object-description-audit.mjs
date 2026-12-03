@@ -8,8 +8,8 @@ const source=fs.readFileSync('anim/measurement-guides.mjs','utf8').replace("impo
 const {measurementGuideAxis,REGIONS}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const manifest=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/manifest.json'));
 const objects=JSON.parse(fs.readFileSync('anim/object-review-data.json')).objects;
-assert.equal(objects.length,901);assert.equal(manifest.objects.length,16);
-assert.deepEqual(LATEST_OBJECT_ART.ids,['cymbal-monkey',...manifest.objects.map(o=>o.id)]);
+assert.equal(objects.length,902);assert.equal(manifest.objects.length,16);
+assert.deepEqual(LATEST_OBJECT_ART.ids,['mine-cart','cymbal-monkey',...manifest.objects.map(o=>o.id)]);
 for(const row of manifest.objects){
  const o=objects.find(o=>o.id===row.id);assert(o,row.id);assert.equal(o.image,row.runtime);
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(row.runtime)).digest('hex'),row.runtimeSha256,'Reviewed cutout '+row.id);
@@ -34,4 +34,4 @@ for(const reviewed of audit.objects){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
  if(!['bald-eagle','wooden-block'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
 }
-console.log('PASS all 901 audited entries; 16 reviewed cutouts, preserved originals, coherent eagle wingspan, corrected measurement wording/axes and latest-art grouping.');
+console.log('PASS all 902 audited entries; 16 reviewed cutouts, preserved originals, coherent eagle wingspan, corrected measurement wording/axes and latest-art grouping.');

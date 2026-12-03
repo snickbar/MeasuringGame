@@ -1,0 +1,13 @@
+{
+  "id": "mine-cart",
+  "name": "mine cart",
+  "plural": "mine carts",
+  "measurement": { "mm": 2000, "dimension": "length", "description": "Overall length from one coupling to the other" },
+  "source": { "title": "MGC Series Fixed Mining Wagon — Changsha Mining Equipment Co., Ltd.", "url": "https://www.csmeminingequipment.com/product/Haulage-and-Transport/mine-wagon/mgc-series-fixed-mining-wagon/", "model": "MGC1.1-6", "overallLengthMm": 2000, "overallWidthMm": 880, "overallHeightMm": 1150, "note": "Representative full-size mine wagon; original unbranded cartoon artwork." },
+  "worlds": ["gadgets", "wheels"],
+  "scenery": "cave",
+  "orientation": { "rot": 0, "flip": false, "leanL": "ccw", "leanR": "cw", "mirR": true },
+  "entrance": "drive",
+  "art": { "source": "art-source/mine-cart/mine-cart.png", "runtime": "items/mine-cart.webp", "generation": "built-in image generator", "reference": "items/cymbal-monkey.webp", "export": "Trimmed alpha bounds, 512px longest side, lossless WebP" },
+  "prompt": "Create a picture of one full-size empty steel mine cart for a cheerful children's measurement game, matching the reference object's glossy cartoon finish, thick dark brown outlines and soft shading. Strict level side profile, long slate-gray riveted bucket, thick rim, warm copper-brown worn accents, sturdy black chassis, chunky railway wheels and a small coupling at each end. Complete uncropped object, roughly 1.75 times wider than tall. Genuine transparent background. No rails, ground, cast shadow, scenery, face, coal, tools, text or logos."
+}

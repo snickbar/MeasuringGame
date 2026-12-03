@@ -154,6 +154,7 @@ const VISUAL = {
 // How each object travels in: 'walk' bounces along, 'drive' rattles along, 'fly' lifts off and
 // lands, 'sail' rocks gently, and anything else gives a few hops.
 const MOTION = {
+  "mine-cart": { small: "drive", big: "drive" },
   "cymbal-monkey": { small: "waddle", big: "waddle" },
   "floor-lamp": "bounce",
   "green-shade-desk-lamp": "only-slide",

@@ -15,9 +15,9 @@ const obj=JSON.parse(fs.readFileSync('anim/object-review-data.json')).objects.fi
 assert(obj);assert.equal(obj.mm,280);assert.equal(obj.measurement.dimension,'height');assert.equal(obj.group,'Standard');
 assert.match(obj.questionAsBig,/height of a musical cymbal monkey/);assert.match(obj.questionAsSmall,/musical cymbal monkeys/);
 assert.deepEqual(obj.orientation,{rot:0,flip:false,leanL:'none',leanR:'none',mirR:false});assert.equal(obj.motionBig,'waddle');assert.equal(obj.motionSmall,'waddle');
-assert.equal(entryKindFor(obj,'waddle',false),'waddle');assert.equal(sceneryFor(obj),'retro');assert.equal(LATEST_OBJECT_ART.ids[0],id);
+assert.equal(entryKindFor(obj,'waddle',false),'waddle');assert.equal(sceneryFor(obj),'retro');assert(LATEST_OBJECT_ART.ids.includes(id));
 assert.match(MEASURE_DETAILS[id][0],/feet.*hat/);
 const online=JSON.parse(fs.readFileSync('functions/catalog.json')).objects.find(o=>o.id===id);
 assert(online);assert.equal(online.mm,280);assert.equal(online.measurement.dimension,'height');assert(!online.pack&&!online.fantasy);
 assert(fs.existsSync('items/'+id+'.webp'));assert(fs.statSync('items/'+id+'.webp').size<200000);
-console.log('Cymbal monkey: sourced 280mm height, actual World membership, standard/online pools, correct grammar, upright entrances, retro scene and first in picker passed.');
+console.log('Cymbal monkey: sourced 280mm height, actual World membership, standard/online pools, correct grammar, upright entrances, retro scene and latest-art group passed.');

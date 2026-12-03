@@ -8200,6 +8200,22 @@
       }
     },
     {
+      "id": "mine-cart",
+      "name": "mine cart",
+      "plural": "mine carts",
+      "mm": 2000,
+      "batchDimension": "length",
+      "image": "items/mine-cart.webp",
+      "measurement": {
+        "dimension": "length"
+      },
+      "timing": {
+        "leanL": true,
+        "leanR": true,
+        "styled": true
+      }
+    },
+    {
       "id": "cymbal-monkey",
       "name": "musical cymbal monkey",
       "plural": "musical cymbal monkeys",

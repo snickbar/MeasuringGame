@@ -16387,6 +16387,35 @@
       "alternateImage": null
     },
     {
+      "id": "mine-cart",
+      "name": "mine cart",
+      "plural": "mine carts",
+      "mm": 2000,
+      "image": "items/mine-cart.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      },
+      "motionSmall": "drive",
+      "motionBig": "drive",
+      "effect": "auto",
+      "scenery": "cave",
+      "questionAsBig": "How many pennies across is the length of a mine cart?",
+      "questionAsSmall": "How many mine carts long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "minivan",
       "name": "minivan",
       "plural": "minivans",

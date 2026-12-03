@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert/strict'),{runFixture}=require('./browser-fixture.cjs');
 const spec=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/manifest.json','utf8')),objects=JSON.parse(fs.readFileSync('anim/object-review-data.json','utf8')).objects;
-const changedChoices=['cymbal-monkey',...JSON.parse(fs.readFileSync('art-source/object-review/choices-2026-12-02-report.json','utf8')).changes.map(o=>o.id)];
+const changedChoices=['mine-cart','cymbal-monkey',...JSON.parse(fs.readFileSync('art-source/object-review/choices-2026-12-02-report.json','utf8')).changes.map(o=>o.id)];
 const latestIds=JSON.parse(fs.readFileSync('anim/latest-object-art.mjs','utf8').match(/LATEST_OBJECT_ART = ([\s\S]*);/)[1]).ids;
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><style>body{margin:12px;font:16px system-ui;background:#fff8ec;color:#302516}.dbg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.dbg-input{font:inherit;box-sizing:border-box;min-height:40px}.dbg-btn{padding:10px}.dbg-label{font-weight:bold}.dbg-note{font-size:14px}</style><main></main><script type="module">
 import {buildObjectPicker} from './anim/object-picker.mjs';import * as real from './anim/stack-anim.js';
