@@ -46,7 +46,7 @@ a.setProfile({});
 assert.deepEqual([...a.GACHA_CATEGORIES], ['avatar', 'reaction', 'flair', 'board', 'scene']);
 assert.equal(a.gachaRemaining('avatar'), 7, 'default avatars are not in the machine');
 assert.equal(a.gachaRemaining('reaction'), 24);
-assert.equal(a.gachaRemaining('flair'), 20);
+assert.equal(a.gachaRemaining('flair'), 30);
 assert.equal(a.gachaRemaining('board'), 12);
 assert.equal(a.gachaRemaining('scene'), 24);
 const sceneIds = new Set(a.gachaPool('scene'));
@@ -60,7 +60,7 @@ assert.equal(a.gachaRemaining('reaction'), 23, 'one reaction owned');
 a.setProfile({ emojiPacks: { pack1: true } });
 assert.equal(a.gachaRemaining('reaction'), 18, 'a whole reaction pack owned');
 a.setProfile({ flairPacks: { fpack1: true }, cosmetics: { owned: { effects: { fire: true } } } });
-assert.equal(a.gachaRemaining('flair'), 14, 'a flair pack plus a single flair');
+assert.equal(a.gachaRemaining('flair'), 24, 'a flair pack plus a single flair');
 a.setProfile({ boardPacks: { boardpack1: true }, cosmetics: { owned: { boards: { terminal: true } } } });
 assert.equal(a.gachaRemaining('board'), 7);
 a.setProfile({ backgroundPacks: { bgpack3: true }, cosmetics: { owned: { backgrounds: { 'table-card': true } } } });
@@ -88,7 +88,7 @@ assert.equal(a.gachaPickId('avatar', () => 0.99).startsWith('r'), true);
 a.setProfile({});
 const tierCount = (cat) => a.gachaPool(cat).reduce((m, id) => { const t = a.itemTier(cat, id); m[t] = (m[t] || 0) + 1; return m; }, {});
 assert.deepEqual(tierCount('reaction'), { common: 14, rare: 7, ultra: 3 });
-assert.deepEqual(tierCount('flair'), { common: 11, rare: 6, ultra: 3 });
+assert.deepEqual(tierCount('flair'), { common: 14, rare: 10, ultra: 6 });
 assert.deepEqual(tierCount('board'), { common: 7, rare: 3, ultra: 2 });
 assert.deepEqual(tierCount('scene'), { common: 14, rare: 7, ultra: 3 });
 for (const cat of ['reaction', 'flair', 'board', 'scene']) {
@@ -101,7 +101,7 @@ for (const cat of ['reaction', 'flair', 'board', 'scene']) {
 assert.deepEqual([a.itemCoinCost('flair', 'fireflies'), a.itemCoinCost('board', 'phone'), a.itemCoinCost('scene', 'tile-dots')], [200, 150, 100]);
 assert.equal(a.itemCoinCost('reaction', '\u2620\uFE0F'), 150);
 // An emptied tier hands its odds to the others.
-a.setProfile({ cosmetics: { owned: { effects: { fireworks: true, lightning: true, fireflies: true } } } });
+a.setProfile({ cosmetics: { owned: { effects: { fireworks: true, lightning: true, fireflies: true, disco: true, potions: true, ufo: true } } } });
 assert.equal(a.itemTier('flair', a.gachaPickId('flair', () => 0.99)), 'rare');
 
 // "Any": each open category is equally likely, an empty category is skipped, and nothing left gives null.
