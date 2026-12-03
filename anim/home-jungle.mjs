@@ -69,7 +69,7 @@ export async function build(home, load, current) {
     root.addEventListener('click', event => {
       const pet = event.target.closest('[data-j-pet]')?.dataset.jPet;
       if (!active || !pet || reactions.length || sloth.hasAttribute('data-waving')) return;
-      play(pet === 'monkey' ? 0 : 1);
+      play(pet);
       if (pet === 'monkey') {
         react(vine, [
           { rotate: '0deg' }, { rotate: '-5deg', offset: .27 },

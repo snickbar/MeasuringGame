@@ -64,7 +64,7 @@ export async function build(home, load, current) {
     }
     root.addEventListener('click', e => {
       const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || !gate.isActive()) return;
-      play(kind === 'clock' ? 1 : 0);
+      play(kind);
       if (kind === 'fire') { flash(root, 'stoked', 2800); for (let i = 0; i < 6; i++) later(spark, i * 160); }
       else if (kind === 'clock') { const c = e.target.closest('.l-clock'), st = q(`.l-static[data-i="${c.dataset.i}"]`); st.dataset.hole = ''; clearTimeout(st._t); st._t = later(() => { delete st.dataset.hole; }, 900); c.dataset.rattle = ''; clearTimeout(c._t); c._t = later(() => { delete c.dataset.rattle; }, 900); c.animate(RATTLE, { duration: 900, easing: 'ease-in-out' }); }
       else if (kind === 'lamp') flash(lamp, 'shake', 1500);

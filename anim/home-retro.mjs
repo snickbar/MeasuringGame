@@ -41,7 +41,7 @@ export async function build(home, load, current) {
   const paint = time => drawRunnerGame(context, { width: game.width, height: game.height, time, sprites });
   paint(0);
 
-  function start() {
+  function start(play = () => {}, stopSound = () => {}) {
     let raf = 0, elapsed = 0, last = 0, flicker = 0;
     const timers = new Map(), actions = new Map();
     const abort = new AbortController();
@@ -64,11 +64,12 @@ export async function build(home, load, current) {
       cancelAnimationFrame(raf); raf = 0; last = 0;
       root.classList.toggle('r-motion', on);
       if (on) raf = requestAnimationFrame(tick);
-      else stopEffects();
+      else { stopEffects(); stopSound(); }
     });
     root.addEventListener('click', e => {
       if (!gate.isActive()) return;
       const action = e.target.closest('[data-w]')?.dataset.w;
+      if (action) play(action);
       if (action === 'phone') return animate('.r-phone', 'r-ringing', 1700);
       if (action === 'boombox') return animate('.r-boombox', 'r-playing', 4800);
       if (action === 'joystick-left') return animate('.r-stick-left', 'r-wiggle', 1000);

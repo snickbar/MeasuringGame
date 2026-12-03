@@ -98,7 +98,7 @@ export async function build(home, load, current) {
     function scatter() { flyers.forEach(f => { clearTimeout(f.t); dash(f, true); }); }
     root.addEventListener('click', e => {
       const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || document.hidden || !home.classList.contains('active')) return;
-      play(kind === 'frog' || kind === 'reeds' ? 1 : 0);
+      play(kind);
       if(!gate.isActive())return;
       if (kind === 'flamingo') flamingo.wings();
       else if (kind === 'top') perk();

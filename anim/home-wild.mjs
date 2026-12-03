@@ -79,7 +79,7 @@ export async function build(home, load, current) {
     }
     root.addEventListener('click', e => {
       const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || !gate.isActive()) return;
-      play(kind === 'giraffe' || kind === 'balloons' ? 1 : 0);
+      play(kind);
       if (kind === 'elephant') raiseTrunk();
       else if (kind === 'top') standTall();
       else if (kind === 'stack') wobble();

@@ -141,7 +141,7 @@ export async function build(home, load, current) {
       if (!hit || doc.hidden || !home.classList.contains('active')) return;
       const target = hit.parentElement;
       if (timers.has(target)) return;
-      play(hit.dataset.pet === 'luna' ? 0 : 1);
+      play(hit.dataset.pet);
       if (!active) return;
       if (hit.dataset.pet === 'parrot') greet();
       else if (hit.dataset.pet === 'luna') {

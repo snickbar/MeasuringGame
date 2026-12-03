@@ -77,7 +77,39 @@ const tapSounds = new Set();
 // Every pitch stays at 300 Hz or more so tiny phone speakers still play it. The second object in a scene (role 1) sounds a major third higher.
 const PLUCK = (d) => [[0, .0001], [.012, 1], [d, .0001]];
 const PULSES = (d, ...at) => [[0, .0001], ...at.flatMap((t) => [[t, .0001], [t + .012, 1], [t + .1, .25]]), [d, .0001]];
+// A row of quick notes: [wave, loudness, pitches (Hz), seconds between notes, seconds each note lasts (at most the gap)]. Returns a voice.
+const CHIRPS = (wave, level, pitches, gap, len) => [wave, level, pitches.length * gap, pitches.map((hz, i) => [i * gap, hz]),
+  [[0, .0001], ...pitches.flatMap((_, i) => [[i * gap, .0001], [i * gap + .008, 1], [i * gap + len, .2]]), [pitches.length * gap, .0001]]];
+// Wobbly tower of animals and a small high peep (shared by the Zoo and the Pond).
+const WOBBLE = ["triangle", .18, .38, [[0, 500], [.06, 700, 1], [.12, 450, 1], [.18, 650, 1], [.24, 420, 1], [.32, 560, 1]], PLUCK(.38)];
+const PEEP = ["sine", .12, .3, [[0, 1100], [.05, 1500, 1], [.1, 1100, 1], [.16, 1500], [.21, 1900, 1]], [[0, .0001], [.01, 1], [.09, .3], [.15, .0001], [.16, 1], [.3, .0001]]];
+// Voices for the separate characters in the hand-built Home rooms, named "scene:character". A room's own voice below (no character) is used for any character
+// that has none, and the room's main character (cat, monkey, elephant, frog) uses it.
 const VOICES = {
+  "cat-room:parrot": ["sawtooth", .13, .34, [[0, 900], [.05, 1300, 1], [.12, 800, 1], [.2, 1200, 1], [.32, 700, 1]], [[0, .0001], [.01, 1], [.1, .5], [.18, 1], [.32, .0001]]],   // a squawk
+  "cat-room:hamster": CHIRPS("sine", .1, [1500, 2000, 1700, 2100, 1800], .06, .05),                                                                                  // eek-eek-eek
+  "cat-room:fish": ["sine", .13, .3, [[0, 420], [.09, 950, 1], [.16, 520], [.22, 1100, 1]], PULSES(.3, 0, .16)],                                                      // bloop-bloop
+  "jungle:sloth": ["triangle", .13, .65, [[0, 450], [.25, 380, 1], [.55, 320, 1]], [[0, .0001], [.15, 1], [.4, .8], [.65, .0001]]],                                     // a slow sleepy "mmm"
+  "gadgets:saw": ["sawtooth", .08, .6, [[0, 300], [.2, 700, 1], [.3, 500, 1], [.4, 900, 1], [.55, 350, 1]], [[0, .0001], [.03, 1], [.5, .9], [.6, .0001]]],            // a buzzing rev
+  "gadgets:bulbs": CHIRPS("sine", .12, [1000, 1300, 1700, 2200, 2800], .07, .06),                                                                                    // lights pinging up
+  "gadgets:squirrel": CHIRPS("triangle", .12, [1800, 2300, 1900, 2400, 1800, 2300, 2000], .055, .045),                                                              // chitter-chitter
+  "gadgets:vane": ["sawtooth", .12, .5, [[0, 420], [.15, 520, 1], [.3, 400, 1], [.45, 500, 1]], [[0, .0001], [.05, 1], [.25, .6], [.5, .0001]]],                    // a creaky spin
+  "retro:boombox": ["triangle", .12, .46, [[0, 330], [.14, 392], [.28, 330], [.36, 440]], [[0, .0001], [.01, 1], [.12, .3], [.14, 1], [.26, .3], [.28, 1], [.34, .3], [.36, 1], [.46, .0001]]], // a bass groove
+  "retro:joystick-left": ["square", .12, .14, [[0, 880], [.05, 660, 1]], [[0, .0001], [.004, 1], [.14, .0001]]],                                                      // bip
+  "retro:joystick-right": ["square", .12, .14, [[0, 660], [.05, 990, 1]], [[0, .0001], [.004, 1], [.14, .0001]]],                                                     // boop
+  "retro:phone": ["square", .05, .72, [...[1400, 1100, 1400, 1100, 1400, 1100].map((hz, i) => [i * .05, hz]), ...[1400, 1100, 1400, 1100, 1400, 1100].map((hz, i) => [.4 + i * .05, hz])],
+    [[0, .0001], [.005, 1], [.29, 1], [.3, .0001], [.4, .0001], [.405, 1], [.69, 1], [.7, .0001], [.72, .0001]]],                                                       // brrring-brrring
+  "retro:tv": ["sawtooth", .09, .36, [[0, 700], [.03, 2300], [.06, 450], [.09, 1800], [.12, 600], [.15, 2500], [.18, 380], [.21, 1500], [.24, 900], [.27, 2100], [.29, 1000]],
+    [[0, .0001], [.01, 1], [.26, .8], [.27, .0001], [.28, .0001], [.285, 1], [.36, .0001]]],                                                                              // static, then a blip
+  "wild:giraffe": ["triangle", .12, .55, [[0, 360], [.15, 420, 1], [.35, 380, 1], [.5, 330, 1]], [[0, .0001], [.06, 1], [.35, .8], [.55, .0001]]],                    // a gentle hum
+  "wild:balloons": ["sine", .11, .24, [[0, 900], [.12, 1700, 1], [.14, 320], [.18, 320]], [[0, .0001], [.02, 1], [.12, .8], [.13, .0001], [.14, 1], [.18, .0001]]],   // a squeak and a pop
+  "wild:stack": WOBBLE, "wild:top": PEEP,
+  "birds-bugs:flamingo": ["triangle", .13, .4, [[0, 600], [.08, 900, 1], [.2, 820], [.3, 520, 1]], [[0, .0001], [.03, 1], [.25, .8], [.4, .0001]]],                    // a honk
+  "birds-bugs:reeds": CHIRPS("triangle", .1, [440, 480, 430, 490, 440, 520, 600, 760], .04, .035),                                                                    // bugs buzzing off
+  "birds-bugs:stack": WOBBLE, "birds-bugs:top": PEEP,
+  "bedroom:clock": ["sine", .15, .62, [[0, 1047], [.17, 831]], [[0, .0001], [.01, 1], [.14, .3], [.17, 1], [.62, .0001]]],                                            // cuckoo
+  "bedroom:fire": ["sawtooth", .16, .5, [[0, 420], [.06, 330], [.07, 560], [.17, 380], [.18, 300], [.3, 500], [.31, 350], [.4, 450]], [[0, .0001], [.004, 1], [.04, .0001], [.07, .0001], [.074, 1], [.1, .0001], [.18, .0001], [.184, .8], [.22, .0001], [.3, .0001], [.304, 1], [.34, .0001], [.4, .0001], [.404, .8], [.5, .0001]]], // crackle
+  "bedroom:lamp": ["triangle", .18, .4, [[0, 1500], [.025, 1500], [.03, 700], [.4, 700]], [[0, .0001], [.004, 1], [.02, .0001], [.03, .0001], [.035, .8], [.4, .0001]]], // click, then a soft ting
   ants: ["sine", .16, .22, [[0, 900], [.05, 1250, 1], [.12, 1100, 1]], PLUCK(.22)],                                // a tiny cheep
   sunflower: ["triangle", .15, .32, [[0, 523], [.12, 659]], [[0, .0001], [.012, 1], [.11, .35], [.13, 1], [.32, .0001]]], // two soft plinks
   games: ["sine", .16, .36, [[0, 380], [.05, 640, 1], [.1, 420, 1], [.15, 600, 1], [.2, 400, 1], [.28, 520, 1]], PLUCK(.36)], // a springy boing-oing
@@ -113,9 +145,9 @@ function boing(scene, role) {
     if(!actx||actx.state==='closed')actx=new AC();
     if (actx.state === "suspended"||actx.state==='interrupted') actx.resume().catch(()=>{});
     const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-    const voice = VOICES[scene];
+    const own = typeof role === "string" ? VOICES[scene + ":" + role] : null, voice = own || VOICES[scene];
     if (voice) {
-      const [wave, level, len, steps, shape] = voice, up = role ? 1.26 : 1;
+      const [wave, level, len, steps, shape] = voice, up = !own && role === 1 ? 1.26 : 1;
       o.type = wave;
       steps.forEach(([at, hz, glide], k) => { if (glide && k) o.frequency.exponentialRampToValueAtTime(hz * up, t + at); else o.frequency.setValueAtTime(hz * up, t + at); });
       shape.forEach(([at, lv], k) => { const v = Math.max(.0001, lv * level * vol); if (!k) g.gain.setValueAtTime(v, t + at); else g.gain.exponentialRampToValueAtTime(v, t + at); });

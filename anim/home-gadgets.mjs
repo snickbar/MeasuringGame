@@ -77,7 +77,7 @@ export async function build(home, load, current) {
     function spin(el, name, ms) { delete el.dataset[name]; void el.offsetWidth; el.dataset[name] = ''; later(() => delete el.dataset[name], ms); }
     root.addEventListener('click', e => {
       const kind = e.target.closest('[data-w]')?.dataset.w; if (!kind || !gate.isActive()) return;
-      play(kind === 'saw' ? 1 : 0);
+      play(kind);
       if (kind === 'saw') rev();
       else if (kind === 'bulbs') {
         const r = q('.g-bulbs').getBoundingClientRect(), i = Math.max(0, Math.min(8, Math.floor((e.clientY - r.top) / r.height * 9)));

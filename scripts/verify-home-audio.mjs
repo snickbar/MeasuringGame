@@ -25,6 +25,17 @@ for(const scene of Object.keys(HOME_MOTION))for(const role of [0,1]){
  assert(events.filter(e=>['value','ramp'].includes(e[0])&&e[1]>1).every(e=>e[1]>=300),'Phone-range pitches: '+scene);
  ctx.stop();
 }
+// The hand-built rooms: every tappable character has its own voice (or is the room's main character, which uses the room's voice), and each makes one sound.
+const MAIN={'cat-room':'luna',jungle:'monkey',wild:'elephant','birds-bugs':'frog'};
+const keyed=[...source.matchAll(/"([\w-]+):([\w-]+)": /g)].map(m=>m[1]+':'+m[2]);
+for(const [room,pattern] of [['cat-room',/tap\('(\w+)'/g],['jungle',/hit\('(\w+)'/g],['gadgets',/hit\('([\w-]+)'/g],['retro',/hit\('([\w-]+)'/g],['wild',/hit\('([\w-]+)'/g],['birds-bugs',/hit\('([\w-]+)'/g],['bedroom',/hit\('([\w-]+)'/g]]){
+ const file=fs.readFileSync(new URL('../anim/home-'+room+'.mjs',import.meta.url),'utf8'),characters=new Set([...file.matchAll(pattern)].map(m=>m[1]));
+ assert(characters.size>=2,'found the tappable characters in '+room);
+ for(const c of characters){
+  assert(c===MAIN[room]||keyed.includes(room+':'+c),'Every tappable character has its own tap voice: '+room+' '+c);
+  events.length=0;ctx.play(room,c);assert.equal(events.filter(e=>e[0]==='start').length,1,room+' '+c+' makes one sound');ctx.stop();
+ }
+}
 for(const state of ['suspended','interrupted']){contexts.at(-1).state=state;events.length=0;ctx.play('wheels',1);assert(events.some(e=>e[0]==='resume'));ctx.stop();}
 contexts.at(-1).state='closed';const before=contexts.length;ctx.play('dragon',0);assert.equal(contexts.length,before+1,'Closed audio context is replaced');ctx.stop();
 for(const [key,value]of [['mg_soundEnabled','false']]){settings.set(key,value);events.length=0;ctx.play('dragon',1);assert(!events.some(e=>e[0]==='start'),'Mute remains silent');settings.delete(key);}
