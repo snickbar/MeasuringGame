@@ -1753,6 +1753,10 @@ if (location.protocol === "file:") {
      Single-line label keeps this box's content as short as the other two, so the
      row doesn't stretch them taller than their own text and leave empty space. */
   button.items-stat-box.ach-hide-box { flex: 1; width: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: inherit; cursor: pointer; }
+  #achievements-content .ach-head .items-stat-box { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  #achievements-content .ach-ready-box .ach-claim-all { justify-content: center; margin: auto 0 0; width: 100%; min-height: 32px; padding: 5px 3px; font: 600 12px/1.15 'Fredoka', sans-serif; color: #402500; }
+  #achievements-content .ach-ready-box .items-stat-label { margin-bottom: 3px; }
+  #achievements-content .ach-head .ach-hide-box { justify-content: flex-start; margin: 0; }
   .ach-hide-box .items-stat-label { margin: 0; white-space: nowrap; }
   .ach-switch-mini { position: relative; width: 36px; height: 20px; flex-shrink: 0; border: 2px solid #8a6a3a; border-radius: 12px; background: #d9cdb8; transition: background 160ms; }
   .ach-switch-mini::after { content: ""; position: absolute; top: 1px; left: 1px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform 160ms; }
@@ -18046,6 +18050,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (e.target.classList && e.target.classList.contains("ach-icon")) e.target.parentNode.classList.add("has-img");
   }, true);
   document.getElementById("achievements-content").addEventListener("click", (e) => {
+    const all = e.target.closest("#ach-claim-all");
+    if (all && !all.disabled) {
+      const ids = ACHIEVEMENTS.filter(a => !a.test && achClaimable(a) && !achClaiming.has(a.id)).map(a => a.id);
+      const confirmation = JSON.stringify(ids);
+      if (all.dataset.confirm !== confirmation) {
+        all.dataset.confirm = confirmation; all.textContent = "Tap again to claim";
+        setTimeout(() => { if (all.isConnected && all.dataset.confirm === confirmation) { delete all.dataset.confirm; all.textContent = "Claim all"; } }, 5000);
+        return;
+      }
+      delete all.dataset.confirm; void claimAllAchievements(ids); return;
+    }
     const b = e.target.closest(".ach-claim");
     if (b) { claimAchievement(b.dataset.id); return; }
     const u = e.target.closest(".ach-undo");
@@ -19100,6 +19115,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const claimed = myProfile.achClaimed || {};
     const real = ACHIEVEMENTS.filter((a) => !a.test);
     const doneCount = real.filter((a) => claimed[a.id]).length;
+    const completedCount = real.filter(a => claimed[a.id] || achDone(a)).length;
     const claimable = real.filter(achClaimable);
     const waiting = claimable.length;
     updateAwardClaimDot(waiting);
@@ -19129,8 +19145,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       `<div class="ach-head">
         <div class="items-stats">
           <div class="items-stat-box"><div class="items-stat-value">${doneCount}</div><div class="items-stat-label">Awards claimed</div></div>
-          <div class="items-stat-box"><div class="items-stat-value">${waiting}</div><div class="items-stat-label">Rewards ready to claim</div></div>
-          <button type="button" id="ach-hide-switch" class="items-stat-box ach-hide-box${achHideDone ? " on" : ""}" role="switch" aria-checked="${achHideDone}" aria-label="Hide completed"><span class="items-stat-label">Hide completed</span><span class="ach-switch-mini"></span></button>
+          <div class="items-stat-box ach-ready-box"><div class="items-stat-value">${waiting}</div><div class="items-stat-label">Rewards ready to claim</div><button type="button" id="ach-claim-all" class="ach-claim ach-claim-all" ${!waiting || claimable.some(a => achClaiming.has(a.id)) ? "disabled" : ""}>Claim all</button></div>
+          <button type="button" id="ach-hide-switch" class="items-stat-box ach-hide-box${achHideDone ? " on" : ""}" role="switch" aria-checked="${achHideDone}" aria-label="Hide completed"><span class="items-stat-value">${completedCount}</span><span class="items-stat-label">Completed</span><span class="ach-switch-mini"></span></button>
         </div>
       </div>` + body;
     achJustClaimed = null;
@@ -19199,6 +19215,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.mrw)uiDelight?.unlock({name:a.mrw.label,image:a.mrw.img,wide:a.mrw.kindLabel==="Board",equip:()=>mrwEquip(claimOwner,a.mrw.id)});
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.bg)uiDelight?.unlock({name:a.bgLabel||"New scene",image:backgroundUrl(a.bg),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/background":a.bg,"randomEquip/backgrounds":false})});
+  }
+  async function claimAllAchievements(ids) {
+    const awards = ACHIEVEMENTS.filter(a => ids.includes(a.id) && !a.test && achClaimable(a) && !achClaiming.has(a.id));
+    if (!awards.length) return;
+    const owner = deviceId;
+    awards.forEach(a => achClaiming.add(a.id)); renderAchievementsScreen();
+    let count = 0, coins = 0;
+    try {
+      const result = await runTransaction(ref(db, `profiles/${owner}`), profile => {
+        if (!profile) return undefined;
+        count = 0; coins = 0;
+        const next = { ...profile, achClaimed: { ...profile.achClaimed }, cosmetics: { ...profile.cosmetics, owned: { ...profile.cosmetics?.owned } } };
+        for (const a of awards) {
+          if (next.achClaimed[a.id]) continue;
+          next.achClaimed[a.id] = true; count++; coins += a.reward || 0;
+          for (const [kind, id] of [["backgrounds", a.bg], ["monthly", a.mrw?.id], ["homeScreens", a.home]]) {
+            if (id) next.cosmetics.owned[kind] = { ...next.cosmetics.owned[kind], [id]: true };
+          }
+        }
+        next.coins = (profile.coins || 0) + coins;
+        return next;
+      });
+      if (!result.committed) throw Error("Claim not saved");
+      if (deviceId !== owner) return;
+      applyProfileData(owner, result.snapshot.val()); renderCoinBalance();
+      if (count) { playSound("roundwin"); if (coins > 0) flyCoinsToToolbar(coins, { early: true }); }
+      showAchToast(count ? `Claimed ${count} award${count === 1 ? "" : "s"}${coins ? ` · +${coins.toLocaleString()} coins` : ""}. Rewards are ready in Style.` : "These rewards have already been claimed.");
+    } catch (error) {
+      if (deviceId === owner) showAchToast("Could not save those claims. Please try again.");
+    } finally {
+      awards.forEach(a => achClaiming.delete(a.id));
+      if (deviceId === owner) renderAchievementsScreen();
+    }
   }
   async function unclaimAchievement(id) {
     const a = ACHIEVEMENTS.find((x) => x.id === id);
