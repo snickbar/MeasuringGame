@@ -194,22 +194,20 @@ const SCENES = {
     }
   },
 
-  // Fish swim across the screen in rows, alternating direction, each one facing the way it swims.
+  // Fish swim across the screen at random heights and speeds, each in its own direction, each one facing the way it swims.
   fish(c, k) {
-    const { W, H, f } = c, rows = 6, perRow = 3;
-    for (let row = 0; row < rows; row++) {
-      const dir = row % 2 ? -1 : 1, y = H * (row + 0.5) / rows + rnd(-H * 0.03, H * 0.03), rowDl = row * 360, dur = rnd(2500, 3000);
-      for (let j = 0; j < perRow; j++) {
-        const sz = c.size * rnd(1.15, 1.55), e = k.img(f.pics[(row + j) % f.pics.length], sz), gap = j * W * 0.34 + rnd(0, 26), ph = rnd(0, TAU);
-        const sx0 = dir > 0 ? -sz - gap : W + sz + gap, sx1 = dir > 0 ? W + sz : -sz;
-        k.add(e, (bt) => {
-          const t = bt - rowDl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) return false;
-          const p = t / dur, x = sx0 + (sx1 - sx0) * ease(clamp(p)) , wag = Math.sin(t / 230 + ph);
-          e.style.opacity = Math.min(1, p * 10) * fade(p, 1, 0.1);
-          e.style.transform = tf(x, y + Math.sin(t / 420 + ph) * 8, wag * 7, dir, 1);
-          return true;
-        });
-      }
+    const { W, H, f } = c, N = 17;
+    for (let i = 0; i < N; i++) {
+      const sz = c.size * rnd(1.1, 1.6), e = k.img(f.pics[Math.floor(Math.random() * f.pics.length)], sz), dir = Math.random() < 0.5 ? 1 : -1;
+      const dl = rnd(0, 2400), dur = rnd(2300, 4300), y0 = rnd(H * 0.06, H * 0.92), drift = rnd(-H * 0.12, H * 0.12), ph = rnd(0, TAU), wob = rnd(5, 14), f1 = rnd(260, 520);
+      const sx0 = dir > 0 ? -sz : W + sz, sx1 = dir > 0 ? W + sz : -sz, surge = rnd(0.15, 0.45), sph = rnd(0, TAU);
+      k.add(e, (bt) => {
+        const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) return false;
+        const p = t / dur, pp = clamp(p + Math.sin(p * 9 + sph) * 0.03 * surge * 6), x = sx0 + (sx1 - sx0) * pp, y = clamp(y0 + drift * p + Math.sin(t / f1 + ph) * wob, -sz, H + sz);
+        e.style.opacity = Math.min(1, p * 12) * fade(p, 1, 0.06);
+        e.style.transform = tf(x, y, Math.sin(t / (f1 * 0.6) + ph) * 6 + Math.atan2(drift / dur, 0.3) * dir * 20, dir, 1);
+        return true;
+      });
     }
   },
 
@@ -258,11 +256,11 @@ const SCENES = {
       let a = edge(), b = edge(); for (let tries = 0; tries < 8 && Math.hypot(a[0] - b[0], a[1] - b[1]) < Math.min(W, H) * 0.9; tries++) b = edge();
       const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * DEG, dl = i * rnd(120, 190), dur = len / rnd(480, 700) * 1000, trail = rnd(170, 280);
       const e = k.img(name, sz), tr = k.box(`width:${trail}px;height:${Math.round(sz * 0.2)}px;border-radius:99px;transform-origin:0 50%;background:linear-gradient(to right,transparent,${col} 70%,#fff);filter:drop-shadow(0 0 6px ${col});`);
-      const rot = ang - 135; // the picture is drawn flying toward its lower left
+      const ph = rnd(0, TAU); // the star stays upright (the trail shows where it is going)
       k.add(e, (bt) => {
         const t = bt - dl; if (t < 0) { e.style.opacity = 0; return true; } if (t > dur) { tr.style.display = "none"; return false; }
         const p = t / dur, x = a[0] + dx * p, y = a[1] + dy * p, o = Math.min(1, p * 10) * fade(p, 1, 0.06);
-        e.style.opacity = o; e.style.transform = tf(x, y, rot, 1);
+        e.style.opacity = o; e.style.transform = tf(x, y, Math.sin(t / 160 + ph) * 12, 1);
         tr.style.opacity = o; tr.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) translate(${-trail}px, ${-sz * 0.1}px)`;
         return true;
       });
@@ -332,14 +330,20 @@ const SCENES = {
         e.style.opacity = Math.min(1, t / 80); e.style.transform = tf(x, y, rot, 1); return true;
       });
     }
-    const wand = k.img("wand", c.size * 2.6), dir = Math.random() < 0.5 ? 1 : -1, wDl = 500, wDur = 2600, wy0 = H * 0.5, trailNext = { t: 0 };
+    // The wand rises from the bottom of the screen and waves left and right, pivoting at the end of its handle, throwing sparkles from the star.
+    const ww = Math.min(W * 0.42, 170), wh = ww * 256 / 184, wand = k.img("wand", ww), wDl = 350, wDur = 3400, px0 = W * (0.5 + rnd(-0.12, 0.12));
+    wand.style.transformOrigin = "0 0"; let nextSpark = 0;
     k.add(wand, (bt) => {
       const t = bt - wDl; if (t < 0) { wand.style.opacity = 0; return true; } if (t > wDur) return false;
-      const p = t / wDur, x = dir > 0 ? -60 + (W + 120) * p : W + 60 - (W + 120) * p, y = wy0 - Math.sin(p * Math.PI) * H * 0.3 + Math.sin(p * 14) * 22, rot = Math.cos(p * 14) * 24 + (dir > 0 ? 0 : 0);
-      wand.style.opacity = 1; wand.style.transform = tf(x, y, rot, dir, 1);
-      if (bt >= trailNext.t) {
-        trailNext.t = bt + 45; const tx = x + dir * c.size * 0.55, ty = y - c.size * 0.9, s = k.img("disco-sparkle", rnd(16, 30)), born = bt, life = rnd(600, 900), vx2 = rnd(-30, 30);
-        k.add(s, (b2) => { const q = (b2 - born) / life; if (q >= 1) return false; s.style.opacity = Math.sin(q * Math.PI); s.style.transform = tf(tx + vx2 * q, ty + 60 * q * q, q * 120, 0.7 + 0.5 * (1 - q)); return true; });
+      const rise = easeOut(clamp(t / 650)) * (1 - ease(clamp((t - (wDur - 550)) / 550)));
+      const py = H + wh * 0.35 - (wh * 0.35 + 6) * rise, a = -35 + Math.sin(Math.max(0, t - 500) / 330) * 42 * clamp((t - 300) / 500); // degrees: the wand is drawn leaning right, so -35 is upright
+      wand.style.opacity = 1;
+      wand.style.transform = `translate(${px0}px, ${py}px) rotate(${a}deg) translate(${-0.18 * ww}px, ${-0.97 * wh}px)`;
+      if (bt >= nextSpark && rise > 0.5) {
+        nextSpark = bt + 45;
+        const r0 = a / DEG, vx = 0.6 * ww, vy = -1.25 * ww, tx = px0 + vx * Math.cos(r0) - vy * Math.sin(r0), ty = py + vx * Math.sin(r0) + vy * Math.cos(r0);
+        const s = k.img("disco-sparkle", rnd(16, 30)), born = bt, life = rnd(600, 950), sv = rnd(-40, 40);
+        k.add(s, (b2) => { const q = (b2 - born) / life; if (q >= 1) return false; s.style.opacity = Math.sin(q * Math.PI); s.style.transform = tf(tx + sv * q, ty + 70 * q * q, q * 120, 0.7 + 0.5 * (1 - q)); return true; });
       }
       return true;
     });
