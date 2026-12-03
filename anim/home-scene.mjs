@@ -72,6 +72,31 @@ const CONFIG = {
 };
 let actx = null;
 const tapSounds = new Set();
+// Each home scene's tap has its own little character voice, made live with one oscillator (no sound files): [wave, loudness, seconds, pitch steps, loudness shape].
+// A pitch step is [time, hertz] (a jump) or [time, hertz, 1] (a glide from the last pitch). A loudness shape is [time, level] points (levels are 0..1 of the loudness).
+// Every pitch stays at 300 Hz or more so tiny phone speakers still play it. The second object in a scene (role 1) sounds a major third higher.
+const PLUCK = (d) => [[0, .0001], [.012, 1], [d, .0001]];
+const PULSES = (d, ...at) => [[0, .0001], ...at.flatMap((t) => [[t, .0001], [t + .012, 1], [t + .1, .25]]), [d, .0001]];
+const VOICES = {
+  ants: ["sine", .16, .22, [[0, 900], [.05, 1250, 1], [.12, 1100, 1]], PLUCK(.22)],                                // a tiny cheep
+  sunflower: ["triangle", .15, .32, [[0, 523], [.12, 659]], [[0, .0001], [.012, 1], [.11, .35], [.13, 1], [.32, .0001]]], // two soft plinks
+  games: ["sine", .16, .36, [[0, 380], [.05, 640, 1], [.1, 420, 1], [.15, 600, 1], [.2, 400, 1], [.28, 520, 1]], PLUCK(.36)], // a springy boing-oing
+  house: ["sine", .15, .55, [[0, 1047]], [[0, .0001], [.008, 1], [.55, .0001]]],                                  // a kitchen bell
+  snacks: ["sine", .14, .26, [[0, 700], [.06, 330, 1], [.13, 520], [.19, 330, 1]], PULSES(.26, 0, .13)],          // pop-pop
+  town: ["triangle", .15, .65, [[0, 523], [.28, 530]], [[0, .0001], [.01, 1], [.3, .45], [.65, .0001]]],           // a church bell
+  corgi: ["sawtooth", .11, .34, [[0, 520], [.09, 330, 1], [.2, 560], [.29, 340, 1]], PULSES(.34, 0, .2)],         // wuf wuf
+  wheels: ["square", .06, .3, [[0, 440], [.17, 440]], [[0, .0001], [.01, 1], [.1, 1], [.11, .0001], [.17, .0001], [.18, 1], [.27, 1], [.3, .0001]]], // beep beep
+  lighthouse: ["sawtooth", .09, .5, [[0, 330], [.3, 300, 1]], [[0, .0001], [.1, 1], [.34, 1], [.5, .0001]]],       // a foghorn
+  underwater: ["sine", .13, .42, [[0, 400], [.1, 900, 1], [.14, 500], [.24, 1000, 1], [.28, 600], [.38, 1200, 1]], PULSES(.42, 0, .14, .28)], // bubbles
+  "toy-box": ["triangle", .16, .38, [[0, 784], [.1, 988], [.2, 1175]], [[0, .0001], [.01, 1], [.09, .3], [.11, 1], [.19, .3], [.21, 1], [.38, .0001]]], // toy piano
+  penguin: ["sawtooth", .10, .3, [[0, 460], [.07, 380, 1], [.17, 490], [.26, 370, 1]], PULSES(.3, 0, .17)],       // ak ak
+  cactus: ["sawtooth", .14, .42, [[0, 440], [.05, 330, 1], [.1, 420, 1], [.15, 340, 1], [.2, 410, 1], [.3, 330, 1]], [[0, .0001], [.008, 1], [.42, .0001]]], // a banjo twang
+  giraffe: ["triangle", .13, .42, [[0, 330], [.08, 350, 1], [.16, 330, 1], [.24, 350, 1], [.4, 305, 1]], [[0, .0001], [.07, 1], [.3, .8], [.42, .0001]]], // a soft hoot
+  dragon: ["sawtooth", .10, .46, [[0, 310], [.2, 330, 1], [.46, 300, 1]], [[0, .0001], [.03, 1], [.07, .35], [.11, 1], [.15, .35], [.19, 1], [.23, .35], [.27, 1], [.31, .35], [.35, .8], [.46, .0001]]], // a rumbling growl
+  space: ["sine", .15, .46, [[0, 1400], [.18, 700, 1], [.24, 1000], [.42, 500, 1]], [[0, .0001], [.01, 1], [.2, .3], [.24, .45], [.46, .0001]]],   // a ping and its echo
+  "make-believe": ["sine", .14, .42, [[0, 784], [.07, 988], [.14, 1319], [.21, 1568]], [[0, .0001], [.01, 1], [.07, .3], [.08, 1], [.14, .3], [.15, 1], [.21, .3], [.22, 1], [.42, .0001]]], // a sparkle
+  "holiday-mix": ["triangle", .13, .36, [[0, 1568], [.07, 2093], [.14, 1568], [.21, 2093]], [[0, .0001], [.008, 1], [.06, .3], [.078, 1], [.13, .3], [.148, 1], [.2, .3], [.218, 1], [.36, .0001]]], // jingle bells
+};
 function boing(scene, role) {
   try {
     if (localStorage.getItem("mg_vibrationEnabled") !== "false" && navigator.vibrate) navigator.vibrate(12);
@@ -81,10 +106,18 @@ function boing(scene, role) {
     if(!actx||actx.state==='closed')actx=new AC();
     if (actx.state === "suspended"||actx.state==='interrupted') actx.resume().catch(()=>{});
     const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-    // Tiny phone speakers lose the old 130/150 Hz sine tones on Launchpad and
-    // Castle. Keep every cue in an audible range, with gentle harmonics there.
-    const pitch = ({ games: 430, town: 340, house: 540, underwater: 600, lighthouse: 720, "toy-box": 480, wheels: 430, dragon: 380, space: 360, 'make-believe':620,'holiday-mix':520, gadgets: 450, bedroom: 400, wild: 330, 'birds-bugs': 520 })[scene] || 350;
-    o.type = ['toy-box','wheels','dragon'].includes(scene) ? "triangle" : "sine"; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * (role ? 1.3 : 1.7), t + .09); o.frequency.exponentialRampToValueAtTime(pitch * .9, t + .22);
+    const voice = VOICES[scene];
+    if (voice) {
+      const [wave, level, len, steps, shape] = voice, up = role ? 1.26 : 1;
+      o.type = wave;
+      steps.forEach(([at, hz, glide], k) => { if (glide && k) o.frequency.exponentialRampToValueAtTime(hz * up, t + at); else o.frequency.setValueAtTime(hz * up, t + at); });
+      shape.forEach(([at, lv], k) => { const v = Math.max(.0001, lv * level * vol); if (!k) g.gain.setValueAtTime(v, t + at); else g.gain.exponentialRampToValueAtTime(v, t + at); });
+      o.connect(g); g.connect(actx.destination); tapSounds.add(o); o.onended = () => tapSounds.delete(o); o.start(t); o.stop(t + len + .03);
+      return;
+    }
+    // Any scene without its own voice keeps the plain springy blip.
+    const pitch = ({ gadgets: 450, bedroom: 400, wild: 330, 'birds-bugs': 520 })[scene] || 350;
+    o.type = "sine"; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * (role ? 1.3 : 1.7), t + .09); o.frequency.exponentialRampToValueAtTime(pitch * .9, t + .22);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * vol, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + .26);
     o.connect(g); g.connect(actx.destination); tapSounds.add(o); o.onended = () => tapSounds.delete(o); o.start(t); o.stop(t + .28);
   } catch (e) {}

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { HOME_MOTION } from '../anim/home-motion.mjs';
 const source=fs.readFileSync(new URL('../anim/home-scene.mjs',import.meta.url),'utf8');
-const sound=source.slice(source.indexOf('function boing('),source.indexOf('export const homeSceneHasArt'));
+const sound=source.slice(source.indexOf('const PLUCK ='),source.indexOf('export const homeSceneHasArt'));   // the scene voices and the tap function
 const stop=source.slice(source.indexOf('function stopHomeSound()'),source.indexOf('\ndocument.addEventListener("visibilitychange"'));
 const events=[],settings=new Map(),contexts=[];
 const param=()=>({setValueAtTime:v=>events.push(['value',v]),exponentialRampToValueAtTime:v=>events.push(['ramp',v])});
@@ -15,6 +15,8 @@ class AudioContext {
 }
 const ctx=vm.createContext({window:{AudioContext},localStorage:{getItem:key=>settings.get(key)??null},navigator:{vibrate(){}}});
 vm.runInContext('let actx=null;const tapSounds=new Set();'+sound+stop+';globalThis.play=boing;globalThis.stop=stopHomeSound;',ctx);
+const own=(source.match(/\n  (?:"[\w-]+"|\w+): \["(?:sine|triangle|square|sawtooth)"/g)||[]).map(m=>m.match(/(?:"([\w-]+)"|(\w+)):/)).map(m=>m[1]||m[2]);
+for(const scene of Object.keys(HOME_MOTION))assert(own.includes(scene),'Every Home scene has its own tap voice: '+scene);
 for(const scene of Object.keys(HOME_MOTION))for(const role of [0,1]){
  events.length=0;ctx.play(scene,role);
  assert.equal(events.filter(e=>e[0]==='start').length,1,scene+' '+role+' schedules one sound');
