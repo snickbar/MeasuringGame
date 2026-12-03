@@ -98,8 +98,14 @@ for (const cat of ['reaction', 'flair', 'board', 'scene']) {
   assert.equal(a.itemTier(cat, a.gachaPickId(cat, () => 0.7)), 'rare', cat + ': 0.7 roll is rare');
   assert.equal(a.itemTier(cat, a.gachaPickId(cat, () => 0.95)), 'ultra', cat + ': 0.95 roll is ultra');
 }
-assert.deepEqual([a.itemCoinCost('flair', 'fireflies'), a.itemCoinCost('board', 'phone'), a.itemCoinCost('scene', 'tile-dots')], [200, 150, 100]);
-assert.equal(a.itemCoinCost('reaction', '\u2620\uFE0F'), 150);
+assert.deepEqual([a.itemCoinCost('flair', 'fireflies'), a.itemCoinCost('board', 'phone'), a.itemCoinCost('scene', 'tile-dots')], [300, 200, 150]);
+assert.equal(a.itemCoinCost('reaction', '\u2620\uFE0F'), 200);
+// Pity: a forced pull is always an Ultra while one is left, in a single category and in "any".
+a.setProfile({});
+for (const cat of ['reaction', 'flair', 'board', 'scene']) for (let i = 0; i < 40; i++) assert.equal(a.itemTier(cat, a.gachaPickId(cat, Math.random, true)), 'ultra', cat + ': pity gives an Ultra');
+for (let i = 0; i < 60; i++) { const p = a.gachaPick('any', Math.random, true); assert.equal(a.itemTier(p.cat, p.id), 'ultra', 'any: pity gives an Ultra'); }
+a.setProfile({ cosmetics: { owned: { effects: { fireworks: true, lightning: true, fireflies: true, disco: true, potions: true, ufo: true } } } });
+assert.notEqual(a.itemTier('flair', a.gachaPickId('flair', Math.random, true)), 'ultra', 'no Ultra left: a pity pull is a normal pull');
 // An emptied tier hands its odds to the others.
 a.setProfile({ cosmetics: { owned: { effects: { fireworks: true, lightning: true, fireflies: true, disco: true, potions: true, ufo: true } } } });
 assert.equal(a.itemTier('flair', a.gachaPickId('flair', () => 0.99)), 'rare');

@@ -5490,7 +5490,7 @@ if (location.protocol === "file:") {
   <details class="howto-section"><summary>The Shop</summary><div class="howto-body">
     <p>Your score becomes coins when a game ends, win or lose. Open <b>Shop</b> for coins, offers, and monthly packs. Open <b>Style</b> for avatars, reactions, flairs, boards, backgrounds, and home screens:</p>
     <p><b>Shop</b> - buy coin packs, watch 3 ads a day for a free random capsule pull, unlock unlimited Party Mode games for good, and pick up monthly object packs to keep seasonal objects in the mix year-round.</p>
-    <p><b>Capsules</b> - each pull costs 50 coins and unlocks a random item you don't already have. Drop a coin in a category's slot to pull from just that category (avatars, reactions, flairs, boards or scenes), or tap the top bar to pull from anything. Free pulls from leveling up always pull from anything. Rarer items (Rare, Ultra-rare) show up less often. See your avatars in <b>Style &gt; Avatars</b>.</p>
+    <p><b>Capsules</b> - each pull costs 100 coins and unlocks a random item you don't already have. After 10 pulls without an Ultra, the next pull is guaranteed to be one. Drop a coin in a category's slot to pull from just that category (avatars, reactions, flairs, boards or scenes), or tap the top bar to pull from anything. Free pulls from leveling up always pull from anything. Rarer items (Rare, Ultra-rare) show up less often. See your avatars in <b>Style &gt; Avatars</b>.</p>
     <p><b>Style</b> - unlock and equip reactions, flairs, question boards and scenes with coins; whatever you've equipped is what shows up in games.</p>
   </div></details>
 </div>
@@ -5930,6 +5930,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { normalizeCode, resolveCode, applyRedeem, BUILT_IN_CODES, CODE_MAX_LENGTH } from "./anim/redeem-codes.mjs";
   import { questionClockPending, questionReadyToken, beginQuestionClock, boardReadingMs } from "./anim/question-clock.mjs";
   import { botDecisionScope, commitBotDecision } from "./anim/bot-decisions.mjs";
+  import { runFlairScene, faceSide, faceFree } from "./anim/flair-scenes.mjs";
   import { personalityFor, shapeGuess, shapeRatio, shapeDelay, shapeConfidence, shapeMiss, PERSONALITY_UNLOCK_ROUNDS } from "./anim/bot-personalities.mjs";
   import { factFor } from "./anim/avatar-facts.mjs";
   import { colorChoices, colorHue, recoloredAvatar, makeRecoloredAvatar, colorKey, randomStickerSpot } from "./anim/avatar-colors.mjs";
@@ -6655,7 +6656,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // specific avatar can be dropped or replaced without renumbering every
   // id after it - each key here is a real file at avatars/<id>.png.
   const AVATARS = Object.keys(AVATAR_TIERS);
-  const GACHA_COST = 50;
+  const GACHA_COST = 100;
+  // Pity: after this many pulls without an Ultra, the next pull is guaranteed to be one (while any Ultra is left to win).
+  const GACHA_PITY = 10;
   const GACHA_TIER_WEIGHTS = { common: 0.65, rare: 0.25, ultra: 0.10 };
   // Unlocked-for-this-device avatars first (so what you can actually use isn't
   // buried among locked ones). AVATAR_TIERS' own key order *is* the curated
@@ -8502,7 +8505,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return t && t.ultra.includes(id) ? "ultra" : t && t.rare.includes(id) ? "rare" : "common";
   }
   // What picking one item costs in coins (a random pull is always GACHA_COST).
-  const RARITY_COIN_COST = { common: 100, rare: 150, ultra: 200 };
+  const RARITY_COIN_COST = { common: 150, rare: 200, ultra: 300 };
   const itemCoinCost = (cat, id) => RARITY_COIN_COST[itemTier(cat, id)];
   const gachaFlairItems = () => FLAIR_PACK_CATALOG.flatMap((p) => p.flairs).map((id) => COSMETIC_CATALOG.effects.find((x) => x.id === id)).filter(Boolean);
   // The ids of one category that this player does not own yet.
@@ -8517,13 +8520,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const gachaRemaining = (cat) => gachaPool(cat).length;
   const gachaAnyRemaining = () => GACHA_CATEGORIES.some((c) => gachaRemaining(c) > 0);
   // Every category rolls its rarity first (common, rare, ultra), then an even draw inside that tier.
-  function gachaPickId(cat, rand = Math.random) {
+  function gachaPickId(cat, rand = Math.random, forceUltra = false) {
     const pool = gachaPool(cat);
     if (!pool.length) return null;
     const lockedByTier = { common: [], rare: [], ultra: [] };
     pool.forEach((a) => lockedByTier[itemTier(cat, a)].push(a));
     const availableTiers = Object.keys(GACHA_TIER_WEIGHTS).filter((t) => lockedByTier[t].length > 0);
     if (!availableTiers.length) return null;
+    if (forceUltra && lockedByTier.ultra.length) return lockedByTier.ultra[Math.floor(rand() * lockedByTier.ultra.length)];
     const totalWeight = availableTiers.reduce((sum, t) => sum + GACHA_TIER_WEIGHTS[t], 0);
     let roll = rand() * totalWeight;
     let chosenTier = availableTiers[availableTiers.length - 1];
@@ -8535,14 +8539,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return tierPool[Math.floor(rand() * tierPool.length)];
   }
   // One random new item. "any" gives every category that still has something an equal chance, then picks inside it.
-  function gachaPick(cat, rand = Math.random) {
+  function gachaPick(cat, rand = Math.random, forceUltra = false) {
     let c = cat;
     if (cat === "any") {
-      const open = GACHA_CATEGORIES.filter((x) => gachaRemaining(x) > 0);
+      let open = GACHA_CATEGORIES.filter((x) => gachaRemaining(x) > 0);
       if (!open.length) return null;
+      // A pity pull only looks at categories that still hold an Ultra; if none do, it is a normal pull.
+      if (forceUltra) { const withUltra = open.filter((x) => gachaPool(x).some((id) => itemTier(x, id) === "ultra")); if (withUltra.length) open = withUltra; }
       c = open[Math.floor(rand() * open.length)];
     }
-    const id = gachaPickId(c, rand);
+    const id = gachaPickId(c, rand, forceUltra);
     return id == null ? null : { cat: c, id };
   }
   // The same ownership rules as ownsEmoji/ownsFlair/ownsBoard/ownsBackground, but read from a profile object (the one inside a transaction).
@@ -8574,7 +8580,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const banked=GACHA_CATEGORIES.filter(c=>myProfile.freeCategoryPulls?.[c]>0&&gachaRemaining(c)>0);
       if(banked.length)cat=banked[Math.floor(Math.random()*banked.length)];
     }
-    const pick = gachaPick(cat);
+    const pick = gachaPick(cat, Math.random, (myProfile.pityPulls | 0) >= GACHA_PITY - 1);
     if (!pick) return null;
     let granted = false;
     const txResult = await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
@@ -8589,6 +8595,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return {
         ...gachaGrant(profile, pick.cat, pick.id),
         coins: useFree ? (profile.coins || 0) : (profile.coins || 0) - GACHA_COST,
+        pityPulls: itemTier(pick.cat, pick.id) === "ultra" ? 0 : (profile.pityPulls | 0) + 1,
         freePulls: useGeneral&&!useCategory ? (profile.freePulls | 0) - 1 : (profile.freePulls | 0),
         ...(useCategory?{freeCategoryPulls:{...profile.freeCategoryPulls,[pick.cat]:profile.freeCategoryPulls[pick.cat]-1}}:{}),
       };
@@ -26286,16 +26293,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     food:      { pics: ["pizza", "donut", "cookie"], move: "bob", burst: "fall", lap: 3000, size: 36, items: 9, burstN: 36, life: 5200 },
     applause:  { pics: ["clap"], move: "clap", burst: "claps", lap: 3000, size: 34, items: 10, burstN: 16, life: 4200 },
     // Flair Pack 5 and 6. None of these move the card or anything else on screen: only their own pictures move.
-    ducks:     { pics: ["duck-classic", "duck-sailor", "duck-shades"], move: "bob", burst: "fall", lap: 3200, size: 36, items: 9, burstN: 32, life: 5200 },
-    bees:      { pics: ["bee-classic", "bee-fuzzy", "bee-honey"], move: "bob", burst: "linger", lap: 2600, size: 30, items: 12, burstN: 20, life: 6000 },
-    ladybugs:  { pics: ["ladybug-red", "ladybug-orange", "ladybug-yellow"], move: "pulse", burst: "linger", lap: 3400, size: 30, items: 12, burstN: 20, life: 6000 },
-    cranes:    { pics: ["crane-pink", "crane-blue", "crane-gold"], move: "bob", burst: "glide", lap: 3200, size: 40, items: 9, burstN: 9, life: 5400 },
-    fish:      { pics: ["fish-orange", "fish-blue", "fish-yellow"], move: "bob", burst: "linger", lap: 3000, size: 34, items: 12, burstN: 18, life: 6000 },
-    dice:      { pics: ["die-white", "card-spade", "die-red", "card-heart"], move: "spin", burst: "fall", lap: 3000, size: 34, items: 12, burstN: 36, life: 5000 },
-    shootingstars: { pics: ["shootingstar-gold", "shootingstar-ice", "shootingstar-pink"], move: "twinkle", burst: "fall", lap: 2800, size: 36, items: 10, burstN: 36, life: 4600 },
-    disco:     { pics: ["disco-silver", "disco-gold", "disco-purple"], move: "pulse", burst: "radial", burstPics: ["disco-sparkle"], lap: 3200, size: 36, items: 9, burstN: 50, life: 1800, burstSize: 18 },
-    potions:   { pics: ["potion-red", "potion-blue", "potion-green", "wand"], move: "bob", burst: "flutterup", lap: 3200, size: 38, items: 10, burstN: 26, life: 6000 },
-    ufo:       { pics: ["ufo-green", "alien-green", "ufo-purple", "alien-purple"], move: "bob", burst: "glide", lap: 3000, size: 40, items: 10, burstN: 9, life: 5400 },
+    ducks:     { pics: ["duck-classic", "duck-sailor", "duck-shades"], move: "bob", orient: "flip", center: true, scene: "ducks", lap: 3200, size: 36, items: 9, life: 5600 },
+    bees:      { pics: ["bee-classic", "bee-fuzzy", "bee-honey"], move: "buzz", orient: "face", center: true, scene: "bees", lap: 2400, size: 30, items: 12, life: 5800 },
+    ladybugs:  { pics: ["ladybug-red", "ladybug-orange", "ladybug-yellow"], move: "pulse", orient: "free", head: -90, center: true, scene: "ladybugs", lap: 3400, size: 30, items: 12, life: 6200 },
+    cranes:    { pics: ["crane-pink", "crane-blue", "crane-gold"], move: "bob", orient: "face", nat: -1, center: true, scene: "cranes", lap: 3200, size: 40, items: 9, life: 5000 },
+    fish:      { pics: ["fish-orange", "fish-blue", "fish-yellow"], move: "bob", orient: "face", center: true, scene: "fish", lap: 3000, size: 34, items: 12, life: 4800 },
+    dice:      { pics: ["die-white", "card-spade", "die-red", "card-heart"], move: "spin", center: true, scene: "dice", lap: 3000, size: 34, items: 12, life: 5400 },
+    shootingstars: { pics: ["shootingstar-gold", "shootingstar-ice", "shootingstar-pink"], move: "none", orient: "free", head: 135, center: true, scene: "shootingstars", lap: 2200, size: 40, items: 8, life: 4600 },
+    disco:     { pics: ["disco-silver", "disco-gold", "disco-purple"], move: "pulse", center: true, scene: "disco", lap: 3200, size: 36, items: 9, life: 6200 },
+    potions:   { pics: ["potion-red", "potion-blue", "potion-green", "wand"], move: "bob", center: true, scene: "potions", lap: 3200, size: 38, items: 10, life: 5000 },
+    ufo:       { pics: ["ufo-green", "ufo-purple"], move: "bob", center: true, scene: "ufo", lap: 3000, size: 44, items: 7, life: 6200 },
     // Monthly flairs (the Mega level of each Monthly Challenge): monthly/motion.js plays the whole orbit and burst (see mmFlairPlay).
     mf01: { monthly: 1, pics: ["star"], life: 5600 }, mf02: { monthly: 2, pics: ["star"], life: 5600 }, mf03: { monthly: 3, pics: ["star"], life: 5600 },
     mf04: { monthly: 4, pics: ["star"], life: 5600 }, mf05: { monthly: 5, pics: ["star"], life: 5600 }, mf06: { monthly: 6, pics: ["star"], life: 5600 },
@@ -26321,6 +26328,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       setTimeout(() => host.remove(), MM.info(key).D + 300);
     }).catch(() => host.remove());
   }
+  // Tall or narrow pictures (the potion bottles, the wand) are drawn a little smaller so they do not tower over the card.
+  const FLAIR_PIC_SCALE = { "potion-blue": 0.55, "potion-red": 0.8, "potion-green": 0.8, wand: 0.85 };
   const flairPic = (n) => (n === "coin" ? "icons/coin-v2.webp" : n === "popper" ? "icons/reactions/popper.webp" : /^conf-\d+$/.test(n) ? `icons/reactions/fx/${n}.webp` : `icons/flair/${n}.webp`);
   const reduceMotion = () => window.matchMedia && prefersReducedMotion();
   // ?flair=hearts previews a flair in-game; otherwise the winner's own equipped flair (default Classic Stars).
@@ -26332,7 +26341,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function flairDrumMs() { return reduceMotion() ? 900 : FLAIR_DRUM_MS; }
   function flairMakeItem(layer, name, size) {
     const e = document.createElement("img");
-    e.className = "flair-it"; e.alt = ""; e.src = flairPic(name); e.style.width = `${size}px`;
+    e.className = "flair-it"; e.alt = ""; e.src = flairPic(name); e.style.width = `${size * (FLAIR_PIC_SCALE[name] || 1)}px`;
     layer.appendChild(e); return e;
   }
   function flairOrbit(li, flairId, ms) {
@@ -26371,10 +26380,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         else if (f.move === "gemspin") { rot = (k % 2 ? -1 : 1) * (t / 1000) * 130 + it.ph * 20; }
         else if (f.move === "bob") { dy = Math.sin(sp * 1.5) * 4; rot = Math.sin(sp) * 10; }
         else if (f.move === "clap") { const c = 0.5 - 0.5 * Math.cos(sp * 3), sgn = k % 2 ? -1 : 1; rot = sgn * (-8 + 24 * c); sc = 0.95 + 0.1 * c; }
+        else if (f.move === "buzz") { dy = Math.sin(sp * 14) * 1.6; rot = Math.sin(sp * 11) * 4; }
         else if (f.move === "glow") { op = 0.5 + 0.5 * Math.abs(Math.sin(sp * 0.9)); sc = 0.95 + 0.1 * Math.sin(sp * 2); dy = Math.sin(sp) * 3; }
         else if (f.move === "plane") { const A = at(u + 0.015), B = at(u - 0.015); rot = Math.atan2(A[1] - B[1], A[0] - B[0]) * 180 / Math.PI; dy = Math.sin(sp * 2) * 2; }
         else if (f.move === "rocket") { const A = at(u + 0.015), B = at(u - 0.015); rot = Math.atan2(A[1] - B[1], A[0] - B[0]) * 180 / Math.PI + 45; dy = Math.sin(sp * 3) * 1.5; }
-        it.el.style.transform = `translate(${x0 + px - size / 2}px, ${y0 + py - size / 2 + dy}px) rotate(${rot}deg) scale(${sc * sx * it.mir}, ${sc})`;
+        if (f.orient) { // face the way it is going around the card
+          const A = at(u + 0.015), B = at(u - 0.015), vx = A[0] - B[0], vy = A[1] - B[1];
+          if (f.orient === "face") { const o = faceSide(vx, vy, f.nat || 1); rot = o.rot + rot * 0.3; sx *= o.sx; }
+          else if (f.orient === "flip") sx *= (vx < 0 ? -1 : 1) * (f.nat || 1);
+          else if (f.orient === "free") rot = faceFree(vx, vy, f.head || 0);
+        }
+        it.el.style.transform = f.center
+          ? `translate(${x0 + px}px, ${y0 + py + dy}px) translate(-50%, -50%) rotate(${rot}deg) scale(${sc * sx * it.mir}, ${sc})`
+          : `translate(${x0 + px - size / 2}px, ${y0 + py - size / 2 + dy}px) rotate(${rot}deg) scale(${sc * sx * it.mir}, ${sc})`;
         it.el.style.opacity = op;
         if (f.rainbow) it.el.style.filter = `hue-rotate(${(t / 8 + k * 60) % 360}deg) saturate(1.3)`;
       });
@@ -26391,7 +26409,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (flairPreviewBusy || !FLAIRS[flairId]) return;
     flairPreviewBusy = true;
     const card = document.createElement("div");
-    card.textContent = "Your card";
+    card.textContent = currentName || "Player";
     card.style.cssText = "position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:200px;height:84px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#fffaf0;border:4px solid #d9a441;box-shadow:0 6px 18px rgba(0,0,0,.25);font:700 20px 'Fredoka',sans-serif;color:#5a4a3a;pointer-events:none;";
     reactionsPanelEl.appendChild(card);
     const drumMs = flairDrumMs(), f = FLAIRS[flairId];
@@ -26404,6 +26422,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // The newer flair bursts. They fill the whole screen (the layer is fixed over the viewport), centred on the winner's card.
   // Each particle's position is a function of time, so a longer "life" simply lasts longer. Returns true when it handled the flair.
   function flairBurstNew(layer, f, li, r, cx, cy) {
+    if (f.scene) return runFlairScene(f.scene, { layer, W: window.innerWidth, H: window.innerHeight, cx, cy, r, size: f.size, f, pic: flairPic });
     const b = f.burst;
     if (!["spiral", "zigzag", "show", "fall", "coinfall", "flutterup", "linger", "bubbleup", "glide", "rows", "trail", "claps", "gemfall"].includes(b)) return false;
     const W = window.innerWidth, H = window.innerHeight, L = f.life || 3000, N = f.burstN, size = f.size;
