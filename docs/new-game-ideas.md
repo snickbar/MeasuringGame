@@ -1,0 +1,95 @@
+# New game ideas (not built yet)
+
+Written down December 4, 2026 from the owner's description. Both are still being talked through; nothing here is final.
+Lines marked **(suggestion)** are Claude's ideas, not decisions. **Open** lines are questions to settle before building.
+
+---
+
+## 1. Rapid Fire (working title; solo challenge mode)
+
+A huge hodgepodge of every game mode, one question after another, getting harder like Survival. One life. Score = rounds passed.
+
+### Decided (owner's words, tidied)
+- Single player, rapid fire, random progression, harder as the run goes on (like Survival).
+- The question and objects appear like Survival's start, but **no power-ups**.
+- A **prominent timer**, short: **10 seconds at most**. You do not have to press Lock it in, but you can to go faster.
+- Questions are a random mix of:
+  - **Classic**: the usual "how many X long is Y" with the keypad.
+  - **Which is bigger**: pick one of two.
+  - **High/Low**: you only pick your own number and must land within a certain %; the other piece is ignored.
+  - **Bluff the Room**: you are given a claim and must pick Too Low / Correct / Too High.
+  - **High Stakes**: more like multiple choice.
+  - "maybe other things if we think of them".
+- The reveal is **fast**: no entrance animations, straight to the final held pose. Possibly both objects fly in from the top, like the bigger one does in Which Is Bigger (maybe both do it in this mode).
+- You go until you lose: **1 life only**. Track how many rounds you pass.
+- Themed levels like Worlds are welcome.
+
+### Suggestions
+- **Name ideas:** Rapid Fire, Lightning Round, Gauntlet, Blitz, Mixtape, Hodgepodge.
+- **Mix:** draw from a shuffled bag so the same type never shows three times in a row; the bag's make-up shifts toward the harder types as the run goes on.
+- **How it gets harder** (pick a few, all gradual): the timer shrinks (10s down to about 6s), High/Low's allowed % tightens, bigger-or-smaller pairs get closer in size, High Stakes choices get closer together, Bluff's three numbers get closer.
+- **Running out of time** counts as a miss, which ends the run.
+- **Faster Lock it in**: a small speed bonus (coins or a tiebreak number), nothing that makes slow play feel punished.
+- **Timer feel:** a big ring or bar around the question; the last 3 seconds pulse with a tick. (The reel/clink and entry sounds can be reused.)
+- **Extra mini-modes that fit 10 seconds:** Order Up (drag 3 objects smallest to largest), True/False claim ("A is bigger than 3 B's"), Odd One Out (which of 4 is a different size class), a slider estimate, a Spot On bonus round (exact answer worth a bonus).
+- **Themed stretches:** every 10 rounds a short themed segment (a World's objects, a month's pack) with a banner, no extra downtime.
+- **Records:** personal best rounds-passed shown on the intro page (personal only, like Which Is Bigger), optional "continue with an ad" revive for solo modes only.
+- Standing rules apply: never show measurements anywhere; solo run modes get the Continue card; keypads must keep their feedback and stay on screen.
+
+### Open
+- Does one wrong answer always end the run, even in High/Low where "within a %" could be forgiving? (Owner said 1 life only.)
+- Is Rapid Fire a new Solo hub card, or inside Survival?
+- Leaderboard, or personal bests only?
+- What is the right starting timer (10s?) and floor (about 6s?)?
+
+---
+
+## 2. Maker Mayhem (working title; party mode, 2-10 humans, like Classic)
+
+Each person takes a turn as the **maker**. The maker chooses the question; everyone else answers.
+
+### Decided
+- Party mode, same as Classic: **2-10 human players**.
+- Each person takes a turn being the maker (equal turns).
+- The maker gets **6 object boxes**, taps **2** (they light up as you tap). Those two objects are used for everyone else.
+- The maker has only **about 10 seconds**; everyone else is waiting, so it must be quick.
+- While waiting, **something interesting should be going on** for everyone else.
+- After the question is chosen it flows like normal Classic, except **the maker gets no points** (fair, since everyone gets the same number of turns as maker).
+- The idea: make the funniest or most challenging pair, depending on your mood.
+- **Round 1 is plain.** From the second round, **Mayhem** adds crazy rules.
+- Mayhem might be decided by a **spinning wheel** that everyone sees spin, then a brief wait while the maker decides.
+- **Rename "maker" in Bluff the Room** so the word is free for this mode. Done December 4: Bluff now says **Bluffer** everywhere players can see (internal names unchanged).
+
+### Mayhem rules already saved (October 25; only the names survived)
+Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
+
+### Suggestions
+- **The wait screen (the "something interesting" part):**
+  - Everyone sees the 6 boxes as black silhouettes and watches the maker's taps light up live (silhouettes keep the pair a surprise).
+  - A free-for-all reaction bar while waiting, plus the mascot idling.
+  - Optional later: a tiny "guess which two they pick" side game for coins, not points.
+- **Timeout:** if the maker runs out of time, the game picks a random pair from the 6 and the round goes on; no penalty, no points anyway.
+- **The 6 boxes:** deal them with a deliberate spread (some tiny, some mid, some huge), so every deal can make a good pair. Maybe one free reshuffle.
+- **Which one is the unit?** Decide automatically: the smaller object is the unit, the bigger is the target, exactly like Classic.
+- **Maker reward without points:** after the reveal, players tap a reaction for the funniest/hardest pair; the maker collects "Mischief" as a stat or award, not score.
+- **The wheel:** reuse the reel sounds (rolling tick, clink on landing) for the spin; the wheel lands first, then the maker picks with the rule in mind (about 3 seconds of spin plus the maker's 10 seconds).
+- **Mayhem rule ideas (to pick from):**
+  - **Double Stack:** two objects stacked make up the big object (maker picks 3 boxes).
+  - **Triple Trouble:** three objects in the question (for example, how many A fit along B plus C).
+  - **Mystery Stack:** one object is hidden. To keep it fair: show it as a silhouette with a one-word clue, and show it in full at the reveal.
+  - **Odd Couple:** the maker must pick the two most different sizes.
+  - **Twin Peaks:** the maker must pick two very close in size.
+  - **Giants Only / Tiny Town:** both objects must come from the biggest or the smallest boxes.
+  - **Double Time:** half the guessing time.
+  - **Jackpot:** this question is worth double points for everyone else.
+  - **Flip:** the question is asked the other way round (how many of the big one fit in the small one's length shown as a fraction).
+  - **Sudden Death:** one guess, no second chance.
+- **Pacing with the wheel:** wheel spin, maker picks, then it flows like Classic. If the wheel is too slow, show it only on the first mayhem round of each lap.
+
+### Open
+- What counts as "second round": the **second lap** (everyone has been maker once, then every turn is Mayhem), or the **second question** of each maker's turn?
+- With 4 or more players, is one maker turn each enough (like Bluff's Auto), or two?
+- Is Mayhem a random wheel result for every Mayhem question, or does the maker choose from two wheel results?
+- What exactly are Double Stack, Triple Trouble, Mystery Stack and Odd Couple? (Pick from the ideas above or replace them.)
+- How is a hidden object kept fair?
+- Do bots count toward the 2-10 players? (Classic needs a human; bots as makers would need a pair-picking rule.)
