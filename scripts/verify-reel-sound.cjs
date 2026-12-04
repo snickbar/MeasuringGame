@@ -26,7 +26,8 @@ window.__fakeDB={read,put};
 `;
 const authStub='export const initializeAuth=()=>({currentUser:null}),indexedDBLocalPersistence={},browserLocalPersistence={},inMemoryPersistence={},GoogleAuthProvider={credential:()=>({})},signInWithCredential=async()=>({user:{uid:"test"}}),onAuthStateChanged=(_,fn)=>{queueMicrotask(()=>fn(null));return ()=>{}},signOut=async()=>{};';
 
-const injected=`window.__rs={start(q,h,sel,bt,pair){return startQuestionReel(q,h,sel,bt,pair)},stop(){stopQuestionReels()},objs:()=>[...OBJECT_BY_ID.values()].filter(o=>o.image).slice(0,2).map(o=>({id:o.id,image:o.image,name:o.name,plural:o.plural})),snd:()=>(animAudioInit(),!!animAudio)};`;
+const injected=`window.__rs={start(q,h,sel,bt,pair){return startQuestionReel(q,h,sel,bt,pair)},stop(){stopQuestionReels()},objs:()=>[...OBJECT_BY_ID.values()].filter(o=>o.image).slice(0,2).map(o=>({id:o.id,image:o.image,name:o.name,plural:o.plural})),snd:()=>(animAudioInit(),!!animAudio),
+  party(){const o=[...OBJECT_BY_ID.values()].filter(x=>x.image).slice(0,2);currentPlayers.p1={name:'Me',avatar:'cat',score:0};currentPlayerId='p1';const d={phase:'question',round:1,settings:{mode:'party'},players:{p1:{name:'Me'}},currentQuestion:{prompt:'How many '+(o[0].plural||o[0].name)+' long is '+o[1].name+'?',unitId:o[0].id,targetId:o[1].id,answer:10}};roomState=d;applyPhase(d);}};`;
 let fixture=source.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
 fixture=fixture.replace('\n</script>\n</body>',injected+'\n</script>\n</body>');
 const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/test'){res.setHeader('Content-Type','text/html');res.end(fixture);return;}if(url.pathname.startsWith('/__fake/')){res.setHeader('Content-Type','text/javascript');res.end(url.pathname.endsWith('app.mjs')?'export const initializeApp=()=>({});':url.pathname.endsWith('db.mjs')?dbStub:authStub);return;}const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));try{res.setHeader('Content-Type',({'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
@@ -57,6 +58,11 @@ server.listen(0,'127.0.0.1',async()=>{
   const stopped=window.__rec.slice(0,4).filter(x=>x.loop).every(x=>x.stops.length>=2);
   return {first,n1,n2,stopped};
  });
+ // Classic Party starts its reels while the game screen is still switching in, and the audio lifecycle cancels every sound when the screen changes.
+ // The sounds must come back on their own.
+ await p.evaluate(()=>window.__rs.stop());await p.waitForTimeout(300);
+ const party=await p.evaluate(async()=>{window.__rec.length=0;window.__rs.party();await new Promise(r=>setTimeout(r,1500));
+  return window.__rec.map(x=>({loop:x.loop,stops:x.stops}));});
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const rolls=r.first.filter(x=>x.loop),clinks=r.first.filter(x=>!x.loop);
  if(rolls.length!==2)fail('expected two rolling sounds (one per reel), got '+rolls.length);
@@ -68,6 +74,9 @@ server.listen(0,'127.0.0.1',async()=>{
  }
  if(r.n2!==r.n1)fail('redrawing the same question started more sounds ('+(r.n2-r.n1)+')');
  if(!r.stopped)fail('stopping the reels must silence the rolling');
+ const live=party.filter(x=>x.stops.every(t=>t>0));
+ if(live.filter(x=>x.loop).length<2)fail('Classic Party: the rolling sound did not survive the screen change ('+live.filter(x=>x.loop).length+' live)');
+ if(live.filter(x=>!x.loop).length<2)fail('Classic Party: the landing clinks did not survive the screen change');
  if(errs.length)fail('page errors '+errs.join('; '));
  if(!process.exitCode)console.log('Question reels: rolling tick per reel, clink on each landing, silent on redraw, silenced on stop.');
  await b.close();server.close();});

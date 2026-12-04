@@ -23536,53 +23536,73 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // lands, then a small clink as it settles. The second reel rolls a touch slower and rings a different note so the two read as two reels.
   // Nothing here replays when the same question is redrawn: startQuestionReel returns before it gets here.
   const REEL_LEVEL = { tick: 0.16, clink: 0.45 };
-  let reelSounds = null;
+  let reelSounds = null;   // { list: [{src, gain}], plan: { landAt: [ms, ms], tries } } for the reels that are running now
   function stopReelSounds() {
-    const list = reelSounds; reelSounds = null;
-    if (!list || !animAudio) return;
+    const cur = reelSounds; reelSounds = null;
+    if (!cur || !animAudio) return;
+    cur.plan.over = true;
     const ctx = animAudio.ctx, now = ctx.currentTime;
-    list.forEach(({ src, gain }) => {
+    cur.list.forEach(({ src, gain }) => {
       try { gain.gain.cancelScheduledValues(now); gain.gain.setTargetAtTime(0, now, 0.015); src.stop(now + 0.1); } catch (e) { /* already finished */ }
     });
   }
-  function playReelSounds(landMs) {
-    stopReelSounds();
-    if (!audioLifecycle.canPlay() || !localSoundEnabled) return;
+  // The audio lifecycle cancels every playing sound when the visible screen changes, and Classic Party starts its reels while the game screen
+  // is still switching in. So the sounds are (re)started from the landing times, and started again if they are cut short before they finish.
+  function launchReelSounds(plan) {
+    if (plan.over || !audioLifecycle.canPlay() || !localSoundEnabled) return;
     try {
       animAudioInit();
       if (!animAudio) return;
       const ctx = animAudio.ctx, b = animAudio.bufs;
       if (!b["reel-tick"]) return;
-      const t0 = ctx.currentTime, list = [];
-      const voice = (buf, gainValue, at, loop) => {
+      const t0 = ctx.currentTime, nowMs = performance.now(), list = [];
+      const voice = (buf, gainValue, loop, deadlineMs) => {
         const src = audioLifecycle.source(ctx.createBufferSource());
         src.buffer = buf; src.loop = !!loop;
         const gain = ctx.createGain();
-        gain.gain.setValueAtTime(gainValue, at);
+        gain.gain.setValueAtTime(gainValue, t0);
         src.connect(gain); gain.connect(ctx.destination);
+        src.addEventListener("ended", () => {
+          // Ended well before its time: something stopped it. Pick the sound up again a moment later, once the screen has settled.
+          if (plan.over || plan.waiting || performance.now() > deadlineMs || plan.tries >= 8) return;
+          plan.tries++; plan.waiting = true;   // several sounds end together: restart them once
+          window.setTimeout(() => {
+            plan.waiting = false;
+            if (plan.over || reelSounds?.plan !== plan) return;
+            reelSounds.list.forEach(({ src, gain }) => { try { gain.gain.value = 0; src.stop(); } catch (e) { /* already stopped */ } });
+            launchReelSounds(plan);
+          }, 90);
+        }, { once: true });
         const v = { src, gain }; list.push(v);
         return v;
       };
-      landMs.forEach((ms, i) => {
-        const land = t0 + ms / 1000, rate = i ? 0.95 : 1;
+      plan.landAt.forEach((at, i) => {
+        const left = (at - nowMs) / 1000, rate = i ? 0.95 : 1, land = t0 + left;
         // Rolling: eases in over the first moments, then slows to a stop as the reel settles.
-        const roll = voice(b["reel-tick"], 0.0001, t0, true);
-        roll.src.playbackRate.setValueAtTime(rate, t0);
-        roll.gain.gain.linearRampToValueAtTime(REEL_LEVEL.tick, t0 + 0.1);
-        roll.gain.gain.setValueAtTime(REEL_LEVEL.tick, land);
-        roll.src.playbackRate.setValueAtTime(rate, land);
-        roll.src.playbackRate.linearRampToValueAtTime(rate * 0.35, land + 0.5);
-        roll.gain.gain.linearRampToValueAtTime(0.0001, land + 0.5);
-        roll.src.start(t0); roll.src.stop(land + 0.55);
+        if (left > 0) {
+          const roll = voice(b["reel-tick"], 0.0001, true, at + 450);
+          roll.src.playbackRate.setValueAtTime(rate, t0);
+          roll.gain.gain.linearRampToValueAtTime(REEL_LEVEL.tick, t0 + Math.min(0.1, left));
+          roll.gain.gain.setValueAtTime(REEL_LEVEL.tick, land);
+          roll.src.playbackRate.setValueAtTime(rate, land);
+          roll.src.playbackRate.linearRampToValueAtTime(rate * 0.35, land + 0.5);
+          roll.gain.gain.linearRampToValueAtTime(0.0001, land + 0.5);
+          roll.src.start(t0); roll.src.stop(land + 0.55);
+        }
         // The clink lands with the picture settling (the landing move takes about half a second and is mostly done by then).
-        const clink = b[i ? "reel-clink-b" : "reel-clink-a"];
-        if (clink) {
-          const c = voice(clink, REEL_LEVEL.clink, land + 0.22, false);
-          c.src.start(land + 0.22);
+        const clink = b[i ? "reel-clink-b" : "reel-clink-a"], clinkIn = left + 0.22;
+        if (clink && clinkIn > 0) {
+          const c = voice(clink, REEL_LEVEL.clink, false, at + 220 + clink.duration * 1000 - 40);
+          c.src.start(t0 + clinkIn);
         }
       });
-      reelSounds = list;
+      reelSounds = { list, plan };
     } catch (e) { /* sound is never worth breaking the round */ }
+  }
+  function playReelSounds(landMs) {
+    stopReelSounds();
+    const now = performance.now();
+    launchReelSounds({ landAt: landMs.map(ms => now + ms), tries: 0, over: false, waiting: false });
   }
   function startQuestionReel(q, host, cardSel, boardTimed, pairOverride) {
     const hostEl = typeof host === "function" ? host : () => host;
