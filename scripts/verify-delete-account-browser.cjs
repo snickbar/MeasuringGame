@@ -1,4 +1,4 @@
-// Guard: Settings > Delete my account and data. Cancelling removes nothing, being offline removes nothing and says so, and confirming removes the profile and the owner claim,
+// Guard: Settings > Delete profile. Cancelling removes nothing, being offline removes nothing and says so, and confirming removes the profile and the owner claim,
 // clears this phone and restarts as a new guest. (Run against the fake database; the Google reconfirm step only exists in the Android app.)
 // (3) once a friend is in the room the code shows again and starting asks for the extra game (ad / purchase) when it is spent,
 // (4) with the free game available a start with a friend spends it.
@@ -80,12 +80,12 @@ const addFriend = (p) => p.evaluate(async () => {
   await p.locator('#toolbar-settings-btn').click(); await p.waitForTimeout(1200); await kill();
   const btn = p.locator('#settings-delete-account-btn');
   await btn.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
-  (await btn.isVisible()) ? ok('Settings has a "Delete my account and data" link in the Account card') : fail('the delete link is not visible');
+  (await btn.isVisible()) && (await btn.textContent()).trim() === 'Delete profile' ? ok('Settings has a "Delete profile" link in the Account card') : fail('the delete profile link is not visible');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/delete-link.png' });
   // cancel
   await btn.click(); await p.waitForTimeout(500);
   const dlg = await p.evaluate(() => ({ title: document.getElementById('exit-confirm-title').textContent, yes: document.getElementById('exit-confirm-yes-btn').textContent, no: document.getElementById('exit-confirm-no-btn').textContent, shown: document.getElementById('exit-confirm-overlay').classList.contains('show') }));
-  dlg.shown && /Delete everything/.test(dlg.title) && /Delete everything/.test(dlg.yes) && /Keep my account/.test(dlg.no) ? ok('it asks "Delete everything?" with Delete everything / Keep my account') : fail('dialog: ' + JSON.stringify(dlg));
+  dlg.shown && dlg.title === 'Delete profile?' && dlg.yes === 'Delete profile' && dlg.no === 'Keep profile' ? ok('it asks "Delete profile?" with Delete profile / Keep profile') : fail('dialog: ' + JSON.stringify(dlg));
   // the typed word: the red button does nothing until DELETE is typed
   const gate = async (text) => { await p.fill('#exit-confirm-type', text); return p.evaluate(() => document.getElementById('exit-confirm-yes-btn').disabled); };
   const startState = await p.evaluate(() => ({ field: getComputedStyle(document.getElementById('exit-confirm-type')).display !== 'none', disabled: document.getElementById('exit-confirm-yes-btn').disabled, typed: document.getElementById('exit-confirm-type').value }));
@@ -96,7 +96,7 @@ const addFriend = (p) => p.evaluate(async () => {
   (await p.evaluate(() => document.getElementById('exit-confirm-overlay').classList.contains('show') && !window.__mgDeleted)) ? ok('a forced tap without the word does nothing') : fail('a forced tap went through');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/delete-dialog.png' });
   await p.locator('#exit-confirm-no-btn').click(); await p.waitForTimeout(500);
-  JSON.stringify(await profileIds()) === JSON.stringify(idsBefore) && !(await p.evaluate(() => window.__mgDeleted)) ? ok('Keep my account removes nothing') : fail('cancel removed something');
+  JSON.stringify(await profileIds()) === JSON.stringify(idsBefore) && !(await p.evaluate(() => window.__mgDeleted)) ? ok('Keep profile removes nothing') : fail('cancel removed something');
   // offline
   await p.context().setOffline(true); await p.waitForTimeout(300);
   await btn.click(); await p.waitForTimeout(400); await p.fill('#exit-confirm-type', 'delete'); await p.locator('#exit-confirm-yes-btn').click(); await p.waitForTimeout(800);

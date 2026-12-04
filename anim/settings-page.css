@@ -97,12 +97,14 @@
 #settings-screen #settings-tip-btn .tip-heart-art { width: 22px; height: 24px; }
 
 /* A separate blue section distinguishes game rules from device/app preferences. */
-#settings-screen #settings-presets-card { background: rgba(217,239,251,.68) !important; border-color: #6396ae !important; box-shadow: 0 3px 0 #47758c44 !important; }
+#settings-screen #settings-presets-card { background: linear-gradient(#e0f5fffa,#b7dff5fa) !important; border: 3px solid #346a90 !important; box-shadow: 0 3px 0 #24507266 !important; }
 #settings-screen #settings-presets-card h3 { color: #000; }
 #settings-screen #settings-presets-card .settings-profile-hint { color: #000; margin: 0 0 10px; }
 #settings-screen #settings-presets-card { padding: 6px; }
-#settings-screen #settings-presets-card #edit-preset-settings-btn { min-height: 48px; margin: 0; border: 0; background: none; box-shadow: none; color: #000; }
-#settings-screen #settings-presets-card #edit-preset-settings-btn::after { color: #000; }
+#settings-screen #settings-presets-card #edit-preset-settings-btn { min-height: 60px; margin: 0; padding: 4px; gap: 10px; border: 0; background: none; box-shadow: none; color: #000; font-size: 17px; font-weight: 700; }
+#settings-screen #edit-preset-settings-btn .settings-presets-icon { width: 40px; height: 40px; flex: 0 0 40px; }
+#settings-screen #edit-preset-settings-btn span { flex: 1; }
+#settings-screen #settings-presets-card #edit-preset-settings-btn::after { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: #fff5cd; border: 1px solid #6c8ca4; color: #000; }
 /* In-game Settings uses the same themed backing as the normal Settings page. */
 #settings-screen.peek { background: linear-gradient(rgba(255,250,240,.38),rgba(255,250,240,.38)), var(--game-bg,linear-gradient(#fbfaf6,#f3f1ea)); background-size: cover; background-position: var(--game-bg-pos,center); background-repeat: var(--game-bg-repeat,no-repeat); }
 
@@ -132,6 +134,7 @@
 #settings-screen #settings-update-status:empty{display:none}
 #settings-screen #settings-update-status:not(:empty){flex:1 1 100%;margin-top:4px}
 #settings-screen #settings-version{overflow-wrap:anywhere;text-align:left}
+#settings-screen .settings-card:not(#settings-debug-card) h3{font-size:17px;font-weight:700}
 @media(max-width:350px){
   #settings-screen #settings-game-card .comfort-block{display:block}
   #settings-screen #settings-game-card .comfort-head{margin-bottom:7px}
