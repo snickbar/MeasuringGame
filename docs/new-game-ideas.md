@@ -25,6 +25,15 @@ A huge hodgepodge of every game mode, one question after another, getting harder
 - Themed levels like Worlds are welcome.
 - **A wrong answer ends the run**, in every question type. Start **generously** with the gaps (December 4 answer), then tighten.
 
+### Question mix (December 4, later in the day)
+- **Skipped in this mode:** custom question boards and flairs.
+- **Order Up** is in: tap 3 objects smallest to largest, **no mistakes allowed** (one wrong tap ends the run).
+- **True/False claim** is in ("A is bigger than 3 B's").
+- **Odd One Out** is cut.
+- **Typing:** only Classic and High/Low would use the keypad, so the leaning is to make the whole mode **taps only** (multiple choice style): faster to answer, consistent rhythm, no keypad layout to fit. Owner asked for this recommendation; not locked.
+- **Tap mix (leaning):** Which Is Bigger, Ballpark, High Stakes (4 choices), Bluff (Too Low / Correct / Too High), Order Up, True/False, plus a tap version of High/Low ("you are HIGH: tap the closest choice that is not under the answer"). Right or wrong is exact; difficulty comes from how close the choices are.
+- **Early lock-in adds time to the next question:** owner unsure; undecided, leave out for now.
+
 ### Suggestions
 - **Name ideas:** Rapid Fire, Lightning Round, Gauntlet, Blitz, Mixtape, Hodgepodge.
 - **Mix:** draw from a shuffled bag so the same type never shows three times in a row; the bag's make-up shifts toward the harder types as the run goes on.
