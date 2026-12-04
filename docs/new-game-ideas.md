@@ -59,7 +59,7 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - The game has **three rounds** (decided December 4):
   - **Round 1:** every player takes a turn as maker and picks a combo (plain Classic questions).
   - **Round 2 (Mayhem):** a second lap; every player is maker again, but each question gets a **Mayhem rule**.
-  - **Round 3 (Finale):** **one final question that everyone answers, and it should be wacky.**
+  - **Round 3 (Finale):** **one final question that everyone answers, and it should be wacky.** Decided December 4: **the game picks the objects** (no maker), **two Mayhem rules at once** (owner: "maybe use 2 rules is good", so leaning, not locked), and it is worth **double points**.
 - The Mayhem rule comes from a **spinning wheel** everyone sees spin (the rule is random). **The maker still picks the objects**, with the rule in mind, in the same ~10 seconds.
 - **Rename "maker" in Bluff the Room** so the word is free for this mode. Done December 4: Bluff now says **Bluffer** everywhere players can see (internal names unchanged).
 
@@ -92,7 +92,7 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 
 ### Open
 - With 4 or more players, is one maker turn each enough (like Bluff's Auto), or two?
-- Round 3 (Finale): who picks its objects (nobody/the game, the player in last place, or a vote)? What makes it wacky (a special rule list, or the wheel again)? How much is it worth (double or triple points)?
+- Round 3 (Finale): the wheel spins twice for the two rules, so rule pairs that cannot work together (for example Odd Couple with Twin Peaks) must be excluded or re-spun. How does the game choose objects that fit two rules at once?
 - With 3 or more makers a Mayhem lap is long: should round 2 be one lap only, whatever the player count?
 - What exactly are Double Stack, Triple Trouble, Mystery Stack and Odd Couple? (Pick from the ideas above or replace them.)
 - How is a hidden object kept fair?
