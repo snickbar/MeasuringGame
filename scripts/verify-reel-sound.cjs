@@ -26,7 +26,7 @@ window.__fakeDB={read,put};
 `;
 const authStub='export const initializeAuth=()=>({currentUser:null}),indexedDBLocalPersistence={},browserLocalPersistence={},inMemoryPersistence={},GoogleAuthProvider={credential:()=>({})},signInWithCredential=async()=>({user:{uid:"test"}}),onAuthStateChanged=(_,fn)=>{queueMicrotask(()=>fn(null));return ()=>{}},signOut=async()=>{};';
 
-const injected=`window.__rs={start(q,h,sel,bt,pair){return startQuestionReel(q,h,sel,bt,pair)},stop(){stopQuestionReels()},objs:()=>[...OBJECT_BY_ID.values()].filter(o=>o.image).slice(0,2).map(o=>({id:o.id,image:o.image,name:o.name,plural:o.plural})),snd:()=>(animAudioInit(),!!animAudio),
+const injected=`window.__rs={start(q,h,sel,bt,pair){return startQuestionReel(q,h,sel,bt,pair)},stop(){stopQuestionReels()},objs:()=>[...OBJECT_BY_ID.values()].filter(o=>o.image).slice(0,2).map(o=>({id:o.id,image:o.image,name:o.name,plural:o.plural})),snd:()=>(animAudioInit(),!!animAudio),ready:()=>!!animAudio&&Object.keys(animAudio.bufs).length,
   party(){const o=[...OBJECT_BY_ID.values()].filter(x=>x.image).slice(0,2);currentPlayers.p1={name:'Me',avatar:'cat',score:0};currentPlayerId='p1';const d={phase:'question',round:1,settings:{mode:'party'},players:{p1:{name:'Me'}},currentQuestion:{prompt:'How many '+(o[0].plural||o[0].name)+' long is '+o[1].name+'?',unitId:o[0].id,targetId:o[1].id,answer:10}};roomState=d;applyPhase(d);}};`;
 let fixture=source.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
 fixture=fixture.replace('\n</script>\n</body>',injected+'\n</script>\n</body>');
@@ -63,6 +63,20 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.evaluate(()=>window.__rs.stop());await p.waitForTimeout(300);
  const party=await p.evaluate(async()=>{window.__rec.length=0;window.__rs.party();await new Promise(r=>setTimeout(r,1500));
   return window.__rec.map(x=>({loop:x.loop,stops:x.stops}));});
+ // A fresh session: nothing has started the animation audio yet. The first tap must warm it, and a question that starts before the files have
+ // loaded must still get its sound.
+ const p2=await b.newPage({viewport:{width:390,height:780}});
+ await p2.addInitScript(()=>{window.__rec=[];const AC=window.AudioContext;const oc=AC.prototype.createBufferSource;
+  AC.prototype.createBufferSource=function(){const s=oc.call(this);const o=s.start.bind(s),st=s.stop.bind(s);const rec={loop:false,stops:[]};window.__rec.push(rec);s.start=(t)=>{rec.loop=s.loop;return o(t)};s.stop=(t)=>{rec.stops.push(t);return st(t)};return s;};});
+ await p2.goto('http://127.0.0.1:'+server.address().port+'/test');await p2.waitForFunction('window.__rs',null,{timeout:20000});await p2.waitForTimeout(1500);
+ const before=await p2.evaluate(()=>window.__rs.ready());
+ await p2.mouse.click(200,400);await p2.waitForTimeout(2500);
+ const warmed=await p2.evaluate(()=>window.__rs.ready());
+ const p3=await b.newPage({viewport:{width:390,height:780}});
+ await p3.addInitScript(()=>{window.__rec=[];const AC=window.AudioContext;const oc=AC.prototype.createBufferSource;
+  AC.prototype.createBufferSource=function(){const s=oc.call(this);const o=s.start.bind(s),st=s.stop.bind(s);const rec={loop:false,stops:[]};window.__rec.push(rec);s.start=(t)=>{rec.loop=s.loop;return o(t)};s.stop=(t)=>{rec.stops.push(t);return st(t)};return s;};});
+ await p3.goto('http://127.0.0.1:'+server.address().port+'/test');await p3.waitForFunction('window.__rs',null,{timeout:20000});await p3.waitForTimeout(1500);
+ const cold=await p3.evaluate(async()=>{window.__rs.party();await new Promise(r=>setTimeout(r,2500));return window.__rec.filter(x=>x.loop&&x.stops.every(t=>t>0)).length;});
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const rolls=r.first.filter(x=>x.loop),clinks=r.first.filter(x=>!x.loop);
  if(rolls.length!==2)fail('expected two rolling sounds (one per reel), got '+rolls.length);
@@ -77,6 +91,9 @@ server.listen(0,'127.0.0.1',async()=>{
  const live=party.filter(x=>x.stops.every(t=>t>0));
  if(live.filter(x=>x.loop).length<2)fail('Classic Party: the rolling sound did not survive the screen change ('+live.filter(x=>x.loop).length+' live)');
  if(live.filter(x=>!x.loop).length<2)fail('Classic Party: the landing clinks did not survive the screen change');
+ if(before)fail('the test expects audio not to be started before the first tap');
+ if(!warmed)fail('the first tap must start the animation audio and load its files');
+ if(cold<1)fail('a question that starts before the sound files have loaded got no rolling sound');
  if(errs.length)fail('page errors '+errs.join('; '));
  if(!process.exitCode)console.log('Question reels: rolling tick per reel, clink on each landing, silent on redraw, silenced on stop.');
  await b.close();server.close();});

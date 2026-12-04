@@ -22075,6 +22075,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     } catch (e) { animAudio = null; }
   }
+  // Nothing used to start the animation sounds before the first measuring animation, so in a fresh session the first question's reel sound
+  // found its files still unloaded and stayed silent. The first tap anywhere starts the audio and loads the files; later taps keep trying until it is running.
+  const WARM_EVENTS = ["pointerdown", "touchstart", "keydown"];
+  function warmAnimAudio() {
+    animAudioInit();
+    if (animAudio && animAudio.ctx.state === "running") WARM_EVENTS.forEach(t => document.removeEventListener(t, warmAnimAudio, true));
+  }
+  WARM_EVENTS.forEach(t => document.addEventListener(t, warmAnimAudio, { capture: true, passive: true }));
   function animTone(freq, at, len, vol, type) {
     const ctx = animAudio.ctx;
     const o = audioLifecycle.source(ctx.createOscillator());
@@ -23535,12 +23543,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Sound for the two question reels: a quiet rolling tick (one per picture, 70 ms apart, like the pictures themselves) that slows as each reel
   // lands, then a small clink as it settles. The second reel rolls a touch slower and rings a different note so the two read as two reels.
   // Nothing here replays when the same question is redrawn: startQuestionReel returns before it gets here.
-  const REEL_LEVEL = { tick: 0.16, clink: 0.45 };
+  const REEL_LEVEL = { tick: 0.22, clink: 0.5 };
   let reelSounds = null;   // { list: [{src, gain}], plan: { landAt: [ms, ms], tries } } for the reels that are running now
   function stopReelSounds() {
     const cur = reelSounds; reelSounds = null;
-    if (!cur || !animAudio) return;
+    if (!cur) return;
     cur.plan.over = true;
+    if (!animAudio) return;
     const ctx = animAudio.ctx, now = ctx.currentTime;
     cur.list.forEach(({ src, gain }) => {
       try { gain.gain.cancelScheduledValues(now); gain.gain.setTargetAtTime(0, now, 0.015); src.stop(now + 0.1); } catch (e) { /* already finished */ }
@@ -23554,7 +23563,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       animAudioInit();
       if (!animAudio) return;
       const ctx = animAudio.ctx, b = animAudio.bufs;
-      if (!b["reel-tick"]) return;
+      if (!b["reel-tick"]) {   // the files are still loading: try again shortly; the landing times stay the same, so it joins in on time
+        if (plan.waits++ < 25) window.setTimeout(() => { if (!plan.over && reelSounds?.plan === plan) launchReelSounds(plan); }, 150);
+        return;
+      }
       const t0 = ctx.currentTime, nowMs = performance.now(), list = [];
       const voice = (buf, gainValue, loop, deadlineMs) => {
         const src = audioLifecycle.source(ctx.createBufferSource());
@@ -23602,7 +23614,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function playReelSounds(landMs) {
     stopReelSounds();
     const now = performance.now();
-    launchReelSounds({ landAt: landMs.map(ms => now + ms), tries: 0, over: false, waiting: false });
+    const plan = { landAt: landMs.map(ms => now + ms), tries: 0, waits: 0, over: false, waiting: false };
+    reelSounds = { list: [], plan };
+    launchReelSounds(plan);
   }
   function startQuestionReel(q, host, cardSel, boardTimed, pairOverride) {
     const hostEl = typeof host === "function" ? host : () => host;
