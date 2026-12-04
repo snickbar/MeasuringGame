@@ -1,4 +1,5 @@
 // Registered, drawn poses for the choice/Lock it in screen only.
+import {wbChoiceScale} from './wb-choice-registration.mjs';
 export const WB_DRAWN_POSES=['','waiting','relaxed','proud','focused','nervous','breath'];
 export const WB_DRAWN_COUNT=30;
 export const wbDrawnAtlas=animal=>new URL(`../icons/mascot-poses/wb-${animal}-choice-v2.webp`,import.meta.url).href;
@@ -29,19 +30,18 @@ export function wbTransitionFrames(fromFrame,toPose){
   if(from.pose){
     const [a,b]=wbBridgeFrames(WB_DRAWN_POSES[from.pose]);
     if(from.step===3)out.push(b);
-    if(from.step>=2)out.push(a);
+    if(from.step>=2&&!to)out.push(a);
   }
-  // Between two gestures, use their drawn connecting steps without sitting all
-  // the way back into the neutral stance in the middle.
+  // Held gestures use only their nearest connecting drawing. Replaying both
+  // entrance crouches between upright poses made the animals dip and regrow.
   if(!to)out.push(0);
-  else out.push(...wbBridgeFrames(toPose),to);
+  else out.push(...(from.pose?wbBridgeFrames(toPose).slice(1):wbBridgeFrames(toPose)),to);
   return out;
 }
 export function wbIdleFrames(pose,kind,waiting=true){
   const frame=wbStaticFrame(pose);
-  if(kind%2===0||!waiting)return [19+frame,frame];
-  if(!frame)return [26,27,28,29,28,27,26,0];
-  // A held gesture keeps its stance; do not crouch back through its entrance.
+  // Reuse the registered body's blink: the separately drawn glances changed
+  // its proportions. Gentle sway supplies idle movement without size changes.
   return [19+frame,frame];
 }
 export function createWbPoseMotion({el,animal,screen,reduced=()=>false,waiting=()=>true,image=wbDrawnImage(animal),random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout}={}){
@@ -52,6 +52,7 @@ export function createWbPoseMotion({el,animal,screen,reduced=()=>false,waiting=(
   function draw(next,activity='rest'){
     frame=next;el.dataset.wbFrame=String(next);el.dataset.wbActivity=activity;
     el.style.backgroundPosition=`${next/(WB_DRAWN_COUNT-1)*100}% 0`;
+    el.style.setProperty('--wb-art-scale',wbChoiceScale(animal,next));
     rig.dataset.art=target;
   }
   function later(fn,ms){timer=setTimer(()=>{timer=0;if(!el.isConnected){destroy();return;}if(active())fn();},ms);}

@@ -23,3 +23,13 @@ Runtime addition: approximately 1.15 MiB for both atlases. Source and review
 files do not ship. Verify with `node scripts/verify-wb-pose-motion.mjs` and
 `node scripts/verify-wb-pose-motion-browser.cjs`; the latter exercises the real
 choice screen with an isolated profile at three phone widths.
+
+Size correction: runtime registration in `anim/wb-choice-registration.mjs` uses
+reviewed skull spans rather than the overall outline (which changes as ears,
+trunks, arms and props move). It gives held poses and connecting drawings the
+same skull span; each blink uses its held pose's identical registration.
+Transitions between held gestures
+use the nearest connecting drawings rather than replaying a deep entrance
+crouch. Frames 26–29 remain in the source atlas but no longer play: those idle
+drawings changed proportions. Idle now uses the exact body's blink plus a small
+rotation, with no stretching or enlargement. No new image files were added.

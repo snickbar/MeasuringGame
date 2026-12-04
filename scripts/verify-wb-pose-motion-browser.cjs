@@ -36,7 +36,8 @@ runFixture({html,widths:process.env.WB_DEBUG?[390]:[360,390,412],height:740,out:
  assert(await evaluate("!document.getElementById('wb-lock').disabled&&!!document.getElementById('wb-mascots').dataset.pick"));
  await evaluate("delete document.getElementById('wb-mascots').dataset.pick;__wbMotion.pose('')");await pause(700);
  await evaluate('window.__frames=[]');await pause(11000);
- for(const animal of ['elephant','mouse'])assert(await evaluate(`__frames.some(x=>x[0]==='${animal}'&&x[1]>=26)&&__frames.some(x=>x[0]==='${animal}'&&x[1]===19)`),animal+' blinks and glances while awaiting choice');
+ for(const animal of ['elephant','mouse'])assert(await evaluate(`__frames.some(x=>x[0]==='${animal}'&&x[1]===19)&&!__frames.some(x=>x[0]==='${animal}'&&x[1]>=26)`),animal+' blinks without swapping to a differently proportioned idle drawing');
+ assert(await evaluate("[...document.querySelectorAll('#wb-mascots .wb-drawn-rig')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(Math.hypot(m.a,m.b)-1)<.0001&&Math.abs(Math.hypot(m.c,m.d)-1)<.0001})"),'Idle sway has no scale component');
  if(width===390)await screenshot('choice-idle.png');
  await evaluate("__wbMotion.reduce(true);__wbMotion.pose('proud')");await pause(100);
  const held=await evaluate("[...document.querySelectorAll('#wb-mascots .wb-drawn')].map(e=>e.dataset.wbFrame)");await pause(500);
@@ -45,5 +46,5 @@ runFixture({html,widths:process.env.WB_DEBUG?[390]:[360,390,412],height:740,out:
  await evaluate("__wbMotion.reduce(false);document.getElementById('wb-screen').classList.remove('active');window.__frames=[]");await pause(700);
  assert.equal(await evaluate('__frames.length'),0,'No hidden-screen animation');
  await evaluate("window.__watch.disconnect();document.getElementById('wb-content').replaceChildren()");
- console.log(`Choice mascots ${width}px: real choice/lock, two drawn steps, stable layout, idle blinks/glances, reduced motion and navigation passed`);
+ console.log(`Choice mascots ${width}px: real choice/lock, drawn steps, stable feet/layout, idle without resizing, reduced motion and navigation passed`);
 }}).catch(e=>{console.error(e);process.exitCode=1});

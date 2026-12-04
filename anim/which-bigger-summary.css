@@ -232,10 +232,10 @@ html[data-motion=reduce] .sv-earn-shield,html[data-motion=reduce] .sv-earn-shiel
 #wb-mascots .wb-drawn-w[data-wb-animal=mouse]{width:calc(100px*var(--wbm,1));height:calc(124px*var(--wbm,1))}
 #wb-mascots .wb-drawn-rig{display:block;position:relative;width:100%;height:100%;transform-origin:50% 100%;animation:wbDrawnBreathe 3.8s ease-in-out infinite}
 #wb-mascots .wb-drawn-rig.mouse{animation-duration:3.3s;animation-delay:-1.2s}
-#wb-mascots .wb-drawn{display:block;position:absolute;left:50%;bottom:calc(-5px*var(--wbm,1));width:calc(176px*var(--wbm,1));height:calc(176px*var(--wbm,1));transform:translateX(-50%);background-repeat:no-repeat}
+#wb-mascots .wb-drawn{display:block;position:absolute;left:50%;bottom:calc(-5px*var(--wbm,1));width:calc(176px*var(--wbm,1));height:calc(176px*var(--wbm,1));transform-origin:50% calc(100% - 5px*var(--wbm,1));transform:translateX(-50%) scale(var(--wb-art-scale,1));background-repeat:no-repeat}
 .wb-mascots[data-pick=l]{--lean:-2deg}
 .wb-mascots[data-pick=r]{--lean:2deg}
-@keyframes wbDrawnBreathe{0%,100%{transform:rotate(var(--lean)) scale(1)}50%{transform:rotate(var(--lean)) scale(.998,1.009)}}
+@keyframes wbDrawnBreathe{0%,100%{transform:rotate(calc(var(--lean) - .35deg))}50%{transform:rotate(calc(var(--lean) + .35deg))}}
 #wb-screen:not(.active) #wb-mascots .wb-drawn-rig{animation-play-state:paused}
 html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none}
 @media(prefers-reduced-motion:reduce){html:not([data-motion=full]) #wb-mascots .wb-drawn-rig{animation:none;transform:none}}
