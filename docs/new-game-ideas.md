@@ -77,17 +77,16 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 - **Maker reward without points:** after the reveal, players tap a reaction for the funniest/hardest pair; the maker collects "Mischief" as a stat or award, not score.
 - **The wheel:** reuse the reel sounds (rolling tick, clink on landing) for the spin; the wheel lands first, then the maker picks with the rule in mind (about 3 seconds of spin plus the maker's 10 seconds).
 - **Round 3 (Finale) ideas:** a wacky Mayhem rule combined with extra weight, for example the wheel spins once more for the final question, or the question stacks two rules; points worth double or triple since it is the last question; the maker for it is nobody (the game picks the pair, or the wheel picks a pair of silly-sized objects). Show the three rounds as a small progress marker (1 Pick, 2 Mayhem, 3 Finale).
-- **Mayhem rule ideas (to pick from):**
-  - **Double Stack:** two objects stacked make up the big object (maker picks 3 boxes).
-  - **Triple Trouble:** three objects in the question (for example, how many A fit along B plus C).
-  - **Mystery Stack:** one object is hidden. To keep it fair: show it as a silhouette with a one-word clue, and show it in full at the reveal.
-  - **Odd Couple:** the maker must pick the two most different sizes.
-  - **Twin Peaks:** the maker must pick two very close in size.
-  - **Giants Only / Tiny Town:** both objects must come from the biggest or the smallest boxes.
-  - **Double Time:** half the guessing time.
-  - **Jackpot:** this question is worth double points for everyone else.
-  - **Flip:** the question is asked the other way round (how many of the big one fit in the small one's length shown as a fraction).
-  - **Sudden Death:** one guess, no second chance.
+- **Mayhem rules (owner's feedback December 4):**
+  - **Odd Couple:** the 6 boxes are dealt as two groups of 3: group 1 holds small things, group 2 holds big things (very different sizes). The maker picks one from each group. KEEP.
+  - **Twin Peaks:** the same two groups of 3, but both groups hold things of a similar size, and the maker picks one from each. KEEP.
+  - **Double Stack:** two stacked objects together form the big object (the maker picks 3 boxes). KEEP.
+  - **Triple Trouble:** three objects in one question, for example how many A fit along B plus C. KEEP.
+  - **Mystery Stack:** one object is hidden. To keep it fair: show it as a silhouette with a one-word clue, and show it in full at the reveal. KEEP.
+  - **Giants Only / Tiny Town:** all 6 boxes are dealt from the biggest things (or the smallest), so the maker can only make a giants-vs-giants or tiny-vs-tiny question. The owner did not follow this one; undecided.
+  - **Flip:** the question asked the other way round (how many buses long is an ant). CUT: the answer would be a tiny fraction, which is hard for casual players.
+  - **Double Time, Jackpot, Sudden Death:** CUT (they do not fit this mode; the Finale already has double points).
+- **Two kinds of rule (helps the Finale's two rules):** "deal rules" change which 6 boxes the maker gets and how they are grouped (Odd Couple, Twin Peaks, Giants/Tiny); "question twists" change the question itself (Double Stack, Triple Trouble, Mystery Stack). The Finale can pair one deal rule with one twist, so two rules never clash. Only 3 twists exist so far; more would help.
 - **Pacing with the wheel:** wheel spin, maker picks, then it flows like Classic. If the wheel is too slow, show it only on the first mayhem round of each lap.
 
 ### Open
