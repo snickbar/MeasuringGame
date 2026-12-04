@@ -30,14 +30,14 @@ runFixture({html,widths:[360,390,412],height:844,out:'output/graphics-polish-v1'
  await evaluate('__graphics.wb()');
  await evaluate('__graphics.wbReady()');
  await new Promise(r=>setTimeout(r,450));
- await evaluate(`window.__blinkSeen=[];window.__blinkObserver=new MutationObserver(rows=>{for(const r of rows)if(r.target.matches('.wb-mc-e,.wb-mc-m'))__blinkSeen.push(r.target.src)});__blinkObserver.observe(document.getElementById('wb-mascots'),{subtree:true,attributes:true,attributeFilter:['src']});__graphics.wbSwitch()`);
- await new Promise(r=>setTimeout(r,320));
- const seen=await evaluate('window.__blinkSeen');assert(seen.some(s=>s.endsWith('-blink.webp')),'Dedicated blink bridge used');assert(seen.some(s=>s.endsWith('-body.webp')),'Eyes reopen into outcome');
+ await evaluate(`window.__blinkSeen=[];window.__blinkObserver=new MutationObserver(rows=>{for(const r of rows)if(r.target.matches('.wb-drawn'))__blinkSeen.push(Number(r.target.dataset.wbFrame))});__blinkObserver.observe(document.getElementById('wb-mascots'),{subtree:true,attributes:true,attributeFilter:['data-wb-frame']});__graphics.wbSwitch()`);
+ await new Promise(r=>setTimeout(r,700));
+ const seen=await evaluate('window.__blinkSeen');assert(seen.some(n=>n>=7&&n<19),'Drawn connecting poses used');assert(seen.some(n=>n<7),'Settles into chosen pose');
  await evaluate('window.__blinkObserver.disconnect();__graphics.robot()');
  await new Promise(r=>setTimeout(r,450));
  const poses=[];for(let n=0;n<6;n++){poses.push(await evaluate("document.querySelector('#robot-review-hud .qr-sprite').style.backgroundPosition"));await new Promise(r=>setTimeout(r,135));}
  assert(new Set(poses).size>=4,'Robot uses drawn connecting frames');
  assert(await evaluate("Number(document.querySelector('#robot-review-hud .qr-sprite').style.getPropertyValue('--n'))>=5"));
  await evaluate("window.__reviewRobot.hide();document.getElementById('robot-review-hud').remove()");
- console.log('Graphics polish at '+width+'px: menus, readable badges, featured pack, tied podium, blink transitions and robot frames passed');
+ console.log('Graphics polish at '+width+'px: menus, readable badges, featured pack, tied podium, drawn transitions and robot frames passed');
 }}).catch(e=>{console.error(e);process.exitCode=1});

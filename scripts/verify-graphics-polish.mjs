@@ -17,7 +17,7 @@ for(const animal of ['mouse','elephant'])for(const pose of wbPoseArt){
 }
 const source=fs.readFileSync('index.html','utf8');
 assert(!source.includes('const between = wbInBetween('),'No unrelated expression between poses');
-assert(source.includes('apply(from, true)')&&source.includes('apply(to, true)'));
-assert(source.includes('clearTimeout(move.open)'),'Interrupted transitions cancel their reopen');
+assert(source.includes('createWbPoseMotion({el:body'),'Choice mascots use registered drawn transitions');
+assert(source.includes('motion.pose(wbReactionPose('),'Pose picker hands transitions to interruptible controller');
 assert(source.includes('data-podium-rank="'));
-console.log('Graphics polish: nine longer robot reactions, reduced-motion outcomes, registered blink art, interrupted transitions and painted podium faces passed.');
+console.log('Graphics polish: nine longer robot reactions, reduced-motion outcomes, registered choice art, interruptible drawn transitions and painted podium faces passed.');

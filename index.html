@@ -5975,7 +5975,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createLiveUpdater } from "./anim/live-updates.mjs";
   import { pickBiggerPair, isCorrectPick, difficultyOf } from "./anim/which-bigger.mjs";
   import { wbMascotsHtml, preloadWbReactionArt } from "./anim/which-bigger-summary.mjs";
-  import { createWbReactionPicker, wbPoseArt, wbReactionPose, wbBlinkSrc } from "./anim/which-bigger-reactions.mjs";
+  import { createWbReactionPicker, wbReactionPose } from "./anim/which-bigger-reactions.mjs";
+  import { wbDrawnMarkup, wbDrawnImage, preloadWbPoseMotion, createWbPoseMotion } from "./anim/wb-pose-motion.mjs";
   import {newBluff,dealBluff,bluffAction,commitBluff,bluffRoundRecord,bluffStandings} from './anim/bluff.mjs';
   import {createBluffUI,bluffFinalHtml} from './anim/bluff-ui.mjs';
   import { MODE_IDENTITIES, MODE_BACKGROUNDS, modeGradient, screenMode, backgroundPresentation } from "./anim/mode-identity.mjs";
@@ -17372,6 +17373,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function openWhichBigger() {
     void preloadWbReactionArt();
+    void preloadWbPoseMotion();
     const fromHub = soloScreenEl.classList.contains("active");
     wb = { phase: "intro" };
     renderWhichBigger();
@@ -17411,90 +17413,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     wbContentEl.replaceChildren(header, scroll, footer);
     wbFit(); requestAnimationFrame(wbFit);
     wbFitMascots(); requestAnimationFrame(wbFitMascots);
-    // Wait too long without picking and the mascots fidget.
-    const mc0 = document.getElementById("wb-mascots");
-    if (mc0) setTimeout(() => { if (mc0.isConnected && !mc0.dataset.pick) mc0.classList.add("idle"), wbMascotPose(); }, 7000);
+    // Each mounted mascot owns its idle timing and stops when this question leaves.
+
   }
   // Each mascot pose matches something the player already knows (never which object is bigger): tapped a card, one life
   // left, waited a long time, a tight pair, a streak, or an easy pair. Otherwise the plain mascot art shows.
   const wbPickReaction = createWbReactionPicker();
   const wbMascotMoves = new WeakMap();
   const wbPoseImages = new Map();
-  // Each animal is a body picture plus a separate tail picture cut from the same pose, so the tail can swing on its own.
-  // Pivot is where the tail joins the body, as a percent of the picture.
-  const WB_TAIL = { elephant: { "": [11.2, 56.9], relaxed: [20.1, 72.8], breath: [31.4, 82.5], focused: [15.1, 73.3], nervous: [22.7, 80.8], waiting: [24.7, 77.2], proud: [28.1, 79.7] }, mouse: { "": [63.4, 83.3], relaxed: [57.7, 78.3], breath: [67.4, 81.4], focused: [80.1, 71.9], nervous: [62.9, 86.1], waiting: [60.5, 83.1], proud: [63.9, 78.9] } };
-  // The mouse's far ear is cut out too (it sits behind the head), so it can twitch. Pivot is the ear's base, as a percent of the picture.
-  const WB_EAR = { "": [58.5, 34.7], relaxed: [64.6, 34.7], breath: [66.3, 36.1], focused: [63.6, 35.6], nervous: [66.3, 34.7], waiting: [66.3, 38.9], proud: [66, 37.5] };
-  const wbMcSrc = (a, pose, part) => `icons/mascot-${a}${pose ? "-" + pose : ""}-${part}.webp`;
-  const wbMcTailPivot = (a, pose) => WB_TAIL[a][pose].map((v) => v + "%").join(" ");
-  const wbMcHtml = () => ["elephant", "mouse"].map((a) => `<span class="wb-mc-w"><span class="wb-mc-b ${a}"><img class="wb-mc-t" src="${wbMcSrc(a, "", "tail")}" style="--tp:${wbMcTailPivot(a, "")}" alt="">${a === "mouse" ? `<img class="wb-mc-ear" src="${wbMcSrc(a, "", "ear")}" style="--ep:${WB_EAR[""].map((v) => v + "%").join(" ")}" alt="">` : ""}<img class="wb-mc-${a[0]}" src="${wbMcSrc(a, "", "body")}" alt=""></span></span>`).join("");
+  const wbMcHtml = () => ["elephant", "mouse"].map(wbDrawnMarkup).join("");
   function wbMascotPose(force = false) {
     const mc = document.getElementById("wb-mascots"), scr = document.getElementById("wb-screen");
     if (!mc || !scr) return;
     const tier = scr.dataset.tier;
     const state = mc.dataset.pick ? "pick" : scr.classList.contains("wb-danger") ? "danger" :
-      mc.classList.contains("idle") ? "idle" : tier === "tight" ? "tight" :
-      (wb?.streak || 0) >= 3 ? "streak" : tier === "easy" ? "easy" : "neutral";
+      tier === "tight" ? "tight" : (wb?.streak || 0) >= 3 ? "streak" : tier === "easy" ? "easy" : "neutral";
     if (!force && mc.dataset.reaction === state) return;
-    const first = mc.dataset.reaction === undefined;
     mc.dataset.reaction = state;
     mc.dataset.pose = state === "streak" ? "proud" : state;
-    const still = prefersReducedMotion();
     for (const animal of ["elephant", "mouse"]) {
       const body = mc.querySelector(".wb-mc-" + animal[0]);
-      const rig = body.parentNode, wrapper = rig.parentNode;
-      const tail = rig.querySelector(".wb-mc-t"), ear = rig.querySelector(".wb-mc-ear");
-      const parts = ear ? ["body", "tail", "ear"] : ["body", "tail"];
-      const from = rig.dataset.art || "";
-      const to = wbReactionPose(wbPickReaction, animal, state);
-      const move = wbMascotMoves.get(wrapper);
-      if (move) {
-        clearTimeout(move.between);
-        clearTimeout(move.land);
-        clearTimeout(move.open);
-        move.motion?.cancel();
+      const wrapper = body.closest(".wb-mc-w");
+      let motion = wbMascotMoves.get(wrapper);
+      if (!motion) {
+        const image = wbDrawnImage(animal);
+        wbPoseImages.set(animal, image);
+        motion = createWbPoseMotion({el:body,animal,screen:scr,image,reduced:prefersReducedMotion,waiting:()=>!mc.dataset.pick});
+        wbMascotMoves.set(wrapper, motion);
       }
-      const apply = (pose, blink = false) => {
-        if (!wrapper.isConnected) return;
-        rig.dataset.art = pose;
-        body.src = blink ? wbBlinkSrc(animal, pose) : wbMcSrc(animal, pose, "body");
-        tail.src = wbMcSrc(animal, pose, "tail");
-        tail.style.setProperty("--tp", wbMcTailPivot(animal, pose));
-        if (ear) {
-          ear.src = wbMcSrc(animal, pose, "ear");
-          ear.style.setProperty("--ep", WB_EAR[pose].map(v => v + "%").join(" "));
-        }
-      };
-      for (const pose of wbPoseArt) for (const part of parts) {
-        const src = wbMcSrc(animal, pose, part);
-        if (!wbPoseImages.has(src)) {
-          const image = new Image();
-          image.src = src;
-          wbPoseImages.set(src, image);
-        }
-      }
-      for (const pose of wbPoseArt) {
-        const src = wbBlinkSrc(animal, pose);
-        if (!wbPoseImages.has(src)) { const image = new Image(); image.src = src; wbPoseImages.set(src, image); }
-      }
-      const ready = pose => parts.every(part => wbPoseImages.get(wbMcSrc(animal, pose, part)).naturalWidth > 0);
-      const blinkReady = pose => wbPoseImages.get(wbBlinkSrc(animal, pose))?.naturalWidth > 0;
-      if (first || still || from === to || !ready(to) || !blinkReady(from) || !blinkReady(to)) {
-        apply(to);
-        continue;
-      }
-      const delay = animal === "mouse" ? 38 : 0;
-      wbMascotMoves.set(wrapper, {
-        between: setTimeout(() => apply(from, true), delay + 45),
-        land: setTimeout(() => apply(to, true), delay + 120),
-        open: setTimeout(() => apply(to), delay + 205),
-        motion: wrapper.animate([
-          { transform: "none" },
-          { transform: "translateY(1px)", offset: .3 },
-          { transform: "translateY(-1px)", offset: .65 },
-          { transform: "none" },
-        ], { duration: 260, delay, easing: "ease-out" }),
-      });
+      motion.pose(wbReactionPose(wbPickReaction, animal, state));
     }
   }
   // The elephant and mouse sit in the empty space under the stamp; they hide when it is too small for them.
