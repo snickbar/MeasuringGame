@@ -23,6 +23,7 @@ A huge hodgepodge of every game mode, one question after another, getting harder
 - The reveal is **fast**: no entrance animations, straight to the final held pose. Possibly both objects fly in from the top, like the bigger one does in Which Is Bigger (maybe both do it in this mode).
 - You go until you lose: **1 life only**. Track how many rounds you pass.
 - Themed levels like Worlds are welcome.
+- **A wrong answer ends the run**, in every question type. Start **generously** with the gaps (December 4 answer), then tighten.
 
 ### Suggestions
 - **Name ideas:** Rapid Fire, Lightning Round, Gauntlet, Blitz, Mixtape, Hodgepodge.
@@ -37,7 +38,6 @@ A huge hodgepodge of every game mode, one question after another, getting harder
 - Standing rules apply: never show measurements anywhere; solo run modes get the Continue card; keypads must keep their feedback and stay on screen.
 
 ### Open
-- Does one wrong answer always end the run, even in High/Low where "within a %" could be forgiving? (Owner said 1 life only.)
 - Is Rapid Fire a new Solo hub card, or inside Survival?
 - Leaderboard, or personal bests only?
 - What is the right starting timer (10s?) and floor (about 6s?)?
@@ -56,8 +56,11 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - While waiting, **something interesting should be going on** for everyone else.
 - After the question is chosen it flows like normal Classic, except **the maker gets no points** (fair, since everyone gets the same number of turns as maker).
 - The idea: make the funniest or most challenging pair, depending on your mood.
-- **Round 1 is plain.** From the second round, **Mayhem** adds crazy rules.
-- Mayhem might be decided by a **spinning wheel** that everyone sees spin, then a brief wait while the maker decides.
+- The game has **three rounds** (decided December 4):
+  - **Round 1:** every player takes a turn as maker and picks a combo (plain Classic questions).
+  - **Round 2 (Mayhem):** a second lap; every player is maker again, but each question gets a **Mayhem rule**.
+  - **Round 3 (Finale):** **one final question that everyone answers, and it should be wacky.**
+- The Mayhem rule comes from a **spinning wheel** everyone sees spin (the rule is random). **The maker still picks the objects**, with the rule in mind, in the same ~10 seconds.
 - **Rename "maker" in Bluff the Room** so the word is free for this mode. Done December 4: Bluff now says **Bluffer** everywhere players can see (internal names unchanged).
 
 ### Mayhem rules already saved (October 25; only the names survived)
@@ -73,6 +76,7 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 - **Which one is the unit?** Decide automatically: the smaller object is the unit, the bigger is the target, exactly like Classic.
 - **Maker reward without points:** after the reveal, players tap a reaction for the funniest/hardest pair; the maker collects "Mischief" as a stat or award, not score.
 - **The wheel:** reuse the reel sounds (rolling tick, clink on landing) for the spin; the wheel lands first, then the maker picks with the rule in mind (about 3 seconds of spin plus the maker's 10 seconds).
+- **Round 3 (Finale) ideas:** a wacky Mayhem rule combined with extra weight, for example the wheel spins once more for the final question, or the question stacks two rules; points worth double or triple since it is the last question; the maker for it is nobody (the game picks the pair, or the wheel picks a pair of silly-sized objects). Show the three rounds as a small progress marker (1 Pick, 2 Mayhem, 3 Finale).
 - **Mayhem rule ideas (to pick from):**
   - **Double Stack:** two objects stacked make up the big object (maker picks 3 boxes).
   - **Triple Trouble:** three objects in the question (for example, how many A fit along B plus C).
@@ -87,9 +91,9 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 - **Pacing with the wheel:** wheel spin, maker picks, then it flows like Classic. If the wheel is too slow, show it only on the first mayhem round of each lap.
 
 ### Open
-- What counts as "second round": the **second lap** (everyone has been maker once, then every turn is Mayhem), or the **second question** of each maker's turn?
 - With 4 or more players, is one maker turn each enough (like Bluff's Auto), or two?
-- Is Mayhem a random wheel result for every Mayhem question, or does the maker choose from two wheel results?
+- Round 3 (Finale): who picks its objects (nobody/the game, the player in last place, or a vote)? What makes it wacky (a special rule list, or the wheel again)? How much is it worth (double or triple points)?
+- With 3 or more makers a Mayhem lap is long: should round 2 be one lap only, whatever the player count?
 - What exactly are Double Stack, Triple Trouble, Mystery Stack and Odd Couple? (Pick from the ideas above or replace them.)
 - How is a hidden object kept fair?
 - Do bots count toward the 2-10 players? (Classic needs a human; bots as makers would need a pair-picking rule.)
