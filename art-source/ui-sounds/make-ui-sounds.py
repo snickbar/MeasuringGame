@@ -220,3 +220,18 @@ for i, f in enumerate(ladder):
 # 5. a bright ting that lands a half step off the ladder, rung together with the last marimba note (there used to be a rising "boing" before it; removed)
 place(x, bell(1568.0, 0.6, 0.22, 0.5, ((1, 1), (2.76, 0.4), (5.4, 0.15))), 1.74)
 save("open", x)
+
+# ---- the question reels at the start of a round: a ratchet while the pictures spin, a clink as each one lands -------------------------------
+# The reels run one picture past the window every 70 ms, so the tick is exactly 70 ms long and the game loops it. Bright and mid-range on purpose (phone speakers).
+start("reel-tick"); x = np.zeros(int(0.07 * SR)); t = T(0.05)
+place(x, lp(tick(0.05, 1800, 6500, 0.005), 6500) * 0.9 + np.sin(2 * np.pi * 1250 * t) * np.exp(-t / 0.007) * 0.45, 0.0)
+x = x / np.max(np.abs(x)) * 0.8; save("reel-tick", x, 0.8)
+
+start("reel-clink-a"); x = np.zeros(int(0.5 * SR))
+place(x, bell(2350, 0.5, 0.11, 0.8, partials=((1, 1.0), (2.4, 0.55), (3.9, 0.3), (5.9, 0.15))), 0.0)
+place(x, lp(tick(0.02, 2500, 7000, 0.004), 7000) * 0.5, 0.0); save("reel-clink-a", x, 0.8)
+
+start("reel-clink-b"); x = np.zeros(int(0.55 * SR))                       # the second reel: a little higher, with a small tail "ting"
+place(x, bell(3150, 0.5, 0.11, 0.8, partials=((1, 1.0), (2.4, 0.55), (3.9, 0.3), (5.9, 0.15))), 0.0)
+place(x, bell(4300, 0.3, 0.07, 0.3, partials=((1, 1.0), (2.4, 0.4))), 0.075)
+place(x, lp(tick(0.02, 2500, 7000, 0.004), 7000) * 0.5, 0.0); save("reel-clink-b", x, 0.8)

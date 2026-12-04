@@ -23503,6 +23503,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function stopQuestionReels() {
     if (!qReel) return;
     const r = qReel; qReel = null;
+    stopReelSounds();
     r.items.forEach(it => { clearTimeout(it.timer); it.land(true); });
   }
   function attachQuestionReels() {
@@ -23529,6 +23530,58 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       it.loop = it.reel.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-it.K * H}px)` }], { duration: it.K * 70, iterations: Infinity });
       it.loop.currentTime = (performance.now() - r.t0) % (it.K * 70);
     });
+  }
+  // Sound for the two question reels: a quiet rolling tick (one per picture, 70 ms apart, like the pictures themselves) that slows as each reel
+  // lands, then a small clink as it settles. The second reel rolls a touch slower and rings a different note so the two read as two reels.
+  // Nothing here replays when the same question is redrawn: startQuestionReel returns before it gets here.
+  const REEL_LEVEL = { tick: 0.16, clink: 0.45 };
+  let reelSounds = null;
+  function stopReelSounds() {
+    const list = reelSounds; reelSounds = null;
+    if (!list || !animAudio) return;
+    const ctx = animAudio.ctx, now = ctx.currentTime;
+    list.forEach(({ src, gain }) => {
+      try { gain.gain.cancelScheduledValues(now); gain.gain.setTargetAtTime(0, now, 0.015); src.stop(now + 0.1); } catch (e) { /* already finished */ }
+    });
+  }
+  function playReelSounds(landMs) {
+    stopReelSounds();
+    if (!audioLifecycle.canPlay() || !localSoundEnabled) return;
+    try {
+      animAudioInit();
+      if (!animAudio) return;
+      const ctx = animAudio.ctx, b = animAudio.bufs;
+      if (!b["reel-tick"]) return;
+      const t0 = ctx.currentTime, list = [];
+      const voice = (buf, gainValue, at, loop) => {
+        const src = audioLifecycle.source(ctx.createBufferSource());
+        src.buffer = buf; src.loop = !!loop;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(gainValue, at);
+        src.connect(gain); gain.connect(ctx.destination);
+        const v = { src, gain }; list.push(v);
+        return v;
+      };
+      landMs.forEach((ms, i) => {
+        const land = t0 + ms / 1000, rate = i ? 0.95 : 1;
+        // Rolling: eases in over the first moments, then slows to a stop as the reel settles.
+        const roll = voice(b["reel-tick"], 0.0001, t0, true);
+        roll.src.playbackRate.setValueAtTime(rate, t0);
+        roll.gain.gain.linearRampToValueAtTime(REEL_LEVEL.tick, t0 + 0.1);
+        roll.gain.gain.setValueAtTime(REEL_LEVEL.tick, land);
+        roll.src.playbackRate.setValueAtTime(rate, land);
+        roll.src.playbackRate.linearRampToValueAtTime(rate * 0.35, land + 0.5);
+        roll.gain.gain.linearRampToValueAtTime(0.0001, land + 0.5);
+        roll.src.start(t0); roll.src.stop(land + 0.55);
+        // The clink lands with the picture settling (the landing move takes about half a second and is mostly done by then).
+        const clink = b[i ? "reel-clink-b" : "reel-clink-a"];
+        if (clink) {
+          const c = voice(clink, REEL_LEVEL.clink, land + 0.22, false);
+          c.src.start(land + 0.22);
+        }
+      });
+      reelSounds = list;
+    } catch (e) { /* sound is never worth breaking the round */ }
   }
   function startQuestionReel(q, host, cardSel, boardTimed, pairOverride) {
     const hostEl = typeof host === "function" ? host : () => host;
@@ -23584,6 +23637,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       it.timer = setTimeout(() => it.land(false), at);
       r.items.push(it);
     });
+    playReelSounds([unitAt, targetAt]);
     // Wait two frames so the screen has settled its picture sizes before the reel windows are measured.
     requestAnimationFrame(() => requestAnimationFrame(() => { if (qReel === r) attachQuestionReels(); }));
   }
@@ -27007,6 +27061,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "entry-hit-step": "sfx/ui/entry-hit-step.flac", "entry-hit-thud": "sfx/ui/entry-hit-thud.flac", "entry-hit-tap": "sfx/ui/entry-hit-tap.flac",
     "entry-hit-squish": "sfx/ui/entry-hit-squish.flac", "entry-hit-whoosh": "sfx/ui/entry-hit-whoosh.flac", "entry-hit-creak": "sfx/ui/entry-hit-creak.flac",
     "entry-hit-bubble": "sfx/ui/entry-hit-bubble.flac", "entry-hit-waddle": "sfx/ui/entry-hit-waddle.flac", "entry-hit-clack": "sfx/ui/entry-hit-clack.flac",
+    // The question reels: a soft rolling tick while the pictures spin, and a small bell-like clink as each reel lands (see playReelSounds).
+    "reel-tick": "sfx/ui/reel-tick.flac", "reel-clink-a": "sfx/ui/reel-clink-a.flac", "reel-clink-b": "sfx/ui/reel-clink-b.flac",
   };
   // Reviewed clips use the same gain as the comparison page. Kept cues retain their original mix.
   const SFX_VOLUME = {
