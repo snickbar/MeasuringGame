@@ -19384,7 +19384,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Any room game that is past the lobby and not yet on the final screen counts as in progress (round summaries included).
     if (currentRoomCode && roomState && roomState.phase && !["waiting", "final", "ended"].includes(roomState.phase) && !document.getElementById("final-screen")?.classList.contains("active")) return true;
     const solo = [[sv, survivalScreenEl], [wl, worldsScreenEl], [wb, wbScreenEl], [daily, dailyScreenEl], [mo, monthlyScreenEl]];
-    return solo.some(([st, el]) => st && el && el.classList.contains("active") && ["question", "reveal"].includes(st.phase));
+    // "result" is the screen between rounds (Next round / Next question): still a game in progress. Only the intro and the end-of-run screens are free.
+    return solo.some(([st, el]) => st && el && el.classList.contains("active") && ["question", "reveal", "result"].includes(st.phase));
   }
   function pumpLevelUps() {
     if (levelUpOpen || !levelUpWaiting.length) return;

@@ -80,7 +80,8 @@
     "test:supporter-pass": "node scripts/verify-supporter-pass-browser.cjs",
     "test:jewel-frame": "node scripts/verify-jewel-frame-browser.cjs",
     "test:founder-pickers": "node scripts/verify-founder-pickers.mjs",
-    "test:entry-sound": "node scripts/verify-entry-sound.mjs"
+    "test:entry-sound": "node scripts/verify-entry-sound.mjs",
+    "test:levelup-gate": "node scripts/verify-levelup-gate.cjs"
   },
   "repository": {
     "type": "git",
