@@ -5980,6 +5980,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import {createBluffUI,bluffFinalHtml} from './anim/bluff-ui.mjs';
   import { MODE_IDENTITIES, MODE_BACKGROUNDS, modeGradient, screenMode, backgroundPresentation } from "./anim/mode-identity.mjs";
   import { createAudioLifecycle } from "./anim/audio-lifecycle.mjs";
+  import { attachPodiumAudio } from "./anim/podium-audio.mjs";
   import { createRoundScoreReveal } from "./anim/round-score-reveal.mjs";
   import { reactionAvailability } from "./anim/reaction-availability.mjs";
   import { createWorldProgressPolish } from "./anim/world-progress-polish.mjs";
@@ -25982,11 +25983,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const ant = li.querySelector('span.pd-m-ant');
     if (ant) Promise.all([...ant.querySelectorAll('img')].map(img => img.decode()))
       .then(() => ant.classList.add('pose-ready'), () => {});
-    const tok=++partyFinaleToken, animations=[];
+    const tok=++partyFinaleToken, animations=[], soundStops=[];
     const alive=()=>tok===partyFinaleToken&&finalScreenEl.classList.contains('active');
     const reveal=()=>{finalListEl.classList.remove('pd-waiting');document.getElementById('final-session-recap')?.classList.remove('pd-hold');};
     const counts=[]; // scores that roll up as each place arrives; Skip puts the real numbers straight back
-    const finish=()=>{counts.forEach(n=>{n._countStop=true;if(n.nodeType===3)n.nodeValue=n._final;else n.textContent=n._final;});li.classList.add('skip');animations.forEach(a=>a.cancel());li.querySelectorAll('.pd-who').forEach(e=>{e.style.opacity='1';e.style.transform='none';});reveal();};
+    const finish=()=>{soundStops.forEach(stop=>stop());counts.forEach(n=>{n._countStop=true;if(n.nodeType===3)n.nodeValue=n._final;else n.textContent=n._final;});li.classList.add('skip');animations.forEach(a=>a.cancel());li.querySelectorAll('.pd-who').forEach(e=>{e.style.opacity='1';e.style.transform='none';});reveal();};
     li.querySelector('.pd-skip').onclick=()=>{li.classList.add('pd-skip-motion');finish();};
     // Start on attached nodes. Resting state is VISIBLE, so interruption or a missing
     // animation never leaves the winner stranded at opacity zero.
@@ -26013,10 +26014,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const sc=who.parentElement.querySelector('.pd-sc')?.firstChild;
         if(sc&&sc.nodeType===3){sc._final=sc.nodeValue;counts.push(sc);countNodeText(sc,performance.now()+delay+350,900);}
         const animation=who.animate(frames,{duration:winner?1150:1500,delay,fill:'backwards',easing:'linear'});
+        soundStops.push(attachPodiumAudio(animation,{winner,
+          active:()=>alive()&&li.isConnected&&!li.classList.contains('skip')&&!document.hidden,
+          play:audioLifecycle.guard((kind,gain)=>sfx(kind,null,winner?1.05:seat===0?.94:1,gain))}));
         animation.onfinish=()=>{who.style.opacity='1';who.style.transform='none';who.parentElement.classList.add('pd-settled');};animations.push(animation);
       });
       li.querySelectorAll('.pd-row i').forEach(i=>{i._final=i.textContent;counts.push(i);countNodeText(i,performance.now()+thirdAt,900);});
-      setTimeout(()=>{if(alive()&&!li.classList.contains('skip')){li.classList.add('pd-landed');playSound('podium-thud');}},impactAt);
+      setTimeout(()=>{if(alive()&&!li.classList.contains('skip'))li.classList.add('pd-landed');},impactAt);
       setTimeout(()=>{if(alive())finish();},doneMs);
     });
     const winners=top.filter(e=>e.rank===1&&e.score>0);
@@ -27008,6 +27012,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "ocean-flutter": "sfx/ocean-flutter.flac",
     tap: "sfx/crisp/tap.flac",
     "podium-thud": "sfx/podium-thud.flac",
+    "podium-enter": "sfx/ui/podium-enter.wav",
+    "podium-land": "sfx/ui/podium-land.wav",
     "bluff-thud": "sfx/bluff-thud.flac",
     "bluff-thud-2": "sfx/bluff-thud-2.flac",
     select: "sfx/select.mp3",
@@ -27066,6 +27072,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   };
   // Reviewed clips use the same gain as the comparison page. Kept cues retain their original mix.
   const SFX_VOLUME = {
+    "podium-enter": .6, "podium-land": .72,
     "particle-pop": .85,
     "shield-block": .65, "ocean-splash": .4, "ocean-flutter": .4, "podium-thud": 0.8, "bluff-thud": 1, "bluff-thud-2": 1, tick: 1, count: 0.9, timesup: 0.8, join: 0.8, leave: 0.7, emoji: 0.7,
     swipe: 0.85, shuffle: 0.85, "avatar-ultra": 0.85, roundwin: 0.85,
