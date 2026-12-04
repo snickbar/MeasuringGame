@@ -1,5 +1,33 @@
 /* Shared menu vocabulary. Gameplay composition/art remains in its own styles. */
 :root{--cozy-ink:#493224;--cozy-muted:#715b45;--cozy-paper:#fffbee;--cozy-edge:#d9c7a1;--cozy-gap:12px}
+/* Small polish changes use existing illustrated art and leave gameplay cards alone. */
+#howto-screen .howto-polished-header{display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:88px;margin:6px 50px 14px 0;padding:10px 12px;border:4px solid #4a2c12;border-radius:8px;box-shadow:inset 0 0 0 2px #ffffff6b,0 3px 0 #4a2c1266;background:#f5bf4a}
+#howto-screen .howto-polished-header .hdr-badge{display:block;width:48px;height:48px;flex:0 0 48px}
+#howto-screen .howto-polished-header .hdr-text{min-width:0}
+#howto-screen .howto-polished-header h1{margin:0;border:0;outline:0;background:none;color:#3b281b;font:700 clamp(18px,5vw,24px)/1.08 Fredoka,sans-serif;text-shadow:0 1px 0 #ffe8a5}
+#howto-screen .howto-polished-header .hdr-sub{display:block;color:#503721;font-size:11px;line-height:1.2;margin-top:4px}
+#lobby-screen #solo-add-bot-btn{border:solid transparent;border-width:9px 12px 11px;border-image:url('../icons/btn-cream.webp') 28% 22% 29% fill stretch;background:none;border-radius:0;color:#493224;box-shadow:none;font:700 14px/1 Fredoka,sans-serif;padding:0 3px;min-width:112px;min-height:44px}
+#career-content .bd-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+#career-content .bd-item{padding:8px 4px;border:1px solid #deceb0;border-radius:12px;background:#fffaf0;font-size:12px;line-height:1.22;color:#34271d}
+#career-content .bd-item .bd-name{min-height:2.44em;display:flex;align-items:center;justify-content:center;overflow-wrap:normal;word-break:normal}
+#career-content .bd-state{display:block;font-size:10px;font-weight:600;color:#665746;margin:4px 0}
+#career-content .bd-item.earned{border-color:#c9ae58;background:#fff4cc}
+#career-content .bd-item.earned .bd-state{color:#426526}
+#career-content .bd-item.in-progress{border-color:#b5c99e;background:#f6faef}
+#career-content .bd-item.locked .bd-medal{opacity:.85;filter:grayscale(1)}
+#career-content .bd-item.locked .bd-medal img{opacity:.85}
+#career-content .bd-item.in-progress .bd-medal{filter:saturate(.6);opacity:1}
+#career-content .bd-item.in-progress .bd-medal img{opacity:1}
+#career-content .bd-item small{font-size:11px;color:#594b38}
+#career-content .bd-rank{font-size:12px;line-height:1.2;color:#34271d}
+#career-content .bd-rank.off{opacity:1;color:#665746}
+#career-content .bd-rank.off .bd-medal{opacity:.7}
+#career-content .bd-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+#coin-pack-row>.best-value:last-child:nth-child(odd){grid-column:1 / -1;grid-template-columns:64px minmax(0,1fr) minmax(120px,1.25fr);grid-template-areas:'icon amt btn' 'icon lbl btn' 'st st st';padding:24px 14px 12px;column-gap:12px}
+#coin-pack-row>.best-value:last-child:nth-child(odd)>.coin-pack-icon{width:60px;height:60px}
+#coin-pack-row>.best-value:last-child:nth-child(odd)>.coin-pack-icon.dup{display:none}
+#coin-pack-row>.best-value:last-child:nth-child(odd)>.coin-pack-buy-btn{margin:0!important}
+@media(max-width:350px){#coin-pack-row>.best-value:last-child:nth-child(odd){grid-template-columns:56px minmax(0,1fr);grid-template-areas:'icon amt' 'icon lbl' 'btn btn' 'st st';padding-inline:12px}#career-content .bd-grid{gap:10px 6px}#career-content .bd-item{font-size:11.5px}}
 .cozy-panel,.world-reward,.resume-card{background:var(--cozy-paper);border:2px solid var(--cozy-edge);border-radius:18px;padding:14px;margin:12px 0;color:var(--cozy-ink);box-shadow:0 2px 0 #bca27222}
 .cozy-panel p{font-size:14px;line-height:1.4;margin:7px 0}.cozy-panel small{font-size:12px;color:var(--cozy-muted)}
 .cozy-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}

@@ -1,0 +1,281 @@
+[
+  {
+    "id": "robot-win-jump",
+    "type": "robot",
+    "name": "win-jump",
+    "originalCount": 3,
+    "count": 7,
+    "originalSize": [
+      720,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-win-jump.png"
+  },
+  {
+    "id": "robot-win-confetti",
+    "type": "robot",
+    "name": "win-confetti",
+    "originalCount": 4,
+    "count": 8,
+    "originalSize": [
+      960,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-win-confetti.png"
+  },
+  {
+    "id": "robot-win-dance",
+    "type": "robot",
+    "name": "win-dance",
+    "originalCount": 4,
+    "count": 8,
+    "originalSize": [
+      960,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-win-dance.png"
+  },
+  {
+    "id": "robot-soso-shrug",
+    "type": "robot",
+    "name": "soso-shrug",
+    "originalCount": 2,
+    "count": 5,
+    "originalSize": [
+      480,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-soso-shrug.png"
+  },
+  {
+    "id": "robot-soso-scratch",
+    "type": "robot",
+    "name": "soso-scratch",
+    "originalCount": 3,
+    "count": 7,
+    "originalSize": [
+      720,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-soso-scratch.png"
+  },
+  {
+    "id": "robot-soso-meh",
+    "type": "robot",
+    "name": "soso-meh",
+    "originalCount": 2,
+    "count": 5,
+    "originalSize": [
+      480,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-soso-meh.png"
+  },
+  {
+    "id": "robot-lose-slump",
+    "type": "robot",
+    "name": "lose-slump",
+    "originalCount": 3,
+    "count": 7,
+    "originalSize": [
+      720,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-lose-slump.png"
+  },
+  {
+    "id": "robot-lose-spring",
+    "type": "robot",
+    "name": "lose-spring",
+    "originalCount": 3,
+    "count": 7,
+    "originalSize": [
+      720,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-lose-spring.png"
+  },
+  {
+    "id": "robot-lose-sink",
+    "type": "robot",
+    "name": "lose-sink",
+    "originalCount": 2,
+    "count": 5,
+    "originalSize": [
+      480,
+      255
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-lose-sink.png"
+  },
+  {
+    "id": "ant-0",
+    "type": "ant",
+    "frames": [
+      1,
+      6,
+      7,
+      10,
+      11
+    ],
+    "cols": 3,
+    "rows": 2,
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\ant-0.png"
+  },
+  {
+    "id": "ant-1",
+    "type": "ant",
+    "frames": [
+      14,
+      15,
+      24,
+      25,
+      26
+    ],
+    "cols": 3,
+    "rows": 2,
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\ant-1.png"
+  },
+  {
+    "id": "ant-2",
+    "type": "ant",
+    "frames": [
+      27,
+      32,
+      33,
+      34,
+      35
+    ],
+    "cols": 3,
+    "rows": 2,
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\ant-2.png"
+  },
+  {
+    "id": "cats-0",
+    "type": "cats",
+    "frames": [
+      9,
+      10,
+      11,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "cols": 3,
+    "rows": 3,
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\cats-0.png"
+  },
+  {
+    "id": "wb-elephant",
+    "type": "wb",
+    "animal": "elephant",
+    "poses": [
+      "",
+      "waiting",
+      "relaxed",
+      "proud",
+      "focused",
+      "nervous",
+      "breath"
+    ],
+    "sizes": [
+      [
+        508,
+        360
+      ],
+      [
+        299,
+        360
+      ],
+      [
+        299,
+        360
+      ],
+      [
+        299,
+        360
+      ],
+      [
+        299,
+        360
+      ],
+      [
+        299,
+        360
+      ],
+      [
+        299,
+        360
+      ]
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\wb-elephant.png"
+  },
+  {
+    "id": "wb-mouse",
+    "type": "wb",
+    "animal": "mouse",
+    "poses": [
+      "",
+      "waiting",
+      "relaxed",
+      "proud",
+      "focused",
+      "nervous",
+      "breath"
+    ],
+    "sizes": [
+      [
+        347,
+        360
+      ],
+      [
+        291,
+        360
+      ],
+      [
+        291,
+        360
+      ],
+      [
+        291,
+        360
+      ],
+      [
+        291,
+        360
+      ],
+      [
+        291,
+        360
+      ],
+      [
+        291,
+        360
+      ]
+    ],
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\wb-mouse.png"
+  },
+  {
+    "id": "home-penguin",
+    "type": "home",
+    "scene": "penguin",
+    "target": "anim\\home-art\\plate-penguin.webp",
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\plate-penguin.webp"
+  },
+  {
+    "id": "home-lighthouse",
+    "type": "home",
+    "scene": "lighthouse",
+    "target": "anim\\home-art\\plate-lighthouse-v2.webp",
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\plate-lighthouse-v2.webp"
+  },
+  {
+    "id": "home-cactus",
+    "type": "home",
+    "scene": "cactus",
+    "target": "anim\\home-art\\plate-cactus.webp",
+    "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\plate-cactus.webp"
+  }
+]

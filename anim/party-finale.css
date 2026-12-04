@@ -27,9 +27,12 @@
 .pd-sc{font-size:21px;font-weight:700;line-height:1.15;margin-top:3px;color:#245f72}
 .pd-sc small{font-size:11px;font-weight:500}
 .pd-crown{position:absolute;width:29px;height:25px;object-fit:contain;top:-26px;left:calc(50% - 14px)}
-.pd-rank-correction{position:absolute;width:21%;aspect-ratio:1;z-index:3;border-radius:50%;background:#c8e8ef;display:grid;place-items:center;border:2px solid #3a6877}
-.pd-rank-correction .medal{width:90%;height:90%;background-size:contain;background-position:center;background-repeat:no-repeat}
-.pd-badge-0{left:9%;bottom:19%}.pd-badge-1{left:39%;bottom:25%}.pd-badge-2{left:73%;bottom:22%}
+.pd-rank-correction{position:absolute;aspect-ratio:1;z-index:3;border-radius:50%;background-image:url('../icons/party-results-podium.webp');background-repeat:no-repeat;pointer-events:none}
+/* Reuse the podium's painted faces, registered to each original inset. */
+.pd-rank-correction[data-podium-rank="1"]{background-size:540.845% auto;background-position:50% 55.135%}
+.pd-rank-correction[data-podium-rank="2"]{background-size:619.355% auto;background-position:86.103% 64.562%}
+.pd-rank-correction[data-podium-rank="3"]{background-size:650.847% auto;background-position:15.538% 69.416%}
+.pd-badge-0{left:13.15%;bottom:18%;width:15.36%}.pd-badge-1{left:40.75%;bottom:24.85%;width:18.5%}.pd-badge-2{left:72.2%;bottom:20.6%;width:16.15%}
 button.pd-skip{display:block;width:auto!important;min-height:32px;margin:0 auto;padding:4px 12px!important;background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;color:#567d8c;font:500 12px Fredoka,sans-serif;text-shadow:none}
 .pd-impact{position:absolute;left:39%;bottom:49%;width:23%;height:12px;border:3px solid #76acbb;border-radius:50%;opacity:0;pointer-events:none;z-index:3}
 .pd-landed .pd-art{animation:podiumImpact .4s ease-out}

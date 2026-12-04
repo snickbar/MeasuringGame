@@ -1,0 +1,321 @@
+{
+  "version": "Graphics polish v1",
+  "method": "Built-in image generator for edited drawings; existing illustrated menu assets retained",
+  "assets": [
+    {
+      "id": "robot-win-jump",
+      "type": "robot",
+      "name": "win-jump",
+      "originalCount": 3,
+      "count": 7,
+      "originalSize": [
+        720,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-win-jump.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-87102679-ac3f-4f3b-a7ff-738a1c000ee4.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-7: original first pose, halfway from first to second, original second pose, halfway from second to third, original third pose, halfway returning from third to first, original first pose again. Leave cell 8 empty. Reaction: win-jump. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-win-confetti",
+      "type": "robot",
+      "name": "win-confetti",
+      "originalCount": 4,
+      "count": 8,
+      "originalSize": [
+        960,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-win-confetti.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-d45d3a15-b405-4b18-ab60-5f2ba1ed64e8.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-8: original pose 1, halfway 1 to 2, original pose 2, halfway 2 to 3, original pose 3, halfway 3 to 4, original pose 4, halfway returning 4 to 1. Reaction: win-confetti. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-win-dance",
+      "type": "robot",
+      "name": "win-dance",
+      "originalCount": 4,
+      "count": 8,
+      "originalSize": [
+        960,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-win-dance.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-e100602e-0bef-4baa-bff2-700095ad973e.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-8: original pose 1, halfway 1 to 2, original pose 2, halfway 2 to 3, original pose 3, halfway 3 to 4, original pose 4, halfway returning 4 to 1. Reaction: win-dance. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-soso-shrug",
+      "type": "robot",
+      "name": "soso-shrug",
+      "originalCount": 2,
+      "count": 5,
+      "originalSize": [
+        480,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-soso-shrug.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-9bf9f711-7502-472e-8a70-727d57b41d2b.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-4: original first pose, one-third transition, two-thirds transition, original second pose. Frame 5: halfway returning from second pose to first. Leave cells 6-8 empty. Reaction: soso-shrug. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-soso-scratch",
+      "type": "robot",
+      "name": "soso-scratch",
+      "originalCount": 3,
+      "count": 7,
+      "originalSize": [
+        720,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-soso-scratch.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-7c545f99-32fb-45b0-bbef-c6fca26f2a47.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-7: original first pose, halfway from first to second, original second pose, halfway from second to third, original third pose, halfway returning from third to first, original first pose again. Leave cell 8 empty. Reaction: soso-scratch. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-soso-meh",
+      "type": "robot",
+      "name": "soso-meh",
+      "originalCount": 2,
+      "count": 5,
+      "originalSize": [
+        480,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-soso-meh.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-30d65c75-fd88-4e64-94e7-ac81f32c51f5.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-4: original first pose, one-third transition, two-thirds transition, original second pose. Frame 5: halfway returning from second pose to first. Leave cells 6-8 empty. Reaction: soso-meh. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-lose-slump",
+      "type": "robot",
+      "name": "lose-slump",
+      "originalCount": 3,
+      "count": 7,
+      "originalSize": [
+        720,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-lose-slump.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-89243907-5bac-4516-8719-dec4c9417dac.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-7: original first pose, halfway from first to second, original second pose, halfway from second to third, original third pose, halfway returning from third to first, original first pose again. Leave cell 8 empty. Reaction: lose-slump. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-lose-spring",
+      "type": "robot",
+      "name": "lose-spring",
+      "originalCount": 3,
+      "count": 7,
+      "originalSize": [
+        720,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-lose-spring.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-dd4090f5-8d97-4a32-bf3e-52c218c32c94.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-7: original first pose, halfway from first to second, original second pose, halfway from second to third, original third pose, halfway returning from third to first, original first pose again. Leave cell 8 empty. Reaction: lose-spring. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "robot-lose-sink",
+      "type": "robot",
+      "name": "lose-sink",
+      "originalCount": 2,
+      "count": 5,
+      "originalSize": [
+        480,
+        255
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\robot-lose-sink.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-6a310ebc-12da-4106-a3fc-b4e390fae5fe.png",
+      "prompt": "Create a picture: an improved hand-drawn robot reaction animation sprite sheet, based on the attached original key poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Layout EXACTLY 4 columns by 2 rows, equal square cells, 2048x1024 canvas. Read left to right then next row. Frames 1-4: original first pose, one-third transition, two-thirds transition, original second pose. Frame 5: halfway returning from second pose to first. Leave cells 6-8 empty. Reaction: lose-sink. The in-between frames must be new drawn steps of the same movement, not just repositioned copies. SAME body scale, stationary feet baseline for standing poses; only jumping poses lift the feet. Keep antenna, face, white/blue body and silver whistle/gold lanyard consistent. Preserve the reference movement and expressions. Head popping up stays connected by its spring. All effects stay inside their cell. Robot height in standing pose about 75 percent of cell height, centered, feet 90 percent down. No independently resizing heads or body."
+    },
+    {
+      "id": "ant-0",
+      "type": "ant",
+      "frames": [
+        1,
+        6,
+        7,
+        10,
+        11
+      ],
+      "cols": 3,
+      "rows": 2,
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\ant-0.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-20c537c2-667e-4dde-af77-e4b081cf2e6b.png",
+      "prompt": "Edit this 3 columns by 2 rows ant sprite sheet. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Preserve the exact size and coordinates of the ant's face, body, party hat, feet, antennae and expression in every cell. Add ONE small fully opaque rich purple triangular flag with a yellow star and a brown pole to the hand on the RIGHT side of the picture in every occupied cell. If that hand is currently doing the lookout, chin-rub or tear wipe, let the LEFT-side hand do that gesture instead, and have the RIGHT-side hand hold the flag. If falling/lying down, keep the flag gripped in his outstretched right-side hand, tilted to fit the cell. Do not flip his body: abdomen remains on the left. One flag per ant, keep cloth same size across cells. No banner. Keep any unused cells empty. The flag must be drawn solid, no alpha holes. All existing faces stay the same."
+    },
+    {
+      "id": "ant-1",
+      "type": "ant",
+      "frames": [
+        14,
+        15,
+        24,
+        25,
+        26
+      ],
+      "cols": 3,
+      "rows": 2,
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\ant-1.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-06deda78-eea2-42d3-8f26-5b66ee2de067.png",
+      "prompt": "Edit this 3 columns by 2 rows ant sprite sheet. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Preserve the exact size and coordinates of the ant's face, body, party hat, feet, antennae and expression in every cell. Add ONE small fully opaque rich purple triangular flag with a yellow star and a brown pole to the hand on the RIGHT side of the picture in every occupied cell. If that hand is currently doing the lookout, chin-rub or tear wipe, let the LEFT-side hand do that gesture instead, and have the RIGHT-side hand hold the flag. If falling/lying down, keep the flag gripped in his outstretched right-side hand, tilted to fit the cell. Do not flip his body: abdomen remains on the left. One flag per ant, keep cloth same size across cells. No banner. Keep any unused cells empty. The flag must be drawn solid, no alpha holes. All existing faces stay the same."
+    },
+    {
+      "id": "ant-2",
+      "type": "ant",
+      "frames": [
+        27,
+        32,
+        33,
+        34,
+        35
+      ],
+      "cols": 3,
+      "rows": 2,
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\ant-2.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-5121e931-1d33-4273-92d9-1afcc637af55.png",
+      "prompt": "Edit this 3 columns by 2 rows ant sprite sheet. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Preserve the exact size and coordinates of the ant's face, body, party hat, feet, antennae and expression in every cell. Add ONE small fully opaque rich purple triangular flag with a yellow star and a brown pole to the hand on the RIGHT side of the picture in every occupied cell. If that hand is currently doing the lookout, chin-rub or tear wipe, let the LEFT-side hand do that gesture instead, and have the RIGHT-side hand hold the flag. If falling/lying down, keep the flag gripped in his outstretched right-side hand, tilted to fit the cell. Do not flip his body: abdomen remains on the left. One flag per ant, keep cloth same size across cells. No banner. Keep any unused cells empty. The flag must be drawn solid, no alpha holes. All existing faces stay the same."
+    },
+    {
+      "id": "cats-0",
+      "type": "cats",
+      "frames": [
+        9,
+        10,
+        11,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "cols": 3,
+      "rows": 3,
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\cats-0.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-b3cac4a6-3302-45b0-8e40-cd05773f15ac.png",
+      "prompt": "Edit this 3-column 3-row sprite sheet of pairs of cats. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Make ONE correction only: BOTH cats must wear the SAME bright royal blue neckerchief/scarf in EVERY cell, including sad and crying poses. Add the missing blue scarves to the sad poses to match the existing scarves in the other cells. Keep the gray cat and orange cat exactly the same, with all faces, heads, hands, bodies, scale and positions untouched. The scarves wrap around the neck, with a small tied bow and loose ends; never hide the faces or change poses."
+    },
+    {
+      "id": "wb-elephant",
+      "type": "wb",
+      "animal": "elephant",
+      "poses": [
+        "",
+        "waiting",
+        "relaxed",
+        "proud",
+        "focused",
+        "nervous",
+        "breath"
+      ],
+      "sizes": [
+        [
+          508,
+          360
+        ],
+        [
+          299,
+          360
+        ],
+        [
+          299,
+          360
+        ],
+        [
+          299,
+          360
+        ],
+        [
+          299,
+          360
+        ],
+        [
+          299,
+          360
+        ],
+        [
+          299,
+          360
+        ]
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\wb-elephant.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-02288f75-4911-4188-b655-faf841fe6570.png",
+      "prompt": "Edit this exact 4-column 2-row sheet of seven cartoon elephant body poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Change ONLY their visible eyes: close the eyes naturally in a gentle blink in all seven occupied cells. Keep their mouths, eyebrows, expression character, head position, anatomy, colors, arms, feet, body silhouette, size and exact pixel coordinates within each cell identical. These are brief blink bridges between existing expressions. Never redraw a different pose, never add tails or missing cut-out parts, never add props. Keep last cell empty. Transparent background. Same 2:1 canvas ratio."
+    },
+    {
+      "id": "wb-mouse",
+      "type": "wb",
+      "animal": "mouse",
+      "poses": [
+        "",
+        "waiting",
+        "relaxed",
+        "proud",
+        "focused",
+        "nervous",
+        "breath"
+      ],
+      "sizes": [
+        [
+          347,
+          360
+        ],
+        [
+          291,
+          360
+        ],
+        [
+          291,
+          360
+        ],
+        [
+          291,
+          360
+        ],
+        [
+          291,
+          360
+        ],
+        [
+          291,
+          360
+        ],
+        [
+          291,
+          360
+        ]
+      ],
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\wb-mouse.png",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-f21a2f28-cdf0-436a-9623-ec973031ad18.png",
+      "prompt": "Edit this exact 4-column 2-row sheet of seven cartoon mouse body poses. Match the attached reference EXACTLY: same character identity, cartoon style, outlines, colors, lighting and proportions. Real transparent alpha background, no magenta, no checkerboard, no labels, no text, no grid lines. Keep every sprite complete and inside its own square cell. Change ONLY their visible eyes: close the eyes naturally in a gentle blink in all seven occupied cells. Keep their mouths, eyebrows, expression character, head position, anatomy, colors, arms, feet, body silhouette, size and exact pixel coordinates within each cell identical. These are brief blink bridges between existing expressions. Never redraw a different pose, never add tails or missing cut-out parts, never add props. Keep last cell empty. Transparent background. Same 2:1 canvas ratio."
+    },
+    {
+      "id": "home-penguin",
+      "type": "home",
+      "scene": "penguin",
+      "target": "anim\\home-art\\plate-penguin.webp",
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\plate-penguin.webp",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-4704d466-b670-41a3-98e7-b80e0851c8d5.png",
+      "prompt": "Edit the attached exact background plate. Keep the entire sky, horizon, distant scenery, trees, dunes, paths and all existing features above the bottom edge COMPLETELY UNCHANGED: same pixel positions, framing, perspective and style. Change ONLY the bottom 16 percent of the canvas where the bright generic garden flowers are: replace those flowers with natural white snowbanks with soft icy blue shadows and a few small ice-crusted stones. No plants, no flowers, no warm green grass. Match the original glossy clean cartoon art and outline weight. Seamlessly meet the unchanged ground above. No characters, no UI, no text. Opaque background. Preserve original tall portrait aspect ratio. Do not change anything above the bottom 16 percent."
+    },
+    {
+      "id": "home-lighthouse",
+      "type": "home",
+      "scene": "lighthouse",
+      "target": "anim\\home-art\\plate-lighthouse-v2.webp",
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\plate-lighthouse-v2.webp",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-795bf6f2-8015-4f24-b34d-b7651b178d37.png",
+      "prompt": "Edit the attached exact background plate. Keep the entire sky, horizon, distant scenery, trees, dunes, paths and all existing features above the bottom edge COMPLETELY UNCHANGED: same pixel positions, framing, perspective and style. Change ONLY the bottom 16 percent of the canvas where the bright generic garden flowers are: replace those flowers with coastal beach stones, weathered gray rocks, a few tufts of muted sandy beach grass and a small shell. No garden flowers or green lawn. Match the original glossy clean cartoon art and outline weight. Seamlessly meet the unchanged ground above. No characters, no UI, no text. Opaque background. Preserve original tall portrait aspect ratio. Do not change anything above the bottom 16 percent."
+    },
+    {
+      "id": "home-cactus",
+      "type": "home",
+      "scene": "cactus",
+      "target": "anim\\home-art\\plate-cactus.webp",
+      "reference": "art-source\\graphics-polish-v1-2026-12-04\\references\\plate-cactus.webp",
+      "generated": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-8c162ccc-de59-4046-ac11-5c7fc535a2fc.png",
+      "prompt": "Edit the attached exact background plate. Keep the entire sky, horizon, distant scenery, trees, dunes, paths and all existing features above the bottom edge COMPLETELY UNCHANGED: same pixel positions, framing, perspective and style. Change ONLY the bottom 16 percent of the canvas where the bright generic garden flowers are: replace those flowers with sandy desert stones and a few sparse tufts of dry tawny grass. No colorful garden flowers, no lush green lawn. Match the original glossy clean cartoon art and outline weight. Seamlessly meet the unchanged ground above. No characters, no UI, no text. Opaque background. Preserve original tall portrait aspect ratio. Do not change anything above the bottom 16 percent."
+    }
+  ]
+}

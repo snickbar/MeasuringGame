@@ -5,9 +5,9 @@
 // played last time. Each animation is one strip image (frames side by side); the frames are stepped from here (not by an
 // endless CSS animation) and the sheet is shown through quick-robot.css.
 const REACTIONS = {
-  win: [["win-jump", 3], ["win-confetti", 4], ["win-dance", 4]],
-  soso: [["soso-shrug", 2], ["soso-scratch", 3], ["soso-meh", 2]],
-  lose: [["lose-slump", 3], ["lose-spring", 3], ["lose-sink", 2]],
+  win: [["win-jump", 7], ["win-confetti", 8], ["win-dance", 8]],
+  soso: [["soso-shrug", 5], ["soso-scratch", 7], ["soso-meh", 5]],
+  lose: [["lose-slump", 7], ["lose-spring", 7], ["lose-sink", 5]],
 };
 const IDLE = ["idle", 1]; // him standing with a small smile, fists on his hips (the still pose, used for reduced motion)
 // While he waits he plays a little story of hand-drawn poses from one 12-pose sheet (quick-robot-idle-sheet.webp), then starts over.
@@ -22,7 +22,9 @@ export const IDLE_STORY = [
   [10, 520], [0, 1600],
 ];
 const IDLE_SHEET = ["idle-sheet", 12];
-const FRAME_MS = 260;
+const FRAME_MS = 125;
+// The last drawn cells return towards rest. Reduced motion holds the outcome itself.
+export const robotStillFrame = frames => frames === 5 ? 3 : frames === 7 ? 4 : 6;
 const ART = (id) => id === "idle-sheet" ? "anim/mode-mascots/quick-robot-idle-sheet.webp" : `anim/mode-mascots/quick-robot-react-${id}.webp`;
 
 // What the robot says about YOUR guess on the round summary (Quick is a single-player game), by accuracy.
@@ -160,7 +162,7 @@ export function createQuickRobot({ hud, cardFor, reduceMotion = () => false }) {
       stopFrames();
       setStrip(id, frames);
       el.classList.add("reacting");
-      if (reduceMotion()) { setFrame(frames - 1, frames); return; } // reduced motion: hold the last pose
+      if (reduceMotion()) { setFrame(robotStillFrame(frames), frames); return; }
       let i = 0;
       stepTimer = setInterval(() => { i = (i + 1) % frames; setFrame(i, frames); }, FRAME_MS);
     }, 300);

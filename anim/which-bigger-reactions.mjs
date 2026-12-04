@@ -9,6 +9,7 @@ const poses = {
 };
 
 export const wbPoseArt = [...new Set(Object.values(poses).flatMap(pair => Object.values(pair).flat()))];
+export const wbBlinkSrc = (animal, pose) => `icons/mascot-${animal}${pose ? '-' + pose : ''}-blink.webp`;
 
 export function createWbReactionPicker(random = Math.random) {
   const last = new Map();
@@ -25,7 +26,3 @@ export function wbReactionPose(pick, animal, state) {
   return pick(animal, poses[state][animal]);
 }
 
-export function wbInBetween(animal, from, to) {
-  return (animal === "elephant" ? ["focused", "waiting", "relaxed"] : ["waiting", "focused", "relaxed"])
-    .find(pose => pose !== from && pose !== to);
-}
