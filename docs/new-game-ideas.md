@@ -31,7 +31,8 @@ A huge hodgepodge of every game mode, one question after another, getting harder
 - **True/False claim** is in ("A is bigger than 3 B's").
 - **Odd One Out** is cut.
 - **Typing:** only Classic and High/Low would use the keypad, so the leaning is to make the whole mode **taps only** (multiple choice style): faster to answer, consistent rhythm, no keypad layout to fit. Owner asked for this recommendation; not locked.
-- **Tap mix (leaning):** Which Is Bigger, Ballpark, High Stakes (4 choices), Bluff (Too Low / Correct / Too High), Order Up, True/False, plus a tap version of High/Low ("you are HIGH: tap the closest choice that is not under the answer"). Right or wrong is exact; difficulty comes from how close the choices are.
+- **Tap mix (leaning):** Which Is Bigger, Ballpark, High Stakes (4 choices), Bluff (Too Low / Correct / Too High), Order Up, True/False, plus the tap version of High/Low ("you are HIGH: tap the closest choice that is not under the answer"; the owner confirmed this is what they wanted). Right or wrong is exact.
+- **Difficulty (corrected December 4):** it is NOT simply "choices get closer every round". Closeness is one lever among several, and the trend must not be a straight line: easier rounds mix in here and there (like Which Is Bigger's rule that the gap shrinks in general but can go back up, with some rounds fully random). Levers per type: how close the choices/numbers are; how many objects (Order Up 3 to 4 to 5); how finely Ballpark's buckets split; how familiar or alike the objects are (two animals are harder than an animal and a building); how close a True/False claim is to the truth; shorter timers. Exact ramp still to design with the owner.
 - **Early lock-in adds time to the next question:** owner unsure; undecided, leave out for now.
 
 ### Suggestions
