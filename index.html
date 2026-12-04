@@ -22160,7 +22160,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
       // An arrival tagged with how the object travels is played from the object's own motion (see anim/entry-sound.mjs); a plain slide keeps the swipe.
       if (cue.kind && cue.kind !== "slide" && cue.dur > 0) {
-        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0));
+        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist, mm: cue.mm }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0));
         return;
       }
       if (cue.name === "entry") return;

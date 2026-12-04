@@ -69,7 +69,16 @@ function speedCurve(poses, points = 32) {
   return out;
 }
 
-export function entrySoundPlan(kind, { thick = 40, dist = 200 } = {}) {
+// How big the object really is (its length in mm, from a few mm to about a kilometre) decides how its arrival sounds: a big one lands deeper and
+// heavier, a small one higher and lighter. Phone speakers drop everything below ~300 Hz, so the deepest it goes is about a third lower, not an octave.
+// Without a size the sound is unchanged.
+export function sizeVoice(mm) {
+  if (!(mm > 0)) return { pitch: 1, loud: 1, size: 0.45 };
+  const size = clamp((Math.log10(mm) - 1) / 5, 0, 1);   // 0 = about a centimetre, 1 = about a kilometre
+  return { pitch: Math.pow(2, (0.45 - size) * 14 / 12), loud: 1 + (size - 0.45) * 0.7, size };
+}
+
+export function entrySoundPlan(kind, { thick = 40, dist = 200, mm } = {}) {
   const poses = sample(kind, thick, dist);
   const hits = [];
   let bed = null;
@@ -131,7 +140,7 @@ export function entrySoundPlan(kind, { thick = 40, dist = 200 } = {}) {
     }
     default: break;
   }
-  return { kind, hits: hits.filter((h) => h.u > 0 && h.u <= 1).sort((a, b) => a.u - b.u), bed };
+  return { kind, hits: hits.filter((h) => h.u > 0 && h.u <= 1).sort((a, b) => a.u - b.u), bed, voice: sizeVoice(mm) };
 }
 
 // ---- playing a plan ----
@@ -176,6 +185,7 @@ const BEDS = {
 // elapsed: how long the trip has already been going when this is called (the cue fires a little after the walk starts).
 export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n) => n, elapsed = 0) {
   const t0 = ctx.currentTime + 0.01, from = clamp(elapsed / seconds, 0, 0.9), left = seconds * (1 - from);
+  const voice = plan.voice || sizeVoice();
   const out = ctx.createGain();
   out.gain.value = level * 1.2;
   out.connect(ctx.destination);
@@ -184,9 +194,9 @@ export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n
     if (!buf) continue;
     const src = track(ctx.createBufferSource());
     src.buffer = buf;
-    src.playbackRate.value = h.r || 1;
+    src.playbackRate.value = clamp((h.r || 1) * voice.pitch, 0.5, 1.8);
     const g = ctx.createGain();
-    g.gain.value = h.a * (HIT_LEVEL[h.v] || 1);
+    g.gain.value = h.a * (HIT_LEVEL[h.v] || 1) * voice.loud;
     src.connect(g); g.connect(out);
     if (h.u > from) src.start(t0 + (h.u - from) * seconds);
   }
@@ -196,20 +206,20 @@ export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n
   const env = plan.bed.env.filter(([u]) => u >= from).map(([u, v]) => [(u - from) / (1 - from), v]);
   if (!env.length) return;
   let source;
-  if (bed.osc) { source = track(ctx.createOscillator()); source.type = bed.osc; source.frequency.setValueCurveAtTime(curveOf(env, bed.pitch), t0, left); }
+  if (bed.osc) { source = track(ctx.createOscillator()); source.type = bed.osc; source.frequency.setValueCurveAtTime(curveOf(env, (s) => bed.pitch(s) * Math.sqrt(voice.pitch)), t0, left); }
   else { source = track(ctx.createBufferSource()); source.buffer = noiseBuffer(ctx); source.loop = true; }
   const f = ctx.createBiquadFilter();
   f.type = bed.filter; f.Q.value = bed.Q;
-  f.frequency.setValueCurveAtTime(curveOf(env, bed.freq), t0, left);
+  f.frequency.setValueCurveAtTime(curveOf(env, (s) => bed.freq(s) * voice.pitch), t0, left);
   const g = ctx.createGain();
-  g.gain.setValueCurveAtTime(curveOf(env, bed.gain), t0, left);
+  g.gain.setValueCurveAtTime(curveOf(env, (s) => bed.gain(s) * voice.loud), t0, left);
   const fade = ctx.createGain();            // no click when it starts or stops
   fade.gain.setValueAtTime(0, t0); fade.gain.linearRampToValueAtTime(1, t0 + 0.05);
   fade.gain.setValueAtTime(1, Math.max(t0 + 0.05, end - 0.08)); fade.gain.linearRampToValueAtTime(0, end);
   source.connect(f); f.connect(g); g.connect(fade); fade.connect(out);
   if (bed.lfo) {                              // a fluttering wing: the sound beats a few times a second
     const lfo = track(ctx.createOscillator()), depth = ctx.createGain();
-    lfo.frequency.value = bed.lfo; depth.gain.value = bed.gain(1) * 0.7;
+    lfo.frequency.value = bed.lfo; depth.gain.value = bed.gain(1) * 0.7 * voice.loud;
     lfo.connect(depth); depth.connect(g.gain);
     lfo.start(t0); lfo.stop(end);
   }
