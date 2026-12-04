@@ -129,18 +129,26 @@ def step(x, at, f=170, a=0.8, bright=0.3):
 
 # ---- arrival sounds: short one-off hits. The game places each one at the moment the object does the thing (a foot comes down, a ball
 # lands, it squashes before a scoot), using the object's own motion; the continuous sounds (engine, rumble, scrape, water) are made live. ----
-def hit(name, x): save("entry-hit-" + name, x)
+def hit(name, x): save("entry-hit-" + name, x, 0.8)
+# Phone speakers play almost nothing below ~300 Hz, so every body here lives in the mids (300-1500 Hz) with a bright click on top.
+def pad(dur=0.14, f0=560, f1=360, tone=0.35, click=0.35):   # a soft footfall
+    t = T(dur); body = np.sin(2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-t / 0.02)) / SR) * np.exp(-t / 0.035) * tone
+    air = lp(bp(noise(len(t)), 500, 2800), 2800) * np.exp(-t / 0.024) * 1.0
+    clk = lp(tick(dur, 1800, 5000, 0.004), 5000) * click
+    return body + air + clk
 
-start("entry-hit-step"); x = np.zeros(int(0.16 * SR)); step(x, 0.0, 170, 0.8); hit("step", x)
+start("entry-hit-step"); x = np.zeros(int(0.16 * SR)); place(x, pad(), 0.0); hit("step", x)
 
-start("entry-hit-thud"); x = np.zeros(int(0.26 * SR))
-place(x, thump(150, 62, 0.22, 0.06), 0.0); place(x, lp(tick(0.05, 300, 2500, 0.012), 2500) * 0.25, 0.0); hit("thud", x)
+start("entry-hit-thud"); x = np.zeros(int(0.26 * SR)); t = T(0.24)      # a rubbery "bonk"
+place(x, np.sin(2 * np.pi * np.cumsum(380 + 320 * np.exp(-t / 0.03)) / SR) * np.exp(-t / 0.055) * 0.7, 0.0)
+place(x, lp(bp(noise(len(t)), 600, 3200), 3200) * np.exp(-t / 0.014) * 0.8, 0.0)
+place(x, np.sin(2 * np.pi * 150 * t) * np.exp(-t / 0.05) * 0.12, 0.0); hit("thud", x)
 
 start("entry-hit-tap"); x = np.zeros(int(0.05 * SR)); place(x, lp(tick(0.045, 1500, 5000, 0.006), 5000), 0.0); hit("tap", x)
 
-start("entry-hit-squish"); x = np.zeros(int(0.22 * SR)); t = T(0.2)
-place(x, glide(380, 150, 0.2, 5) * np.exp(-t / 0.09) * (0.8 + 0.2 * np.sin(2 * np.pi * 38 * t)), 0.0)
-place(x, lp(bp(noise(len(t)), 300, 1800), 1500) * np.exp(-t / 0.05) * 0.3, 0.0); hit("squish", x)
+start("entry-hit-squish"); x = np.zeros(int(0.24 * SR)); t = T(0.22)
+place(x, glide(820, 300, 0.22, 5) * np.exp(-t / 0.08) * (0.8 + 0.2 * np.sin(2 * np.pi * 38 * t)), 0.0)
+place(x, lp(bp(noise(len(t)), 500, 2600), 2600) * np.exp(-t / 0.05) * 0.35, 0.0); hit("squish", x)
 
 start("entry-hit-whoosh"); n = int(0.26 * SR); x = lp(bp(noise(n), 300, 2400), 2000) * np.sin(np.pi * np.minimum(1, np.linspace(0, 1.15, n) ** 0.7)) ** 2; hit("whoosh", x)
 
@@ -151,10 +159,11 @@ hit("creak", x)
 
 start("entry-hit-bubble"); t = T(0.13); hit("bubble", glide(420, 880, 0.13, 3) * np.exp(-t / 0.045))
 
-start("entry-hit-waddle"); x = np.zeros(int(0.18 * SR)); step(x, 0.0, 150, 0.6, 0.2); place(x, ping(520, 0.12, 0.022, 0.2), 0.0); hit("waddle", x)
+start("entry-hit-waddle"); x = np.zeros(int(0.2 * SR)); place(x, pad(0.12, 520, 340, 0.3, 0.3), 0.0); place(x, ping(950, 0.14, 0.03, 0.4), 0.0); hit("waddle", x)
 
-start("entry-hit-clack"); x = np.zeros(int(0.14 * SR))
-place(x, lp(tick(0.03, 800, 3500, 0.012), 3500), 0.0); place(x, thump(210, 110, 0.1, 0.03) * 0.6, 0.0); hit("clack", x)
+start("entry-hit-clack"); x = np.zeros(int(0.14 * SR)); t = T(0.12)     # a wooden block
+place(x, lp(tick(0.1, 1000, 4500, 0.012), 4500) * 0.8, 0.0)
+place(x, np.sin(2 * np.pi * 720 * t) * np.exp(-t / 0.02) * 0.6 + np.sin(2 * np.pi * 460 * t) * np.exp(-t / 0.03) * 0.4, 0.0); hit("clack", x)
 
 # ---- Bluff: your own result on the summary --------------------------------------------------------------------------------
 def pluck(freq, dur, decay, amp=1.0):  # a soft plucked-string note

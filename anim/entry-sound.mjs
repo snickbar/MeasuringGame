@@ -136,8 +136,8 @@ export function entrySoundPlan(kind, { thick = 40, dist = 200 } = {}) {
 
 // ---- playing a plan ----
 
-// How loud each one-off sample sits (they were all made at the same peak).
-const HIT_LEVEL = { step: 0.9, thud: 1.0, tap: 0.7, squish: 0.8, whoosh: 0.6, creak: 0.6, bubble: 0.5, waddle: 0.9, clack: 0.85 };
+// How loud each one-off sample sits (they were all made at the same peak). Phone speakers drop everything below ~300 Hz, so nothing here lives down there.
+const HIT_LEVEL = { step: 1.0, thud: 1.0, tap: 0.6, squish: 0.9, whoosh: 0.8, creak: 0.8, bubble: 0.6, waddle: 1.0, clack: 0.9 };
 
 const noiseCache = new WeakMap();
 function noiseBuffer(ctx) {
@@ -163,12 +163,12 @@ const curveOf = (env, fn, n = 48) => Float32Array.from({ length: n }, (_, k) => 
 const BEDS = {
   slide:   { filter: 'bandpass', Q: 0.8, freq: (s) => 800 + 1400 * s, gain: (s) => 0.30 * s },
   air:     { filter: 'bandpass', Q: 0.5, freq: (s) => 500 + 700 * s, gain: (s) => 0.22 * s },
-  water:   { filter: 'lowpass', Q: 0.5, freq: (s) => 300 + 400 * s, gain: (s) => 0.28 * s },
-  swim:    { filter: 'lowpass', Q: 0.4, freq: (s) => 220 + 260 * s, gain: (s) => 0.24 * s },   // a quiet, dull swish: nothing bright
-  rumble:  { filter: 'lowpass', Q: 0.7, freq: (s) => 110 + 230 * s, gain: (s) => 0.8 * s },
+  water:   { filter: 'lowpass', Q: 0.5, freq: (s) => 450 + 450 * s, gain: (s) => 0.28 * s },
+  swim:    { filter: 'lowpass', Q: 0.4, freq: (s) => 400 + 400 * s, gain: (s) => 0.24 * s },   // a quiet, dull swish: nothing bright (but not so low a phone speaker drops it)
+  rumble:  { filter: 'lowpass', Q: 0.7, freq: (s) => 380 + 520 * s, gain: (s) => 0.7 * s },
   scrape:  { filter: 'bandpass', Q: 0.9, freq: (s) => 900 + 2600 * s, gain: (s) => 0.26 * Math.pow(s, 0.7) },
   flutter: { filter: 'bandpass', Q: 1.2, freq: () => 1700, gain: (s) => 0.07 * s, lfo: 17 },
-  engine:  { osc: 'sawtooth', filter: 'lowpass', Q: 0.8, freq: (s) => 260 + 450 * s, pitch: (s) => 44 + 72 * s, gain: (s) => 0.36 * (0.08 + 0.92 * s) },
+  engine:  { osc: 'sawtooth', filter: 'lowpass', Q: 0.8, freq: (s) => 350 + 800 * s, pitch: (s) => 62 + 90 * s, gain: (s) => 0.36 * (0.08 + 0.92 * s) },
 };
 
 // ctx: an AudioContext. bufs: decoded samples by name ('entry-hit-step' ...). track: wraps each source node so the page can stop it.
@@ -177,7 +177,7 @@ const BEDS = {
 export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n) => n, elapsed = 0) {
   const t0 = ctx.currentTime + 0.01, from = clamp(elapsed / seconds, 0, 0.9), left = seconds * (1 - from);
   const out = ctx.createGain();
-  out.gain.value = level;
+  out.gain.value = level * 1.2;
   out.connect(ctx.destination);
   for (const h of plan.hits) {
     const buf = bufs['entry-hit-' + h.v];
