@@ -34,11 +34,14 @@ const account = vm.createContext({isNativeApp:true,accountUser:{displayName:'Tes
   homeAccountChip:{hidden:true,classList:{toggle(){}},querySelector:()=>chipText,setAttribute(){}},toolbarSettingsBtn:{classList:{toggle(){},remove(){}}},acctHintSeen:()=>false,
   document:{getElementById:id=>{if(!accountElements.has(id))accountElements.set(id,{});return accountElements.get(id);}}});
 vm.runInContext(actual('renderAccountUi'),account);account.renderAccountUi();
-assert.equal(accountElements.get('settings-account-label').textContent,'Signed in as Test Player');
+assert.equal(accountElements.get('settings-account-label').hidden,true,'signed-in identity is shown once, alongside Sign out');
+assert.equal(account.settingsSignOutBox.style.display,'flex');
 assert.equal(account.settingsSignedInEmailEl.textContent,'test@example.com');
 assert.equal(chipText.textContent,'Test','the home chip shows the first name');
 account.accountUser=null;account.renderAccountUi();assert.equal(chipText.textContent,'Guest · Sign in');account.accountUser={displayName:'Test Player',email:'test@example.com'};
 account.accountUser=null;account.renderAccountUi();assert.equal(account.settingsSignedInEmailEl.textContent,'');
+assert.equal(accountElements.get('settings-account-label').hidden,false,'guest status is visible after signing out');
+assert.equal(account.settingsSignOutBox.style.display,'none');
 
 const recap=vm.createContext({currentPlayers:{me:{score:0,roundsCounted:0},bot:{score:0}},currentPlayerId:'me',currentRoomCode:'TEST',
   roomState:{phase:'question',round:1,settings:{totalRounds:5}},currentSettings:{},
@@ -59,7 +62,7 @@ assert(!actual('hostExit').includes('careerLedger.save'));assert(!actual('guestE
 const classList=()=>{const values=new Set();return {toggle:(key,on)=>on?values.add(key):values.delete(key),contains:key=>values.has(key)}};
 const toolbar={classList:classList()},tabs=[{classList:classList()},{classList:classList()}],content={};
 const awards=vm.createContext({myProfile:{achClaimed:{}},ACHIEVEMENTS:[{id:'one',cat:'Test',name:'One',desc:'Test',target:1,reward:15,progress:()=>1}],
-  ACH_CATS:['Test'],achChainOpen:()=>true,ACH_ICON_IDS:new Set(),badgeTierArt:()=>null,badgePinArt:()=>null,playerFrameCatalog:[],frameAwards:{},TROPHY_SVG:'',achHideDone:false,achJustClaimed:null,achHold:{},escapeHtml:String,
+  ACH_CATS:['Test'],achChainOpen:()=>true,ACH_ICON_IDS:new Set(),badgeTierArt:()=>null,badgePinArt:()=>null,playerFrameCatalog:[],frameAwards:{},TROPHY_SVG:'',achHideDone:false,achJustClaimed:null,achClaiming:new Set(),achHold:{},escapeHtml:String,
   document:{getElementById:id=>id==='achievements-content'?content:toolbar,querySelectorAll:()=>tabs}});
 for(const name of ['achDone','achClaimable'])vm.runInContext(source.match(new RegExp('  function '+name+'\\([^\\n]+'))[0],awards);
 vm.runInContext(['updateCareerDot','updateAwardClaimDot','renderAchievementsScreen'].map(actual).join('\n'),awards);

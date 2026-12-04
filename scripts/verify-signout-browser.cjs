@@ -34,6 +34,11 @@ runFixture({html:native,widths:[390],height:844,modules,out:'output/signout-cont
  assert.equal(await evaluate("document.getElementById('home-account-chip').classList.contains('signed')"),true,'signed in');
  assert.equal(await evaluate("localStorage.getItem('mg_everSignedIn')"),'1','the phone remembers it was signed in');
  await evaluate("document.getElementById('toolbar-settings-btn').click();1");await evaluate(wait(500));
+ assert.equal(await evaluate("document.getElementById('settings-sign-out-btn').checkVisibility()"),true,'Sign out stays visible');
+ assert.equal(await evaluate("document.getElementById('settings-updates-card').checkVisibility()"),true,'Native app has a separate Updates section');
+ assert.equal(await evaluate("document.getElementById('settings-update-btn').closest('.settings-card').id"),'settings-updates-card');
+ await evaluate("document.querySelector('#update-net-seg [data-v=any]').click();1");
+ assert.equal(await evaluate("localStorage.getItem('seu_updateNet')"),'any','Update connection control still saves');
  await evaluate("document.getElementById('settings-sign-out-btn').click();1");await evaluate(wait(300));
  const dlg="document.getElementById('sign-out-confirm').open";
  assert.equal(await evaluate(dlg),true,'asks first');

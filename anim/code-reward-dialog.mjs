@@ -5,8 +5,7 @@ export function createCodeRewardDialog({doc=document,onClaimed=()=>{}}={}){
   el.setAttribute('aria-labelledby','code-reward-title');
   el.innerHTML=`<form method="dialog"><span class="crd-eyebrow">CODE REWARD</span><h2 id="code-reward-title">Your reward is ready</h2>
     <p class="crd-code" data-code></p><div class="crd-reward" data-coin-source><img src="icons/coin-v2.webp" alt=""><div><strong data-coins></strong><span>coins</span></div></div>
-    <p class="crd-note">Tap Claim to add these coins to your pouch.</p>
-    <label class="crd-test" hidden><input type="checkbox" data-repeat><span>Repeat THANKYOU on this device<small>Temporary testing option</small></span></label>
+    <label class="crd-test" hidden><input type="checkbox" data-repeat><span>Repeat THANKYOU on this device</span></label>
     <p class="crd-status" role="status" aria-live="polite"></p>
     <button type="button" class="crd-claim" data-claim>Claim</button><button type="button" class="crd-cancel" data-cancel>Not now</button></form>`;
   doc.body.append(el);

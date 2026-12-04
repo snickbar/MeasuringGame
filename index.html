@@ -5298,7 +5298,6 @@ if (location.protocol === "file:") {
         <label for="settings-name-input">Default name</label>
         <div class="settings-name-row"><input id="settings-name-input" placeholder="Your name" maxlength="12" readonly inputmode="none" autocomplete="off" aria-describedby="settings-name-status" /><button id="settings-name-edit" type="button" class="settings-cream-btn" aria-controls="settings-name-editor" aria-expanded="false">Edit</button></div>
         <span id="settings-name-status" class="settings-profile-hint" role="status" style="color:#b3261e"></span>
-        <span class="settings-profile-hint">Used when you start a new game.</span>
       </div>
     </div>
     <div id="settings-name-editor" hidden>
@@ -5321,7 +5320,6 @@ if (location.protocol === "file:") {
   <div class="settings-card" id="settings-account-card">
   <h3>Account</h3>
   <p id="settings-account-label" class="settings-account-label">Playing as a guest</p>
-  <p id="settings-account-hint" class="settings-account-hint">Saved on this device.</p>
   <button id="settings-sign-in-btn" type="button" class="settings-cream-btn google-account-btn" style="display:none;">
     <svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
     <span>Sign in with Google</span>
@@ -5345,7 +5343,7 @@ if (location.protocol === "file:") {
     </div>
     <div class="comfort-block"><div class="comfort-head">Animation</div>
       <div class="seg" id="motion-seg" role="radiogroup" aria-label="Animation"><button type="button" role="radio" data-v="auto" title="Follow device setting" aria-label="Follow device setting">Device</button><button type="button" role="radio" data-v="reduce">Reduced</button><button type="button" role="radio" data-v="full">Full</button></div>
-      <p class="seg-hint" id="motion-hint"></p></div>
+    </div>
     <div class="comfort-block"><div class="comfort-head">Menu text</div>
       <div class="seg" id="text-seg" role="radiogroup" aria-label="Menu text"><button type="button" role="radio" data-v="normal">Standard</button><button type="button" role="radio" data-v="large">Larger</button></div></div>
     <button id="settings-howto-btn" type="button" class="settings-nav-row" hidden><span>How to Play &amp; Tutorials<small>Rules, scoring, and power-ups</small></span></button>
@@ -5353,14 +5351,11 @@ if (location.protocol === "file:") {
   </div>
 
   <div class="settings-card" id="settings-presets-card">
-    <h3>Game Rules Presets</h3>
-    <p class="settings-profile-hint">Your favorite rules, ready for your next game.</p>
-    <button id="edit-preset-settings-btn" type="button" class="settings-nav-row"><span>Edit game rules<small>Timer, rounds and object choices</small></span></button>
+    <button id="edit-preset-settings-btn" type="button" class="settings-nav-row"><span>Game rules presets</span></button>
   </div>
 
   <div class="settings-card" id="settings-code-card">
     <h3>Redeem a code</h3>
-    <p class="settings-profile-hint">One use per account &middot; sign-in required</p>
     <div class="code-name-row"><input id="settings-code-input" placeholder="Enter code" maxlength="20" readonly inputmode="none" autocomplete="off" autocapitalize="characters" aria-label="Bonus code" /><button id="settings-code-btn" type="button" class="settings-cream-btn">Check code</button></div>
     <div id="settings-code-keys" class="custom-kbd" hidden></div>
     <p id="settings-code-status" class="settings-code-status" role="status"></p>
@@ -5369,19 +5364,20 @@ if (location.protocol === "file:") {
   <div class="settings-card" id="settings-support-card">
     <div class="settings-about-row"><h3>Support the game</h3>
     <button id="settings-tip-btn" type="button" class="settings-cream-btn"><img class="tip-jar-art" src="icons/tip-jar.webp" alt=""><span>Tip jar</span><img class="tip-heart-art" src="icons/reactions/heart.webp" alt=""></button></div>
-    <p class="settings-profile-hint settings-preset-hint">Enjoying Size Em Up? A tip keeps it growing and earns you a Supporter medal.</p>
   </div>
 
 
 
   <div class="settings-card" id="settings-about-card">
-    <div class="settings-about-row"><h3>About</h3>
+    <div class="settings-about-row"><h3>App info</h3>
     <button id="settings-privacy-btn" type="button">Privacy Policy</button></div>
-    <p class="settings-profile-hint settings-preset-hint">Size Em Up!</p>
     <p id="settings-version" class="settings-profile-hint settings-preset-hint" hidden></p>
+  </div>
+  <div class="settings-card" id="settings-updates-card" hidden>
+    <h3>Updates</h3>
     <div class="comfort-block" id="settings-update-net" hidden><div class="comfort-head">Download updates</div>
       <div class="seg" id="update-net-seg" role="radiogroup" aria-label="Download updates"><button type="button" role="radio" data-v="wifi">Wi-Fi only</button><button type="button" role="radio" data-v="any">Wi-Fi or mobile data</button></div>
-      <p class="seg-hint" id="update-net-hint"></p></div>
+    </div>
     <div id="settings-update-row" hidden>
       <button id="settings-update-btn" type="button" class="settings-cream-btn">Check for updates</button>
       <span id="settings-update-status" class="settings-profile-hint" role="status"></span>
@@ -11222,6 +11218,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return status;
         }
       });
+      playSound('star');
     } catch(err) { redeemSay(err.message||'Could not check the code. Try again.','bad'); }
     finally {redeemBusy=false;redeemBtnEl.disabled=false;}
   }
@@ -11246,9 +11243,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     homeAccountChip.setAttribute("aria-label", signedIn ? "Account: signed in as " + chipName + ". Open account settings" : "Account: playing as a guest. Open sign-in");
     toolbarSettingsBtn.classList.toggle("has-account-hint", !signedIn && !acctHintSeen());
     settingsSignInBtn.style.display = signedIn ? "none" : "flex";
-    document.getElementById("settings-account-label").textContent = signedIn ? "Signed in as " + (accountUser.displayName || accountUser.email || "Google player") : "Playing as a guest";
-    document.getElementById("settings-account-hint").textContent = signedIn ? "Connected with Google." : "Saved on this device. Sign in to sync.";
-    settingsSignOutBox.style.display = signedIn ? "grid" : "none";
+    document.getElementById("settings-account-label").hidden = signedIn;
+    settingsSignOutBox.style.display = signedIn ? "flex" : "none";
     settingsSignedInEmailEl.textContent = signedIn ? (accountUser.email || accountUser.displayName || "Google account") : "";
   }
   renderAccountUi();
@@ -13313,12 +13309,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function prefersReducedMotion(){const value=localStorage.getItem('mg_motion')||'auto';return value==='reduce'||(value==='auto'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
   function applyComfortSettings(){qReduceMotion=prefersReducedMotion();document.documentElement.dataset.motion=prefersReducedMotion()?'reduce':'full';document.documentElement.dataset.largeText=String(localStorage.getItem('mg_text')==='large');}
   applyComfortSettings();
-  const MOTION_HINTS={auto:"Follows your phone's own animation setting (the one in Accessibility).",reduce:"Skips the bouncing, counting-up and typed-out text so everything just appears. Calmer and a bit faster.",full:"Always plays every animation, even if your phone is set to reduce motion."};
   function renderComfortSegs(){
     const m=localStorage.getItem('mg_motion')||'auto', t=localStorage.getItem('mg_text')||'normal';
     document.querySelectorAll('#motion-seg button').forEach(b=>{const on=b.dataset.v===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));});
     document.querySelectorAll('#text-seg button').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));});
-    document.getElementById('motion-hint').textContent=MOTION_HINTS[m]||'';
   }
   renderComfortSegs();
   document.getElementById('motion-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;localStorage.setItem('mg_motion',b.dataset.v);applyComfortSettings();renderComfortSegs();});
@@ -28112,13 +28106,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }, 15000);
     })();
 
-    // ---- Settings > About > Check for updates ----
+    // ---- Settings > Updates > Check for updates ----
+    $('settings-updates-card').hidden = false;
     const netBlock = $("settings-update-net");
     function renderNet() {
       const wifi = wifiOnly();
       document.querySelectorAll("#update-net-seg button").forEach((b) => { const on = (b.dataset.v === "wifi") === wifi; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
-      const hint = $("update-net-hint");
-      if (hint) hint.textContent = wifi ? "New versions download in the background on Wi-Fi. Tap Check for updates to get one right now on any connection." : "New versions download in the background on any connection, including mobile data.";
     }
     if (netBlock) {
       netBlock.hidden = false; renderNet();

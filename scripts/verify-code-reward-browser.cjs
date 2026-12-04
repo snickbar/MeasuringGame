@@ -5,9 +5,10 @@ vm.runInNewContext(old.slice(old.indexOf('const dbStub='),old.indexOf('let check
 let {dbStub,authStub,injected}=scope.parts;
 dbStub=dbStub.replace('export async function update(r,v){',`export async function update(r,v){const rewardWrite=Object.keys(v).some(k=>k.startsWith('redeemedCodes'));if(rewardWrite&&window.__failCodeSave){window.__failCodeSave=false;throw Error('offline')}if(rewardWrite&&window.__loseCodeReply){window.__loseCodeReply=false;for(const[k,x]of Object.entries(v))put(r.p+'/'+k,x);notify(r.p);throw Error('reply lost')}`);
 const extra=String.raw`
+window.__codeSounds=[];const originalCodeSound=playSound;playSound=kind=>{window.__codeSounds.push(kind);originalCodeSound(kind);};
 window.__codes={
  ready:()=>!!myProfile.stats?.gamesPlayed,
- setup:async()=>{accountUser={uid:'code-tester',email:'player@example.test'};localStorage.removeItem(repeatCodeKey(accountUser.uid));await update(ref(db,'profiles/'+deviceId),{coins:1000,redeemedCodes:{THANKYOU:1}});openOverlay(settingsScreen);document.getElementById('settings-account-label').textContent='Signed in as Player';document.getElementById('settings-account-hint').textContent='Connected with Google.';document.getElementById('settings-signed-in-box').style.display='grid';document.getElementById('settings-signed-in-email').textContent='player@example.test';},
+ setup:async()=>{accountUser={uid:'code-tester',email:'player@example.test'};localStorage.removeItem(repeatCodeKey(accountUser.uid));await update(ref(db,'profiles/'+deviceId),{coins:1000,redeemedCodes:{THANKYOU:1}});openOverlay(settingsScreen);document.getElementById('settings-account-label').hidden=true;document.getElementById('settings-signed-in-box').style.display='flex';document.getElementById('settings-signed-in-email-text').textContent='player@example.test';},
  check:async code=>{redeemInputEl.value=code;await redeemCode();},
  coins:()=>__fakeDB.read('profiles/'+deviceId).coins,
  signed:yes=>{accountUser=yes?{uid:'code-tester',email:'player@example.test'}:null;},
@@ -22,7 +23,12 @@ runFixture({html,widths:[320,390,412],height:740,out:'output/settings-code-revie
  await evaluate("for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('install-banner').style.display='none';__codes.setup()");await wait(200);
  if(width===390){await screenshot('settings-current-top.png');console.log('Settings card dimensions',await evaluate("[...document.querySelectorAll('#settings-screen>.settings-card')].map(e=>({id:e.id,height:Math.round(e.getBoundingClientRect().height)}))"));}
  assert(await evaluate("document.getElementById('settings-screen').lastElementChild.id==='settings-debug-card'"),'Debug is last');
+ assert(await evaluate("(()=>{const b=document.getElementById('settings-sign-out-btn'),r=b.getBoundingClientRect();return b.checkVisibility()&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&!b.closest('details')})()"),'Sign out stays directly visible and fits');
+ assert(await evaluate("document.querySelector('#settings-about-card h3').textContent==='App info'&&document.querySelector('#settings-updates-card h3').textContent==='Updates'&&!document.querySelector('#settings-about-card #settings-update-btn')"),'App info and Updates are separate');
+ await evaluate("window.__codeSounds=[];__codes.check('WRONG')");
+ assert.equal(await evaluate("window.__codeSounds.filter(x=>x==='star').length"),0,'Invalid code has no success sound');
  await evaluate("__codes.check('thank-you')");
+ assert.equal(await evaluate("window.__codeSounds.filter(x=>x==='star').length"),1,'Valid preview plays one success chime before any claim');
  assert(await evaluate("document.getElementById('code-reward-dialog').open"),'Used THANKYOU can preview its temporary test option');
  assert.equal(await evaluate('__codes.coins()'),1000,'Preview does not award coins');
  assert(await evaluate("document.querySelector('#code-reward-dialog [data-claim]').disabled"),'Used code cannot claim without opting in');

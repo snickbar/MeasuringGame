@@ -8,11 +8,9 @@
 #code-reward-dialog .crd-reward img{width:66px;height:66px;object-fit:contain}
 #code-reward-dialog .crd-reward strong{display:block;font:700 clamp(30px,10vw,43px)/1 Fredoka,sans-serif;color:#17130e}
 #code-reward-dialog .crd-reward span{display:block;margin-top:4px;font:500 17px Fredoka,sans-serif}
-#code-reward-dialog .crd-note{margin:0;font:400 15px/1.35 Fredoka,sans-serif}
 #code-reward-dialog .crd-test{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #c6c5b5;border-radius:12px;text-align:left;font:500 13px/1.25 Fredoka,sans-serif;background:#ffffff80}
 #code-reward-dialog .crd-test[hidden]{display:none}
 #code-reward-dialog .crd-test input{flex:none;width:22px;height:22px;margin:0;accent-color:#56852c}
-#code-reward-dialog .crd-test small{display:block;font-size:12px;margin-top:3px}
 #code-reward-dialog .crd-status{margin:0;font:500 13px/1.35 Fredoka,sans-serif;color:#982820}
 #code-reward-dialog .crd-status:empty{display:none}
 #code-reward-dialog :is(.crd-claim,.crd-cancel){box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:10px;border:2px solid #416723;border-image:none;border-radius:14px;background:linear-gradient(#a9d86b,#79ad3c);box-shadow:0 3px 0 #416723;color:#15230d;text-shadow:none;font:700 19px/1.1 Fredoka,sans-serif}
