@@ -32,6 +32,7 @@ A huge hodgepodge of every game mode, one question after another, getting harder
 - **Running out of time** counts as a miss, which ends the run.
 - **Faster Lock it in**: a small speed bonus (coins or a tiebreak number), nothing that makes slow play feel punished.
 - **Timer feel:** a big ring or bar around the question; the last 3 seconds pulse with a tick. (The reel/clink and entry sounds can be reused.)
+- **Ballpark (from the Mayhem brainstorm):** an answer style where you tap a size bucket (about 10, about 100, about 1,000...) instead of typing. Owner: "sounds better for our rapid fire game". Needs its own input screen and scoring.
 - **Extra mini-modes that fit 10 seconds:** Order Up (drag 3 objects smallest to largest), True/False claim ("A is bigger than 3 B's"), Odd One Out (which of 4 is a different size class), a slider estimate, a Spot On bonus round (exact answer worth a bonus).
 - **Themed stretches:** every 10 rounds a short themed segment (a World's objects, a month's pack) with a banner, no extra downtime.
 - **Records:** personal best rounds-passed shown on the intro page (personal only, like Which Is Bigger), optional "continue with an ad" revive for solo modes only.
@@ -77,16 +78,20 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 - **Maker reward without points:** after the reveal, players tap a reaction for the funniest/hardest pair; the maker collects "Mischief" as a stat or award, not score.
 - **The wheel:** reuse the reel sounds (rolling tick, clink on landing) for the spin; the wheel lands first, then the maker picks with the rule in mind (about 3 seconds of spin plus the maker's 10 seconds).
 - **Round 3 (Finale) ideas:** a wacky Mayhem rule combined with extra weight, for example the wheel spins once more for the final question, or the question stacks two rules; points worth double or triple since it is the last question; the maker for it is nobody (the game picks the pair, or the wheel picks a pair of silly-sized objects). Show the three rounds as a small progress marker (1 Pick, 2 Mayhem, 3 Finale).
-- **Mayhem rules (owner's feedback December 4):**
-  - **Odd Couple:** the 6 boxes are dealt as two groups of 3: group 1 holds small things, group 2 holds big things (very different sizes). The maker picks one from each group. KEEP.
-  - **Twin Peaks:** the same two groups of 3, but both groups hold things of a similar size, and the maker picks one from each. KEEP.
-  - **Double Stack:** two stacked objects together form the big object (the maker picks 3 boxes). KEEP.
-  - **Triple Trouble:** three objects in one question, for example how many A fit along B plus C. KEEP.
-  - **Mystery Stack:** one object is hidden. To keep it fair: show it as a silhouette with a one-word clue, and show it in full at the reveal. KEEP.
-  - **Giants Only / Tiny Town:** all 6 boxes are dealt from the biggest things (or the smallest), so the maker can only make a giants-vs-giants or tiny-vs-tiny question. The owner did not follow this one; undecided.
-  - **Flip:** the question asked the other way round (how many buses long is an ant). CUT: the answer would be a tiny fraction, which is hard for casual players.
-  - **Double Time, Jackpot, Sudden Death:** CUT (they do not fit this mode; the Finale already has double points).
-- **Two kinds of rule (helps the Finale's two rules):** "deal rules" change which 6 boxes the maker gets and how they are grouped (Odd Couple, Twin Peaks, Giants/Tiny); "question twists" change the question itself (Double Stack, Triple Trouble, Mystery Stack). The Finale can pair one deal rule with one twist, so two rules never clash. Only 3 twists exist so far; more would help.
+- **Mayhem rules (current list, December 4):**
+  - Two kinds. **Deal rules** change which 6 boxes the maker gets; **question twists** change the question itself. The Finale pairs one of each so two rules never clash.
+  - Deal rules:
+    - **Odd Couple:** the 6 boxes are two groups of 3, small things vs big things (very different sizes); the maker picks one from each.
+    - **Twin Peaks:** two groups of 3 of a similar size; the maker picks one from each.
+    - **Same Family:** all 6 boxes come from one family (animals, food, buildings...). The current month's pack counts as one of the families ("Monthly Mix" is not a separate rule). Owner: fine to keep, not super interesting.
+    - **Mix Tape:** the 6 boxes come from 6 different worlds. Owner: fine to keep, not super interesting.
+  - Question twists:
+    - **Double Stack:** two stacked objects together form the big object (the maker picks 3 boxes).
+    - **Triple Trouble:** three objects in one question, for example how many A fit along B plus C.
+    - **Mystery Stack:** one object is hidden: shown as a silhouette with a one-word clue, in full at the reveal.
+    - **Shrink Ray / Growth Ray:** a ray gun zaps one object and a label shows a clean factor: quarter size, half size, double size and so on. No odd factors like 3.4x. Players adjust their answer by it.
+    - **Multiples:** the big object appears 2 to 5 times in a row (suggested; the owner has not said yet whether they like it).
+  - **Cut:** Lucky Dip (blind pick), Bite, Two Heads, Flip, Giants/Tiny Town, Double Time, Jackpot, Sudden Death. **Ballpark** (pick a size bucket instead of typing) was moved to Rapid Fire as an answer style.
 - **Pacing with the wheel:** wheel spin, maker picks, then it flows like Classic. If the wheel is too slow, show it only on the first mayhem round of each lap.
 
 ### Open
