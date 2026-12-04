@@ -90,8 +90,7 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
     - **Triple Trouble:** three objects in one question, for example how many A fit along B plus C.
     - **Mystery Stack:** one object is hidden: shown as a silhouette with a one-word clue, in full at the reveal.
     - **Shrink Ray / Growth Ray:** a ray gun zaps one object and a label shows a clean factor: quarter size, half size, double size and so on. No odd factors like 3.4x. Players adjust their answer by it.
-    - **Multiples:** the big object appears 2 to 5 times in a row (suggested; the owner has not said yet whether they like it).
-  - **Cut:** Lucky Dip (blind pick), Bite, Two Heads, Flip, Giants/Tiny Town, Double Time, Jackpot, Sudden Death. **Ballpark** (pick a size bucket instead of typing) was moved to Rapid Fire as an answer style.
+  - **Cut:** Multiples (owner: doesn't really like it), Lucky Dip (blind pick), Bite, Two Heads, Flip, Giants/Tiny Town, Double Time, Jackpot, Sudden Death. **Ballpark** (pick a size bucket instead of typing) was moved to Rapid Fire as an answer style.
 - **Pacing with the wheel:** wheel spin, maker picks, then it flows like Classic. If the wheel is too slow, show it only on the first mayhem round of each lap.
 
 ### Open
