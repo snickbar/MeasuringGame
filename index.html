@@ -14092,16 +14092,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const soloScoreReaction = (acc) => acc >= 90 ? "cheer" : acc >= 60 ? "pleased" : acc >= 40 ? "puzzled" : "deflated";
   function soloScoreMascotHtml(art, reaction, { animate = true, sunriseStep = null, foreground = "", gesture = null } = {}) {
     const sunrise = sunriseStep !== null;
-    if (!sunrise) { // the Monthly squirrel: his own pictures, and after every guess he tosses an acorn in a way that fits the outcome (thumbs-up toss, low toss, cheer)
-      return `<div class="solo-score-mascot mo-squirrel solo-score-${reaction}${animate ? " solo-score-animate" : ""}${gesture ? " mo-acorn-gesture" : ""}" aria-hidden="true">
-      <span class="solo-score-pose">
-        <img class="solo-score-ready" src="anim/mode-mascots/${art.ready}" alt="" draggable="false">
-        <img class="solo-score-reaction" src="anim/mode-mascots/${gesture?.hold ?? art[reaction]}" alt="" draggable="false">
-        ${gesture ? `<img class="mo-gesture-release" src="anim/mode-mascots/${gesture.release}" alt="" draggable="false">
-        <img class="mo-gesture-rest" src="anim/mode-mascots/${art[reaction]}" alt="" draggable="false">` : ""}
-      </span>
-      ${foreground}
-    </div>`;
+    if (!sunrise) {
+      const key = [mo?.key, mo?.level, mo?.guesses?.length, reaction, gesture ? 'toss' : 'final'].join(':');
+      return `<div class="solo-score-mascot mo-squirrel solo-score-${reaction}${animate ? ' solo-score-animate' : ''}${gesture ? ' mo-acorn-gesture' : ''}" aria-hidden="true">
+        <span class="solo-score-pose">${mascotMarkup('monthlyrefined',reaction,{key,still:!animate||prefersReducedMotion()})}</span>${foreground}
+      </div>`;
     }
     const id = 'rooster', mood = reaction === 'cheer' || reaction === 'pleased' ? 'win' : reaction === 'deflated' ? 'lose' : 'soso';
     const key = daily?.date + ':' + sunriseStep;

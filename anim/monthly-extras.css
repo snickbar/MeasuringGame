@@ -33,6 +33,7 @@ html[data-motion=reduce] :is(.mc-squirrel-walk,.mc-squirrel-walk img){animation:
     linear-gradient(#eaf5c9 0 69%,#c3dc91 70%,#a8cb77 100%);
 }
 .mo-squirrel .solo-score-pose{left:3%;right:31%}
+.mo-squirrel .solo-score-pose>.mp-sprite{left:50%;bottom:0;width:auto;height:112%;aspect-ratio:1;transform:translateX(-50%)}
 .mo-acorn-gesture{
   --mo-gesture-hold-at:1.08s;--mo-gesture-release-at:1.54s;--mo-gesture-flight:.44s;
   --mo-gesture-settle-at:calc(var(--mo-gesture-release-at) + var(--mo-gesture-flight));

@@ -10,22 +10,24 @@ const REACTIONS = {
   lose: [["lose-slump", 7], ["lose-spring", 7], ["lose-sink", 5]],
 };
 const IDLE = ["idle", 1]; // him standing with a small smile, fists on his hips (the still pose, used for reduced motion)
-// While he waits he plays a little story of hand-drawn poses from one 12-pose sheet (quick-robot-idle-sheet.webp), then starts over.
+// While he waits he plays a quiet story from one registered 20-frame sheet, then starts over.
 // [pose, how long it is held in ms]. Poses: 0 rest, 1 glance left, 2 glance right, 3 blink, 4 whistle lift, 5 whistle polish, 6 antenna left,
-// 7 antenna right, 8 arms left + foot tap, 9 arms right + foot tap, 10 small hop, 11 watches the papers.
+// 7 antenna right, 11 watches the papers. Frames 12–19 connect the whistle and antenna gestures.
+// Old wave/hop endpoints 8–10 remain in source but are not played without proper transitions.
 export const IDLE_STORY = [
   [0, 1800], [3, 160], [0, 1100], [1, 750], [0, 250], [2, 750], [0, 1300], [3, 160], [0, 700],
-  [6, 420], [7, 420], [6, 420], [7, 420], [0, 1400],
-  [4, 900], [5, 1100], [4, 500], [0, 1500],
+  [16,120],[17,120],[6,420],[17,120],[16,120],[0,650],
+  [18,120],[19,120],[7,420],[19,120],[18,120],[0,1400],
+  [12,120],[13,120],[4,650],[14,120],[15,120],[5,1100],
+  [15,120],[14,120],[4,300],[13,120],[12,120],[0,1500],
   [11, 1700], [0, 900],
-  [8, 330], [9, 330], [8, 330], [9, 330], [0, 1100],
-  [10, 520], [0, 1600],
+  [3,160],[0,1600],
 ];
-const IDLE_SHEET = ["idle-sheet", 12];
+const IDLE_SHEET = ["idle-sheet", 20];
 const FRAME_MS = 125;
 // The last drawn cells return towards rest. Reduced motion holds the outcome itself.
 export const robotStillFrame = frames => frames === 5 ? 3 : frames === 7 ? 4 : 6;
-const ART = (id) => id === "idle-sheet" ? "anim/mode-mascots/quick-robot-idle-sheet.webp" : `anim/mode-mascots/quick-robot-react-${id}.webp`;
+const ART = (id) => id === "idle-sheet" ? "anim/mode-mascots/quick-robot-idle-v2.webp" : `anim/mode-mascots/quick-robot-react-${id}.webp`;
 
 // What the robot says about YOUR guess on the round summary (Quick is a single-player game), by accuracy.
 export const ROBOT_SAYINGS = [

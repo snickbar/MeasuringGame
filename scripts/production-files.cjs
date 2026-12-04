@@ -9,6 +9,7 @@ const DEV_DIRS=['anim/sound-options/','anim/sound-suspense/','anim/artwork-candi
 const UNUSED_SCENERY=new Set(['anim/scenery/indoor-wall.png','anim/scenery/kitchen.png','anim/scenery/wall-picture.png']);
 // Retired versions stay available to artists in the repository, but never enter installs or updates.
 const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
+const RETIRED_MASCOT_ART=new Set(['anim/mode-mascots/quick-robot-idle-sheet.webp']);
 // Superseded pose banks stay in source; only the active drawings ship.
 const RETIRED_HOME_POSES=new Set(['anim/home-art/stories/picnic-basket-v2.webp','anim/home-art/plate-holiday-seasons-v1.webp','anim/home-art/plate-holiday-mix.webp','anim/home-art/top/dragon-wings.webp','anim/home-art/top/dragon-eyes-open.webp',...Array.from({length:4},(_,i)=>`anim/home-art/top/dragon-fx0-${i}.webp`),...Array.from({length:3},(_,i)=>`anim/home-art/top/dragon-fx1-${i}.webp`),'anim/home-art/stories/kitchen-freezer-interior-v1.webp',...Array.from({length:4},(_,i)=>`anim/home-art/top/house-fx0-${i}.webp`),...['bowl','lid-outer','lid-inner'].map(n=>`anim/home-art/stories/beach-oyster-${n}-v3.webp`),...['bowl','lid-outer','lid-inner'].map(n=>`anim/home-art/stories/beach-oyster-${n}-v1.webp`),'anim/home-art/refined/layers-blocks.webp','anim/home-art/top/games-top-slice.webp','anim/home-art/top/sunflower-wings.webp','anim/home-art/stories/garden-snail-v1.webp','anim/home-art/stories/garden-lady-body-v2.webp',...Array.from({length:8},(_,i)=>`anim/home-art/stories/lighthouse-chest-v3-${i}.webp`),
  ...Array.from({length:14},(_,i)=>`anim/home-art/home-birds-bugs/flamingo-wing-v3-${i}.webp`),
@@ -22,7 +23,7 @@ const SOUNDS=new Set([...runtimeTexts.join('\n').matchAll(/["'`](sfx\/[\w./-]+)[
 function include(relative){
  const p=relative.replaceAll('\\','/');
  if(p==='anim/fonts/OFL.txt')return true; // Redistributed fonts retain their license.
- if(DEV_DIRS.some(d=>p.startsWith(d))||UNUSED_SCENERY.has(p)||RETIRED_ART.has(p)||RETIRED_HOME_POSES.has(p)||isDevModule(p))return false;
+ if(DEV_DIRS.some(d=>p.startsWith(d))||UNUSED_SCENERY.has(p)||RETIRED_ART.has(p)||RETIRED_HOME_POSES.has(p)||RETIRED_MASCOT_ART.has(p)||isDevModule(p))return false;
  if(p.startsWith('anim/')&&/\.(?:html|json|md|txt)$/.test(p))return false;
  if(p.startsWith('sfx/')&&!SOUNDS.has(p))return false;
  return !/\.(?:md|txt)$/.test(p);
