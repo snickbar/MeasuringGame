@@ -1482,6 +1482,9 @@ export function createStackAnimation(container, options = {}) {
     const smLean = leanFor(unit, flipFacing);
     const bigLying = bigLean ? lyingSprite(target, !flipFacing, bigLean) : null;
     const smLying = smLean ? lyingSprite(unit, flipFacing, smLean) : null;
+    // What the page needs to time the arrival sound to the picture: the size and distance each object's walk-in was last drawn with.
+    const entryMeasure = {};
+    const poseOf = (who, kind, u, o) => { entryMeasure[who] = { thick: o.thick, dist: o.dist }; return entryPose(kind, u, o); };
     const bigKind = motionFor(target, !flipFacing, bigLean);
     const smKind = motionFor(unit, flipFacing, smLean);
     const dark = !!theme.dark;
@@ -1552,12 +1555,12 @@ export function createStackAnimation(container, options = {}) {
     // ---- Sound cues: moments on the timeline where a sound belongs. The engine only announces
     // them (opts.onCue); the page decides what to play. ----
     const cues = [];
-    cues.push({ t: 0.05, name: 'swipe', vol: 0.5, rate: 1, kind: bigKind, dur: (bigLean ? BIG_WALK + BIG_LEAN : BIG_S) * PLAYBACK_TIME_SCALE });          // the big one arrives (the page may play its way of travelling instead of the swipe)
+    cues.push({ t: 0.05, name: 'swipe', vol: 0.5, rate: 1, kind: bigKind, who: 'big', ahead: 0.05 * PLAYBACK_TIME_SCALE, dur: (bigLean ? BIG_WALK : BIG_S) * PLAYBACK_TIME_SCALE });          // the big one arrives (the page may play its way of travelling instead of the swipe)
     cues.push({ t: tZ0, name: 'swipe', vol: 0.35, rate: 1.25 });                      // camera zooms in
     for (let i = 0; i < nHop; i++) {                                                  // each hop lands
       cues.push({ t: starts[i] + durs[i], name: 'tap', vol: 0.45, rate: 0.9 + 0.5 * (i / Math.max(1, nHop - 1)) });
     }
-    if (smKind !== 'slide') cues.push({ t: starts[0] + 0.02, name: 'entry', vol: 0.4, rate: 1, kind: smKind, dur: durs[0] * PLAYBACK_TIME_SCALE });   // the first small one comes in its own way
+    if (smKind !== 'slide') cues.push({ t: starts[0] + 0.02, name: 'entry', vol: 0.4, rate: 1, kind: smKind, who: 'small', ahead: 0.02 * PLAYBACK_TIME_SCALE, dur: (smLean ? SM_WALK : durs[0]) * PLAYBACK_TIME_SCALE });   // the first small one comes in its own way
     if (M >= 1) {                                                                     // the stream
       // Copies keep clicking one by one; the fast ticking only joins for big answers, partway through.
       const fastOn = R >= FAST_TICK_MIN;
@@ -1920,7 +1923,7 @@ export function createStackAnimation(container, options = {}) {
         const restLeft = cw ? p0 - sc * L : p0;
         const d0 = (W - restLeft) / zl + 2;
         const wu = clamp(t / BIG_WALK, 0, 1);
-        const ep = entryPose(bigKind, wu, { thick: T, dist: d0, dir: -1 });
+        const ep = poseOf('big', bigKind, wu, { thick: T, dist: d0, dir: -1 });
         const d = d0 * (1 - ep.p);
         const lift = ep.lift;
         const footprint = sc * (L * Math.cos(ang) + T * Math.sin(ang));
@@ -1938,7 +1941,7 @@ export function createStackAnimation(container, options = {}) {
       } else {
         // Objects that already stand upright just hop in from the right.
         const hu = bigLean ? 1 : clamp(t / BIG_S, 0, 1);
-        const ep = bigLean ? null : entryPose(bigKind, hu, { thick: bw, dist: 0, dir: -1 });
+        const ep = bigLean ? null : poseOf('big', bigKind, hu, { thick: bw, dist: 0, dir: -1 });
         const slide = ep ? (1 - ep.p) * (W - bigX + 30) : 0;
         const hop = ep ? ep.lift : 0;
         shadow(bx + slide + bw / 2, sy0 + 2, bw * .95, clamp(bw * .07, 3, 10), .36 / (1 + hop / 12));
@@ -2019,7 +2022,7 @@ export function createStackAnimation(container, options = {}) {
           const wu = clamp(local / SM_WALK, 0, 1);
           const u = clamp((local - SM_WALK) / SM_LEAN, 0, 1);
           const d0 = -(cw ? pvx : pvx + Ls) - 2;
-          const ep = entryPose(smKind, wu, { thick: wcol, dist: Math.abs(d0), dir: 1 });
+          const ep = poseOf('small', smKind, wu, { thick: wcol, dist: Math.abs(d0), dir: 1 });
           const d = d0 * (1 - ep.p);
           const lift = ep.lift;
           // One that lies to the right of its pivot would sprawl over the big object: slide it
@@ -2049,7 +2052,7 @@ export function createStackAnimation(container, options = {}) {
         // Later copies keep the established stacking hops and landing times.
         let ep = null;
         if (i === 0 && !smLean && smKind !== 'slide') {
-          ep = entryPose(smKind, clamp((t - starts[i]) / durs[i], 0, 1), { thick: wcol, dist: dHop, dir: 1 });
+          ep = poseOf('small', smKind, clamp((t - starts[i]) / durs[i], 0, 1), { thick: wcol, dist: dHop, dir: 1 });
           h.y = -ep.lift;
           if (!['walk', 'drive', 'fly', 'sail'].includes(smKind)) { h.x = 1 - ep.p; h.sx = ep.sx; h.sy = ep.sy; }
         }
@@ -2129,6 +2132,7 @@ export function createStackAnimation(container, options = {}) {
 
     return {
       unit, target, R, fast, stageH, width: W, scenery,
+      entryMeasure,
       getFraming(seconds) { const t = clamp(seconds / PLAYBACK_TIME_SCALE, 0, tEnd), cam = cameraAt(t);
         const zoom = 1 + (finaleScale - 1) * pullbackEase(t);
         const stackX = W / 2 + (cam.sx0 - W / 2) * zoom;
@@ -2168,6 +2172,8 @@ export function createStackAnimation(container, options = {}) {
   }
 
   function buildCompareScene(first, second, hMax, minStageH, kit) {
+    const entryMeasure = {};   // the size and distance the second object's walk-in was last drawn with (the page times its arrival sound to it)
+    const poseOf = (who, kind, u, o) => { entryMeasure[who] = { thick: o.thick, dist: o.dist }; return entryPose(kind, u, o); };
     const firstIsBig = first.mm >= second.mm;
     const big = firstIsBig ? first : second, small = firstIsBig ? second : first;
     const r = Math.min(1, small.mm / big.mm);
@@ -2230,10 +2236,10 @@ export function createStackAnimation(container, options = {}) {
     const tEnd = tZ1 + CMP_END;
 
     const cues = [
-      { t: 0.05, name: 'swipe', vol: 0.5, rate: 1, kind: firstIsBig ? bigKind : smKind, dur: CMP_DROP * PLAYBACK_TIME_SCALE },
+      { t: 0.05, name: 'swipe', vol: 0.5, rate: 1 },
       { t: tDrop, name: 'tap', vol: 0.6, rate: 0.8 },
       { t: tZ0, name: 'swipe', vol: 0.35, rate: 1.25 },
-      ...(sKind !== 'slide' ? [{ t: tE0, name: 'entry', vol: 0.4, rate: 1, kind: sKind, dur: (tE1 - tE0) * PLAYBACK_TIME_SCALE }] : []),
+      ...(sKind !== 'slide' ? [{ t: tE0, name: 'entry', vol: 0.4, rate: 1, kind: sKind, who: 'second', dur: (sLean ? 0.68 : 1) * (tE1 - tE0) * PLAYBACK_TIME_SCALE }] : []),
       { t: tE1, name: 'tap', vol: 0.5, rate: 1 },
       { t: tEnd, name: 'reveal', vol: 0.5, rate: 1 },
     ];
@@ -2336,7 +2342,7 @@ export function createStackAnimation(container, options = {}) {
           let off = 0;
           if (secondOnRight) off = cw ? Math.max(0, pickedR + 4 - (pvx0 - reach)) : Math.min(0, W - 4 - (pvx0 + reach));
           else off = cw ? Math.max(0, 4 - (pvx0 - reach)) : Math.min(0, pickedL - 4 - (pvx0 + reach));
-          const ep = entryPose(sKind, wu, { thick: T, dist, dir: -dir });
+          const ep = poseOf('second', sKind, wu, { thick: T, dist, dir: -dir });
           const d = dir * (dist + L) * (1 - ep.p);
           const lift = ep.lift;
           const pvx = pvx0 + off + d;
@@ -2353,7 +2359,7 @@ export function createStackAnimation(container, options = {}) {
         const hop = hopAt(f);
         let lift = -hop.y, rot = 0, hsx = hop.sx, hsy = hop.sy, hx = hop.x;
         if (sKind !== 'slide') {
-          const ep = entryPose(sKind, f, { thick: w, dist, dir: secondOnRight ? -1 : 1 });
+          const ep = poseOf('second', sKind, f, { thick: w, dist, dir: secondOnRight ? -1 : 1 });
           lift = ep.lift; rot = ep.rot; hsx = ep.sx; hsy = ep.sy;
           if (!['walk', 'drive', 'fly', 'sail'].includes(sKind)) hx = 1 - ep.p;
         }
@@ -2396,7 +2402,7 @@ export function createStackAnimation(container, options = {}) {
     }
 
     return {
-      first, second, big, small, ratio: 1 / r, stageH, width: W, scenery,
+      first, second, big, small, ratio: 1 / r, stageH, width: W, scenery, entryMeasure,
       duration: tEnd * PLAYBACK_TIME_SCALE,
       cues: cues.map(cue => ({ ...cue, t: cue.t * PLAYBACK_TIME_SCALE })),
       impactAt: tDrop * PLAYBACK_TIME_SCALE,   // the moment the picked object slams down
@@ -2436,7 +2442,8 @@ export function createStackAnimation(container, options = {}) {
       // (a late joiner, a throttled tab) are skipped rather than played in a burst.
       while (cueAt < cues.length && cues[cueAt].t <= t) {
         const c = cues[cueAt++];
-        if (opts.onCue && t - c.t < 0.3) opts.onCue(c);
+        const m = c.who && scene.entryMeasure && scene.entryMeasure[c.who];
+        if (opts.onCue && t - c.t < 0.3) opts.onCue(m ? { ...c, thick: m.thick, dist: m.dist, late: t - c.t } : c);
       }
       if (t < scene.duration) raf = requestAnimationFrame(frame);
       else {

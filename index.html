@@ -5942,6 +5942,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { questionClockPending, questionReadyToken, beginQuestionClock, boardReadingMs } from "./anim/question-clock.mjs";
   import { botDecisionScope, commitBotDecision } from "./anim/bot-decisions.mjs";
   import { runFlairScene, faceSide, faceFree } from "./anim/flair-scenes.mjs";
+  import { entrySoundPlan, playEntrySound } from "./anim/entry-sound.mjs";
   import { personalityFor, shapeGuess, shapeRatio, shapeDelay, shapeConfidence, shapeMiss, PERSONALITY_UNLOCK_ROUNDS } from "./anim/bot-personalities.mjs";
   import { factFor } from "./anim/avatar-facts.mjs";
   import { colorChoices, colorHue, recoloredAvatar, makeRecoloredAvatar, colorKey, randomStickerSpot } from "./anim/avatar-colors.mjs";
@@ -22147,26 +22148,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       animAudioInit();
       if (!animAudio) return;
       if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
-      // An arrival tagged with how the object travels plays that sound (the swipe stays for a plain slide, or if the sound has not loaded).
-      const entryBuf = cue.kind && animAudio.bufs["entry-" + cue.kind];
-      if (cue.name === "entry" && !entryBuf) return;
-      const buf = entryBuf || animAudio.bufs[cue.name];
+      // An arrival tagged with how the object travels is played from the object's own motion (see anim/entry-sound.mjs); a plain slide keeps the swipe.
+      if (cue.kind && cue.kind !== "slide" && cue.dur > 0) {
+        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0));
+        return;
+      }
+      if (cue.name === "entry") return;
+      const buf = animAudio.bufs[cue.name];
       if (!buf) return;
       const ctx = animAudio.ctx;
       const src = audioLifecycle.source(ctx.createBufferSource());
       src.buffer = buf;
       src.playbackRate.value = cue.rate || 1;
       const g = ctx.createGain();
-      const level = cue.vol * (entryBuf ? (ENTRY_SOUND_GAIN[cue.kind] || 1) : 1);
-      g.gain.value = level;
+      g.gain.value = cue.vol;
       src.connect(g);
       g.connect(ctx.destination);
-      const now = ctx.currentTime;
-      // A way of travelling plays for as long as the object is still on its way, easing out as it arrives.
-      const ride = entryBuf && cue.dur > 0 ? Math.min(cue.dur, entryBuf.duration) : 0;
-      if (ride) { g.gain.setValueAtTime(level, now + Math.max(0, ride - Math.min(.45, ride * .4))); g.gain.linearRampToValueAtTime(0, now + ride); }
       src.start();
-      src.stop(now + (ride || 1));   // the click files carry a long silent tail; don't keep them alive
+      src.stop(ctx.currentTime + 1);   // the click files carry a long silent tail; don't keep them alive
     } catch (e) { /* sound is never worth breaking the round */ }
   }
   async function getAnimCtl() {
@@ -27002,12 +27001,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     tick: "sfx/crisp/tick.flac",
     cardflip: "sfx/cardflip.mp3",
     zoomback: "sfx/crisp/anim-zoomback.flac",
-    // One soft sound for each way an object can come in on the measuring screen ("slide" keeps the swipe). The animation tags its arrival cues with the kind.
-    // (written out one by one so the build, which only ships sounds it can find by name, includes them)
-    "entry-walk": "sfx/ui/entry-walk.flac", "entry-drive": "sfx/ui/entry-drive.flac", "entry-fly": "sfx/ui/entry-fly.flac", "entry-sail": "sfx/ui/entry-sail.flac", "entry-roll": "sfx/ui/entry-roll.flac", "entry-bounce": "sfx/ui/entry-bounce.flac", "entry-scoot": "sfx/ui/entry-scoot.flac", "entry-waddle": "sfx/ui/entry-waddle.flac", "entry-skitter": "sfx/ui/entry-skitter.flac", "entry-skid": "sfx/ui/entry-skid.flac", "entry-flap": "sfx/ui/entry-flap.flac", "entry-tumble": "sfx/ui/entry-tumble.flac", "entry-swim": "sfx/ui/entry-swim.flac",
+    // Short one-off sounds for the measuring-screen arrivals. anim/entry-sound.mjs places each one at the moment the object does the thing
+    // (a foot lands, a ball comes down, it squashes before a scoot). Written out one by one so the build, which only ships sounds it can find by name, includes them.
+    "entry-hit-step": "sfx/ui/entry-hit-step.flac", "entry-hit-thud": "sfx/ui/entry-hit-thud.flac", "entry-hit-tap": "sfx/ui/entry-hit-tap.flac",
+    "entry-hit-squish": "sfx/ui/entry-hit-squish.flac", "entry-hit-whoosh": "sfx/ui/entry-hit-whoosh.flac", "entry-hit-creak": "sfx/ui/entry-hit-creak.flac",
+    "entry-hit-bubble": "sfx/ui/entry-hit-bubble.flac", "entry-hit-waddle": "sfx/ui/entry-hit-waddle.flac", "entry-hit-clack": "sfx/ui/entry-hit-clack.flac",
   };
-  // Relative loudness of those sounds (they were made at the same peak, so the louder-sounding ones come down).
-  const ENTRY_SOUND_GAIN = { walk: 1.05, drive: 0.45, fly: 1, sail: 1, roll: 0.9, bounce: 1.1, scoot: 1.1, waddle: 1, skitter: 1.8, skid: 1.05, flap: 0.9, tumble: 1, swim: 1 };
   // Reviewed clips use the same gain as the comparison page. Kept cues retain their original mix.
   const SFX_VOLUME = {
     "particle-pop": .85,

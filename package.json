@@ -79,7 +79,8 @@
     "test:no-walls": "set PLAY_LAYOUT_WALLS=1&& set PLAY_LAYOUT_SIZES=[[320,650],[360,640],[390,780],[412,915]]&& node scripts/verify-play-layout-browser.cjs",
     "test:supporter-pass": "node scripts/verify-supporter-pass-browser.cjs",
     "test:jewel-frame": "node scripts/verify-jewel-frame-browser.cjs",
-    "test:founder-pickers": "node scripts/verify-founder-pickers.mjs"
+    "test:founder-pickers": "node scripts/verify-founder-pickers.mjs",
+    "test:entry-sound": "node scripts/verify-entry-sound.mjs"
   },
   "repository": {
     "type": "git",

@@ -163,7 +163,7 @@ try{
   const holder=document.createElement('div');holder.style.cssText='position:absolute;left:-10000px;width:'+stage.clientWidth+'px';document.body.append(holder);
   const old=baselineCreate(holder,opts),oldScene=await old.prepare(unit,target,sizing);
   assert(oldScene.R===scene.R&&scene.stageH>=330&&oldScene.width===scene.width,'same scale and dimensions '+name);
-  assert(JSON.stringify(oldScene.cues.map(c=>({...c,t:c.t*1.2})))===JSON.stringify(scene.cues.filter(c=>c.name!=='entry').map(({kind,dur,...c})=>c)),'sound cues follow slower clock '+name);   // arrival cues also carry the way of travelling (kind), and a small one gets an extra 'entry' cue; the timing is what must match the old engine
+  assert(JSON.stringify(oldScene.cues.map(c=>({...c,t:c.t*1.2})))===JSON.stringify(scene.cues.filter(c=>c.name!=='entry').map(({kind,dur,who,ahead,...c})=>c)),'sound cues follow slower clock '+name);   // arrival cues also carry the way of travelling (kind), and a small one gets an extra 'entry' cue; the timing is what must match the old engine
   for(const t of [0,scene.duration*.2,scene.duration*.7,scene.duration-.35,scene.duration]){
    const currentBg=[],priorBg=[];watched.set(ctl.canvas.getContext('2d'),currentBg);watched.set(old.canvas.getContext('2d'),priorBg);
    scene.render(t);oldScene.render(t/1.2);
