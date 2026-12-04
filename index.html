@@ -4861,6 +4861,7 @@ if (location.protocol === "file:") {
 </style>
 <link rel="stylesheet" href="anim/game-setup.css">
 <link rel="stylesheet" href="anim/settings-page.css">
+<link rel="stylesheet" href="anim/code-reward-dialog.css">
 <link rel="stylesheet" href="anim/cozy-system.css">
 <link rel="stylesheet" href="anim/game-polish.css">
 <link rel="stylesheet" href="anim/avatar-picker.css">
@@ -5360,7 +5361,7 @@ if (location.protocol === "file:") {
   <div class="settings-card" id="settings-code-card">
     <h3>Redeem a code</h3>
     <p class="settings-profile-hint">One use per account &middot; sign-in required</p>
-    <div class="code-name-row"><input id="settings-code-input" placeholder="Enter code" maxlength="20" readonly inputmode="none" autocomplete="off" autocapitalize="characters" aria-label="Bonus code" /><button id="settings-code-btn" type="button" class="settings-cream-btn">Redeem</button></div>
+    <div class="code-name-row"><input id="settings-code-input" placeholder="Enter code" maxlength="20" readonly inputmode="none" autocomplete="off" autocapitalize="characters" aria-label="Bonus code" /><button id="settings-code-btn" type="button" class="settings-cream-btn">Check code</button></div>
     <div id="settings-code-keys" class="custom-kbd" hidden></div>
     <p id="settings-code-status" class="settings-code-status" role="status"></p>
   </div>
@@ -5371,11 +5372,7 @@ if (location.protocol === "file:") {
     <p class="settings-profile-hint settings-preset-hint">Enjoying Size Em Up? A tip keeps it growing and earns you a Supporter medal.</p>
   </div>
 
-  <details class="settings-card" id="settings-debug-card" hidden>
-    <summary><h3>Debug / Admin tools</h3></summary>
-    <p class="settings-profile-hint">For testing: lock or unlock things, set coins, reset progress. Changes your real profile.</p>
-    <div id="debug-tools-root"></div>
-  </details>
+
 
   <div class="settings-card" id="settings-about-card">
     <div class="settings-about-row"><h3>About</h3>
@@ -5390,6 +5387,12 @@ if (location.protocol === "file:") {
       <span id="settings-update-status" class="settings-profile-hint" role="status"></span>
     </div>
   </div>
+
+  <details class="settings-card" id="settings-debug-card" hidden>
+    <summary><h3>Debug / Admin tools</h3></summary>
+    <p class="settings-profile-hint">For testing: lock or unlock things, set coins, reset progress. Changes your real profile.</p>
+    <div id="debug-tools-root"></div>
+  </details>
 </div>
 
 <div id="howto-screen" class="screen">
@@ -5939,6 +5942,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script type="module">
   import { monthlyLevelEarned, repairMonthlyRewards } from "./anim/monthly-rewards.mjs";
   import { normalizeCode, resolveCode, applyRedeem, BUILT_IN_CODES, CODE_MAX_LENGTH } from "./anim/redeem-codes.mjs";
+  import { createCodeRewardDialog } from "./anim/code-reward-dialog.mjs";
   import { questionClockPending, questionReadyToken, beginQuestionClock, boardReadingMs } from "./anim/question-clock.mjs";
   import { botDecisionScope, commitBotDecision } from "./anim/bot-decisions.mjs";
   import { runFlairScene, faceSide, faceFree } from "./anim/flair-scenes.mjs";
@@ -11166,39 +11170,60 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let authFlowInProgress = false; // true for the duration of an explicit sign-in/out, see onAuthStateChanged below
 
   // ==================== Redeem a code (Settings) ====================
-  // A signed-in account can use each code once: the coins and the "used" mark are written together in one profile update, so a
-  // second tap, a second device or a retry can never pay twice. Codes: built-ins in anim/redeem-codes.mjs plus codes/<CODE> in the database.
+  // Check -> preview -> explicit claim. Profile receipts keep transaction retries
+  // idempotent. Temporary THANKYOU repeats are opt-in on this device/account only.
   const redeemInputEl = document.getElementById("settings-code-input"), redeemBtnEl = document.getElementById("settings-code-btn");
   const redeemKeysEl = document.getElementById("settings-code-keys"), redeemStatusEl = document.getElementById("settings-code-status");
   let redeemBusy = false;
   function redeemSay(text, kind) { redeemStatusEl.textContent = text; redeemStatusEl.className = "settings-code-status" + (kind ? " " + kind : ""); }
+  const repeatCodeKey = uid => 'mg_test_repeat_thankyou_' + uid;
+  function repeatCodeEnabled(uid) { try { return localStorage.getItem(repeatCodeKey(uid)) === '1'; } catch { return false; } }
+  const codeRewardDialog = createCodeRewardDialog({onClaimed: result => {
+    redeemSay(result.status === 'ok' ? `+${result.coins} coins added!` : 'These coins were already added.', 'ok');
+    redeemInputEl.value = ''; redeemKeysEl.hidden = true;
+    if(result.status === 'ok') vibrate([30,40,30]);
+  }});
+  async function lookupCodeReward(code) {
+    if(Object.prototype.hasOwnProperty.call(BUILT_IN_CODES,code)) return resolveCode(code,null);
+    try { return resolveCode(code,(await get(ref(db,'codes/'+code))).val()); }
+    catch { throw Error("Couldn't check that code. Check your connection and try again."); }
+  }
   async function redeemCode() {
-    if (redeemBusy) return;
-    const code = normalizeCode(redeemInputEl.value);
-    if (!code) { redeemSay("Type a code first.", "bad"); return; }
-    if (!accountUser) { redeemSay("Sign in with Google (in Account, above) to redeem codes.", "bad"); return; }
-    if ((myProfile.redeemedCodes || {})[code]) { redeemSay("You've already used that code.", "bad"); return; }
-    redeemBusy = true; redeemBtnEl.disabled = true; redeemSay("Checking...", "");
+    if(redeemBusy || codeRewardDialog.open) return;
+    const code=normalizeCode(redeemInputEl.value);
+    if(!code) { redeemSay('Type a code first.','bad'); return; }
+    if(!accountUser) { redeemSay('Sign in with Google (in Account, above) to redeem codes.','bad'); return; }
+    const uid=accountUser.uid, owner=deviceId;
+    const allowRepeat=DEBUG_TOOLS && code==='THANKYOU';
+    const used=!!myProfile.redeemedCodes?.[code];
+    if(used && !allowRepeat) { redeemSay("You've already used that code.",'bad'); return; }
+    redeemBusy=true;redeemBtnEl.disabled=true;redeemSay('Checking…','');
     try {
-      let dbDef = null;
-      if (!Object.prototype.hasOwnProperty.call(BUILT_IN_CODES, code)) {
-        try { dbDef = (await get(ref(db, "codes/" + code))).val(); }
-        catch (err) { if (!/permission/i.test(String(err && (err.code || err.message)))) { redeemSay("Couldn't check that code. Check your connection and try again.", "bad"); return; } }
-      }
-      const reward = resolveCode(code, dbDef);
-      if (!reward) { redeemSay("That code isn't valid.", "bad"); return; }
-      let status = "used";
-      await runTransaction(ref(db, `profiles/${deviceId}`), (cur) => {
-        const r = applyRedeem(cur || defaultProfile(), code, reward);
-        status = r.status;
-        return r.status === "ok" ? r.profile : undefined; // already used: abort, nothing is paid
+      const reward=await lookupCodeReward(code);
+      if(accountUser?.uid!==uid || deviceId!==owner) { redeemSay('Your account changed. Check the code again.','bad'); return; }
+      if(!reward) { redeemSay("That code isn't valid.",'bad'); return; }
+      redeemSay('','');redeemKeysEl.hidden=true;
+      codeRewardDialog.show({code,coins:reward.coins,used,allowRepeat,repeatEnabled:repeatCodeEnabled(uid),
+        onRepeat:enabled=>{try {localStorage.setItem(repeatCodeKey(uid),enabled?'1':'0');}catch{}},
+        claim:async ({repeatForTesting,claimId})=>{
+          if(accountUser?.uid!==uid || deviceId!==owner) throw Error('Your account changed. Close this preview and check the code again.');
+          const liveReward=await lookupCodeReward(code);
+          if(accountUser?.uid!==uid || deviceId!==owner) throw Error('Your account changed. Close this preview and check the code again.');
+          if(!liveReward || liveReward.coins!==reward.coins) throw Error('This reward changed or expired. Close this preview and check the code again.');
+          let status='used';
+          try {
+            const result=await runTransaction(ref(db,`profiles/${owner}`),cur=>{
+              if(accountUser?.uid!==uid || deviceId!==owner) throw Error('Account changed');
+              const next=applyRedeem(cur||defaultProfile(),code,liveReward,Date.now(),{claimId,repeatForTesting:allowRepeat && repeatForTesting});
+              status=next.status;return status==='ok'?next.profile:undefined;
+            });
+            if(status==='ok' && !result.committed) throw Error('Not saved');
+          } catch { throw Error("Couldn't claim right now. Check your connection and try again."); }
+          return status;
+        }
       });
-      if (status === "ok") { redeemSay(`+${reward.coins} coins added!`, "ok"); redeemInputEl.value = ""; redeemKeysEl.hidden = true; vibrate([30, 40, 30]); }
-      else redeemSay("You've already used that code.", "bad");
-    } catch (err) {
-      console.warn("[redeem] failed", err);
-      redeemSay("Something went wrong. Try again.", "bad");
-    } finally { redeemBusy = false; redeemBtnEl.disabled = false; }
+    } catch(err) { redeemSay(err.message||'Could not check the code. Try again.','bad'); }
+    finally {redeemBusy=false;redeemBtnEl.disabled=false;}
   }
   for (const type of ["keydown", "paste", "drop", "beforeinput"]) redeemInputEl.addEventListener(type, (e) => { if (type === "keydown" && e.key === "Tab") return; e.preventDefault(); });
   renderCustomKeyboard(redeemKeysEl, redeemInputEl, { maxLength: CODE_MAX_LENGTH, onDone: () => { redeemKeysEl.hidden = true; } });

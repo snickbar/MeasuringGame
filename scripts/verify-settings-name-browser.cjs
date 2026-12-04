@@ -12,7 +12,7 @@ import {mountSettingsNameEditor} from './anim/settings-name-editor.mjs';
 ${fn('renderCustomKeyboard')}
 ${screening}
 const $=id=>document.getElementById(id),assert=(v,m)=>{if(!v)throw Error(m)},input=$('settings-name-input'),screen=$('settings-screen'),button=$('settings-name-edit'),panel=$('settings-name-editor'),keyboard=$('settings-name-keyboard');let name='Player',writes=[];
-mountSettingsNameEditor({screen,input,button,panel,keyboard,status:$('settings-name-status'),clear:$('settings-name-clear'),cancel:$('settings-name-cancel'),getName:()=>name,saveName:n=>{name=n;writes.push(n)},validateName:checkName,renderKeyboard:renderCustomKeyboard});
+mountSettingsNameEditor({screen,input,button,panel,keyboard,status:$('settings-name-status'),clear:$('settings-name-clear'),cancel:$('settings-name-cancel'),saveButton:$('settings-name-save'),getName:()=>name,saveName:n=>{name=n;writes.push(n)},validateName:checkName,renderKeyboard:renderCustomKeyboard});
 const key=c=>keyboard.querySelector('[data-key="'+c+'"]').click(),type=text=>{for(const c of text)key(c)};
 (async()=>{try{
 assert(input.readOnly&&input.inputMode==='none'&&panel.hidden,'starts readonly and collapsed');button.click();assert(!panel.hidden&&button.textContent==='Save','edit opens');

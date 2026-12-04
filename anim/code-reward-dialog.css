@@ -1,0 +1,21 @@
+#code-reward-dialog{box-sizing:border-box;width:min(360px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:22px 20px 14px;border:3px solid #ad792e;border-radius:24px;background:linear-gradient(#fffdf3,#fff0c9);color:#17130e;box-shadow:0 8px 0 #76501d55,0 18px 50px #0005;text-align:center;overscroll-behavior:contain}
+#code-reward-dialog::backdrop{background:#172b3f99}
+#code-reward-dialog form{margin:0;display:flex;flex-direction:column;gap:12px}
+#code-reward-dialog .crd-eyebrow{font:700 12px Fredoka,sans-serif;letter-spacing:1.5px;color:#715019}
+#code-reward-dialog h2{margin:0;font:700 25px/1.12 Fredoka,sans-serif;color:#17130e}
+#code-reward-dialog .crd-code{align-self:center;box-sizing:border-box;max-width:100%;margin:0;padding:6px 16px;border:1px solid #b8cfda;border-radius:10px;background:#e9f5fb;font:700 19px Fredoka,sans-serif;letter-spacing:1px;overflow-wrap:anywhere}
+#code-reward-dialog .crd-reward{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px}
+#code-reward-dialog .crd-reward img{width:66px;height:66px;object-fit:contain}
+#code-reward-dialog .crd-reward strong{display:block;font:700 clamp(30px,10vw,43px)/1 Fredoka,sans-serif;color:#17130e}
+#code-reward-dialog .crd-reward span{display:block;margin-top:4px;font:500 17px Fredoka,sans-serif}
+#code-reward-dialog .crd-note{margin:0;font:400 15px/1.35 Fredoka,sans-serif}
+#code-reward-dialog .crd-test{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #c6c5b5;border-radius:12px;text-align:left;font:500 13px/1.25 Fredoka,sans-serif;background:#ffffff80}
+#code-reward-dialog .crd-test[hidden]{display:none}
+#code-reward-dialog .crd-test input{flex:none;width:22px;height:22px;margin:0;accent-color:#56852c}
+#code-reward-dialog .crd-test small{display:block;font-size:12px;margin-top:3px}
+#code-reward-dialog .crd-status{margin:0;font:500 13px/1.35 Fredoka,sans-serif;color:#982820}
+#code-reward-dialog .crd-status:empty{display:none}
+#code-reward-dialog :is(.crd-claim,.crd-cancel){box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:10px;border:2px solid #416723;border-image:none;border-radius:14px;background:linear-gradient(#a9d86b,#79ad3c);box-shadow:0 3px 0 #416723;color:#15230d;text-shadow:none;font:700 19px/1.1 Fredoka,sans-serif}
+#code-reward-dialog .crd-cancel{border:none;background:none;box-shadow:none;font-size:15px;color:#443a2b}
+#code-reward-dialog button:disabled{opacity:.6;cursor:wait}
+#code-reward-dialog :is(button,input):focus-visible{outline:3px solid #246caa;outline-offset:3px}

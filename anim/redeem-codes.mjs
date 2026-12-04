@@ -27,8 +27,12 @@ export function resolveCode(code, dbDef, now = Date.now()) {
 
 // Adds the reward and records the code on the profile in one step. Returns { profile, status }: "ok", or "used" when this
 // account already redeemed it (the profile comes back unchanged).
-export function applyRedeem(profile, code, reward, now = Date.now()) {
+export function applyRedeem(profile, code, reward, now = Date.now(), { repeatForTesting = false, claimId = '' } = {}) {
   const used = (profile && profile.redeemedCodes) || {};
-  if (used[code]) return { profile, status: "used" };
-  return { status: "ok", profile: { ...profile, coins: (profile.coins || 0) + reward.coins, redeemedCodes: { ...used, [code]: now } } };
+  const validId = /^[A-Za-z0-9_-]{1,64}$/.test(claimId);
+  const repeat = code === 'THANKYOU' && repeatForTesting === true && validId;
+  const receipt = validId ? 'CLAIM_' + code + '_' + claimId : null;
+  if (receipt && used[receipt]) return { profile, status: 'already-claimed' };
+  if (!repeat && used[code]) return { profile, status: "used" };
+  return { status: "ok", profile: { ...profile, coins: (profile?.coins || 0) + reward.coins, redeemedCodes: { ...used, [code]: now, ...(receipt ? {[receipt]:now} : {}) } } };
 }
