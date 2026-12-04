@@ -110,3 +110,20 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 - What exactly are Double Stack, Triple Trouble, Mystery Stack and Odd Couple? (Pick from the ideas above or replace them.)
 - How is a hidden object kept fair?
 - Do bots count toward the 2-10 players? (Classic needs a human; bots as makers would need a pair-picking rule.)
+
+---
+
+## 3. Mascots for the two new modes (December 4)
+
+Follows the existing mascot system: idle pose loop already standing there, reacts to every result, 5 sayings per reaction, never a duplicate mascot on a page that already has one.
+
+### Rapid Fire: a waistcoat rabbit with a pocket watch (decided)
+- Owner picked a rabbit "like from Alice in Wonderland with the coat and watch". Draw it in the original book style (waistcoat, pocket watch), **not** Disney's look, and give it our own name (working name "Hurry").
+- Fits the 10-second timer ("I'm late!"). **(suggestion)** Idle: foot tapping, checking the watch. The last 3 seconds: panic. A growing streak: sweating, then smoldering. Run over: skids to a stop or collapses.
+
+### Maker Mayhem: a chameleon (decided)
+- Owner picked a chameleon whose colors change. Owner's production idea: **draw the poses once and fill him in with color in code as needed, instead of making a separate version of every pose per color.**
+- **(suggestion) How to build that:** ask the image maker for one pose sheet with the body in neutral light gray (belly, eyes and outlines kept as their own layers or clearly separated), then tint the body only in code (mask the body, multiply a color over it) and ease the color change over about half a second so he visibly shifts.
+- **(suggestion) Color per rule:** each wheel rule gets a color; Odd Couple splits him into two colors, Twin Peaks matches the two halves, Mystery Stack fades him toward the background (camouflage). Round 1 plain color, the Finale rapid color flashing.
+- **(suggestion) Roles:** he shows on the wheel as it lands and idles with a sideways glance during the maker's 10-second wait (that is the "something interesting").
+- Rejected: jack-in-the-box imp, hooded gremlin with a ray gun, top-hat rabbit, grinning cat, octopus.
