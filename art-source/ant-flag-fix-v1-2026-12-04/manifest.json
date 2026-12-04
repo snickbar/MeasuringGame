@@ -1,0 +1,47 @@
+{
+  "version": "Ant flag repair v1",
+  "method": "Built-in image generator, original character references",
+  "sheets": [
+    {
+      "sheet": 1,
+      "path": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-6d17240b-b84d-4c25-9358-23f2cdf79a81.png",
+      "prompt": "Edit the attached sprite sheet. It is a 4-column by 3-row grid of 12 equal square cells. Preserve this EXACT layout and the size, coordinates, outline, color shading, anatomy, party hat and facial identity of the orange ant in EACH cell. No grid lines or labels. Transparent background, true alpha, no magenta backdrop, no checkerboard. Output canvas aspect 4:3, preferably 1536 by 1152. Each character must remain within its original cell with its feet at the original height. Do not recenter individual figures or enlarge them. Row 1 column 4: REMOVE the entire blank banner and both banner poles. Instead he cheers with a single SMALL triangular purple flag with one yellow star in his raised hand on the RIGHT side of the picture, and his LEFT-side hand is raised in a clenched fist. No banner, no second pole. Keep same head, joyful closed eyes, body and feet. The single flag is about the same size as row 1 column 1's flag. In ALL other cells keep the exact existing pose. Repair every existing flag. Flag repair throughout: use rich deep violet/purple cloth #6435C9, fully opaque throughout, clean solid dark brown outline, a golden yellow five-point star, brown/gold straight pole. Repair any holes, blocky scraps, white keying artifacts around flags. Leave everything else identical. No text anywhere."
+    },
+    {
+      "sheet": 2,
+      "path": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-f6e11bb0-d723-42bb-9589-688670512046.png",
+      "prompt": "Edit the attached sprite sheet. It is a 4-column by 3-row grid of 12 equal square cells. Preserve this EXACT layout and the size, coordinates, outline, color shading, anatomy, party hat and facial identity of the orange ant in EACH cell. No grid lines or labels. Transparent background, true alpha, no magenta backdrop, no checkerboard. Output canvas aspect 4:3, preferably 1536 by 1152. Each character must remain within its original cell with its feet at the original height. Do not recenter individual figures or enlarge them. Row 2 column 3 and row 2 column 4: REMOVE the blank banners and their two poles. These are connecting frames toward the one-flag cheering pose. Row 2 column 3: he holds ONE small purple triangular flag with yellow star in his RIGHT-side hand lifting it from shoulder level, his LEFT-side hand curls into a fist and lifts. Row 2 column 4: flag hand and free clenched fist are both raised higher above his shoulders. Keep his original face, head, body, feet and size. Never draw a banner or a second pole. In all other cells keep exact existing poses. Repair all existing flags. Flag repair throughout: use rich deep violet/purple cloth #6435C9, fully opaque throughout, clean solid dark brown outline, a golden yellow five-point star, brown/gold straight pole. Repair any holes, blocky scraps, white keying artifacts around flags. Leave everything else identical. No text anywhere."
+    },
+    {
+      "sheet": 3,
+      "path": "C:\\Users\\snick\\.codex\\generated_images\\01a1b5f3-9123-7611-849d-51e772618d40\\exec-7e835347-98d1-4ab3-825d-336b9bad5551.png",
+      "prompt": "Edit the attached sprite sheet. It is a 4-column by 3-row grid of 12 equal square cells. Preserve this EXACT layout and the size, coordinates, outline, color shading, anatomy, party hat and facial identity of the orange ant in EACH cell. No grid lines or labels. Transparent background, true alpha, no magenta backdrop, no checkerboard. Output canvas aspect 4:3, preferably 1536 by 1152. Each character must remain within its original cell with its feet at the original height. Do not recenter individual figures or enlarge them. Keep ALL twelve existing poses exactly, no changes to expressions, hands, body, feet or decorations. Repair the four existing small purple flags in row 2: make their entire cloth opaque rich purple with a clear golden yellow star, no transparent/chipped/magenta-keyed areas. Do not add flags to cells that do not already have one. Flag repair throughout: use rich deep violet/purple cloth #6435C9, fully opaque throughout, clean solid dark brown outline, a golden yellow five-point star, brown/gold straight pole. Repair any holes, blocky scraps, white keying artifacts around flags. Leave everything else identical. No text anywhere."
+    }
+  ],
+  "changedFrames": [
+    0,
+    2,
+    3,
+    4,
+    8,
+    9,
+    12,
+    13,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    28,
+    29,
+    30,
+    31
+  ],
+  "notes": [
+    "Remove banner from frames 3, 18, 19.",
+    "One flag stays in the hand on the viewer's right; raised fist on viewer's left.",
+    "Deep violet flag, yellow star, true alpha; no magenta keying.",
+    "Keep original frames with no flag or banner unchanged."
+  ]
+}
