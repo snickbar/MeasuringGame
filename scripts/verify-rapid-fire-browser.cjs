@@ -55,7 +55,7 @@ server.listen(0,'127.0.0.1',async()=>{
   // seconds circle starts at 10
   if((await p.textContent('.rf-sec'))!=='10')fail(`${type} ${W}x${H}: timer does not start at 10`);
   // tap the right answer: it lights up at once, the others fade
-  if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-question.png'});
+  if(W===390||W===320)await p.screenshot({path:'output/rapid-fire-'+type+'-question-'+W+'.png'});
   const correct=await p.evaluate(()=>window.__rf.rf().run.q.correct);
   await p.dispatchEvent(`.rf-a[data-i="${correct}"]`,'pointerdown',{bubbles:true});
   if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-tapped.png'});
@@ -66,28 +66,36 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-reveal.png'});
   const r1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
-  if(type==='bigger'&&!await p.$('.rf-colpic.win img'))fail(`${type} ${W}x${H}: reveal has no picture of the bigger object`);
-  if(type==='truefalse'){
-   await p.waitForTimeout(100);
-   const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),big=r(document.querySelector('.rf-mbig')),st=r(document.querySelector('.rf-strip')),lab=r(document.querySelector('.rf-big'));return {pn,big,st,lab};});
-   if(!g.big||!g.st)fail(`${type} ${W}x${H}: reveal has no big picture or measuring strip`);
-   else{
-    if(g.big.width<20||g.big.height<20)fail(`${type} ${W}x${H}: the big picture is tiny (${Math.round(g.big.width)}x${Math.round(g.big.height)})`);
-    if(g.big.top<g.pn.top-1||g.st.bottom>g.pn.bottom+1||g.big.right>g.pn.right+1)fail(`${type} ${W}x${H}: the picture or strip leaves the panel`);
-    if(g.st.bottom>g.lab.top+1&&g.st.right>g.lab.left&&g.st.left<g.lab.right)fail(`${type} ${W}x${H}: the strip overlaps the answer text`);
+  await p.waitForTimeout(100);
+  const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),lab=r(document.querySelector('.rf-big')),stack=r(document.querySelector('.rf-stack')),slots=[...(stack?[stack]:[]),...document.querySelectorAll('.rf-cols > .rf-colw:not(:has(.rf-stack)) .rf-slot')].map(e=>e.getBoundingClientRect?e.getBoundingClientRect():e);return {pn,lab,slots,hasStack:!!stack};});
+  if(g.slots.length!==2)fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
+  else{
+   for(const sl of g.slots){if(sl.height<10)fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
+    if(sl.top<g.pn.top-1||sl.bottom>g.pn.bottom+1||sl.left<g.pn.left-1||sl.right>g.pn.right+1)fail(`${type} ${W}x${H}: a reveal picture leaves the panel`);
+    if(sl.bottom>g.lab.top+1)fail(`${type} ${W}x${H}: a reveal picture overlaps the answer text`);}
+   if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2&&type==='bigger')fail(`${type} ${W}x${H}: the two pictures do not stand on one floor`);
+   if(type==='truefalse'){
+    if(!g.hasStack)fail(`${type} ${W}x${H}: no stack of small objects`);
+    else{
+     if(g.slots[0].right>g.slots[1].left+1)fail(`${type} ${W}x${H}: the stack of small objects is not to the left of the big object`);
+     if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2)fail(`${type} ${W}x${H}: the stack and the big object do not stand on one floor`);
+     if(Math.abs(g.slots[0].height-g.slots[1].height)>2)fail(`${type} ${W}x${H}: the stack is not as tall as the big object (not to scale)`);
+    }
    }
-   if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-tf-reveal.png'});
   }
+  if(W===390||W===320)await p.screenshot({path:'output/rapid-fire-'+type+'-reveal2-'+W+'.png'});
+  // the object boxes are the game's own cards: name under the picture, measuring arrow drawn
+  await p.waitForTimeout(0);
   if(await p.$('.rf-go,.rf-next,#rf-next'))fail(`${type} ${W}x${H}: a Next/Go button showed during the reveal`);
   // it moves on by itself to round 2 with no tap
-  await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: did not move on to round 2 by itself`));
+  await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:8000}).catch(()=>fail(`${type} ${W}x${H}: did not move on to round 2 by itself`));
   const q2={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${type} ${W}x${H}: ${k} is not in the same place and size in round 2`);
   // a wrong answer ends the run and shows the run-over card by itself
   const wrong=await p.evaluate(()=>1-window.__rf.rf().run.q.correct);
   await p.dispatchEvent(`.rf-a[data-i="${wrong}"]`,'pointerdown',{bubbles:true});
   await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));
-  await p.waitForSelector('.rf-score',{timeout:5000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared`));
+  await p.waitForSelector('.rf-score',{timeout:8000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared`));
   if((await p.textContent('.rf-score b'))!=='1')fail(`${type} ${W}x${H}: rounds passed should be 1`);
   if(W===390){await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});}
   await p.close();

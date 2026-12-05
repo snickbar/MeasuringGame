@@ -8,8 +8,8 @@
 import { pickBiggerPair } from './which-bigger.mjs';
 
 export const RF_START_SECONDS = 10;   // the most time any question gets
-export const RF_HOLD_RIGHT_MS = 1500; // how long the answer picture stays after a right answer
-export const RF_HOLD_WRONG_MS = 2500; // after a wrong answer or a timeout, so the right answer registers
+export const RF_HOLD_RIGHT_MS = 3500; // how long the answer picture stays after a right answer
+export const RF_HOLD_WRONG_MS = 5000; // after a wrong answer or a timeout, so the right answer registers
 export const RF_LIGHT_MS = 350;       // the tapped answer stays lit this long before the reveal picture replaces the boxes
 export const RF_WIPE_MS = 400;        // the reveal picture wipes in from the bottom to the top
 
@@ -76,12 +76,14 @@ const TYPES = {
     const d = describe(p.unit, p.target);
     return {
       type: 'truefalse', objects: [p.unit, p.target], answers: [{ label: 'True' }, { label: 'False' }], correct: truth ? 0 : 1,
-      text: `True or false: the ${d.noun} of ${d.subject}${d.targetNote} is about ${rfFmtCount(shown)} ${d.unitPlural}${d.unitNote} ${d.adjective}.`,
+      text: `The ${d.noun} of ${d.subject}${d.targetNote} is about ${rfFmtCount(shown)} ${d.unitPlural}${d.unitNote} ${d.adjective}.`,
       ratio: p.ratio, real, shown, used: [p.unit.id, p.target.id],
     };
   },
 };
 export const RF_TYPE_NAMES = Object.keys(TYPES);
+// The banner on the question box, so the kind of question is clear at a glance.
+export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false' };
 
 // The type for the next question: random, but never the same type three times in a row when another exists.
 export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {

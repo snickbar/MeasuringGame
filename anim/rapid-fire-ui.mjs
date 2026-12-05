@@ -7,14 +7,14 @@
 //   types: limit the mix to these question types (for testing and previews); omit for every type.
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
-import { measurementGuideAxis, objectEntrancePose } from './measurement-guides.mjs';
-import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, RF_LIGHT_MS } from './rapid-fire.mjs';
+import { standingSprite } from './rapid-fire-pose.mjs';
+import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
   getBest = () => 0, saveBest = () => {}, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
-  let run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
+  let sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; };
 
@@ -41,8 +41,9 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     phase = 'question'; root.dataset.rfPhase = 'question';
     root.querySelector('.rf-round').textContent = 'ROUND ' + run.round;
     const qb = root.querySelector('.rf-q');
-    qb.textContent = q.text; qb.dataset.len = q.text.length > 90 ? 'xl' : q.text.length > 55 ? 'l' : 's';
-    root.querySelector('.rf-stage').innerHTML = q.objects.map((o) => `<div class="rf-obj"><img src="${esc(o.image)}" alt="" draggable="false"><span class="rf-name">${esc(o.name)}</span></div>`).join('');
+    qb.innerHTML = `<b class="rf-type" data-t="${q.type}">${esc(RF_TYPE_LABELS[q.type] || q.type)}</b><span class="rf-qt">${esc(q.text)}</span>`; qb.dataset.len = q.text.length > 90 ? 'xl' : q.text.length > 55 ? 'l' : 's';
+    root.querySelector('.rf-stage').innerHTML = q.objects.map((o) => `<div class="wb-card rf-obj"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></div>`).join('');
+    sprites = null; const mine = q; spritesLoading = loadSprites(q).then((s) => { if (run && run.q === mine) sprites = s; });
     const ans = root.querySelector('.rf-ans');
     ans.className = 'rf-ans rf-answers';
     ans.dataset.n = String(q.answers.length);
@@ -81,9 +82,15 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     later(() => reveal(ok, timedOut), timedOut ? 0 : RF_LIGHT_MS);
   }
 
+  // The standing pictures for a question, loaded while the player thinks (so the reveal never waits for them).
+  // Which Is Bigger draws the two objects where they sit in the question; the how-many types draw the small one (left) and the big one (right).
+  function loadSprites(q) {
+    return Promise.all(q.objects.map((o, i) => standingSprite(o, i === 1).catch(() => ({ url: o.image, w: 1, h: 1 }))));
+  }
+
   function reveal(ok, timedOut) {
     phase = 'reveal'; root.dataset.rfPhase = 'reveal';
-    const q = run.q, heights = rfRevealHeights(q), animate = !reduced();
+    const q = run.q;
     playSound(ok ? 'roundwin' : 'error'); if (!ok) vibrate([20, 40, 20]);
     const said = run.picked === null ? '' : esc(q.answers[run.picked].label);
     const verdict = ok ? `<div class="rf-verdict ok">&#10004; RIGHT <small>${said ? 'you said ' + said : ''}</small></div>`
@@ -91,76 +98,53 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const ans = root.querySelector('.rf-ans');
     ans.className = 'rf-ans rf-rev';
     ans.removeAttribute('data-n');
-    const pic = q.type === 'bigger' ? biggerPicture(q, heights, animate) : measurePicture(q, animate);
-    ans.innerHTML = `${verdict}<div class="rf-panel">${pic}</div>`;
-    if (q.type !== 'bigger') fitMeasure(ans);
+    ans.innerHTML = `${verdict}<div class="rf-panel"></div>`;
     later(afterReveal, rfHoldMs(ok));
+    const draw = (s) => { if (phase !== 'reveal' || run.q !== q) return; drawPicture(ans.querySelector('.rf-panel'), q, s || q.objects.map((o) => ({ url: o.image, w: 1, h: 1 }))); };
+    if (sprites) draw(sprites); else spritesLoading.then(() => draw(sprites));
   }
 
-
-  // Which Is Bigger: both objects to scale, the bigger one tagged.
-  function biggerPicture(q, heights, animate) {
-    const cols = q.objects.map((o, i) => `<div class="rf-colw"><div class="rf-colpic${i === q.correct ? ' win' : ''}${i === run.picked ? ' mine' : ''}" style="height:${heights[i]}%">
-      ${i === run.picked ? '<span class="rf-tag">YOUR PICK</span>' : ''}<img src="${esc(o.image)}" alt="" draggable="false"></div></div>`).join('');
-    return `<div class="rf-cols${animate ? ' rf-wipe' : ''}">${cols}${animate ? '<i class="rf-edge"></i>' : ''}</div>
-      <div class="rf-big"><small>The bigger one</small>${esc(q.objects[q.correct].name)}</div>`;
-  }
-
-  // How-many types: the big object with a measuring strip of the small objects laid end to end, to scale. A count with a
-  // fraction ends in the real piece, cut at exactly that fraction. Counts too big to read are drawn as a few units, a gap
-  // and the last one (not to scale, and labelled). Each picture is turned the way the game's reveal turns it (orient-data),
-  // and the strip runs along the measured side: under a picture measured across, beside one measured up and down.
-  const STRIP_MAX = 24;
-  const quarter = (rot) => Math.abs(rot) % 180 === 90;
-  function stripHtml(unit, n) {
-    const img = esc(unit.image), pic = `<i class="rf-ub"><img src="${img}" alt="" draggable="false"></i>`;
-    if (n > STRIP_MAX) {
-      const cell = (inner) => `<span class="rf-u" style="flex:1 1 0">${inner}</span>`;
-      return `<div class="rf-strip" data-span="5">${cell(pic)}${cell(pic)}${cell(pic)}${cell('<b class="rf-gap">&hellip;</b>')}${cell(pic)}</div>`;
+  // Which Is Bigger: both standing, to scale, the bigger one tagged. How many: the small objects stacked on the left, the big one on the right.
+  const STRIP_MAX = 24;   // above this many units the stack is drawn as a few units, a gap and the last one
+  function drawPicture(panel, q, s) {
+    const animate = !reduced(), pic = (sp, cls = '', extra = '') => `<i class="rf-slot${cls}"><img src="${sp.url}" alt="" draggable="false">${extra}</i>`;
+    let cols, label;
+    if (q.type === 'bigger') {
+      cols = q.objects.map((o, i) => `<div class="rf-colw">${pic(s[i], (i === q.correct ? ' win' : '') + (i === run.picked ? ' mine' : ''), i === run.picked ? '<span class="rf-tag">YOUR PICK</span>' : '')}</div>`).join('');
+      label = `<small>The bigger one</small>${esc(q.objects[q.correct].name)}`;
+    } else {
+      const unit = q.objects[0], n = q.ratio, squeezed = n > STRIP_MAX, whole = Math.floor(n + 1e-9), frac = n - whole, cells = [];
+      const cell = () => `<span class="rf-u">${pic(s[0])}</span>`;
+      if (squeezed) cells.push(cell(), cell(), cell(), '<span class="rf-u rf-gapcell"><b>&#8942;</b></span>', cell());
+      else { for (let i = 0; i < whole; i++) cells.push(cell()); if (frac > 0.005) cells.push(`<span class="rf-u rf-part">${pic(s[0])}</span>`); }
+      cols = `<div class="rf-colw"><div class="rf-stack" data-span="${squeezed ? 5 : n}">${cells.join('')}</div></div><div class="rf-colw">${pic(s[1])}</div>`;
+      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${q.type === 'truefalse' ? `<small>${rfFmtCount(q.shown)} was claimed</small>` : ''}`;
     }
-    const whole = Math.floor(n + 1e-9), frac = n - whole, cells = [];
-    for (let i = 0; i < whole; i++) cells.push(`<span class="rf-u" style="flex:0 0 ${(100 / n).toFixed(4)}%">${pic}</span>`);
-    if (frac > 0.005) cells.push(`<span class="rf-u rf-part" style="flex:0 0 ${(100 * frac / n).toFixed(4)}%">${pic}</span>`);
-    return `<div class="rf-strip" data-span="${n}">${cells.join('')}</div>`;
+    panel.innerHTML = `<div class="rf-cols${animate ? ' rf-wipe' : ''}">${cols}${animate ? '<i class="rf-edge"></i>' : ''}</div><div class="rf-big">${label}</div>`;
+    fitPicture(panel, q, s);
   }
-  function measurePicture(q, animate) {
-    const [unit, target] = q.objects;
-    const note = q.ratio > STRIP_MAX ? `about ${rfFmtCount(q.real)} in a row` : '';
-    const claim = q.type === 'truefalse' ? `<small>${rfFmtCount(q.shown)} was claimed</small>` : '';
-    return `<div class="rf-cols${animate ? ' rf-wipe' : ''}"><div class="rf-colw rf-meas"><div class="rf-mbox">
-      <i class="rf-mbig"><img src="${esc(target.image)}" alt="" draggable="false"></i>${stripHtml(unit, q.ratio)}</div></div>${animate ? '<i class="rf-edge"></i>' : ''}</div>
-      <div class="rf-big"><small>${esc(note || 'Really about')}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${claim}</div>`;
-  }
-  // Put a picture into a box of w x h px, turned by rot (and mirrored). A quarter turn swaps the picture's own width and height.
-  function place(img, w, h, pose) {
-    const q = quarter(pose.rot);
-    img.style.width = (q ? h : w).toFixed(1) + 'px'; img.style.height = (q ? w : h).toFixed(1) + 'px';
-    img.style.transform = `translate(-50%,-50%) ${pose.flip ? 'scaleX(-1) ' : ''}${pose.rot ? `rotate(${pose.rot}deg)` : ''}`;
-  }
-  const poseOf = (o, onRight, extra = 0) => { const p = objectEntrancePose(o.id, onRight); return { rot: (p.rotation || 0) + extra, flip: p.mirrored }; };
-  // Size the big picture to fit its column and the strip to exactly its measured side, then fill the strip with turned units.
-  function fitMeasure(scope) {
-    const box = scope.querySelector('.rf-mbox'); if (!box) return;
-    const col = box.parentElement, bigBox = box.querySelector('.rf-mbig'), bigImg = bigBox.querySelector('img'), strip = box.querySelector('.rf-strip');
-    const unitImg = strip.querySelector('.rf-ub img'), [unit, target] = run.q.objects;
-    const go = () => {
-      const W = col.clientWidth, H = col.clientHeight; if (!W || !H) return;
-      const tn = { width: bigImg.naturalWidth || 1, height: bigImg.naturalHeight || 1 }, un = { width: unitImg.naturalWidth || 1, height: unitImg.naturalHeight || 1 };
-      const axis = measurementGuideAxis(target, tn), v = axis === 'vertical';
-      col.classList.toggle('v', v); strip.classList.toggle('v', v);
-      const tp = poseOf(target, true), ar = quarter(tp.rot) ? tn.height / tn.width : tn.width / tn.height, T = 38, gap = 6;
-      const h = v ? Math.min(H, (W - T - gap) / ar) : Math.min(H - T - gap, W / ar), w = h * ar;
-      bigBox.style.width = w.toFixed(1) + 'px'; bigBox.style.height = h.toFixed(1) + 'px'; place(bigImg, w, h, tp);
-      const len = v ? h : w;
-      strip.style.width = (v ? T : len).toFixed(1) + 'px'; strip.style.height = (v ? len : T).toFixed(1) + 'px';
-      const ul = len / Number(strip.dataset.span), up = poseOf(unit, false, measurementGuideAxis(unit, un) === axis ? 0 : 90);
-      strip.querySelectorAll('.rf-ub').forEach((ub) => {
-        ub.style.width = (v ? T : ul).toFixed(2) + 'px'; ub.style.height = (v ? ul : T).toFixed(2) + 'px';
-        place(ub.querySelector('img'), v ? T : ul, v ? ul : T, up);
-      });
-    };
-    const imgs = [bigImg, unitImg].filter((i) => !(i.complete && i.naturalWidth));
-    if (!imgs.length) go(); else { let left = imgs.length; imgs.forEach((i) => i.addEventListener('load', () => { if (!--left) go(); }, { once: true })); }
+
+  // Everything is sized in pixels from the room the panel really has, so the pictures stay to scale.
+  function fitPicture(panel, q, s) {
+    const cols = panel.querySelector('.rf-cols'), W = cols.clientWidth, H = cols.clientHeight, GAP = 18, half = (W - GAP) / 2;
+    if (!W || !H) return;
+    const px = (el, w, h) => { el.style.width = w.toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px'; };
+    const asp = s.map((x) => x.w / x.h);
+    if (q.type === 'bigger') {
+      const pct = rfRevealHeights(q);
+      let h0 = H; pct.forEach((p, i) => { h0 = Math.min(h0, half * 100 / (p * asp[i])); });
+      cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = h0 * pct[i] / 100; px(col, h * asp[i], h); px(col.querySelector('.rf-slot'), h * asp[i], h); });
+      return;
+    }
+    const stack = cols.querySelector('.rf-stack'), span = Number(stack.dataset.span);
+    const hb = Math.min(H, half / asp[1], half * span / asp[0]), uh = hb / span, uw = uh * asp[0], whole = Math.floor(span + 1e-9);
+    const [stackCol, bigCol] = cols.querySelectorAll(':scope > .rf-colw');
+    px(stackCol, uw, hb); px(stack, uw, hb); px(bigCol, hb * asp[1], hb); px(bigCol.querySelector('.rf-slot'), hb * asp[1], hb);
+    stack.querySelectorAll('.rf-u').forEach((u) => {
+      const part = u.classList.contains('rf-part');
+      px(u, uw, part ? uh * (span - whole) : uh);
+      const slot = u.querySelector('.rf-slot'); if (slot) px(slot, uw, uh);
+    });
   }
 
   function afterReveal() {
