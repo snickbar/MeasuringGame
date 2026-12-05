@@ -153,10 +153,10 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-over>.pin-bottom{padding-inline:12px;margin-inline:-12px}
 .rf-rank{margin:10px 0 0;text-align:center}
 .rf-rank .sv-rank-n{font-size:40px}
-.rf-body{align-self:center;width:112px;height:132px;margin:0 auto 4px;flex:none}
+.rf-body{align-self:center;width:100px;height:167px;margin:0 auto 4px;flex:none}
 .rf-body svg,.rf-body img{width:100%;height:100%;display:block;object-fit:contain;overflow:visible}
-.rf-hero .rf-body{width:96px;height:112px}
-@media (max-height:700px){.rf-body{width:88px;height:104px}.rf-hero .rf-body{width:74px;height:86px}}
+.rf-hero .rf-body{width:66px;height:110px}
+@media (max-height:700px){.rf-body{width:72px;height:120px}.rf-hero .rf-body{width:54px;height:90px}}
 .rf-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
 .rf-title{margin:0;font-size:34px;color:var(--text,#5a4a3a)}
 .rf-sub{margin:0;font-weight:800;color:var(--text-muted,#8a7a5a)}

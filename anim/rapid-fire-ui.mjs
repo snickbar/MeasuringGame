@@ -16,7 +16,7 @@
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
 import { standingSprite } from './rapid-fire-pose.mjs';
-import { createRabbit, createBodyRabbit } from './rapid-fire-rabbit.mjs';
+import { createRabbit, createBodyRabbit, rfPreloadRabbit } from './rapid-fire-rabbit.mjs';
 import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfRightIn, rfAsked, rfCanForgive, rfForgive, RF_WINDOW, RF_MAX_MISSES, RF_FLOOR_SECONDS, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,6 +33,7 @@ export function rfFaceHtml(q) {
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
   getBest = () => 0, saveRun = () => {}, onSeen = () => {}, onContinue = null, renderContinue = null, renderOver = null, onOverShown = () => {}, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
+  rfPreloadRabbit();
   let rabbit = null, bodyRabbit = null, overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; if (rabbit) { rabbit.destroy(); rabbit = null; } if (bodyRabbit) { bodyRabbit.destroy(); bodyRabbit = null; } };

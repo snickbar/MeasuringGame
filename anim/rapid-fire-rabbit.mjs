@@ -1,12 +1,10 @@
 // Hurry, the Rapid Fire rabbit, in the clock slot (top-left of the timer row).
 // The slot shows one of 7 head-and-shoulders frames: calm and blink (idle), worried and panic (the clock running low),
-// surprise (the answer is in), then cheer or wince (the reveal). Until the real pictures exist a simple drawn stand-in fills each frame.
-//
-// When the art arrives, put the 7 pictures in icons/rabbit/ as rabbit-head-<frame>.webp (calm, blink, worried, panic, surprise, cheer, wince)
-// and set RF_RABBIT_ART to true; nothing else changes. The full-body frames (intro, ad offer, end screen) work the same way:
-// icons/rabbit/rabbit-body-<frame>.webp for the 9 frames in RF_BODY_FRAMES, switched on by RF_RABBIT_BODY_ART.
-export const RF_RABBIT_ART = false;
-export const RF_RABBIT_BODY_ART = false;
+// surprise (the answer is in), then cheer or wince (the reveal). The pictures are icons/rabbit/rabbit-head-<frame>.webp.
+// The full-body frames (intro, ad offer, end screen) are icons/rabbit/rabbit-body-<frame>.webp for the 9 frames in RF_BODY_FRAMES.
+// The simple drawn stand-ins stay as the fallback: set RF_RABBIT_ART / RF_RABBIT_BODY_ART to false to use them (the tests draw them too).
+export const RF_RABBIT_ART = true;
+export const RF_RABBIT_BODY_ART = true;
 export const RF_RABBIT_FRAMES = ['calm', 'blink', 'worried', 'panic', 'surprise', 'cheer', 'wince'];
 export const RF_WORRIED_SECONDS = 5, RF_PANIC_SECONDS = 3;   // panic matches the red clock and the fast tick
 
@@ -119,4 +117,14 @@ export function createBodyRabbit(el, { mode = 'intro', reduced = () => false, ar
   }
   if (reduced()) show(play.still); else { show(play.steps[0][0]); run(); }
   return { get frame() { return frame; }, destroy() { dead = true; timers.forEach(clearTimeout); timers = []; } };
+}
+
+// Load every picture ahead of time so a frame swap never flashes empty.
+let preloaded = false;
+export function rfPreloadRabbit() {
+  if (preloaded || typeof Image === 'undefined') return;
+  preloaded = true;
+  const load = (name) => { const i = new Image(); i.src = `icons/rabbit/${name}.webp`; if (i.decode) i.decode().catch(() => {}); };
+  if (RF_RABBIT_ART) RF_RABBIT_FRAMES.forEach((f) => load('rabbit-head-' + f));
+  if (RF_RABBIT_BODY_ART) RF_BODY_FRAMES.forEach((f) => load('rabbit-body-' + f));
 }
