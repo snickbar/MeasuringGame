@@ -1,0 +1,193 @@
+<div id="mayhem-mockups-v1" aria-label="Mayhem mockups v1">
+<style>
+@font-face{font-family:MayhemFredoka;src:url('__FONT400__') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:MayhemFredoka;src:url('__FONT700__') format('truetype');font-weight:700;font-display:swap}
+#mayhem-mockups-v1{--mm-ink:#402617;--mm-paper:#fffaf0;--mm-gold:#efbb42;--mm-purple:#8952c8;--mm-fact-size:18px;--mm-tilt:1.3deg;font-family:MayhemFredoka,sans-serif;color:var(--mm-ink);width:100%}
+#mayhem-mockups-v1 *{box-sizing:border-box}
+#mayhem-mockups-v1 [hidden]{display:none!important}
+#mayhem-mockups-v1 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mayhem-mockups-v1 button:focus-visible{outline:3px solid #186d9d;outline-offset:3px}
+#mayhem-mockups-v1 button:active{filter:brightness(.94)}
+#mayhem-mockups-v1 img{display:block;object-fit:contain;max-width:100%;user-select:none;-webkit-user-drag:none}
+#mayhem-mockups-v1 h2,#mayhem-mockups-v1 h3,#mayhem-mockups-v1 p{margin:0}
+#mayhem-mockups-v1 .mm-stage{min-height:828px;padding:8px 0 20px;display:flex;align-items:flex-start;justify-content:center}
+#mayhem-mockups-v1 .mm-phone{position:relative;isolation:isolate;width:min(100%,400px);height:800px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ccb583;border-radius:18px;background:#f8e6bf;box-shadow:0 5px 16px #40261724;color:var(--mm-ink);font-size:16px;line-height:1.2}
+#mayhem-mockups-v1 .mm-phone::before{position:absolute;inset:94px 0 0;content:'';z-index:-1;background:radial-gradient(ellipse at 15% 19%,#fbf0ff 0,transparent 46%),radial-gradient(ellipse at 90% 47%,#fff6bb 0,transparent 45%),linear-gradient(#edd5fc,#fae9d7 72%,#fff4d9)}
+#mayhem-mockups-v1 .mm-toolbar{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 7px;gap:3px;background:repeating-linear-gradient(90deg,#ffe9b744 0 88px,#b68d4533 89px 90px),linear-gradient(#fff2cd,#f4dfaa);border-bottom:3px solid #b98f4c;box-shadow:0 2px 3px #6c411124;z-index:4}
+#mayhem-mockups-v1 .mm-toolbar button{width:54px;height:54px;border:0;background:transparent;padding:0;flex:0 1 54px;min-width:0}
+#mayhem-mockups-v1 .mm-toolbar button img{width:100%;height:100%}
+#mayhem-mockups-v1 .mm-toolbar .mm-coins{position:relative;background:url('__ASSET_coin-frame__') center/100% 100%;padding:3px 0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:0}
+#mayhem-mockups-v1 .mm-coin-picture{position:relative;display:block;width:39px;height:28px}
+#mayhem-mockups-v1 .mm-coin-picture img{width:39px!important;height:28px!important}
+#mayhem-mockups-v1 .mm-coin-picture .mm-cart{position:absolute;width:16px!important;height:16px!important;right:-3px;bottom:-1px}
+#mayhem-mockups-v1 .mm-coin-count{font-size:18px;font-weight:700;line-height:20px;letter-spacing:-.7px;width:48px;height:20px;background:url('__ASSET_coin-plaque__') center/100% 100%}
+#mayhem-mockups-v1 .mm-room{height:41px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:linear-gradient(#fff1cd,#f3dca0);border-bottom:2px solid #b5925b;font-size:13px;font-weight:700}
+#mayhem-mockups-v1 .mm-code{border:2px solid #cb9d46;border-radius:10px;background:#fff4cf;padding:5px 12px;font-size:14px;letter-spacing:1px}
+#mayhem-mockups-v1 .mm-exit{background:url('__ASSET_cream__') center/100% 100%;border:0;padding:7px 14px;font-size:13px;font-weight:700}
+#mayhem-mockups-v1 .mm-title{position:relative;flex:none;height:65px;margin:7px 10px 3px;display:flex;align-items:center;justify-content:center;background:url('__ASSET_banner__') center/100% 100% no-repeat;transform:rotate(-1deg);font-size:29px;font-weight:700;color:#fffbed;text-shadow:-1px -1px 0 #542d75,1px -1px 0 #542d75,-1px 1px 0 #542d75,1px 2px 0 #542d75;letter-spacing:-.7px}
+#mayhem-mockups-v1 .mm-laps{display:flex;flex:none;gap:5px;padding:3px 13px 7px;font-size:12px;font-weight:700}
+#mayhem-mockups-v1 .mm-laps span{flex:1;border:2px solid #d4b7cf;border-radius:10px;padding:6px 3px;text-align:center;background:#fff8ee;color:#6a5074;white-space:nowrap}
+#mayhem-mockups-v1 .mm-laps .current{background:linear-gradient(#fff1a4,#ffce5b);border-color:#ba8b2f;color:#442716;box-shadow:0 2px 0 #ba8b2f}
+#mayhem-mockups-v1 .mm-content{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;padding:9px 15px 8px;gap:10px}
+#mayhem-mockups-v1 .mm-wait-head{display:flex;align-items:center;gap:10px;flex:none}
+#mayhem-mockups-v1 .mm-wait-copy{flex:1;min-width:0}
+#mayhem-mockups-v1 .mm-wait-copy h3{font-size:23px;line-height:1.12;font-weight:700;letter-spacing:-.35px}
+#mayhem-mockups-v1 .mm-wait-copy p{font-size:15px;margin-top:4px;color:#704958}
+#mayhem-mockups-v1 .mm-clock{flex:none;width:49px;height:49px;position:relative;border-radius:50%;border:3px solid #b27621;box-shadow:inset 0 0 0 3px #ffd75d,0 2px 0 #a57835;background:radial-gradient(circle,#fffbe3 55%,#ffe18a);display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:700;color:#503219}
+#mayhem-mockups-v1 .mm-clock::before{content:'';width:16px;height:7px;border:2px solid #ad741f;background:#ffc835;position:absolute;top:-9px;border-radius:3px}
+#mayhem-mockups-v1 .mm-time-track{height:7px;flex:none;border-radius:6px;background:#d7bfd0;margin-top:1px}
+#mayhem-mockups-v1 .mm-time-track i{display:block;height:100%;width:80%;border-radius:6px;background:linear-gradient(90deg,#b27be4,#e788b3)}
+#mayhem-mockups-v1 .mm-hero{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:12px -3px 0}
+#mayhem-mockups-v1 .mm-wheel-wrap{position:relative;flex:none;width:var(--wheel-size,220px);height:var(--wheel-size,220px);z-index:2}
+#mayhem-mockups-v1 .mm-wheel{position:relative;width:100%;height:100%;border:7px solid #95602f;border-radius:50%;background:conic-gradient(#ffae45 0 40deg,#54c4dc 40deg 80deg,#a7cf59 80deg 120deg,#ef8cbd 120deg 160deg,#b084e2 160deg 200deg,#f2796f 200deg 240deg,#75aaa6 240deg 280deg,#8eaceb 280deg 320deg,#f1ce5e 320deg 360deg);box-shadow:inset 0 0 0 4px #fff2a1,0 8px 0 #65403c33,0 0 0 3px #f8d27a;transition:transform 2.6s cubic-bezier(.12,.72,.12,1);transform:rotate(var(--wheel-turn,-180deg))}
+#mayhem-mockups-v1 .mm-wheel img{position:absolute;width:30px;height:30px;left:calc(50% - 15px);top:calc(50% - 15px);transform:rotate(var(--a)) translateY(-71px) rotate(calc(-1 * var(--a)));filter:drop-shadow(0 1px 0 #fff9)}
+#mayhem-mockups-v1 .mm-wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;border:4px solid #8b5e28;background:radial-gradient(circle at 35% 22%,#fff7c2,#f5bd37);display:flex;align-items:center;justify-content:center;font-size:39px;font-weight:700;color:#673758;text-shadow:0 2px #fff2cb;z-index:4;box-shadow:0 2px 4px #75442466}
+#mayhem-mockups-v1 .mm-pointer{position:absolute;z-index:5;left:calc(50% - 11px);top:-7px;width:22px;height:25px;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(90deg,#f9ba28,#fff6b8,#d79921);filter:drop-shadow(0 2px 1px #754321)}
+#mayhem-mockups-v1 .mm-wheel-bulb{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff3b5;box-shadow:0 0 4px #fff1a5;left:calc(50% - 3.5px);top:calc(50% - 3.5px);transform:rotate(var(--b)) translateY(calc(var(--wheel-size,220px) / -2 + 2px));pointer-events:none}
+#mayhem-mockups-v1 .mm-chameleon{width:var(--cham-size,145px);height:calc(var(--cham-size,145px) * 1.17);object-fit:contain;flex:none;z-index:3;position:relative;margin-left:-10px;transform-origin:50% 95%;animation:mm-excited 1.45s ease-in-out infinite}
+#mayhem-mockups-v1 .mm-chameleon canvas{display:block;width:100%;height:100%;object-fit:contain}
+#mayhem-mockups-v1 .mm-first-paper{position:relative;isolation:isolate;background:#fffbed;border:3px solid #d1b58f;border-radius:22px;box-shadow:0 5px 0 #bfa3bc55;transform:rotate(var(--mm-tilt));display:flex;flex-direction:column;flex:1;min-height:0;margin-top:13px;padding:21px 6px 14px}
+#mayhem-mockups-v1 .mm-stamp{align-self:center;display:inline-block;padding:6px 14px;border:3px solid currentColor;border-radius:7px;color:#a7519e;background:#fff6d5;font-weight:700;font-size:21px;letter-spacing:.3px;transform:rotate(-5deg);box-shadow:2px 3px 0 #d6b5c333}
+#mayhem-mockups-v1 .mm-first-paper .mm-hero{--wheel-size:190px;--cham-size:135px;transform:rotate(calc(-1 * var(--mm-tilt)));margin:7px 0 12px;min-height:225px}
+#mayhem-mockups-v1 .mm-first-paper .mm-wheel img{transform:rotate(var(--a)) translateY(-58px) rotate(calc(-1 * var(--a)))}
+#mayhem-mockups-v1 .mm-first-caption{font-size:22px;line-height:1.12;font-weight:700;text-align:center;transform:rotate(calc(-1 * var(--mm-tilt)));margin-bottom:12px}
+#mayhem-mockups-v1 .mm-floating{position:absolute;width:42px;height:42px;animation:mm-drift 3.2s ease-in-out infinite;z-index:0;opacity:.95}
+#mayhem-mockups-v1 .mm-floating.one{left:17px;top:5px;rotate:-19deg}
+#mayhem-mockups-v1 .mm-floating.two{right:9px;top:-3px;rotate:18deg;animation-delay:-1.4s}
+#mayhem-mockups-v1 .mm-floating.three{left:29px;bottom:0;rotate:11deg;animation-delay:-.7s;width:33px;height:33px}
+#mayhem-mockups-v1 .mm-status{display:flex;justify-content:center;align-items:center;gap:8px;font-size:15px;padding:7px 3px;flex:none;color:#6c4866}
+#mayhem-mockups-v1 .mm-dots{display:inline-flex;gap:4px}
+#mayhem-mockups-v1 .mm-dots i{display:block;width:5px;height:5px;border-radius:50%;background:#9569b4;animation:mm-dot 1.2s infinite}
+#mayhem-mockups-v1 .mm-dots i:nth-child(2){animation-delay:.15s}#mayhem-mockups-v1 .mm-dots i:nth-child(3){animation-delay:.3s}
+#mayhem-mockups-v1 .mm-reactions{height:55px;flex:none;display:flex;gap:5px;padding:4px 9px 6px;background:#fff8e6cc;border-top:2px solid #decba4;z-index:4}
+#mayhem-mockups-v1 .mm-reactions button{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;border:2px solid #d8c5a5;background:#fff9e9;border-radius:12px;padding:6px}
+#mayhem-mockups-v1 .mm-reactions img{width:31px;height:31px}
+#mayhem-mockups-v1 .mm-reaction-pop{position:absolute;bottom:72px;right:27px;width:52px;height:52px;z-index:15;pointer-events:none;animation:mm-reaction .9s ease-out both}
+#mayhem-mockups-v1 .mm-compact-hero{--wheel-size:108px;--cham-size:82px;flex:none;height:112px;min-height:112px;gap:0;margin:0;justify-content:center}
+#mayhem-mockups-v1 .mm-compact-hero .mm-wheel{border-width:5px}
+#mayhem-mockups-v1 .mm-compact-hero .mm-wheel img{width:18px;height:18px;left:calc(50% - 9px);top:calc(50% - 9px);transform:rotate(var(--a)) translateY(-37px) rotate(calc(-1 * var(--a)))}
+#mayhem-mockups-v1 .mm-compact-hero .mm-wheel-center{width:39px;height:39px;font-size:25px;border-width:3px}
+#mayhem-mockups-v1 .mm-compact-hero .mm-wheel-bulb{width:5px;height:5px;left:calc(50% - 2.5px);top:calc(50% - 2.5px)}
+#mayhem-mockups-v1 .mm-rule{position:absolute;left:12px;bottom:5px;z-index:6;max-width:174px;padding:6px 10px;transform:rotate(-6deg);font-size:18px;font-weight:700;color:#fffdf3;background:var(--rule-color,#9662d1);border:3px solid #fff6d1;border-radius:8px;box-shadow:0 3px 0 #71503766;text-shadow:0 1px 1px #443047}
+#mayhem-mockups-v1 .mm-history-label{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#76506f;flex:none;padding:0 2px}
+#mayhem-mockups-v1 .mm-fact-paper{position:relative;background:var(--mm-paper);border:3px solid #c9ad86;border-radius:20px;box-shadow:0 4px 0 #baa0b84d;flex:1;min-height:0;padding:12px 18px 13px;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;align-items:center;justify-items:center;gap:6px}
+#mayhem-mockups-v1 .mm-fact-paper::before{content:'';position:absolute;top:-8px;left:calc(50% - 24px);width:48px;height:15px;background:#ffd378b3;rotate:-3deg;box-shadow:inset 0 0 0 1px #f6c45c55}
+#mayhem-mockups-v1 .mm-fact-image{width:100%;height:100%;max-height:110px;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 2px #6a49321a)}
+#mayhem-mockups-v1 .mm-fact-paper h3{font-size:24px;font-weight:700;line-height:1.08;text-align:center}
+#mayhem-mockups-v1 .mm-fact-paper .mm-fact-text{font-size:var(--mm-fact-size);line-height:1.35;text-align:center;text-wrap:pretty;max-width:100%}
+#mayhem-mockups-v1 .mm-fact-count{display:flex;align-items:center;gap:7px;color:#805b30;font-size:12px;padding-top:4px}
+#mayhem-mockups-v1 .mm-discovery-dots{display:inline-flex;gap:4px}
+#mayhem-mockups-v1 .mm-discovery-dots i{width:8px;height:8px;border-radius:50%;background:#e5d6bd;border:1px solid #bda680}
+#mayhem-mockups-v1 .mm-discovery-dots .found{background:#edb834;border-color:#b8851b}
+#mayhem-mockups-v1 .mm-page-dots{display:flex;justify-content:center;gap:6px;padding:1px}
+#mayhem-mockups-v1 .mm-page-dots i{width:7px;height:7px;border-radius:50%;background:#c7a8c4}
+#mayhem-mockups-v1 .mm-page-dots .current{width:23px;border-radius:5px;background:#9760b3}
+#mayhem-mockups-v1 .mm-picker-heading{font-size:24px;line-height:1.1;font-weight:700}
+#mayhem-mockups-v1 .mm-deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;padding:3px}
+#mayhem-mockups-v1 .mm-object-box{position:relative;min-height:0;border:3px solid #b6a9cc;border-radius:17px;background:linear-gradient(#fffefa,#f5ecd9);box-shadow:0 3px 0 #bcb0c6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 6px;font-size:15px;font-weight:700;line-height:1.05}
+#mayhem-mockups-v1 .mm-object-box img{width:100%;height:calc(100% - 25px);min-height:0;object-fit:contain;flex:1}
+#mayhem-mockups-v1 .mm-object-box:nth-child(2n){rotate:1deg}#mayhem-mockups-v1 .mm-object-box:nth-child(2n+1){rotate:-1deg}
+#mayhem-mockups-v1 .mm-object-box[aria-pressed=true]{border-color:#b68a1a;background:linear-gradient(#fff5b2,#ffdb69);box-shadow:0 3px 0 #a78029,inset 0 0 0 2px #fff7d0,0 0 12px #ffd969aa}
+#mayhem-mockups-v1 .mm-check{position:absolute;right:-5px;top:-6px;width:27px;height:27px;display:none;align-items:center;justify-content:center;background:#74ac47;color:#fff;border:2px solid #fff9dd;border-radius:50%;font-size:18px;box-shadow:0 2px 0 #365d2b;z-index:2}
+#mayhem-mockups-v1 [aria-pressed=true]>.mm-check{display:flex}
+#mayhem-mockups-v1 .mm-pick-summary{font-size:15px;text-align:center;min-height:20px;flex:none;color:#6f485e}
+#mayhem-mockups-v1 .mm-confirm{flex:none;height:52px;background:url('__ASSET_cream__') center/100% 100%;border:0;font-size:22px;font-weight:700;padding:8px 12px;text-shadow:0 1px #fff7d9}
+#mayhem-mockups-v1 .mm-confirm:disabled{opacity:.65;cursor:default}
+#mayhem-mockups-v1 .mm-confirm.ready{background-image:url('__ASSET_submit__');color:#fffbed;text-shadow:0 2px #385126}
+#mayhem-mockups-v1 .mm-collection{padding:11px 13px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;background:repeating-linear-gradient(90deg,#d5eeea 0 15px,#f9f2df 15px 30px)}
+#mayhem-mockups-v1 .mm-stats-tabs{display:flex;gap:4px;margin:-3px -4px 0}
+#mayhem-mockups-v1 .mm-stats-tabs span{flex:1;padding:10px 1px;text-align:center;border:2px solid #a58d69;background:linear-gradient(#fffdf4,#e8d3aa);border-radius:10px;font-size:14px;font-weight:700;box-shadow:0 3px 0 #a58d69}
+#mayhem-mockups-v1 .mm-stats-tabs .current{background:linear-gradient(#fff4a9,#ffc32d);border-color:#b2872e}
+#mayhem-mockups-v1 .mm-collection-head{display:flex;justify-content:space-between;align-items:center;font-size:23px;font-weight:700;margin-top:6px}
+#mayhem-mockups-v1 .mm-collection-head small{font-size:13px;color:#806746}
+#mayhem-mockups-v1 .mm-object-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#mayhem-mockups-v1 .mm-collection-tile{border:2px solid #efbe45;box-shadow:0 2px 0 #e5b53f;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fff,#fff3cf);padding:10px 5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-align:center;gap:5px;min-width:0}
+#mayhem-mockups-v1 .mm-collection-tile img{width:100%;height:78px;object-fit:contain}
+#mayhem-mockups-v1 .mm-collection-tile .mm-discovery-dots{padding-top:4px}
+#mayhem-mockups-v1 .mm-collection-count{border:2px solid #f0b32e;border-radius:12px;background:linear-gradient(#fff3c9,#ffe08a);padding:12px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;box-shadow:0 2px 0 #c88c2055}
+#mayhem-mockups-v1 .mm-modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px 14px;background:#1e13086e}
+#mayhem-mockups-v1 .mm-dialog{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;max-width:344px;background:#fffaf0;border:4px solid #d9c3a3;border-radius:20px;box-shadow:0 12px 32px #24110633;padding:15px 15px 13px}
+#mayhem-mockups-v1 .mm-dialog-top{display:flex;align-items:center;gap:11px;padding-right:5px}
+#mayhem-mockups-v1 .mm-dialog-top img{width:72px;height:105px;object-fit:contain;flex:none}
+#mayhem-mockups-v1 .mm-dialog-top h3{font-size:23px;font-weight:700;line-height:1.08}
+#mayhem-mockups-v1 .mm-dialog-top p{margin-top:9px;font-size:13px;color:#735b3b}
+#mayhem-mockups-v1 .mm-modal-x{position:absolute;top:-12px;right:-10px;width:31px;height:31px;border-radius:50%;border:2px solid #fff8e9;background:#d9534f;color:#fff;font-size:22px;font-weight:700;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px #4a241455}
+#mayhem-mockups-v1 .mm-detail-tabs{display:flex;gap:6px}
+#mayhem-mockups-v1 .mm-detail-tabs button{flex:1;min-width:0;padding:10px 4px;border:2px solid #d6bd90;border-radius:10px;background:#f4e7cd;font-size:15px;font-weight:700}
+#mayhem-mockups-v1 .mm-detail-tabs [aria-selected=true]{background:linear-gradient(#fff3b5,#ffd46a);border-color:#bd8b2d;box-shadow:0 2px 0 #c3984c}
+#mayhem-mockups-v1 .mm-fact-list{display:flex;flex-direction:column;gap:9px;list-style:none;padding:0;margin:0}
+#mayhem-mockups-v1 .mm-fact-list li{display:flex;align-items:flex-start;gap:9px;padding:11px 10px;border:2px solid #e4d4b4;border-radius:12px;background:#fffef7;font-size:16px;line-height:1.34}
+#mayhem-mockups-v1 .mm-fact-number{display:flex;align-items:center;justify-content:center;flex:none;width:23px;height:23px;border-radius:50%;background:#f5d37d;border:1px solid #bd9343;font-size:13px;font-weight:700;color:#624314}
+#mayhem-mockups-v1 .mm-fact-list li.mm-locked{background:#f3ebdc;color:#7e6e57;align-items:center;border-style:dashed;font-size:14px}
+#mayhem-mockups-v1 .mm-locked img{width:25px;height:28px;object-fit:contain;flex:none}
+#mayhem-mockups-v1 .mm-locked p{font-size:12px;margin-top:3px}
+#mayhem-mockups-v1 .mm-dialog-close{height:45px;flex:none;border:0;background:url('__ASSET_cream__') center/100% 100%;font-size:19px;font-weight:700;padding:8px}
+#mayhem-mockups-v1 .mm-overview{display:flex;flex-direction:column;gap:12px;text-align:center;padding:14px 0}
+#mayhem-mockups-v1 .mm-overview strong{font-size:33px;font-weight:700;display:block}
+#mayhem-mockups-v1 .mm-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mayhem-mockups-v1 .mm-overview-grid>div{padding:13px 5px;border:2px solid #e7d4b2;border-radius:12px;background:#fffdf6;font-size:13px}
+#mayhem-mockups-v1 .mm-overview-grid strong{font-size:24px;margin-top:7px}
+#mayhem-mockups-v1 .mm-motion-off *{animation:none!important;transition:none!important}
+@keyframes mm-excited{0%,100%{transform:translateY(0) rotate(-1deg)}45%{transform:translateY(-4px) rotate(1deg)}65%{transform:translateY(-2px) rotate(.5deg)}}
+@keyframes mm-drift{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-6px) rotate(7deg)}}
+@keyframes mm-dot{0%,70%,100%{opacity:.35}35%{opacity:1}}
+@keyframes mm-reaction{0%{transform:translateY(10px) scale(.7);opacity:0}20%{opacity:1}100%{transform:translateY(-80px) scale(1.1);opacity:0}}
+@media(max-width:359px){#mayhem-mockups-v1 .mm-phone{height:760px;border-radius:13px}#mayhem-mockups-v1 .mm-stage{min-height:788px}#mayhem-mockups-v1 .mm-toolbar{height:56px;padding:4px;gap:1px}#mayhem-mockups-v1 .mm-toolbar button{height:47px;width:47px;flex-basis:47px}#mayhem-mockups-v1 .mm-room{padding:4px 7px}#mayhem-mockups-v1 .mm-title{font-size:26px;height:59px;margin:5px 7px 2px}#mayhem-mockups-v1 .mm-content{padding:9px 10px 7px;gap:8px}#mayhem-mockups-v1 .mm-laps{padding:3px 9px 6px;font-size:11px}#mayhem-mockups-v1 .mm-wait-copy h3{font-size:21px}#mayhem-mockups-v1 .mm-first-paper .mm-hero{--wheel-size:165px;--cham-size:110px;min-height:200px}#mayhem-mockups-v1 .mm-first-paper .mm-wheel img{transform:rotate(var(--a)) translateY(-47px) rotate(calc(-1 * var(--a)))}#mayhem-mockups-v1 .mm-fact-paper{padding:11px 12px}#mayhem-mockups-v1 .mm-fact-paper h3{font-size:22px}#mayhem-mockups-v1 .mm-fact-image{max-height:91px}#mayhem-mockups-v1 .mm-fact-list li{font-size:15px;padding:10px 8px;gap:7px}#mayhem-mockups-v1 .mm-dialog{padding:12px 11px;gap:10px}#mayhem-mockups-v1 .mm-dialog-top h3{font-size:21px}#mayhem-mockups-v1 .mm-dialog-top img{width:63px;height:90px}#mayhem-mockups-v1 .mm-coin-picture{transform:scale(.92)}#mayhem-mockups-v1 .mm-coin-count{font-size:16px;width:44px}}
+@media(prefers-reduced-motion:reduce){#mayhem-mockups-v1 *{animation:none!important;transition:none!important}}
+</style>
+<div class="viz-carousel viz-dotted-background" aria-label="Maker Mayhem mockups v1">
+<section data-variant="Opening wait" class="mm-stage"><article class="mm-phone" data-screen="opening" aria-label="Mayhem opening wait"></article></section>
+<section data-variant="Maker picks" class="mm-stage" hidden><article class="mm-phone" data-screen="picker" aria-label="Mayhem six-object picker"></article></section>
+<section data-variant="Later wait" class="mm-stage" hidden><article class="mm-phone" data-screen="later" aria-label="Mayhem waiting with previous object facts"></article></section>
+<section data-variant="Discovered facts" class="mm-stage" hidden><article class="mm-phone" data-screen="collection" aria-label="Objects and discovered facts"></article></section>
+</div>
+<script type="application/json" id="mayhem-preview-data">__PREVIEW_DATA__</script>
+<script>
+(() => {
+ const root=document.getElementById('mayhem-mockups-v1'),data=JSON.parse(document.getElementById('mayhem-preview-data').textContent),A=data.assets;
+ for(const [key,url] of Object.entries(A))root.style.setProperty('--asset-'+key,'url("'+url+'")');
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const state={motion:true,factSeconds:7,factSize:18,paperTilt:1.3,rule:'Double Stack',timeLeft:8};
+ const rules=[['Odd Couple','#ffae45'],['Twin Peaks','#54c4dc'],['Same Family','#a7cf59'],['Mix Tape','#ef8cbd'],['Double Stack','#b084e2'],['Triple Trouble','#f2796f'],['Mystery Stack','#75aaa6'],['Shrink Ray','#8eaceb'],['Growth Ray','#f1ce5e']];
+ const selected=new Set(),known={'octopus':1,'statue-of-liberty':2,'rubiks-cube':2,'banana':1,'giraffe':1,'volleyball':1},order=['octopus','statue-of-liberty','rubiks-cube'];
+ let locked=false,factIndex=0,elapsed=0,lastTime=performance.now(),lastRule=state.rule,spinCount=0;
+ const img=(key,cls='',alt='')=>'<img class="'+cls+'" src="'+A[key]+'" alt="'+esc(alt)+'" draggable="false">';
+ const dots=(n)=>'<span class="mm-discovery-dots" aria-label="'+n+' of 3 facts uncovered">'+[0,1,2].map(i=>'<i class="'+(i<n?'found':'')+'"></i>').join('')+'</span>';
+ const toolbar=()=>'<nav class="mm-toolbar" aria-label="Game navigation"><button type="button" aria-label="Home">'+img('home')+'</button><button type="button" class="mm-coins" aria-label="Coin shop, 9999 plus coins"><span class="mm-coin-picture">'+img('coin-idle')+img('coin-cart','mm-cart')+'</span><span class="mm-coin-count">9999+</span></button>'+['stats','style','settings','menu'].map(x=>'<button type="button" aria-label="'+x+'">'+img(x)+'</button>').join('')+'</nav>';
+ const room=n=>'<div class="mm-room"><span class="mm-code">⌂ NABC</span><span>Round '+n+' of 3</span><button type="button" class="mm-exit">Exit</button></div>';
+ const laps=n=>'<div class="mm-laps" aria-label="Three game stages">'+['1 · Pick','2 · Mayhem','3 · Finale'].map((x,i)=>'<span class="'+(i===n-1?'current':'')+'">'+x+'</span>').join('')+'</div>';
+ const head=(n)=>toolbar()+room(n)+'<h2 class="mm-title">Maker Mayhem</h2>'+laps(n);
+ const clock=()=>'<span class="mm-clock" aria-label="8 seconds remaining"><span data-clock>8</span></span>';
+ const waitHead=(title,line)=>'<div class="mm-wait-head"><div class="mm-wait-copy"><h3>'+title+'</h3><p>'+line+'</p></div>'+clock()+'</div><div class="mm-time-track" role="progressbar" aria-label="Maker time remaining" aria-valuemin="0" aria-valuemax="10" aria-valuenow="8"><i></i></div>';
+ const wheel=(compact=false,rule=false)=>'<div class="mm-hero '+(compact?'mm-compact-hero':'')+'"><div class="mm-wheel-wrap" aria-label="Mayhem rule wheel"><div class="mm-wheel">'+Array.from({length:9},(_,i)=>'<img src="'+A[data.wheelItems[i]]+'" alt="" style="--a:'+(20+i*40)+'deg">').join('')+'</div><div class="mm-wheel-center">?</div><div class="mm-pointer"></div>'+Array.from({length:18},(_,i)=>'<i class="mm-wheel-bulb" style="--b:'+(i*20)+'deg"></i>').join('')+'</div><div class="mm-chameleon"><canvas width="350" height="410" aria-label="Excited chameleon"></canvas></div>'+(rule?'<strong class="mm-rule">Double Stack</strong>':'')+'</div>';
+ const status=s=>'<p class="mm-status">'+s+' <span class="mm-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>';
+ const reactions=()=>'<div class="mm-reactions" aria-label="Reactions">'+['react-clap','react-heart','react-fire','react-laugh','react-think','react-crown'].map(k=>'<button type="button" data-reaction="'+k+'" aria-label="'+k.replace('react-','')+'">'+img(k)+'</button>').join('')+'</div>';
+ const opening=root.querySelector('[data-screen=opening]');
+ opening.innerHTML=head(1)+'<div class="mm-content">'+waitHead('Maria is choosing','The first pair is on its way.')+'<div class="mm-first-paper"><strong class="mm-stamp">LET’S MAKE MISCHIEF!</strong>'+wheel()+'<p class="mm-first-caption">What will Maria pick?</p></div>'+status('Getting your question ready')+'</div>'+reactions();
+ const picker=root.querySelector('[data-screen=picker]');
+ picker.innerHTML=head(1)+'<div class="mm-content">'+waitHead('You’re the Maker!','Pick any 2 objects.')+'<div class="mm-deal">'+data.objects.map(o=>'<button type="button" class="mm-object-box" data-pick="'+o.id+'" aria-pressed="false"><span class="mm-check">✓</span>'+img(o.id,'',o.name)+'<span>'+esc(o.display)+'</span></button>').join('')+'</div><p class="mm-pick-summary" role="status">0 of 2 selected</p><button type="button" class="mm-confirm" data-confirm disabled>Pick 2 objects</button></div>'+reactions();
+ const later=root.querySelector('[data-screen=later]');
+ later.innerHTML=head(2)+'<div class="mm-content">'+waitHead('Maria is choosing','')+wheel(true,true)+'<div class="mm-history-label"><span>From the last question</span><span data-object-position>1 / 3</span></div><div class="mm-fact-paper" aria-live="polite"></div><div class="mm-page-dots" aria-hidden="true"><i class="current"></i><i></i><i></i></div></div>'+reactions();
+ function updateFact(){const id=order[factIndex],o=data.objects.find(o=>o.id===id),count=known[id];later.querySelector('.mm-fact-paper').innerHTML=img(id,'mm-fact-image',o.name)+'<h3>'+esc(o.display)+'</h3><p class="mm-fact-text">'+esc(o.facts[count-1])+'</p><div class="mm-fact-count">'+dots(count)+'<span>'+count+' / 3 facts uncovered</span></div>';later.querySelector('[data-object-position]').textContent=(factIndex+1)+' / 3';later.querySelectorAll('.mm-page-dots i').forEach((e,i)=>e.classList.toggle('current',i===factIndex));}
+ const collection=root.querySelector('[data-screen=collection]');
+ collection.innerHTML=toolbar()+'<div class="mm-collection"><div class="mm-stats-tabs"><span>Stats</span><span>Awards</span><span>Badges</span><span class="current">Objects</span></div><div class="mm-collection-head">Your objects <small>Recently discovered</small></div><div class="mm-object-grid">'+data.objects.map(o=>'<button type="button" class="mm-collection-tile" data-open="'+o.id+'">'+img(o.id,'',o.name)+'<span>'+esc(o.display)+'</span>'+dots(known[o.id])+'</button>').join('')+'</div><div class="mm-collection-count"><span>Facts uncovered</span><strong>8</strong></div></div><div class="mm-modal" role="dialog" aria-label="Object details"><div class="mm-dialog"></div></div>';
+ let detailId='statue-of-liberty',detailTab='facts';
+ function drawDetail(){const o=data.objects.find(o=>o.id===detailId),n=known[detailId],dialog=collection.querySelector('.mm-dialog');dialog.innerHTML='<button type="button" class="mm-modal-x" data-close aria-label="Close object details">×</button><div class="mm-dialog-top">'+img(o.id,'',o.name)+'<div><h3>'+esc(o.display)+'</h3><p>'+dots(n)+' &nbsp; '+n+' / 3 facts uncovered</p></div></div><div class="mm-detail-tabs" role="tablist" aria-label="Object information"><button type="button" role="tab" aria-selected="'+(detailTab==='overview')+'" data-detail="overview">Overview</button><button type="button" role="tab" aria-selected="'+(detailTab==='facts')+'" data-detail="facts">Fun facts</button></div>'+(detailTab==='facts'?'<ol class="mm-fact-list">'+o.facts.map((text,i)=>i<n?'<li><span class="mm-fact-number">'+(i+1)+'</span><span>'+esc(text)+'</span></li>':'<li class="mm-locked">'+img('padlock')+'<div><strong>Fact '+(i+1)+' is still hidden</strong><p>Encounter this object again to uncover it.</p></div></li>').join('')+'</ol>':'<div class="mm-overview"><div><strong>4</strong><span>Times seen</span></div><div class="mm-overview-grid"><div>As the small object<strong>76%</strong></div><div>As the big object<strong>83%</strong></div></div><button type="button" class="mm-dialog-close" data-detail="facts">Read uncovered facts</button></div>')+'<button type="button" class="mm-dialog-close" data-close>Close</button>';collection.querySelector('.mm-modal').hidden=false;}
+ function persist(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{mockup:'Maker Mayhem v1',selectedPair:[...selected],design:{...state},viewedObject:detailId},privateContent:{detailTab,factIndex}}).catch(()=>{});}
+ function tap(){try{navigator.vibrate?.(8)}catch{}}
+ function updatePicks(){picker.querySelectorAll('[data-pick]').forEach(b=>{b.setAttribute('aria-pressed',String(selected.has(b.dataset.pick)));b.disabled=locked});const names=data.objects.filter(o=>selected.has(o.id)).map(o=>o.display);picker.querySelector('.mm-pick-summary').textContent=locked?'Pair locked in!':selected.size===2?names.join(' + '):selected.size+' of 2 selected';const btn=picker.querySelector('[data-confirm]');btn.disabled=selected.size!==2||locked;btn.classList.toggle('ready',selected.size===2);btn.textContent=locked?'Pair ready!':selected.size===2?'Use this pair':'Pick '+(2-selected.size)+' more '+(selected.size===1?'object':'objects');}
+ root.addEventListener('click',e=>{const pick=e.target.closest('[data-pick]');if(pick&&!locked){const id=pick.dataset.pick;if(selected.has(id))selected.delete(id);else if(selected.size<2)selected.add(id);tap();updatePicks();persist();}if(e.target.closest('[data-confirm]')&&selected.size===2&&!locked){locked=true;tap();updatePicks();persist();}const open=e.target.closest('[data-open]');if(open){detailId=open.dataset.open;detailTab='facts';drawDetail();tap();persist();}const tab=e.target.closest('[data-detail]');if(tab){detailTab=tab.dataset.detail;drawDetail();tap();persist();}if(e.target.closest('[data-close]')){collection.querySelector('.mm-modal').hidden=true;tap();persist();}const react=e.target.closest('[data-reaction]');if(react){const phone=react.closest('.mm-phone'),pop=document.createElement('img');pop.className='mm-reaction-pop';pop.src=A[react.dataset.reaction];pop.alt='';phone.append(pop);setTimeout(()=>pop.remove(),950);tap();}});
+ const chameleon=new Image();chameleon.src=A.chameleon;const canvases=[...root.querySelectorAll('.mm-chameleon canvas')];let basePixels,skinPixels,currentColor=[145,224,55],targetColor=[145,224,55],tintStart=0,fromColor=[...currentColor];
+ chameleon.onload=()=>{const c=document.createElement('canvas');c.width=350;c.height=410;const ctx=c.getContext('2d');ctx.drawImage(chameleon,0,60,350,350);basePixels=ctx.getImageData(0,0,350,410);skinPixels=[];const p=basePixels.data;for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];if(p[i+3]>0&&g>r*1.08&&g>b*1.35&&g>45)skinPixels.push(i);}paintChameleons(1);};
+ const rgb=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+ function paintChameleons(mix){if(!basePixels)return;currentColor=fromColor.map((n,i)=>n+(targetColor[i]-n)*mix);const pixels=new Uint8ClampedArray(basePixels.data);for(const i of skinPixels){const r=basePixels.data[i],g=basePixels.data[i+1],b=basePixels.data[i+2],lum=(r*.25+g*.65+b*.1)/165;for(let k=0;k<3;k++)pixels[i+k]=Math.min(255,currentColor[k]*lum);}const tinted=new ImageData(pixels,350,410);canvases.forEach((c,i)=>c.getContext('2d').putImageData(i===0?basePixels:tinted,0,0));}
+ function applyDesign(){root.style.setProperty('--mm-fact-size',state.factSize+'px');root.style.setProperty('--mm-tilt',state.paperTilt+'deg');root.classList.toggle('mm-motion-off',!state.motion);const idx=Math.max(0,rules.findIndex(x=>x[0]===state.rule)),rule=rules[idx];root.querySelectorAll('[data-clock]').forEach(e=>e.textContent=state.timeLeft);root.querySelectorAll('.mm-clock').forEach(e=>e.setAttribute('aria-label',state.timeLeft+' seconds remaining'));root.querySelectorAll('.mm-time-track').forEach(e=>{e.setAttribute('aria-valuenow',state.timeLeft);e.firstElementChild.style.width=state.timeLeft*10+'%';});later.style.setProperty('--rule-color',rule[1]);later.querySelector('.mm-rule').textContent=rule[0];if(lastRule!==state.rule){spinCount++;lastRule=state.rule;fromColor=[...currentColor];targetColor=rgb(rule[1]);tintStart=performance.now();later.style.setProperty('--wheel-turn',(-180-spinCount*1080-(idx-4)*40)+'deg');}else if(!tintStart){targetColor=rgb(rule[1]);fromColor=[...targetColor];paintChameleons(1);}}
+ function animate(now){const delta=Math.min(now-lastTime,1000);lastTime=now;if(!document.hidden&&state.motion&&!later.closest('section[hidden]')){elapsed+=delta;if(elapsed>=state.factSeconds*1000){elapsed%=state.factSeconds*1000;factIndex=(factIndex+1)%order.length;updateFact();}}if(tintStart){const t=Math.max(0,Math.min(1,(now-tintStart-2200)/500));if(t>0)paintChameleons(state.motion?t:1);if(t===1)tintStart=0;}requestAnimationFrame(animate);}
+ const saved=window.openai?.widgetState;if(saved?.modelContent?.mockup==='Maker Mayhem v1'){Object.assign(state,saved.modelContent.design||{});detailId=data.objects.some(o=>o.id===saved.modelContent.viewedObject)?saved.modelContent.viewedObject:detailId;for(const id of saved.modelContent.selectedPair||[])if(data.objects.some(o=>o.id===id)&&selected.size<2)selected.add(id);detailTab=saved.privateContent?.detailTab==='overview'?'overview':'facts';}
+ updateFact();drawDetail();updatePicks();applyDesign();requestAnimationFrame(animate);
+ window.addEventListener('openai:set_globals',event=>{const saved=event.detail?.globals?.widgetState;if(saved?.modelContent?.mockup==='Maker Mayhem v1'){Object.assign(state,saved.modelContent.design||{});applyDesign();}});
+ if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:()=>{applyDesign();persist()}});tweak.addToggle(state,'motion',{label:'Preview motion'});tweak.addSlider(state,'factSeconds',{label:'Seconds per object',min:5,max:10,step:1,unit:'s'});tweak.addSlider(state,'factSize',{label:'Waiting fact text size',min:16,max:20,unit:'px'});tweak.addSlider(state,'paperTilt',{label:'Opening paper tilt',min:0,max:2,step:.25,unit:'°'});tweak.addSlider(state,'timeLeft',{label:'Time remaining',min:1,max:10,step:1,unit:'s'});tweak.addSelect(state,'rule',{label:'Later wheel rule and color',options:rules.map(r=>r[0])});}
+ root.__mayhemPreview={state,selected,known,order,get factIndex(){return factIndex},applyDesign,updateFact,version:1};
+})();
+</script>
+</div>

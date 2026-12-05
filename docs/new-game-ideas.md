@@ -82,6 +82,13 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - **Look and feel (approved):** super silly, fun and chaotic: crooked panels, chunky colorful controls, oversized rule stamps, springy entrances and chameleon reactions. Keep the question and fact text steady and readable, and preserve object proportions and meaningful relative sizes. Put the visual mischief around the content.
 - **Lobby discussion, not a finished redesign:** public matchmaking may emphasize a getting-ready message, countdown and rotating objects/facts rather than showing that only one player is there. A first-time online player could receive four or five starter facts on different objects. This is separate from the unique first Mayhem wait above. Private lobbies only need light refinement; detailed lobby layout and starter-fact rules remain to settle.
 
+### Interactive design review v1 (December 5)
+- Four review screens: opening maker wait, six-object picker, later wait with previous-object facts, and the Objects detail popup with Overview/Fun facts tabs.
+- `art-source/mayhem-preview-v1/preview.template.html` uses the existing toolbar, coin pouch, button/banner pictures, Fredoka fonts and exact reviewed object facts. The new excited chameleon drawing is preserved beside its generation prompt and can be reused for production after review.
+- `node scripts/build-mayhem-mockups-v1.cjs` builds a portable offline preview in `output/mayhem-preview-v1/`. The builder accepts `MAYHEM_PREVIEW_PYTHON` for a Python interpreter with Pillow. The source PNG is preserved; only preview copies are reduced.
+- The review demonstrates two-object selection, confirmation, automatic object cycling (default seven seconds), fixed encounter facts, locked fact slots and wheel-matched body tinting. Preview controls and sample statistics are design-review state, not game records. Neither the mockups nor this art handoff integrate Mayhem into gameplay.
+- Source links stay in the research library. Object/fact discovery remain separate. The precise timing, final layout, mascot treatment and unbuilt rule mechanics remain subject to the owner's comments.
+
 ### Mayhem rules already saved (October 25; only the names survived)
 Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
 
