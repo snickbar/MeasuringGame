@@ -5981,6 +5981,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { pickBiggerPair, isCorrectPick, difficultyOf } from "./anim/which-bigger.mjs";
   import { wbMascotsHtml, preloadWbReactionArt } from "./anim/which-bigger-summary.mjs";
   import { createRapidFire } from "./anim/rapid-fire-ui.mjs";
+  import { rfEndMood } from "./anim/rapid-fire-rabbit.mjs";
   import { createWbReactionPicker, wbReactionPose } from "./anim/which-bigger-reactions.mjs";
   import { wbDrawnMarkup, wbDrawnImage, preloadWbPoseMotion, createWbPoseMotion } from "./anim/wb-pose-motion.mjs";
   import {newBluff,dealBluff,bluffAction,commitBluff,bluffRoundRecord,bluffStandings} from './anim/bluff.mjs';
@@ -14477,11 +14478,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const rfSub = () => { const b = rfBest(); return b ? `Your best: ${b} right` : "Rapid taps. Misses add up."; };
   // A run is one career-ledger attempt (1 coin per 2 right, rounded up). Every object that was on screen counts as seen.
   function rfSaveRun({ score, asked, runId }) {
+    const before = rfData(), mood = rfEndMood(score, before.runs ? before.right / before.runs : 0);
     rfLast = { runId, score, asked, t: Date.now(), preRuns: (myProfile.rapidFire && myProfile.rapidFire.runs) || 0, gain: Math.ceil(Math.max(0, score) / 2), coinsCounted: false };
     const name = (!currentName || checkName(currentName)) ? soloDisplayName() : currentName.trim().slice(0, 12);
     completedAttempt({ key: runId, mode: "rapidfire", score, asked, rounds: asked, accuracy: asked ? Math.round(100 * score / asked) : 0,
       ...(score > 0 ? { board: { path: "rapidfire/" + boardKey(), value: { n: name, s: score, t: Date.now(), ...boardMark() }, best: true, soft: true } } : {}) });
-    return { gain: rfLast.gain };
+    return { gain: rfLast.gain, mood };
   }
   function rfSeen(ids, runId) {
     try {
@@ -14496,7 +14498,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const d = rfData(), medals = ["gold", "silver", "bronze"];
     const tiles = d.top.map((r, i) => `<div class="wb-hs-tile${i === 0 ? " first" : ""}" style="--i:${i}">${i < 3 ? `<span class="medal ${medals[i]}" style="display:inline-block;width:34px;height:34px"></span>` : `<span class="wb-rk">${i + 1}</span>`}<b>${r.s}</b><span>${new Date(r.t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`).join("");
     return `<h2 class="dc-title">Rapid Fire</h2><p class="dc-sub">${rfSub()}</p>
-      <div class="rf-mascot" aria-hidden="true"><img src="icons/ui-stopwatch.webp" alt="" draggable="false"></div>
+      <div class="rf-body" data-rf-body="intro" aria-hidden="true"></div>
       <div class="dc-card dc-hot sv-rules">
         <div class="mode-rule-grid">
           <div class="mode-rule"><img src="icons/flair/bolt.webp" alt=""><strong>Quick taps</strong><span>Seven kinds of questions, all mixed up. Tap an answer and it moves on by itself.</span></div>
@@ -14518,7 +14520,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).join("");
     return `<h2 class="dc-title">Run over</h2>
       <div class="wb-over"><div class="wb-over-hero rf-hero">
-        <div class="rf-mascot" aria-hidden="true"><img src="icons/ui-stopwatch.webp" alt="" draggable="false"></div>
+        <div class="rf-body" data-rf-body="${p.mood || "cheer"}" aria-hidden="true"></div>
         <div class="wb-over-num">${p.score}</div>
         <div class="wb-over-cap">right out of ${p.asked}</div>
       </div>
@@ -14532,7 +14534,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // The offer after the third miss: watch an ad and that miss is forgiven (once per run). Supporters skip the ad.
   function rfContinueHtml(p) {
     return `<h2 class="dc-title">One more chance?</h2>
-      <div class="rf-mascot" aria-hidden="true"><img src="icons/ui-stopwatch.webp" alt="" draggable="false"></div>
+      <div class="rf-body" data-rf-body="offer" aria-hidden="true"></div>
       <div class="rf-offer-dots" aria-hidden="true">${p.recent.map((r) => `<i class="rf-d ${r === "saved" ? "saved" : r ? "ok" : "bad"}"></i>`).join("")}</div>
       <p class="dc-sub">That was your third miss in ten.<br>${p.score} right out of ${p.asked} so far.<br>Watch an ad and that last miss is forgiven, so you keep going.</p>
       <div class="pin-bottom"><div class="wl-done-split"><button type="button" class="dc-btn" data-act="finish">See my score</button><button type="button" class="dc-btn wl-ad-btn" data-act="continue"><span>${isSupporter() ? "Keep going · Free" : "Watch ad: keep going"}</span><small>forgives that miss, once per run</small></button></div></div>`;

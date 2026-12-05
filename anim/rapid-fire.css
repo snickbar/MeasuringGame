@@ -138,9 +138,6 @@ body:has(#rf-screen.active){overflow:hidden}
 #rf-content>.rf-intro{display:flex;flex-direction:column;min-height:100%;flex:none}
 .rf-intro>.dc-title,.rf-intro>.dc-sub{text-align:center}
 .rf-intro>.pin-bottom{margin:auto 0 0;padding-inline:0}
-.rf-mascot{align-self:center;width:104px;height:104px;margin:0 0 10px;border-radius:50%;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);display:grid;place-items:center;box-sizing:border-box}
-.rf-mascot img{width:62%;height:62%;object-fit:contain}
-@media (max-height:700px){.rf-mascot{width:76px;height:76px;margin-bottom:6px}}
 /* the ad to continue: the third miss ended the run; watch an ad and it is forgiven */
 #rf-screen.active:has(.rf-offer){padding-bottom:0}
 #rf-content[data-rf-phase="offer"]{overflow-y:auto;overscroll-behavior:contain}
@@ -156,8 +153,10 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-over>.pin-bottom{padding-inline:12px;margin-inline:-12px}
 .rf-rank{margin:10px 0 0;text-align:center}
 .rf-rank .sv-rank-n{font-size:40px}
-.rf-hero .rf-mascot{width:68px;height:68px;margin:0 auto 4px}
-@media (max-height:700px){.rf-hero .rf-mascot{width:52px;height:52px;margin-bottom:2px}}
+.rf-body{align-self:center;width:112px;height:132px;margin:0 auto 4px;flex:none}
+.rf-body svg,.rf-body img{width:100%;height:100%;display:block;object-fit:contain;overflow:visible}
+.rf-hero .rf-body{width:96px;height:112px}
+@media (max-height:700px){.rf-body{width:88px;height:104px}.rf-hero .rf-body{width:74px;height:86px}}
 .rf-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
 .rf-title{margin:0;font-size:34px;color:var(--text,#5a4a3a)}
 .rf-sub{margin:0;font-weight:800;color:var(--text-muted,#8a7a5a)}

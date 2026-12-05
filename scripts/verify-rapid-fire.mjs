@@ -1,7 +1,7 @@
 // Rapid Fire rules: every type can appear from round 1, a 3rd miss (wrong answer or timeout) in the last 10 ends the run, a right answer moves on,
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
-import { rfRabbitForSeconds, rfRabbitStandIn, RF_RABBIT_FRAMES, createRabbit } from '../anim/rapid-fire-rabbit.mjs';
+import { rfRabbitForSeconds, rfRabbitStandIn, RF_RABBIT_FRAMES, createRabbit, RF_BODY_FRAMES, rfRabbitBodyStandIn, RF_BODY_PLAYS, rfEndMood, createBodyRabbit } from '../anim/rapid-fire-rabbit.mjs';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
   rfRecent, rfMissesIn, rfMissesLeft, rfAsked, rfCanForgive, rfForgive,
   RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
@@ -60,6 +60,17 @@ assert.equal(new Set(RF_RABBIT_FRAMES.map(rfRabbitStandIn)).size, RF_RABBIT_FRAM
   r.follow(5); assert.equal(r.frame, 'worried'); r.follow(2); assert.equal(r.frame, 'panic');
   r.set('surprise'); assert.equal(el.dataset.f, 'surprise'); r.set('cheer'); assert.equal(r.frame, 'cheer');
   r.idle(); assert.equal(r.frame, 'calm', 'a new question starts calm'); r.destroy();
+}
+// the full-body rabbit: 9 frames with a stand-in each, the end screen mood, and what each place plays
+for (const f of RF_BODY_FRAMES) assert(/^<svg [\s\S]*<\/svg>$/.test(rfRabbitBodyStandIn(f)), f + ' has a full-body stand-in');
+assert.equal(new Set(RF_BODY_FRAMES.map(rfRabbitBodyStandIn)).size, RF_BODY_FRAMES.length, 'every full-body frame looks different');
+for (const [name, play] of Object.entries(RF_BODY_PLAYS)) for (const f of [...play.steps.map((x) => x[0]), play.hold, play.still]) assert(RF_BODY_FRAMES.includes(f), name + ' plays a frame that exists: ' + f);
+assert.equal(rfEndMood(0, 0), 'sad'); assert.equal(rfEndMood(2, 0), 'sad'); assert.equal(rfEndMood(3, 0), 'cheer');
+assert.equal(rfEndMood(10, 20), 'sad', 'well under your usual run'); assert.equal(rfEndMood(16, 20), 'cheer', '80% of your usual run is fine');
+{
+  const el = { dataset: {}, innerHTML: '' }, b = createBodyRabbit(el, { mode: 'cheer', reduced: () => true });
+  assert.equal(b.frame, 'cheer-2', 'reduced motion shows one still pose'); b.destroy();
+  const el2 = { dataset: {}, innerHTML: '' }, b2 = createBodyRabbit(el2, { mode: 'sad' }); assert.equal(b2.frame, 'idle', 'every play starts from idle'); b2.destroy();
 }
 // the meter list: newest first, at most 10
 run = play(rfNewRun(), [true, true, false, true]);

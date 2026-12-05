@@ -3,8 +3,10 @@
 // surprise (the answer is in), then cheer or wince (the reveal). Until the real pictures exist a simple drawn stand-in fills each frame.
 //
 // When the art arrives, put the 7 pictures in icons/rabbit/ as rabbit-head-<frame>.webp (calm, blink, worried, panic, surprise, cheer, wince)
-// and set RF_RABBIT_ART to true; nothing else changes.
+// and set RF_RABBIT_ART to true; nothing else changes. The full-body frames (intro, ad offer, end screen) work the same way:
+// icons/rabbit/rabbit-body-<frame>.webp for the 9 frames in RF_BODY_FRAMES, switched on by RF_RABBIT_BODY_ART.
 export const RF_RABBIT_ART = false;
+export const RF_RABBIT_BODY_ART = false;
 export const RF_RABBIT_FRAMES = ['calm', 'blink', 'worried', 'panic', 'surprise', 'cheer', 'wince'];
 export const RF_WORRIED_SECONDS = 5, RF_PANIC_SECONDS = 3;   // panic matches the red clock and the fast tick
 
@@ -26,9 +28,12 @@ const FACES = {
   cheer: '<path d="M33 60Q39 52 45 60M55 60Q61 52 67 60" fill="none" stroke="#4a2c12" stroke-width="3.2" stroke-linecap="round"/><path d="M38 72Q50 90 62 72Z" fill="#7a2a22" stroke="#4a2c12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="31" cy="68" r="4.5" fill="#f4a0a8" opacity=".7"/><circle cx="69" cy="68" r="4.5" fill="#f4a0a8" opacity=".7"/><path d="M80 24l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5zM14 30l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#f0b429"/>',
   wince: '<path d="M33 54L45 59L33 64M67 54L55 59L67 64" fill="none" stroke="#4a2c12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 78L43 75L47 79L51 75L55 79L58 75" fill="none" stroke="#4a2c12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="68" r="4.5" fill="#f4a0a8" opacity=".7"/><path d="M74 44Q78 50 74 53Q70 50 74 44Z" fill="#6ec1ea"/>',
 };
-export function rfRabbitStandIn(frame) {
+function headInner(frame) {
   const a = EAR[frame] ?? EAR.calm, f = FACES[frame] ?? FACES.calm;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff" stroke="#8a6a4a" stroke-width="4" stroke-linejoin="round"><ellipse cx="35" cy="28" rx="9" ry="22" transform="rotate(${-a} 35 50)"/><ellipse cx="65" cy="28" rx="9" ry="22" transform="rotate(${a} 65 50)"/><circle cx="50" cy="62" r="30"/></g><g fill="#f4b6c2"><ellipse cx="35" cy="30" rx="4" ry="14" transform="rotate(${-a} 35 50)"/><ellipse cx="65" cy="30" rx="4" ry="14" transform="rotate(${a} 65 50)"/></g><ellipse cx="50" cy="68" rx="4.5" ry="3" fill="#e88aa0"/>${f}</svg>`;
+  return `<g fill="#fff" stroke="#8a6a4a" stroke-width="4" stroke-linejoin="round"><ellipse cx="35" cy="28" rx="9" ry="22" transform="rotate(${-a} 35 50)"/><ellipse cx="65" cy="28" rx="9" ry="22" transform="rotate(${a} 65 50)"/><circle cx="50" cy="62" r="30"/></g><g fill="#f4b6c2"><ellipse cx="35" cy="30" rx="4" ry="14" transform="rotate(${-a} 35 50)"/><ellipse cx="65" cy="30" rx="4" ry="14" transform="rotate(${a} 65 50)"/></g><ellipse cx="50" cy="68" rx="4.5" ry="3" fill="#e88aa0"/>${f}`;
+}
+export function rfRabbitStandIn(frame) {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${headInner(frame)}</svg>`;
 }
 
 // The slot's controller. set(frame) swaps the picture at once; idle() starts the blink (a short blink every few seconds while calm).
@@ -61,4 +66,57 @@ export function createRabbit(el, { reduced = () => false, art = RF_RABBIT_ART, r
     get frame() { return frame; },
     destroy() { clear(); idling = false; },
   };
+}
+
+// ---- full body: intro, ad offer and the end screen ----
+export const RF_BODY_FRAMES = ['idle', 'wave-1', 'wave-2', 'beg-1', 'beg-2', 'cheer-1', 'cheer-2', 'sad-1', 'sad-2'];
+// head = which head frame, dy/rot = how the whole figure sits, squat = legs squashed, la/ra = left and right hand, watch = where the gold watch is
+const BODY = {
+  'idle':    { head: 'calm',     dy: 0,   rot: 0, la: [52, 99],  ra: [84, 112], watch: [55, 104] },
+  'wave-1':  { head: 'cheer',    dy: 0,   rot: 0, la: [52, 99],  ra: [94, 50],  watch: [55, 104] },
+  'wave-2':  { head: 'cheer',    dy: 0,   rot: 0, la: [52, 99],  ra: [106, 58], watch: [55, 104] },
+  'beg-1':   { head: 'worried',  dy: 0,   rot: 5, la: [50, 94],  ra: [70, 94],  watch: [61, 116] },
+  'beg-2':   { head: 'surprise', dy: 1,   rot: 8, la: [57, 80],  ra: [63, 80],  watch: [61, 116] },
+  'cheer-1': { head: 'cheer',    dy: 8,   rot: 0, la: [34, 108], ra: [86, 108], watch: null, squat: true },
+  'cheer-2': { head: 'cheer',    dy: -16, rot: 0, la: [34, 48],  ra: [88, 44],  watch: [88, 38] },
+  'sad-1':   { head: 'worried',  dy: 2,   rot: -3, la: [40, 112], ra: [80, 112], watch: [80, 124] },
+  'sad-2':   { head: 'wince',    dy: 6,   rot: -6, la: [40, 114], ra: [80, 114], watch: [84, 134] },
+};
+export function rfRabbitBodyStandIn(frame) {
+  const b = BODY[frame] ?? BODY.idle, sh = { l: [42, 82 + (b.squat ? 6 : 0)], r: [78, 82 + (b.squat ? 6 : 0)] };
+  const arm = (from, to) => `<path d="M${from[0]} ${from[1]}L${to[0]} ${to[1]}" stroke="#8a6a4a" stroke-width="11" stroke-linecap="round"/><path d="M${from[0]} ${from[1]}L${to[0]} ${to[1]}" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>`;
+  const watch = b.watch ? `<path d="M${b.watch[0]} ${b.watch[1] - 6}L${b.watch[0]} ${b.watch[1] - 16}" stroke="#b07a10" stroke-width="2"/><circle cx="${b.watch[0]}" cy="${b.watch[1]}" r="7" fill="#f0b429" stroke="#8a5a10" stroke-width="2.5"/><path d="M${b.watch[0]} ${b.watch[1]}V${b.watch[1] - 4}M${b.watch[0]} ${b.watch[1]}H${b.watch[0] + 3}" stroke="#8a5a10" stroke-width="1.6"/>` : '';
+  const squash = b.squat ? 0.62 : 1, ly = b.squat ? 134 : 132;
+  const legs = `<ellipse cx="48" cy="${ly}" rx="10" ry="${8 * squash}" fill="#fff" stroke="#8a6a4a" stroke-width="3.5"/><ellipse cx="72" cy="${ly}" rx="10" ry="${8 * squash}" fill="#fff" stroke="#8a6a4a" stroke-width="3.5"/>`;
+  const top = 70 + (b.squat ? 6 : 0), bodyH = b.squat ? 50 : 56;
+  const torso = `<rect x="40" y="${top}" width="40" height="${bodyH}" rx="16" fill="#1f7a74" stroke="#0f4a46" stroke-width="3.5"/><path d="M52 ${top}L60 ${top + 9}L68 ${top}Z" fill="#fff" stroke="#8a6a4a" stroke-width="2"/><g fill="#f0b429">${[top + 18, top + 30, top + 42].filter((y) => y < top + bodyH - 6).map((y) => `<circle cx="60" cy="${y}" r="2.6"/>`).join('')}</g>`;
+  const head = `<svg x="30" y="${6 + (b.squat ? 8 : 0)}" width="60" height="60" viewBox="0 0 100 100" overflow="visible">${headInner(b.head)}</svg>`;
+  return `<svg viewBox="0 -18 120 168" aria-hidden="true" overflow="visible"><g transform="translate(0 ${b.dy}) rotate(${b.rot} 60 140)">${legs}${torso}${arm(sh.l, b.la)}${arm(sh.r, b.ra)}${watch}${head}</g></svg>`;
+}
+
+// What each place plays: [frame, ms] steps; `loop` restarts after `pause` ms, `hold` is the frame it settles on.
+export const RF_BODY_PLAYS = {
+  intro: { steps: [['idle', 2200], ['wave-1', 200], ['wave-2', 200], ['wave-1', 200], ['wave-2', 200], ['wave-1', 200], ['wave-2', 200]], hold: 'idle', loop: true, pause: 1800, still: 'idle' },
+  offer: { steps: [['idle', 250], ['beg-1', 170]], hold: 'beg-2', loop: false, still: 'beg-2' },
+  cheer: { steps: [['idle', 150], ['cheer-1', 170], ['cheer-2', 260], ['cheer-1', 170], ['cheer-2', 260], ['cheer-1', 200]], hold: 'idle', loop: true, pause: 3500, still: 'cheer-2' },
+  sad:   { steps: [['idle', 250], ['sad-1', 220]], hold: 'sad-2', loop: false, still: 'sad-2' },
+};
+
+// How the run went, for the end screen's rabbit: cheer when it beats a modest bar (80% of the player's usual run, at least 3), otherwise sad.
+export function rfEndMood(score, averageBefore = 0) {
+  return score >= Math.max(3, Math.round(averageBefore * 0.8)) ? 'cheer' : 'sad';
+}
+
+export function createBodyRabbit(el, { mode = 'intro', reduced = () => false, art = RF_RABBIT_BODY_ART } = {}) {
+  const play = RF_BODY_PLAYS[mode] || RF_BODY_PLAYS.intro;
+  let frame = '', timers = [], dead = false;
+  const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+  const show = (f) => { if (f === frame || dead) return; frame = f; el.dataset.f = f; el.innerHTML = art ? `<img src="icons/rabbit/rabbit-body-${f}.webp" alt="" draggable="false">` : rfRabbitBodyStandIn(f); };
+  function run() {
+    let t = 0;
+    for (const [f, ms] of play.steps) { later(() => show(f), t); t += ms; }
+    later(() => { show(play.hold); if (play.loop) later(run, play.pause); }, t);
+  }
+  if (reduced()) show(play.still); else { show(play.steps[0][0]); run(); }
+  return { get frame() { return frame; }, destroy() { dead = true; timers.forEach(clearTimeout); timers = []; } };
 }
