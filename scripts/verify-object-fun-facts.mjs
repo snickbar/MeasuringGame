@@ -11,6 +11,10 @@ const unfinished = /\b(?:TODO|TBD|FIXME|placeholder|lorem ipsum|coming soon|rese
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
+// Generic-object trivia should stand on its own. Research source titles and URLs
+// are provenance, so this check deliberately applies only to the fact sentences.
+const consumerNames = /\b(?:G\.?\s*I\.?\s*Joe|Hasbro|Mattel|LEGO|Rubik['’]s|Nintendo|Game\s*Boy|Game\s*Paks|McDonald['’]?s|McDouble|Mr\.?\s*Potato\s*Head|Etch\s*A\s*Sketch|View[ -]?Master|PEEPS|Slinky|Tamagotchi|Crocs|Magic\s*8[ -]?Ball|Monopoly|Oscar\s*Mayer|Wienermobile|Volkswagen|Tupperware|Walkman|Sony|Transformers|Frisbee|Radio\s*Flyer|Disney(?:land)?|Star\s*Wars|Jedi|lightsabers?|Harry\s*Potter|Hogwarts|Pac[ -]?Man|Tetris|Mario|Donkey\s*Kong|Godzilla|Lombardi\s*Trophy|Pringles|Cheerios|CheeriOats|Cheez[ -]?It|JanSport|Kohler|Coleman|Hershey['’]?s|Cup\s*Noodles|Casio|Motorola|Jenga|Haribo|Campbell['’]?s|Dempster[ -]?Dumpster|Blockbuster|Cheez\s*Whiz|CorningWare|Crayola|Emeralite|Fiskars|Hallmark|Havaianas|Heinz|IBM\s*Simon|Jacuzzi|Kit[ -]?Cat|La[ -]?Z[ -]?Boy|Livestrong|Macy['’]?s|Nespresso|Orvis|Pritt|Pyroceram|QuickSnap|Sesame\s*Street|Slap\s*Wrap|Snurfer|Taco\s*Bell|Teflon|WWE|Zenith|Thunderer)\b/i;
+
 export function isHttpsUrl(value) {
   if (!nonempty(value) || !/^https:\/\//i.test(value) || /[\s\u0000-\u001f\u007f]/u.test(value)) return false;
   try {
@@ -81,6 +85,7 @@ export function verifyObjectFunFacts(data, catalog) {
     for (const fact of object.facts) {
       assert(nonempty(fact.text), `Empty fact: ${object.id}`);
       assert(!unfinished.test(fact.text), `Unfinished fact: ${object.id}`);
+      assert(!consumerNames.test(fact.text) && !/\bSOLO\b/.test(fact.text), `Consumer brand in fact text: ${object.id}: ${fact.text}`);
       const normalized = fact.text.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
       assert(!texts.has(normalized), `Repeated fact: ${object.id}`);
       texts.add(normalized);

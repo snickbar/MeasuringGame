@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "researchDate": "2026-12-04",
+  "researchDate": "2026-12-05",
   "title": "Size Em Up! Object fun facts",
   "status": {
     "firstDraft": "complete",
     "research": "completed batch research; ready for review",
-    "editorial": "reviewable research collection v1",
+    "editorial": "collection v1: generic-object brand cleanup assembled for 88 reviewed objects; remaining collection unchanged",
     "gameplay": "not integrated or deployed",
-    "verification": "automated catalog and structural validation; original fact text and citations preserved",
+    "verification": "catalog, structure, brand-text policy, exact untouched-record preservation and canonical source budgets validated; no live HTTP or exhaustive truth audit",
     "limits": "not a complete HTTP health audit or an independent exhaustive truth audit"
   },
   "catalog": {
@@ -17,7 +17,7 @@
   "counts": {
     "objects": 902,
     "facts": 2706,
-    "sources": 1306,
+    "sources": 1392,
     "groups": {
       "Standard": 700,
       "Seasonal": 180,
@@ -28,71 +28,72 @@
         "batch": 1,
         "objects": 150,
         "facts": 450,
-        "sources": 267
+        "sources": 280
       },
       {
         "batch": 2,
         "objects": 150,
         "facts": 450,
-        "sources": 213
+        "sources": 231
       },
       {
         "batch": 3,
         "objects": 151,
         "facts": 453,
-        "sources": 175
+        "sources": 202
       },
       {
         "batch": 4,
         "objects": 150,
         "facts": 450,
-        "sources": 210
+        "sources": 215
       },
       {
         "batch": 5,
         "objects": 150,
         "facts": 450,
-        "sources": 214
+        "sources": 238
       },
       {
         "batch": 6,
         "objects": 151,
         "facts": 453,
-        "sources": 231
+        "sources": 232
       }
     ]
   },
   "researchNotes": {
     "evidence": [
       "The completed batch research preferred museums, government agencies, universities, research papers, official histories, sports bodies and manufacturers; selected reference works, reputable reporting and documented dealer records supply narrower historical or cultural details.",
-      "Evidence includes retrieved page text, reproduced primary documents and explicit indexed source extracts when full pages or PDFs were inaccessible. A failed fetch alone was not evidence. Source checked dates record evidence review on 2026-12-04, not successful retrieval of every full page.",
-      "Compilation verifies structure, catalog coverage and exact preservation of the batch facts and citations. It is not a complete live HTTP link-health audit or an independent exhaustive truth audit.",
+      "Evidence includes retrieved page text, reproduced primary documents and explicit indexed extracts where full pages or PDFs were inaccessible. A failed fetch alone was not evidence. Original checked dates remain; newly registered cleanup sources record evidence review on 2026-12-05, not successful retrieval of every full page.",
+      "Compilation validates structure, current catalog coverage and exact preservation of all 814 unreviewed object records, including 2,442 facts and their citations. The 88 reviewed objects receive their researchers’ complete three-fact sets. This is not a live HTTP audit or an independent exhaustive truth audit.",
       "Source registry entries are merged by exact raw URL, retaining query strings and PDF page fragments; alternate batch titles and checked dates are retained. Named sources are accessible from each fact."
     ],
     "editorial": [
       "Three distinct, short, paraphrased facts per object cover animal behavior, diet, sleep or abilities; landmark history and materials; food history and science; seasonal traditions; everyday mechanisms and origins; and clearly attributed fantasy, mythology or folklore.",
-      "Generic artwork is not assigned an unproven brand, model, material or licensed identity. Named products and historical designs are explicit examples. Species-specific traits remain explicitly qualified; regional customs are not universalized.",
+      "Generic-object facts must not depend on named consumer products, manufacturers, commercial characters or franchises. Such names remain unredacted in internal source titles and URLs as evidence provenance. Species-specific traits and regional customs remain explicitly qualified.",
       "Contested origins remain qualified, including bubble tea, foam fingers, hamburgers, hot-dog naming, sundaes and gingerbread houses. Conflicting first-kart dates were omitted. Epperson childhood discovery is his account; neither a first-ever Perzy snow globe nor a first-ever Girl Scout s’more recipe is asserted.",
-      "No sole-inventor claims, changing visitor rankings or current record claims were added in compilation. The McDonald’s cheese comparison is explicitly dated 2026. Patents describe particular designs; thermal mass does not establish whole-fireplace efficiency."
+      "No sole-inventor claims, changing visitor rankings or current record claims were added in assembly. The former dated 2026 McDonald’s cheese comparison has been removed. Patents describe particular designs; thermal mass does not establish whole-fireplace efficiency.",
+      "Real people, inventors and historical places remain permitted, including Richard Cadbury, Hans Riegel and Ernő Rubik. The cleanup replaces consumer-product dependence rather than mechanically removing personal names."
     ],
     "identity": [
       "Catalog labels are preserved even when they do not describe the subject precisely: countdown-sign depicts Happy New Year; egg-basket names an Easter egg carton; heart is a heart-shaped lollipop; gondola is a Venetian boat; drum-stick is musical; convenient-receipt retains ConVenienceStore receipt.",
-      "The nine-light menorah describes Hanukkah despite the catalog christmas pack. Laser sword remains Standard, with its facts explicitly fictional. Group and pack are catalog metadata, not editorial claims about a tradition or physical reality.",
-      "Artwork checks in the batch notes identify a framed above-ground pool, baggy jeans, a street-running cable car, cat-shaped wall clock, classic rear-engine Beetle, sealed snack bag, colander and Unisphere. These checks were reported by researchers, not independently repeated in compilation.",
+      "The nine-light menorah describes Hanukkah despite the catalog christmas pack. Laser sword remains Standard; cleanup facts distinguish real laser technology from fictional finite blades. Group and pack are catalog metadata, not claims about a tradition or physical reality.",
+      "Original artwork checks identified a framed above-ground pool, baggy jeans, street-running cable car, cat-shaped wall clock, rear-engine classic car, sealed snack bag, colander and Unisphere. These researcher checks were not independently repeated in assembly; cleanup facts avoid assigning unproven consumer-brand identities.",
       "The dumpling squishy’s material and maker remain unspecified; foam and stretchy variants are qualified. Generic toys and a humanoid robot retain generic identities; an axolotl plush describes its living inspiration.",
       "The tropical fish’s exact species remains ambiguous: its facts explicitly concern yellow tangs. The twine ball’s intended location and record category remain ambiguous: its facts explicitly concern Francis Johnson’s Darwin, Minnesota example. Fly agaric and Apollo Saturn V are explicitly named examples for the mushroom and moon rocket."
     ],
     "sourceSpecific": [
       "Bodyboard history uses California Surf Museum exhibit text reproduced in a USPTO filing, not an independently retrieved original exhibit page. Boxing examples use the clean February 2024 World Boxing rules rather than a proposed-edits draft or all organizations.",
       "Explicit indexed evidence supports retained claims for some inaccessible Smithsonian and IMO pages, historical and technical PDFs, the Greek museum wand page, NOAA Mariana plan, Italian pizza page and Kew poppy page. Inaccessible full documents were not represented as fully read.",
-      "Narrow source-quality exceptions include an antique dealer record for the banker’s lamp, an encyclopedia synthesis for kraken motifs, and university-hosted historical newspapers for ice-cream sandwiches."
+      "Source-quality exceptions include the retained antique-dealer weighted-lamp-base claim, corroborated by a separate artifact record in cleanup batch 4, an encyclopedia synthesis for kraken motifs, and university-hosted historical newspapers for ice-cream sandwiches. The original lamp citation remains; its weighted-base text was not extractable on this pass."
     ],
     "sourceBudgets": [
-      "The batch notes report paraphrase budgets checked across repeated sources; preserve their stricter source-specific allowances when revising or reusing copy. This compilation introduces no new source-derived fact text.",
+      "The cleanup recomputes fact-text budgets across the entire collection, aggregating unique fact texts by canonical page after query and fragment removal. Each fact is fully charged to each cited page. All canonical totals are at most 200 words; narrower documented source allowances still apply.",
       "Batch 1 reports its source word budgets checked. Batch 2 reports at most 61 fact-text words per URL, including a 100-word chocolate-drop source allowance.",
       "Batch 3 reports exactly 25 paraphrased words across the MLB home-plate source’s three facts; page reuse includes PDF fragments and query variants.",
       "Batch 4 reports its largest combined canonical-page allocation below 100 words. Batch 5 reports its highest exact-URL fact-text total below 60 words and its single short Washington Post scrunchie paraphrase within a 25-word allowance. Batch 6 reports repeated URL use within each source’s stated allowance.",
-      "The parent’s completed cross-batch check found no canonical page, after query/fragment removal, over 200 source-derived words across unique fact texts. That ceiling does not replace narrower individual source allowances. Original batch Markdown notes retain the detailed budget record."
+      "Cleanup validation on 2026-12-05 found 1386 used canonical pages; maximum 111 words. Original batch Markdown notes and the four cleanup notes retain detailed access and stricter-budget qualifications."
     ],
     "provenance": [
       {
@@ -125,7 +126,188 @@
         "data": "research_notes/Object fun facts/batch-6.json",
         "notes": "research_notes/Object fun facts/batch-6.md"
       }
-    ]
+    ],
+    "brandCleanup": {
+      "date": "2026-12-05",
+      "collectionVersion": 1,
+      "reviewedObjects": 88,
+      "replacementFactSlots": 264,
+      "changedObjects": 87,
+      "changedFactTexts": 188,
+      "changedFactRecords": 188,
+      "untouchedObjects": 814,
+      "untouchedFacts": 2442,
+      "policy": "Generic accurate object facts; consumer-product names excluded from fact text, retained in source provenance. No gameplay integration, app version change or deployment.",
+      "nameChange": {
+        "id": "rubiks-cube",
+        "name": "puzzle cube"
+      },
+      "editorialOverride": "CN Tower fact 3 editorial readability edit: coated fiberglass fabric replaces unexplained PTFE; both researcher source citations remain unchanged. Real inventor names remain permitted.",
+      "reviewedIds": [
+        "3d-slide-viewer-toy",
+        "action-figure",
+        "arcade-machine",
+        "baby-dragon",
+        "calculator-watch",
+        "cheerio",
+        "chicken-noodle-soup-can",
+        "chocolate-box",
+        "chocolate-drop",
+        "classic-bug-car",
+        "classic-cell-phone",
+        "coil-spring-toy",
+        "cup-of-instant-noodles",
+        "double-cheeseburger",
+        "drawing-screen-toy",
+        "dumpster",
+        "dune-buggy",
+        "egg-digital-pet",
+        "foam-clog",
+        "football-championship-trophy",
+        "fortune-ball",
+        "frisbee",
+        "giant-hot-dog-truck",
+        "golden-film-award-statuette",
+        "graphing-calculator",
+        "gummy-bear",
+        "handheld-game-system",
+        "haunted-house",
+        "headphones",
+        "kaiju",
+        "laser-sword",
+        "lego-brick",
+        "lunchbox",
+        "marshmallow-chick",
+        "plastic-food-container",
+        "portable-cassette-player",
+        "potato-chip-tube",
+        "potato-toy",
+        "property-trading-board-game",
+        "red-party-cup",
+        "red-toy-wagon",
+        "retro-cartridge",
+        "retro-game-system",
+        "rubiks-cube",
+        "teacup-ride",
+        "transforming-robot-toy",
+        "wooden-block",
+        "alien",
+        "cat-wall-clock",
+        "glue-stick",
+        "pet-rock",
+        "snowboard",
+        "slap-bracelet",
+        "rubber-duck",
+        "coffee-pod",
+        "crayon",
+        "disposable-camera",
+        "smartphone",
+        "tv-remote",
+        "video-rental-card",
+        "scooter",
+        "whistle",
+        "cn-tower",
+        "casserole-dish",
+        "cheesesteak",
+        "ketchup-bottle",
+        "present",
+        "rubber-wristband",
+        "taco",
+        "parade-puppy-balloon",
+        "bean-bag-chair",
+        "championship-belt",
+        "fishing-rod",
+        "flip-flop",
+        "flying-saucer",
+        "green-shade-desk-lamp",
+        "hot-tub",
+        "jet-ski",
+        "lava-lamp",
+        "recliner",
+        "scissors",
+        "tow-truck",
+        "backpack",
+        "cowboy-hat",
+        "camping-lantern",
+        "queen-size-bed",
+        "cheese-cracker",
+        "bathtub"
+      ],
+      "provenance": [
+        {
+          "cleanupBatch": 1,
+          "data": "research_notes/Object facts brand cleanup/batch-1.json",
+          "notes": "research_notes/Object facts brand cleanup/batch-1.md"
+        },
+        {
+          "cleanupBatch": 2,
+          "data": "research_notes/Object facts brand cleanup/batch-2.json",
+          "notes": "research_notes/Object facts brand cleanup/batch-2.md"
+        },
+        {
+          "cleanupBatch": 3,
+          "data": "research_notes/Object facts brand cleanup/batch-3.json",
+          "notes": "research_notes/Object facts brand cleanup/batch-3.md"
+        },
+        {
+          "cleanupBatch": 4,
+          "data": "research_notes/Object facts brand cleanup/batch-4.json",
+          "notes": "research_notes/Object facts brand cleanup/batch-4.md"
+        }
+      ],
+      "canonicalBudget": {
+        "pages": 1386,
+        "maximumWords": 111,
+        "ceiling": 200,
+        "stricterOriginalAllowances": [
+          {
+            "url": "https://www.mlb.com/news/why-is-home-plate-shaped-different-than-other-bases-c177695752",
+            "words": 25,
+            "allowance": 25,
+            "retained": true
+          },
+          {
+            "url": "https://www.washingtonpost.com/lifestyle/2022/09/16/scrunchie-inventor-rommy-hunt-revson-hair/",
+            "words": 19,
+            "allowance": 25,
+            "retained": true
+          },
+          {
+            "url": "https://time.com/3707086/hershey-kiss-history-valentines/",
+            "words": 0,
+            "allowance": 100,
+            "retained": false
+          }
+        ]
+      },
+      "materialSourceCaveats": [
+        "Some Smithsonian pages and technical PDFs were available only as indexed text; preserved citation URLs and page fragments remain exact. Batch 1 specifically documents failed direct access to the USDA wood report and Virginia State Parks article.",
+        "Batch 2 checked watch-stylus records, the Library of Congress cassette speed table, MIT light-gun report and headphone specification through indexed primary-source text. The unsupported original video-rental phone-barcode claim and inaccessible museum artifact claims were replaced rather than certified.",
+        "The CN Tower membrane engineering account is a primary supplier-authored paper accessed through a third-party mirror. Its installation chronology differs from the tower gallery caption; the final fact gives no installation year and uses the final generic coated-fiberglass wording.",
+        "Batch 3 corroborated the retained noodle anecdote with museum HTML because its original brochure exposed no extractable text; the original citation remains. Its casserole-cover PDF was indexed-text evidence after a failed direct fetch.",
+        "Batch 4 could not reopen the original Orvis casting PDF (fishing-rod fact 1), Orvis materials guide (fishing-rod fact 2), or Yamaha manual (jet-ski facts 1 and 3). These four facts and their citations remain exact; the original passages were not independently reread in cleanup. Accessible boating education separately corroborates watercraft propulsion. The retained lamp weighted-base claim has a separate direct dealer-record corroboration in the batch notes.",
+        "Material and mechanism statements remain qualified: some or classic designs, gelatin-based marshmallows, natural-rubber temperature behavior, legal three-by-three cube positions and a half-turn counted as one move. Generic artwork does not establish a brand, model or material."
+      ],
+      "flaggedFactAccess": [
+        {
+          "id": "fishing-rod",
+          "facts": [
+            1,
+            2
+          ],
+          "issue": "Original cited PDFs could not be reopened; texts and citations preserved."
+        },
+        {
+          "id": "jet-ski",
+          "facts": [
+            1,
+            3
+          ],
+          "issue": "Original cited manual could not be reopened; texts and citations preserved, with separate propulsion corroboration."
+        }
+      ],
+      "evidenceLimits": "Assembly synthesizes the supplied research notes and does not conduct new research. Checked dates record researchers’ evidence review; indexed extracts, unavailable full pages and source-quality qualifications remain documented in the four cleanup notes."
+    }
   },
   "sources": [
     {
@@ -274,20 +456,6 @@
       "checked": "2026-12-04",
       "titles": [
         "FIBA Official Basketball Equipment 2024"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://assets.unilogcorp.com/187/ITEM/DOC/Coleman_102452832_Catalog.pdf#page=3",
-      "title": "Coleman history catalog",
-      "checked": "2026-12-04",
-      "titles": [
-        "Coleman history catalog"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -843,20 +1011,6 @@
       ]
     },
     {
-      "url": "https://kit-cat.com/pages/history",
-      "title": "The History of Kit-Cat Klock — California Clock Company",
-      "checked": "2026-12-04",
-      "titles": [
-        "The History of Kit-Cat Klock — California Clock Company"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
       "url": "https://legacy.bjcp.org/docs/Interim_Study_Guide.pdf#page=68",
       "title": "BJCP Interim Study Guide",
       "checked": "2026-12-04",
@@ -885,20 +1039,6 @@
       ]
     },
     {
-      "url": "https://me.kohler.com/wp-content/uploads/2021/04/Kohler-ME-Product-Catalogue-2020.pdf#page=6",
-      "title": "Kohler product catalog: company history",
-      "checked": "2026-12-04",
-      "titles": [
-        "Kohler product catalog: company history"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
       "url": "https://medicalmuseum.org.uk/baby-feeding-bottles",
       "title": "Baby feeding bottles — Worcester Medical Museums",
       "checked": "2026-12-04",
@@ -918,20 +1058,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Sweating — MedlinePlus"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://movingimage.org/archived-events/arcade-classics-video-games-from-the-collection/",
-      "title": "Arcade Classics — Museum of the Moving Image",
-      "checked": "2026-12-04",
-      "titles": [
-        "Arcade Classics — Museum of the Moving Image"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -1963,20 +2089,6 @@
       ]
     },
     {
-      "url": "https://www.cheezit.com/en_US/about-us.html",
-      "title": "Cheez-It history — official brand site",
-      "checked": "2026-12-04",
-      "titles": [
-        "Cheez-It history — official brand site"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
       "url": "https://www.chicagobotanic.org/plant-information/smart-gardener/february-cut-flower-care",
       "title": "Cut Flower Care — Chicago Botanic Garden",
       "checked": "2026-12-04",
@@ -2341,34 +2453,6 @@
       ]
     },
     {
-      "url": "https://www.generalmills.com/-/media/project/gmi/corporate/corporate-master/files/about-us/history/150-history-book.pdf?hash=FDB237997730CA6101D83C8980ED8BB0&rev=54dc086a5e5e4bd389a83850df1cbc28#page=21",
-      "title": "General Mills 150-year history",
-      "checked": "2026-12-04",
-      "titles": [
-        "General Mills 150-year history"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://www.generalmills.com/our-food/brands/cheerios",
-      "title": "Cheerios brand history — General Mills",
-      "checked": "2026-12-04",
-      "titles": [
-        "Cheerios brand history — General Mills"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
       "url": "https://www.goodyear.com/en-us/blimp/information",
       "title": "All About Blimps — Goodyear",
       "checked": "2026-12-04",
@@ -2416,34 +2500,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Spalding basketball categories catalog"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://www.harrypotter.com/features/everything-you-need-to-know-about-dragons",
-      "title": "Everything you need to know about dragons — Wizarding World",
-      "checked": "2026-12-04",
-      "titles": [
-        "Everything you need to know about dragons — Wizarding World"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://www.harrypotter.com/features/ranking-the-wizarding-worlds-top-dragons",
-      "title": "Ranking the wizarding world's top dragons — Wizarding World",
-      "checked": "2026-12-04",
-      "titles": [
-        "Ranking the wizarding world's top dragons — Wizarding World"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -2777,20 +2833,6 @@
       ]
     },
     {
-      "url": "https://www.moma.org/collection/works/92873?artist_id=4487&page=1&sov_referrer=artist",
-      "title": "Sacco Chair — Museum of Modern Art",
-      "checked": "2026-12-04",
-      "titles": [
-        "Sacco Chair — Museum of Modern Art"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
       "url": "https://www.museodellafisarmonica.it/en/the-accordion",
       "title": "The accordion — Museo della Fisarmonica",
       "checked": "2026-12-04",
@@ -2823,21 +2865,8 @@
       "title": "A century of coin-operated games — The Strong",
       "checked": "2026-12-04",
       "titles": [
-        "A century of coin-operated games — The Strong"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://www.museumofplay.org/toys/g-i-joe/",
-      "title": "G.I. Joe — The Strong National Museum of Play",
-      "checked": "2026-12-04",
-      "titles": [
-        "G.I. Joe — The Strong National Museum of Play"
+        "A century of coin-operated games — The Strong",
+        "The Strong's Comprehensive Collection Chronicles More than a Century of Coin-Operated Games"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -3605,20 +3634,6 @@
       ]
     },
     {
-      "url": "https://www.thecampbellscompany.com/about-us/our-story/campbell-history/",
-      "title": "Campbell's History — The Campbell's Company",
-      "checked": "2026-12-04",
-      "titles": [
-        "Campbell's History — The Campbell's Company"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
       "url": "https://www.theoi.com/Georgikos/KentaurosKheiron.html",
       "title": "Chiron — Theoi Greek Mythology",
       "checked": "2026-12-04",
@@ -3806,34 +3821,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Multiply: The Hookham Calculator Collection — Whipple Museum"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://www.wwe.com/classics/history-wwe-championship",
-      "title": "The history of the WWE Championship — WWE",
-      "checked": "2026-12-04",
-      "titles": [
-        "The history of the WWE Championship — WWE"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        1
-      ]
-    },
-    {
-      "url": "https://www.wwe.com/inside/the-making-of-the-new-wwe-title",
-      "title": "The making of the new WWE Title — WWE",
-      "checked": "2026-12-04",
-      "titles": [
-        "The making of the new WWE Title — WWE"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -4123,39 +4110,11 @@
       ]
     },
     {
-      "url": "https://catalog.afi.com/Film/51831-FORBIDDEN-PLANET",
-      "title": "Forbidden Planet | AFI Catalog",
-      "checked": "2026-12-04",
-      "titles": [
-        "Forbidden Planet | AFI Catalog"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://cdn.orvis.com/dealer/landing/Archived/2020SPRING-DEALERGUIDE.pdf#page=19",
       "title": "Orvis 2020 Spring Dealer Guide",
       "checked": "2026-12-04",
       "titles": [
         "Orvis 2020 Spring Dealer Guide"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
-      "url": "https://cdn.orvis.com/dealer/landing/Archived/2021Spring-DealerGuide.pdf#page=13",
-      "title": "Orvis 2021 Spring Dealer Guide",
-      "checked": "2026-12-04",
-      "titles": [
-        "Orvis 2021 Spring Dealer Guide"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -4613,20 +4572,6 @@
       ]
     },
     {
-      "url": "https://museum.cbmo.net/catalog/tamagotchi.html",
-      "title": "Tamagotchi | Mimms Museum",
-      "checked": "2026-12-04",
-      "titles": [
-        "Tamagotchi | Mimms Museum"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://museumcollection.winterthur.org/object/16201",
       "title": "Domino, 1800–1850 | Winterthur Museum",
       "checked": "2026-12-04",
@@ -4851,20 +4796,6 @@
       ]
     },
     {
-      "url": "https://quicksnap.fujifilm.com/en/history/",
-      "title": "History | QuickSnap | Fujifilm",
-      "checked": "2026-12-04",
-      "titles": [
-        "History | QuickSnap | Fujifilm"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://research.fs.usda.gov/feis/species-reviews/taroff",
       "title": "Taraxacum officinale: Common Dandelion | USDA Forest Service",
       "checked": "2026-12-04",
@@ -5047,34 +4978,6 @@
       ]
     },
     {
-      "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca4100/ca4136/data/ca4136data.pdf#page=3",
-      "title": "1964 Meyers Manx | Historic American Engineering Record",
-      "checked": "2026-12-04",
-      "titles": [
-        "1964 Meyers Manx | Historic American Engineering Record"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
-      "url": "https://time.com/3707086/hershey-kiss-history-valentines/",
-      "title": "How the Hershey's Kiss Conquered Valentine's Day",
-      "checked": "2026-12-04",
-      "titles": [
-        "How the Hershey's Kiss Conquered Valentine's Day"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://tpl.ca/programs-and-classes/exhibits/virtual-exhibits/mischief-and-mirth/",
       "title": "Mischief and Mirth | Toronto Public Library",
       "checked": "2026-12-04",
@@ -5191,7 +5094,8 @@
       "title": "The life and death of Tamagotchi and the virtual pet | Wellcome Collection",
       "checked": "2026-12-04",
       "titles": [
-        "The life and death of Tamagotchi and the virtual pet | Wellcome Collection"
+        "The life and death of Tamagotchi and the virtual pet | Wellcome Collection",
+        "The life and death of Tamagotchi and the virtual pet — Wellcome Collection"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -5220,20 +5124,6 @@
       "checked": "2026-12-04",
       "titles": [
         "M-502L Mirror Ball Package | ADJ"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
-      "url": "https://www.afi.com/afis-100-years-100-thrills/",
-      "title": "AFI's 100 Years: 100 Thrills",
-      "checked": "2026-12-04",
-      "titles": [
-        "AFI's 100 Years: 100 Thrills"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -5345,7 +5235,8 @@
       "title": "Original Tamagotchi: 25th Anniversary | Bandai",
       "checked": "2026-12-04",
       "titles": [
-        "Original Tamagotchi: 25th Anniversary | Bandai"
+        "Original Tamagotchi: 25th Anniversary | Bandai",
+        "Original Tamagotchi — 25th Anniversary — Bandai"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -5387,7 +5278,8 @@
       "title": "History | CN Tower",
       "checked": "2026-12-04",
       "titles": [
-        "History | CN Tower"
+        "History | CN Tower",
+        "History — CN Tower"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -5416,20 +5308,6 @@
       "checked": "2026-12-04",
       "titles": [
         "What is the Crayola Crayons manufacturing process and basic ingredients?"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
-      "url": "https://www.crayola.com/FAQs/what-was-the-first-crayon-color-produced-FAQ",
-      "title": "What was the first crayon color produced?",
-      "checked": "2026-12-04",
-      "titles": [
-        "What was the first crayon color produced?"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -5705,20 +5583,6 @@
       ]
     },
     {
-      "url": "https://www.havaianas.com/pages/our-story",
-      "title": "About Havaianas: Our Story and History",
-      "checked": "2026-12-04",
-      "titles": [
-        "About Havaianas: Our Story and History"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://www.history.com/articles/valentines-day-chocolate-box-history-cadbury",
       "title": "How Chocolate Became a Valentine's Day Staple",
       "checked": "2026-12-04",
@@ -5957,20 +5821,6 @@
       ]
     },
     {
-      "url": "https://www.mcdonalds.com/us/en-us/product/double-cheeseburger.html",
-      "title": "Double Cheeseburger | McDonald's",
-      "checked": "2026-12-04",
-      "titles": [
-        "Double Cheeseburger | McDonald's"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://www.mcgill.ca/oss/article/history/sweet-story-conversation-heart",
       "title": "The Sweet Story of the Conversation Heart",
       "checked": "2026-12-04",
@@ -6045,7 +5895,8 @@
       "title": "Cell Phone Development",
       "checked": "2026-12-04",
       "titles": [
-        "Cell Phone Development"
+        "Cell Phone Development",
+        "Cell Phone Development — Motorola Solutions"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -6087,21 +5938,8 @@
       "title": "Etch A Sketch | National Toy Hall of Fame",
       "checked": "2026-12-04",
       "titles": [
-        "Etch A Sketch | National Toy Hall of Fame"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
-      "url": "https://www.museumofplay.org/toys/slinky/",
-      "title": "Slinky | National Toy Hall of Fame",
-      "checked": "2026-12-04",
-      "titles": [
-        "Slinky | National Toy Hall of Fame"
+        "Etch A Sketch | National Toy Hall of Fame",
+        "Etch A Sketch — The Strong National Museum of Play"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -6186,12 +6024,14 @@
       "checked": "2026-12-04",
       "titles": [
         "Timekeeping and clocks FAQs",
-        "Timekeeping and clocks FAQs — NIST"
+        "Timekeeping and clocks FAQs — NIST",
+        "Timekeeping and clocks FAQs — National Institute of Standards and Technology"
       ],
       "checkedDates": [
         "2026-12-04"
       ],
       "batches": [
+        1,
         2,
         6
       ]
@@ -6393,20 +6233,6 @@
       ]
     },
     {
-      "url": "https://www.sec.gov/Archives/edgar/data/1334036/000162828018003401/crox201712311710-k.htm",
-      "title": "Crocs 2017 Form 10-K",
-      "checked": "2026-12-04",
-      "titles": [
-        "Crocs 2017 Form 10-K"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://www.shure.com/en-EU/products/earphones/aonic4",
       "title": "AONIC 4 Sound Isolating Earphones | Shure",
       "checked": "2026-12-04",
@@ -6454,20 +6280,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Etch a Sketch | Smithsonian Institution"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
-      "url": "https://www.si.edu/object/trade-catalogs-dempster-brothers%3ASILNMAHTL_13796",
-      "title": "Trade catalogs from Dempster Brothers | Smithsonian Institution",
-      "checked": "2026-12-04",
-      "titles": [
-        "Trade catalogs from Dempster Brothers | Smithsonian Institution"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -6731,20 +6543,6 @@
       ]
     },
     {
-      "url": "https://www.volkswagen-newsroom.com/en/the-volkswagen-beetle-a-success-story-2341/vw-beetle-through-the-years-2361",
-      "title": "VW Beetle through the years",
-      "checked": "2026-12-04",
-      "titles": [
-        "VW Beetle through the years"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        2
-      ]
-    },
-    {
       "url": "https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/06-wheeled-excavators/04-volvo/v-ew160c/v-ew160c-22b1002831-2007-04.pdf?v=2XxHPw#page=10",
       "title": "Volvo EW160C Product Brochure",
       "checked": "2026-12-04",
@@ -6871,20 +6669,6 @@
       ]
     },
     {
-      "url": "https://www.profootballhof.com/news/vince-lombardi-trophy",
-      "title": "Vince Lombardi Trophy — Pro Football Hall of Fame",
-      "checked": "2026-12-04",
-      "titles": [
-        "Vince Lombardi Trophy — Pro Football Hall of Fame"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
       "url": "https://operations.nfl.com/rules-officiating/nfl-football-basics/football-terms",
       "title": "NFL football terms",
       "checked": "2026-12-04",
@@ -6945,7 +6729,8 @@
       "title": "Magic 8 Ball — The Strong",
       "checked": "2026-12-04",
       "titles": [
-        "Magic 8 Ball — The Strong"
+        "Magic 8 Ball — The Strong",
+        "Magic 8 Ball — The Strong National Museum of Play"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -7170,20 +6955,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Large cast gold bars — Royal Mint"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
-      "url": "https://www.oscars.org/oscars/statuette",
-      "title": "Oscar statuette — Academy of Motion Picture Arts and Sciences",
-      "checked": "2026-12-04",
-      "titles": [
-        "Oscar statuette — Academy of Motion Picture Arts and Sciences"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -7949,20 +7720,6 @@
       ]
     },
     {
-      "url": "https://www.starwars.com/databank/lightsaber-crystal",
-      "title": "Lightsaber crystals — Star Wars Databank",
-      "checked": "2026-12-04",
-      "titles": [
-        "Lightsaber crystals — Star Wars Databank"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
       "url": "https://mathmos.com/lava-lamps-in-the-1960s-70s/",
       "title": "Lava lamps in the 1960s and 1970s — Mathmos",
       "checked": "2026-12-04",
@@ -7995,7 +7752,8 @@
       "title": "Stud-and-tube building bricks — LEGO History",
       "checked": "2026-12-04",
       "titles": [
-        "Stud-and-tube building bricks — LEGO History"
+        "Stud-and-tube building bricks — LEGO History",
+        "The stud and tube principle — LEGO History"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -8285,20 +8043,6 @@
       ]
     },
     {
-      "url": "https://omwienermobile.com/pressreleases/KH_Wienermobile_History_PR_v1r2.pdf#page=1",
-      "title": "Wienermobile history — Oscar Mayer press kit",
-      "checked": "2026-12-04",
-      "titles": [
-        "Wienermobile history — Oscar Mayer press kit"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
       "url": "https://www.metmuseum.org/art/collection/search/7203",
       "title": "Paul Revere sauceboats — Metropolitan Museum of Art",
       "checked": "2026-12-04",
@@ -8346,20 +8090,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Concert harp — Philharmonia Orchestra"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
-      "url": "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Game-Boy/Accessories/Accessories-637784.html",
-      "title": "Game Boy accessories — Nintendo",
-      "checked": "2026-12-04",
-      "titles": [
-        "Game Boy accessories — Nintendo"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -8663,20 +8393,6 @@
       ]
     },
     {
-      "url": "https://www.heinz.com/our-story",
-      "title": "Ketchup history — Heinz",
-      "checked": "2026-12-04",
-      "titles": [
-        "Ketchup history — Heinz"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
       "url": "https://rprc.scau.edu.cn/_upload/article/files/8c/b8/06e079e74878821978c60503f2c1/8b198bdd-d0dd-4521-8e34-d0982738da7e.pdf#page=135",
       "title": "University-hosted history of ice cream — historical newspaper accounts",
       "checked": "2026-12-04",
@@ -8789,20 +8505,6 @@
       ]
     },
     {
-      "url": "https://www.criterion.com/current/posts/6649-reign-of-destruction",
-      "title": "Reign of Destruction — Criterion Collection",
-      "checked": "2026-12-04",
-      "titles": [
-        "Reign of Destruction — Criterion Collection"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
       "url": "https://en.wikipedia.org/wiki/Kraken",
       "title": "Kraken folklore — encyclopedia overview",
       "checked": "2026-12-04",
@@ -8878,20 +8580,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Bags: Inside Out — Victoria and Albert Museum"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
-      "url": "https://www.sony.com/en/SonyInfo/News/Press/199907/99-059/",
-      "title": "Lightweight headphone development — Sony",
-      "checked": "2026-12-04",
-      "titles": [
-        "Lightweight headphone development — Sony"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -9158,20 +8846,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Frozen bubbles experiment — American Chemical Society"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        3
-      ]
-    },
-    {
-      "url": "https://global.kawasaki.com/en/corp/history/03.html",
-      "title": "Jet Ski history — Kawasaki",
-      "checked": "2026-12-04",
-      "titles": [
-        "Jet Ski history — Kawasaki"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -9788,20 +9462,6 @@
       "checked": "2026-12-04",
       "titles": [
         "What's in Marshmallows? — Chemical & Engineering News, American Chemical Society"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        4
-      ]
-    },
-    {
-      "url": "https://www.peepsbrand.com/about-us/",
-      "title": "About Us — PEEPS",
-      "checked": "2026-12-04",
-      "titles": [
-        "About Us — PEEPS"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -11020,20 +10680,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Paper Clips — Early Office Museum"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        4
-      ]
-    },
-    {
-      "url": "https://www.macysinc.com/newsroom/news/news-details/2016/A-Historic-Procession-The-World-Famous-Macys-Thanksgiving-Day-Parade-Celebrates-90-Years-as-the-Official-Start-to-the-Holiday-Season-11-01-2016/default.aspx",
-      "title": "A Historic Procession: Macy's Thanksgiving Day Parade — Macy's",
-      "checked": "2026-12-04",
-      "titles": [
-        "A Historic Procession: Macy's Thanksgiving Day Parade — Macy's"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -12331,53 +11977,11 @@
       ]
     },
     {
-      "url": "https://www.sony.com/en/SonyInfo/CorporateInfo/History/sonyhistory-e.html",
-      "title": "Sony: Personal Audio Milestones",
-      "checked": "2026-12-04",
-      "titles": [
-        "Sony: Personal Audio Milestones"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
       "url": "https://archive.blogs.harvard.edu/preserving/2019/03/15/leprechawns-and-leprechauns/",
       "title": "Harvard Library: Leprechawns and Leprechauns",
       "checked": "2026-12-04",
       "titles": [
         "Harvard Library: Leprechawns and Leprechauns"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://www.pringles.com/en-us/faq.html",
-      "title": "Pringles: Frequently Asked Questions",
-      "checked": "2026-12-04",
-      "titles": [
-        "Pringles: Frequently Asked Questions"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://www.museumofplay.org/toys/mr-potato-head/",
-      "title": "The Strong: Mr. Potato Head",
-      "checked": "2026-12-04",
-      "titles": [
-        "The Strong: Mr. Potato Head"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -12597,20 +12201,6 @@
       ]
     },
     {
-      "url": "https://patents.justia.com/patent/20030028970",
-      "title": "Simmons: Mattress and bed assembly patent application",
-      "checked": "2026-12-04",
-      "titles": [
-        "Simmons: Mattress and bed assembly patent application"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
       "url": "https://vet.ucalgary.ca/summercamps/anatomy/wednesday/exotics",
       "title": "University of Calgary: Rabbit Anatomy",
       "checked": "2026-12-04",
@@ -12751,20 +12341,6 @@
       ]
     },
     {
-      "url": "https://la-z-boy.co.uk/about/",
-      "title": "La-Z-Boy UK: About",
-      "checked": "2026-12-04",
-      "titles": [
-        "La-Z-Boy UK: About"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
       "url": "https://www.epa.gov/recycle/frequent-questions-recycling",
       "title": "EPA: Frequent Questions on Recycling",
       "checked": "2026-12-04",
@@ -12784,20 +12360,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Smithsonian National Zoo: Red panda"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://www.solocup.com/about",
-      "title": "SOLO: About Us and History",
-      "checked": "2026-12-04",
-      "titles": [
-        "SOLO: About Us and History"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -12863,39 +12425,11 @@
       ]
     },
     {
-      "url": "https://www.museumofplay.org/exhibit/console-central/",
-      "title": "The Strong: Console Central",
-      "checked": "2026-12-04",
-      "titles": [
-        "The Strong: Console Central"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
       "url": "https://museum.games/en/expo/console",
       "title": "Museum of Computer Games: Consoles",
       "checked": "2026-12-04",
       "titles": [
         "Museum of Computer Games: Consoles"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://press.nintendo.com/CompanyHistory",
-      "title": "Nintendo: Company History",
-      "checked": "2026-12-04",
-      "titles": [
-        "Nintendo: Company History"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -13120,20 +12654,6 @@
       "checked": "2026-12-04",
       "titles": [
         "The Strong: Rubber Duck"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://livestrong.org/wp-content/uploads/2024/07/TM_0724_LIVESTRONG.pdf#page=2",
-      "title": "Livestrong: Yellow Wristband History",
-      "checked": "2026-12-04",
-      "titles": [
-        "Livestrong: Yellow Wristband History"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -13549,39 +13069,11 @@
       ]
     },
     {
-      "url": "https://fiskarsgroup.com/wp-content/uploads/2021/08/fiskars_en_2006.pdf#page=7",
-      "title": "Fiskars: Annual Report 2006",
-      "checked": "2026-12-04",
-      "titles": [
-        "Fiskars: Annual Report 2006"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
       "url": "https://www.micro-mobility.com/en/sustainability/governance/revolutionizing",
       "title": "Micro: A Track Record of Innovation",
       "checked": "2026-12-04",
       "titles": [
         "Micro: A Track Record of Innovation"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://microscooter.ca/pages/about-micro",
-      "title": "Micro Scooter Canada: About Micro",
-      "checked": "2026-12-04",
-      "titles": [
-        "Micro Scooter Canada: About Micro"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -14071,7 +13563,8 @@
       "title": "Patent: Bi-stable ribbon spring projectiles",
       "checked": "2026-12-04",
       "titles": [
-        "Patent: Bi-stable ribbon spring projectiles"
+        "Patent: Bi-stable ribbon spring projectiles",
+        "US9212863B1 — Toy projectile system and method that utilizes bi-stable ribbon spring projectiles"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -14193,25 +13686,12 @@
       ]
     },
     {
-      "url": "https://www.si.edu/object/name-tag-given-sherman-poppen-grandfather-snowboarding%3Anmah_1696002",
-      "title": "Smithsonian: Sherman Poppen and the Snurfer",
-      "checked": "2026-12-04",
-      "titles": [
-        "Smithsonian: Sherman Poppen and the Snurfer"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
       "url": "https://sirismm.si.edu/EADpdfs/NMAH.AC.1159.pdf#page=4",
       "title": "Smithsonian Archives: Sherman Poppen Papers",
       "checked": "2026-12-04",
       "titles": [
-        "Smithsonian Archives: Sherman Poppen Papers"
+        "Smithsonian Archives: Sherman Poppen Papers",
+        "Sherman Poppen Papers — Smithsonian National Museum of American History Archives Center"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -14268,20 +13748,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Visit Jackson Hole: Sleigh Rides"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        5
-      ]
-    },
-    {
-      "url": "https://www.si.edu/object/nmah_1191542",
-      "title": "Smithsonian: IBM Simon Personal Communicator",
-      "checked": "2026-12-04",
-      "titles": [
-        "Smithsonian: IBM Simon Personal Communicator"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -15733,34 +15199,6 @@
       ]
     },
     {
-      "url": "https://cdn1.parksmedia.wdprapps.disney.com/media/blog/wp-content/uploads/2021/05/DisneyPaperParks_MadPaperParty.pdf#page=2",
-      "title": "Mad Paper Party — Disney Paper Parks",
-      "checked": "2026-12-04",
-      "titles": [
-        "Mad Paper Party — Disney Paper Parks"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
-      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/mad-tea-party/?CMP=OKC-80010162_GM_WDW_attraction_madteaparty_NA",
-      "title": "Mad Tea Party — Walt Disney World",
-      "checked": "2026-12-04",
-      "titles": [
-        "Mad Tea Party — Walt Disney World"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
       "url": "https://www.nps.gov/stories/teddybear.htm",
       "title": "Origin of the Teddy Bear — National Park Service",
       "checked": "2026-12-04",
@@ -16713,20 +16151,6 @@
       ]
     },
     {
-      "url": "https://www.museumofplay.org/toys/jenga/",
-      "title": "Jenga — The Strong National Toy Hall of Fame",
-      "checked": "2026-12-04",
-      "titles": [
-        "Jenga — The Strong National Toy Hall of Fame"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
       "url": "https://www.nist.gov/publications/accuracy-and-stability-quartz-watches",
       "title": "The Accuracy and Stability of Quartz Watches — NIST",
       "checked": "2026-12-04",
@@ -17175,20 +16599,6 @@
       ]
     },
     {
-      "url": "https://www.acmewhistles.co.uk/a-century-of-innovation",
-      "title": "A Century of Innovation — Acme Whistles",
-      "checked": "2026-12-04",
-      "titles": [
-        "A Century of Innovation — Acme Whistles"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
       "url": "https://www.acmewhistles.co.uk/stories/the-history-of-pealess-whistles",
       "title": "The History of Pealess Whistles — Acme Whistles",
       "checked": "2026-12-04",
@@ -17348,20 +16758,6 @@
       "checked": "2026-12-04",
       "titles": [
         "Technical Booklet: Court Pace Classification — ITF"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
-      "url": "https://www.museumofplay.org/toys/transformers/",
-      "title": "Transformers — The Strong National Toy Hall of Fame",
-      "checked": "2026-12-04",
-      "titles": [
-        "Transformers — The Strong National Toy Hall of Fame"
       ],
       "checkedDates": [
         "2026-12-04"
@@ -18057,48 +17453,6 @@
       ]
     },
     {
-      "url": "https://www.marketingweek.com/blockbuster-relaunches-loyalty-scheme/",
-      "title": "Blockbuster relaunches loyalty scheme — Marketing Week, October 2013",
-      "checked": "2026-12-04",
-      "titles": [
-        "Blockbuster relaunches loyalty scheme — Marketing Week, October 2013"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
-      "url": "https://www.americanhistory.si.edu/ne/collections/object/nmah_1846449",
-      "title": "Blockbuster Rewards Gold card — Smithsonian National Museum of American History",
-      "checked": "2026-12-04",
-      "titles": [
-        "Blockbuster Rewards Gold card — Smithsonian National Museum of American History"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
-      "url": "https://euro.ecom.cmu.edu/resources/elibrary/epay/Mobile-Commerce-Outlook-2015.pdf#page=9",
-      "title": "Mobile Commerce Outlook 2015 — Carnegie Mellon-hosted report",
-      "checked": "2026-12-04",
-      "titles": [
-        "Mobile Commerce Outlook 2015 — Carnegie Mellon-hosted report"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
-      "batches": [
-        6
-      ]
-    },
-    {
       "url": "https://ora.ox.ac.uk/objects/uuid%3Ab02493a6-d34b-4943-b34a-3f521e374d8f/files/rbc386j55d#page=70",
       "title": "Werewolves in Old Norse literature — University of Oxford thesis",
       "checked": "2026-12-04",
@@ -18407,17 +17761,1180 @@
       ]
     },
     {
-      "url": "https://www.earlytelevision.org/pdf/zenith_flashmatic_owners_manual.pdf#page=3",
-      "title": "Zenith Flash-Matic Remote Control owner's manual — original manual, Early Television Foundation",
-      "checked": "2026-12-04",
-      "titles": [
-        "Zenith Flash-Matic Remote Control owner's manual — original manual, Early Television Foundation"
-      ],
-      "checkedDates": [
-        "2026-12-04"
-      ],
+      "url": "https://annex.exploratorium.edu/fault-line/activezone/slinky.html",
+      "title": "Seismic Slinky — Exploratorium",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://artmuseum.princeton.edu/art/collections/objects/23250",
+      "title": "Jointed doll, ca. mid–5th century BCE — Princeton University Art Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://assets.fis-ski.com/f/252177/7c81eac52f/fis_sb_fk-judgeshandbook_update_spring-2022.pdf",
+      "title": "Snowboard & Freeski Park & Pipe Judges Handbook — International Ski Federation",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://astrobiology.nasa.gov/ask-an-astrobiologist/",
+      "title": "Ask an Astrobiologist — NASA Astrobiology",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://bigidea.nianet.org/wp-content/uploads/2018/07/Potato-Research-2006-Wheeler.pdf",
+      "title": "Potato and Human Exploration of Space: Some Observations from NASA-Sponsored Controlled Environment Studies — Raymond M. Wheeler, Potato Research (2006)",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co1031/early-pendulum-clock-by-salomon-coster-c-1657",
+      "title": "Early pendulum clock by Salomon Coster, c.1657 — Science Museum Group",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://fop.fas.harvard.edu/backpacks",
+      "title": "Backpacks — Harvard First-Year Outdoor Program",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://learn.adafruit.com/stop-motion-animation?view=all",
+      "title": "Stop Motion Animation — Adafruit Learning System",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://nationalcowboymuseum.org/explore/history-of-the-cowboy-hat/",
+      "title": "History of the Cowboy Hat — National Cowboy & Western Heritage Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://nationalcowboymuseum.org/wp-content/uploads/2020/08/Turning-a-Cowboy-Hat-into-a-Steampunk-Top-Hat.pdf",
+      "title": "Turning a Cowboy Hat into a Steampunk Top Hat — National Cowboy & Western Heritage Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://news.mit.edu/2014/mobile-folding-robots-0807",
+      "title": "Origami robot folds itself up, crawls away — MIT News",
+      "checked": "2026-12-05",
       "batches": [
         6
+      ]
+    },
+    {
+      "url": "https://news.mit.edu/2018/microfluidics-lego-bricks-0131",
+      "title": "Microfluidics from Lego bricks — MIT News",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://open.lib.umn.edu/horticulture/chapter/1-3-plant-parts-we-eat/",
+      "title": "1.3 Plant Parts we Eat — The Science of Plants, University of Minnesota",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://patents.google.com/patent/US3119621A/en",
+      "title": "US3119621A — Liquid filled die agitator containing a die having raised indicia on the facets thereof",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://patents.google.com/patent/US4988324A/en",
+      "title": "US4988324A — Toy figure with ball and socket joint",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://sanctuaries.noaa.gov/media/docs/20231129-mapping-friendly-floatees-lesson-plan.pdf",
+      "title": "Mapping Friendly Floatees: Ship to Sanctuaries — NOAA Office of National Marine Sanctuaries",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://science.nasa.gov/universe/exoplanets/life-in-the-universe-what-are-the-odds/",
+      "title": "Life in the Universe: What are the Odds? — NASA Science",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://scrambledmessages.ac.uk/collection/catalogue-271/index.html",
+      "title": "Scientific apparatus, musical instruments and telegraph equipment, [1834–1875] — Wheatstone Collection, Scrambled Messages",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.amnh.org/exhibitions/permanent/planet-earth/why-are-there-ocean-basins-continents-and-mountains/explosive-volcanism/medicine-lake-volcano/pumice",
+      "title": "Pumice — American Museum of Natural History",
+      "checked": "2026-12-05",
+      "batches": [
+        4
+      ]
+    },
+    {
+      "url": "https://www.amnh.org/explore/ology/ology-cards/277-dragon?view=modal",
+      "title": "Dragon, OLogy Card 277 — American Museum of Natural History",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.cube20.org/",
+      "title": "God’s Number is 20 — Tomas Rokicki, Herbert Kociemba, Morley Davidson and John Dethridge",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr109.pdf#page=5",
+      "title": "Water Repellents and Water-Repellent Preservatives for Wood — USDA Forest Products Laboratory, FPL-GTR-109",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://www.hitachi-hightech.com/global/en/science-edu/micro/content14/paste_study.html",
+      "title": "Let’s learn the secrets of stationery! — Hitachi High-Tech Science Outreach Program",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.lego.com/en-gb/service/help-topics/article/lego-bricks-in-the-making",
+      "title": "LEGO bricks in the making — LEGO Customer Service",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.metmuseum.org/art/collection/search/551071",
+      "title": "Twenty-sided die (icosahedron) with faces inscribed with Greek letters — The Metropolitan Museum of Art",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.nma.gov.au/learn/classroom-resources/what-is-this/stereoscope",
+      "title": "Stereoscope — National Museum of Australia",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.olympics.com.au/sports/snowboard/",
+      "title": "Snowboard — Australian Olympic Committee",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.sciencebuddies.org/stem-activities/slinking-slinkies",
+      "title": "Slinking Slinkies — Science Buddies",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.sciencebuddies.org/stem-activities/swing-low-investigate-the-motion-of-a-pendulum",
+      "title": "Swing Low: Investigate the Motion of a Pendulum — Science Buddies",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.sciencenorth.ca/sites/default/files/2018/April%2021%20-%20Grade%207%20-%20Centre%20of%20gravity%20-%20lesson%20plan%20ENG.pdf",
+      "title": "Centre of Gravity, Grade 7 — Science North",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://www.unsw.edu.au/news/2020/08/why-the-brain-is-programmed-to-see-faces-in-everyday-objects",
+      "title": "Why the brain is programmed to see faces in everyday objects — UNSW Sydney",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.virginiastateparks.gov/state-parks/blog/more-than-meets-the-eye",
+      "title": "More Than Meets the Eye — Virginia State Parks",
+      "checked": "2026-12-05",
+      "batches": [
+        4
+      ]
+    },
+    {
+      "url": "https://www2.oberlin.edu/physics/catalog/demonstrations/mech/droppedslinky.html",
+      "title": "Dropped Slinky — Oberlin College Physics",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://annex.exploratorium.edu/xref/exhibits/laser_demonstration.html",
+      "title": "Laser Demonstration — Exploratorium",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://apnews.com/article/d8170d08ac5f77e121a4508d87f82db2",
+      "title": "Father of cellphone sees dark side but also hope in new tech — Associated Press interview with Martin Cooper",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://archive.computerhistory.org/resources/text/Oral_History/Baer_Ralph_1/Baer_Ralph_1and2.2006.102657972_final.pdf#page=20",
+      "title": "Oral History of Ralph Baer — Computer History Museum, 2006",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://arlingtonhistorical.org/wp-content/uploads/2019/03/JRHManualBody2017.pdf#page=16",
+      "title": "Jason Russell House Tour Guide Manual — Arlington Historical Society, 2017",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://avpreservation.si.edu/object/nmah_1173550",
+      "title": "Hewlett-Packard HP-01 Calculator Watch — Smithsonian",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://blog.nationalmuseum.ch/en/2018/04/from-the-draisine-to-the-mini-scooter/",
+      "title": "From the draisine to the mini-scooter — Swiss National Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://blog.sciencemuseum.org.uk/history-of-the-handheld-games-console/",
+      "title": "History of the handheld games console — Science Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co62580",
+      "title": "Sinclair ZX Spectrum microcomputer, 1982–1985, including software cassette — Science Museum Group",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://doczz.net/doc/1828031/a-case-study--the-replacement-of-the-cn-tower-radome",
+      "title": "A Case Study: The Replacement of the CN Tower Radome — Katherine M. Sahlin, Alar Ruutopold and Milton B. Punnett (engineering paper, mirrored at Doczz)",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://engineering.mit.edu/ask-an-engineer/how-do-touch-sensitive-screens-work",
+      "title": "How do touch-sensitive screens work? — MIT School of Engineering",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://faculty.wiu.edu/JR-Olsen/wiu/tea/Functions/handouts/graphrat-howto.htm",
+      "title": "How to Graph Rational Functions by Hand — James Olsen, Western Illinois University",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://fpga.mit.edu/videos/2021/team25/report.pdf#page=3",
+      "title": "Light Gun project report — MIT, 2021",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://fryemuseum.org/blog/zzqhtl42whesnhk0zw0ht9udq2ccu2",
+      "title": "Tracking Down Texture Activity — Frye Art Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://mathworld.wolfram.com/Square-CubeLaw.html",
+      "title": "Square-Cube Law — Wolfram MathWorld",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://openstax.org/books/precalculus/pages/2-4-fitting-linear-models-to-data",
+      "title": "2.4 Fitting Linear Models to Data — OpenStax Precalculus",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://science.nasa.gov/ems/07_infraredwaves/",
+      "title": "Infrared Waves — NASA Science",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://spark.iop.org/peppers-ghost",
+      "title": "Pepper's ghost — Institute of Physics",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://support.google.com/sciencejournal/answer/9160299?hl=en",
+      "title": "Sensors on your device — Google Science Journal Help",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.acs.org/education/whatischemistry/landmarks/eastman-kodak.html",
+      "title": "George Eastman, Kodak, and the Birth of Consumer Photography — American Chemical Society",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.arcade-museum.com/games-and-machines/cabinets",
+      "title": "Coin-Operated Machine Cabinet Styles — Museum of the Game",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.bfi.org.uk/features/all-out-puppet-attack-monster-puppetry-ishiro-hondas-kaiju-classics",
+      "title": "All-out puppet attack! The monster puppetry in Ishiro Honda's kaiju classics — BFI",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.bfi.org.uk/sight-and-sound/reviews/pacific-rim-review",
+      "title": "Pacific Rim review — Kim Newman, BFI Sight and Sound",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.canada.ca/en/conservation-institute/services/preventive-conservation/guidelines-collections/caring-audio-video-data-recording-media.html",
+      "title": "Caring for audio, video and data recording media — Canadian Conservation Institute",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.hounslow.gov.uk/podback",
+      "title": "How your coffee pods are recycled — London Borough of Hounslow",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.laserworld.com/en/laser-technical-faq/1132-do-i-need-fog-or-haze-to-make-the-laser-beams-visible.html",
+      "title": "Are laser beams visible even without haze and fog? — Laserworld",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.loc.gov/programs/national-recording-preservation-plan/tools-and-resources/vintage-audio-formats-and-equiment-information/guide-to-vintage-audio-formats/",
+      "title": "Guide to Vintage Audio Formats — Library of Congress",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.museumofplay.org/app/uploads/2022/01/2-2-special-feature-digital-game-preservation-white-paper.pdf#page=4",
+      "title": "Before It's Too Late: A Digital Game Preservation White Paper — American Journal of Play",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.museumofplay.org/blog/collection-documents-the-career-of-video-game-pioneer-jerry-lawson/",
+      "title": "Collection Documents the Career of Video Game Pioneer Jerry Lawson — The Strong",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps",
+      "title": "How Do You Measure Your Location Using GPS? — National Institute of Standards and Technology",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.orau.org/health-physics-museum/collection/consumer/products-containing-thorium/gas-lantern-mantles.html",
+      "title": "Incandescent Gas Lantern Mantles — ORAU Museum of Radiation and Radioactivity",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.ormondartmuseum.org/classes-programs/video-tutorials/createinplace/watercolor-resist-painting.html",
+      "title": "Watercolor Resist Painting — Ormond Memorial Art Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=40933301#page=9",
+      "title": "Mattress and Bedding Fires: Investigation Guideline, mattress-size illustration — U.S. Consumer Product Safety Commission, 2006",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.si.edu/object/nmah_711120",
+      "title": "Ruby Crystal from Maiman Laser — Smithsonian National Museum of American History",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.si.edu/object/pulsar-calculator-watch%3Anmah_1173543",
+      "title": "Pulsar Calculator Watch — Smithsonian National Museum of American History",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.smithsonianmag.com/arts-culture/a-partial-history-of-headphones-4693742/",
+      "title": "A Partial History of Headphones — Smithsonian Magazine",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.smithsonianmag.com/innovation/history-bar-code-180956704/",
+      "title": "The History of the Bar Code — Smithsonian Magazine",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://www.thehenryford.org/collections/explore/artifact/298504",
+      "title": "Mattel \"Football\" Pocket Electronic Game Packaging, 1978 — The Henry Ford",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.theifab.com/laws/latest/guidelines/body-language-communication-and-whistle/",
+      "title": "Body language, communication and whistle — International Football Association Board",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://www.weluvvideo.org/become-a-member",
+      "title": "Become a Member — We Luv Video",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://people.maths.ox.ac.uk/~vella/cheerios.html",
+      "title": "Research: The 'Cheerios effect' — Dominic Vella, University of Oxford",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.cambridge.org/core/journals/british-journal-of-nutrition/article/processing-of-oats-and-the-impact-of-processing-operations-on-nutrition-and-health-benefits/12103B74748A0B4FFD8ABC1B5699786F",
+      "title": "Processing of oats and the impact of processing operations on nutrition and health benefits — British Journal of Nutrition",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.nps.gov/articles/000/why-no-cans.htm",
+      "title": "Why No Cans? — U.S. National Park Service",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://extension.illinois.edu/food-preservation/canning",
+      "title": "Canning — University of Illinois Extension",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://extension.purdue.edu/extmedia/FS/FS-153-W.pdf",
+      "title": "Cocoa Processing: Tempering (FS-153-W) — Purdue University Extension",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.cupnoodles-museum.jp/en/osaka_ikeda/attractions/cr-factory/",
+      "title": "Chicken Ramen Factory — CUPNOODLES MUSEUM Osaka Ikeda",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.cupnoodles-museum.jp/en/yokohama/about/",
+      "title": "About: Momofuku Ando and his inventions — CUPNOODLES MUSEUM Yokohama",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://annex.exploratorium.edu/cooking/bread/activity-yeast.html",
+      "title": "Science of Bread: Yeast-air Balloons Activity — Exploratorium",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.acs.org/content/dam/acsorg/education/resources/highschool/chemmatters/issues/2021-2022/february-2022/whats-in-marshmallows.pdf",
+      "title": "What's in marshmallows? — American Chemical Society, ChemMatters, February 2022",
+      "checked": "2026-12-05",
+      "batches": [
+        3,
+        4
+      ]
+    },
+    {
+      "url": "https://www.teachengineering.org/activities/uot-3040-cell-membranes-osmosis-gummy-bears",
+      "title": "Cell Membranes and Osmosis and Gummy Bears, Oh My! — TeachEngineering",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.sonoco.com/insights/5-things-know-about-sonocos-paper-tube-packaging",
+      "title": "5 Things to Know About Sonoco's Paper Tube Packaging — Sonoco Products Company",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.fao.org/4/v5030e/V5030E0r.htm",
+      "title": "Fruit and vegetable processing, section 9.4.4: Potato crisp/chip processing — Food and Agriculture Organization",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://pdst.ie/sites/default/files/15%20hl%20bc.pdf",
+      "title": "Leaving Certificate Examination 2015: Design and Communication Graphics, Higher Level, question C-2 — State Examinations Commission",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://mathworld.wolfram.com/HyperbolicParaboloid.html",
+      "title": "Hyperbolic Paraboloid — Wolfram MathWorld",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://extension.illinois.edu/news-releases/tips-keeping-frozen-food-fresh",
+      "title": "Tips for Keeping Frozen Food Fresh — University of Illinois Extension",
+      "checked": "2026-12-05",
+      "batches": [
+        4
+      ]
+    },
+    {
+      "url": "https://www.aps.org/learning-resources/seeing-colors",
+      "title": "Seeing Colors — American Physical Society",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.coxsciencecenter.org/sites/default/files/Chicken%20Cup.pdf",
+      "title": "Chicken Cup — Cox Science Center and Aquarium",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.scienceworld.ca/resource/cup-and-card/",
+      "title": "Cup and Card — Science World",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.smithsonianmag.com/arts-culture/the-history-of-the-lunch-box-98329938/",
+      "title": "The History of the Lunch Box — Smithsonian Magazine",
+      "checked": "2026-12-05",
+      "batches": [
+        4
+      ]
+    },
+    {
+      "url": "https://www.kingarthurbaking.com/blog/2018/03/29/glass-or-metal-or-stoneware",
+      "title": "Glass or metal or stoneware — King Arthur Baking, Susan Reid",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://extension.purdue.edu/county/elkhart/_docs/microwave-for-ws3.pdf",
+      "title": "Microwave Cooking (coverings and lids section) — Purdue University Extension",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://annex.exploratorium.edu/cooking/pickles/ketchup.html",
+      "title": "Science of Pickles: A Brief History of Ketchup — Exploratorium",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://analyzing-testing.netzsch.com/en-AU/application-literature/from-the-bottle-to-the-plate-flow-process-of-ketchup",
+      "title": "From the Bottle to the Plate: Flow Process of Ketchup — NETZSCH Applications Laboratory",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.chm.bris.ac.uk/motm/lycopene/lycopenejs.htm",
+      "title": "Lycopene: Molecule of the Month, January 2020 — Paul May, University of Bristol",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.sg.emb-japan.go.jp/JCC/img/2010.8.27Furoshiki/Furoshiki_Guidelines.pdf",
+      "title": "What's FUROSHIKI? — Japan Foundation and Japan Creative Centre, Embassy of Japan in Singapore",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://globalsilicones.org/explore-silicones/what-are-silicones/",
+      "title": "What Are Silicones? — Global Silicones Council",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.colorado.edu/lab/lecture-demo-manual/thermochemistry/t590-entropy-stretching-rubber-bands",
+      "title": "T590: Entropy — Stretching Rubber Bands — University of Colorado Boulder",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.nasa.gov/scientificballoons/faqs/",
+      "title": "Scientific Balloon FAQs — NASA",
+      "checked": "2026-12-05",
+      "batches": [
+        4
+      ]
+    },
+    {
+      "url": "https://cameochemicals.noaa.gov/chemical/9365",
+      "title": "Helium: Chemical Datasheet — NOAA CAMEO Chemicals",
+      "checked": "2026-12-05",
+      "batches": [
+        4
+      ]
+    },
+    {
+      "url": "https://www.si.edu/spotlight/portable-bathtubs-tub-bathing-from-the-early-19th-and-20th-centuries/introduction",
+      "title": "Portable Bathtubs: Tub Bathing from the Early 19th and 20th Centuries — Smithsonian National Museum of American History",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://basc.pnnl.gov/resource-guides/high-efficiency-lighting",
+      "title": "High-Efficiency Lighting — Pacific Northwest National Laboratory, Building America Solution Center",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://boatus.org/study-guide/boating-activities/personal-watercraft/",
+      "title": "Personal Watercraft — BoatUS Foundation",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://cdn.kingcounty.gov/-/media/king-county/depts/dph/documents/certificates-permits-licenses/food-worker-business-permits/mobile-businesses/plan-guide-mobile-food-service.pdf?hash=D6FB73080503EDF6F22AA21E71D3FFE3&rev=60b7e23a001b4fd2a5a635d741dc4e16#page=4",
+      "title": "Mobile Food Unit Plan Review and Permitting Guide — Public Health Seattle & King County",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://cdn.nationalarchives.gov.uk/documents/ufo-research-guide-2013.pdf#page=1",
+      "title": "Unidentified Flying Objects: Research Guide — The National Archives",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co84058/surgical-shears-roman-199-bce-500-ce-surgical-shears",
+      "title": "Surgical Shears, Roman, 199 BCE–500 CE — Science Museum Group",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://collections.tepapa.govt.nz/object/1654341",
+      "title": "Jandals — Museum of New Zealand Te Papa Tongarewa",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://courses.washington.edu/psy524a/_book/probability.html",
+      "title": "Chapter 10: Probability — University of Washington",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://extapps.dec.ny.gov/docs/fish_marine_pdf/gsfishing.pdf#page=21",
+      "title": "I FISH NY Beginners' Guide to Freshwater Fishing — New York State Department of Environmental Conservation",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://frederickparkercollection.org.uk/items/show/175",
+      "title": "Mahogany Upholstered Reclining Armchair — Frederick Parker Collection",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://ipm.ucanr.edu/home-and-landscape/flies/",
+      "title": "Flies — University of California Statewide IPM Program",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://news.cornell.edu/stories/2010/10/researchers-develop-universal-robotic-gripper",
+      "title": "Balloon Filled with Ground Coffee Makes Ideal Robotic Gripper — Cornell Chronicle",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://openstax.org/books/college-physics-2e/pages/6-3-centripetal-force",
+      "title": "6.3 Centripetal Force — OpenStax College Physics 2e",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://openstax.org/books/college-physics-2e/pages/9-3-stability",
+      "title": "9.3 Stability — OpenStax College Physics 2e",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://patents.google.com/patent/US748626A/en",
+      "title": "US748626A: Game-board, Elizabeth J. Magie, January 5, 1904 — United States Patent Office",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://uw.pressbooks.pub/labsafety/part/foams/",
+      "title": "Foams (soft interfaces) — University of Washington",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/2.972/OldFiles/www/reports/differential/differential.html",
+      "title": "2.972 How a Differential Works — MIT",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.blm.gov/visit/imperial-sand-dunes/rules-and-regulations",
+      "title": "Imperial Sand Dunes Rules and Regulations — Bureau of Land Management",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/care-silver.html",
+      "title": "Silver — Care and Tarnish Removal — Canadian Conservation Institute",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.chm.bris.ac.uk/motm/allylisothiocyanate/aitch.htm",
+      "title": "Allyl Isothiocyanate — University of Bristol Molecule of the Month",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics",
+      "title": "Internal Combustion Engine Basics — U.S. Department of Energy",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.english-heritage.org.uk/learn/story-of-england/romans/roman-bathing/",
+      "title": "Baths and Bathing in Roman Britain — English Heritage",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.epa.gov/land-research/quantifying-methane-emissions-landfilled-food-waste",
+      "title": "Quantifying Methane Emissions from Landfilled Food Waste — U.S. Environmental Protection Agency",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.epa.gov/system/files/documents/2023-05/ws-commercial-watersense-at-work_Section_5.4_Pools.pdf#page=5",
+      "title": "WaterSense at Work, Section 5.4: Commercial Pool and Spa Equipment — U.S. Environmental Protection Agency",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.fairfaxcounty.gov/publicworks/sites/publicworks/files/Assets/documents/p2packet_dumpster_management.pdf#page=1",
+      "title": "Dumpster Management and Outside Storage — Fairfax County",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.ga.gov.au/education/minerals-energy/australian-mineral-facts/gold",
+      "title": "Gold — Geoscience Australia",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.getty.edu/publications/bronze-guidelines/intro/",
+      "title": "Guidelines for the Technical Examination of Bronze Sculpture: General Introduction — Getty",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.gi.alaska.edu/alaska-science-forum/fun-physics-starring-flying-disc",
+      "title": "Fun with Physics, Starring the Flying Disc — University of Alaska Fairbanks Geophysical Institute",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.gpi.org/glass-coloring",
+      "title": "Glass Coloring — Glass Packaging Institute",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.jpl.nasa.gov/videos/high-def-video-of-nasas-flying-saucer-test/",
+      "title": "High-Def Video of NASA's 'Flying Saucer' Test — NASA Jet Propulsion Laboratory",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.mcgill.ca/oss/article/did-you-know/luminescent-chemistry-lava-lamps",
+      "title": "The Luminescent Chemistry of Lava Lamps — McGill University",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.mdpi.com/1422-0067/24/3/2623",
+      "title": "Thermochemistry of Sulfur-Based Vulcanization and of Devulcanized and Recycled Natural Rubber Compounds — International Journal of Molecular Sciences",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.metmuseum.org/essays/papyrus-in-ancient-egypt",
+      "title": "Papyrus in Ancient Egypt — Metropolitan Museum of Art",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.moma.org/collection/works/92873",
+      "title": "Piero Gatti, Cesare Paolini, Franco Teodoro: Sacco Chair, 1968 — Museum of Modern Art",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/cgi-bin/en/exhibition_guide/exhibit.cgi?id=S309",
+      "title": "Lever — Nagoya City Science Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.nps.gov/moja/sand-and-mud-driving-tips.htm",
+      "title": "Sand and Mud Driving Tips — Mojave National Preserve",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.nps.gov/places/orv-frequently-asked-questions.htm",
+      "title": "ORV Frequently Asked Questions — National Park Service",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.nps.gov/places/the-chuckwagon.htm",
+      "title": "The Chuckwagon — National Park Service",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.pa.uky.edu/sciworks/FME/fme/frictionz.htm",
+      "title": "More About Friction: Friction and Wheels — University of Kentucky",
+      "checked": "2026-12-05",
+      "batches": [
+        5
+      ]
+    },
+    {
+      "url": "https://www.scienceworld.ca/resource/spinning-and-unspinning/",
+      "title": "Spinning and Unspinning — Science World",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://www.si.edu/object/nmah_681093",
+      "title": "Boxing Trophy Belt, Given to John L. Sullivan — Smithsonian National Museum of American History",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.vam.ac.uk/articles/metalworking-techniques/",
+      "title": "A Guide to Metalworking Techniques — Victoria and Albert Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        3
+      ]
+    },
+    {
+      "url": "https://www.vam.ac.uk/blog/museum-life/love-and-nature-in-a-gold-beaker-2",
+      "title": "Love and Nature in a Gold Beaker — Victoria and Albert Museum",
+      "checked": "2026-12-05",
+      "batches": [
+        1
+      ]
+    },
+    {
+      "url": "https://www.weather.gov.hk/en/education/weather/clouds/00107-lenticular-clouds.html",
+      "title": "Lenticular Clouds — Hong Kong Observatory",
+      "checked": "2026-12-05",
+      "batches": [
+        2
+      ]
+    },
+    {
+      "url": "https://www.zamperla.com/product/tea-cup12",
+      "title": "Tea Cup 12 — Zamperla: Individual Spin Control",
+      "checked": "2026-12-05",
+      "batches": [
+        6
+      ]
+    },
+    {
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/",
+      "title": "Drag Equation — NASA Glenn Research Center",
+      "checked": "2026-12-05",
+      "batches": [
+        2
       ]
     }
   ],
@@ -18435,15 +18952,15 @@
           ]
         },
         {
-          "text": "The famous View-Master viewer debuted at the 1939 New York World's Fair.",
+          "text": "Before home videos, travelers bought stereoscopic pictures to share three-dimensional views of places they visited.",
           "sources": [
-            "https://www.si.edu/object/sawyers-view-master%3Anmah_1129885"
+            "https://www.nma.gov.au/learn/classroom-resources/what-is-this/stereoscope"
           ]
         },
         {
-          "text": "View-Master viewers were originally aimed at adults as educational devices before becoming children's toys.",
+          "text": "Charles Wheatstone designed a stereoscope in 1838 that used two angled mirrors to create an illusion of depth.",
           "sources": [
-            "https://www.si.edu/object/sawyers-view-master%3Anmah_1129885"
+            "https://scrambledmessages.ac.uk/collection/catalogue-271/index.html"
           ]
         }
       ],
@@ -18591,21 +19108,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Hasbro popularized the term 'action figure' when it introduced G.I. Joe in 1964.",
+          "text": "Poseable human figures existed in ancient Greece, where some dolls had jointed terracotta limbs.",
           "sources": [
-            "https://www.museumofplay.org/toys/g-i-joe/"
+            "https://artmuseum.princeton.edu/art/collections/objects/23250"
           ]
         },
         {
-          "text": "Early G.I. Joe figures had 21 moving parts, helping launch the poseable action-figure craze.",
+          "text": "Some toy figures use ball-and-socket joints so their limbs can swivel in several directions.",
           "sources": [
-            "https://www.museumofplay.org/toys/g-i-joe/"
+            "https://patents.google.com/patent/US4988324A/en"
           ]
         },
         {
-          "text": "Action-figure history includes a surprising career switch: G.I. Joe became a Land Adventurer in 1970.",
+          "text": "Action figures can star in stop-motion films, moving a little between photographs to create the illusion of life.",
           "sources": [
-            "https://www.museumofplay.org/toys/g-i-joe/"
+            "https://learn.adafruit.com/stop-motion-animation?view=all"
           ]
         }
       ],
@@ -18759,15 +19276,15 @@
           ]
         },
         {
-          "text": "In Fredric Brown's Martians, Go Home stories, little green visitors cause trouble by being nosy rather than violent.",
+          "text": "Scientists searching for life beyond Earth look for liquid water because every known living organism needs it.",
           "sources": [
-            "https://sf-encyclopedia.com/entry/little_green_men"
+            "https://astrobiology.nasa.gov/ask-an-astrobiologist/"
           ]
         },
         {
-          "text": "In The Green Man from Space stories, an alien's green color comes from algae living with him.",
+          "text": "Scientists search for possible alien technology by listening for artificial radio signals from space.",
           "sources": [
-            "https://sf-encyclopedia.com/entry/little_green_men"
+            "https://science.nasa.gov/universe/exoplanets/life-in-the-universe-what-are-the-odds/"
           ]
         }
       ],
@@ -19023,21 +19540,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Computer Space helped bring video games into coin-operated arcades in 1971.",
-          "sources": [
-            "https://movingimage.org/archived-events/arcade-classics-video-games-from-the-collection/"
-          ]
-        },
-        {
-          "text": "The 1975 arcade game Gun Fight was the first arcade video game to use a microprocessor.",
+          "text": "Arcade amusements included mechanical strength testers and tabletop games decades before video cabinets appeared.",
           "sources": [
             "https://www.museumofplay.org/blog/the-strongs-comprehensive-collection-chronicles-more-than-a-century-of-coin-operated-games/"
           ]
         },
         {
-          "text": "Donkey Kong introduced the character later called Mario under the name Jumpman.",
+          "text": "Some arcade cabinets look like small tables, letting people sit down to play.",
           "sources": [
-            "https://www.museumofplay.org/blog/the-strongs-comprehensive-collection-chronicles-more-than-a-century-of-coin-operated-games/"
+            "https://www.arcade-museum.com/games-and-machines/cabinets"
+          ]
+        },
+        {
+          "text": "Some themed arcade cabinets move with hydraulics, making the ride part of the game.",
+          "sources": [
+            "https://www.arcade-museum.com/games-and-machines/cabinets"
           ]
         }
       ],
@@ -19185,21 +19702,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "In Harry Potter stories, Hagrid hatches a baby Norwegian Ridgeback from an egg won in a card game.",
+          "text": "In many European legends, dragons breathe fire, while Asian traditions often connect dragons with rain.",
           "sources": [
-            "https://www.harrypotter.com/features/everything-you-need-to-know-about-dragons"
+            "https://www.amnh.org/explore/ology/ology-cards/277-dragon?view=modal"
           ]
         },
         {
-          "text": "In Harry Potter stories, the baby dragon Norbert has spiny wings and a long snout.",
+          "text": "Fossils of woolly rhinoceroses and large dinosaurs have sometimes been mistaken for dragon bones.",
           "sources": [
-            "https://www.harrypotter.com/features/everything-you-need-to-know-about-dragons"
+            "https://www.amnh.org/explore/ology/ology-cards/277-dragon?view=modal"
           ]
         },
         {
-          "text": "In Harry Potter stories, Norbert later turns out to be female and is renamed Norberta.",
+          "text": "In Chinese imperial symbolism, the dragon represented the emperor and the phoenix represented the empress.",
           "sources": [
-            "https://www.harrypotter.com/features/ranking-the-wizarding-worlds-top-dragons"
+            "https://www.amnh.org/explore/ology/ology-cards/277-dragon?view=modal"
           ]
         }
       ],
@@ -19245,9 +19762,9 @@
           ]
         },
         {
-          "text": "JanSport got its name from Jan, who made a backpack pattern for one of its founders.",
+          "text": "A hiking backpack's hip belt can shift much of its load from the shoulders to the hips.",
           "sources": [
-            "https://jansport.com.ph/pages/history"
+            "https://fop.fas.harvard.edu/backpacks"
           ]
         },
         {
@@ -19941,9 +20458,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Kohler's first bathtub began in 1883 as an enameled cast-iron farm trough.",
+          "text": "Before indoor plumbing, portable bathtubs had to be filled with water carried in buckets.",
           "sources": [
-            "https://me.kohler.com/wp-content/uploads/2021/04/Kohler-ME-Product-Catalogue-2020.pdf#page=6"
+            "https://www.si.edu/spotlight/portable-bathtubs-tub-bathing-from-the-early-19th-and-20th-centuries/introduction"
           ]
         },
         {
@@ -20103,21 +20620,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The influential Sacco bean bag chair was designed in Italy in 1968.",
+          "text": "Some bean bag chairs are filled with tiny polystyrene beads rather than actual beans.",
           "sources": [
-            "https://www.moma.org/collection/works/92873?artist_id=4487&page=1&sov_referrer=artist"
+            "https://www.moma.org/collection/works/92873"
           ]
         },
         {
-          "text": "Despite the name, the Sacco chair was filled with tiny polystyrene beads rather than beans.",
+          "text": "A bean bag's loose filling shifts under a sitter, helping it mold around the body without a wooden frame.",
           "sources": [
-            "https://www.moma.org/collection/works/92873?artist_id=4487&page=1&sov_referrer=artist"
+            "https://www.moma.org/collection/works/92873"
           ]
         },
         {
-          "text": "The Sacco's designers took inspiration from old mattresses stuffed with chestnut leaves.",
+          "text": "Engineers made a robotic gripper from coffee grounds inside a balloon that stiffens when air is sucked out.",
           "sources": [
-            "https://www.moma.org/collection/works/92873?artist_id=4487&page=1&sov_referrer=artist"
+            "https://news.cornell.edu/stories/2010/10/researchers-develop-universal-robotic-gripper"
           ]
         }
       ],
@@ -21399,9 +21916,10 @@
       "pack": "",
       "facts": [
         {
-          "text": "Casio's C-80 calculator watch arrived in 1980 with tiny keys designed for fingertip use.",
+          "text": "Some early calculator watches came with a stylus for pressing their tiny keys.",
           "sources": [
-            "https://www.casio.com/intl/watches/Heritage/1980s/"
+            "https://www.si.edu/object/pulsar-calculator-watch%3Anmah_1173543",
+            "https://avpreservation.si.edu/object/nmah_1173550"
           ]
         },
         {
@@ -21411,9 +21929,9 @@
           ]
         },
         {
-          "text": "The C-80 squeezed eight-digit calculations onto a wrist long before smartphones became pocket companions.",
+          "text": "A quartz watch usually counts 32,768 crystal vibrations to measure a single second.",
           "sources": [
-            "https://www.casio.com/intl/watches/Heritage/1980s/"
+            "https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs"
           ]
         }
       ],
@@ -21513,9 +22031,9 @@
           ]
         },
         {
-          "text": "Coleman's portable Arc lantern arrived in 1914, helping bring reliable light beyond buildings.",
+          "text": "Gas lantern mantles can start as mesh fabric soaked in metal salts and dried.",
           "sources": [
-            "https://assets.unilogcorp.com/187/ITEM/DOC/Coleman_102452832_Catalog.pdf#page=3"
+            "https://www.orau.org/health-physics-museum/collection/consumer/products-containing-thorium/gas-lantern-mantles.html"
           ]
         },
         {
@@ -21831,15 +22349,15 @@
       "pack": "thanksgiving",
       "facts": [
         {
-          "text": "CorningWare casserole dishes used a glass-ceramic material called Pyroceram that also had military applications.",
+          "text": "Glass baking dishes heat up more slowly than metal pans but retain heat longer once hot.",
           "sources": [
-            "https://americanhistory.si.edu/collections/object/nmah_1425270"
+            "https://www.kingarthurbaking.com/blog/2018/03/29/glass-or-metal-or-stoneware"
           ]
         },
         {
-          "text": "The blue cornflower became a familiar decoration on white CorningWare casserole dishes.",
+          "text": "A casserole dish's lid helps retain moisture during cooking by keeping steam from escaping freely.",
           "sources": [
-            "https://americanhistory.si.edu/collections/object/nmah_1425270"
+            "https://extension.purdue.edu/county/elkhart/_docs/microwave-for-ws3.pdf"
           ]
         },
         {
@@ -21885,21 +22403,22 @@
       "pack": "",
       "facts": [
         {
-          "text": "The famous Kit-Cat style of smiling cat clock was invented in Oregon during the Great Depression.",
+          "text": "Christiaan Huygens made the first successful pendulum clock in 1656, long before battery-powered wall clocks.",
           "sources": [
-            "https://kit-cat.com/pages/history"
+            "https://collection.sciencemuseumgroup.org.uk/objects/co1031/early-pendulum-clock-by-salomon-coster-c-1657"
           ]
         },
         {
-          "text": "Kit-Cat clocks pair a swinging tail with eyes that glance from side to side.",
+          "text": "Many quartz clocks count 32,768 crystal vibrations to measure a single second.",
           "sources": [
-            "https://kit-cat.com/pages/history"
+            "https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs"
           ]
         },
         {
-          "text": "Early Kit-Cat clocks used metal bodies before the maker adopted molded plastic.",
+          "text": "Lengthening a simple pendulum makes each back-and-forth swing take longer, a useful trick for adjusting pendulum clocks.",
           "sources": [
-            "https://kit-cat.com/pages/history"
+            "https://www.sciencebuddies.org/stem-activities/swing-low-investigate-the-motion-of-a-pendulum",
+            "https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs"
           ]
         }
       ],
@@ -22074,21 +22593,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Championship belts use pictures as symbols: past WWE designs included globes and eagles to signal world-champion status.",
+          "text": "Supporters gave boxer John L. Sullivan a gold championship belt set with diamonds in 1887.",
           "sources": [
-            "https://www.wwe.com/classics/history-wwe-championship"
+            "https://www.si.edu/object/nmah_681093"
           ]
         },
         {
-          "text": "John Cena's famous WWE championship belt included a logo that could spin.",
+          "text": "Colorful enamel on metal is made by fusing powdered glass to its surface with heat.",
           "sources": [
-            "https://www.wwe.com/classics/history-wwe-championship"
+            "https://www.vam.ac.uk/blog/museum-life/love-and-nature-in-a-gold-beaker-2"
           ]
         },
         {
-          "text": "One WWE championship redesign took 540 days to develop, turning sketches into decorated metal plates and an etched leather strap.",
+          "text": "Museum researchers cannot tell whether John L. Sullivan's surviving belt is his original or a 1901 replica.",
           "sources": [
-            "https://www.wwe.com/inside/the-making-of-the-new-wwe-title"
+            "https://www.si.edu/object/nmah_681093"
           ]
         }
       ],
@@ -22209,21 +22728,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The oat cereal Cheerios first appeared in 1941 under the name CheeriOats.",
+          "text": "Floating cereal pieces can drift together because gravity and surface tension deform the milk's surface.",
           "sources": [
-            "https://www.generalmills.com/our-food/brands/cheerios"
+            "https://people.maths.ox.ac.uk/~vella/cheerios.html"
           ]
         },
         {
-          "text": "The famous oat rings were developed as a ready-to-eat alternative to cooking oatmeal.",
+          "text": "Oats are heated during processing to disable enzymes that would otherwise make their fats turn rancid.",
           "sources": [
-            "https://www.generalmills.com/-/media/project/gmi/corporate/corporate-master/files/about-us/history/150-history-book.pdf?hash=FDB237997730CA6101D83C8980ED8BB0&rev=54dc086a5e5e4bd389a83850df1cbc28#page=21"
+            "https://www.cambridge.org/core/journals/british-journal-of-nutrition/article/processing-of-oats-and-the-impact-of-processing-operations-on-nutrition-and-health-benefits/12103B74748A0B4FFD8ABC1B5699786F"
           ]
         },
         {
-          "text": "CheeriOats became Cheerios four years after the cereal's debut.",
+          "text": "Processed oats usually keep their bran and germ because separating these layers from the soft grain is difficult.",
           "sources": [
-            "https://www.generalmills.com/-/media/project/gmi/corporate/corporate-master/files/about-us/history/150-history-book.pdf?hash=FDB237997730CA6101D83C8980ED8BB0&rev=54dc086a5e5e4bd389a83850df1cbc28#page=21"
+            "https://www.cambridge.org/core/journals/british-journal-of-nutrition/article/processing-of-oats-and-the-impact-of-processing-operations-on-nutrition-and-health-benefits/12103B74748A0B4FFD8ABC1B5699786F"
           ]
         }
       ],
@@ -22248,9 +22767,9 @@
           ]
         },
         {
-          "text": "Cheez-It, a famous cheese-cracker example, first appeared in 1921 through the Green & Green Company.",
+          "text": "Many crackers begin as thin dough sheets, with their shapes stamped out by plastic or metal cutting dies.",
           "sources": [
-            "https://www.cheezit.com/en_US/about-us.html"
+            "https://www.bakeinfo.co.nz/wp-content/uploads/2021/11/BakeInfo_Info_Crackers.pdf#page=2"
           ]
         }
       ],
@@ -22323,7 +22842,7 @@
           ]
         },
         {
-          "text": "Provolone, American cheese, and Cheez Whiz each have their own cheesesteak fans.",
+          "text": "Provolone, American cheese, and melted cheese sauce each have their own cheesesteak fans.",
           "sources": [
             "https://www.visitphilly.com/articles/philadelphia/philadelphias-sandwich-hall-of-fame/"
           ]
@@ -22458,15 +22977,15 @@
           ]
         },
         {
-          "text": "Campbell's famous red-and-white soup-can design was inspired by Cornell University's football colors.",
+          "text": "Nicolas Appert pioneered food preservation by heating sealed glass jars, before metal cans became common.",
           "sources": [
-            "https://www.thecampbellscompany.com/about-us/our-story/campbell-history/"
+            "https://www.nps.gov/articles/000/why-no-cans.htm"
           ]
         },
         {
-          "text": "Campbell's says Chicken Noodle soup got its familiar name after a radio announcer misread the earlier name.",
+          "text": "Canning combines heat that kills spoilage microbes with an airtight seal that keeps new microbes out.",
           "sources": [
-            "https://www.thecampbellscompany.com/about-us/our-story/campbell-history/"
+            "https://extension.illinois.edu/food-preservation/canning"
           ]
         }
       ],
@@ -22641,15 +23160,15 @@
       "pack": "",
       "facts": [
         {
-          "text": "Chocolate drops such as Hershey's Kisses can be shaped by nozzles depositing melted chocolate onto a cooled conveyor belt.",
+          "text": "A tiny splash of water can turn smoothly melted chocolate into a thick, lumpy paste.",
           "sources": [
-            "https://time.com/3707086/hershey-kiss-history-valentines/"
+            "https://annex.exploratorium.edu/exploring/exploring_chocolate/activity.html"
           ]
         },
         {
-          "text": "The word kiss was used for small sweets long before becoming a famous chocolate brand name.",
+          "text": "Chocolate's pale bloom can come from recrystallized fat or sugar, rather than mold.",
           "sources": [
-            "https://time.com/3707086/hershey-kiss-history-valentines/"
+            "https://extension.purdue.edu/extmedia/FS/FS-153-W.pdf"
           ]
         },
         {
@@ -22857,21 +23376,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The classic Volkswagen Beetle put its engine behind the passengers and drove its rear wheels.",
+          "text": "Inside a gasoline engine, expanding gases push pistons that turn a crankshaft and ultimately drive the wheels.",
           "sources": [
-            "https://www.volkswagen-newsroom.com/en/the-volkswagen-beetle-a-success-story-2341/vw-beetle-through-the-years-2361"
+            "https://www.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics"
           ]
         },
         {
-          "text": "A classic Beetle's engine used cooling air instead of the liquid-cooling system found in many cars.",
+          "text": "A car's differential lets its outside wheel turn faster than its inside wheel when rounding a corner.",
           "sources": [
-            "https://www.volkswagen-newsroom.com/en/the-volkswagen-beetle-a-success-story-2341/vw-beetle-through-the-years-2361"
+            "https://web.mit.edu/2.972/OldFiles/www/reports/differential/differential.html"
           ]
         },
         {
-          "text": "The classic Beetle's body could be separated from its load-bearing underbody, making its construction unusually modular.",
+          "text": "Doubling a car's speed through still air roughly quadruples aerodynamic drag if other conditions stay the same.",
           "sources": [
-            "https://www.volkswagen-newsroom.com/en/the-volkswagen-beetle-a-success-story-2341/vw-beetle-through-the-years-2361"
+            "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/"
           ]
         }
       ],
@@ -22884,13 +23403,14 @@
       "pack": "",
       "facts": [
         {
-          "text": "Motorola demonstrated a working handheld cellular-phone prototype on a New York City street in 1973.",
+          "text": "Martin Cooper made a public handheld cellphone call on a New York City street in 1973.",
           "sources": [
-            "https://www.motorolasolutions.com/en_us/about/history/explore-motorola-heritage/cell-phone-development.html"
+            "https://www.motorolasolutions.com/en_us/about/history/explore-motorola-heritage/cell-phone-development.html",
+            "https://apnews.com/article/d8170d08ac5f77e121a4508d87f82db2"
           ]
         },
         {
-          "text": "The first commercial handheld cellphone needed another decade of development after that public prototype demonstration.",
+          "text": "Cellular systems can pass an ongoing call between base stations as a caller travels.",
           "sources": [
             "https://www.motorolasolutions.com/en_us/about/history/explore-motorola-heritage/cell-phone-development.html"
           ]
@@ -23139,9 +23659,10 @@
           ]
         },
         {
-          "text": "The CN Tower's microwave equipment has a protective ring made from Teflon-coated fiberglass fabric.",
+          "text": "The CN Tower's microwave equipment sits behind a protective ring of coated fiberglass fabric.",
           "sources": [
-            "https://www.cntower.ca/history"
+            "https://www.cntower.ca/history",
+            "https://doczz.net/doc/1828031/a-case-study--the-replacement-of-the-cn-tower-radome"
           ]
         }
       ],
@@ -23295,9 +23816,9 @@
           ]
         },
         {
-          "text": "Some coffee pods, including Nespresso's original capsules, are made from aluminum.",
+          "text": "Specialist recycling plants separate coffee grounds from capsule shells before turning the materials into new products.",
           "sources": [
-            "https://www.bailii.org/ew/cases/EWHC/Patents/2013/923.html"
+            "https://www.hounslow.gov.uk/podback"
           ]
         },
         {
@@ -23343,21 +23864,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The famous Slinky spring toy began when engineer Richard James watched a fallen spring seem to walk.",
+          "text": "When a stretched coil spring toy is dropped from its top, its bottom can briefly hang motionless.",
           "sources": [
-            "https://www.museumofplay.org/toys/slinky/"
+            "https://www2.oberlin.edu/physics/catalog/demonstrations/mech/droppedslinky.html"
           ]
         },
         {
-          "text": "Slinky's inventor originally studied springs that could steady delicate equipment aboard ships.",
+          "text": "A stretched coil spring can model earthquake waves, showing both sideways shaking and traveling compressions.",
           "sources": [
-            "https://www.museumofplay.org/toys/slinky/"
+            "https://annex.exploratorium.edu/fault-line/activezone/slinky.html"
           ]
         },
         {
-          "text": "Betty James found the name Slinky by searching a dictionary for a word matching the spring's graceful movement.",
+          "text": "Gravity and momentum let a flexible spring toy walk downstairs by stretching and flipping end over end.",
           "sources": [
-            "https://www.museumofplay.org/toys/slinky/"
+            "https://www.sciencebuddies.org/stem-activities/slinking-slinkies"
           ]
         }
       ],
@@ -23883,15 +24404,15 @@
       "pack": "",
       "facts": [
         {
-          "text": "Stetson's early cowboy-hat design was called the Boss of the Plains.",
+          "text": "Upturned sides on a cowboy hat's brim can help keep it out of the way of a rope.",
           "sources": [
-            "https://blog.stetson.com/john-b-stetson-biography-by-douglas-brinkley-book-excerpt/"
+            "https://nationalcowboymuseum.org/explore/history-of-the-cowboy-hat/"
           ]
         },
         {
-          "text": "Early Boss of the Plains hats used beaver-fur felt that could keep its shape after getting soaked.",
+          "text": "Hot water can soften a felt cowboy hat enough for its crown and brim to be reshaped.",
           "sources": [
-            "https://blog.stetson.com/john-b-stetson-biography-by-douglas-brinkley-book-excerpt/"
+            "https://nationalcowboymuseum.org/wp-content/uploads/2020/08/Turning-a-Cowboy-Hat-into-a-Steampunk-Top-Hat.pdf"
           ]
         },
         {
@@ -23970,15 +24491,15 @@
           ]
         },
         {
-          "text": "Crayola's first school crayon box held eight colors when it appeared in 1903.",
+          "text": "A white crayon drawing can reveal a secret picture when watercolor paint washes over its waxy lines.",
           "sources": [
-            "https://www.crayola.com/FAQs/what-was-the-first-crayon-color-produced-FAQ"
+            "https://www.ormondartmuseum.org/classes-programs/video-tutorials/createinplace/watercolor-resist-painting.html"
           ]
         },
         {
-          "text": "Former teacher Alice Binney coined the name Crayola for the crayons her husband's company made.",
+          "text": "Rubbing a crayon sideways over paper can capture the hidden textures of leaves, bark and coins.",
           "sources": [
-            "https://www.crayola.com/FAQs/what-was-the-first-crayon-color-produced-FAQ"
+            "https://fryemuseum.org/blog/zzqhtl42whesnhk0zw0ht9udq2ccu2"
           ]
         }
       ],
@@ -24132,15 +24653,15 @@
           ]
         },
         {
-          "text": "Cup Noodles launched in 1971, after Ando had already invented instant chicken ramen.",
+          "text": "Many instant noodles are steamed before drying, so adding hot water restores moisture to an already cooked food.",
           "sources": [
-            "https://www.cupnoodles-museum.jp/uploads/2017/05/osaka_ikeda-brochure_en-202504.pdf#page=4"
+            "https://www.cupnoodles-museum.jp/en/osaka_ikeda/attractions/cr-factory/"
           ]
         },
         {
-          "text": "Ando later helped develop instant noodles for astronauts, taking the technology behind cup noodles into space.",
+          "text": "Ando later helped develop instant noodles for astronauts, taking instant-noodle drying technology into space.",
           "sources": [
-            "https://www.cupnoodles-museum.jp/uploads/2017/05/osaka_ikeda-brochure_en-202504.pdf#page=4"
+            "https://www.cupnoodles-museum.jp/en/yokohama/about/"
           ]
         }
       ],
@@ -24570,9 +25091,9 @@
           ]
         },
         {
-          "text": "Fujifilm introduced its QuickSnap single-use camera in 1986, helping make preloaded cameras a familiar travel companion.",
+          "text": "Photographic film captures light using tiny silver-halide crystals, whether the final photograph is color or black-and-white.",
           "sources": [
-            "https://quicksnap.fujifilm.com/en/history/"
+            "https://www.acs.org/education/whatischemistry/landmarks/eastman-kodak.html"
           ]
         }
       ],
@@ -24813,9 +25334,9 @@
           ]
         },
         {
-          "text": "In McDonald's 2026 U.S. recipe, the Double Cheeseburger has two cheese slices, while the similar McDouble has one.",
+          "text": "A burger bun's airy texture comes from carbon dioxide bubbles produced by yeast feeding on sugars in the dough.",
           "sources": [
-            "https://www.mcdonalds.com/us/en-us/product/double-cheeseburger.html"
+            "https://annex.exploratorium.edu/cooking/bread/activity-yeast.html"
           ]
         }
       ],
@@ -24882,7 +25403,7 @@
       "pack": "",
       "facts": [
         {
-          "text": "In an Etch A Sketch-style drawing toy, the line appears when an internal pointer scrapes powder from the screen.",
+          "text": "In a powder-screen drawing toy, an internal pointer makes lines by scraping powder away from the screen.",
           "sources": [
             "https://www.museumofplay.org/toys/etch-a-sketch/"
           ]
@@ -25152,21 +25673,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Dumpster began as a product name connected with the Dempster Brothers company.",
+          "text": "Rain entering an open dumpster can mix with waste and carry grease, bacteria, and chemicals into storm drains.",
           "sources": [
-            "https://www.si.edu/object/trade-catalogs-dempster-brothers%3ASILNMAHTL_13796"
+            "https://www.fairfaxcounty.gov/publicworks/sites/publicworks/files/Assets/documents/p2packet_dumpster_management.pdf#page=1"
           ]
         },
         {
-          "text": "The Dempster-Dumpster system let a truck mechanically empty standardized metal containers.",
+          "text": "In ideal summer conditions, flies breeding in food waste can grow from eggs into adults in just seven days.",
           "sources": [
-            "https://www.si.edu/object/trade-catalogs-dempster-brothers%3ASILNMAHTL_13796"
+            "https://ipm.ucanr.edu/home-and-landscape/flies/"
           ]
         },
         {
-          "text": "The company's later Dumpmaster helped make front-loading garbage trucks commercially successful in the 1950s.",
+          "text": "Food scraps discarded with trash can release methane as they decompose without oxygen in a landfill.",
           "sources": [
-            "https://www.si.edu/object/trade-catalogs-dempster-brothers%3ASILNMAHTL_13796"
+            "https://www.epa.gov/land-research/quantifying-methane-emissions-landfilled-food-waste"
           ]
         }
       ],
@@ -25179,21 +25700,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Bruce Meyers used his boatbuilding knowledge to create a lightweight fiberglass body for the famous Meyers Manx dune buggy.",
+          "text": "Lower tire pressure can improve traction when a dune buggy travels through soft sand.",
           "sources": [
-            "https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca4100/ca4136/data/ca4136data.pdf#page=3"
+            "https://www.nps.gov/places/orv-frequently-asked-questions.htm"
           ]
         },
         {
-          "text": "Many classic dune buggies reused Volkswagen Beetle engines and mechanical parts beneath their playful bodies.",
+          "text": "Spinning a buggy's tires too fast in soft sand can dig it deeper instead of freeing it.",
           "sources": [
-            "https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca4100/ca4136/data/ca4136data.pdf#page=3"
+            "https://www.nps.gov/moja/sand-and-mud-driving-tips.htm"
           ]
         },
         {
-          "text": "Meyers shaped his first buggy design from a clay model rather than a full set of engineering blueprints.",
+          "text": "At California's Imperial Sand Dunes, off-road vehicles carry safety flags on masts reaching eight feet above the ground.",
           "sources": [
-            "https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca4100/ca4136/data/ca4136data.pdf#page=3"
+            "https://www.blm.gov/visit/imperial-sand-dunes/rules-and-regulations"
           ]
         }
       ],
@@ -25449,7 +25970,7 @@
       "pack": "",
       "facts": [
         {
-          "text": "The famous Tamagotchi helped turn caring for a tiny screen creature into a pocket-sized daily routine.",
+          "text": "Some digital pets need feeding and attention in real time, even between play sessions.",
           "sources": [
             "https://wellcomecollection.org/stories/digital-pets"
           ]
@@ -25461,9 +25982,9 @@
           ]
         },
         {
-          "text": "Tamagotchi first appeared in Japan in 1996, helping popularize egg-shaped digital-pet toys.",
+          "text": "The way you care for some digital pets changes which adult creature they become.",
           "sources": [
-            "https://museum.cbmo.net/catalog/tamagotchi.html"
+            "https://www.bandai.com/original-tamagotchi-25th-anniversary"
           ]
         }
       ],
@@ -26163,9 +26684,9 @@
           ]
         },
         {
-          "text": "Bamboo fly rods have been hand-built at the Orvis rod shop in Vermont for generations.",
+          "text": "A reel's drag lets line slip under controlled tension, helping keep a powerful fish from snapping it.",
           "sources": [
-            "https://cdn.orvis.com/dealer/landing/Archived/2021Spring-DealerGuide.pdf#page=13"
+            "https://extapps.dec.ny.gov/docs/fish_marine_pdf/gsfishing.pdf#page=21"
           ]
         }
       ],
@@ -26259,21 +26780,21 @@
       "pack": "august",
       "facts": [
         {
-          "text": "Brazil's Havaianas flip-flops were inspired by traditional Japanese zori sandals.",
+          "text": "Ancient Egyptians made sandals from papyrus, the same plant they used to make writing sheets.",
           "sources": [
-            "https://www.havaianas.com/pages/our-story"
+            "https://www.metmuseum.org/essays/papyrus-in-ancient-egypt"
           ]
         },
         {
-          "text": "The rice-grain texture on Havaianas soles recalls the woven straw of their Japanese inspiration.",
+          "text": "Flip-flops are also known as thongs or pluggers, depending on where in the world they are worn.",
           "sources": [
-            "https://www.havaianas.com/pages/our-story"
+            "https://collections.tepapa.govt.nz/object/1654341"
           ]
         },
         {
-          "text": "Havaianas launched in Brazil in 1962, turning a traditional sandal idea into a rubber beach-shoe design.",
+          "text": "Heating rubber with sulfur can create molecular cross-links that help it keep its elastic shape.",
           "sources": [
-            "https://www.havaianas.com/pages/our-story"
+            "https://www.mdpi.com/1422-0067/24/3/2623"
           ]
         }
       ],
@@ -26421,21 +26942,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "In the science-fiction film Forbidden Planet, humans travel aboard the saucer-shaped starship C57D.",
+          "text": "Pilot Kenneth Arnold's reported 1947 sighting helped popularize the phrase 'flying saucer' in newspaper coverage.",
           "sources": [
-            "https://catalog.afi.com/Film/51831-FORBIDDEN-PLANET"
+            "https://cdn.nationalarchives.gov.uk/documents/ufo-research-guide-2013.pdf#page=1"
           ]
         },
         {
-          "text": "In The Day the Earth Stood Still, the alien Klaatu's flying saucer lands in Washington, D.C.",
+          "text": "Lenticular clouds can resemble flying saucers when moist air forms waves as it passes over hills.",
           "sources": [
-            "https://www.afi.com/afis-100-years-100-thrills/"
+            "https://www.weather.gov.hk/en/education/weather/clouds/00107-lenticular-clouds.html"
           ]
         },
         {
-          "text": "In The Day the Earth Stood Still, the robot Gort emerges from the visitor's flying saucer.",
+          "text": "In 2014, engineers tested a saucer-shaped vehicle above Hawaii to develop technology for landing heavier loads on Mars.",
           "sources": [
-            "https://www.afi.com/afis-100-years-100-thrills/"
+            "https://www.jpl.nasa.gov/videos/high-def-video-of-nasas-flying-saucer-test/"
           ]
         }
       ],
@@ -26448,9 +26969,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Crocs Classic clogs are buoyant, showing how light a molded foam-style shoe can be.",
+          "text": "Closed-cell foam traps gas in tiny sealed pockets, giving the material buoyancy and resistance to soaking up water.",
           "sources": [
-            "https://www.crocs.com/p/classic-clog/10001.html?cgid=clogs&cid=4SS"
+            "https://uw.pressbooks.pub/labsafety/part/foams/"
           ]
         },
         {
@@ -26460,9 +26981,9 @@
           ]
         },
         {
-          "text": "Crocs makes its familiar clogs with a proprietary closed-cell resin, rather than carved wood like traditional clogs.",
+          "text": "Some footwear foams can be heated and shaped over molds, allowing makers to build curved, cushioned forms.",
           "sources": [
-            "https://www.sec.gov/Archives/edgar/data/1334036/000162828018003401/crox201712311710-k.htm"
+            "https://uw.pressbooks.pub/labsafety/part/foams/"
           ]
         }
       ],
@@ -26583,21 +27104,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The Super Bowl's Lombardi Trophy is made of sterling silver by Tiffany & Company.",
+          "text": "Silver trophies can darken when sulfur-containing gases in the air react with silver to form tarnish.",
           "sources": [
-            "https://www.profootballhof.com/news/vince-lombardi-trophy"
+            "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/care-silver.html"
           ]
         },
         {
-          "text": "The Lombardi Trophy's designer experimented with a cereal box to create its base.",
+          "text": "Polishing a silver trophy removes a little of the underlying metal along with its tarnish.",
           "sources": [
-            "https://www.profootballhof.com/news/vince-lombardi-trophy"
+            "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/care-silver.html"
           ]
         },
         {
-          "text": "Super Bowl champions get to keep their Lombardi Trophy permanently.",
+          "text": "Engraving a winner's name into a metal trophy cuts away material to leave lasting grooves.",
           "sources": [
-            "https://www.profootballhof.com/news/vince-lombardi-trophy"
+            "https://www.vam.ac.uk/articles/metalworking-techniques/"
           ]
         }
       ],
@@ -26718,21 +27239,22 @@
       "pack": "",
       "facts": [
         {
-          "text": "The classic Magic 8 Ball fortune toy hides a twenty-sided answer piece floating in liquid.",
+          "text": "Some fortune-telling balls hide a twenty-sided answer die that floats up to a viewing window.",
           "sources": [
-            "https://www.museumofplay.org/toys/magic-8-ball/"
+            "https://www.museumofplay.org/toys/magic-8-ball/",
+            "https://patents.google.com/patent/US3119621A/en"
           ]
         },
         {
-          "text": "Each face inside a Magic 8 Ball carries a different answer to a yes-or-no question.",
+          "text": "In liquid-filled fortune toys, raised letters can touch the window while dark liquid hides the surrounding die face.",
           "sources": [
-            "https://www.museumofplay.org/toys/magic-8-ball/"
+            "https://patents.google.com/patent/US3119621A/en"
           ]
         },
         {
-          "text": "The Magic 8 Ball was marketed as a paperweight before its maker focused on selling it as a toy.",
+          "text": "An ancient Greek oracle book used thrown lots to select prepared questions and answers.",
           "sources": [
-            "https://www.museumofplay.org/toys/magic-8-ball/"
+            "https://www.metmuseum.org/art/collection/search/551071"
           ]
         }
       ],
@@ -26853,9 +27375,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "The flying disc was once sold as the Pluto Platter, tapping into excitement about flying saucers.",
+          "text": "Spinning helps a flying disc stay stable in the air, much like a gyroscope.",
           "sources": [
-            "https://www.museumofplay.org/toys/frisbee/"
+            "https://www.gi.alaska.edu/alaska-science-forum/fun-physics-starring-flying-disc"
           ]
         },
         {
@@ -26865,9 +27387,9 @@
           ]
         },
         {
-          "text": "The Frisbee name is linked to a New England tradition of tossing empty Frisbie pie tins.",
+          "text": "A flying disc can generate lift upside down, allowing overhead throws that travel inverted.",
           "sources": [
-            "https://www.museumofplay.org/toys/frisbee/"
+            "https://www.gi.alaska.edu/alaska-science-forum/fun-physics-starring-flying-disc"
           ]
         }
       ],
@@ -27285,21 +27807,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Oscar Mayer's hot-dog-shaped Wienermobile began as Carl Mayer's advertising idea in 1936.",
+          "text": "Charles Goodnight converted an army wagon into a mobile kitchen for cattle drives in 1866.",
           "sources": [
-            "https://omwienermobile.com/pressreleases/KH_Wienermobile_History_PR_v1r2.pdf#page=1"
+            "https://www.nps.gov/places/the-chuckwagon.htm"
           ]
         },
         {
-          "text": "The first Wienermobile carried the company's spokesperson through Chicago.",
+          "text": "Food trucks can carry separate tanks for clean water and wastewater, bringing working sinks along for the ride.",
           "sources": [
-            "https://omwienermobile.com/pressreleases/KH_Wienermobile_History_PR_v1r2.pdf#page=1"
+            "https://cdn.kingcounty.gov/-/media/king-county/depts/dph/documents/certificates-permits-licenses/food-worker-business-permits/mobile-businesses/plan-guide-mobile-food-service.pdf?hash=D6FB73080503EDF6F22AA21E71D3FFE3&rev=60b7e23a001b4fd2a5a635d741dc4e16#page=4"
           ]
         },
         {
-          "text": "The original Wienermobile had open cockpits instead of the enclosed cabin seen on later versions.",
+          "text": "Crushing mustard seeds lets stored chemicals meet an enzyme, producing pungent flavor compounds.",
           "sources": [
-            "https://omwienermobile.com/pressreleases/KH_Wienermobile_History_PR_v1r2.pdf#page=1"
+            "https://www.chm.bris.ac.uk/motm/allylisothiocyanate/aitch.htm"
           ]
         }
       ],
@@ -27426,9 +27948,9 @@
           ]
         },
         {
-          "text": "Henkel launched its pioneering Pritt glue stick in 1969.",
+          "text": "In water-based glue sticks, moisture evaporates after application, leaving hardened adhesive between the sheets of paper.",
           "sources": [
-            "https://www.henkel.com/spotlight/2019-07-19-celebrating-pritts-golden-anniversary-960828"
+            "https://www.hitachi-hightech.com/global/en/science-edu/micro/content14/paste_study.html"
           ]
         },
         {
@@ -27582,21 +28104,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The Oscar film award depicts a knight holding a sword and standing on a reel of film.",
+          "text": "A golden statuette can be another metal underneath, with only a thin coating of gold on its surface.",
           "sources": [
-            "https://www.oscars.org/oscars/statuette"
+            "https://www.ga.gov.au/education/minerals-energy/australian-mineral-facts/gold"
           ]
         },
         {
-          "text": "An Oscar's golden surface is plating over a bronze body.",
+          "text": "In lost-wax casting, a wax model is removed from a mold before molten metal fills the space it leaves.",
           "sources": [
-            "https://www.oscars.org/oscars/statuette"
+            "https://www.getty.edu/publications/bronze-guidelines/intro/"
           ]
         },
         {
-          "text": "The Oscar's film reel has five spokes representing the Academy's original five professional branches.",
+          "text": "Pure gold resists tarnishing because it reacts so reluctantly with other substances.",
           "sources": [
-            "https://www.oscars.org/oscars/statuette"
+            "https://www.ga.gov.au/education/minerals-energy/australian-mineral-facts/gold"
           ]
         }
       ],
@@ -27933,9 +28455,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Casio introduced the first graphing scientific calculator, the fx-7000G, in 1985.",
+          "text": "Many graphing calculators can find a best-fit line through scattered data points, helping reveal hidden trends.",
           "sources": [
-            "https://world.casio.com/corporate/history/chronology/"
+            "https://openstax.org/books/precalculus/pages/2-4-fitting-linear-models-to-data"
           ]
         },
         {
@@ -27945,9 +28467,9 @@
           ]
         },
         {
-          "text": "The pioneering fx-7000G graphing calculator earned a place in the Smithsonian's collection.",
+          "text": "Connecting plotted points can make a calculator draw a misleading line across a gap in a function.",
           "sources": [
-            "https://world.casio.com/corporate/history/chronology/"
+            "https://faculty.wiu.edu/JR-Olsen/wiu/tea/Functions/handouts/graphrat-howto.htm"
           ]
         }
       ],
@@ -28122,9 +28644,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Historic Emeralite banker's lamps used glass shades with green outsides and white inner layers.",
+          "text": "Small amounts of chromium oxide can color glass green, while iron impurities can give it a yellow-green tint.",
           "sources": [
-            "https://www.harpgallery.com/p/emeralite-banker-desk-lamp-cased-green-glass-shade-pat-1909/30203"
+            "https://www.gpi.org/glass-coloring"
           ]
         },
         {
@@ -28134,9 +28656,9 @@
           ]
         },
         {
-          "text": "Some historic Emeralite lamps carry a 1909 patent date on their fittings.",
+          "text": "A traditional incandescent bulb releases about ninety percent of its energy as heat rather than light.",
           "sources": [
-            "https://www.harpgallery.com/p/emeralite-banker-desk-lamp-cased-green-glass-shade-pat-1909/30203"
+            "https://basc.pnnl.gov/resource-guides/high-efficiency-lighting"
           ]
         }
       ],
@@ -28257,21 +28779,22 @@
       "pack": "",
       "facts": [
         {
-          "text": "Hans Riegel introduced a gummy Dancing Bear in Germany in 1922.",
+          "text": "Hans Riegel introduced bear-shaped gummy sweets in Germany in 1922.",
           "sources": [
             "https://www.haribo.com/en/about-us/history"
           ]
         },
         {
-          "text": "The original Haribo Dancing Bears were taller and slimmer than the company's later Goldbears.",
+          "text": "Gelatin gives many gummy bears their bounce by forming a flexible network that holds water.",
           "sources": [
-            "https://www.haribo.com/en/about-us/history"
+            "https://www.acs.org/content/dam/acsorg/education/resources/highschool/chemmatters/issues/2021-2022/february-2022/whats-in-marshmallows.pdf",
+            "https://www.teachengineering.org/activities/uot-3040-cell-membranes-osmosis-gummy-bears"
           ]
         },
         {
-          "text": "Early Haribo sweets reached customers by bicycle before the company bought a delivery car.",
+          "text": "A gelatin gummy bear can swell in water as its gel absorbs more liquid.",
           "sources": [
-            "https://www.haribo.com/en/about-us/history"
+            "https://www.teachengineering.org/activities/uot-3040-cell-membranes-osmosis-gummy-bears"
           ]
         }
       ],
@@ -28554,21 +29077,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Game Boy handhelds could connect by cable so friends could play together or exchange game data.",
+          "text": "Some early handheld sports games represented their players with glowing red lights.",
           "sources": [
-            "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Game-Boy/Accessories/Accessories-637784.html"
+            "https://www.thehenryford.org/collections/explore/artifact/298504"
           ]
         },
         {
-          "text": "A special Super Game Boy adapter let handheld game cartridges play through a television console.",
+          "text": "By 1979, handheld systems with interchangeable cartridges let players switch games without buying another machine.",
           "sources": [
-            "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Game-Boy/Accessories/Accessories-637784.html"
+            "https://blog.sciencemuseum.org.uk/history-of-the-handheld-games-console/"
           ]
         },
         {
-          "text": "The Super Game Boy could add colors and decorative borders to originally black-and-white handheld games.",
+          "text": "Some early color handhelds traded longer battery life for more powerful graphics and colorful screens.",
           "sources": [
-            "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Game-Boy/Accessories/Accessories-637784.html"
+            "https://blog.sciencemuseum.org.uk/history-of-the-handheld-games-console/"
           ]
         }
       ],
@@ -28614,9 +29137,9 @@
           ]
         },
         {
-          "text": "Disneyland's Haunted Mansion opened in 1969 and helped inspire later haunted attractions.",
+          "text": "A nineteenth-century stage trick makes ghostly figures appear by reflecting light from an angled transparent surface.",
           "sources": [
-            "https://www.smithsonianmag.com/history/history-haunted-house-180957008/"
+            "https://spark.iop.org/peppers-ghost"
           ]
         },
         {
@@ -28716,9 +29239,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Lightweight headphone development helped make Sony's original 1979 Walkman practical for music on the move.",
+          "text": "Nathaniel Baldwin built early headphones in his kitchen, supplying the Navy in batches of ten.",
           "sources": [
-            "https://www.sony.com/en/SonyInfo/News/Press/199907/99-059/"
+            "https://www.smithsonianmag.com/arts-culture/a-partial-history-of-headphones-4693742/"
           ]
         },
         {
@@ -29310,15 +29833,15 @@
       "pack": "",
       "facts": [
         {
-          "text": "The Jacuzzi family worked on aircraft and agricultural pumps before helping develop modern jetted bathing.",
+          "text": "Ancient Roman bathhouses heated bathing rooms by circulating hot air beneath raised floors.",
           "sources": [
-            "https://www.jacuzzi.com/en-us/HISTORY-OF-HOT-TUBS-AND-JACUZZI.html"
+            "https://www.english-heritage.org.uk/learn/story-of-england/romans/roman-bathing/"
           ]
         },
         {
-          "text": "An early Jacuzzi hydrotherapy pump could be placed in an ordinary bathtub.",
+          "text": "Covering a hot tub when it is idle reduces water lost through evaporation.",
           "sources": [
-            "https://www.jacuzzi.com/en-us/HISTORY-OF-HOT-TUBS-AND-JACUZZI.html"
+            "https://www.epa.gov/system/files/documents/2023-05/ws-commercial-watersense-at-work_Section_5.4_Pools.pdf#page=5"
           ]
         },
         {
@@ -29883,9 +30406,9 @@
           ]
         },
         {
-          "text": "Kawasaki began selling its Jet Ski watercraft in 1973.",
+          "text": "Some personal watercraft reverse by lowering a gate that redirects the water jet rather than reversing the engine.",
           "sources": [
-            "https://global.kawasaki.com/en/corp/history/03.html"
+            "https://boatus.org/study-guide/boating-activities/personal-watercraft/"
           ]
         },
         {
@@ -29985,21 +30508,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "In early Godzilla films, performers in monster suits stomped through miniature city sets.",
+          "text": "Traditional giant-monster movies used performers in suits and miniature cities to make creatures seem enormous.",
           "sources": [
-            "https://www.criterion.com/current/posts/6649-reign-of-destruction"
+            "https://www.bfi.org.uk/sight-and-sound/reviews/pacific-rim-review"
           ]
         },
         {
-          "text": "In Godzilla stories, the monster evolved from a destructive menace into a heroic protector in some films.",
+          "text": "Flying movie monsters have been brought to life as puppets suspended on wires.",
           "sources": [
-            "https://www.criterion.com/current/posts/6649-reign-of-destruction"
+            "https://www.bfi.org.uk/features/all-out-puppet-attack-monster-puppetry-ishiro-hondas-kaiju-classics"
           ]
         },
         {
-          "text": "In kaiju film history, the original Japanese Godzilla movie appeared in 1954.",
+          "text": "Doubling a monster's height, width and depth would multiply its volume by eight.",
           "sources": [
-            "https://www.criterion.com/current/posts/6649-reign-of-destruction"
+            "https://mathworld.wolfram.com/Square-CubeLaw.html"
           ]
         }
       ],
@@ -30039,21 +30562,21 @@
       "pack": "july",
       "facts": [
         {
-          "text": "Heinz's ketchup first appeared in 1876 under the spelling catsup.",
+          "text": "Early ketchup recipes used mushrooms or walnuts instead of the tomatoes familiar in today's bottles.",
           "sources": [
-            "https://www.heinz.com/our-story"
+            "https://annex.exploratorium.edu/cooking/pickles/ketchup.html"
           ]
         },
         {
-          "text": "The famous 57 on Heinz bottles was a slogan choice, even though the company already sold more products.",
+          "text": "Ketchup flows more easily when squeezed or stirred because its apparent viscosity falls under shearing.",
           "sources": [
-            "https://www.heinz.com/our-story"
+            "https://analyzing-testing.netzsch.com/en-AU/application-literature/from-the-bottle-to-the-plate-flow-process-of-ketchup"
           ]
         },
         {
-          "text": "Heinz was bottling horseradish before it began selling ketchup.",
+          "text": "Tomato ketchup gets its red color from lycopene, a pigment also found in pink grapefruit and watermelon.",
           "sources": [
-            "https://www.heinz.com/our-story"
+            "https://www.chm.bris.ac.uk/motm/lycopene/lycopenejs.htm"
           ]
         }
       ],
@@ -30417,21 +30940,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "In Star Wars stories, a Jedi's lightsaber contains a kyber crystal.",
+          "text": "The first working laser used a synthetic ruby crystal and produced pulses of light in 1960.",
           "sources": [
-            "https://www.starwars.com/databank/lightsaber-crystal"
+            "https://www.si.edu/object/nmah_711120"
           ]
         },
         {
-          "text": "In Star Wars stories, kyber crystals can be found in the frozen caves of Ilum.",
+          "text": "Mist makes a laser beam easier to see from the side by scattering its light.",
           "sources": [
-            "https://www.starwars.com/databank/lightsaber-crystal"
+            "https://annex.exploratorium.edu/xref/exhibits/laser_demonstration.html"
           ]
         },
         {
-          "text": "In Star Wars stories, a lightsaber crystal gains its color when it becomes attuned to a Jedi.",
+          "text": "A real laser beam cannot simply stop in empty air at the tip of a sword.",
           "sources": [
-            "https://www.starwars.com/databank/lightsaber-crystal"
+            "https://www.laserworld.com/en/laser-technical-faq/1132-do-i-need-fog-or-haze-to-make-the-laser-beams-visible.html"
           ]
         }
       ],
@@ -30450,9 +30973,9 @@
           ]
         },
         {
-          "text": "The original Astro lava lamp launched in Britain in 1963.",
+          "text": "Heating a lava lamp's wax makes it expand and become less dense, allowing blobs to rise.",
           "sources": [
-            "https://mathmos.com/lava-lamps-in-the-1960s-70s/"
+            "https://www.mcgill.ca/oss/article/did-you-know/luminescent-chemistry-lava-lamps"
           ]
         },
         {
@@ -30579,21 +31102,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "In classic LEGO-style building bricks, studs and underside tubes create the grip between pieces.",
+          "text": "In stud-and-tube building bricks, underside tubes and top studs grip together so models can stay assembled.",
           "sources": [
             "https://www.lego.com/en-us/history/articles/d-the-stud-and-tube-principle?_rsc=1w90z"
           ]
         },
         {
-          "text": "LEGO added underside tubes after early hollow bricks proved too unstable.",
+          "text": "Plastic building bricks can be injection-molded, with molten plastic pressed into molds and cooled into precise shapes.",
           "sources": [
-            "https://www.lego.com/en-us/history/articles/d-the-stud-and-tube-principle?_rsc=1w90z"
+            "https://www.lego.com/en-gb/service/help-topics/article/lego-bricks-in-the-making"
           ]
         },
         {
-          "text": "The famous stud-and-tube building-brick design was submitted for a patent in 1958.",
+          "text": "Researchers have carved tiny channels into toy building bricks to make miniature laboratories that handle liquids.",
           "sources": [
-            "https://www.lego.com/en-us/history/articles/d-the-stud-and-tube-principle?_rsc=1w90z"
+            "https://news.mit.edu/2018/microfluidics-lego-bricks-0131"
           ]
         }
       ],
@@ -31173,9 +31696,9 @@
       "pack": "september",
       "facts": [
         {
-          "text": "A 1950 Hopalong Cassidy lunchbox helped launch a long-running line of character lunchboxes.",
+          "text": "By the 1880s, some schoolchildren carried lunches in reused cookie or tobacco tins.",
           "sources": [
-            "https://americanhistory.si.edu/collections/object/nmah_1250080"
+            "https://www.smithsonianmag.com/arts-culture/the-history-of-the-lunch-box-98329938/"
           ]
         },
         {
@@ -31185,7 +31708,7 @@
           ]
         },
         {
-          "text": "Some domed metal lunchboxes use the space inside their curved lids to hold a thermos bottle.",
+          "text": "Some domed metal lunchboxes use the space inside their curved lids to hold a vacuum flask.",
           "sources": [
             "https://americanhistory.si.edu/collections/object/nmah_993388"
           ]
@@ -31497,21 +32020,21 @@
       "pack": "easter",
       "facts": [
         {
-          "text": "The famous PEEPS marshmallow chicks once took 27 hours to make by hand using pastry tubes.",
+          "text": "Gelatin-based marshmallow chicks get their fluffy texture from air bubbles trapped inside a sugary protein network.",
           "sources": [
-            "https://www.peepsbrand.com/about-us/"
+            "https://www.acs.org/content/dam/acsorg/education/resources/highschool/chemmatters/issues/2021-2022/february-2022/whats-in-marshmallows.pdf"
           ]
         },
         {
-          "text": "PEEPS chick production was mechanized in 1954, replacing the slower hand-forming process.",
+          "text": "Heating a marshmallow makes its trapped air expand while the surrounding sugar mixture softens, puffing it up.",
           "sources": [
-            "https://www.peepsbrand.com/about-us/"
+            "https://www.acs.org/content/dam/acsorg/education/resources/highschool/chemmatters/issues/2021-2022/february-2022/whats-in-marshmallows.pdf"
           ]
         },
         {
-          "text": "Just Born acquired the original maker of PEEPS marshmallow chicks, the Rodda Candy Company, in 1953.",
+          "text": "Corn syrup helps keep marshmallows chewy by interfering with the formation of brittle sugar crystals.",
           "sources": [
-            "https://www.peepsbrand.com/about-us/"
+            "https://www.acs.org/content/dam/acsorg/education/resources/highschool/chemmatters/issues/2021-2022/february-2022/whats-in-marshmallows.pdf"
           ]
         }
       ],
@@ -33307,15 +33830,16 @@
       "pack": "thanksgiving",
       "facts": [
         {
-          "text": "Early giant character balloons in Macy's parade were air-filled and carried on sticks, before they floated overhead.",
+          "text": "A helium-filled parade balloon can rise when the air it displaces weighs more than the balloon and its contents.",
           "sources": [
-            "https://www.macysinc.com/newsroom/news/news-details/2016/A-Historic-Procession-The-World-Famous-Macys-Thanksgiving-Day-Parade-Celebrates-90-Years-as-the-Official-Start-to-the-Holiday-Season-11-01-2016/default.aspx"
+            "https://www.nasa.gov/scientificballoons/faqs/"
           ]
         },
         {
-          "text": "Macy's parade began using helium in 1928, helping giant character balloons lift into the air.",
+          "text": "Helium, the lifting gas used in many giant parade balloons, is nonflammable.",
           "sources": [
-            "https://www.macysinc.com/newsroom/news/news-details/2016/A-Historic-Procession-The-World-Famous-Macys-Thanksgiving-Day-Parade-Celebrates-90-Years-as-the-Official-Start-to-the-Holiday-Season-11-01-2016/default.aspx"
+            "https://cameochemicals.noaa.gov/chemical/9365",
+            "https://www.macysinc.com/newsroom/news/news-details/2021/95-and-Marching-On-Macys-Thanksgiving-Day-Parade-Ushers-in-the-Holiday-Season-11-01-2021/default.aspx"
           ]
         },
         {
@@ -33712,21 +34236,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Advertising man Gary Dahl introduced the Pet Rock in 1975, turning an ordinary stone into a toy craze.",
+          "text": "Gary Dahl sparked a 1975 craze by selling ordinary stones as pets.",
           "sources": [
             "https://www.museumofplay.org/blog/rock-on-gary-dahl/"
           ]
         },
         {
-          "text": "The original Pet Rock came in a cardboard box styled like a pet carrier, complete with a bed of wood shavings.",
+          "text": "River stones become smoother and rounder as flowing water tumbles them against other material.",
           "sources": [
-            "https://www.museumofplay.org/blog/rock-on-gary-dahl/"
+            "https://www.virginiastateparks.gov/state-parks/blog/more-than-meets-the-eye"
           ]
         },
         {
-          "text": "The Pet Rock's joke training manual included advice on teaching it tricks, with playing dead an especially easy lesson.",
+          "text": "Some pumice stones can float because gas bubbles make this volcanic rock unusually low in density.",
           "sources": [
-            "https://www.museumofplay.org/blog/rock-on-gary-dahl/"
+            "https://www.amnh.org/exhibitions/permanent/planet-earth/why-are-there-ocean-basins-continents-and-mountains/explosive-volcanism/medicine-lake-volcano/pumice"
           ]
         }
       ],
@@ -34447,9 +34971,9 @@
           ]
         },
         {
-          "text": "Tupperware's famous sealing lid was modeled after the lid of a paint can.",
+          "text": "Space left beneath a freezer container's lid lets watery foods expand as they freeze.",
           "sources": [
-            "https://www.si.edu/object/tupperware-bowl-and-cover%3Anmah_1170501"
+            "https://extension.illinois.edu/news-releases/tips-keeping-frozen-food-fresh"
           ]
         },
         {
@@ -34765,21 +35289,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Sony's 1979 Walkman helped turn listening to personal music on headphones into an everyday habit.",
+          "text": "Cassette players read recorded signals from magnetic material carried on a thin strip of tape.",
           "sources": [
-            "https://www.sony.com/en/SonyInfo/CorporateInfo/History/sonyhistory-e.html"
+            "https://www.canada.ca/en/conservation-institute/services/preventive-conservation/guidelines-collections/caring-audio-video-data-recording-media.html"
           ]
         },
         {
-          "text": "The first Walkman grew from a request to enjoy stereo music during airplane trips.",
+          "text": "A standard compact cassette moves at just one and seven-eighths inches per second during playback.",
           "sources": [
-            "https://www.sony.com/en/SonyInfo/CorporateInfo/History/sonyhistory-e.html"
+            "https://www.loc.gov/programs/national-recording-preservation-plan/tools-and-resources/vintage-audio-formats-and-equiment-information/guide-to-vintage-audio-formats/"
           ]
         },
         {
-          "text": "Sony launched its early Walkman without a recording function, despite worries that customers would want one.",
+          "text": "Cassette tapes also carried computer software, giving the same familiar plastic case a second career.",
           "sources": [
-            "https://www.sony.com/en/SonyInfo/CorporateInfo/History/sonyhistory-e.html"
+            "https://collection.sciencemuseumgroup.org.uk/objects/co62580"
           ]
         }
       ],
@@ -34819,21 +35343,22 @@
       "pack": "",
       "facts": [
         {
-          "text": "For Pringles, chemist Fredric Baur designed both the curved crisps and their famous tubular can.",
+          "text": "Some chip tubes use layers of wound paperboard with barrier linings that keep oxygen and moisture out.",
           "sources": [
-            "https://www.pringles.com/en-us/faq.html"
+            "https://www.sonoco.com/insights/5-things-know-about-sonocos-paper-tube-packaging"
           ]
         },
         {
-          "text": "The stackable crisps in a Pringles tube are formed from potato dough rather than sliced whole potatoes.",
+          "text": "Potato chips lose their crispness as they absorb moisture, so their packaging needs a strong moisture barrier.",
           "sources": [
-            "https://www.pringles.com/en-us/faq.html"
+            "https://www.fao.org/4/v5030e/V5030E0r.htm"
           ]
         },
         {
-          "text": "Pringles' saddle-shaped crisps have a mathematical name: a hyperbolic paraboloid.",
+          "text": "The saddle shape used for some stackable crisps can be modeled mathematically by a hyperbolic paraboloid.",
           "sources": [
-            "https://www.pringles.com/en-us/faq.html"
+            "https://pdst.ie/sites/default/files/15%20hl%20bc.pdf",
+            "https://mathworld.wolfram.com/HyperbolicParaboloid.html"
           ]
         }
       ],
@@ -34846,21 +35371,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Potato-face toys have a surprising ancestor: a set of plastic facial features first intended for cereal-box promotions.",
+          "text": "Seeing a face in an ordinary object is called face pareidolia, and it uses brain mechanisms involved in recognizing faces.",
           "sources": [
-            "https://www.museumofplay.org/toys/mr-potato-head/"
+            "https://www.unsw.edu.au/news/2020/08/why-the-brain-is-programmed-to-see-faces-in-everyday-objects"
           ]
         },
         {
-          "text": "In Mr. Potato Head's early days, children could give real vegetables a face.",
+          "text": "A real potato's 'eyes' are buds that can sprout into new shoots.",
           "sources": [
-            "https://www.museumofplay.org/toys/mr-potato-head/"
+            "https://open.lib.umn.edu/horticulture/chapter/1-3-plant-parts-we-eat/"
           ]
         },
         {
-          "text": "The toy-history relative of this potato, Mr. Potato Head, starred in the first television commercial for a toy.",
+          "text": "Scientists grew real potato tubers aboard a space shuttle during a 1995 experiment.",
           "sources": [
-            "https://www.museumofplay.org/toys/mr-potato-head/"
+            "https://bigidea.nianet.org/wp-content/uploads/2018/07/Potato-Research-2006-Wheeler.pdf"
           ]
         }
       ],
@@ -34954,9 +35479,9 @@
       "pack": "christmas",
       "facts": [
         {
-          "text": "A Christmas tissue-paper shortage in 1917 helped launch Hallmark's modern gift-wrap business.",
+          "text": "Japanese furoshiki wrapping cloths can be tied around presents and reused after the gifts are opened.",
           "sources": [
-            "https://corporate.hallmark.com/hallmark-news/100-years-in-gift-wrap/"
+            "https://www.sg.emb-japan.go.jp/JCC/img/2010.8.27Furoshiki/Furoshiki_Guidelines.pdf"
           ]
         },
         {
@@ -34981,8 +35506,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Property-trading games have an influential ancestor in Elizabeth Magie's 1904 invention, The Landlord's Game.",
+          "text": "In 1904, Elizabeth Magie patented a property-trading board game designed to teach economic ideas.",
           "sources": [
+            "https://patents.google.com/patent/US748626A/en",
             "https://www.museumofplay.org/toys/monopoly/"
           ]
         },
@@ -34993,9 +35519,9 @@
           ]
         },
         {
-          "text": "Monopoly's original property names came from real places in Atlantic City, New Jersey.",
+          "text": "When two fair six-sided dice are rolled, seven is the most likely total.",
           "sources": [
-            "https://www.museumofplay.org/toys/monopoly/"
+            "https://courses.washington.edu/psy524a/_book/probability.html"
           ]
         }
       ],
@@ -35224,15 +35750,15 @@
       "pack": "",
       "facts": [
         {
-          "text": "Simmons introduced its queen-sized mattress in 1958, according to the company's later patent records.",
+          "text": "Two sleepers splitting a standard U.S. queen mattress evenly each get just 30 inches of width.",
           "sources": [
-            "https://patents.justia.com/patent/20030028970"
+            "https://www.reginfo.gov/public/do/DownloadDocument?objectID=40933301#page=9"
           ]
         },
         {
-          "text": "Simmons' patent history says sleeping couples helped determine how much space a queen mattress should offer.",
+          "text": "Some historic beds supported their mattresses on ropes, which needed tightening whenever they loosened.",
           "sources": [
-            "https://patents.justia.com/patent/20030028970"
+            "https://arlingtonhistorical.org/wp-content/uploads/2019/03/JRHManualBody2017.pdf#page=16"
           ]
         },
         {
@@ -35467,21 +35993,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The cousins behind La-Z-Boy tested their reclining-chair idea using orange crates.",
+          "text": "British inventors received more than twenty patents for reclining-chair improvements between 1827 and 1863.",
           "sources": [
-            "https://la-z-boy.co.uk/about/"
+            "https://frederickparkercollection.org.uk/items/show/175"
           ]
         },
         {
-          "text": "La-Z-Boy's early reclining design began as a wooden porch chair.",
+          "text": "Some nineteenth-century recliners adjusted their backs using a crank that turned a long screw.",
           "sources": [
-            "https://la-z-boy.co.uk/about/"
+            "https://frederickparkercollection.org.uk/items/show/175"
           ]
         },
         {
-          "text": "Adding upholstery helped turn the early La-Z-Boy chair from seasonal porch furniture into a year-round seat.",
+          "text": "Ratchet mechanisms can hold a recliner's back at different angles until the sitter releases or repositions them.",
           "sources": [
-            "https://la-z-boy.co.uk/about/"
+            "https://frederickparkercollection.org.uk/items/show/175"
           ]
         }
       ],
@@ -35548,21 +36074,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The company behind the famous red SOLO cup started by making paper cones.",
+          "text": "Under white light, a red cup looks red because its surface reflects red light while absorbing other colors.",
           "sources": [
-            "https://www.solocup.com/about"
+            "https://www.aps.org/learning-resources/seeing-colors"
           ]
         },
         {
-          "text": "SOLO's plastic party cups first appeared in several colors, including blue, yellow and peach.",
+          "text": "A plastic cup can amplify a vibrating string into a surprisingly realistic chicken-clucking sound.",
           "sources": [
-            "https://www.solocup.com/about"
+            "https://www.coxsciencecenter.org/sites/default/files/Chicken%20Cup.pdf"
           ]
         },
         {
-          "text": "SOLO's familiar red plastic cup arrived in the 1970s, decades after the company began.",
+          "text": "Air pressure can hold a card against an upside-down cup of water, keeping the water from spilling.",
           "sources": [
-            "https://www.solocup.com/about"
+            "https://www.scienceworld.ca/resource/cup-and-card/"
           ]
         }
       ],
@@ -35602,21 +36128,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Antonio Pasin, founder of Radio Flyer, first built little red wagons at night and sold them by day.",
+          "text": "A wagon's freely turning wheels make it easier to pull than dragging the same load across the ground.",
+          "sources": [
+            "https://www.pa.uky.edu/sciworks/FME/fme/frictionz.htm"
+          ]
+        },
+        {
+          "text": "Italian immigrant Antonio Pasin built toy wagons in Chicago at night and sold them during the day.",
           "sources": [
             "https://www.museumofplay.org/toys/radio-flyer-wagon/"
           ]
         },
         {
-          "text": "Radio Flyer's early wagon business was called Liberty Coaster, after the Statue of Liberty.",
+          "text": "Keeping a wagon's load low lowers its center of gravity, making it harder to tip.",
           "sources": [
-            "https://www.museumofplay.org/toys/radio-flyer-wagon/"
-          ]
-        },
-        {
-          "text": "Radio Flyer switched to mass-producing stamped-metal wagons in 1930, helping make the classic toy more affordable.",
-          "sources": [
-            "https://www.museumofplay.org/toys/radio-flyer-wagon/"
+            "https://openstax.org/books/college-physics-2e/pages/9-3-stability"
           ]
         }
       ],
@@ -35683,9 +36209,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "The Fairchild Channel F brought interchangeable game cartridges to a home video-game system in 1976.",
+          "text": "Engineer Jerry Lawson helped make swappable video-game cartridges practical for home consoles.",
           "sources": [
-            "https://www.museumofplay.org/exhibit/console-central/"
+            "https://www.museumofplay.org/blog/collection-documents-the-career-of-video-game-pioneer-jerry-lawson/"
           ]
         },
         {
@@ -35695,9 +36221,9 @@
           ]
         },
         {
-          "text": "Nintendo called the interchangeable cartridges for its original Game Boy Game Paks.",
+          "text": "Some game cartridges use batteries to preserve saved progress, which can disappear when the battery fails.",
           "sources": [
-            "https://press.nintendo.com/CompanyHistory"
+            "https://www.museumofplay.org/app/uploads/2022/01/2-2-special-feature-digital-game-preservation-white-paper.pdf#page=4"
           ]
         }
       ],
@@ -35710,21 +36236,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Ralph Baer's prototypes helped lead to the Magnavox Odyssey, an early home video-game console.",
+          "text": "Ralph Baer began experimenting with games for ordinary home television sets in 1966.",
           "sources": [
-            "https://www.museumofplay.org/exhibit/console-central/"
+            "https://archive.computerhistory.org/resources/text/Oral_History/Baer_Ralph_1/Baer_Ralph_1and2.2006.102657972_final.pdf#page=20"
           ]
         },
         {
-          "text": "Nintendo's NES had a robot accessory called R.O.B., short for Robotic Operating Buddy.",
+          "text": "Traditional television light-gun controllers detect light from the screen instead of firing a beam at it.",
           "sources": [
-            "https://press.nintendo.com/CompanyHistory"
+            "https://fpga.mit.edu/videos/2021/team25/report.pdf#page=3"
           ]
         },
         {
-          "text": "Nintendo once offered an NES controller operated with head movements and breaths through a straw.",
+          "text": "Early home video-game hardware could feed its picture through a television's antenna connection.",
           "sources": [
-            "https://press.nintendo.com/CompanyHistory"
+            "https://archive.computerhistory.org/resources/text/Oral_History/Baer_Ralph_1/Baer_Ralph_1and2.2006.102657972_final.pdf#page=20"
           ]
         }
       ],
@@ -36100,9 +36626,9 @@
           ]
         },
         {
-          "text": "Ernie's song Rubber Duckie helped make the bath toy famous on Sesame Street in 1970.",
+          "text": "Bath toys spilled into the Pacific in 1992 helped researchers study ocean currents.",
           "sources": [
-            "https://www.museumofplay.org/toys/rubber-duck/"
+            "https://sanctuaries.noaa.gov/media/docs/20231129-mapping-friendly-floatees-lesson-plan.pdf"
           ]
         }
       ],
@@ -36115,15 +36641,15 @@
       "pack": "",
       "facts": [
         {
-          "text": "The famous yellow Livestrong wristband debuted in 2004 as a symbol connected with cancer support.",
+          "text": "Silicone wristbands have a molecular backbone built from alternating silicon and oxygen atoms.",
           "sources": [
-            "https://livestrong.org/wp-content/uploads/2024/07/TM_0724_LIVESTRONG.pdf#page=2"
+            "https://globalsilicones.org/explore-silicones/what-are-silicones/"
           ]
         },
         {
-          "text": "Livestrong's original yellow wristbands cost one dollar, making a small accessory a fundraising tool.",
+          "text": "Natural-rubber bands can warm up when stretched quickly and cool again as they relax.",
           "sources": [
-            "https://livestrong.org/wp-content/uploads/2024/07/TM_0724_LIVESTRONG.pdf#page=2"
+            "https://www.colorado.edu/lab/lecture-demo-manual/thermochemistry/t590-entropy-stretching-rubber-bands"
           ]
         },
         {
@@ -36137,7 +36663,7 @@
     },
     {
       "id": "rubiks-cube",
-      "name": "Rubik's Cube",
+      "name": "puzzle cube",
       "group": "Standard",
       "pack": "",
       "facts": [
@@ -36148,15 +36674,15 @@
           ]
         },
         {
-          "text": "The Rubik's Cube was originally called the Magic Cube before its worldwide launch.",
+          "text": "A classic three-by-three puzzle cube has more than 43 quintillion arrangements reachable by turning its faces.",
           "sources": [
-            "https://rubiks.com/history"
+            "https://www.cube20.org/"
           ]
         },
         {
-          "text": "The first Rubik's Cube World Championship took place in 1982.",
+          "text": "Every legal three-by-three puzzle cube scramble can be solved within twenty moves, counting a half-turn as one move.",
           "sources": [
-            "https://rubiks.com/history"
+            "https://www.cube20.org/"
           ]
         }
       ],
@@ -36634,15 +37160,15 @@
           ]
         },
         {
-          "text": "New York's Museum of Modern Art added a pair of Fiskars scissors to its collection in 1976.",
+          "text": "Scissors act as two levers joined at a pivot, multiplying cutting force when material is placed near the joint.",
           "sources": [
-            "https://www.fiskars.com/en-en/collections/scissors"
+            "https://www.ncsm.city.nagoya.jp/cgi-bin/en/exhibition_guide/exhibit.cgi?id=S309"
           ]
         },
         {
-          "text": "Fiskars' familiar orange-handled scissors still echo the shape of nineteenth-century tailors' shears.",
+          "text": "Roman surgeons used bronze shears, long before modern steel scissors became common.",
           "sources": [
-            "https://fiskarsgroup.com/wp-content/uploads/2021/08/fiskars_en_2006.pdf#page=7"
+            "https://collection.sciencemuseumgroup.org.uk/objects/co84058/surgical-shears-roman-199-bce-500-ce-surgical-shears"
           ]
         }
       ],
@@ -36655,9 +37181,9 @@
       "pack": "",
       "facts": [
         {
-          "text": "Micro's folding aluminum kick scooter appeared in 1997, making a scooter easier to carry along.",
+          "text": "Kick scooters evolved from wooden predecessors into lightweight metal designs that could fold for carrying.",
           "sources": [
-            "https://www.micro-mobility.com/en/sustainability/governance/revolutionizing"
+            "https://blog.nationalmuseum.ch/en/2018/04/from-the-draisine-to-the-mini-scooter/"
           ]
         },
         {
@@ -36667,9 +37193,9 @@
           ]
         },
         {
-          "text": "Polyurethane wheels helped Micro's kick scooters roll more smoothly than earlier designs.",
+          "text": "Edmondo Duarte assembled a prototype mini-scooter using workshop parts, including a bicycle fork and small rubber wheels.",
           "sources": [
-            "https://microscooter.ca/pages/about-micro"
+            "https://blog.nationalmuseum.ch/en/2018/04/from-the-draisine-to-the-mini-scooter/"
           ]
         }
       ],
@@ -37531,9 +38057,9 @@
           ]
         },
         {
-          "text": "The original Slap Wrap hid its curling metal strip inside a fabric covering.",
+          "text": "A slap bracelet curls when a small bend knocks its straight strip out of its stable shape.",
           "sources": [
-            "https://content.time.com/time/specials/packages/article/0%2C28804%2C2049243_2048660_2049189%2C00.html"
+            "https://patents.google.com/patent/US9212863B1/en"
           ]
         }
       ],
@@ -37654,21 +38180,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "The 1994 IBM Simon combined a mobile phone with email, a calendar and even fax functions.",
+          "text": "A smartphone's capacitive touchscreen uses your body's electrical properties to detect where your finger touches.",
           "sources": [
-            "https://www.si.edu/object/nmah_1191542"
+            "https://engineering.mit.edu/ask-an-engineer/how-do-touch-sensitive-screens-work"
           ]
         },
         {
-          "text": "The early IBM Simon used a touchscreen and came with a small stylus.",
+          "text": "Your phone's GPS receiver finds its position by comparing time signals sent from satellites.",
           "sources": [
-            "https://www.si.edu/object/nmah_1191542"
+            "https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps"
           ]
         },
         {
-          "text": "Long before modern app stores, IBM Simon users already had a built-in sketch pad and calculator.",
+          "text": "A phone's accelerometer helps it notice when you turn the screen from portrait to landscape.",
           "sources": [
-            "https://www.si.edu/object/nmah_1191542"
+            "https://support.google.com/sciencejournal/answer/9160299?hl=en"
           ]
         }
       ],
@@ -37870,21 +38396,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Sherman Poppen made a snowboard ancestor called the Snurfer to entertain his daughters on Christmas Day.",
-          "sources": [
-            "https://www.si.edu/object/name-tag-given-sherman-poppen-grandfather-snowboarding%3Anmah_1696002"
-          ]
-        },
-        {
-          "text": "Poppen's first Snurfer joined two children's skis together into one sliding platform.",
+          "text": "Sherman Poppen built an early snowboard for his daughters on Christmas Day in 1965.",
           "sources": [
             "https://sirismm.si.edu/EADpdfs/NMAH.AC.1159.pdf#page=4"
           ]
         },
         {
-          "text": "The name Snurfer combined snow and surf, capturing the idea of surfing on winter hills.",
+          "text": "Snowboarders call a left-foot-forward stance 'regular' and a right-foot-forward stance 'goofy'.",
           "sources": [
-            "https://www.si.edu/object/name-tag-given-sherman-poppen-grandfather-snowboarding%3Anmah_1696002"
+            "https://assets.fis-ski.com/f/252177/7c81eac52f/fis_sb_fk-judgeshandbook_update_spring-2022.pdf"
+          ]
+        },
+        {
+          "text": "Snowboarding made its Winter Olympic debut in Nagano in 1998, with giant slalom and halfpipe competitions.",
+          "sources": [
+            "https://www.olympics.com.au/sports/snowboard/"
           ]
         }
       ],
@@ -39442,7 +39968,7 @@
           ]
         },
         {
-          "text": "Mexican restaurateurs patented taco-shell-making methods before Taco Bell existed.",
+          "text": "Mexican restaurateurs received patents for taco-shell-making methods in the 1940s.",
           "sources": [
             "https://www.smithsonianmag.com/arts-culture/where-did-the-taco-come-from-81228162/"
           ]
@@ -39679,21 +40205,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "On Disney's teacup ride, riders can turn a central wheel to spin their own cup.",
+          "text": "On some teacup rides, riders turn a central wheel to control how fast their own cup spins.",
           "sources": [
-            "https://disneyworld.disney.go.com/attractions/magic-kingdom/mad-tea-party/?CMP=OKC-80010162_GM_WDW_attraction_madteaparty_NA"
+            "https://www.zamperla.com/product/tea-cup12"
           ]
         },
         {
-          "text": "Disney's famous teacup ride takes its theme from the tea party in Alice in Wonderland.",
+          "text": "After spinning stops, fluid in your inner ear can keep moving, making you feel as though you are still turning.",
           "sources": [
-            "https://disneyworld.disney.go.com/attractions/magic-kingdom/mad-tea-party/?CMP=OKC-80010162_GM_WDW_attraction_madteaparty_NA"
+            "https://www.scienceworld.ca/resource/spinning-and-unspinning/"
           ]
         },
         {
-          "text": "Disneyland's spinning teacups were already welcoming riders on the park's opening day in 1955.",
+          "text": "Doubling speed around the same circle requires four times as much inward force to keep a rider moving in that circle.",
           "sources": [
-            "https://cdn1.parksmedia.wdprapps.disney.com/media/blog/wp-content/uploads/2021/05/DisneyPaperParks_MadPaperParty.pdf#page=2"
+            "https://openstax.org/books/college-physics-2e/pages/6-3-centripetal-force"
           ]
         }
       ],
@@ -40408,13 +40934,13 @@
       "pack": "",
       "facts": [
         {
-          "text": "Ernest Holmes developed an early American tow truck after helping recover a friend's Model T.",
+          "text": "Ernest Holmes developed an early American tow truck after helping recover a friend's car from a ditch.",
           "sources": [
             "https://towingmuseum.com/about-the-museum/"
           ]
         },
         {
-          "text": "Holmes built his early towing machine by modifying a Cadillac.",
+          "text": "A split-boom towing rig can anchor on one side while recovering a vehicle from the other.",
           "sources": [
             "https://towingmuseum.com/about-the-museum/"
           ]
@@ -40657,9 +41183,9 @@
           ]
         },
         {
-          "text": "Japanese shape-changing robot toys helped inspire the Transformers line introduced in the United States in 1984.",
+          "text": "Engineers have built a flat robot that folds itself into shape and crawls away when batteries are attached.",
           "sources": [
-            "https://www.museumofplay.org/toys/transformers/"
+            "https://news.mit.edu/2014/mobile-folding-robots-0807"
           ]
         },
         {
@@ -41029,15 +41555,15 @@
       "pack": "",
       "facts": [
         {
-          "text": "Zenith's Flash-Matic remote controlled a television with beams of light.",
+          "text": "Many television remotes change channels using infrared light that human eyes cannot see.",
           "sources": [
-            "https://www.earlytelevision.org/pdf/zenith_flashmatic_owners_manual.pdf#page=3"
+            "https://science.nasa.gov/ems/07_infraredwaves/"
           ]
         },
         {
-          "text": "A later Zenith remote sent ultrasonic signals, using sound above normal human hearing.",
+          "text": "Some digital cameras can reveal the otherwise invisible infrared light flashing from a television remote.",
           "sources": [
-            "https://zenith.com/wp-content/uploads/2013/05/IEEE-Newsletter-on-Remote-Controls.pdf#page=1"
+            "https://science.nasa.gov/ems/07_infraredwaves/"
           ]
         },
         {
@@ -41353,21 +41879,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "Video-rental membership cards even became digital, with a barcode displayed on a phone screen.",
+          "text": "Barcode scanners use light to read patterns of dark lines and pale gaps.",
           "sources": [
-            "https://euro.ecom.cmu.edu/resources/elibrary/epay/Mobile-Commerce-Outlook-2015.pdf#page=9"
+            "https://www.smithsonianmag.com/innovation/history-bar-code-180956704/"
           ]
         },
         {
-          "text": "Blockbuster's 2013 loyalty program let members exchange earned points for free rentals and other rewards.",
+          "text": "Inventor Joseph Woodland developed his barcode idea by drawing lines in the sand at Miami Beach.",
           "sources": [
-            "https://www.marketingweek.com/blockbuster-relaunches-loyalty-scheme/"
+            "https://www.smithsonianmag.com/innovation/history-bar-code-180956704/"
           ]
         },
         {
-          "text": "The Smithsonian preserves a plastic Blockbuster card once used to rent movies in Virginia.",
+          "text": "Some nonprofit video-rental memberships let customers borrow playback machines as well as movies.",
           "sources": [
-            "https://www.americanhistory.si.edu/ne/collections/object/nmah_1846449"
+            "https://www.weluvvideo.org/become-a-member"
           ]
         }
       ],
@@ -42121,9 +42647,9 @@
           ]
         },
         {
-          "text": "Acme introduced its Thunderer sports whistle in 1884.",
+          "text": "In soccer, referees normally do not need to whistle to restart play with a throw-in or goal kick.",
           "sources": [
-            "https://www.acmewhistles.co.uk/a-century-of-innovation"
+            "https://www.theifab.com/laws/latest/guidelines/body-language-communication-and-whistle/"
           ]
         }
       ],
@@ -42487,21 +43013,21 @@
       "pack": "",
       "facts": [
         {
-          "text": "In the stacking game Jenga, tiny variations between wooden blocks help make each tower unpredictable.",
+          "text": "A block tower topples when its center of gravity moves beyond its supporting base.",
           "sources": [
-            "https://www.museumofplay.org/toys/jenga/"
+            "https://www.sciencenorth.ca/sites/default/files/2018/April%2021%20-%20Grade%207%20-%20Centre%20of%20gravity%20-%20lesson%20plan%20ENG.pdf"
           ]
         },
         {
-          "text": "Jenga grew from a family game played with simple wooden blocks.",
+          "text": "Wooden blocks can swell in humid air and shrink as they dry, subtly changing their dimensions.",
           "sources": [
-            "https://www.museumofplay.org/toys/jenga/"
+            "https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr109.pdf#page=5"
           ]
         },
         {
-          "text": "Jenga's name comes from the Swahili word kujenga, meaning 'to build'.",
+          "text": "Carefully offset rectangular blocks can form a balanced stack whose top block extends completely beyond a table edge.",
           "sources": [
-            "https://www.museumofplay.org/toys/jenga/"
+            "https://www.sciencenorth.ca/sites/default/files/2018/April%2021%20-%20Grade%207%20-%20Centre%20of%20gravity%20-%20lesson%20plan%20ENG.pdf"
           ]
         }
       ],

@@ -20041,6 +20041,35 @@
       "alternateImage": null
     },
     {
+      "id": "rubiks-cube",
+      "name": "puzzle cube",
+      "plural": "puzzle cubes",
+      "mm": 57,
+      "image": "items/rubiks-cube.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "edge"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": false
+      },
+      "motionSmall": "tumble",
+      "motionBig": "tumble",
+      "effect": "auto",
+      "scenery": "tabletop",
+      "questionAsBig": "How many pennies across is the edge length of a puzzle cube?",
+      "questionAsSmall": "How many puzzle cubes long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "quarter",
       "name": "quarter",
       "plural": "quarters",
@@ -21198,35 +21227,6 @@
       "scenery": "retro",
       "questionAsBig": "How many pennies across is the diameter of a rubber wristband?",
       "questionAsSmall": "How many rubber wristbands across is the height of the Eiffel Tower?",
-      "alternateImage": null
-    },
-    {
-      "id": "rubiks-cube",
-      "name": "Rubik's Cube",
-      "plural": "Rubik's Cubes",
-      "mm": 57,
-      "image": "items/rubiks-cube.webp",
-      "group": "Standard",
-      "collection": "",
-      "monthlyExpansion": false,
-      "pack": "",
-      "properNoun": false,
-      "measurement": {
-        "dimension": "edge"
-      },
-      "orientation": {
-        "rot": 0,
-        "flip": false,
-        "leanL": "none",
-        "leanR": "none",
-        "mirR": false
-      },
-      "motionSmall": "tumble",
-      "motionBig": "tumble",
-      "effect": "auto",
-      "scenery": "tabletop",
-      "questionAsBig": "How many pennies across is the edge length of a Rubik's Cube?",
-      "questionAsSmall": "How many Rubik's Cubes long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
