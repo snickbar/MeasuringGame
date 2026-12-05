@@ -41,7 +41,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     phase = 'question'; root.dataset.rfPhase = 'question';
     root.querySelector('.rf-round').textContent = 'ROUND ' + run.round;
     const qb = root.querySelector('.rf-q');
-    qb.innerHTML = `<b class="rf-type" data-t="${q.type}">${esc(RF_TYPE_LABELS[q.type] || q.type)}</b><span class="rf-qt">${esc(q.text)}</span>`; qb.dataset.len = q.text.length > 90 ? 'xl' : q.text.length > 55 ? 'l' : 's';
+    qb.innerHTML = `<b class="rf-type" data-t="${q.type}">${esc(q.label || RF_TYPE_LABELS[q.type] || q.type)}</b><span class="rf-qt">${esc(q.text)}</span>`; qb.dataset.len = q.text.length > 90 ? 'xl' : q.text.length > 55 ? 'l' : 's';
     root.querySelector('.rf-stage').innerHTML = q.objects.map((o) => `<div class="wb-card rf-obj"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></div>`).join('');
     sprites = null; const mine = q; spritesLoading = loadSprites(q).then((s) => { if (run && run.q === mine) sprites = s; });
     const ans = root.querySelector('.rf-ans');
@@ -123,7 +123,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
         : q.values && run.picked !== null && run.picked !== q.correct ? { n: q.values[run.picked], text: `You said ${rfFmtCount(q.values[run.picked])} (dashed)` } : null;
       const claim = !squeezed && guess && guess.n <= STRIP_MAX * 1.5 ? `<div class="rf-colw rf-claimw"><div class="rf-claim" data-n="${guess.n}"></div></div>` : '';
       cols = `${claim}<div class="rf-colw"><div class="rf-stack" data-span="${squeezed ? 5 : n}">${cells.join('')}</div></div><div class="rf-colw">${pic(s[1])}</div>`;
-      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${guess ? `<small>${guess.text}</small>` : ''}`;
+      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${guess ? `<small>${guess.text}</small>` : ''}${q.note ? `<small>${esc(q.note)}</small>` : ''}`;
     }
     panel.innerHTML = `<div class="rf-cols${animate ? ' rf-wipe' : ''}">${cols}${animate ? '<i class="rf-edge"></i>' : ''}</div><div class="rf-big">${label}</div>`;
     fitPicture(panel, q, s);

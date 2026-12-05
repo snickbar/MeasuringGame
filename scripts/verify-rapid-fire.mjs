@@ -127,4 +127,21 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   assert.equal(hit.size, 4, 'every bucket comes up: ' + [...hit]);
 }
 
+// 15. High/Low: 4 choices, the right one is the closest on the right side of the answer, never equal to it
+{
+  const dirs = new Set(), slots = new Set();
+  for (let i = 0; i < 400; i++) {
+    const rn = rfNewRun(), hq = rfMakeQuestion({ objects, run: rn, rng, names: ['highlow'] });
+    assert.equal(hq.answers.length, 4); assert.equal(new Set(hq.values).size, 4);
+    assert(!hq.values.includes(hq.real), 'no choice equals the answer');
+    const high = hq.direction === 'high'; dirs.add(hq.direction); slots.add(hq.correct);
+    const ok = hq.values.filter(v => (high ? v > hq.real : v < hq.real));
+    assert(ok.length >= 1 && ok.length <= 3, 'one to three choices on the right side');
+    assert.equal(hq.values[hq.correct], high ? Math.min(...ok) : Math.max(...ok));
+    assert(hq.values.every(v => v >= 1));
+    assert(hq.label === (high ? 'Go high' : 'Go low'));
+  }
+  assert.equal(dirs.size, 2); assert(slots.size >= 3, 'the right answer is not always in one slot');
+}
+
 console.log('Rapid Fire rules: ok');

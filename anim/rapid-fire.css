@@ -27,6 +27,7 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-type[data-t="truefalse"]{background:#8a56c9;border-color:#63399a}
 .rf-type[data-t="bluff"]{background:#d9822b;border-color:#a85f17}
 .rf-type[data-t="ballpark"]{background:#3d9a5b;border-color:#2a703f}
+.rf-type[data-t="highlow"]{background:#2f9aa8;border-color:#21707a}
 .rf-type[data-t="highstakes"]{background:#c0463d;border-color:#8c2f28}
 .rf-qt{display:block;min-width:0}
 

@@ -131,11 +131,43 @@ const TYPES = {
     }
     return null;
   },
+  // High/Low as a tap: "Go HIGH: the closest choice that is not under the answer" (or LOW: closest that is not over). Four choices,
+  // one to three of them on the wrong side of the answer as bait, none equal to it, all at least 15% apart.
+  highlow({ objects, run, rng, describe = rfDescribeDefault }) {
+    const p = rfPickCountPair({ objects, run, rng });
+    if (!p) return null;
+    const real = rfNiceCount(p.ratio), high = rng() < 0.5, d = describe(p.unit, p.target);
+    for (let tries = 0; tries < 60; tries++) {
+      const bad = 1 + Math.floor(rng() * 3), good = 4 - bad;   // bad: on the wrong side of the answer
+      const offsets = (n) => {
+        const out = [];
+        for (let g = 0; out.length < n && g < 200; g++) {
+          const o = 0.15 + rng() * 0.95;
+          if (out.every(x => Math.abs(x - o) >= 0.15)) out.push(o);
+        }
+        return out.length === n ? out : null;
+      };
+      const wrongSide = offsets(bad), rightSide = offsets(good);
+      if (!wrongSide || !rightSide) continue;
+      const sign = high ? 1 : -1;   // the right side is above the answer for HIGH, below for LOW
+      const values = [...rightSide.map(o => real * Math.exp(sign * o)), ...wrongSide.map(o => real * Math.exp(-sign * o))].map(rfNiceCount).sort((a, b) => a - b);
+      if (values.some(v => v < 1) || new Set(values).size !== 4 || values.includes(real)) continue;
+      const ok = values.filter(v => (high ? v > real : v < real));
+      const best = high ? Math.min(...ok) : Math.max(...ok);
+      return {
+        type: 'highlow', label: high ? 'Go high' : 'Go low', direction: high ? 'high' : 'low', objects: [p.unit, p.target],
+        answers: values.map(v => ({ label: rfFmtCount(v) })), correct: values.indexOf(best), values,
+        text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}? Tap the closest ${high ? 'that is not under' : 'that is not over'}.`,
+        note: `Closest ${high ? 'not under' : 'not over'}: ${rfFmtCount(best)}`, ratio: p.ratio, real, used: [p.unit.id, p.target.id],
+      };
+    }
+    return null;
+  },
 };
 export const RF_TYPE_NAMES = Object.keys(TYPES);
 export const RF_BUCKETS = ['1 \u2013 9', '10 \u2013 99', '100 \u2013 999', '1,000 +'];
 // The banner on the question box, so the kind of question is clear at a glance.
-export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes', ballpark: 'Ballpark' };
+export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes', ballpark: 'Ballpark', highlow: 'High or low' };
 
 // The type for the next question: random, but never the same type three times in a row when another exists.
 export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {
