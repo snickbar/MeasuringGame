@@ -198,7 +198,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     } else {
       const unit = q.objects[0], n = q.ratio, squeezed = n > STRIP_MAX, whole = Math.floor(n + 1e-9), frac = n - whole, cells = [];
       const cell = () => `<span class="rf-u">${pic(s[0])}</span>`;
-      if (squeezed) cells.push(cell(), cell(), cell(), '<span class="rf-u rf-gapcell"><b>&#8942;</b></span>', cell());
+      if (squeezed) cells.push(cell(), '<span class="rf-u rf-gapcell"><i></i></span>', cell());   // object, a dotted line, object (the stack is drawn bottom to top)
       else { for (let i = 0; i < whole; i++) cells.push(cell()); if (frac > 0.005) cells.push(`<span class="rf-u rf-part">${pic(s[0])}</span>`); }
       // The claim is drawn as a dashed box, as tall as that many of the small objects, beside the real stack.
       // High Stakes has no claim: the dashed box is the choice the player made, when it was wrong.
@@ -219,15 +219,18 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const px = (el, w, h) => { el.style.width = w.toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px'; };
     const asp = s.map((x) => x.w / x.h);
     if (q.type === 'orderup') {
-      const pct = rfRevealHeights(q), colW = (W - GAP * 2) / 3, NUM = 28;
-      let h0 = H - NUM - 4; pct.forEach((p, i) => { h0 = Math.min(h0, colW * 100 / (p * asp[i])); });
+      const pct = rfRevealHeights(q), NUM = 28, widthUnits = pct.reduce((t, p, i) => t + Math.max(p * asp[i] / 100, NUM / Math.max(1, H)), 0);
+      const h0 = Math.min(H - NUM - 4, (W - GAP * 2) / Math.max(0.01, widthUnits));
       cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = h0 * pct[i] / 100; px(col.querySelector('.rf-slot'), h * asp[i], h); col.style.width = Math.max(h * asp[i], NUM) + 'px'; });
+      floor(cols, H, h0 + NUM + 4);
       return;
     }
     if (q.type === 'bigger') {
-      const pct = rfRevealHeights(q);
-      let h0 = H; pct.forEach((p, i) => { h0 = Math.min(h0, half * 100 / (p * asp[i])); });
+      const pct = rfRevealHeights(q), widthUnits = pct.reduce((t, p, i) => t + p * asp[i] / 100, 0);
+      const room = run && run.picked === q.correct ? 26 : 8;   // room above the biggest object for the YOUR PICK tag when it is the pick
+      const h0 = Math.min(H - room * 2, (W - GAP) / Math.max(0.01, widthUnits));   // as big as the whole row allows, the biggest object centred
       cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = h0 * pct[i] / 100; px(col, h * asp[i], h); px(col.querySelector('.rf-slot'), h * asp[i], h); });
+      floor(cols, H, h0);
       return;
     }
     const stack = cols.querySelector('.rf-stack'), span = Number(stack.dataset.span), claimEl = cols.querySelector('.rf-claim');
@@ -238,10 +241,17 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     px(stackCol, uw, hb); px(stack, uw, hb); px(bigCol, hb * asp[1], hb); px(bigCol.querySelector('.rf-slot'), hb * asp[1], hb);
     if (claimEl) { px(first, uw, uh * claimN); px(claimEl, uw, uh * claimN); }
     stack.querySelectorAll('.rf-u').forEach((u) => {
-      const part = u.classList.contains('rf-part');
-      px(u, uw, part ? uh * (span - whole) : uh);
+      const part = u.classList.contains('rf-part'), gap = u.classList.contains('rf-gapcell');
+      px(u, uw, gap ? uh * (span - 2) : part ? uh * (span - whole) : uh);
       const slot = u.querySelector('.rf-slot'); if (slot) px(slot, uw, uh);
     });
+    floor(cols, H, uh * maxN);
+  }
+  // Every column stands on one floor and the whole row is centred in the picture area: each column is as tall as the area and
+  // gets the same room under it, so the biggest object sits in the middle and the smaller ones line up with its bottom.
+  function floor(cols, H, rowH) {
+    const pad = Math.max(0, (H - rowH) / 2);
+    cols.querySelectorAll(':scope > .rf-colw').forEach((c) => { c.style.height = H.toFixed(2) + 'px'; c.style.paddingBottom = pad.toFixed(2) + 'px'; });
   }
 
   function afterReveal() {

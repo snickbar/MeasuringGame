@@ -122,6 +122,8 @@ server.listen(0,'127.0.0.1',async()=>{
    for(const sl of g.slots){if(sl.height<6)fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
     if(sl.top<g.pn.top-1||sl.bottom>g.pn.bottom+1||sl.left<g.pn.left-1||sl.right>g.pn.right+1)fail(`${type} ${W}x${H}: a reveal picture leaves the panel`);
     if(sl.bottom>g.lab.top+1)fail(`${type} ${W}x${H}: a reveal picture overlaps the answer text`);}
+   if(!g.claim){const mid=await p.evaluate(()=>{const c=document.querySelector('.rf-cols').getBoundingClientRect();return (c.top+c.bottom)/2;});const tall=g.slots.reduce((x,y)=>y.height>x.height?y:x);
+    if(Math.abs((tall.top+tall.bottom)/2-mid)>(type==='orderup'?20:8))fail(`${type} ${W}x${H}: the biggest object should be centred in the picture area (${Math.round((tall.top+tall.bottom)/2)} vs ${Math.round(mid)})`);}
    if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2&&type==='bigger')fail(`${type} ${W}x${H}: the two pictures do not stand on one floor`);
    if(type!=='bigger'&&type!=='orderup'){
     if(!g.hasStack)fail(`${type} ${W}x${H}: no stack of small objects`);
@@ -165,8 +167,10 @@ server.listen(0,'127.0.0.1',async()=>{
    await miss();
    await p.waitForSelector('.rf-offer [data-act="continue"]',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the ad-to-continue offer never appeared after the 3rd miss`));
    const offer=await p.evaluate(()=>{const c=document.getElementById('rf-content'),b=document.querySelector('.rf-offer .pin-bottom')?.getBoundingClientRect();return {finish:!!document.querySelector('.rf-offer [data-act="finish"]'),text:c.textContent,wide:c.scrollWidth>c.clientWidth+1,bar:b?{b:Math.round(b.bottom),h:innerHeight}:null,out:[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>c.getBoundingClientRect().right+1).slice(0,4).map(e=>e.className+':'+Math.round(e.getBoundingClientRect().right)+'/'+Math.round(c.getBoundingClientRect().right))};});
-   if(!offer.finish||!/1 right out of 4/.test(offer.text)||offer.wide||!offer.bar||offer.bar.b>offer.bar.h)fail(`${type} ${W}x${H}: the offer needs See my score + the ad button, the score so far, and must fit (${JSON.stringify(offer)})`);
+   if(!offer.finish||!/1\s*right out of 4/.test(offer.text)||offer.wide||!offer.bar||offer.bar.b>offer.bar.h)fail(`${type} ${W}x${H}: the offer needs See my score + the ad button, the score so far, and must fit (${JSON.stringify(offer)})`);
    { const o=await p.evaluate(()=>{const b=document.querySelector('.rf-offer .rf-body');return {mode:b?.dataset.rfBody,svg:!!b?.querySelector('img, svg'),f:b?.dataset.f};}); if(o.mode!=='offer'||!o.svg)fail(`${type} ${W}x${H}: the offer screen needs the begging rabbit (${JSON.stringify(o)})`); }
+   { const o=await p.evaluate(()=>{const q=(x)=>document.querySelector(x),r=q('.rf-offer-say')?.getBoundingClientRect(),b=q('.rf-offer-hero .rf-body')?.getBoundingClientRect();return {say:!!r,panel:!!q('.rf-offer-panel'),ring:!!q('.rf-offer-dots .rf-d.now'),score:q('.rf-offer-score b')?.textContent,sayLeft:r&&Math.round(r.left),rabRight:b&&Math.round(b.right),wide:document.documentElement.scrollWidth>innerWidth};});
+     if(!o.say||!o.panel||!o.ring||o.wide||o.rabRight>o.sayLeft+2)fail(`${type} ${W}x${H}: the One more chance screen needs the speech bubble beside the rabbit, the score panel and the glowing dot (${JSON.stringify(o)})`); }
    await p.screenshot({path:'output/rapid-fire-'+type+'-offer.png'});
    await p.click('.rf-offer [data-act="finish"]');
    await p.waitForSelector('.rf-over .wb-over-num',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the run-over screen never appeared after the 3rd miss`));
@@ -174,6 +178,8 @@ server.listen(0,'127.0.0.1',async()=>{
    const over=await p.evaluate(()=>{const c=document.getElementById('rf-content'),t=s=>document.querySelector(s);return {coins:t('#rf-coin-n')?.textContent||'',finish:!!t('#rf-finish'),again:!!t('.rf-over [data-act="start"]'),share:!!t('#rf-share'),best:/best/i.test(c.textContent),title:t('.rf-over .dc-title')?.textContent,thumbs:[...document.querySelectorAll('.rf-over .discovery-thumb')].filter(e=>{const r=e.getBoundingClientRect();return r.width>8&&r.height>8;}).length,strip:!!t('.rf-over .session-discoveries'),wide:c.scrollWidth>c.clientWidth+1,bar:(()=>{const r=t('#ad-done-bar')?.getBoundingClientRect();return r?{b:Math.round(r.bottom),h:innerHeight}:null;})()};});
    if(!over.finish||!over.again||!over.share)fail(`${type} ${W}x${H}: run over must have the finish bar, Play again and Share (${JSON.stringify(over)})`);
    { const o=await p.evaluate(()=>{const b=document.querySelector('.rf-over .rf-body');return {mode:b?.dataset.rfBody,svg:!!b?.querySelector('img, svg')};}); if(o.mode!=='sad'||!o.svg)fail(`${type} ${W}x${H}: a short run (1 right of 4) should show the sad rabbit on the end screen (${JSON.stringify(o)})`); }
+   { const g=await p.evaluate(()=>{const b=document.querySelector('.rf-over .rf-body').getBoundingClientRect(),n=document.querySelector('.rf-over .wb-over-num').getBoundingClientRect();return {rabRight:Math.round(b.right),numLeft:Math.round(n.left),rabW:Math.round(b.width),rabH:Math.round(b.height)};});
+     if(g.rabRight>g.numLeft+2||g.rabW<80)fail(`${type} ${W}x${H}: the end-screen rabbit should be big and stand left of the score number (${JSON.stringify(g)})`); }
    if(!over.strip||over.thumbs<1)fail(`${type} ${W}x${H}: the objects discovered strip (with pictures) should show on the run-over screen (${JSON.stringify({strip:over.strip,thumbs:over.thumbs})})`);
    if(over.best)fail(`${type} ${W}x${H}: run over should not show the personal best`);
    if(over.title!=='Run over'||over.wide)fail(`${type} ${W}x${H}: run over title/overflow wrong (${JSON.stringify(over)})`);

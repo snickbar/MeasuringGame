@@ -14534,9 +14534,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).join("");
     return `<h2 class="dc-title">Run over</h2>
       <div class="wb-over"><div class="wb-over-hero rf-hero">
-        <div class="rf-body" data-rf-body="${p.mood || "cheer"}" aria-hidden="true"></div>
-        <div class="wb-over-num">${p.score}</div>
-        <div class="wb-over-cap">right out of ${p.asked}</div>
+        <div class="rf-hero-row"><div class="rf-body" data-rf-body="${p.mood || "cheer"}" aria-hidden="true"></div>
+          <div class="rf-hero-score"><div class="wb-over-num">${p.score}</div><div class="wb-over-cap">right out of ${p.asked}</div></div></div>
       </div>
       ${p.gain ? `<div class="wb-coins"><img src="icons/coin-v2.webp" alt="" draggable="false"><b id="rf-coin-n">+${p.gain}</b><span>coins<br>earned</span></div>` : ""}</div>
       <div class="dc-card sv-rank rf-rank" id="rf-rank" hidden></div>
@@ -14547,10 +14546,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // The offer after the third miss: watch an ad and that miss is forgiven (once per run). Supporters skip the ad.
   function rfContinueHtml(p) {
+    const dots = p.recent.map((r, i) => `<i class="rf-d ${r === "saved" ? "saved" : r ? "ok" : "bad"}${i === 0 ? " now" : ""}"></i>`).join("");
     return `<h2 class="dc-title">One more chance?</h2>
-      <div class="rf-body" data-rf-body="offer" aria-hidden="true"></div>
-      <div class="rf-offer-dots" aria-hidden="true">${p.recent.map((r) => `<i class="rf-d ${r === "saved" ? "saved" : r ? "ok" : "bad"}"></i>`).join("")}</div>
-      <p class="dc-sub">That was your third miss in ten.<br>${p.score} right out of ${p.asked} so far.<br>Watch an ad and that last miss is forgiven, so you keep going.</p>
+      <div class="wb-over-hero rf-offer-hero">
+        <div class="rf-offer-row"><div class="rf-body" data-rf-body="offer" aria-hidden="true"></div>
+          <div class="rf-offer-say"><b>Pleeease?</b><span>Watch an ad and that last miss is forgiven, so you keep going.</span></div></div>
+      </div>
+      <div class="cozy-panel rf-offer-panel">
+        <div class="rf-offer-score"><b>${p.score}</b><span>right out of ${p.asked} so far</span></div>
+        <div class="rf-offer-dots" aria-hidden="true">${dots}</div>
+        <div class="rf-offer-note"><b>Third miss in ten.</b> The glowing dot is the one that gets forgiven. Once per run.</div>
+      </div>
       <div class="pin-bottom"><div class="wl-done-split"><button type="button" class="dc-btn" data-act="finish">See my score</button><button type="button" class="dc-btn wl-ad-btn" data-act="continue"><span>${isSupporter() ? "Keep going · Free" : "Watch ad: keep going"}</span><small>forgives that miss, once per run</small></button></div></div>`;
   }
   // The coins tick up one at a time with a rising ding. Runs once per run over.
