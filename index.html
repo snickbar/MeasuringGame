@@ -4882,6 +4882,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/mode-identity.css">
 <link rel="stylesheet" href="anim/illustrated-details.css" />
 <link rel="stylesheet" href="anim/which-bigger-summary.css" />
+<link rel="stylesheet" href="anim/rapid-fire.css" />
 <link rel="stylesheet" href="anim/equipped-player-frames.css" />
 <link rel="stylesheet" href="anim/survival-results.css" />
 <link rel="stylesheet" href="anim/survival-puppets.css" />
@@ -5259,6 +5260,11 @@ if (location.protocol === "file:") {
   <button id="wb-close-btn" type="button" class="screen-back-btn" aria-label="Back"><img src="icons/back-btn.webp" alt=""></button>
   <div id="wb-glow"></div>
   <div id="wb-content"></div>
+</div>
+
+<div id="rf-screen" class="screen">
+  <button id="rf-close-btn" type="button" class="screen-back-btn" aria-label="Back"><img src="icons/back-btn.webp" alt=""></button>
+  <div id="rf-content"></div>
 </div>
 
 <div id="party-screen" class="screen">
@@ -5974,6 +5980,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createLiveUpdater } from "./anim/live-updates.mjs";
   import { pickBiggerPair, isCorrectPick, difficultyOf } from "./anim/which-bigger.mjs";
   import { wbMascotsHtml, preloadWbReactionArt } from "./anim/which-bigger-summary.mjs";
+  import { createRapidFire } from "./anim/rapid-fire-ui.mjs";
   import { createWbReactionPicker, wbReactionPose } from "./anim/which-bigger-reactions.mjs";
   import { wbDrawnMarkup, wbDrawnImage, preloadWbPoseMotion, createWbPoseMotion } from "./anim/wb-pose-motion.mjs";
   import {newBluff,dealBluff,bluffAction,commitBluff,bluffRoundRecord,bluffStandings} from './anim/bluff.mjs';
@@ -11110,6 +11117,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const monthlyScreenEl = document.getElementById("monthly-screen");
   const survivalScreenEl = document.getElementById("survival-screen");
   const wbScreenEl = document.getElementById("wb-screen");
+  const rfScreenEl = document.getElementById("rf-screen");
   const partyScreenEl = document.getElementById("party-screen");
   const bluffScreenEl = document.getElementById('bluff-screen');
   const partyContentEl = document.getElementById("party-content");
@@ -13344,8 +13352,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderSoundToggleIcon();
   });
 
-  const ALL_SCREEN_ELS = [homeScreen, createScreenEl, joinScreen, nameAvatarScreenEl, lobbyScreenEl, hudEl, finalScreenEl, hsScreenEl, bluffScreenEl, leftScreenEl, endedScreenEl, settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
-  const OVERLAY_SCREENS = [settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
+  const ALL_SCREEN_ELS = [homeScreen, createScreenEl, joinScreen, nameAvatarScreenEl, lobbyScreenEl, hudEl, finalScreenEl, hsScreenEl, bluffScreenEl, leftScreenEl, endedScreenEl, settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, rfScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
+  const OVERLAY_SCREENS = [settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, rfScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
   let overlayReturnScreen = null;
   let overlayFocusReturn=null;
   // Back on Shop / Cosmetics / Stats only shows when there is a lobby or room to go back to (see the CSS above).
@@ -14448,6 +14456,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (soloScreenEl.classList.contains("active")) renderSoloHub();
   }));
 
+  // ==================== Rapid Fire: a solo run of rapid tap questions (rules in anim/rapid-fire.mjs, screen in anim/rapid-fire-ui.mjs) ====================
+  // Hidden from the Solo hub until every question type is in: add ?rf=1 to the address (or set localStorage mg_rf_preview to "1") to try it early.
+  const RF_PREVIEW = new URLSearchParams(location.search).get("rf") === "1" || localStorage.getItem("mg_rf_preview") === "1";
+  const rfContentEl = document.getElementById("rf-content");
+  const rfBestKey = () => "mg_rf_best_" + deviceId;
+  const rfBest = () => { try { return Number(localStorage.getItem(rfBestKey())) || 0; } catch (e) { return 0; } };
+  const rfSub = () => { const b = rfBest(); return b ? `Your best: ${b} round${b === 1 ? "" : "s"}` : "One life. Rapid taps."; };
+  // The timer's tick reuses the reel tick; it speeds up in the last 3 seconds.
+  function rfTick(kind) {
+    try {
+      if (!audioLifecycle.canPlay() || !localSoundEnabled) return;
+      animAudioInit();
+      const ctx = animAudio && animAudio.ctx, buf = animAudio && animAudio.bufs["reel-tick"];
+      if (!ctx || !buf) return;
+      const src = audioLifecycle.source(ctx.createBufferSource()), gain = ctx.createGain();
+      src.buffer = buf; src.playbackRate.value = kind === "fast" ? 1.25 : 1;
+      gain.gain.value = kind === "fast" ? 0.65 : 0.45;
+      src.connect(gain); gain.connect(ctx.destination); src.start();
+    } catch (e) { /* sound is never worth breaking a question */ }
+  }
+  let rf = null;
+  function rfMeasureTop() { rfScreenEl.style.setProperty("--rf-top", `${document.getElementById("app-toolbar").getBoundingClientRect().bottom}px`); }
+  function rfLeave() { if (rf) rf.stop(); closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub(); }
+  function openRapidFire() {
+    if (!rf) rf = createRapidFire({ root: rfContentEl, objects: OBJECTS, tick: rfTick, playSound, vibrate, reduced: prefersReducedMotion,
+      getBest: rfBest, saveBest: (n) => { try { localStorage.setItem(rfBestKey(), String(n)); } catch (e) {} }, onBack: rfLeave });
+    const fromHub = soloScreenEl.classList.contains("active");
+    rfMeasureTop(); rf.open();
+    openOverlay(rfScreenEl);
+    if (fromHub) overlayReturnScreen = soloScreenEl;
+  }
+  window.addEventListener("resize", () => { if (rfScreenEl.classList.contains("active")) rfMeasureTop(); });
+  document.getElementById("rf-close-btn").addEventListener("click", guardGameBack(rfLeave));
+
   // ==================== Solo hub: Daily Challenge, Worlds, Quick Game, Survival ====================
   const soloContentEl = document.getElementById("solo-content");
   // Where each Solo banner's artwork sits (left, top, width, height in % of the banner) and its tilt start delay.
@@ -14463,7 +14505,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // The picture on each banner is its own layer so it can tilt: a blank button plus the artwork on top.
       const bk = banner && (banner.match(/banner-(.+)\.webp$/) || [])[1], pos = bk && SOLO_ART_POS[bk];
       const mm = extra && extra.mascot && bannerMascot(extra.mascot);
-      const pic = mm ? `<img class="sh-bimg" src="icons/banner-${bk}-blank.webp" alt="" draggable="false"><img class="sh-tilt sh-bart sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style};--tilt-delay:${pos ? pos[4] : 0}s">`
+      const pic = extra && extra.icon ? `<img class="sh-bimg" src="${banner}" alt="" draggable="false"><img class="sh-bic" src="${img}" alt="" draggable="false">`
+        : mm ? `<img class="sh-bimg" src="icons/banner-${bk}-blank.webp" alt="" draggable="false"><img class="sh-tilt sh-bart sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style};--tilt-delay:${pos ? pos[4] : 0}s">`
         : pos ? `<img class="sh-bimg" src="icons/banner-${bk}-blank.webp" alt="" draggable="false"><img class="sh-tilt sh-bart" src="icons/banner-${bk}-art.webp" alt="" draggable="false" style="left:${pos[0]}%;top:${pos[1]}%;width:${pos[2]}%;height:${pos[3]}%;--tilt-delay:${pos[4]}s">`
         : banner ? `<img class="sh-bimg" src="${banner}" alt="" draggable="false">` : `<img class="sh-ic" src="${img}" alt="" draggable="false">`;
       return `<button type="button" class="${cls}" id="${id}"${extra && extra.disabled ? " disabled" : ""}>${pic}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span><span class="sh-dot"${extra && extra.dot ? "" : " hidden"}></span></button>`;
@@ -14474,7 +14517,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${card("sh-monthly", monthlyIcon(), "Monthly Challenge", monthlySub(), { hot: !monthlyPlayed(), dot: !monthlyPlayed(), banner: "icons/banner-monthly.webp", mascot: "monthly" })}
       ${card("sh-worlds", "items/hot-air-balloon.webp", "Worlds", savedW ? `Saved &middot; ${escapeHtml(WORLDS[savedW.wi].name)}, Level ${savedW.level}` : `${worldTotalStars()} / ${WORLDS.length * WORLD_LEVELS * 3} stars`, { banner: "icons/banner-worlds.webp", saved: !!savedW, mascot: "worlds" })}
       ${card("sh-survival", "items/t-rex.webp", "Survival", savedS ? `Saved &middot; ${savedS.survived} round${savedS.survived === 1 ? "" : "s"} survived` : survivalSub(), { banner: "icons/banner-survival.webp", saved: !!savedS, mascot: "survival" })}
-      ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}`;
+      ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}${RF_PREVIEW ? card("sh-rf", "icons/ui-stopwatch.webp", "Rapid Fire", rfSub(), { banner: "icons/banner-blank-blue.webp", icon: true }) : ""}`;
   }
   function openSolo() {
     renderSoloHub();
@@ -14489,6 +14532,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (b.id === "sh-monthly") openMonthly();
     else if (b.id === "sh-survival") openSurvival();
     else if (b.id === "sh-wb") openWhichBigger();
+    else if (b.id === "sh-rf") openRapidFire();
     else if (b.id === "sh-quick") {
       const q = readQuickSaved();
       if (q) { openExitConfirm("quickResume", "Resume your Quick Game?", `Round ${q.round} of ${q.total} is saved. Pick up where you left off, or start a new game (this drops the saved one).`, "Resume", "Start new"); return; } // no first-time tutorial for a game already underway

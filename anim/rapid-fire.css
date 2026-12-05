@@ -1,0 +1,76 @@
+/* Rapid Fire: one fixed layout for every question. The timer row, question box and object boxes keep one size and one place;
+   only the answer area changes. Press and tap feedback uses colour and glow only (never size). */
+body:has(#rf-screen.active){overflow:hidden}
+#rf-screen.active{position:fixed;inset:var(--rf-top,62px) 0 0;max-width:520px;margin:0 auto;padding:0 12px max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column}
+#rf-screen>.screen-back-btn{top:13px!important;right:0;left:auto;margin:0;width:48px;height:48px}
+#rf-content{flex:1;min-height:0;display:flex;flex-direction:column}
+#rf-content>.rf-play,#rf-content>.rf-card{flex:1;min-height:0}
+
+.rf-play{display:grid;grid-template-rows:66px 92px 128px minmax(0,1fr);gap:12px;padding-top:4px}
+@media (max-height:700px){.rf-play{grid-template-rows:56px 78px 104px minmax(0,1fr);gap:8px}.rf-q{font-size:19px}.rf-obj img{height:56px}}
+
+/* timer row: stopwatch (the rabbit goes here later), a thick draining bar with the round, and a big seconds circle */
+.rf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-right:42px}
+.rf-clock{width:50px;height:50px;border-radius:50%;background:var(--paper,#fffaf0) url(../icons/ui-stopwatch.webp) center/62% no-repeat;border:3px solid var(--line,#d9c8a6);box-sizing:border-box}
+.rf-bar{position:relative;height:38px;border-radius:19px;background:#e2d3b3;border:3px solid var(--line,#d9c8a6);overflow:hidden;box-sizing:border-box}
+.rf-fill{position:absolute;inset:0;border-radius:19px;background:linear-gradient(90deg,var(--gold,#d9a441),var(--brand,#c17a54));transform-origin:left center;transform:scaleX(var(--f,1));transition:transform .1s linear}
+.rf-round{position:absolute;left:12px;top:0;bottom:0;display:flex;align-items:center;font-weight:900;font-size:14px;letter-spacing:.5px;color:#3b2f25}
+.rf-sec{width:60px;height:60px;border-radius:50%;background:var(--brand,#c17a54);color:#fff;border:4px solid #8f4f2f;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:34px;font-variant-numeric:tabular-nums}
+.rf-low .rf-sec{background:#b94a3d;border-color:#8c322a}
+.rf-low .rf-fill{background:linear-gradient(90deg,#d9803f,#b94a3d)}
+
+/* question box: always this size, even for a short question */
+.rf-q{background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;padding:0 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22px;line-height:1.2;color:var(--text,#5a4a3a);box-sizing:border-box}
+
+/* object boxes: short, side by side */
+.rf-stage{display:flex;gap:10px;min-height:0}
+.rf-obj{flex:1;min-width:0;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;box-sizing:border-box}
+.rf-obj img{height:70px;width:auto;max-width:42%;object-fit:contain;flex:none}
+.rf-name{font-weight:800;font-size:clamp(14px,4.4vw,19px);line-height:1.1;color:var(--text,#5a4a3a);min-width:0;overflow-wrap:break-word;text-align:center}
+
+/* answer area: 2, 3 or 4 boxes in the same slot */
+.rf-answers{display:grid;gap:10px;min-height:0}
+.rf-answers[data-n="2"]{grid-template-columns:1fr 1fr}
+.rf-answers[data-n="3"]{grid-template-rows:repeat(3,minmax(0,1fr))}
+.rf-answers[data-n="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.rf-a{position:relative;min-width:0;border:3px solid var(--line,#d9c8a6);border-radius:18px;background:var(--paper,#fffaf0);color:var(--text,#5a4a3a);font-weight:800;font-size:clamp(18px,5.6vw,26px);line-height:1.15;font-family:inherit;padding:0 8px;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.rf-a:active{filter:brightness(1.1)}
+.rf-a.rf-pick{background:var(--brand,#c17a54);border-color:#8f4f2f;color:#fff;box-shadow:0 0 0 5px rgba(193,122,84,.35),0 0 30px rgba(193,122,84,.8)}
+.rf-a.rf-pick::after{content:"\2714";position:absolute;top:8px;right:12px;font-size:22px}
+.rf-a.rf-dim{opacity:.4}
+
+/* reveal: the answer boxes are replaced by a verdict and a picture, under the same object boxes */
+.rf-rev{display:flex;flex-direction:column;gap:10px;min-height:0}
+.rf-verdict{flex:none;height:66px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:900;font-size:26px;color:#fff;border:3px solid;letter-spacing:.5px;box-sizing:border-box}
+.rf-verdict small{font-size:14px;font-weight:700;opacity:.92;letter-spacing:0}
+.rf-verdict.ok{background:var(--good,#4f9a5b);border-color:#37703f}
+.rf-verdict.bad{background:#b94a3d;border-color:#8c322a}
+.rf-panel{flex:1;min-height:0;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.rf-cols{flex:1;min-height:0;display:flex;gap:10px;position:relative}
+.rf-colw{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+.rf-colpic{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.rf-colpic img{max-width:100%;max-height:100%;object-fit:contain}
+.rf-colpic.win img{filter:drop-shadow(0 0 8px rgba(79,154,91,.75))}
+.rf-tag{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--good,#4f9a5b);color:#fff;font-weight:900;font-size:11px;border-radius:12px;padding:2px 9px;white-space:nowrap;z-index:2}
+.rf-colpic.mine:not(.win) .rf-tag{background:#b94a3d}
+.rf-big{flex:none;text-align:center;font-weight:900;font-size:26px;line-height:1.1;color:var(--text,#5a4a3a);overflow-wrap:anywhere}
+.rf-big small{display:block;font-size:13px;color:var(--text-muted,#8a7a5a);font-weight:700}
+
+/* the wipe: the finished picture is already in place and is uncovered from the bottom to the top */
+@keyframes rfWipe{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rfEdge{from{bottom:0;opacity:1}to{bottom:calc(100% - 4px);opacity:0}}
+.rf-wipe .rf-colw{animation:rfWipe .4s ease-out backwards}
+.rf-edge{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 14px 3px rgba(193,122,84,.7);pointer-events:none;animation:rfEdge .4s ease-out both}
+@media (prefers-reduced-motion:reduce){.rf-wipe .rf-colw{animation:none}.rf-edge{display:none}}
+
+/* intro and run-over cards */
+.rf-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
+.rf-title{margin:0;font-size:34px;color:var(--text,#5a4a3a)}
+.rf-sub{margin:0;font-weight:800;color:var(--text-muted,#8a7a5a)}
+.rf-note{max-width:300px;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;padding:12px 14px;font-weight:700;color:var(--text,#5a4a3a)}
+.rf-score{display:flex;flex-direction:column;align-items:center;line-height:1}
+.rf-score b{font-size:84px;color:var(--brand,#c17a54);font-variant-numeric:tabular-nums}
+.rf-score span{font-weight:800;color:var(--text-muted,#8a7a5a)}
+.rf-btn{width:min(100%,280px);height:54px;border-radius:16px;border:3px solid #8f4f2f;background:var(--brand,#c17a54);color:#fff;font-weight:900;font-size:20px;line-height:1;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.rf-btn:active{filter:brightness(1.1)}
+.rf-btn.rf-alt{background:var(--paper,#fffaf0);color:var(--text,#5a4a3a);border-color:var(--line,#d9c8a6)}

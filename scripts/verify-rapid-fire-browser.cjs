@@ -1,0 +1,86 @@
+// Rapid Fire in the real app: the Solo hub card (with ?rf=1), one fixed layout for question and reveal, a tapped answer lights up,
+// the mode moves on by itself, and a wrong answer ends the run. Full actual app with an in-memory Firebase adapter. No live player writes.
+const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),{spawn}=require('child_process');
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
+const dbStub=String.raw`
+const root={profiles:{},rooms:{},'.info':{connected:true,serverTimeOffset:0}},watchers=[];
+const copy=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
+const seed=()=>({coins:5000,hostUnlocked:true,levelPaid:99,freePulls:1,stats:{rounds:24,gamesPlayed:8,gamesWon:3,roundWins:8,spotOns:4,perfects:2,bestStreak:3},seenObjects:{ant:true,door:true,nail:true,hammer:true},seenCombos:{'ant|door':true},worlds:{tiny:{l1:3,l2:3,l3:3,l4:3}},worldRecords:{tiny:{l1:{bestAccuracy:97,attempts:4}}},survival:{best:8,runs:3},history:[{u:'ant',g:'door',r:.8,rawR:.7,s:1,t:1},{u:'ant',g:'door',r:.9,rawR:.8,s:1,t:2},{u:'nail',g:'hammer',r:1,rawR:1,s:3,t:3}],modeStats:{quick:{games:8,wins:3,rounds:20,answered:20,accuracyTotal:1600},worlds:{attempts:4,rounds:20,answered:20,accuracyTotal:1800}},cosmetics:{owned:{homeScreens:{ants:true}},equipped:{homeScreen:'ants'}}});
+const at=p=>p.split('/').filter(Boolean);
+function read(p){let v=root;for(const k of at(p)){if(v==null)return null;v=v[k];}return copy(v);}
+function put(p,v){const keys=at(p),last=keys.pop();let n=root;for(const k of keys)n=n[k]||(n[k]={});if(v==null)delete n[last];else n[last]=copy(v);}
+function snap(v,key=null){return {key,val:()=>copy(v),exists:()=>v!=null,size:v?Object.keys(v).length:0,forEach:fn=>Object.entries(v||{}).forEach(([k,x])=>fn(snap(x,k)))};}
+function notify(p){for(const w of [...watchers])if(w.p===p||w.p.startsWith(p+'/')||p.startsWith(w.p+'/'))queueMicrotask(()=>w.fn(snap(read(w.p))));}
+export const getDatabase=()=>root,ref=(_,p='')=>({p,key:at(p).at(-1)});
+export async function get(r){return snap(read(r.p));}
+export async function set(r,v){const old=read(r.p);put(r.p,v);if(JSON.stringify(old)!==JSON.stringify(v))notify(r.p);}
+export async function update(r,v){const old=JSON.stringify(read(r.p));for(const [k,x]of Object.entries(v))put(r.p+'/'+k,x);if(old!==JSON.stringify(read(r.p)))notify(r.p);}
+export async function remove(r){put(r.p,null);notify(r.p);}
+export const push=r=>ref(null,r.p+'/'+crypto.randomUUID());
+export function onValue(r,fn){if(r.p.startsWith('profiles/')&&at(r.p).length===2&&!read(r.p))put(r.p,seed());const w={p:r.p,fn};watchers.push(w);queueMicrotask(()=>fn(snap(read(r.p))));return ()=>{const i=watchers.indexOf(w);if(i>=0)watchers.splice(i,1);};}
+export const onChildAdded=()=>()=>{},serverTimestamp=()=>Date.now(),onDisconnect=()=>({cancel:async()=>{},set:async()=>{},update:async()=>{},remove:async()=>{}});
+export async function runTransaction(r,fn){const previous=read(r.p),next=fn(previous);if(next===undefined)return {committed:false,snapshot:snap(previous)};put(r.p,next);if(JSON.stringify(previous)!==JSON.stringify(next))notify(r.p);return {committed:true,snapshot:snap(next)};}
+export const query=r=>r,orderByChild=k=>k,limitToLast=n=>n,limitToFirst=n=>n,startAfter=n=>n;
+window.__fakeDB={read,put};
+`;
+const authStub='export const initializeAuth=()=>({currentUser:null}),indexedDBLocalPersistence={},browserLocalPersistence={},inMemoryPersistence={},GoogleAuthProvider={credential:()=>({})},signInWithCredential=async()=>({user:{uid:"test"}}),onAuthStateChanged=(_,fn)=>{queueMicrotask(()=>fn(null));return ()=>{}},signOut=async()=>{};';
+
+const injected=`window.__rf={rf:()=>rf,openSolo:()=>openSolo(),toolbar:()=>document.getElementById('app-toolbar').getBoundingClientRect().bottom};`;
+let fixture=source.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
+fixture=fixture.replace('\n</script>\n</body>',injected+'\n</script>\n</body>');
+const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/test'){res.setHeader('Content-Type','text/html');res.end(fixture);return;}if(url.pathname.startsWith('/__fake/')){res.setHeader('Content-Type','text/javascript');res.end(url.pathname.endsWith('app.mjs')?'export const initializeApp=()=>({});':url.pathname.endsWith('db.mjs')?dbStub:authStub);return;}const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));try{res.setHeader('Content-Type',({'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
+
+const sizes=[[320,650],[360,640],[360,740],[390,780],[412,915]];
+server.listen(0,'127.0.0.1',async()=>{
+ const {chromium}=require('playwright');const b=await chromium.launch();const errs=[];
+ const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
+ const box=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};},sel);
+ const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
+ for(const [W,H] of sizes){
+  const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>errs.push(String(e)));
+  await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1');await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
+  await p.evaluate(()=>window.__rf.openSolo());await p.waitForTimeout(400);
+  if(!(await box(p,'#sh-rf')))fail(`${W}x${H}: no Rapid Fire card on the Solo hub with ?rf=1`);
+  await p.click('#sh-rf');await p.waitForTimeout(500);
+  if(!await p.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')))fail(`${W}x${H}: Rapid Fire screen did not open`);
+  await p.click('.rf-go');await p.waitForSelector('.rf-a',{timeout:3000});
+  // question screen geometry
+  const q1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${W}x${H}: ${k} missing or empty`);
+  if(q1.ans.y+q1.ans.h>H)fail(`${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
+  if(q1.ans.h<150)fail(`${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
+  const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
+  if(btns.length!==2)fail(`${W}x${H}: expected 2 answer boxes, got ${btns.length}`);
+  if(btns.some(x=>x.h<70))fail(`${W}x${H}: an answer box is smaller than 70px tall`);
+  // seconds circle starts at 10
+  if((await p.textContent('.rf-sec'))!=='10')fail(`${W}x${H}: timer does not start at 10`);
+  // tap the right answer: it lights up at once, the others fade
+  if(W===390)await p.screenshot({path:'output/rapid-fire-question.png'});
+  const correct=await p.evaluate(()=>window.__rf.rf().run.q.correct);
+  await p.dispatchEvent(`.rf-a[data-i="${correct}"]`,'pointerdown',{bubbles:true});
+  if(W===390)await p.screenshot({path:'output/rapid-fire-tapped.png'});
+  const lit=await p.evaluate(c=>[...document.querySelectorAll('.rf-a')].map((e,i)=>e.classList.contains('rf-pick')===(i===c)&&e.classList.contains('rf-dim')===(i!==c)),correct);
+  if(!lit.every(Boolean))fail(`${W}x${H}: the tapped answer did not light up and dim the other`);
+  // the reveal replaces the answer boxes; the question box and object boxes do not move
+  await p.waitForSelector('.rf-verdict.ok',{timeout:2000}).catch(()=>fail(`${W}x${H}: no RIGHT verdict after a right answer`));
+  await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-reveal.png'});
+  const r1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
+  if(!await p.$('.rf-colpic.win img'))fail(`${W}x${H}: reveal has no picture of the bigger object`);
+  if(await p.$('.rf-go,.rf-next,#rf-next'))fail(`${W}x${H}: a Next/Go button showed during the reveal`);
+  // it moves on by itself to round 2 with no tap
+  await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:4000}).catch(()=>fail(`${W}x${H}: did not move on to round 2 by itself`));
+  const q2={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${W}x${H}: ${k} is not in the same place and size in round 2`);
+  // a wrong answer ends the run and shows the run-over card by itself
+  const wrong=await p.evaluate(()=>1-window.__rf.rf().run.q.correct);
+  await p.dispatchEvent(`.rf-a[data-i="${wrong}"]`,'pointerdown',{bubbles:true});
+  await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${W}x${H}: no NOT QUITE verdict after a wrong answer`));
+  await p.waitForSelector('.rf-score',{timeout:5000}).catch(()=>fail(`${W}x${H}: the run-over card never appeared`));
+  if((await p.textContent('.rf-score b'))!=='1')fail(`${W}x${H}: rounds passed should be 1`);
+  if(W===390){await p.screenshot({path:'output/rapid-fire-run-over.png'});}
+  await p.close();
+ }
+ if(errs.length)fail('page errors '+errs.join('; '));
+ if(!process.exitCode)console.log('Rapid Fire screen: fixed layout, tap lights up, reveal in place, auto-advance and run over at '+sizes.length+' phone sizes.');
+ await b.close();server.close();});
