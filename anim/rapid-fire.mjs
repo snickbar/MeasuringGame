@@ -115,10 +115,27 @@ const TYPES = {
     }
     return null;
   },
+  // Ballpark: tap the size bucket the real count falls in (1-9, 10-99, 100-999, 1,000+). Counts too close to a bucket edge are
+  // never asked, so the right bucket is never a coin flip.
+  ballpark({ objects, run, rng, describe = rfDescribeDefault }) {
+    for (let tries = 0; tries < 40; tries++) {
+      const p = rfPickCountPair({ objects, run, rng, min: 3, max: 9000 });
+      if (!p) return null;
+      if ([10, 100, 1000].some(b => p.ratio > b * 0.87 && p.ratio < b * 1.15)) continue;
+      const real = rfNiceCount(p.ratio), d = describe(p.unit, p.target);
+      return {
+        type: 'ballpark', objects: [p.unit, p.target], answers: RF_BUCKETS.map(label => ({ label })), correct: real < 10 ? 0 : real < 100 ? 1 : real < 1000 ? 2 : 3,
+        text: `About how many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
+        ratio: p.ratio, real, used: [p.unit.id, p.target.id],
+      };
+    }
+    return null;
+  },
 };
 export const RF_TYPE_NAMES = Object.keys(TYPES);
+export const RF_BUCKETS = ['1 \u2013 9', '10 \u2013 99', '100 \u2013 999', '1,000 +'];
 // The banner on the question box, so the kind of question is clear at a glance.
-export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes' };
+export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes', ballpark: 'Ballpark' };
 
 // The type for the next question: random, but never the same type three times in a row when another exists.
 export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {

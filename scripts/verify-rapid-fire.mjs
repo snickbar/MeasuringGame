@@ -2,7 +2,7 @@
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
-  RF_TYPE_NAMES, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
+  RF_TYPE_NAMES, RF_BUCKETS, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
 let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -111,6 +111,20 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
     assert(hq.text.startsWith('How many'), hq.text);
   }
   assert.equal(slots.size, 4, 'the real answer lands in every slot');
+}
+
+// 14. Ballpark: four buckets in order, the right one holds the real count, no count sits on a bucket edge
+{
+  const hit = new Set();
+  const big = Array.from({ length: 80 }, (_, i) => ({ id: 'b' + i, name: 'B ' + i, mm: Math.round(5 * Math.pow(1.22, i)), image: 'x.webp' }));
+  for (let i = 0; i < 400; i++) {
+    const rn = rfNewRun(), bq = rfMakeQuestion({ objects: big, run: rn, rng, names: ['ballpark'] });
+    assert.equal(bq.answers.length, 4); assert.equal(bq.answers[0].label, RF_BUCKETS[0]);
+    const r = bq.real, want = r < 10 ? 0 : r < 100 ? 1 : r < 1000 ? 2 : 3;
+    assert.equal(bq.correct, want, 'bucket for ' + r); hit.add(bq.correct);
+    for (const b of [10, 100, 1000]) assert(!(bq.ratio > b * 0.87 && bq.ratio < b * 1.15), 'too close to the edge at ' + b + ': ' + bq.ratio);
+  }
+  assert.equal(hit.size, 4, 'every bucket comes up: ' + [...hit]);
 }
 
 console.log('Rapid Fire rules: ok');

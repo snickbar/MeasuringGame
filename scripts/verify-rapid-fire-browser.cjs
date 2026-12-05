@@ -36,8 +36,8 @@ server.listen(0,'127.0.0.1',async()=>{
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const box=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};},sel);
  const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
- for(const type of ['bigger','truefalse','bluff','highstakes'])for(const [W,H] of sizes){
-  const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>errs.push(String(e)));
+ for(const type of (process.env.RF_TYPES||'bigger,truefalse,bluff,highstakes,ballpark').split(','))for(const [W,H] of sizes){
+  const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>{errs.push(String(e));console.error('PAGE ERROR',String(e));});
   await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
   await p.evaluate(()=>window.__rf.openSolo());await p.waitForTimeout(400);
   if(!(await box(p,'#sh-rf')))fail(`${type} ${W}x${H}: no Rapid Fire card on the Solo hub with ?rf=1`);
@@ -50,7 +50,7 @@ server.listen(0,'127.0.0.1',async()=>{
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
   if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
-  const want=type==='bluff'?3:type==='highstakes'?4:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
+  const want=type==='bluff'?3:type==='highstakes'||type==='ballpark'?4:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
   if(btns.some(x=>x.h<62))fail(`${type} ${W}x${H}: an answer box is smaller than 62px tall`);
   // seconds circle starts at 10
   if((await p.textContent('.rf-sec'))!=='15')fail(`${type} ${W}x${H}: timer does not start at 15`);
