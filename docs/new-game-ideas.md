@@ -89,6 +89,14 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - The review demonstrates two-object selection, confirmation, automatic object cycling (default seven seconds), fixed encounter facts, locked fact slots and wheel-matched body tinting. Preview controls and sample statistics are design-review state, not game records. Neither the mockups nor this art handoff integrate Mayhem into gameplay.
 - Source links stay in the research library. Object/fact discovery remain separate. The precise timing, final layout, mascot treatment and unbuilt rule mechanics remain subject to the owner's comments.
 
+### Interactive design review v2 (December 5)
+- The Objects list opens one shared detail popup on **Stats**, with **Measuring** and **Fun facts** tabs. Measuring uses the existing catalog's measurement sentence and includes/excludes notes. Facts remain a separate collection from object statistics. The visible “1 / 3 facts uncovered” line is removed.
+- Both the waiting player and the Maker get a full player card with the equipped frame, avatar, aura, sticker and flair. The countdown meter sits separately underneath. These are sample cosmetics for design review, not profile edits.
+- The paper plates and unselected picker tiles rock visibly back and forth; their reading content stays steady. Hover/focus pauses picker rocking, selected tiles settle level, and reduced motion stops the rocking. Tap a selected tile to deselect it and choose another before confirming.
+- Nine new wheel illustrations represent the actual deal rules and question twists. The original generated sheet and prompt live in `art-source/mayhem-preview-v2/`; the builder reuses the original v1 chameleon drawing.
+- `node scripts/build-mayhem-mockups-v2.cjs` builds the four-screen offline review in `output/mayhem-preview-v2/`. The Objects screen starts on the list so the complete open/tab/close flow can be reviewed. This remains a mockup, pending approval for gameplay integration.
+- Browser checks cover 320, 390, 412 and 740 pixel widths, visible player frames/cosmetics and timers, selection replacement, every object's three detail tabs, fixed encounter facts and automatic object cycling. Popup content and real paper content fit; rocking decorative paper edges deliberately extend outside their unbordered layout boxes.
+
 ### Mayhem rules already saved (October 25; only the names survived)
 Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
 

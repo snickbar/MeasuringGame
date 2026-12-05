@@ -1,0 +1,35 @@
+// Produce a portable, offline design review using the actual game assets.
+// No game screens, player profiles, facts or gameplay are changed by this build.
+const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..'),source=path.join(root,'art-source/mayhem-preview-v2'),out=path.join(root,'output/mayhem-preview-v2');
+const defaultPython='C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt/dependencies/python/python.exe';
+const python=process.env.MAYHEM_PREVIEW_PYTHON||defaultPython;
+const sources={home:'icons/toolbar-home.webp',stats:'icons/toolbar-stats.webp',style:'icons/toolbar-cosmetics.webp',settings:'icons/toolbar-settings.webp',menu:'icons/toolbar-menu.webp','coin-frame':'icons/coin-pouch/frame.webp','coin-idle':'icons/coin-pouch/idle.webp','coin-cart':'icons/coin-pouch/cart.webp','coin-plaque':'icons/coin-pouch/plaque.webp',banner:'icons/banner-blank-purple.webp',cream:'icons/btn-cream.webp',submit:'icons/btn-submit.webp',padlock:'icons/reactions/padlock.webp',chameleon:'art-source/mayhem-preview-v1/chameleon-excited.png','react-clap':'icons/reactions/clap.webp','react-heart':'icons/reactions/heart.webp','react-fire':'icons/reactions/fire.webp','react-laugh':'icons/reactions/laughing.webp','react-think':'icons/reactions/think.webp','react-crown':'icons/reactions/crown.webp'};
+Object.assign(sources,{'avatar-maria':'avatars/av01.webp','avatar-you':'avatars/av16.webp','frame-maria':'anim/player-frames/equipped-1.png','frame-you':'anim/player-frames/equipped-19.png','flair-bee':'icons/flair/bee-classic.webp','sticker-heart':'icons/flair/heart.webp','sticker-star':'icons/flair/star.webp'});
+const ids=['banana','giraffe','octopus','statue-of-liberty','rubiks-cube','volleyball'];
+ids.forEach(id=>sources[id]='items/'+id+'.webp');
+const wheelItems=Array.from({length:9},(_,i)=>'rule-'+i);
+wheelItems.forEach(id=>sources[id]='art-source/mayhem-preview-v2/wheel-icons-sheet.png');
+const facts=JSON.parse(fs.readFileSync(path.join(root,'content/object-fun-facts-v1.json'))),catalog=JSON.parse(fs.readFileSync(path.join(root,'anim/object-review-data.json')));
+const measureSandbox={};require('vm').runInNewContext(fs.readFileSync(path.join(root,'anim/measure-details.mjs'),'utf8').replace('export const MEASURE_DETAILS','const MEASURE_DETAILS')+';globalThis.details=MEASURE_DETAILS;',measureSandbox);
+const objects=ids.map(id=>{const o=catalog.objects.find(x=>x.id===id),f=facts.objects.find(x=>x.id===id);if(!o||f.facts.length!==3)throw Error('Missing reviewed object '+id);return{id,name:o.name,display:o.name.charAt(0).toUpperCase()+o.name.slice(1),facts:f.facts.map(x=>x.text),measure:measureSandbox.details[id],dimension:o.measurement.dimension,axis:['statue-of-liberty','giraffe','octopus'].includes(id)?'vertical':'horizontal'};});
+fs.mkdirSync(out,{recursive:true});
+const rasterDir=path.join(out,'assets');fs.mkdirSync(rasterDir,{recursive:true});
+const rasterJob=Object.entries(sources).map(([id,file])=>({id,file:path.join(root,file),target:path.join(rasterDir,id+'.webp'),cell:id.startsWith('rule-')?Number(id.slice(5)):undefined,max:ids.includes(id)?350:id==='chameleon'?400:id.startsWith('frame-')?192:id.startsWith('avatar-')?180:['banner','cream','submit'].includes(id)?740:100}));
+const pythonCode="from PIL import Image\nimport json,sys\nfor a in json.loads(sys.argv[1]):\n im=Image.open(a['file']).convert('RGBA')\n if 'cell' in a:\n  i=a['cell'];w,h=im.size;c=i%3;r=i//3\n  im=im.crop((c*w//3,r*h//3,(c+1)*w//3,(r+1)*h//3))\n  box=im.getbbox()\n  if box: im=im.crop(box)\n im.thumbnail((a['max'],a['max']),Image.Resampling.LANCZOS)\n im.save(a['target'],'WEBP',quality=94,method=6,alpha_quality=100)\n";
+cp.execFileSync(python,['-c',pythonCode,JSON.stringify(rasterJob)],{cwd:root,windowsHide:true});
+const assets={};for(const a of rasterJob)assets[a.id]='data:image/webp;base64,'+fs.readFileSync(a.target).toString('base64');
+const data={version:2,objects,wheelItems,assets};
+let html=fs.readFileSync(path.join(source,'preview.template.html'),'utf8');
+for(const weight of [400,700])html=html.replace('__FONT'+weight+'__','data:font/ttf;base64,'+fs.readFileSync(path.join(root,'anim/fonts/fredoka-'+(weight===400?0:3)+'.ttf')).toString('base64'));
+html=html.replace(/url\('__ASSET_([a-z-]+)__'\)/g,(_,id)=>{if(!assets[id])throw Error('Unknown preview asset '+id);return 'var(--asset-'+id+')'});
+html=html.replace('__PREVIEW_DATA__',JSON.stringify(data).replace(/</g,'\\u003c'));
+if(/__[A-Z_]+__/.test(html))throw Error('Unfilled template marker');
+const fragment=path.join(out,'mayhem-mockups-v2.html');fs.writeFileSync(fragment,html);
+if(Buffer.byteLength(html)>1024*1024)throw Error('Inline mockup exceeds 1 MB: '+Buffer.byteLength(html));
+const standalone='< !doctype html>'.replace('< !','<!')+'<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maker Mayhem · Mockups v2</title><style>body{margin:0;padding:12px;background:#f0ece4;font:15px system-ui;color:#30231a}main{max-width:740px;margin:auto}header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}h1{font-size:19px;margin:0}nav{display:flex;gap:5px;flex-wrap:wrap}nav button{font:inherit;font-size:13px;padding:9px 10px;border:1px solid #b8aa98;background:#fffaf0;border-radius:9px;color:#402617;cursor:pointer}nav button[aria-pressed=true]{background:#ffe4a1;border-color:#ac7d28;font-weight:700}.viz-carousel>section[hidden]{display:none!important}@media(max-width:430px){body{padding:0}header{padding:12px}}</style></head><body><main><header><h1>Mayhem mockups v2</h1><nav id="screen-tabs" aria-label="Preview screens"></nav></header>'+html+'</main><script>const stage=document.querySelector(".viz-carousel"),screens=[...stage.children],tabs=document.getElementById("screen-tabs");screens.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.dataset.variant;b.setAttribute("aria-pressed",String(!i));b.onclick=()=>{screens.forEach((x,j)=>x.hidden=j!==i);[...tabs.children].forEach((x,j)=>x.setAttribute("aria-pressed",String(j===i)));};tabs.append(b);});</script></body></html>';
+fs.writeFileSync(path.join(out,'index.html'),standalone);
+const manifest={version:2,kind:'interactive design review; no gameplay integration',factsSource:'content/object-fun-facts-v1.json',assets:Object.entries(sources).map(([id,file])=>({id,file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')})),fragmentBytes:Buffer.byteLength(html)};
+fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+console.log('Built Mayhem mockups v2: four screens, actual game art and facts, '+Buffer.byteLength(html)+' byte portable fragment.');
+console.log(fragment);
