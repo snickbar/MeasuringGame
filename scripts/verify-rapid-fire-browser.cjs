@@ -60,7 +60,7 @@ server.listen(0,'127.0.0.1',async()=>{
   for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${type} ${W}x${H}: ${k} missing or empty`);
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
   if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
-  const mt=async()=>p.evaluate(()=>({dots:[...document.querySelectorAll('.rf-dots .rf-d')].map(e=>e.classList.contains('ok')?'ok':e.classList.contains('bad')?'bad':'empty').join(','),left:document.querySelector('.rf-left')?.textContent.trim(),last:document.querySelector('.rf-left')?.classList.contains('rf-last'),right:Math.round(document.querySelector('.rf-meter').getBoundingClientRect().right),kids:[...document.querySelectorAll('.rf-dots .rf-d')].map(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right<=innerWidth&&r.left>=0;}).every(Boolean)}));
+  const mt=async()=>p.evaluate(()=>({dots:[...document.querySelectorAll('.rf-dots .rf-d')].map(e=>e.classList.contains('saved')?'saved':e.classList.contains('ok')?'ok':e.classList.contains('bad')?'bad':'empty').join(','),left:document.querySelector('.rf-left')?.textContent.trim(),last:document.querySelector('.rf-left')?.classList.contains('rf-last'),right:Math.round(document.querySelector('.rf-meter').getBoundingClientRect().right),kids:[...document.querySelectorAll('.rf-dots .rf-d')].map(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right<=innerWidth&&r.left>=0;}).every(Boolean)}));
   const m0=await mt();
   if(m0.dots!=='empty,empty,empty,empty,empty,empty,empty,empty,empty,empty'||m0.left!=='2 misses left')fail(`${type} ${W}x${H}: the meter should start empty with 2 misses left (${JSON.stringify(m0)})`);
   if(!m0.kids||m0.right>W)fail(`${type} ${W}x${H}: the meter runs off the side of the screen`);
@@ -108,7 +108,7 @@ server.listen(0,'127.0.0.1',async()=>{
   if(type==='orderup'){if(g.slots.length!==3)fail(`${type} ${W}x${H}: reveal should draw 3 pictures, drew ${g.slots.length}`);else if(!(g.slots[0].height<=g.slots[1].height+1&&g.slots[1].height<=g.slots[2].height+1))fail(`${type} ${W}x${H}: the reveal is not ordered small to large`);else if(Math.abs(g.slots[0].bottom-g.slots[2].bottom)>2)fail(`${type} ${W}x${H}: the three pictures do not stand on one floor`);else if(g.slots[0].left>g.slots[1].left||g.slots[1].left>g.slots[2].left)fail(`${type} ${W}x${H}: the reveal is not left to right`);}
   else if(g.slots.length!==2&&!(type!=='bigger'&&g.slots.length===3))fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
   else{
-   for(const sl of g.slots){if(sl.height<10)fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
+   for(const sl of g.slots){if(sl.height<Math.max(0.14*g.pn.height-1,6))fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
     if(sl.top<g.pn.top-1||sl.bottom>g.pn.bottom+1||sl.left<g.pn.left-1||sl.right>g.pn.right+1)fail(`${type} ${W}x${H}: a reveal picture leaves the panel`);
     if(sl.bottom>g.lab.top+1)fail(`${type} ${W}x${H}: a reveal picture overlaps the answer text`);}
    if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2&&type==='bigger')fail(`${type} ${W}x${H}: the two pictures do not stand on one floor`);
@@ -152,6 +152,11 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.screenshot({path:'output/rapid-fire-'+type+'-meter-last.png'});
    await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 4'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: two misses ended the run (it should go on)`));
    await miss();
+   await p.waitForSelector('.rf-offer [data-act="continue"]',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the ad-to-continue offer never appeared after the 3rd miss`));
+   const offer=await p.evaluate(()=>{const c=document.getElementById('rf-content'),b=document.querySelector('.rf-offer .pin-bottom')?.getBoundingClientRect();return {finish:!!document.querySelector('.rf-offer [data-act="finish"]'),text:c.textContent,wide:c.scrollWidth>c.clientWidth+1,bar:b?{b:Math.round(b.bottom),h:innerHeight}:null,out:[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>c.getBoundingClientRect().right+1).slice(0,4).map(e=>e.className+':'+Math.round(e.getBoundingClientRect().right)+'/'+Math.round(c.getBoundingClientRect().right))};});
+   if(!offer.finish||!/1 right out of 4/.test(offer.text)||offer.wide||!offer.bar||offer.bar.b>offer.bar.h)fail(`${type} ${W}x${H}: the offer needs See my score + the ad button, the score so far, and must fit (${JSON.stringify(offer)})`);
+   await p.screenshot({path:'output/rapid-fire-'+type+'-offer.png'});
+   await p.click('.rf-offer [data-act="finish"]');
    await p.waitForSelector('.rf-over .wb-over-num',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the run-over screen never appeared after the 3rd miss`));
    if((await p.textContent('.rf-over .wb-over-num'))!=='1'||!/right out of 4/.test(await p.textContent('.rf-over .wb-over-cap')))fail(`${type} ${W}x${H}: run over should say 1 right out of 4`);
    const over=await p.evaluate(()=>{const c=document.getElementById('rf-content'),t=s=>document.querySelector(s);return {coins:t('#rf-coin-n')?.textContent||'',finish:!!t('#rf-finish'),again:!!t('.rf-over [data-act="start"]'),share:!!t('#rf-share'),best:/best/i.test(c.textContent),title:t('.rf-over .dc-title')?.textContent,thumbs:[...document.querySelectorAll('.rf-over .discovery-thumb')].filter(e=>{const r=e.getBoundingClientRect();return r.width>8&&r.height>8;}).length,strip:!!t('.rf-over .session-discoveries'),wide:c.scrollWidth>c.clientWidth+1,bar:(()=>{const r=t('#ad-done-bar')?.getBoundingClientRect();return r?{b:Math.round(r.bottom),h:innerHeight}:null;})()};});
@@ -165,6 +170,21 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});
    await p.click('.rf-over [data-act="start"]');
    await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 1'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: Play again did not start a new run`));
+   // the ad to continue: three misses, watch the ad, the last miss is forgiven (gold dot) and the run goes on; the next miss ends it for good
+   const round=n=>p.waitForFunction(k=>document.querySelector('.rf-round')?.textContent==='ROUND '+k&&document.querySelector('.rf-a'),n,{timeout:9000});
+   await miss();await round(2).catch(()=>fail(`${type} ${W}x${H}: continue test: no round 2`));
+   await miss();await round(3).catch(()=>fail(`${type} ${W}x${H}: continue test: no round 3`));
+   await miss();
+   await p.waitForSelector('.rf-offer [data-act="continue"]',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: continue test: no offer`));
+   await p.click('.rf-offer [data-act="continue"]');
+   await p.waitForFunction(()=>{const b=document.getElementById('fake-ad-close');return b&&!b.disabled;},null,{timeout:6000}).catch(()=>fail(`${type} ${W}x${H}: the ad never finished`));
+   await p.click('#fake-ad-close');
+   await round(4).catch(()=>fail(`${type} ${W}x${H}: after the ad the run should go on at round 4`));
+   const after=await mt();
+   if(after.dots!=='saved,bad,bad,empty,empty,empty,empty,empty,empty,empty'||after.left!=='0 misses left')fail(`${type} ${W}x${H}: after the ad the meter should show a gold saved dot and 0 misses left (${JSON.stringify(after)})`);
+   await miss();
+   await p.waitForSelector('.rf-over .wb-over-num',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the next miss should end the run with no second offer`));
+   if(await p.$('.rf-offer'))fail(`${type} ${W}x${H}: only one ad to continue per run`);
   }
   await p.close();
  }

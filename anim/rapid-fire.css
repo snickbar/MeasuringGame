@@ -26,6 +26,7 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-d{flex:none;width:15px;height:15px;border-radius:50%;box-sizing:border-box;background:rgba(90,74,58,.12);border:2px solid var(--line,#d9c8a6)}
 .rf-d.ok{background:#3d9a5b;border-color:#2a703f}
 .rf-d.bad{background:#d6493d;border-color:#9f2f26}
+.rf-d.saved{background:#f0b429;border-color:#b07a10}
 .rf-left{flex:none;font-weight:900;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--text,#5a4a3a);white-space:nowrap}
 .rf-left b{font-size:15px;font-variant-numeric:tabular-nums}
 .rf-left.rf-last{color:#b94a3d}
@@ -138,6 +139,13 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-mascot{align-self:center;width:104px;height:104px;margin:0 0 10px;border-radius:50%;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);display:grid;place-items:center;box-sizing:border-box}
 .rf-mascot img{width:62%;height:62%;object-fit:contain}
 @media (max-height:700px){.rf-mascot{width:76px;height:76px;margin-bottom:6px}}
+/* the ad to continue: the third miss ended the run; watch an ad and it is forgiven */
+#rf-screen.active:has(.rf-offer){padding-bottom:0}
+#rf-content[data-rf-phase="offer"]{overflow-y:auto;overscroll-behavior:contain}
+#rf-content>.rf-offer{display:flex;flex-direction:column;min-height:100%;flex:none}
+.rf-offer>.dc-title,.rf-offer>.dc-sub{text-align:center}
+.rf-offer>.pin-bottom{margin:auto 0 0;padding-inline:0}
+.rf-offer-dots{display:flex;justify-content:center;gap:5px;margin:4px 0 10px}
 /* the run-over screen: the app's shared hero, coins, ad bar and high scores; it scrolls when a small phone can't hold it all */
 #rf-screen.active:has(.rf-over){padding-bottom:0}
 #rf-content[data-rf-phase="over"]{overflow-y:auto;overscroll-behavior:contain}

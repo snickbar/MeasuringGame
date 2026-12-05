@@ -8,13 +8,15 @@
 //     It may return an object (coins earned, new best, ...); that object is handed on to renderOver and onOverShown.
 //   onSeen(ids, runId): called when an answer comes in, with the ids of the objects that were on screen (for "objects discovered").
 //   renderOver({ score, asked, best, isBest, ...saveRun's result }): the end screen's html (buttons use data-act: start, intro, back, share).
+//   onContinue(): the ad to continue. When it is given, the run's last miss is offered for forgiveness (once per run) before the end screen;
+//     it returns a promise that is true when the ad was watched.  renderContinue({ score, asked }): the offer screen's html (buttons: data-act continue, finish).
 //   onOverShown(root, info): called right after the end screen is drawn (coin count-up, flair).  onAct(name, info): any other data-act (share).
 //   renderIntro({ best, startSeconds, floorSeconds, window, maxMisses }): returns the intro screen's html (its Start button needs data-act="start").
 //   types: limit the mix to these question types (for testing and previews); omit for every type.
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
 import { standingSprite } from './rapid-fire-pose.mjs';
-import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfAsked, RF_WINDOW, RF_MAX_MISSES, RF_FLOOR_SECONDS, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
+import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfRightIn, rfAsked, rfCanForgive, rfForgive, RF_WINDOW, RF_MAX_MISSES, RF_FLOOR_SECONDS, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -29,7 +31,7 @@ export function rfFaceHtml(q) {
 }
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
-  getBest = () => 0, saveRun = () => {}, onSeen = () => {}, renderOver = null, onOverShown = () => {}, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
+  getBest = () => 0, saveRun = () => {}, onSeen = () => {}, onContinue = null, renderContinue = null, renderOver = null, onOverShown = () => {}, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
   let overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; };
@@ -49,6 +51,11 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
 
   function start() {
     clearAll(); run = rfNewRun(); run.id = 'rf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); overInfo = null;
+    mountPlay();
+  }
+
+  // The fixed play layout (also redrawn when a run goes on after the ad to continue).
+  function mountPlay() {
     root.dataset.rfPhase = 'play';
     root.innerHTML = `<div class="rf-play"><div class="rf-top"><div class="rf-clock" aria-hidden="true"></div>
       <div class="rf-bar"><i class="rf-fill"></i><span class="rf-round"></span></div><div class="rf-sec" role="timer"></div></div>
@@ -65,11 +72,11 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const recent = rfRecent(run), left = rfMissesLeft(run);
     const dots = m.querySelector('.rf-dots');
     dots.classList.toggle('rf-shift', !!shift && !reduced());
-    dots.innerHTML = Array.from({ length: RF_WINDOW }, (_, i) => `<i class="rf-d${i < recent.length ? (recent[i] ? ' ok' : ' bad') : ''}${shift && i === 0 ? ' rf-new' : ''}"></i>`).join('');
+    dots.innerHTML = Array.from({ length: RF_WINDOW }, (_, i) => `<i class="rf-d${i < recent.length ? (recent[i] === 'saved' ? ' saved' : recent[i] ? ' ok' : ' bad') : ''}${shift && i === 0 ? ' rf-new' : ''}"></i>`).join('');
     const lab = m.querySelector('.rf-left');
     lab.classList.toggle('rf-last', left === 0);
     lab.innerHTML = `<b>${left}</b> ${left === 1 ? 'miss' : 'misses'} left`;
-    m.setAttribute('aria-label', `Last ${RF_WINDOW} answers: ${recent.filter(Boolean).length} right, ${rfMissesIn(run)} missed. ${left} ${left === 1 ? 'miss' : 'misses'} left.`);
+    m.setAttribute('aria-label', `Last ${RF_WINDOW} answers: ${rfRightIn(run)} right, ${rfMissesIn(run)} missed. ${left} ${left === 1 ? 'miss' : 'misses'} left.`);
   }
 
   function nextQuestion() {
@@ -225,8 +232,27 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   }
 
   function afterReveal() {
-    if (run.over) return finish();
+    if (run.over) return onContinue && rfCanForgive(run) ? offer() : finish();
     nextQuestion();
+  }
+
+  // The run just ended on its third miss: one chance per run to watch an ad and have that miss forgiven.
+  function offer() {
+    clearAll(); phase = 'offer'; root.dataset.rfPhase = 'offer';
+    const info = { score: run.passed, asked: rfAsked(run), recent: rfRecent(run) };
+    root.innerHTML = `<div class="rf-offer">${renderContinue ? renderContinue(info) : `<div class="rf-card"><h2 class="rf-title">One more chance?</h2>
+      <p class="rf-sub">Watch an ad and that last miss is forgiven.</p>
+      <button type="button" class="rf-btn rf-go" data-act="continue">Watch ad: keep going</button>
+      <button type="button" class="rf-btn rf-alt" data-act="finish">See my score</button></div>`}</div>`;
+  }
+  async function continueRun() {
+    if (phase !== 'offer') return;
+    const buttons = [...root.querySelectorAll('.rf-offer button')]; buttons.forEach((b) => { b.disabled = true; });
+    let watched = false;
+    try { watched = await onContinue(); } catch (e) { watched = false; }
+    if (phase !== 'offer') return;   // the player left while the ad was showing
+    if (!watched || !rfForgive(run)) { buttons.forEach((b) => { b.disabled = false; }); return; }
+    mountPlay();
   }
 
   function finish() {
@@ -261,7 +287,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const act = e.target.closest('[data-act]');
     if (act) handleAct(act.dataset.act);
   });
-  function handleAct(a) { if (a === 'start') start(); else if (a === 'intro') intro(); else if (a === 'back') onBack(); else onAct(a, overInfo); }
+  function handleAct(a) { if (a === 'start') start(); else if (a === 'intro') intro(); else if (a === 'continue') continueRun(); else if (a === 'finish') finish(); else if (a === 'back') onBack(); else onAct(a, overInfo); }
 
   // The clock never runs while the app is hidden.
   const onVisibility = () => {
@@ -273,7 +299,8 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
 
   return {
     open: intro,
-    stop() { clearAll(); phase = 'idle'; },
+    // Leaving while the offer is up still counts the run (it is already over).
+    stop() { const was = phase; clearAll(); phase = 'idle'; if (was === 'offer' && run) { try { saveRun({ score: run.passed, asked: rfAsked(run), runId: run.id }); } catch (e) { /* ignore */ } } },
     destroy() { clearAll(); document.removeEventListener('visibilitychange', onVisibility); phase = 'idle'; root.innerHTML = ''; },
     get phase() { return phase; },
     get run() { return run; },

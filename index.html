@@ -14529,6 +14529,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button type="button" class="dc-btn dc-alt" data-act="share" id="rf-share">Share my score</button>
       ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}`;
   }
+  // The offer after the third miss: watch an ad and that miss is forgiven (once per run). Supporters skip the ad.
+  function rfContinueHtml(p) {
+    return `<h2 class="dc-title">One more chance?</h2>
+      <div class="rf-mascot" aria-hidden="true"><img src="icons/ui-stopwatch.webp" alt="" draggable="false"></div>
+      <div class="rf-offer-dots" aria-hidden="true">${p.recent.map((r) => `<i class="rf-d ${r === "saved" ? "saved" : r ? "ok" : "bad"}"></i>`).join("")}</div>
+      <p class="dc-sub">That was your third miss in ten.<br>${p.score} right out of ${p.asked} so far.<br>Watch an ad and that last miss is forgiven, so you keep going.</p>
+      <div class="pin-bottom"><div class="wl-done-split"><button type="button" class="dc-btn" data-act="finish">See my score</button><button type="button" class="dc-btn wl-ad-btn" data-act="continue"><span>${isSupporter() ? "Keep going · Free" : "Watch ad: keep going"}</span><small>forgives that miss, once per run</small></button></div></div>`;
+  }
   // The coins tick up one at a time with a rising ding. Runs once per run over.
   let rfCoinTimer = 0;
   function rfOverShown(root, info) {
@@ -14605,7 +14613,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function rfLeave() { if (rf) rf.stop(); closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub(); }
   function openRapidFire() {
     if (!rf) rf = createRapidFire({ root: rfContentEl, objects: OBJECTS, describe: rfDescribe, types: (new URLSearchParams(location.search).get("rftype") || "").split(",").filter(Boolean), tick: rfTick, playSound, vibrate, reduced: prefersReducedMotion,
-      getBest: rfBest, saveRun: rfSaveRun, onSeen: rfSeen, renderIntro: rfIntroHtml, renderOver: rfOverHtml, onOverShown: rfOverShown, onAct: rfAct, onBack: rfLeave });
+      getBest: rfBest, saveRun: rfSaveRun, onSeen: rfSeen, onContinue: adOrPass, renderContinue: rfContinueHtml, renderIntro: rfIntroHtml, renderOver: rfOverHtml, onOverShown: rfOverShown, onAct: rfAct, onBack: rfLeave });
     const fromHub = soloScreenEl.classList.contains("active");
     rfMeasureTop(); rf.open();
     openOverlay(rfScreenEl);

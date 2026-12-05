@@ -32,6 +32,7 @@ export const rfMissesIn = (run) => run.history.slice(-RF_WINDOW).filter((r) => !
 // How many more misses the run can take right now before it ends (0 = the next miss ends it).
 export const rfMissesLeft = (run) => Math.max(0, RF_MAX_MISSES - rfMissesIn(run));
 export const rfAsked = (run) => run.history.length;
+export const rfRightIn = (run) => run.history.slice(-RF_WINDOW).filter((r) => r === true).length;
 
 // ---- "how many" helpers (True/False now; Bluff, Ballpark, High Stakes and High/Low reuse them) ----
 // A count as the game says it: under 10 keeps one decimal, 10 to 99 is a whole number, 100 and up keeps two significant figures.
@@ -249,6 +250,15 @@ export function rfJudge(run, choice) {
   if (ok) run.passed++;
   if (rfMissesIn(run) > RF_MAX_MISSES) run.over = true;
   return { ok, timedOut };
+}
+
+// The ad to continue: the miss that just ended the run is forgiven (once per run). It stays in the history as 'saved' - not a miss,
+// not a right answer - so the meter can show it and the score is unchanged; the run goes on with the same questions asked.
+export function rfCanForgive(run) { return !!run && run.over && !run.revived && run.history[run.history.length - 1] === false; }
+export function rfForgive(run) {
+  if (!rfCanForgive(run)) return false;
+  run.history[run.history.length - 1] = 'saved'; run.over = false; run.revived = true;
+  return true;
 }
 
 export const rfHoldMs = (ok) => (ok ? RF_HOLD_RIGHT_MS : RF_HOLD_WRONG_MS);

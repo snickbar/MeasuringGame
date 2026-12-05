@@ -2,7 +2,7 @@
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
-  rfRecent, rfMissesIn, rfMissesLeft, rfAsked,
+  rfRecent, rfMissesIn, rfMissesLeft, rfAsked, rfCanForgive, rfForgive,
   RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
@@ -41,6 +41,14 @@ run = play(rfNewRun(), [false, true, false, true, true, true, true, true, true, 
 play(run, [false]); assert.equal(run.over, false, 'the first miss is now 11 questions back, so it left the window');
 assert.equal(rfMissesIn(run), 2);
 run = play(rfNewRun(), [false, true, false, true, true, true, true, true, true, false]); assert.equal(run.over, true, 'a 3rd miss inside 10 questions ends it');
+// the ad to continue: the miss that ended the run is forgiven once; the score stays, the history keeps it as 'saved', and the next miss ends it again
+run = play(rfNewRun(), [true, false, true, false, false]); assert.equal(run.over, true); assert.equal(rfCanForgive(run), true);
+const passedBefore = run.passed; assert.equal(rfForgive(run), true);
+assert.equal(run.over, false); assert.equal(run.passed, passedBefore, 'forgiving does not add a right answer'); assert.equal(rfAsked(run), 5);
+assert.deepEqual(rfRecent(run), ['saved', false, true, false, true]); assert.equal(rfMissesIn(run), 2); assert.equal(rfMissesLeft(run), 0);
+assert.equal(rfCanForgive(run), false, 'once per run'); assert.equal(rfForgive(run), false);
+play(run, [false]); assert.equal(run.over, true, 'the next miss in the window ends it for good'); assert.equal(rfCanForgive(run), false);
+run = play(rfNewRun(), [true, true]); assert.equal(rfCanForgive(run), false, 'nothing to forgive while the run is still going');
 // the meter list: newest first, at most 10
 run = play(rfNewRun(), [true, true, false, true]);
 assert.deepEqual(rfRecent(run), [true, false, true, true]);
