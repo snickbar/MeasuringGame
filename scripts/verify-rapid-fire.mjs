@@ -2,7 +2,7 @@
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
-  RF_TYPE_NAMES, RF_BUCKETS, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
+  RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
 let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -142,6 +142,24 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
     assert(hq.label === (high ? 'Go high' : 'Go low'));
   }
   assert.equal(dirs.size, 2); assert(slots.size >= 3, 'the right answer is not always in one slot');
+}
+
+// 16. Order Up: three objects well apart in size, shown out of order; the sequence is smallest to largest; a wrong tap ends the run
+{
+  for (let i = 0; i < 300; i++) {
+    const rn = rfNewRun(), oq = rfMakeQuestion({ objects, run: rn, rng, names: ['orderup'] });
+    assert.equal(oq.objects.length, 3); assert.equal(oq.answers.length, 3); assert.equal(new Set(oq.objects.map(o => o.id)).size, 3);
+    const seq = oq.sequence.map(k => oq.objects[k].mm);
+    assert(seq[0] < seq[1] && seq[1] < seq[2], 'sequence is smallest to largest');
+    assert(seq[1] / seq[0] >= 2 && seq[2] / seq[1] >= 2, 'the objects are clearly different in size');
+    assert.notEqual(oq.sequence.join(), '0,1,2', 'never shown already in order');
+    const h = rfRevealHeights(oq); assert(h[0] <= h[1] && h[1] <= h[2] && h[2] === 100 && h[0] >= 14);
+    assert.equal(rn.seq.length, 0);
+  }
+  let rn = rfNewRun(), oq = rfMakeQuestion({ objects, run: rn, rng, names: ['orderup'] });
+  assert.equal(rfJudge(rn, ORDER_DONE).ok, true); assert.equal(rn.over, false);
+  rn = rfNewRun(); oq = rfMakeQuestion({ objects, run: rn, rng, names: ['orderup'] });
+  assert.equal(rfJudge(rn, oq.sequence[2]).ok, false); assert.equal(rn.over, true);
 }
 
 console.log('Rapid Fire rules: ok');

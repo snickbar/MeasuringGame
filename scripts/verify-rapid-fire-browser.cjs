@@ -25,7 +25,7 @@ window.__fakeDB={read,put};
 `;
 const authStub='export const initializeAuth=()=>({currentUser:null}),indexedDBLocalPersistence={},browserLocalPersistence={},inMemoryPersistence={},GoogleAuthProvider={credential:()=>({})},signInWithCredential=async()=>({user:{uid:"test"}}),onAuthStateChanged=(_,fn)=>{queueMicrotask(()=>fn(null));return ()=>{}},signOut=async()=>{};';
 
-const injected=`window.__rf={rf:()=>rf,openSolo:()=>openSolo(),toolbar:()=>document.getElementById('app-toolbar').getBoundingClientRect().bottom};`;
+const injected=`window.__rf={objects:()=>OBJECTS,describe:rfDescribe,rf:()=>rf,openSolo:()=>openSolo(),toolbar:()=>document.getElementById('app-toolbar').getBoundingClientRect().bottom};`;
 let fixture=source.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
 fixture=fixture.replace('\n</script>\n</body>',injected+'\n</script>\n</body>');
 const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/test'){res.setHeader('Content-Type','text/html');res.end(fixture);return;}if(url.pathname.startsWith('/__fake/')){res.setHeader('Content-Type','text/javascript');res.end(url.pathname.endsWith('app.mjs')?'export const initializeApp=()=>({});':url.pathname.endsWith('db.mjs')?dbStub:authStub);return;}const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));try{res.setHeader('Content-Type',({'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
@@ -36,7 +36,7 @@ server.listen(0,'127.0.0.1',async()=>{
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const box=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};},sel);
  const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
- for(const type of (process.env.RF_TYPES||'bigger,truefalse,bluff,highstakes,ballpark,highlow').split(','))for(const [W,H] of sizes){
+ for(const type of (process.env.RF_TYPES||'bigger,truefalse,bluff,highstakes,ballpark,highlow,orderup').split(','))for(const [W,H] of sizes){
   const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>{errs.push(String(e));console.error('PAGE ERROR',String(e));});
   await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
   await p.evaluate(()=>window.__rf.openSolo());await p.waitForTimeout(400);
@@ -50,17 +50,28 @@ server.listen(0,'127.0.0.1',async()=>{
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
   if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
-  const want=type==='bluff'?3:type==='highstakes'||type==='ballpark'||type==='highlow'?4:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
+  const want=type==='bluff'||type==='orderup'?3:type==='highstakes'||type==='ballpark'||type==='highlow'?4:type==='orderup'?3:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
   if(btns.some(x=>x.h<62))fail(`${type} ${W}x${H}: an answer box is smaller than 62px tall`);
   // seconds circle starts at 10
   if((await p.textContent('.rf-sec'))!=='15')fail(`${type} ${W}x${H}: timer does not start at 15`);
   // tap the right answer: it lights up at once, the others fade
   if(W===390||W===320)await p.screenshot({path:'output/rapid-fire-'+type+'-question-'+W+'.png'});
+  if(type==='orderup'){
+   const seq=await p.evaluate(()=>window.__rf.rf().run.q.sequence);
+   for(let k=0;k<3;k++){
+    await p.dispatchEvent(`.rf-a[data-i="${seq[k]}"]`,'pointerdown',{bubbles:true});
+    if(k===1&&W===390)await p.screenshot({path:'output/rapid-fire-orderup-tapped.png'});
+    const st=await p.evaluate((k)=>({filled:document.querySelectorAll('.rf-slotbox.rf-filled').length,picked:[...document.querySelectorAll('.rf-a.rf-pick')].length,pos:[...document.querySelectorAll('.rf-a[data-pos]')].map(e=>e.dataset.pos).join(',')}),k);
+    if(st.filled!==k+1||st.picked!==k+1)fail(`${type} ${W}x${H}: after tap ${k+1} the slots/boxes did not light up (${JSON.stringify(st)})`);
+    if(k<2&&await p.$('.rf-verdict'))fail(`${type} ${W}x${H}: the answer showed before the third tap`);
+   }
+  }else{
   const correct=await p.evaluate(()=>window.__rf.rf().run.q.correct);
   await p.dispatchEvent(`.rf-a[data-i="${correct}"]`,'pointerdown',{bubbles:true});
   if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-tapped.png'});
   const lit=await p.evaluate(c=>[...document.querySelectorAll('.rf-a')].map((e,i)=>e.classList.contains('rf-pick')===(i===c)&&e.classList.contains('rf-dim')===(i!==c)),correct);
   if(!lit.every(Boolean))fail(`${type} ${W}x${H}: the tapped answer did not light up and dim the other`);
+  }
   // the reveal replaces the answer boxes; the question box and object boxes do not move
   await p.waitForSelector('.rf-verdict.ok',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no RIGHT verdict after a right answer`));
   await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-reveal.png'});
@@ -68,13 +79,14 @@ server.listen(0,'127.0.0.1',async()=>{
   for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
   await p.waitForTimeout(100);
   const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),lab=r(document.querySelector('.rf-big')),stack=r(document.querySelector('.rf-stack')),slots=[...(stack?[stack]:[]),...document.querySelectorAll('.rf-cols > .rf-colw:not(:has(.rf-stack)) .rf-slot')].map(e=>e.getBoundingClientRect?e.getBoundingClientRect():e);const cl=document.querySelector('.rf-claim');return {pn,lab,slots,hasStack:!!stack,claim:cl?cl.getBoundingClientRect():null,claimN:cl?Number(cl.dataset.n):0,span:stack?Number(document.querySelector('.rf-stack').dataset.span):0};});
-  if(g.slots.length!==2&&!(type!=='bigger'&&g.slots.length===3))fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
+  if(type==='orderup'){if(g.slots.length!==3)fail(`${type} ${W}x${H}: reveal should draw 3 pictures, drew ${g.slots.length}`);else if(!(g.slots[0].height<=g.slots[1].height+1&&g.slots[1].height<=g.slots[2].height+1))fail(`${type} ${W}x${H}: the reveal is not ordered small to large`);else if(Math.abs(g.slots[0].bottom-g.slots[2].bottom)>2)fail(`${type} ${W}x${H}: the three pictures do not stand on one floor`);else if(g.slots[0].left>g.slots[1].left||g.slots[1].left>g.slots[2].left)fail(`${type} ${W}x${H}: the reveal is not left to right`);}
+  else if(g.slots.length!==2&&!(type!=='bigger'&&g.slots.length===3))fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
   else{
    for(const sl of g.slots){if(sl.height<10)fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
     if(sl.top<g.pn.top-1||sl.bottom>g.pn.bottom+1||sl.left<g.pn.left-1||sl.right>g.pn.right+1)fail(`${type} ${W}x${H}: a reveal picture leaves the panel`);
     if(sl.bottom>g.lab.top+1)fail(`${type} ${W}x${H}: a reveal picture overlaps the answer text`);}
    if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2&&type==='bigger')fail(`${type} ${W}x${H}: the two pictures do not stand on one floor`);
-   if(type!=='bigger'){
+   if(type!=='bigger'&&type!=='orderup'){
     if(!g.hasStack)fail(`${type} ${W}x${H}: no stack of small objects`);
     else{
      if(g.slots[0].right>g.slots[1].left+1)fail(`${type} ${W}x${H}: the stack of small objects is not to the left of the big object`);
@@ -98,7 +110,7 @@ server.listen(0,'127.0.0.1',async()=>{
   const q2={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${type} ${W}x${H}: ${k} is not in the same place and size in round 2`);
   // a wrong answer ends the run and shows the run-over card by itself
-  const wrong=await p.evaluate(()=>(window.__rf.rf().run.q.correct+1)%window.__rf.rf().run.q.answers.length);
+  const wrong=await p.evaluate(()=>{const q=window.__rf.rf().run.q;return q.type==='orderup'?q.sequence[2]:(q.correct+1)%q.answers.length;});
   await p.dispatchEvent(`.rf-a[data-i="${wrong}"]`,'pointerdown',{bubbles:true});
   await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));
   await p.waitForSelector('.rf-score',{timeout:8000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared`));

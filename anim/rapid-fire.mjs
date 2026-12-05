@@ -18,7 +18,7 @@ export const RF_WIPE_MS = 400;        // the reveal picture wipes in from the bo
 // Seconds for a question: the full time for rounds 1 and 2, then one second less every two rounds, down to the floor (round 19 on).
 export const rfSeconds = (round) => Math.max(RF_FLOOR_SECONDS, RF_START_SECONDS - Math.floor((Math.max(1, round) - 1) / 2));
 
-export const rfNewRun = () => ({ round: 1, passed: 0, used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
+export const rfNewRun = () => ({ seq: [], round: 1, passed: 0, used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
 
 // ---- "how many" helpers (True/False now; Bluff, Ballpark, High Stakes and High/Low reuse them) ----
 // A count as the game says it: under 10 keeps one decimal, 10 to 99 is a whole number, 100 and up keeps two significant figures.
@@ -99,19 +99,21 @@ const TYPES = {
   },
   // High Stakes: "How many pinecones tall is the height of a flamingo?" with 4 choices (1 real + 3 fakes, the game's own spacing rules).
   highstakes({ objects, run, rng, describe = rfDescribeDefault }) {
-    const p = rfPickCountPair({ objects, run, rng });
-    if (!p) return null;
-    const real = rfNiceCount(p.ratio);
-    for (let tries = 0; tries < 20; tries++) {
-      const { options, realIdx } = hsMakeOptions(p.ratio, rng);
-      const values = options.map(rfNiceCount);
-      if (new Set(values).size !== values.length || values[realIdx] !== real) continue;
-      const d = describe(p.unit, p.target);
-      return {
-        type: 'highstakes', objects: [p.unit, p.target], answers: values.map(v => ({ label: rfFmtCount(v) })), correct: realIdx, values,
-        text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
-        ratio: p.ratio, real, used: [p.unit.id, p.target.id],
-      };
+    for (let pairs = 0; pairs < 12; pairs++) {
+      const p = rfPickCountPair({ objects, run, rng });
+      if (!p) return null;
+      const real = rfNiceCount(p.ratio);
+      for (let tries = 0; tries < 20; tries++) {
+        const { options, realIdx } = hsMakeOptions(p.ratio, rng);
+        const values = options.map(rfNiceCount);
+        if (new Set(values).size !== values.length || values[realIdx] !== real) continue;
+        const d = describe(p.unit, p.target);
+        return {
+          type: 'highstakes', objects: [p.unit, p.target], answers: values.map(v => ({ label: rfFmtCount(v) })), correct: realIdx, values,
+          text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
+          ratio: p.ratio, real, used: [p.unit.id, p.target.id],
+        };
+      }
     }
     return null;
   },
@@ -163,11 +165,32 @@ const TYPES = {
     }
     return null;
   },
+  // Order Up: three objects in a random order; tap them from smallest to largest. One wrong tap ends the run.
+  // q.sequence holds the indexes (into q.objects) in the order they must be tapped; q.correct is the marker rfJudge gets once all three are in.
+  orderup({ objects, run, rng }) {
+    for (let tries = 0; tries < 600; tries++) {
+      const pick = () => objects[Math.floor(rng() * objects.length)];
+      const three = [pick(), pick(), pick()];
+      if (new Set(three.map(o => o.id)).size !== 3) continue;
+      if (tries < 300 && three.some(o => run.used.has(o.id))) continue;
+      const sorted = [...three].sort((a, b) => a.mm - b.mm);
+      if (sorted[1].mm / sorted[0].mm < 2 || sorted[2].mm / sorted[1].mm < 2 || sorted[2].mm / sorted[0].mm > 5000) continue;
+      let shown = three;
+      for (let k = 0; k < 8 && shown.every((o, i) => o === sorted[i]); k++) shown = [...three].sort(() => rng() - 0.5);
+      if (shown.every((o, i) => o === sorted[i])) continue;
+      return {
+        type: 'orderup', text: 'Tap them from smallest to largest.', objects: shown, answers: shown.map(o => ({ label: o.name })),
+        sequence: sorted.map(o => shown.indexOf(o)), correct: ORDER_DONE, used: shown.map(o => o.id),
+      };
+    }
+    return null;
+  },
 };
+export const ORDER_DONE = 'order-done';
 export const RF_TYPE_NAMES = Object.keys(TYPES);
 export const RF_BUCKETS = ['1 \u2013 9', '10 \u2013 99', '100 \u2013 999', '1,000 +'];
 // The banner on the question box, so the kind of question is clear at a glance.
-export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes', ballpark: 'Ballpark', highlow: 'High or low' };
+export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes', ballpark: 'Ballpark', highlow: 'High or low', orderup: 'Order up' };
 
 // The type for the next question: random, but never the same type three times in a row when another exists.
 export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {
@@ -187,7 +210,7 @@ export function rfMakeQuestion({ objects, run, rng = Math.random, names = RF_TYP
     if (q) {
       run.recentTypes.push(type);
       (q.used || []).forEach(id => run.used.add(id));
-      run.q = q; run.picked = null; run.ok = null;
+      run.q = q; run.picked = null; run.ok = null; run.seq = [];
       return q;
     }
   }
@@ -208,6 +231,10 @@ export const rfHoldMs = (ok) => (ok ? RF_HOLD_RIGHT_MS : RF_HOLD_WRONG_MS);
 // How tall each object's picture is in the reveal, in % of the picture area, to scale but never vanishing:
 // the smaller object keeps at least 14% so it can still be seen next to a much bigger one.
 export function rfRevealHeights(q) {
+  if (q.type === 'orderup') {   // smallest first: each keeps its share of the biggest one's height, never under 14%
+    const sorted = q.sequence.map(i => q.objects[i]), top = sorted[2].mm;
+    return sorted.map(o => Math.round(Math.max(14, Math.min(100, 100 / Math.pow(top / o.mm, 0.45)))));
+  }
   if (q.type !== 'bigger') return q.objects.map(() => 100);  // the measure types draw their own picture
   const small = Math.max(14, Math.min(88, 100 / Math.pow(q.ratio, 0.45)));
   return q.objects.map((_, i) => (i === q.correct ? 100 : Math.round(small)));

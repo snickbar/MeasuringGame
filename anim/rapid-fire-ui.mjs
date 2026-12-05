@@ -42,12 +42,17 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     root.querySelector('.rf-round').textContent = 'ROUND ' + run.round;
     const qb = root.querySelector('.rf-q');
     qb.innerHTML = `<b class="rf-type" data-t="${q.type}">${esc(q.label || RF_TYPE_LABELS[q.type] || q.type)}</b><span class="rf-qt">${esc(q.text)}</span>`; qb.dataset.len = q.text.length > 90 ? 'xl' : q.text.length > 55 ? 'l' : 's';
-    root.querySelector('.rf-stage').innerHTML = q.objects.map((o) => `<div class="wb-card rf-obj"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></div>`).join('');
+    root.querySelector('.rf-stage').innerHTML = q.type === 'orderup'
+      ? [1, 2, 3].map((k) => `<div class="rf-slotbox" data-k="${k}"><b>${k}</b></div>`).join('')
+      : q.objects.map((o) => `<div class="wb-card rf-obj"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></div>`).join('');
     sprites = null; const mine = q; spritesLoading = loadSprites(q).then((s) => { if (run && run.q === mine) sprites = s; });
     const ans = root.querySelector('.rf-ans');
     ans.className = 'rf-ans rf-answers';
     ans.dataset.n = String(q.answers.length);
-    ans.innerHTML = q.answers.map((a, i) => `<button type="button" class="rf-a" data-i="${i}">${esc(a.label)}</button>`).join('');
+    // Order Up: the three objects are the tappable boxes (the game's own object card, so the measuring arrow shows).
+    ans.innerHTML = q.type === 'orderup'
+      ? q.objects.map((o, i) => `<button type="button" class="wb-card rf-a rf-oa" data-i="${i}"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></button>`).join('')
+      : q.answers.map((a, i) => `<button type="button" class="rf-a" data-i="${i}">${esc(a.label)}</button>`).join('');
     total = rfSeconds(run.round) * 1000; deadline = now() + total; lastTick = 0;
     setClock(total);
     loop = setInterval(frame, 100);
@@ -70,14 +75,29 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     if (left <= 0) answer(null);
   }
 
-  function answer(choice) {
+  // Order Up: each tap must be the next object in line. The last right tap ends the question; a wrong tap ends the run.
+  function tapOrder(i) {
+    const q = run.q, btn = root.querySelector(`.rf-a[data-i="${i}"]`);
+    if (!btn || btn.disabled) return;
+    playSound('pick'); vibrate(15);
+    if (i !== q.sequence[run.seq.length]) { btn.classList.add('rf-pick', 'rf-wrongtap'); return answer(i, true); }
+    run.seq.push(i); btn.disabled = true; btn.classList.add('rf-pick'); btn.dataset.pos = String(run.seq.length);
+    const slot = root.querySelector(`.rf-slotbox[data-k="${run.seq.length}"]`);
+    if (slot) { slot.classList.add('rf-filled'); slot.innerHTML = `<img src="${esc(q.objects[i].image)}" alt="" draggable="false"><span>${esc(q.objects[i].name)}</span>`; }
+    if (run.seq.length === 3) answer(q.correct, true);
+  }
+  function onTap(i) { if (run.q.type === 'orderup') tapOrder(i); else answer(i); }
+
+  function answer(choice, ordered = false) {
     if (phase !== 'question') return;
     phase = 'judged'; clearInterval(loop); loop = 0;
     const { ok, timedOut } = rfJudge(run, choice);
-    if (!timedOut) { playSound('pick'); vibrate(15); }
+    if (run.q.type === 'orderup' && !ok && !timedOut) run.picked = choice;   // the wrong object that was tapped (rfJudge keeps a number choice)
+    if (!timedOut && !ordered) { playSound('pick'); vibrate(15); }
     const ans = root.querySelector('.rf-ans');
     // The tapped box lights up right away; the reveal follows a beat later (no wait after a timeout).
-    ans.querySelectorAll('.rf-a').forEach((b, i) => { b.classList.toggle('rf-pick', i === choice); b.classList.toggle('rf-dim', i !== choice); b.disabled = true; });
+    if (run.q.type === 'orderup') ans.querySelectorAll('.rf-a').forEach((b) => { if (!b.classList.contains('rf-pick')) b.classList.add('rf-dim'); b.disabled = true; });
+    else ans.querySelectorAll('.rf-a').forEach((b, i) => { b.classList.toggle('rf-pick', i === choice); b.classList.toggle('rf-dim', i !== choice); b.disabled = true; });
     root.querySelector('.rf-play').classList.remove('rf-low');
     later(() => reveal(ok, timedOut), timedOut ? 0 : RF_LIGHT_MS);
   }
@@ -85,16 +105,17 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   // The standing pictures for a question, loaded while the player thinks (so the reveal never waits for them).
   // Which Is Bigger draws the two objects where they sit in the question; the how-many types draw the small one (left) and the big one (right).
   function loadSprites(q) {
-    return Promise.all(q.objects.map((o, i) => standingSprite(o, i === 1).catch(() => ({ url: o.image, w: 1, h: 1 }))));
+    const list = q.type === 'orderup' ? q.sequence.map((i) => q.objects[i]) : q.objects;   // Order Up: smallest to largest
+    return Promise.all(list.map((o, i) => standingSprite(o, q.type === 'orderup' ? i === 2 : i === 1).catch(() => ({ url: o.image, w: 1, h: 1 }))));
   }
 
   function reveal(ok, timedOut) {
     phase = 'reveal'; root.dataset.rfPhase = 'reveal';
     const q = run.q;
     playSound(ok ? 'roundwin' : 'error'); if (!ok) vibrate([20, 40, 20]);
-    const said = run.picked === null ? '' : esc(q.answers[run.picked].label);
+    const said = run.picked === null || (q.type === 'orderup' && ok) ? '' : esc(q.answers[run.picked].label);
     const verdict = ok ? `<div class="rf-verdict ok">&#10004; RIGHT <small>${said ? 'you said ' + said : ''}</small></div>`
-      : `<div class="rf-verdict bad">&#10008; ${timedOut ? "TIME'S UP" : 'NOT QUITE'} <small>${said ? 'you said ' + said : ''}</small></div>`;
+      : `<div class="rf-verdict bad">&#10008; ${timedOut ? "TIME'S UP" : 'NOT QUITE'} <small>${said ? (q.type === 'orderup' ? 'you tapped ' : 'you said ') + said : ''}</small></div>`;
     const ans = root.querySelector('.rf-ans');
     ans.className = 'rf-ans rf-rev';
     ans.removeAttribute('data-n');
@@ -109,7 +130,11 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   function drawPicture(panel, q, s) {
     const animate = !reduced(), pic = (sp, cls = '', extra = '') => `<i class="rf-slot${cls}"><img src="${sp.url}" alt="" draggable="false">${extra}</i>`;
     let cols, label;
-    if (q.type === 'bigger') {
+    if (q.type === 'orderup') {
+      const sorted = q.sequence.map((i) => q.objects[i]);
+      cols = sorted.map((o, j) => `<div class="rf-colw">${pic(s[j], q.sequence[j] === run.picked && !run.ok ? ' mine' : '')}<b class="rf-num">${j + 1}</b></div>`).join('');
+      label = `<small>Smallest to largest</small>${sorted.map((o) => esc(o.name)).join(' \u2192 ')}`;
+    } else if (q.type === 'bigger') {
       cols = q.objects.map((o, i) => `<div class="rf-colw">${pic(s[i], (i === q.correct ? ' win' : '') + (i === run.picked ? ' mine' : ''), i === run.picked ? '<span class="rf-tag">YOUR PICK</span>' : '')}</div>`).join('');
       label = `<small>The bigger one</small>${esc(q.objects[q.correct].name)}`;
     } else {
@@ -135,6 +160,12 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     if (!W || !H) return;
     const px = (el, w, h) => { el.style.width = w.toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px'; };
     const asp = s.map((x) => x.w / x.h);
+    if (q.type === 'orderup') {
+      const pct = rfRevealHeights(q), colW = (W - GAP * 2) / 3, NUM = 28;
+      let h0 = H - NUM - 4; pct.forEach((p, i) => { h0 = Math.min(h0, colW * 100 / (p * asp[i])); });
+      cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = h0 * pct[i] / 100; px(col.querySelector('.rf-slot'), h * asp[i], h); col.style.width = Math.max(h * asp[i], NUM) + 'px'; });
+      return;
+    }
     if (q.type === 'bigger') {
       const pct = rfRevealHeights(q);
       let h0 = H; pct.forEach((p, i) => { h0 = Math.min(h0, half * 100 / (p * asp[i])); });
@@ -174,14 +205,14 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   // Taps answer on touch-down (no waiting for the finger to lift); a keyboard press arrives as a click with no pointer.
   root.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.rf-a');
-    if (b && phase === 'question') { e.preventDefault(); answer(Number(b.dataset.i)); return; }
+    if (b && phase === 'question') { e.preventDefault(); onTap(Number(b.dataset.i)); return; }
     const act = e.target.closest('[data-act]');
     if (act) handleAct(act.dataset.act);
   });
   root.addEventListener('click', (e) => {
     if (e.detail !== 0) return;   // a real tap was already handled on pointerdown
     const b = e.target.closest('.rf-a');
-    if (b && phase === 'question') { answer(Number(b.dataset.i)); return; }
+    if (b && phase === 'question') { onTap(Number(b.dataset.i)); return; }
     const act = e.target.closest('[data-act]');
     if (act) handleAct(act.dataset.act);
   });
