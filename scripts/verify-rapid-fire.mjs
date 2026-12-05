@@ -178,4 +178,17 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   assert.equal(rfJudge(rn, oq.sequence[2]).ok, false); assert.equal(rn.over, false); assert.equal(rn.history.length, 1);
 }
 
+
+// 7. the question box face (E style): every type gives a label, one big thing and a small line
+for (const type of RF_TYPE_NAMES) {
+  for (let i = 0; i < 30; i++) {
+    const rn = rfNewRun(), fq = rfMakeQuestion({ objects, run: rn, rng, names: [type] });
+    assert(fq.face && fq.face.label && fq.face.big && fq.face.small && ['claim', 'ask', 'rule', 'word'].includes(fq.face.kind), type + ' has a complete face');
+  }
+}
+{ const rn = rfNewRun(), tq = rfMakeQuestion({ objects, run: rn, rng, names: ['truefalse'] });
+  assert.equal(tq.face.kind, 'claim'); assert.equal(tq.face.big, rfFmtCount(tq.shown)); assert(tq.face.times);
+  const hq = rfMakeQuestion({ objects, run: rfNewRun(), rng, names: ['highstakes'] }); assert.equal(hq.face.big, '?');
+  const lq = rfMakeQuestion({ objects, run: rfNewRun(), rng, names: ['highlow'] }); assert(lq.face.big.endsWith(lq.direction === 'high' ? 'HIGH' : 'LOW')); assert(/closest not (under|over)/.test(lq.face.small)); }
+
 console.log('Rapid Fire rules: ok');

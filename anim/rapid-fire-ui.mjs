@@ -14,6 +14,16 @@ import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, 
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// The question box, E style: a tiny label (what is measured), the one big thing the player needs, a tiny line under it.
+// The size steps down with the text length so the box never has to grow (and nothing is cut).
+export function rfFaceHtml(q) {
+  const f = q.face;
+  if (!f) return `<span class="rf-qt">${esc(q.text)}</span>`;
+  const heavy = f.label.length > 34 || f.small.length > 30, bigLen = f.big.length;
+  const sz = heavy ? (bigLen > 6 ? 's' : 'm') : (bigLen > 7 ? 's' : bigLen > 5 ? 'm' : 'l');
+  return `<div class="rf-e" data-k="${f.kind}" data-t="${q.type}" data-sz="${sz}"><span class="rf-el">${esc(f.label)}</span><span class="rf-ex"><b>${esc(f.big)}</b>${f.times ? '<i>&times;</i>' : ''}</span><small class="rf-es">${esc(f.small)}</small></div>`;
+}
+
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
   getBest = () => 0, saveRun = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
   let sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
@@ -63,7 +73,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     phase = 'question'; root.dataset.rfPhase = 'question';
     root.querySelector('.rf-round').textContent = 'ROUND ' + run.round;
     const qb = root.querySelector('.rf-q');
-    qb.innerHTML = `<b class="rf-type" data-t="${q.type}">${esc(q.label || RF_TYPE_LABELS[q.type] || q.type)}</b><span class="rf-qt">${esc(q.text)}</span>`; qb.dataset.len = q.text.length > 90 ? 'xl' : q.text.length > 55 ? 'l' : 's';
+    qb.innerHTML = `<b class="rf-type" data-t="${q.type}">${esc(q.label || RF_TYPE_LABELS[q.type] || q.type)}</b>${rfFaceHtml(q)}`; qb.setAttribute('role', 'group'); qb.setAttribute('aria-label', q.text);
     root.querySelector('.rf-stage').innerHTML = q.type === 'orderup'
       ? [1, 2, 3].map((k) => `<div class="rf-slotbox" data-k="${k}"><b>${k}</b></div>`).join('')
       : q.objects.map((o) => `<div class="wb-card rf-obj"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></div>`).join('');

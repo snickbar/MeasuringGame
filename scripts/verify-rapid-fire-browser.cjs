@@ -67,6 +67,15 @@ server.listen(0,'127.0.0.1',async()=>{
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
   const want=type==='bluff'||type==='orderup'?3:type==='highstakes'||type==='ballpark'||type==='highlow'?4:type==='orderup'?3:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
   if(btns.some(x=>x.h<62))fail(`${type} ${W}x${H}: an answer box is smaller than 62px tall`);
+  // the E-style question box: 120 real questions of this type must fit inside the box, under the banner, never wider than the box
+  const fit=await p.evaluate(async(type)=>{const R=await import('/anim/rapid-fire.mjs'),U=await import('/anim/rapid-fire-ui.mjs');const qb=document.querySelector('.rf-q'),keep=qb.innerHTML,bad=[],objs=window.__rf.objects();let n=0;
+   for(let i=0;i<120;i++){const run=R.rfNewRun();let q;try{q=R.rfMakeQuestion({objects:objs,run,describe:window.__rf.describe,names:[type]});}catch(e){continue;}
+    n++;qb.innerHTML='<b class="rf-type" data-t="'+type+'">X</b>'+U.rfFaceHtml(q);
+    const e=qb.querySelector('.rf-e'),a=qb.getBoundingClientRect(),r=e.getBoundingClientRect(),bn=qb.querySelector('.rf-type').getBoundingClientRect();
+    if(r.top<bn.bottom-0.5||r.bottom>a.bottom-3+0.5||e.scrollWidth>e.clientWidth+1||r.width>a.width||a.height<60)bad.push({t:q.face.label+' | '+q.face.big+' | '+q.face.small,top:Math.round(r.top-bn.bottom),bottom:Math.round(a.bottom-3-r.bottom),h:Math.round(a.height)});}
+   qb.innerHTML=keep;return {n,bad:bad.slice(0,3),count:bad.length};},type);
+  if(fit.n<20)fail(`${type} ${W}x${H}: could only build ${fit.n} questions for the question-box check`);
+  if(fit.count)fail(`${type} ${W}x${H}: ${fit.count} questions do not fit the question box, e.g. ${JSON.stringify(fit.bad)}`);
   // seconds circle starts at 10
   if((await p.textContent('.rf-sec'))!=='15')fail(`${type} ${W}x${H}: timer does not start at 15`);
   // tap the right answer: it lights up at once, the others fade

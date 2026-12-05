@@ -65,12 +65,18 @@ export const rfDescribeDefault = (unit, target) => ({
   unitNote: '', targetNote: '', dimension: 'length',
 });
 
+// What the question box shows: a tiny label (what is measured), the one big thing the player needs, and a tiny line under it.
+//   kind 'claim': the claimed number.  'ask': a question mark (the player picks the number).  'rule': the rule to follow.  'word': a short word.
+const rfLabel = (d) => `${d.noun} of ${d.subject}${d.targetNote}`;
+const rfUnitLine = (d) => `${d.unitPlural}${d.unitNote} ${d.adjective}`;
+
 // The question for a claim about how many small objects fit the big one: unit on the left, big on the right.
 function countQuestion(type, p, describeFn, real, shown, answers, correct) {
   const d = describeFn();
   return {
     type, objects: [p.unit, p.target], answers, correct,
     text: `The ${d.noun} of ${d.subject}${d.targetNote} is about ${rfFmtCount(shown)} ${d.unitPlural}${d.unitNote} ${d.adjective}.`,
+    face: { kind: 'claim', label: rfLabel(d), big: rfFmtCount(shown), times: true, small: rfUnitLine(d) },
     ratio: p.ratio, real, shown, used: [p.unit.id, p.target.id],
   };
 }
@@ -81,7 +87,7 @@ const TYPES = {
   bigger({ objects, run, rng }) {
     const p = pickBiggerPair({ objects, round: run.round, used: run.used, rng });
     return {
-      type: 'bigger', text: 'Which is bigger?', objects: [p.left, p.right],
+      type: 'bigger', text: 'Which is bigger?', face: { kind: 'word', label: 'Which one is', big: 'BIGGER?', small: 'tap it' }, objects: [p.left, p.right],
       answers: [{ label: p.left.name }, { label: p.right.name }], correct: p.left === p.bigger ? 0 : 1,
       ratio: p.ratio, kind: p.kind, used: [p.left.id, p.right.id],
     };
@@ -124,6 +130,7 @@ const TYPES = {
         return {
           type: 'highstakes', objects: [p.unit, p.target], answers: values.map(v => ({ label: rfFmtCount(v) })), correct: realIdx, values,
           text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
+          face: { kind: 'ask', label: rfLabel(d), big: '?', times: true, small: rfUnitLine(d) },
           ratio: p.ratio, real, used: [p.unit.id, p.target.id],
         };
       }
@@ -141,6 +148,7 @@ const TYPES = {
       return {
         type: 'ballpark', objects: [p.unit, p.target], answers: RF_BUCKETS.map(label => ({ label })), correct: real < 10 ? 0 : real < 100 ? 1 : real < 1000 ? 2 : 3,
         text: `About how many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
+        face: { kind: 'ask', label: rfLabel(d), big: '\u2248 ?', times: true, small: rfUnitLine(d) },
         ratio: p.ratio, real, used: [p.unit.id, p.target.id],
       };
     }
@@ -173,6 +181,7 @@ const TYPES = {
         type: 'highlow', label: high ? 'Go high' : 'Go low', direction: high ? 'high' : 'low', objects: [p.unit, p.target],
         answers: values.map(v => ({ label: rfFmtCount(v) })), correct: values.indexOf(best), values,
         text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}? Tap the closest ${high ? 'that is not under' : 'that is not over'}.`,
+        face: { kind: 'rule', label: rfLabel(d), big: high ? '\u25B2 HIGH' : '\u25BC LOW', small: `${rfUnitLine(d)} \u00B7 closest ${high ? 'not under' : 'not over'}` },
         note: `Closest ${high ? 'not under' : 'not over'}: ${rfFmtCount(best)}`, ratio: p.ratio, real, used: [p.unit.id, p.target.id],
       };
     }
@@ -192,7 +201,7 @@ const TYPES = {
       for (let k = 0; k < 8 && shown.every((o, i) => o === sorted[i]); k++) shown = [...three].sort(() => rng() - 0.5);
       if (shown.every((o, i) => o === sorted[i])) continue;
       return {
-        type: 'orderup', text: 'Tap them from smallest to largest.', objects: shown, answers: shown.map(o => ({ label: o.name })),
+        type: 'orderup', text: 'Tap them from smallest to largest.', face: { kind: 'word', label: 'Tap all three', big: 'SMALL \u2192 BIG', small: 'smallest first' }, objects: shown, answers: shown.map(o => ({ label: o.name })),
         sequence: sorted.map(o => shown.indexOf(o)), correct: ORDER_DONE, used: shown.map(o => o.id),
       };
     }
