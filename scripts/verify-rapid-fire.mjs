@@ -100,4 +100,17 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   assert.equal(seenKinds.size, 3, 'all three answers come up');
 }
 
+// 13. High Stakes: 4 distinct choices, exactly one is the real count, the right slot varies
+{
+  const slots = new Set();
+  for (let i = 0; i < 300; i++) {
+    const rn = rfNewRun(), hq = rfMakeQuestion({ objects, run: rn, rng, names: ['highstakes'] });
+    assert.equal(hq.type, 'highstakes'); assert.equal(hq.answers.length, 4);
+    assert.equal(new Set(hq.answers.map(a => a.label)).size, 4, 'four different choices');
+    assert.equal(hq.values[hq.correct], hq.real); slots.add(hq.correct);
+    assert(hq.text.startsWith('How many'), hq.text);
+  }
+  assert.equal(slots.size, 4, 'the real answer lands in every slot');
+}
+
 console.log('Rapid Fire rules: ok');

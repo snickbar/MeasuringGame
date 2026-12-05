@@ -118,9 +118,12 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
       if (squeezed) cells.push(cell(), cell(), cell(), '<span class="rf-u rf-gapcell"><b>&#8942;</b></span>', cell());
       else { for (let i = 0; i < whole; i++) cells.push(cell()); if (frac > 0.005) cells.push(`<span class="rf-u rf-part">${pic(s[0])}</span>`); }
       // The claim is drawn as a dashed box, as tall as that many of the small objects, beside the real stack.
-      const claim = !squeezed && q.shown !== undefined && q.shown <= STRIP_MAX * 1.5 ? `<div class="rf-colw rf-claimw"><div class="rf-claim" data-n="${q.shown}"></div></div>` : '';
+      // High Stakes has no claim: the dashed box is the choice the player made, when it was wrong.
+      const guess = q.shown !== undefined ? { n: q.shown, text: `${rfFmtCount(q.shown)} was claimed (dashed)` }
+        : q.values && run.picked !== null && run.picked !== q.correct ? { n: q.values[run.picked], text: `You said ${rfFmtCount(q.values[run.picked])} (dashed)` } : null;
+      const claim = !squeezed && guess && guess.n <= STRIP_MAX * 1.5 ? `<div class="rf-colw rf-claimw"><div class="rf-claim" data-n="${guess.n}"></div></div>` : '';
       cols = `${claim}<div class="rf-colw"><div class="rf-stack" data-span="${squeezed ? 5 : n}">${cells.join('')}</div></div><div class="rf-colw">${pic(s[1])}</div>`;
-      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${q.shown !== undefined ? `<small>${rfFmtCount(q.shown)} was claimed (dashed)</small>` : ''}`;
+      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${guess ? `<small>${guess.text}</small>` : ''}`;
     }
     panel.innerHTML = `<div class="rf-cols${animate ? ' rf-wipe' : ''}">${cols}${animate ? '<i class="rf-edge"></i>' : ''}</div><div class="rf-big">${label}</div>`;
     fitPicture(panel, q, s);

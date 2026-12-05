@@ -6,6 +6,7 @@
 //  - A question is { type, text, objects:[left,right] (display order), answers:[{label}], correct:index, ... }.
 //  - A tap is the answer: there is no Lock it in. choice === null means the timer ran out.
 import { pickBiggerPair } from './which-bigger.mjs';
+import { hsMakeOptions } from './high-stakes.mjs';
 
 export const RF_START_SECONDS = 15;   // the most time any question gets (the first rounds)
 export const RF_FLOOR_SECONDS = 6;    // the least time a question ever gets
@@ -96,10 +97,28 @@ const TYPES = {
     if (kind === 'high') { shown = rfNiceCount(p.ratio * (1.2 + rng() * 0.6)); if (shown < real * 1.12) shown = rfNiceCount(real * 1.5); }
     return countQuestion('bluff', p, d => describe(p.unit, p.target), real, shown, [{ label: 'Too Low' }, { label: 'Correct' }, { label: 'Too High' }], ['low', 'correct', 'high'].indexOf(kind));
   },
+  // High Stakes: "How many pinecones tall is the height of a flamingo?" with 4 choices (1 real + 3 fakes, the game's own spacing rules).
+  highstakes({ objects, run, rng, describe = rfDescribeDefault }) {
+    const p = rfPickCountPair({ objects, run, rng });
+    if (!p) return null;
+    const real = rfNiceCount(p.ratio);
+    for (let tries = 0; tries < 20; tries++) {
+      const { options, realIdx } = hsMakeOptions(p.ratio, rng);
+      const values = options.map(rfNiceCount);
+      if (new Set(values).size !== values.length || values[realIdx] !== real) continue;
+      const d = describe(p.unit, p.target);
+      return {
+        type: 'highstakes', objects: [p.unit, p.target], answers: values.map(v => ({ label: rfFmtCount(v) })), correct: realIdx, values,
+        text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
+        ratio: p.ratio, real, used: [p.unit.id, p.target.id],
+      };
+    }
+    return null;
+  },
 };
 export const RF_TYPE_NAMES = Object.keys(TYPES);
 // The banner on the question box, so the kind of question is clear at a glance.
-export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff' };
+export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff', highstakes: 'High stakes' };
 
 // The type for the next question: random, but never the same type three times in a row when another exists.
 export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {
