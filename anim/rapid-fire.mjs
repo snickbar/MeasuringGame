@@ -1,5 +1,5 @@
-// Rapid Fire: a solo run of rapid tap questions. One life, a wrong answer or a timeout ends the run, and the mode
-// moves on by itself (no Next button). Decisions live in docs/new-game-ideas.md.
+// Rapid Fire: a solo run of rapid tap questions. A miss (wrong answer or timeout) is allowed, but a 3rd miss inside the
+// last 10 questions ends the run. The mode moves on by itself (no Next button). Decisions live in docs/new-game-ideas.md.
 //
 // This file holds the rules only (no screen), so they can be tested without a browser.
 //  - Every question type is in the mix from round 1, drawn at random.
@@ -18,7 +18,20 @@ export const RF_WIPE_MS = 400;        // the reveal picture wipes in from the bo
 // Seconds for a question: the full time for rounds 1 and 2, then one second less every two rounds, down to the floor (round 19 on).
 export const rfSeconds = (round) => Math.max(RF_FLOOR_SECONDS, RF_START_SECONDS - Math.floor((Math.max(1, round) - 1) / 2));
 
-export const rfNewRun = () => ({ seq: [], round: 1, passed: 0, used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
+// The run ends when more than RF_MAX_MISSES of the last RF_WINDOW questions were missed (2 misses in the last 10 is still alive).
+export const RF_WINDOW = 10;
+export const RF_MAX_MISSES = 2;
+
+// round = the number of the question being asked (it counts every question, right or wrong, so the timer keeps shrinking);
+// passed = questions answered right; history = one true/false per question answered, oldest first.
+export const rfNewRun = () => ({ seq: [], round: 1, passed: 0, history: [], used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
+
+// The results the meter shows: the last RF_WINDOW answers, newest first (so a new answer enters on the left and the rest shift right).
+export const rfRecent = (run) => run.history.slice(-RF_WINDOW).reverse();
+export const rfMissesIn = (run) => run.history.slice(-RF_WINDOW).filter((r) => !r).length;
+// How many more misses the run can take right now before it ends (0 = the next miss ends it).
+export const rfMissesLeft = (run) => Math.max(0, RF_MAX_MISSES - rfMissesIn(run));
+export const rfAsked = (run) => run.history.length;
 
 // ---- "how many" helpers (True/False now; Bluff, Ballpark, High Stakes and High/Low reuse them) ----
 // A count as the game says it: under 10 keeps one decimal, 10 to 99 is a whole number, 100 and up keeps two significant figures.
@@ -218,11 +231,14 @@ export function rfMakeQuestion({ objects, run, rng = Math.random, names = RF_TYP
 }
 
 // choice: the index tapped, or null when the timer ran out. Returns { ok, timedOut } and moves the run on.
+// A miss no longer ends the run by itself: only a 3rd miss inside the last 10 answers does (run.over).
 export function rfJudge(run, choice) {
   const timedOut = choice === null || choice === undefined;
   const ok = !timedOut && choice === run.q.correct;
   run.picked = timedOut ? null : choice; run.ok = ok;
-  if (ok) { run.passed++; run.round++; } else run.over = true;
+  run.history.push(ok); run.round++;
+  if (ok) run.passed++;
+  if (rfMissesIn(run) > RF_MAX_MISSES) run.over = true;
   return { ok, timedOut };
 }
 

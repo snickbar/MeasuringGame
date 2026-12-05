@@ -6,8 +6,8 @@ body:has(#rf-screen.active){overflow:hidden}
 #rf-content{flex:1;min-height:0;display:flex;flex-direction:column}
 #rf-content>.rf-play,#rf-content>.rf-card{flex:1;min-height:0}
 
-.rf-play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:66px 92px 128px minmax(0,1fr);gap:12px;padding-top:4px}
-@media (max-height:700px){.rf-play{grid-template-rows:56px 78px 104px minmax(0,1fr);gap:8px}.rf-q{font-size:19px}}
+.rf-play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:66px 22px 92px 128px minmax(0,1fr);gap:12px;padding-top:4px}
+@media (max-height:700px){.rf-play{grid-template-rows:56px 20px 78px 104px minmax(0,1fr);gap:8px}.rf-q{font-size:19px}}
 
 /* timer row: stopwatch (the rabbit goes here later), a thick draining bar with the round, and a big seconds circle */
 .rf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-right:42px}
@@ -18,6 +18,22 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-sec{width:60px;height:60px;border-radius:50%;background:var(--brand,#c17a54);color:#fff;border:4px solid #8f4f2f;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:34px;font-variant-numeric:tabular-nums}
 .rf-low .rf-sec{background:#b94a3d;border-color:#8c322a}
 .rf-low .rf-fill{background:linear-gradient(90deg,#d9803f,#b94a3d)}
+
+/* the meter: the last 10 answers, newest on the left, everything shifts right with each answer. Green = right, red = miss.
+   It sits in its own row so the question screen and the answer screen show it in the same place. */
+.rf-meter{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.rf-dots{display:flex;gap:5px;align-items:center;min-width:0}
+.rf-d{flex:none;width:15px;height:15px;border-radius:50%;box-sizing:border-box;background:rgba(90,74,58,.12);border:2px solid var(--line,#d9c8a6)}
+.rf-d.ok{background:#3d9a5b;border-color:#2a703f}
+.rf-d.bad{background:#d6493d;border-color:#9f2f26}
+.rf-left{flex:none;font-weight:900;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--text,#5a4a3a);white-space:nowrap}
+.rf-left b{font-size:15px;font-variant-numeric:tabular-nums}
+.rf-left.rf-last{color:#b94a3d}
+@keyframes rf-slide{from{transform:translateX(-20px)}to{transform:none}}
+@keyframes rf-pop{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:none}}
+.rf-dots.rf-shift .rf-d{animation:rf-slide .3s ease-out}
+.rf-dots.rf-shift .rf-d.rf-new{animation:rf-pop .35s ease-out}
+@media (prefers-reduced-motion:reduce){.rf-dots.rf-shift .rf-d,.rf-dots.rf-shift .rf-d.rf-new{animation:none}}
 
 /* question box: always this size, even for a short question */
 .rf-q{position:relative;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;padding:12px 14px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22px;line-height:1.2;color:var(--text,#5a4a3a);box-sizing:border-box}

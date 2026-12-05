@@ -45,10 +45,14 @@ server.listen(0,'127.0.0.1',async()=>{
   if(!await p.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')))fail(`${type} ${W}x${H}: Rapid Fire screen did not open`);
   await p.click('.rf-go');await p.waitForSelector('.rf-a',{timeout:3000});
   // question screen geometry
-  const q1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  const q1={top:await box(p,'.rf-top'),meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${type} ${W}x${H}: ${k} missing or empty`);
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
   if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
+  const mt=async()=>p.evaluate(()=>({dots:[...document.querySelectorAll('.rf-dots .rf-d')].map(e=>e.classList.contains('ok')?'ok':e.classList.contains('bad')?'bad':'empty').join(','),left:document.querySelector('.rf-left')?.textContent.trim(),last:document.querySelector('.rf-left')?.classList.contains('rf-last'),right:Math.round(document.querySelector('.rf-meter').getBoundingClientRect().right),kids:[...document.querySelectorAll('.rf-dots .rf-d')].map(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right<=innerWidth&&r.left>=0;}).every(Boolean)}));
+  const m0=await mt();
+  if(m0.dots!=='empty,empty,empty,empty,empty,empty,empty,empty,empty,empty'||m0.left!=='2 misses left')fail(`${type} ${W}x${H}: the meter should start empty with 2 misses left (${JSON.stringify(m0)})`);
+  if(!m0.kids||m0.right>W)fail(`${type} ${W}x${H}: the meter runs off the side of the screen`);
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
   const want=type==='bluff'||type==='orderup'?3:type==='highstakes'||type==='ballpark'||type==='highlow'?4:type==='orderup'?3:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
   if(btns.some(x=>x.h<62))fail(`${type} ${W}x${H}: an answer box is smaller than 62px tall`);
@@ -75,7 +79,9 @@ server.listen(0,'127.0.0.1',async()=>{
   // the reveal replaces the answer boxes; the question box and object boxes do not move
   await p.waitForSelector('.rf-verdict.ok',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no RIGHT verdict after a right answer`));
   await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-reveal.png'});
-  const r1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  const m1=await mt();
+  if(m1.dots!=='ok,empty,empty,empty,empty,empty,empty,empty,empty,empty'||m1.left!=='2 misses left')fail(`${type} ${W}x${H}: after a right answer the meter should show one green dot (${JSON.stringify(m1)})`);
+  const r1={top:await box(p,'.rf-top'),meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
   await p.waitForTimeout(100);
   const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),lab=r(document.querySelector('.rf-big')),stack=r(document.querySelector('.rf-stack')),slots=[...(stack?[stack]:[]),...document.querySelectorAll('.rf-cols > .rf-colw:not(:has(.rf-stack)) .rf-slot')].map(e=>e.getBoundingClientRect?e.getBoundingClientRect():e);const cl=document.querySelector('.rf-claim');return {pn,lab,slots,hasStack:!!stack,claim:cl?cl.getBoundingClientRect():null,claimN:cl?Number(cl.dataset.n):0,span:stack?Number(document.querySelector('.rf-stack').dataset.span):0};});
@@ -107,17 +113,31 @@ server.listen(0,'127.0.0.1',async()=>{
   if(await p.$('.rf-go,.rf-next,#rf-next'))fail(`${type} ${W}x${H}: a Next/Go button showed during the reveal`);
   // it moves on by itself to round 2 with no tap
   await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:8000}).catch(()=>fail(`${type} ${W}x${H}: did not move on to round 2 by itself`));
-  const q2={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  const q2={top:await box(p,'.rf-top'),meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${type} ${W}x${H}: ${k} is not in the same place and size in round 2`);
-  // a wrong answer ends the run and shows the run-over card by itself
-  const wrong=await p.evaluate(()=>{const q=window.__rf.rf().run.q;return q.type==='orderup'?q.sequence[2]:(q.correct+1)%q.answers.length;});
-  await p.dispatchEvent(`.rf-a[data-i="${wrong}"]`,'pointerdown',{bubbles:true});
-  await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));
-  await p.waitForSelector('.rf-score',{timeout:8000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared`));
-  if((await p.textContent('.rf-score b'))!=='1')fail(`${type} ${W}x${H}: rounds passed should be 1`);
-  if(W===390){await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});}
+  // a wrong answer is a miss, not the end: the meter shows a red dot at the left and the run goes on by itself
+  const wrongOf=()=>p.evaluate(()=>{const q=window.__rf.rf().run.q;return q.type==='orderup'?q.sequence[2]:(q.correct+1)%q.answers.length;});
+  const miss=async()=>{await p.dispatchEvent(`.rf-a[data-i="${await wrongOf()}"]`,'pointerdown',{bubbles:true});await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));};
+  await miss();
+  const m2=await mt();
+  if(m2.dots!=='bad,ok,empty,empty,empty,empty,empty,empty,empty,empty'||m2.left!=='1 miss left')fail(`${type} ${W}x${H}: after a miss the meter should show red then green with 1 miss left (${JSON.stringify(m2)})`);
+  const r2={meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  for(const k of Object.keys(r2))if(!same(q1[k],r2[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the miss reveal`);
+  await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 3'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: one miss ended the run (it should go on)`));
+  if(W===390){
+   // second miss: 0 misses left (shown in red), still going; third miss in the last 10: the run is over
+   await miss();
+   const m3=await mt();
+   if(m3.left!=='0 misses left'||!m3.last||m3.dots!=='bad,bad,ok,empty,empty,empty,empty,empty,empty,empty')fail(`${type} ${W}x${H}: after 2 misses the meter should say 0 misses left in red (${JSON.stringify(m3)})`);
+   await p.screenshot({path:'output/rapid-fire-'+type+'-meter-last.png'});
+   await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 4'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: two misses ended the run (it should go on)`));
+   await miss();
+   await p.waitForSelector('.rf-score',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared after the 3rd miss`));
+   if((await p.textContent('.rf-score b'))!=='1'||!/out of 4/.test(await p.textContent('.rf-score span')))fail(`${type} ${W}x${H}: run over should say 1 right out of 4`);
+   await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});
+  }
   await p.close();
  }
  if(errs.length)fail('page errors '+errs.join('; '));
- if(!process.exitCode)console.log('Rapid Fire screen: fixed layout, tap lights up, reveal in place, auto-advance and run over at '+sizes.length+' phone sizes.');
+ if(!process.exitCode)console.log('Rapid Fire screen: fixed layout, tap lights up, reveal in place, auto-advance, the miss meter and run over at '+sizes.length+' phone sizes.');
  await b.close();server.close();});

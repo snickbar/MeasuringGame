@@ -8,7 +8,7 @@
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
 import { standingSprite } from './rapid-fire-pose.mjs';
-import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
+import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfAsked, RF_WINDOW, RF_MAX_MISSES, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -22,8 +22,8 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     clearAll(); phase = 'intro'; root.dataset.rfPhase = 'intro';
     const best = getBest();
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Rapid Fire</h2>
-      <p class="rf-sub">${best ? `Your best: ${best} round${best === 1 ? '' : 's'}` : 'One life. Every question is a quick tap.'}</p>
-      <div class="rf-note">You start with ${rfSeconds(1)} seconds a question and get less the longer you last. One life: a wrong answer ends the run. It keeps moving by itself.</div>
+      <p class="rf-sub">${best ? `Your best: ${best} right` : 'Every question is a quick tap.'}</p>
+      <div class="rf-note">You start with ${rfSeconds(1)} seconds a question and get less the longer you last. A wrong answer or running out of time is a miss: miss more than ${RF_MAX_MISSES} of your last ${RF_WINDOW} and the run ends. It keeps moving by itself.</div>
       <button type="button" class="rf-btn rf-go" data-act="start">Go!</button></div>`;
   }
 
@@ -32,8 +32,24 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     root.dataset.rfPhase = 'play';
     root.innerHTML = `<div class="rf-play"><div class="rf-top"><div class="rf-clock" aria-hidden="true"></div>
       <div class="rf-bar"><i class="rf-fill"></i><span class="rf-round"></span></div><div class="rf-sec" role="timer"></div></div>
+      <div class="rf-meter" role="img"><span class="rf-dots"></span><span class="rf-left"></span></div>
       <div class="rf-q"></div><div class="rf-stage"></div><div class="rf-ans"></div></div>`;
+    drawMeter(false);
     nextQuestion();
+  }
+
+  // The meter: the last 10 answers (newest first) and how many misses the run can still take. Redrawn when an answer comes in,
+  // so the question screen and the answer screen both show the same thing.
+  function drawMeter(shift) {
+    const m = root.querySelector('.rf-meter'); if (!m) return;
+    const recent = rfRecent(run), left = rfMissesLeft(run);
+    const dots = m.querySelector('.rf-dots');
+    dots.classList.toggle('rf-shift', !!shift && !reduced());
+    dots.innerHTML = Array.from({ length: RF_WINDOW }, (_, i) => `<i class="rf-d${i < recent.length ? (recent[i] ? ' ok' : ' bad') : ''}${shift && i === 0 ? ' rf-new' : ''}"></i>`).join('');
+    const lab = m.querySelector('.rf-left');
+    lab.classList.toggle('rf-last', left === 0);
+    lab.innerHTML = `<b>${left}</b> ${left === 1 ? 'miss' : 'misses'} left`;
+    m.setAttribute('aria-label', `Last ${RF_WINDOW} answers: ${recent.filter(Boolean).length} right, ${rfMissesIn(run)} missed. ${left} ${left === 1 ? 'miss' : 'misses'} left.`);
   }
 
   function nextQuestion() {
@@ -92,6 +108,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     if (phase !== 'question') return;
     phase = 'judged'; clearInterval(loop); loop = 0;
     const { ok, timedOut } = rfJudge(run, choice);
+    drawMeter(true);
     if (run.q.type === 'orderup' && !ok && !timedOut) run.picked = choice;   // the wrong object that was tapped (rfJudge keeps a number choice)
     if (!timedOut && !ordered) { playSound('pick'); vibrate(15); }
     const ans = root.querySelector('.rf-ans');
@@ -196,7 +213,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const old = getBest(), score = run.passed, isBest = score > old;
     if (isBest) saveBest(score);
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Run over</h2>
-      <div class="rf-score"><b>${score}</b><span>${score === 1 ? 'round passed' : 'rounds passed'}</span></div>
+      <div class="rf-score"><b>${score}</b><span>right out of ${rfAsked(run)}</span></div>
       <p class="rf-sub">${isBest ? 'New best!' : `Your best: ${Math.max(old, score)}`}</p>
       <button type="button" class="rf-btn rf-go" data-act="start">Go again</button>
       <button type="button" class="rf-btn rf-alt" data-act="back">Back</button></div>`;

@@ -1,7 +1,8 @@
-// Rapid Fire rules: every type can appear from round 1, a wrong answer or a timeout ends the run, a right answer moves on,
+// Rapid Fire rules: every type can appear from round 1, a 3rd miss (wrong answer or timeout) in the last 10 ends the run, a right answer moves on,
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
+  rfRecent, rfMissesIn, rfMissesLeft, rfAsked,
   RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
@@ -20,17 +21,32 @@ let r = rfJudge(run, q.correct);
 assert.deepEqual(r, { ok: true, timedOut: false });
 assert.equal(run.passed, 1); assert.equal(run.round, 2); assert.equal(run.over, false);
 
-// 3. wrong answer ends the run (1 life)
+// 3. one wrong answer no longer ends the run; the question number still goes up (the timer keeps shrinking)
 rfMakeQuestion({ objects, run, rng });
 r = rfJudge(run, 1 - run.q.correct);
 assert.deepEqual(r, { ok: false, timedOut: false });
-assert.equal(run.over, true); assert.equal(run.passed, 1);
+assert.equal(run.over, false); assert.equal(run.passed, 1); assert.equal(run.round, 3); assert.deepEqual(run.history, [true, false]);
 
-// 4. a timeout ends the run too, and picks nothing
+// 4. a timeout is a miss too, and picks nothing
 run = rfNewRun(); rfMakeQuestion({ objects, run, rng });
 r = rfJudge(run, null);
 assert.deepEqual(r, { ok: false, timedOut: true });
-assert.equal(run.over, true); assert.equal(run.picked, null);
+assert.equal(run.over, false); assert.equal(run.picked, null); assert.equal(rfMissesLeft(run), 1);
+
+// 4b. the rolling window: 3 misses in the last 10 end the run, 2 do not, and old misses fall out of the window
+const play = (rn, results) => { for (const ok of results) { rfMakeQuestion({ objects, run: rn, rng, names: ['bigger'] }); rfJudge(rn, ok ? rn.q.correct : 1 - rn.q.correct); } return rn; };
+run = play(rfNewRun(), [false, false]); assert.equal(run.over, false); assert.equal(rfMissesLeft(run), 0, 'two misses: the next one ends it');
+run = play(rfNewRun(), [false, false, false]); assert.equal(run.over, true, 'three misses in a row end the run on question 3');
+run = play(rfNewRun(), [false, true, false, true, true, true, true, true, true, true]); assert.equal(run.over, false);
+play(run, [false]); assert.equal(run.over, false, 'the first miss is now 11 questions back, so it left the window');
+assert.equal(rfMissesIn(run), 2);
+run = play(rfNewRun(), [false, true, false, true, true, true, true, true, true, false]); assert.equal(run.over, true, 'a 3rd miss inside 10 questions ends it');
+// the meter list: newest first, at most 10
+run = play(rfNewRun(), [true, true, false, true]);
+assert.deepEqual(rfRecent(run), [true, false, true, true]);
+run = play(rfNewRun(), Array(12).fill(true)); assert.equal(rfRecent(run).length, 10); assert.equal(rfAsked(run), 12);
+run = play(rfNewRun(), [false, true, false, ...Array(9).fill(true)]);   // 12 answers: the first miss is out of the last 10
+assert.equal(run.over, false); assert.equal(rfMissesIn(run), 1); assert.equal(rfMissesLeft(run), 1, 'the oldest miss left the window, one miss to spare');
 
 // 5. every type is available from round 1 (the first question can be any type)
 const seen = new Set();
@@ -159,7 +175,7 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   let rn = rfNewRun(), oq = rfMakeQuestion({ objects, run: rn, rng, names: ['orderup'] });
   assert.equal(rfJudge(rn, ORDER_DONE).ok, true); assert.equal(rn.over, false);
   rn = rfNewRun(); oq = rfMakeQuestion({ objects, run: rn, rng, names: ['orderup'] });
-  assert.equal(rfJudge(rn, oq.sequence[2]).ok, false); assert.equal(rn.over, true);
+  assert.equal(rfJudge(rn, oq.sequence[2]).ok, false); assert.equal(rn.over, false); assert.equal(rn.history.length, 1);
 }
 
 console.log('Rapid Fire rules: ok');
