@@ -16,6 +16,7 @@
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
 import { standingSprite } from './rapid-fire-pose.mjs';
+import { createRabbit } from './rapid-fire-rabbit.mjs';
 import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfRightIn, rfAsked, rfCanForgive, rfForgive, RF_WINDOW, RF_MAX_MISSES, RF_FLOOR_SECONDS, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,9 +33,9 @@ export function rfFaceHtml(q) {
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
   getBest = () => 0, saveRun = () => {}, onSeen = () => {}, onContinue = null, renderContinue = null, renderOver = null, onOverShown = () => {}, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
-  let overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
+  let rabbit = null, overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
-  const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; };
+  const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; if (rabbit) { rabbit.destroy(); rabbit = null; } };
 
   function intro() {
     clearAll(); phase = 'intro'; root.dataset.rfPhase = 'intro';
@@ -57,10 +58,11 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   // The fixed play layout (also redrawn when a run goes on after the ad to continue).
   function mountPlay() {
     root.dataset.rfPhase = 'play';
-    root.innerHTML = `<div class="rf-play"><div class="rf-top"><div class="rf-clock" aria-hidden="true"></div>
+    root.innerHTML = `<div class="rf-play"><div class="rf-top"><div class="rf-rab" aria-hidden="true"></div>
       <div class="rf-bar"><i class="rf-fill"></i><span class="rf-round"></span></div><div class="rf-sec" role="timer"></div></div>
       <div class="rf-meter" role="img"><span class="rf-dots"></span><span class="rf-left"></span></div>
       <div class="rf-q"></div><div class="rf-stage"></div><div class="rf-ans"></div></div>`;
+    rabbit = createRabbit(root.querySelector('.rf-rab'), { reduced });
     drawMeter(false);
     nextQuestion();
   }
@@ -97,6 +99,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
       ? q.objects.map((o, i) => `<button type="button" class="wb-card rf-a rf-oa" data-i="${i}"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></button>`).join('')
       : q.answers.map((a, i) => `<button type="button" class="rf-a" data-i="${i}">${esc(a.label)}</button>`).join('');
     total = rfSeconds(run.round) * 1000; deadline = now() + total; lastTick = 0;
+    rabbit.idle();
     setClock(total);
     loop = setInterval(frame, 100);
   }
@@ -107,6 +110,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const sec = root.querySelector('.rf-sec');
     if (sec && sec.textContent !== String(s)) sec.textContent = String(s);
     root.querySelector('.rf-play')?.classList.toggle('rf-low', s <= 3);
+    if (rabbit && phase === 'question') rabbit.follow(s);
   }
 
   function frame() {
@@ -144,6 +148,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     if (run.q.type === 'orderup') ans.querySelectorAll('.rf-a').forEach((b) => { if (!b.classList.contains('rf-pick')) b.classList.add('rf-dim'); b.disabled = true; });
     else ans.querySelectorAll('.rf-a').forEach((b, i) => { b.classList.toggle('rf-pick', i === choice); b.classList.toggle('rf-dim', i !== choice); b.disabled = true; });
     root.querySelector('.rf-play').classList.remove('rf-low');
+    if (rabbit) rabbit.set(timedOut ? 'wince' : 'surprise');   // the answer is in; a timeout goes straight to the wince
     later(() => reveal(ok, timedOut), timedOut ? 0 : RF_LIGHT_MS);
   }
 
@@ -157,6 +162,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   function reveal(ok, timedOut) {
     phase = 'reveal'; root.dataset.rfPhase = 'reveal';
     const q = run.q;
+    if (rabbit) rabbit.set(ok ? 'cheer' : 'wince');
     playSound(ok ? 'roundwin' : 'error'); if (!ok) vibrate([20, 40, 20]);
     const said = run.picked === null || (q.type === 'orderup' && ok) ? '' : esc(q.answers[run.picked].label);
     const verdict = ok ? `<div class="rf-verdict ok">&#10004; RIGHT <small>${said ? 'you said ' + said : ''}</small></div>`

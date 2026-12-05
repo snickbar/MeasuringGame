@@ -1,6 +1,7 @@
 // Rapid Fire rules: every type can appear from round 1, a 3rd miss (wrong answer or timeout) in the last 10 ends the run, a right answer moves on,
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
+import { rfRabbitForSeconds, rfRabbitStandIn, RF_RABBIT_FRAMES, createRabbit } from '../anim/rapid-fire-rabbit.mjs';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
   rfRecent, rfMissesIn, rfMissesLeft, rfAsked, rfCanForgive, rfForgive,
   RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
@@ -49,6 +50,17 @@ assert.deepEqual(rfRecent(run), ['saved', false, true, false, true]); assert.equ
 assert.equal(rfCanForgive(run), false, 'once per run'); assert.equal(rfForgive(run), false);
 play(run, [false]); assert.equal(run.over, true, 'the next miss in the window ends it for good'); assert.equal(rfCanForgive(run), false);
 run = play(rfNewRun(), [true, true]); assert.equal(rfCanForgive(run), false, 'nothing to forgive while the run is still going');
+// the rabbit in the clock slot: calm, then worried at 5 seconds, then panic at 3; every frame has a stand-in picture
+assert.deepEqual([15, 6, 5, 4, 3, 1].map(rfRabbitForSeconds), ['calm', 'calm', 'worried', 'worried', 'panic', 'panic']);
+for (const f of RF_RABBIT_FRAMES) assert(/^<svg [\s\S]*<\/svg>$/.test(rfRabbitStandIn(f)), f + ' has a stand-in drawing');
+assert.equal(new Set(RF_RABBIT_FRAMES.map(rfRabbitStandIn)).size, RF_RABBIT_FRAMES.length, 'every frame looks different');
+{
+  const el = { dataset: {}, innerHTML: '' }, r = createRabbit(el, { reduced: () => true });
+  r.idle(); assert.equal(el.dataset.f, 'calm'); r.follow(15); assert.equal(r.frame, 'calm');
+  r.follow(5); assert.equal(r.frame, 'worried'); r.follow(2); assert.equal(r.frame, 'panic');
+  r.set('surprise'); assert.equal(el.dataset.f, 'surprise'); r.set('cheer'); assert.equal(r.frame, 'cheer');
+  r.idle(); assert.equal(r.frame, 'calm', 'a new question starts calm'); r.destroy();
+}
 // the meter list: newest first, at most 10
 run = play(rfNewRun(), [true, true, false, true]);
 assert.deepEqual(rfRecent(run), [true, false, true, true]);

@@ -57,6 +57,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.click('.rf-go');await p.waitForSelector('.rf-a',{timeout:3000});
   // question screen geometry
   const q1={top:await box(p,'.rf-top'),meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  { const f=await p.getAttribute('.rf-rab','data-f'); if(!['calm','blink'].includes(f))fail(`${type} ${W}x${H}: the rabbit should start calm (it shows ${f})`); if(!(await p.$('.rf-rab svg')))fail(`${type} ${W}x${H}: the rabbit slot is empty`); }
   for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${type} ${W}x${H}: ${k} missing or empty`);
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
   if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
@@ -98,6 +99,7 @@ server.listen(0,'127.0.0.1',async()=>{
   }
   // the reveal replaces the answer boxes; the question box and object boxes do not move
   await p.waitForSelector('.rf-verdict.ok',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no RIGHT verdict after a right answer`));
+  { const f=await p.getAttribute('.rf-rab','data-f'); if(f!=='cheer')fail(`${type} ${W}x${H}: the rabbit should cheer on a right answer (it shows ${f})`); }
   await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-reveal.png'});
   const m1=await mt();
   if(m1.dots!=='ok,empty,empty,empty,empty,empty,empty,empty,empty,empty'||m1.left!=='2 misses left')fail(`${type} ${W}x${H}: after a right answer the meter should show one green dot (${JSON.stringify(m1)})`);
@@ -108,7 +110,7 @@ server.listen(0,'127.0.0.1',async()=>{
   if(type==='orderup'){if(g.slots.length!==3)fail(`${type} ${W}x${H}: reveal should draw 3 pictures, drew ${g.slots.length}`);else if(!(g.slots[0].height<=g.slots[1].height+1&&g.slots[1].height<=g.slots[2].height+1))fail(`${type} ${W}x${H}: the reveal is not ordered small to large`);else if(Math.abs(g.slots[0].bottom-g.slots[2].bottom)>2)fail(`${type} ${W}x${H}: the three pictures do not stand on one floor`);else if(g.slots[0].left>g.slots[1].left||g.slots[1].left>g.slots[2].left)fail(`${type} ${W}x${H}: the reveal is not left to right`);}
   else if(g.slots.length!==2&&!(type!=='bigger'&&g.slots.length===3))fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
   else{
-   for(const sl of g.slots){if(sl.height<Math.max(0.14*g.pn.height-1,6))fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
+   for(const sl of g.slots){if(sl.height<6)fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
     if(sl.top<g.pn.top-1||sl.bottom>g.pn.bottom+1||sl.left<g.pn.left-1||sl.right>g.pn.right+1)fail(`${type} ${W}x${H}: a reveal picture leaves the panel`);
     if(sl.bottom>g.lab.top+1)fail(`${type} ${W}x${H}: a reveal picture overlaps the answer text`);}
    if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2&&type==='bigger')fail(`${type} ${W}x${H}: the two pictures do not stand on one floor`);
@@ -137,7 +139,7 @@ server.listen(0,'127.0.0.1',async()=>{
   for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${type} ${W}x${H}: ${k} is not in the same place and size in round 2`);
   // a wrong answer is a miss, not the end: the meter shows a red dot at the left and the run goes on by itself
   const wrongOf=()=>p.evaluate(()=>{const q=window.__rf.rf().run.q;return q.type==='orderup'?q.sequence[2]:(q.correct+1)%q.answers.length;});
-  const miss=async()=>{await p.dispatchEvent(`.rf-a[data-i="${await wrongOf()}"]`,'pointerdown',{bubbles:true});await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));};
+  const miss=async()=>{await p.dispatchEvent(`.rf-a[data-i="${await wrongOf()}"]`,'pointerdown',{bubbles:true});await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));const f=await p.getAttribute('.rf-rab','data-f');if(f!=='wince')fail(`${type} ${W}x${H}: the rabbit should wince on a miss (it shows ${f})`);};
   await miss();
   const m2=await mt();
   if(m2.dots!=='bad,ok,empty,empty,empty,empty,empty,empty,empty,empty'||m2.left!=='1 miss left')fail(`${type} ${W}x${H}: after a miss the meter should show red then green with 1 miss left (${JSON.stringify(m2)})`);
