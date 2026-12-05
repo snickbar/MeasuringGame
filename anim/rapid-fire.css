@@ -6,7 +6,7 @@ body:has(#rf-screen.active){overflow:hidden}
 #rf-content{flex:1;min-height:0;display:flex;flex-direction:column}
 #rf-content>.rf-play,#rf-content>.rf-card{flex:1;min-height:0}
 
-.rf-play{display:grid;grid-template-rows:66px 92px 128px minmax(0,1fr);gap:12px;padding-top:4px}
+.rf-play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:66px 92px 128px minmax(0,1fr);gap:12px;padding-top:4px}
 @media (max-height:700px){.rf-play{grid-template-rows:56px 78px 104px minmax(0,1fr);gap:8px}.rf-q{font-size:19px}.rf-obj img{height:56px}}
 
 /* timer row: stopwatch (the rabbit goes here later), a thick draining bar with the round, and a big seconds circle */
@@ -21,6 +21,9 @@ body:has(#rf-screen.active){overflow:hidden}
 
 /* question box: always this size, even for a short question */
 .rf-q{background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;padding:0 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22px;line-height:1.2;color:var(--text,#5a4a3a);box-sizing:border-box}
+
+/* a long claim gets a smaller size so the question box stays the same size */
+.rf-q[data-len="l"]{font-size:18px}.rf-q[data-len="xl"]{font-size:16px;line-height:1.15}
 
 /* object boxes: short, side by side */
 .rf-stage{display:flex;gap:10px;min-height:0}
@@ -55,6 +58,20 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-colpic.mine:not(.win) .rf-tag{background:#b94a3d}
 .rf-big{flex:none;text-align:center;font-weight:900;font-size:26px;line-height:1.1;color:var(--text,#5a4a3a);overflow-wrap:anywhere}
 .rf-big small{display:block;font-size:13px;color:var(--text-muted,#8a7a5a);font-weight:700}
+
+/* how-many reveal: the big object and a measuring strip of the small objects, to scale (fitMeasure sizes everything in px) */
+.rf-meas{align-items:center}
+.rf-mbox{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.rf-meas.v .rf-mbox{flex-direction:row-reverse;align-items:flex-end}
+.rf-mbig,.rf-ub{position:relative;display:block;flex:none;width:0;height:0}
+.rf-mbig img,.rf-ub img{position:absolute;left:50%;top:50%;max-width:none;object-fit:contain;display:block}
+.rf-strip{display:flex;flex:none;background:rgba(193,122,84,.12);border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(143,79,47,.45);width:0;height:0}
+.rf-strip.v{flex-direction:column-reverse}
+.rf-u{position:relative;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden;min-width:0;min-height:0}
+.rf-u+.rf-u{box-shadow:inset 1px 0 0 rgba(143,79,47,.3)}
+.rf-strip.v .rf-u+.rf-u{box-shadow:inset 0 -1px 0 rgba(143,79,47,.3)}
+.rf-part{background:repeating-linear-gradient(135deg,rgba(143,79,47,.12) 0 4px,transparent 4px 8px)}
+.rf-gap{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:18px;color:#8f4f2f}
 
 /* the wipe: the finished picture is already in place and is uncovered from the bottom to the top */
 @keyframes rfWipe{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}

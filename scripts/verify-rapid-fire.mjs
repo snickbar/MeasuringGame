@@ -1,7 +1,7 @@
 // Rapid Fire rules: every type can appear from round 1, a wrong answer or a timeout ends the run, a right answer moves on,
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
-import { rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
+import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
   RF_TYPE_NAMES, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
@@ -64,5 +64,23 @@ assert(RF_HOLD_WRONG_MS > RF_HOLD_RIGHT_MS);
 assert.equal(rfSeconds(1), RF_START_SECONDS); assert(RF_START_SECONDS <= 10);
 assert.equal(rfSecondsLeft(10000), 10); assert.equal(rfSecondsLeft(9001), 10); assert.equal(rfSecondsLeft(900), 1); assert.equal(rfSecondsLeft(0), 0);
 assert.equal(rfTickKind(5), 'normal'); assert.equal(rfTickKind(3), 'fast'); assert.equal(rfTickKind(1), 'fast');
+
+// 10. counts read like the game's: one decimal under 10, whole numbers to 99, two significant figures from 100
+assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); assert.equal(rfNiceCount(1234), 1200); assert.equal(rfFmtCount(1200), '1,200');
+
+// 11. True/False: the claim matches the truth, a false claim is clearly off, and the answer index is right
+{
+  let t = 0, f = 0;
+  for (let i = 0; i < 300; i++) {
+    const rn = rfNewRun(), tq = rfMakeQuestion({ objects, run: rn, rng, names: ['truefalse'] });
+    assert.equal(tq.type, 'truefalse'); assert.deepEqual(tq.answers.map(a => a.label), ['True', 'False']);
+    assert(tq.objects[0].mm < tq.objects[1].mm, 'the small object (the unit) is on the left, the big one on the right');
+    assert(tq.text.includes(rfFmtCount(tq.shown)), 'the claim shows the number');
+    if (tq.correct === 0) { t++; assert.equal(tq.shown, tq.real); } else { f++; assert(Math.abs(tq.shown / tq.real - 1) >= 0.2, 'a false claim is clearly off: ' + tq.shown + ' vs ' + tq.real); }
+    assert.equal(rfJudge(rn, tq.correct).ok, true);
+  }
+  assert(t > 90 && f > 90, 'about half the claims are true (' + t + ' true, ' + f + ' false)');
+  assert.equal(rfPickCountPair({ objects: [{ id: 'a', mm: 5 }], run: rfNewRun() }), null, 'no pair when there is only one object');
+}
 
 console.log('Rapid Fire rules: ok');

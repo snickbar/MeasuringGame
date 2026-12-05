@@ -18,6 +18,38 @@ export const rfSeconds = (round) => RF_START_SECONDS;
 
 export const rfNewRun = () => ({ round: 1, passed: 0, used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
 
+// ---- "how many" helpers (True/False now; Bluff, Ballpark, High Stakes and High/Low reuse them) ----
+// A count as the game says it: under 10 keeps one decimal, 10 to 99 is a whole number, 100 and up keeps two significant figures.
+export function rfNiceCount(n) {
+  if (n < 10) return Math.round(n * 10) / 10;
+  if (n < 100) return Math.round(n);
+  const mag = Math.pow(10, Math.floor(Math.log10(n)) - 1);
+  return Math.round(n / mag) * mag;
+}
+export const rfFmtCount = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 });
+
+// Two different-size objects whose ratio (big / small) is inside [min, max]. Objects not used yet in the run come first.
+export function rfPickCountPair({ objects, run, rng = Math.random, min = 2.5, max = 24 }) {
+  for (const [lo, hi, avoidUsed] of [[min, max, true], [min, max, false], [1.5, max * 8, false]]) {
+    for (let i = 0; i < 400; i++) {
+      const a = objects[Math.floor(rng() * objects.length)], b = objects[Math.floor(rng() * objects.length)];
+      if (!a || !b || a.id === b.id || a.mm === b.mm) continue;
+      const [unit, target] = a.mm < b.mm ? [a, b] : [b, a], ratio = target.mm / unit.mm;
+      if (ratio < lo || ratio > hi) continue;
+      if (avoidUsed && (run.used.has(unit.id) || run.used.has(target.id))) continue;
+      return { unit, target, ratio };
+    }
+  }
+  return null;
+}
+
+// The words for a "how many" claim about a target measured in units. The game passes its own describe() (it knows each
+// object's measurement: length, height, ...); this plain one is the fallback.
+export const rfDescribeDefault = (unit, target) => ({
+  noun: 'length', adjective: 'long', subject: 'a ' + target.name, unitPlural: unit.plural || unit.name + 's',
+  unitNote: '', targetNote: '', dimension: 'length',
+});
+
 // ---- question types ----
 // Each builder returns a question, or null if it cannot build one (the caller then tries another type).
 const TYPES = {
@@ -27,6 +59,25 @@ const TYPES = {
       type: 'bigger', text: 'Which is bigger?', objects: [p.left, p.right],
       answers: [{ label: p.left.name }, { label: p.right.name }], correct: p.left === p.bigger ? 0 : 1,
       ratio: p.ratio, kind: p.kind, used: [p.left.id, p.right.id],
+    };
+  },
+  // "True or false: the height of a giraffe is about 6 basketballs tall." Half the claims are true. A false claim is off by a
+  // clear factor (never close enough to argue about), so the true value only needs rounding to the game's nice count.
+  truefalse({ objects, run, rng, describe = rfDescribeDefault }) {
+    const p = rfPickCountPair({ objects, run, rng });
+    if (!p) return null;
+    const real = rfNiceCount(p.ratio), truth = rng() < 0.5;
+    let shown = real;
+    if (!truth) {
+      const f = 1.5 + rng() * 1.0;
+      shown = rfNiceCount(p.ratio / f >= 1.2 && rng() < 0.5 ? p.ratio / f : p.ratio * f);
+      if (Math.abs(shown / real - 1) < 0.2) shown = rfNiceCount(real * 2);
+    }
+    const d = describe(p.unit, p.target);
+    return {
+      type: 'truefalse', objects: [p.unit, p.target], answers: [{ label: 'True' }, { label: 'False' }], correct: truth ? 0 : 1,
+      text: `True or false: the ${d.noun} of ${d.subject}${d.targetNote} is about ${rfFmtCount(shown)} ${d.unitPlural}${d.unitNote} ${d.adjective}.`,
+      ratio: p.ratio, real, shown, used: [p.unit.id, p.target.id],
     };
   },
 };
@@ -41,12 +92,12 @@ export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {
   return list[Math.floor(rng() * list.length)];
 }
 
-export function rfMakeQuestion({ objects, run, rng = Math.random, names = RF_TYPE_NAMES }) {
+export function rfMakeQuestion({ objects, run, rng = Math.random, names = RF_TYPE_NAMES, describe }) {
   const tried = new Set();
   while (tried.size < names.length) {
     const type = rfPickType(run, rng, names.filter(n => !tried.has(n)));
     tried.add(type);
-    const q = TYPES[type]({ objects, run, rng });
+    const q = TYPES[type]({ objects, run, rng, describe });
     if (q) {
       run.recentTypes.push(type);
       (q.used || []).forEach(id => run.used.add(id));
@@ -71,7 +122,7 @@ export const rfHoldMs = (ok) => (ok ? RF_HOLD_RIGHT_MS : RF_HOLD_WRONG_MS);
 // How tall each object's picture is in the reveal, in % of the picture area, to scale but never vanishing:
 // the smaller object keeps at least 14% so it can still be seen next to a much bigger one.
 export function rfRevealHeights(q) {
-  if (q.type !== 'bigger') return q.objects.map(() => 100);
+  if (q.type !== 'bigger') return q.objects.map(() => 100);  // the measure types draw their own picture
   const small = Math.max(14, Math.min(88, 100 / Math.pow(q.ratio, 0.45)));
   return q.objects.map((_, i) => (i === q.correct ? 100 : Math.round(small)));
 }

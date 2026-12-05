@@ -14457,8 +14457,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }));
 
   // ==================== Rapid Fire: a solo run of rapid tap questions (rules in anim/rapid-fire.mjs, screen in anim/rapid-fire-ui.mjs) ====================
-  // Hidden from the Solo hub until every question type is in: add ?rf=1 to the address (or set localStorage mg_rf_preview to "1") to try it early.
-  const RF_PREVIEW = new URLSearchParams(location.search).get("rf") === "1" || localStorage.getItem("mg_rf_preview") === "1";
+  // Always on the Solo hub (only the owner and a few friends are testing). Add ?rftype=truefalse (a comma list of types) to the address to practise one type.
   const rfContentEl = document.getElementById("rf-content");
   const rfBestKey = () => "mg_rf_best_" + deviceId;
   const rfBest = () => { try { return Number(localStorage.getItem(rfBestKey())) || 0; } catch (e) { return 0; } };
@@ -14476,11 +14475,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       src.connect(gain); gain.connect(ctx.destination); src.start();
     } catch (e) { /* sound is never worth breaking a question */ }
   }
+  // The words for a how-many claim, from the same measurement details the other modes use ("the height of a giraffe", "basketballs tall").
+  function rfDescribe(unit, target) {
+    const um = unit.measurement || { dimension: "length" }, tm = target.measurement || { dimension: "length" };
+    const type = MEASUREMENT_TYPES[tm.dimension] || MEASUREMENT_TYPES.length, unitType = MEASUREMENT_TYPES[um.dimension] || MEASUREMENT_TYPES.length;
+    const article = MEASUREMENT_DEFINITE_IDS.has(target.id) ? "the" : articleFor(target);
+    return { noun: type.noun, adjective: unitType.adjective, subject: tm.subject || [article, target.name].filter(Boolean).join(" "),
+      unitPlural: unit.plural || unit.name, unitNote: um.qualifier ? ` (${um.qualifier})` : "", targetNote: tm.qualifier ? ` (${tm.qualifier})` : "", dimension: tm.dimension };
+  }
   let rf = null;
   function rfMeasureTop() { rfScreenEl.style.setProperty("--rf-top", `${document.getElementById("app-toolbar").getBoundingClientRect().bottom}px`); }
   function rfLeave() { if (rf) rf.stop(); closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub(); }
   function openRapidFire() {
-    if (!rf) rf = createRapidFire({ root: rfContentEl, objects: OBJECTS, tick: rfTick, playSound, vibrate, reduced: prefersReducedMotion,
+    if (!rf) rf = createRapidFire({ root: rfContentEl, objects: OBJECTS, describe: rfDescribe, types: (new URLSearchParams(location.search).get("rftype") || "").split(",").filter(Boolean), tick: rfTick, playSound, vibrate, reduced: prefersReducedMotion,
       getBest: rfBest, saveBest: (n) => { try { localStorage.setItem(rfBestKey(), String(n)); } catch (e) {} }, onBack: rfLeave });
     const fromHub = soloScreenEl.classList.contains("active");
     rfMeasureTop(); rf.open();
@@ -14517,7 +14524,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${card("sh-monthly", monthlyIcon(), "Monthly Challenge", monthlySub(), { hot: !monthlyPlayed(), dot: !monthlyPlayed(), banner: "icons/banner-monthly.webp", mascot: "monthly" })}
       ${card("sh-worlds", "items/hot-air-balloon.webp", "Worlds", savedW ? `Saved &middot; ${escapeHtml(WORLDS[savedW.wi].name)}, Level ${savedW.level}` : `${worldTotalStars()} / ${WORLDS.length * WORLD_LEVELS * 3} stars`, { banner: "icons/banner-worlds.webp", saved: !!savedW, mascot: "worlds" })}
       ${card("sh-survival", "items/t-rex.webp", "Survival", savedS ? `Saved &middot; ${savedS.survived} round${savedS.survived === 1 ? "" : "s"} survived` : survivalSub(), { banner: "icons/banner-survival.webp", saved: !!savedS, mascot: "survival" })}
-      ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}${RF_PREVIEW ? card("sh-rf", "icons/ui-stopwatch.webp", "Rapid Fire", rfSub(), { banner: "icons/banner-blank-blue.webp", icon: true }) : ""}`;
+      ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}${card("sh-rf", "icons/ui-stopwatch.webp", "Rapid Fire", rfSub(), { banner: "icons/banner-blank-blue.webp", icon: true })}`;
   }
   function openSolo() {
     renderSoloHub();

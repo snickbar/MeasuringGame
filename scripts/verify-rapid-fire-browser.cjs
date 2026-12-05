@@ -36,49 +36,60 @@ server.listen(0,'127.0.0.1',async()=>{
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const box=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};},sel);
  const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
- for(const [W,H] of sizes){
+ for(const type of ['bigger','truefalse'])for(const [W,H] of sizes){
   const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>errs.push(String(e)));
-  await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1');await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
+  await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
   await p.evaluate(()=>window.__rf.openSolo());await p.waitForTimeout(400);
-  if(!(await box(p,'#sh-rf')))fail(`${W}x${H}: no Rapid Fire card on the Solo hub with ?rf=1`);
+  if(!(await box(p,'#sh-rf')))fail(`${type} ${W}x${H}: no Rapid Fire card on the Solo hub with ?rf=1`);
   await p.click('#sh-rf');await p.waitForTimeout(500);
-  if(!await p.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')))fail(`${W}x${H}: Rapid Fire screen did not open`);
+  if(!await p.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')))fail(`${type} ${W}x${H}: Rapid Fire screen did not open`);
   await p.click('.rf-go');await p.waitForSelector('.rf-a',{timeout:3000});
   // question screen geometry
   const q1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
-  for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${W}x${H}: ${k} missing or empty`);
-  if(q1.ans.y+q1.ans.h>H)fail(`${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
-  if(q1.ans.h<150)fail(`${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
+  for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${type} ${W}x${H}: ${k} missing or empty`);
+  if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
+  if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
-  if(btns.length!==2)fail(`${W}x${H}: expected 2 answer boxes, got ${btns.length}`);
-  if(btns.some(x=>x.h<70))fail(`${W}x${H}: an answer box is smaller than 70px tall`);
+  if(btns.length!==2)fail(`${type} ${W}x${H}: expected 2 answer boxes, got ${btns.length}`);
+  if(btns.some(x=>x.h<70))fail(`${type} ${W}x${H}: an answer box is smaller than 70px tall`);
   // seconds circle starts at 10
-  if((await p.textContent('.rf-sec'))!=='10')fail(`${W}x${H}: timer does not start at 10`);
+  if((await p.textContent('.rf-sec'))!=='10')fail(`${type} ${W}x${H}: timer does not start at 10`);
   // tap the right answer: it lights up at once, the others fade
-  if(W===390)await p.screenshot({path:'output/rapid-fire-question.png'});
+  if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-question.png'});
   const correct=await p.evaluate(()=>window.__rf.rf().run.q.correct);
   await p.dispatchEvent(`.rf-a[data-i="${correct}"]`,'pointerdown',{bubbles:true});
-  if(W===390)await p.screenshot({path:'output/rapid-fire-tapped.png'});
+  if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-tapped.png'});
   const lit=await p.evaluate(c=>[...document.querySelectorAll('.rf-a')].map((e,i)=>e.classList.contains('rf-pick')===(i===c)&&e.classList.contains('rf-dim')===(i!==c)),correct);
-  if(!lit.every(Boolean))fail(`${W}x${H}: the tapped answer did not light up and dim the other`);
+  if(!lit.every(Boolean))fail(`${type} ${W}x${H}: the tapped answer did not light up and dim the other`);
   // the reveal replaces the answer boxes; the question box and object boxes do not move
-  await p.waitForSelector('.rf-verdict.ok',{timeout:2000}).catch(()=>fail(`${W}x${H}: no RIGHT verdict after a right answer`));
-  await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-reveal.png'});
+  await p.waitForSelector('.rf-verdict.ok',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no RIGHT verdict after a right answer`));
+  await p.waitForTimeout(700);if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-reveal.png'});
   const r1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
-  for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
-  if(!await p.$('.rf-colpic.win img'))fail(`${W}x${H}: reveal has no picture of the bigger object`);
-  if(await p.$('.rf-go,.rf-next,#rf-next'))fail(`${W}x${H}: a Next/Go button showed during the reveal`);
+  for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
+  if(type==='bigger'&&!await p.$('.rf-colpic.win img'))fail(`${type} ${W}x${H}: reveal has no picture of the bigger object`);
+  if(type==='truefalse'){
+   await p.waitForTimeout(100);
+   const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),big=r(document.querySelector('.rf-mbig')),st=r(document.querySelector('.rf-strip')),lab=r(document.querySelector('.rf-big'));return {pn,big,st,lab};});
+   if(!g.big||!g.st)fail(`${type} ${W}x${H}: reveal has no big picture or measuring strip`);
+   else{
+    if(g.big.width<20||g.big.height<20)fail(`${type} ${W}x${H}: the big picture is tiny (${Math.round(g.big.width)}x${Math.round(g.big.height)})`);
+    if(g.big.top<g.pn.top-1||g.st.bottom>g.pn.bottom+1||g.big.right>g.pn.right+1)fail(`${type} ${W}x${H}: the picture or strip leaves the panel`);
+    if(g.st.bottom>g.lab.top+1&&g.st.right>g.lab.left&&g.st.left<g.lab.right)fail(`${type} ${W}x${H}: the strip overlaps the answer text`);
+   }
+   if(W===390)await p.screenshot({path:'output/rapid-fire-'+type+'-tf-reveal.png'});
+  }
+  if(await p.$('.rf-go,.rf-next,#rf-next'))fail(`${type} ${W}x${H}: a Next/Go button showed during the reveal`);
   // it moves on by itself to round 2 with no tap
-  await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:4000}).catch(()=>fail(`${W}x${H}: did not move on to round 2 by itself`));
+  await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: did not move on to round 2 by itself`));
   const q2={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
-  for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${W}x${H}: ${k} is not in the same place and size in round 2`);
+  for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${type} ${W}x${H}: ${k} is not in the same place and size in round 2`);
   // a wrong answer ends the run and shows the run-over card by itself
   const wrong=await p.evaluate(()=>1-window.__rf.rf().run.q.correct);
   await p.dispatchEvent(`.rf-a[data-i="${wrong}"]`,'pointerdown',{bubbles:true});
-  await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${W}x${H}: no NOT QUITE verdict after a wrong answer`));
-  await p.waitForSelector('.rf-score',{timeout:5000}).catch(()=>fail(`${W}x${H}: the run-over card never appeared`));
-  if((await p.textContent('.rf-score b'))!=='1')fail(`${W}x${H}: rounds passed should be 1`);
-  if(W===390){await p.screenshot({path:'output/rapid-fire-run-over.png'});}
+  await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));
+  await p.waitForSelector('.rf-score',{timeout:5000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared`));
+  if((await p.textContent('.rf-score b'))!=='1')fail(`${type} ${W}x${H}: rounds passed should be 1`);
+  if(W===390){await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});}
   await p.close();
  }
  if(errs.length)fail('page errors '+errs.join('; '));
