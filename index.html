@@ -13497,11 +13497,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function isInLobby() { return lobbyScreenEl.classList.contains("active"); }
   // The game is over once results are showing; leaving then needs no "are you sure".
   function isGameOver() { return roomGameFinished(roomState); }
+  const RF_LEAVE_TEXT = "Rapid Fire can't be paused or resumed. Leaving ends this run and counts the score you have so far.";
   function activeSoloRun() {
     const runs = [
       [worldsScreenEl, wl, worldStop], [dailyScreenEl, daily, dailyStop],
       [monthlyScreenEl, mo, monthlyStop], [survivalScreenEl, sv, survivalStop],
       [wbScreenEl, wb, wbStop],
+      [rfScreenEl, rf && { phase: ["question", "reveal", "offer"].includes(rf.phase) ? "question" : rf.phase }, () => rf && rf.stop()],   // Rapid Fire never saves a run to resume: leaving ends it
     ];
     return runs.find(([screen, state]) => screen.classList.contains("active") && ["question", "reveal", "result"].includes(state?.phase));
   }
@@ -13510,7 +13512,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!run) return false;
     pendingNavAction = () => { run[2](); action(); };
     const replayingDaily = run[0] === dailyScreenEl && daily.replay;
-    openExitConfirm("navFromSolo", "Leave for now?", replayingDaily ? "Leaving ends this practice replay. Your official Daily score is still saved." : "Your progress is saved, so you can pick this up again later. Are you sure you want to leave?", "Leave", "Keep playing");
+    openExitConfirm("navFromSolo", "Leave for now?", replayingDaily ? "Leaving ends this practice replay. Your official Daily score is still saved." : run[0] === rfScreenEl ? RF_LEAVE_TEXT : "Your progress is saved, so you can pick this up again later. Are you sure you want to leave?", "Leave", "Keep playing");
     return true;
   }
   function guardGameBack(action) {
@@ -13762,7 +13764,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const run = activeSoloRun();
     if (run) {
       pendingNavAction = () => run[2]();
-      openExitConfirm("navFromSolo", "Exit the game?", "Your progress is saved, so you can pick this up again later. Are you sure you want to exit?", "Exit", "Keep playing");
+      openExitConfirm("navFromSolo", "Exit the game?", run[0] === rfScreenEl ? RF_LEAVE_TEXT : "Your progress is saved, so you can pick this up again later. Are you sure you want to exit?", "Exit", "Keep playing");
       exitAppAfterLeave = true; return;
     }
     if (isInActiveGame()) {
@@ -14494,6 +14496,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       for (let i = 0; i < list.length; i += 2) careerLedger.save({ kind: "discovery", key: "rfseen_" + runId + "_" + i, mode: "rapidfire", session: runId, t: Date.now(), u: list[i], g: list[i + 1] });
     } catch (e) { /* never break a question */ }
   }
+  // The worldwide board of best runs (top 50, like Survival's), on the intro and the end screen.
+  const rfBoardHtml = () => `<h3 class="cs-h">Best runs worldwide</h3><div class="dc-card rf-board" id="rf-board">${skelRows(4)}</div>`;
+  async function rfLoadBoard() {
+    const host0 = document.getElementById("rf-board");
+    if (!host0) return;
+    if (isOffline()) { host0.textContent = "Leaderboard needs a connection."; return; }
+    let rows = null;
+    try {
+      const snap = await get(query(ref(db, "rapidfire"), orderByChild("s"), limitToLast(50)));
+      rows = [];
+      snap.forEach((c) => { const v = c.val(); if (v && typeof v.s === "number") rows.push({ id: c.key, n: safeDisplayName(String(v.n || "Player").slice(0, 12)), s: v.s }); });
+      rows.sort((x, y) => y.s - x.s);
+    } catch (e) { rows = null; }
+    const host = document.getElementById("rf-board");
+    if (!host || !rf) return;
+    if (!rows) { host.innerHTML = emptyHtml("icons/shop-host-crown.webp", "Can't reach the leaderboard", "Check your connection and try again later."); return; }
+    if (!rows.length) { host.innerHTML = emptyHtml("icons/shop-host-crown.webp", "No scores yet", "Be the first on the board!"); return; }
+    const medal = (n) => (n >= 1 && n <= 3 ? `<span class="medal ${["gold", "silver", "bronze"][n - 1]}" style="display:inline-block;width:24px;height:24px;vertical-align:middle"></span>` : String(n));
+    const html = rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(r.n)}</span><span class="dc-lb-score">${r.s}</span></div>`).join("");
+    host.innerHTML = html;
+    const mineHtml = await boardMyRankHtml("rapidfire", rows, (v) => v);
+    if (mineHtml && document.getElementById("rf-board") === host && rf) host.innerHTML = html + mineHtml;
+  }
   // The last five runs, newest first, like Survival's "Recent runs": the score, a bar against your best, and the accuracy.
   function rfRecentHtml() {
     const d = rfData();
@@ -14523,6 +14548,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card rf-earn"><img src="icons/coin-v2.webp" alt="" draggable="false"><div><div class="dc-big">Earn coins</div><div class="dc-note">1 coin for every 2 right answers, rounded up.</div></div></div>
       <div class="cozy-panel rf-records"><div class="cs-tiles">${statTile(rfBest(), "Best run")}${statTile(d.runs, "Runs finished")}${statTile(d.asked ? Math.round(100 * d.right / d.asked) + "%" : "—", "Average accuracy")}</div>${rfRecentHtml()}</div>
       ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}
+      ${rfBoardHtml()}
       <div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn rf-go" id="rf-start" data-act="start" data-fit-single-line="true">Start</button></div>`;
   }
   // The run-over screen, from the same pieces as Which Is Bigger: big score, coins earned, the ad bar (double the coins), Play again, Share, high scores.
@@ -14539,10 +14565,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </div>
       ${p.gain ? `<div class="wb-coins"><img src="icons/coin-v2.webp" alt="" draggable="false"><b id="rf-coin-n">+${p.gain}</b><span>coins<br>earned</span></div>` : ""}</div>
       <div class="dc-card sv-rank rf-rank" id="rf-rank" hidden></div>
-      ${adBarSlot("rapidfire", "rf-finish")}
-      <button type="button" class="dc-btn" data-act="start">Play again</button>
-      <button type="button" class="dc-btn dc-alt" data-act="share" id="rf-share">Share my score</button>
-      ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}`;
+      <div class="rf-over-actions"><button type="button" class="dc-btn rf-again" data-act="start">Play again</button>
+        <button type="button" class="dc-btn dc-alt rf-share" data-act="share" id="rf-share">Share my score</button></div>
+      ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}
+      ${rfBoardHtml()}
+      ${adBarSlot("rapidfire", "rf-finish")}`;
   }
   // The offer after the third miss: watch an ad and that miss is forgiven (once per run). Supporters skip the ad.
   function rfContinueHtml(p) {
@@ -14564,6 +14591,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function rfOverShown(root, info) {
     clearInterval(rfCoinTimer);
     void rfShowRank(info);
+    setTimeout(() => { if (rf && rf.phase === "over") void rfLoadBoard(); }, 500);   // a moment for this run's own score to land on the board
     if (info.score > 0) soloFlair(root.querySelector(".rf-hero"), 900);
     const n = root.querySelector("#rf-coin-n");
     if (!n || !rfLast || !rfLast.gain || rfLast.coinsCounted || prefersReducedMotion()) return;
@@ -14635,13 +14663,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function rfLeave() { if (rf) rf.stop(); closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub(); }
   function openRapidFire() {
     if (!rf) rf = createRapidFire({ root: rfContentEl, objects: OBJECTS, describe: rfDescribe, types: (new URLSearchParams(location.search).get("rftype") || "").split(",").filter(Boolean), tick: rfTick, playSound, vibrate, reduced: prefersReducedMotion,
-      getBest: rfBest, saveRun: rfSaveRun, onSeen: rfSeen, onContinue: adOrPass, renderContinue: rfContinueHtml, renderIntro: rfIntroHtml, renderOver: rfOverHtml, onOverShown: rfOverShown, onAct: rfAct, onBack: rfLeave });
+      getBest: rfBest, saveRun: rfSaveRun, onSeen: rfSeen, onContinue: adOrPass, renderContinue: rfContinueHtml, renderIntro: rfIntroHtml, renderOver: rfOverHtml, onOverShown: rfOverShown, onIntroShown: () => void rfLoadBoard(), onAct: rfAct, onBack: rfLeave });
     const fromHub = soloScreenEl.classList.contains("active");
     rfMeasureTop(); rf.open();
     openOverlay(rfScreenEl);
     if (fromHub) overlayReturnScreen = soloScreenEl;
   }
   window.addEventListener("resize", () => { if (rfScreenEl.classList.contains("active")) rfMeasureTop(); });
+  // However the screen is left (a button the warning does not cover, the app navigating away), a run in progress ends: the clock never keeps ticking behind another screen.
+  new MutationObserver(() => { if (!rfScreenEl.classList.contains("active") && rf && ["question", "reveal", "offer"].includes(rf.phase)) rf.stop(); }).observe(rfScreenEl, { attributes: true, attributeFilter: ["class"] });
   rfContentEl.addEventListener("click", (e) => { if (e.target.closest("#rf-finish") && rf) rf.open(); });
   document.getElementById("rf-close-btn").addEventListener("click", guardGameBack(rfLeave));
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { rfRabbitForSeconds, rfRabbitStandIn, RF_RABBIT_FRAMES, createRabbit, RF_BODY_FRAMES, rfRabbitBodyStandIn, RF_BODY_PLAYS, rfEndMood, createBodyRabbit } from '../anim/rapid-fire-rabbit.mjs';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
   rfRecent, rfMissesIn, rfMissesLeft, rfAsked, rfCanForgive, rfForgive,
-  RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
+  RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS, rfChoicesFor } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
 let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -149,11 +149,11 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   assert.equal(seenKinds.size, 3, 'all three answers come up');
 }
 
-// 13. High Stakes: 4 distinct choices, exactly one is the real count, the right slot varies
+// 13. High Stakes (from round 11, four choices): 4 distinct choices, exactly one is the real count, the right slot varies
 {
   const slots = new Set();
   for (let i = 0; i < 300; i++) {
-    const rn = rfNewRun(), hq = rfMakeQuestion({ objects, run: rn, rng, names: ['highstakes'] });
+    const rn = Object.assign(rfNewRun(), { round: 11 }), hq = rfMakeQuestion({ objects, run: rn, rng, names: ['highstakes'] });
     assert.equal(hq.type, 'highstakes'); assert.equal(hq.answers.length, 4);
     assert.equal(new Set(hq.answers.map(a => a.label)).size, 4, 'four different choices');
     assert.equal(hq.values[hq.correct], hq.real); slots.add(hq.correct);
@@ -167,7 +167,7 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   const hit = new Set();
   const big = Array.from({ length: 80 }, (_, i) => ({ id: 'b' + i, name: 'B ' + i, mm: Math.round(5 * Math.pow(1.22, i)), image: 'x.webp' }));
   for (let i = 0; i < 400; i++) {
-    const rn = rfNewRun(), bq = rfMakeQuestion({ objects: big, run: rn, rng, names: ['ballpark'] });
+    const rn = Object.assign(rfNewRun(), { round: 11 }), bq = rfMakeQuestion({ objects: big, run: rn, rng, names: ['ballpark'] });
     assert.equal(bq.answers.length, 4); assert.equal(bq.answers[0].label, RF_BUCKETS[0]);
     const r = bq.real, want = r < 10 ? 0 : r < 100 ? 1 : r < 1000 ? 2 : 3;
     assert.equal(bq.correct, want, 'bucket for ' + r); hit.add(bq.correct);
@@ -180,7 +180,7 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
 {
   const dirs = new Set(), slots = new Set();
   for (let i = 0; i < 400; i++) {
-    const rn = rfNewRun(), hq = rfMakeQuestion({ objects, run: rn, rng, names: ['highlow'] });
+    const rn = Object.assign(rfNewRun(), { round: 11 }), hq = rfMakeQuestion({ objects, run: rn, rng, names: ['highlow'] });
     assert.equal(hq.answers.length, 4); assert.equal(new Set(hq.values).size, 4);
     assert(!hq.values.includes(hq.real), 'no choice equals the answer');
     const high = hq.direction === 'high'; dirs.add(hq.direction); slots.add(hq.correct);
@@ -235,4 +235,19 @@ console.log('Rapid Fire rules: ok');
   const text = t.slides.map((x) => x.text + ' ' + x.head).join(' ');
   assert(new RegExp('start with ' + rfSeconds(1) + ' seconds').test(text) && new RegExp('down to ' + RF_FLOOR_SECONDS).test(text), 'the tutorial states the real timer');
   assert(/Miss 3 in 10/.test(text) && /miss 2 in any 10/.test(text), 'the tutorial states the real miss rule');
+}
+
+// The number of choices ramps up: 2, then 3 (round 5), then 4 (round 11), for High Stakes, Ballpark and High or low
+{
+  assert.deepEqual([1, 4, 5, 10, 11, 30].map(rfChoicesFor), [2, 2, 3, 3, 4, 4]);
+  const big = Array.from({ length: 80 }, (_, i) => ({ id: 'b' + i, name: 'B ' + i, mm: Math.round(5 * Math.pow(1.22, i)), image: 'x.webp' }));
+  for (const [round, n] of [[1, 2], [4, 2], [5, 3], [10, 3], [11, 4]]) for (const type of ['highstakes', 'ballpark', 'highlow']) for (let i = 0; i < 120; i++) {
+    const q = rfMakeQuestion({ objects: type === 'ballpark' ? big : objects, run: Object.assign(rfNewRun(), { round }), rng, names: [type] });
+    assert.equal(q.answers.length, n, `${type} at round ${round} shows ${n} choices`);
+    assert.equal(new Set(q.answers.map(a => a.label)).size, n, 'all different');
+    assert(q.correct >= 0 && q.correct < n, 'the right answer is among them');
+    if (type === 'highstakes') assert.equal(q.values[q.correct], q.real);
+    if (type === 'ballpark') { const r = q.real, want = r < 10 ? 0 : r < 100 ? 1 : r < 1000 ? 2 : 3; assert.equal(q.answers[q.correct].label, RF_BUCKETS[want]); assert.deepEqual(q.answers.map(a => RF_BUCKETS.indexOf(a.label)), [...q.answers.map(a => RF_BUCKETS.indexOf(a.label))].sort((a, b) => a - b), 'buckets stay in order'); }
+    if (type === 'highlow') { const high = q.direction === 'high', ok = q.values.filter(v => (high ? v > q.real : v < q.real)); assert(ok.length >= 1 && ok.length < n + 0.5); assert.equal(q.values[q.correct], high ? Math.min(...ok) : Math.max(...ok)); }
+  }
 }

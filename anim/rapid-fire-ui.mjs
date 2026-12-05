@@ -10,6 +10,7 @@
 //   renderOver({ score, asked, best, isBest, ...saveRun's result }): the end screen's html (buttons use data-act: start, intro, back, share).
 //   onContinue(): the ad to continue. When it is given, the run's last miss is offered for forgiveness (once per run) before the end screen;
 //     it returns a promise that is true when the ad was watched.  renderContinue({ score, asked }): the offer screen's html (buttons: data-act continue, finish).
+//   onIntroShown(root): called right after the intro is drawn (the leaderboard loads here).
 //   onOverShown(root, info): called right after the end screen is drawn (coin count-up, flair).  onAct(name, info): any other data-act (share).
 //   renderIntro({ best, startSeconds, floorSeconds, window, maxMisses }): returns the intro screen's html (its Start button needs data-act="start").
 //   types: limit the mix to these question types (for testing and previews); omit for every type.
@@ -32,7 +33,7 @@ export function rfFaceHtml(q) {
 }
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
-  getBest = () => 0, saveRun = () => {}, onSeen = () => {}, onContinue = null, renderContinue = null, renderOver = null, onOverShown = () => {}, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
+  getBest = () => 0, saveRun = () => {}, onSeen = () => {}, onContinue = null, renderContinue = null, renderOver = null, onOverShown = () => {}, onIntroShown = null, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
   rfPreloadRabbit();
   let rabbit = null, bodyRabbit = null, overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
@@ -49,6 +50,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     if (renderIntro) {   // the app's own intro (title, rules, records, Start) built from the same pieces as the other solo modes
       root.innerHTML = `<div class="rf-intro">${renderIntro({ best, startSeconds: rfSeconds(1), floorSeconds: RF_FLOOR_SECONDS, window: RF_WINDOW, maxMisses: RF_MAX_MISSES })}</div>`;
       mountBody();
+      if (onIntroShown) { try { onIntroShown(root); } catch (e) { /* the intro still works */ } }
       return;
     }
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Rapid Fire</h2>
@@ -228,8 +230,14 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     if (q.type === 'bigger') {
       const pct = rfRevealHeights(q), widthUnits = pct.reduce((t, p, i) => t + p * asp[i] / 100, 0);
       const room = run && run.picked === q.correct ? 26 : 8;   // room above the biggest object for the YOUR PICK tag when it is the pick
-      const h0 = Math.min(H - room * 2, (W - GAP) / Math.max(0.01, widthUnits));   // as big as the whole row allows, the biggest object centred
-      cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = h0 * pct[i] / 100; px(col, h * asp[i], h); px(col.querySelector('.rf-slot'), h * asp[i], h); });
+      let h0 = Math.min(H - room * 2, (W - GAP) / Math.max(0.01, widthUnits));   // as big as the whole row allows, the biggest object centred
+      // A very wide big object next to a small one could squeeze the small one to a speck: it keeps a readable minimum height and the big one gives way.
+      const MIN = 26, hs = pct.map((p) => (p < 100 ? Math.min(MIN, h0 * 0.6) : 0));
+      if (pct.some((p, i) => p < 100 && h0 * p / 100 < hs[i])) {
+        const bigW = pct.reduce((t, p, i) => t + (p < 100 ? 0 : asp[i]), 0), smallW = pct.reduce((t, p, i) => t + (p < 100 ? hs[i] * asp[i] : 0), 0);
+        h0 = Math.max(hs[0] + hs[1], Math.min(h0, (W - GAP - smallW) / Math.max(0.01, bigW)));
+      }
+      cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = Math.max(h0 * pct[i] / 100, hs[i]); px(col, h * asp[i], h); px(col.querySelector('.rf-slot'), h * asp[i], h); });
       floor(cols, H, h0);
       return;
     }
@@ -314,19 +322,13 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   });
   function handleAct(a) { if (a === 'start') start(); else if (a === 'intro') intro(); else if (a === 'continue') continueRun(); else if (a === 'finish') finish(); else if (a === 'back') onBack(); else onAct(a, overInfo); }
 
-  // The clock never runs while the app is hidden.
-  const onVisibility = () => {
-    if (document.hidden) hiddenAt = now();
-    else if (hiddenAt && phase === 'question') { deadline += now() - hiddenAt; hiddenAt = 0; }
-    else hiddenAt = 0;
-  };
-  document.addEventListener('visibilitychange', onVisibility);
+  // The clock keeps running while the app is hidden: there is no pausing to think it over. Coming back to an expired clock is a miss.
 
   return {
     open: intro,
-    // Leaving while the offer is up still counts the run (it is already over).
-    stop() { const was = phase; clearAll(); phase = 'idle'; if (was === 'offer' && run) { try { saveRun({ score: run.passed, asked: rfAsked(run), runId: run.id }); } catch (e) { /* ignore */ } } },
-    destroy() { clearAll(); document.removeEventListener('visibilitychange', onVisibility); phase = 'idle'; root.innerHTML = ''; },
+    // No pause and no resume: leaving a run in progress (or at the ad offer) ends it and counts what was answered.
+    stop() { const was = phase; clearAll(); phase = 'idle'; if (['question', 'reveal', 'offer'].includes(was) && run && rfAsked(run) > 0) { try { saveRun({ score: run.passed, asked: rfAsked(run), runId: run.id }); } catch (e) { /* ignore */ } } },
+    destroy() { clearAll(); phase = 'idle'; root.innerHTML = ''; },
     get phase() { return phase; },
     get run() { return run; },
   };

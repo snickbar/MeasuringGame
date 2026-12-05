@@ -75,7 +75,7 @@ server.listen(0,'127.0.0.1',async()=>{
   if(m0.dots!=='empty,empty,empty,empty,empty,empty,empty,empty,empty,empty'||m0.left!=='2 misses left')fail(`${type} ${W}x${H}: the meter should start empty with 2 misses left (${JSON.stringify(m0)})`);
   if(!m0.kids||m0.right>W)fail(`${type} ${W}x${H}: the meter runs off the side of the screen`);
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
-  const want=type==='bluff'||type==='orderup'?3:type==='highstakes'||type==='ballpark'||type==='highlow'?4:type==='orderup'?3:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
+  const want=type==='bluff'||type==='orderup'?3:2;   // High Stakes, Ballpark and High or low start with 2 choices (the ramp is checked below)if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
   if(btns.some(x=>x.h<62))fail(`${type} ${W}x${H}: an answer box is smaller than 62px tall`);
   // the E-style question box: 120 real questions of this type must fit inside the box, under the banner, never wider than the box
   const fit=await p.evaluate(async(type)=>{const R=await import('/anim/rapid-fire.mjs'),U=await import('/anim/rapid-fire-ui.mjs');const qb=document.querySelector('.rf-q'),keep=qb.innerHTML,bad=[],objs=window.__rf.objects();let n=0;
@@ -175,7 +175,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.click('.rf-offer [data-act="finish"]');
    await p.waitForSelector('.rf-over .wb-over-num',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the run-over screen never appeared after the 3rd miss`));
    if((await p.textContent('.rf-over .wb-over-num'))!=='1'||!/right out of 4/.test(await p.textContent('.rf-over .wb-over-cap')))fail(`${type} ${W}x${H}: run over should say 1 right out of 4`);
-   const over=await p.evaluate(()=>{const c=document.getElementById('rf-content'),t=s=>document.querySelector(s);return {coins:t('#rf-coin-n')?.textContent||'',finish:!!t('#rf-finish'),again:!!t('.rf-over [data-act="start"]'),share:!!t('#rf-share'),best:/best/i.test(c.textContent),title:t('.rf-over .dc-title')?.textContent,thumbs:[...document.querySelectorAll('.rf-over .discovery-thumb')].filter(e=>{const r=e.getBoundingClientRect();return r.width>8&&r.height>8;}).length,strip:!!t('.rf-over .session-discoveries'),wide:c.scrollWidth>c.clientWidth+1,bar:(()=>{const r=t('#ad-done-bar')?.getBoundingClientRect();return r?{b:Math.round(r.bottom),h:innerHeight}:null;})()};});
+   const over=await p.evaluate(()=>{const c=document.getElementById('rf-content'),t=s=>document.querySelector(s);return {coins:t('#rf-coin-n')?.textContent||'',finish:!!t('#rf-finish'),again:!!t('.rf-over [data-act="start"]'),share:!!t('#rf-share'),best:/best/i.test(t('.rf-over .rf-hero')?.textContent||''),title:t('.rf-over .dc-title')?.textContent,thumbs:[...document.querySelectorAll('.rf-over .discovery-thumb')].filter(e=>{const r=e.getBoundingClientRect();return r.width>8&&r.height>8;}).length,strip:!!t('.rf-over .session-discoveries'),wide:c.scrollWidth>c.clientWidth+1,bar:(()=>{const r=t('#ad-done-bar')?.getBoundingClientRect();return r?{b:Math.round(r.bottom),h:innerHeight}:null;})()};});
    if(!over.finish||!over.again||!over.share)fail(`${type} ${W}x${H}: run over must have the finish bar, Play again and Share (${JSON.stringify(over)})`);
    { const o=await p.evaluate(()=>{const b=document.querySelector('.rf-over .rf-body');return {mode:b?.dataset.rfBody,svg:!!b?.querySelector('img, svg')};}); if(o.mode!=='sad'||!o.svg)fail(`${type} ${W}x${H}: a short run (1 right of 4) should show the sad rabbit on the end screen (${JSON.stringify(o)})`); }
    { const g=await p.evaluate(()=>{const b=document.querySelector('.rf-over .rf-body').getBoundingClientRect(),n=document.querySelector('.rf-over .wb-over-num').getBoundingClientRect();return {rabRight:Math.round(b.right),numLeft:Math.round(n.left),rabW:Math.round(b.width),rabH:Math.round(b.height)};});
@@ -186,6 +186,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(!over.bar||over.bar.b>over.bar.h)fail(`${type} ${W}x${H}: the run-over bar runs off the bottom (${JSON.stringify(over.bar)})`);
    await p.waitForFunction(()=>{const r=document.getElementById('rf-rank');return r&&!r.hidden&&/worldwide/.test(r.textContent);},null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: the worldwide rank card never showed on the run-over screen`));
    await p.waitForFunction(()=>document.getElementById('rf-coin-n')?.textContent==='+1',null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: the coins earned should end on +1`));
+   await p.waitForFunction(()=>document.querySelectorAll('#rf-board .dc-lb-row').length>=1,null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: the worldwide leaderboard rows never showed on the run-over screen`));
    await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});
    await p.click('.rf-over [data-act="start"]');
    await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 1'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: Play again did not start a new run`));
@@ -206,6 +207,50 @@ server.listen(0,'127.0.0.1',async()=>{
    if(await p.$('.rf-offer'))fail(`${type} ${W}x${H}: only one ad to continue per run`);
   }
   await p.close();
+  // the ramp in the real screen: round 11 shows 4 choices for the three multiple-choice types, and all of them fit above the bottom edge
+  if(['highstakes','ballpark','highlow'].includes(type)){
+   const q=await b.newPage({viewport:{width:W,height:H}});q.on('pageerror',e=>{errs.push(String(e));console.error('PAGE ERROR',String(e));});
+   await q.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await q.waitForFunction('window.__rf',null,{timeout:20000});await q.waitForTimeout(1200);
+   await q.evaluate(()=>window.__rf.openSolo());await q.waitForTimeout(400);await q.click('#sh-rf');await q.waitForTimeout(500);await q.click('.rf-go');
+   await q.waitForSelector('.rf-a',{timeout:5000});
+   const look=async(round,count)=>{
+    const got=await q.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {h:r.height,b:r.bottom};}));
+    if(got.length!==count)fail(`${type} ${W}x${H}: round ${round} should offer ${count} answers, it offers ${got.length}`);
+    if(got.some(x=>x.h<62||x.b>H))fail(`${type} ${W}x${H}: at round ${round} an answer box is too small or runs off the bottom (${JSON.stringify(got)})`);
+   };
+   await look(1,2);
+   for(const [round,count] of [[5,3],[11,4]]){
+    await q.evaluate(r=>{window.__rf.rf().run.round=r-1;},round);
+    const right=await q.evaluate(()=>window.__rf.rf().run.q.correct);
+    await q.dispatchEvent(`.rf-a[data-i="${right}"]`,'pointerdown',{bubbles:true});
+    await q.waitForFunction(r=>window.__rf.rf().phase==='question'&&document.querySelector('.rf-round')?.textContent==='ROUND '+r&&document.querySelector('.rf-a'),round,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: ramp test: never reached round ${round}`));
+    await look(round,count);
+   }
+   await q.close();
+  }
+  // leaving mid-run: Home asks first, Keep playing goes on, Leave ends the run and counts what was scored; the clock does not run on behind the next screen
+  if(type==='bigger'&&W===390){
+   const q=await b.newPage({viewport:{width:W,height:H}});q.on('pageerror',e=>{errs.push(String(e));console.error('PAGE ERROR',String(e));});
+   await q.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await q.waitForFunction('window.__rf',null,{timeout:20000});await q.waitForTimeout(1200);
+   await q.evaluate(()=>window.__rf.openSolo());await q.waitForTimeout(400);await q.click('#sh-rf');await q.waitForTimeout(500);await q.click('.rf-go');await q.waitForSelector('.rf-a',{timeout:5000});
+   const right=await q.evaluate(()=>window.__rf.rf().run.q.correct);await q.dispatchEvent(`.rf-a[data-i="${right}"]`,'pointerdown',{bubbles:true});
+   await q.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 2'&&document.querySelector('.rf-a'),null,{timeout:9000});
+   await q.click('#toolbar-home-btn');
+   await q.waitForTimeout(400);
+   const asked=await q.evaluate(()=>/Leave|Keep playing/.test(document.body.innerText)&&document.getElementById('rf-screen').classList.contains('active'));
+   if(!asked)fail(`${type} ${W}x${H}: Home during a run should ask before leaving (and stay on the game until you answer)`);
+   else{
+    await q.getByRole('button',{name:'Keep playing',exact:true}).click();await q.waitForTimeout(300);
+    if(!await q.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')&&!!document.querySelector('.rf-a')))fail(`${type} ${W}x${H}: Keep playing should return to the same question`);
+    await q.click('#toolbar-home-btn');await q.waitForTimeout(300);
+    await q.getByRole('button',{name:'Leave',exact:true}).click();await q.waitForTimeout(600);
+    const st=await q.evaluate(()=>({phase:window.__rf.rf().phase,active:document.getElementById('rf-screen').classList.contains('active')}));
+    if(st.active||st.phase==='question'||st.phase==='reveal')fail(`${type} ${W}x${H}: Leave should end the run and close the game (${JSON.stringify(st)})`);
+    await q.waitForTimeout(1800);
+    if(await q.evaluate(()=>window.__rf.rf().phase)!=='over'&&await q.evaluate(()=>window.__rf.rf().phase)!=='idle')fail(`${type} ${W}x${H}: the game kept running after Leave`);
+   }
+   await q.close();
+  }
  }
  if(errs.length)fail('page errors '+errs.join('; '));
  if(!process.exitCode)console.log('Rapid Fire screen: fixed layout, tap lights up, reveal in place, auto-advance, the miss meter and run over at '+sizes.length+' phone sizes.');

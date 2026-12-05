@@ -72,6 +72,16 @@ const rfLabel = (d) => `${d.noun} of ${d.subject}${d.targetNote}`;
 const rfUnitLine = (d) => `${d.unitPlural}${d.unitNote} ${d.adjective}`;
 
 // The question for a claim about how many small objects fit the big one: unit on the left, big on the right.
+// How many choices the multiple-choice types (High Stakes, Ballpark, High or low) show: the run starts easy with 2 and works up to 4.
+// [first round, choices]; change these numbers to retune. The other types keep their own fixed choices (True or false 2, Bluff 3, Which is bigger 2).
+export const RF_CHOICE_STEPS = [[1, 2], [5, 3], [11, 4]];
+export function rfChoicesFor(round) { let n = 2; for (const [from, c] of RF_CHOICE_STEPS) if ((round || 1) >= from) n = c; return n; }
+// Keep n of `count` positions, always the right one, in their original order (so "smallest to largest" still reads left to right).
+export function rfKeepIndexes(count, n, correct, rng) {
+  const others = Array.from({ length: count }, (_, i) => i).filter(i => i !== correct);
+  for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+  return [correct, ...others.slice(0, Math.max(1, Math.min(n, count)) - 1)].sort((a, b) => a - b);
+}
 function countQuestion(type, p, describeFn, real, shown, answers, correct) {
   const d = describeFn();
   return {
@@ -125,11 +135,12 @@ const TYPES = {
       const real = rfNiceCount(p.ratio);
       for (let tries = 0; tries < 20; tries++) {
         const { options, realIdx } = hsMakeOptions(p.ratio, rng);
-        const values = options.map(rfNiceCount);
-        if (new Set(values).size !== values.length || values[realIdx] !== real) continue;
+        const all = options.map(rfNiceCount);
+        if (new Set(all).size !== all.length || all[realIdx] !== real) continue;
+        const keep = rfKeepIndexes(all.length, rfChoicesFor(run.round), realIdx, rng), values = keep.map(i => all[i]), correct = keep.indexOf(realIdx);
         const d = describe(p.unit, p.target);
         return {
-          type: 'highstakes', objects: [p.unit, p.target], answers: values.map(v => ({ label: rfFmtCount(v) })), correct: realIdx, values,
+          type: 'highstakes', objects: [p.unit, p.target], answers: values.map(v => ({ label: rfFmtCount(v) })), correct, values,
           text: `How many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
           face: { kind: 'ask', label: rfLabel(d), big: '?', times: true, small: rfUnitLine(d) },
           ratio: p.ratio, real, used: [p.unit.id, p.target.id],
@@ -146,8 +157,9 @@ const TYPES = {
       if (!p) return null;
       if ([10, 100, 1000].some(b => p.ratio > b * 0.87 && p.ratio < b * 1.15)) continue;
       const real = rfNiceCount(p.ratio), d = describe(p.unit, p.target);
+      const right = real < 10 ? 0 : real < 100 ? 1 : real < 1000 ? 2 : 3, keep = rfKeepIndexes(RF_BUCKETS.length, rfChoicesFor(run.round), right, rng);
       return {
-        type: 'ballpark', objects: [p.unit, p.target], answers: RF_BUCKETS.map(label => ({ label })), correct: real < 10 ? 0 : real < 100 ? 1 : real < 1000 ? 2 : 3,
+        type: 'ballpark', objects: [p.unit, p.target], answers: keep.map(i => ({ label: RF_BUCKETS[i] })), correct: keep.indexOf(right),
         text: `About how many ${d.unitPlural}${d.unitNote} ${d.adjective} is the ${d.noun} of ${d.subject}${d.targetNote}?`,
         face: { kind: 'ask', label: rfLabel(d), big: '\u2248 ?', times: true, small: rfUnitLine(d) },
         ratio: p.ratio, real, used: [p.unit.id, p.target.id],
@@ -155,14 +167,14 @@ const TYPES = {
     }
     return null;
   },
-  // High/Low as a tap: "Go HIGH: the closest choice that is not under the answer" (or LOW: closest that is not over). Four choices,
-  // one to three of them on the wrong side of the answer as bait, none equal to it, all at least 15% apart.
+  // High/Low as a tap: "Go HIGH: the closest choice that is not under the answer" (or LOW: closest that is not over). Two to four choices (see rfChoicesFor),
+  // some of them on the wrong side of the answer as bait, none equal to it, all at least 15% apart.
   highlow({ objects, run, rng, describe = rfDescribeDefault }) {
     const p = rfPickCountPair({ objects, run, rng });
     if (!p) return null;
     const real = rfNiceCount(p.ratio), high = rng() < 0.5, d = describe(p.unit, p.target);
     for (let tries = 0; tries < 60; tries++) {
-      const bad = 1 + Math.floor(rng() * 3), good = 4 - bad;   // bad: on the wrong side of the answer
+      const n = rfChoicesFor(run.round), bad = 1 + Math.floor(rng() * (n - 1)), good = n - bad;   // bad: on the wrong side of the answer
       const offsets = (n) => {
         const out = [];
         for (let g = 0; out.length < n && g < 200; g++) {
@@ -175,7 +187,7 @@ const TYPES = {
       if (!wrongSide || !rightSide) continue;
       const sign = high ? 1 : -1;   // the right side is above the answer for HIGH, below for LOW
       const values = [...rightSide.map(o => real * Math.exp(sign * o)), ...wrongSide.map(o => real * Math.exp(-sign * o))].map(rfNiceCount).sort((a, b) => a - b);
-      if (values.some(v => v < 1) || new Set(values).size !== 4 || values.includes(real)) continue;
+      if (values.some(v => v < 1) || new Set(values).size !== n || values.includes(real)) continue;
       const ok = values.filter(v => (high ? v > real : v < real));
       const best = high ? Math.min(...ok) : Math.max(...ok);
       return {
