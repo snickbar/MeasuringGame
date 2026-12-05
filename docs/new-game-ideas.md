@@ -127,3 +127,19 @@ Follows the existing mascot system: idle pose loop already standing there, react
 - **Color (owner, December 4):** keep it simple: **each mode gets one color and he turns that color.** No split colors, no camouflage fade. **Confirmed: each rule / wheel spin result has its own single color**, and he fades to it when the wheel lands (9 rules, so 9 colors). **Wheel match (owner: yes):** each wheel slice is the same color as its rule's chameleon color. **Finale with two rules (owner, December 4):** no mixing of colors; he shows **both colors at once as a pattern** (spots, checkers or zigzags, exact pattern still to pick), one color per rule. **He fades into the color once it is picked, and fades out to a different color for the next one** (owner, December 4): a smooth color fade, not a snap and not a fade to see-through. Build idea: two tint layers on the plain-gray body, crossfade the old color out while the new one fades in. The earlier ideas of a split-color Odd Couple, a matching Twin Peaks and a fading Mystery Stack are dropped.
 - **(suggestion) Roles:** he shows on the wheel as it lands and idles with a sideways glance during the maker's 10-second wait (that is the "something interesting").
 - Rejected: jack-in-the-box imp, hooded gremlin with a ray gun, top-hat rabbit, grinning cat, octopus.
+
+---
+
+## 4. Rapid Fire question screen layout (December 4, owner's decisions)
+
+Mockup sent in chat (rapid-fire-layout-v2.png). The layout matters a lot for this mode.
+- **One fixed layout for every question type.** Timer, question box, object boxes and answer area are always the same size and in the same spot. Only the answer area changes shape: **2, 3 or 4 boxes** (owner: fine).
+- **Answers use the grid look** (4 = 2x2). Owner: the object boxes must be **short**, not tall.
+- **Question boxes are the same size for all questions and question types**, even for a short question.
+- **The timer is very easy to see:** big seconds circle plus a thick draining bar, same place every time.
+- **The question is fully visible right away** (owner said "fully visible, not drawn in", read as: no draw-in animation; confirm).
+- **A tapped answer lights up** very obviously (fills and glows, a check mark, the others fade). Color and glow only, never size (standing rule).
+- **The timer makes a ticking sound** (suggestion: one tick a second, faster in the last 3 seconds; reuse the reel tick).
+- **(suggestion)** Rabbit sits left of the timer, holding his watch, so it never covers the question.
+- **(suggestion)** Which Is Bigger's two answers are the objects' names in the 2-box answer area, so it matches the other types.
+- **Open:** Order Up (tap 3 objects in order) does not fit the 2/3/4 answer area; it needs a variant of the same frame.
