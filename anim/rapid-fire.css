@@ -100,6 +100,16 @@ body:has(#rf-screen.active){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rf-wipe .rf-colw{animation:none}.rf-edge{display:none}}
 
 /* intro and run-over cards */
+/* the intro uses the app's shared pieces (title, rules card, record tiles, pinned Start button); it scrolls on small phones and
+   reaches the bottom edge so nothing is cut by a flat line above the Start button */
+#rf-screen.active:has(.rf-intro){padding-bottom:0}
+#rf-content[data-rf-phase="intro"]{overflow-y:auto;overscroll-behavior:contain}
+#rf-content>.rf-intro{display:flex;flex-direction:column;min-height:100%;flex:none}
+.rf-intro>.dc-title,.rf-intro>.dc-sub{text-align:center}
+.rf-intro>.pin-bottom{margin:auto 0 0;padding-inline:0}
+.rf-mascot{align-self:center;width:104px;height:104px;margin:0 0 10px;border-radius:50%;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);display:grid;place-items:center;box-sizing:border-box}
+.rf-mascot img{width:62%;height:62%;object-fit:contain}
+@media (max-height:700px){.rf-mascot{width:76px;height:76px;margin-bottom:6px}}
 .rf-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
 .rf-title{margin:0;font-size:34px;color:var(--text,#5a4a3a)}
 .rf-sub{margin:0;font-weight:800;color:var(--text-muted,#8a7a5a)}

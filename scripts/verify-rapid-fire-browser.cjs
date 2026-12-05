@@ -43,6 +43,17 @@ server.listen(0,'127.0.0.1',async()=>{
   if(!(await box(p,'#sh-rf')))fail(`${type} ${W}x${H}: no Rapid Fire card on the Solo hub with ?rf=1`);
   await p.click('#sh-rf');await p.waitForTimeout(500);
   if(!await p.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')))fail(`${type} ${W}x${H}: Rapid Fire screen did not open`);
+  // the intro: the same pieces the other solo modes have, the Start button on screen, nothing wider than the phone
+  const intro=await p.evaluate(()=>{const c=document.getElementById('rf-content'),st=document.querySelector('#rf-start'),r=st&&st.getBoundingClientRect();return {title:document.querySelector('.rf-intro .dc-title')?.textContent,sub:document.querySelector('.rf-intro .dc-sub')?.textContent,mascot:!!document.querySelector('.rf-intro .rf-mascot img'),rules:document.querySelectorAll('.rf-intro .mode-rule').length,tiles:[...document.querySelectorAll('.rf-intro .cs-tile')].map(e=>e.textContent.replace(/\s+/g,' ').trim()),startBottom:r&&Math.round(r.bottom),startW:r&&Math.round(r.width),startOk:!!r&&r.width>0,wide:c.scrollWidth>c.clientWidth+1,rulesText:document.querySelector('.rf-intro .sv-rules')?.textContent};});
+  if(intro.title!=='Rapid Fire')fail(`${type} ${W}x${H}: the intro has no Rapid Fire title (${JSON.stringify(intro)})`);
+  if(!intro.mascot)fail(`${type} ${W}x${H}: the intro has no mascot spot`);
+  if(intro.rules!==3||!/Miss 3 in 10/.test(intro.rulesText||'')||!/15 seconds/.test(intro.rulesText||''))fail(`${type} ${W}x${H}: the intro rules are wrong (${JSON.stringify(intro.rulesText)})`);
+  if(intro.tiles.length!==3)fail(`${type} ${W}x${H}: the intro should show 3 record tiles (${JSON.stringify(intro.tiles)})`);
+  if(!intro.startOk||intro.startBottom>H)fail(`${type} ${W}x${H}: the Start button is not fully on screen (${intro.startBottom} > ${H})`);
+  const edge=await p.evaluate(()=>Math.round(document.getElementById('rf-content').getBoundingClientRect().bottom));
+  if(edge<H-1)fail(`${type} ${W}x${H}: the intro scroll area stops ${H-edge}px above the bottom edge (a flat cut line under the content)`);
+  if(intro.wide)fail(`${type} ${W}x${H}: the intro is wider than the phone`);
+  if(W===320||W===390)await p.screenshot({path:'output/rapid-fire-intro-'+W+'.png'});
   await p.click('.rf-go');await p.waitForSelector('.rf-a',{timeout:3000});
   // question screen geometry
   const q1={top:await box(p,'.rf-top'),meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};

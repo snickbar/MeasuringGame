@@ -1,19 +1,21 @@
 // Rapid Fire screen: one fixed layout for every question. The timer row, question box and object boxes never move or change
 // size; only the answer area changes (2, 3 or 4 boxes, then the reveal picture). The mode moves on by itself.
 //
-// createRapidFire({ root, objects, tick, playSound, vibrate, reduced, getBest, saveBest, onBack, now, rng })
+// createRapidFire({ root, objects, tick, playSound, vibrate, reduced, getBest, saveRun, renderIntro, onBack, now, rng })
 //   root: the element to draw into.  objects: every object a question may use (needs id, name, mm, image).
-//   tick(kind): the timer's tick sound ('normal' or 'fast').  getBest()/saveBest(n): the personal best.
+//   tick(kind): the timer's tick sound ('normal' or 'fast').  getBest(): the personal best (questions right in one run).
+//   saveRun({ score, asked }): called when a run ends, so the app can keep the best, the run count and the high scores.
+//   renderIntro({ best, startSeconds, floorSeconds, window, maxMisses }): returns the intro screen's html (its Start button needs data-act="start").
 //   types: limit the mix to these question types (for testing and previews); omit for every type.
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
 import { standingSprite } from './rapid-fire-pose.mjs';
-import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfAsked, RF_WINDOW, RF_MAX_MISSES, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
+import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfAsked, RF_WINDOW, RF_MAX_MISSES, RF_FLOOR_SECONDS, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
-  getBest = () => 0, saveBest = () => {}, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
+  getBest = () => 0, saveRun = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
   let sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; };
@@ -21,6 +23,10 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   function intro() {
     clearAll(); phase = 'intro'; root.dataset.rfPhase = 'intro';
     const best = getBest();
+    if (renderIntro) {   // the app's own intro (title, rules, records, Start) built from the same pieces as the other solo modes
+      root.innerHTML = `<div class="rf-intro">${renderIntro({ best, startSeconds: rfSeconds(1), floorSeconds: RF_FLOOR_SECONDS, window: RF_WINDOW, maxMisses: RF_MAX_MISSES })}</div>`;
+      return;
+    }
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Rapid Fire</h2>
       <p class="rf-sub">${best ? `Your best: ${best} right` : 'Every question is a quick tap.'}</p>
       <div class="rf-note">You start with ${rfSeconds(1)} seconds a question and get less the longer you last. A wrong answer or running out of time is a miss: miss more than ${RF_MAX_MISSES} of your last ${RF_WINDOW} and the run ends. It keeps moving by itself.</div>
@@ -211,7 +217,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   function finish() {
     clearAll(); phase = 'over'; root.dataset.rfPhase = 'over';
     const old = getBest(), score = run.passed, isBest = score > old;
-    if (isBest) saveBest(score);
+    saveRun({ score, asked: rfAsked(run) });
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Run over</h2>
       <div class="rf-score"><b>${score}</b><span>right out of ${rfAsked(run)}</span></div>
       <p class="rf-sub">${isBest ? 'New best!' : `Your best: ${Math.max(old, score)}`}</p>
