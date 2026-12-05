@@ -14478,7 +14478,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // A run is one career-ledger attempt (1 coin per 2 right, rounded up). Every object that was on screen counts as seen.
   function rfSaveRun({ score, asked, runId }) {
     rfLast = { runId, score, asked, t: Date.now(), preRuns: (myProfile.rapidFire && myProfile.rapidFire.runs) || 0, gain: Math.ceil(Math.max(0, score) / 2), coinsCounted: false };
-    completedAttempt({ key: runId, mode: "rapidfire", score, asked, rounds: asked, accuracy: asked ? Math.round(100 * score / asked) : 0 });
+    const name = (!currentName || checkName(currentName)) ? soloDisplayName() : currentName.trim().slice(0, 12);
+    completedAttempt({ key: runId, mode: "rapidfire", score, asked, rounds: asked, accuracy: asked ? Math.round(100 * score / asked) : 0,
+      ...(score > 0 ? { board: { path: "rapidfire/" + boardKey(), value: { n: name, s: score, t: Date.now(), ...boardMark() }, best: true, soft: true } } : {}) });
     return { gain: rfLast.gain };
   }
   function rfSeen(ids, runId) {
@@ -14521,6 +14523,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="wb-over-cap">right out of ${p.asked}</div>
       </div>
       ${p.gain ? `<div class="wb-coins"><img src="icons/coin-v2.webp" alt="" draggable="false"><b id="rf-coin-n">+${p.gain}</b><span>coins<br>earned</span></div>` : ""}</div>
+      <div class="dc-card sv-rank rf-rank" id="rf-rank" hidden></div>
       ${adBarSlot("rapidfire", "rf-finish")}
       <button type="button" class="dc-btn" data-act="start">Play again</button>
       <button type="button" class="dc-btn dc-alt" data-act="share" id="rf-share">Share my score</button>
@@ -14530,6 +14533,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let rfCoinTimer = 0;
   function rfOverShown(root, info) {
     clearInterval(rfCoinTimer);
+    void rfShowRank(info);
     if (info.score > 0) soloFlair(root.querySelector(".rf-hero"), 900);
     const n = root.querySelector("#rf-coin-n");
     if (!n || !rfLast || !rfLast.gain || rfLast.coinsCounted || prefersReducedMotion()) return;
@@ -14547,6 +14551,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (shown >= total) clearInterval(rfCoinTimer);
       }, 95);
     }, 650);
+  }
+  // Where this score lands on the global board, counting down into place (same card as Survival).
+  async function rfShowRank(info) {
+    if (!(info.score > 0) || isOffline()) return;
+    const CAP = 1000;
+    let n = 0;
+    try { n = (await get(query(ref(db, "rapidfire"), orderByChild("s"), startAfter(info.score), limitToFirst(CAP)))).size; } catch (e) { return; }
+    const host = document.getElementById("rf-rank");
+    if (!host || !rf || rf.phase !== "over" || !rfLast || rfLast.runId !== info.runId) return;
+    const rank = n >= CAP ? CAP : n + 1, plus = n >= CAP ? "+" : "";
+    host.hidden = false; host.classList.add("sv-arr"); host.style.setProperty("--a", "0s");
+    host.innerHTML = `<div class="sv-rank-l">${info.isBest ? "You're ranked" : "This run would rank"}</div><div class="sv-rank-n"><span class="sv-rank-hash">#</span><span id="rf-rank-num">${prefersReducedMotion() ? rank : Math.min(rank + 40, rank * 4)}</span>${plus}</div><div class="sv-rank-l">worldwide</div>`;
+    if (prefersReducedMotion()) { host.classList.add("landed"); return; }
+    const num = document.getElementById("rf-rank-num"), from = Number(num.textContent), t0 = performance.now(), dur = 1100;
+    const tick = (t) => {
+      if (!num.isConnected) return;
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      setText(num, Math.round(from + (rank - from) * e));
+      if (k < 1) requestAnimationFrame(tick); else host.classList.add("landed");
+    };
+    requestAnimationFrame(tick);
   }
   async function rfAct(name, info) {
     if (name !== "share" || !info) return;
@@ -28038,7 +28063,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   careerLedger=createCareerLedger({owner:()=>deviceId,transaction:(id,fn)=>changeProfile(id,fn),
     onPending:(n,why)=>{let node=document.getElementById('progress-sync');if(!node){node=document.createElement('div');node.id='progress-sync';node.setAttribute('role','status');document.body.append(node);}node.hidden=!n;node.textContent=n?'Saving progress…'+(why?' ('+why+')':''):'';node.dataset.diag=syncDiag();if(!node.onclick){node.style.pointerEvents='auto';node.onclick=()=>showAchToast(node.dataset.diag||'no info');}},
-    onSaved:async (row,id)=>{if(id===deviceId&&['round','bluffRound'].includes(row.kind))objectMemory.observe(row.history?.u,row.history?.g,row.key);void offerAdDouble(row,id);if(row.board){const at=ref(db,row.board.path);await runTransaction(at,old=>row.board.best?(!old||row.board.value.s>old.s?row.board.value:undefined):(!old?row.board.value:undefined));}grantLevelRewards();}});
+    onSaved:async (row,id)=>{if(id===deviceId&&['round','bluffRound'].includes(row.kind))objectMemory.observe(row.history?.u,row.history?.g,row.key);void offerAdDouble(row,id);if(row.board){try{const at=ref(db,row.board.path);await runTransaction(at,old=>row.board.best?(!old||row.board.value.s>old.s?row.board.value:undefined):(!old?row.board.value:undefined));}catch(err){if(!row.board.soft)throw err;console.warn('[measuring-game] leaderboard post skipped',err);}}grantLevelRewards();}});
   void careerLedger.flush();window.addEventListener('online',()=>careerLedger.flush());setInterval(()=>careerLedger.flush(),15000);
 
   gamePolish = createPolish({ reduced: prefersReducedMotion, sound: playSound });

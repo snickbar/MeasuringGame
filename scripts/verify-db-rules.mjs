@@ -67,4 +67,14 @@ await denied('a Survival time far in the future', 'PUT', `survival/${OTHER}`, { 
 await denied('deleting a Survival score', 'DELETE', `survival/${ID}`);
 assert.equal((await req('GET', `survival/${ID}`)).body.s, 12, 'the best Survival score stands');
 
+// ---- Rapid Fire (best score only, same shape as Survival) ----
+await allowed('a Rapid Fire score', 'PUT', `rapidfire/${ID}`, { h: 1, n: 'Sam', s: 14, t: Date.now() });
+await denied('a lower Rapid Fire score over it', 'PUT', `rapidfire/${ID}`, { h: 1, n: 'Faker', s: 9, t: Date.now() });
+await allowed('a new Rapid Fire best', 'PUT', `rapidfire/${ID}`, { h: 1, n: 'Sam', s: 20, t: Date.now() });
+await denied('a Rapid Fire score without the hashed-key marker', 'PUT', `rapidfire/${OTHER}`, { n: 'Old', s: 3, t: Date.now() });
+await denied('Rapid Fire over 5000', 'PUT', `rapidfire/${OTHER}`, { h: 1, n: 'Cheat', s: 5001, t: Date.now() });
+await denied('Rapid Fire extra field', 'PUT', `rapidfire/${OTHER}`, { h: 1, n: 'Cheat', s: 3, t: Date.now(), x: 1 });
+await denied('deleting a Rapid Fire score', 'DELETE', `rapidfire/${ID}`);
+assert.equal((await req('GET', `rapidfire/${ID}`)).body.s, 20, 'the best Rapid Fire score stands');
+
 console.log('PASS: rooms keep every game write (create, join, bots, guesses, picks, host updates, cleanup) and refuse injected avatars, bad seat ids, huge names and non-number guesses; Daily/Monthly/Survival accept real scores and refuse out-of-range, inconsistent, extra-field, duplicate, lower and deleted entries.');

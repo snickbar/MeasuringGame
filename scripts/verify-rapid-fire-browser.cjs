@@ -160,6 +160,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(over.best)fail(`${type} ${W}x${H}: run over should not show the personal best`);
    if(over.title!=='Run over'||over.wide)fail(`${type} ${W}x${H}: run over title/overflow wrong (${JSON.stringify(over)})`);
    if(!over.bar||over.bar.b>over.bar.h)fail(`${type} ${W}x${H}: the run-over bar runs off the bottom (${JSON.stringify(over.bar)})`);
+   await p.waitForFunction(()=>{const r=document.getElementById('rf-rank');return r&&!r.hidden&&/worldwide/.test(r.textContent);},null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: the worldwide rank card never showed on the run-over screen`));
    await p.waitForFunction(()=>document.getElementById('rf-coin-n')?.textContent==='+1',null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: the coins earned should end on +1`));
    await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});
    await p.click('.rf-over [data-act="start"]');

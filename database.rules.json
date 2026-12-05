@@ -179,6 +179,31 @@
         }
       }
     },
+    "rapidfire": {
+      ".read": true,
+      ".indexOn": [
+        "s"
+      ],
+      "$id": {
+        ".write": "(auth != null && auth.uid === $id && !newData.exists()) || ((($id.matches(/^[a-f0-9]{32}$/) && newData.child('h').val() === 1) || (auth != null && auth.uid === $id)) && newData.exists() && (!data.exists() || newData.child('s').val() > data.child('s').val()))",
+        ".validate": "newData.hasChildren(['n','s','t'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+        },
+        "s": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5000"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+        },
+        "h": {
+          ".validate": "newData.val() === 1"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "errors": {
       ".read": false,
       ".write": false,
