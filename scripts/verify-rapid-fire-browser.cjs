@@ -36,7 +36,7 @@ server.listen(0,'127.0.0.1',async()=>{
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const box=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};},sel);
  const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
- for(const type of ['bigger','truefalse'])for(const [W,H] of sizes){
+ for(const type of ['bigger','truefalse','bluff'])for(const [W,H] of sizes){
   const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>errs.push(String(e)));
   await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
   await p.evaluate(()=>window.__rf.openSolo());await p.waitForTimeout(400);
@@ -50,10 +50,10 @@ server.listen(0,'127.0.0.1',async()=>{
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
   if(q1.ans.h<150)fail(`${type} ${W}x${H}: the answer area is too small (${q1.ans.h}px)`);
   const btns=await p.$$eval('.rf-a',els=>els.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom};}));
-  if(btns.length!==2)fail(`${type} ${W}x${H}: expected 2 answer boxes, got ${btns.length}`);
-  if(btns.some(x=>x.h<70))fail(`${type} ${W}x${H}: an answer box is smaller than 70px tall`);
+  const want=type==='bluff'?3:2;if(btns.length!==want)fail(`${type} ${W}x${H}: expected ${want} answer boxes, got ${btns.length}`);
+  if(btns.some(x=>x.h<62))fail(`${type} ${W}x${H}: an answer box is smaller than 62px tall`);
   // seconds circle starts at 10
-  if((await p.textContent('.rf-sec'))!=='10')fail(`${type} ${W}x${H}: timer does not start at 10`);
+  if((await p.textContent('.rf-sec'))!=='15')fail(`${type} ${W}x${H}: timer does not start at 15`);
   // tap the right answer: it lights up at once, the others fade
   if(W===390||W===320)await p.screenshot({path:'output/rapid-fire-'+type+'-question-'+W+'.png'});
   const correct=await p.evaluate(()=>window.__rf.rf().run.q.correct);
@@ -67,19 +67,25 @@ server.listen(0,'127.0.0.1',async()=>{
   const r1={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],r1[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the reveal ${JSON.stringify(q1[k])} -> ${JSON.stringify(r1[k])}`);
   await p.waitForTimeout(100);
-  const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),lab=r(document.querySelector('.rf-big')),stack=r(document.querySelector('.rf-stack')),slots=[...(stack?[stack]:[]),...document.querySelectorAll('.rf-cols > .rf-colw:not(:has(.rf-stack)) .rf-slot')].map(e=>e.getBoundingClientRect?e.getBoundingClientRect():e);return {pn,lab,slots,hasStack:!!stack};});
-  if(g.slots.length!==2)fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
+  const g=await p.evaluate(()=>{const r=e=>e?e.getBoundingClientRect():null,pn=r(document.querySelector('.rf-panel')),lab=r(document.querySelector('.rf-big')),stack=r(document.querySelector('.rf-stack')),slots=[...(stack?[stack]:[]),...document.querySelectorAll('.rf-cols > .rf-colw:not(:has(.rf-stack)) .rf-slot')].map(e=>e.getBoundingClientRect?e.getBoundingClientRect():e);const cl=document.querySelector('.rf-claim');return {pn,lab,slots,hasStack:!!stack,claim:cl?cl.getBoundingClientRect():null,claimN:cl?Number(cl.dataset.n):0,span:stack?Number(document.querySelector('.rf-stack').dataset.span):0};});
+  if(g.slots.length!==2&&!(type!=='bigger'&&g.slots.length===3))fail(`${type} ${W}x${H}: reveal should draw 2 pictures, drew ${g.slots.length}`);
   else{
    for(const sl of g.slots){if(sl.height<10)fail(`${type} ${W}x${H}: a reveal picture is tiny (${Math.round(sl.width)}x${Math.round(sl.height)})`);
     if(sl.top<g.pn.top-1||sl.bottom>g.pn.bottom+1||sl.left<g.pn.left-1||sl.right>g.pn.right+1)fail(`${type} ${W}x${H}: a reveal picture leaves the panel`);
     if(sl.bottom>g.lab.top+1)fail(`${type} ${W}x${H}: a reveal picture overlaps the answer text`);}
    if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2&&type==='bigger')fail(`${type} ${W}x${H}: the two pictures do not stand on one floor`);
-   if(type==='truefalse'){
+   if(type!=='bigger'){
     if(!g.hasStack)fail(`${type} ${W}x${H}: no stack of small objects`);
     else{
      if(g.slots[0].right>g.slots[1].left+1)fail(`${type} ${W}x${H}: the stack of small objects is not to the left of the big object`);
      if(Math.abs(g.slots[0].bottom-g.slots[1].bottom)>2)fail(`${type} ${W}x${H}: the stack and the big object do not stand on one floor`);
      if(Math.abs(g.slots[0].height-g.slots[1].height)>2)fail(`${type} ${W}x${H}: the stack is not as tall as the big object (not to scale)`);
+     if(g.claim){
+      if(g.claim.right>g.slots[0].left+1)fail(`${type} ${W}x${H}: the dashed claim box is not to the left of the stack`);
+      if(Math.abs(g.claim.bottom-g.slots[0].bottom)>2)fail(`${type} ${W}x${H}: the claim box is not on the same floor`);
+      if(Math.abs(g.claim.height/g.claimN-g.slots[0].height/g.span)>.5)fail(`${type} ${W}x${H}: the claim box is not drawn to the same scale as the stack`);
+      if(g.claim.top<g.pn.top-1)fail(`${type} ${W}x${H}: the claim box leaves the panel`);
+     }
     }
    }
   }
@@ -92,7 +98,7 @@ server.listen(0,'127.0.0.1',async()=>{
   const q2={top:await box(p,'.rf-top'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(q1))if(!same(q1[k],q2[k]))fail(`${type} ${W}x${H}: ${k} is not in the same place and size in round 2`);
   // a wrong answer ends the run and shows the run-over card by itself
-  const wrong=await p.evaluate(()=>1-window.__rf.rf().run.q.correct);
+  const wrong=await p.evaluate(()=>(window.__rf.rf().run.q.correct+1)%window.__rf.rf().run.q.answers.length);
   await p.dispatchEvent(`.rf-a[data-i="${wrong}"]`,'pointerdown',{bubbles:true});
   await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));
   await p.waitForSelector('.rf-score',{timeout:8000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared`));

@@ -23,7 +23,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const best = getBest();
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Rapid Fire</h2>
       <p class="rf-sub">${best ? `Your best: ${best} round${best === 1 ? '' : 's'}` : 'One life. Every question is a quick tap.'}</p>
-      <div class="rf-note">You get ${rfSeconds(1)} seconds a question, one life, and a wrong answer ends the run. It keeps moving by itself.</div>
+      <div class="rf-note">You start with ${rfSeconds(1)} seconds a question and get less the longer you last. One life: a wrong answer ends the run. It keeps moving by itself.</div>
       <button type="button" class="rf-btn rf-go" data-act="start">Go!</button></div>`;
   }
 
@@ -117,8 +117,10 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
       const cell = () => `<span class="rf-u">${pic(s[0])}</span>`;
       if (squeezed) cells.push(cell(), cell(), cell(), '<span class="rf-u rf-gapcell"><b>&#8942;</b></span>', cell());
       else { for (let i = 0; i < whole; i++) cells.push(cell()); if (frac > 0.005) cells.push(`<span class="rf-u rf-part">${pic(s[0])}</span>`); }
-      cols = `<div class="rf-colw"><div class="rf-stack" data-span="${squeezed ? 5 : n}">${cells.join('')}</div></div><div class="rf-colw">${pic(s[1])}</div>`;
-      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${q.type === 'truefalse' ? `<small>${rfFmtCount(q.shown)} was claimed</small>` : ''}`;
+      // The claim is drawn as a dashed box, as tall as that many of the small objects, beside the real stack.
+      const claim = !squeezed && q.shown !== undefined && q.shown <= STRIP_MAX * 1.5 ? `<div class="rf-colw rf-claimw"><div class="rf-claim" data-n="${q.shown}"></div></div>` : '';
+      cols = `${claim}<div class="rf-colw"><div class="rf-stack" data-span="${squeezed ? 5 : n}">${cells.join('')}</div></div><div class="rf-colw">${pic(s[1])}</div>`;
+      label = `<small>${squeezed ? `about ${rfFmtCount(q.real)} in a row` : 'Really about'}</small>${rfFmtCount(q.real)} ${esc(unit.plural || unit.name)}${q.shown !== undefined ? `<small>${rfFmtCount(q.shown)} was claimed (dashed)</small>` : ''}`;
     }
     panel.innerHTML = `<div class="rf-cols${animate ? ' rf-wipe' : ''}">${cols}${animate ? '<i class="rf-edge"></i>' : ''}</div><div class="rf-big">${label}</div>`;
     fitPicture(panel, q, s);
@@ -136,10 +138,13 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
       cols.querySelectorAll('.rf-colw').forEach((col, i) => { const h = h0 * pct[i] / 100; px(col, h * asp[i], h); px(col.querySelector('.rf-slot'), h * asp[i], h); });
       return;
     }
-    const stack = cols.querySelector('.rf-stack'), span = Number(stack.dataset.span);
-    const hb = Math.min(H, half / asp[1], half * span / asp[0]), uh = hb / span, uw = uh * asp[0], whole = Math.floor(span + 1e-9);
-    const [stackCol, bigCol] = cols.querySelectorAll(':scope > .rf-colw');
+    const stack = cols.querySelector('.rf-stack'), span = Number(stack.dataset.span), claimEl = cols.querySelector('.rf-claim');
+    const claimN = claimEl ? Number(claimEl.dataset.n) : 0, maxN = Math.max(span, claimN), n = claimEl ? 3 : 2;
+    // One small-object height (uh) for the whole picture: the tallest column fits the height, all the columns fit the width.
+    const uh = Math.min(H / maxN, (W - GAP * (n - 1)) / ((claimEl ? 2 : 1) * asp[0] + span * asp[1])), uw = uh * asp[0], hb = uh * span, whole = Math.floor(span + 1e-9);
+    const [first, second, third] = cols.querySelectorAll(':scope > .rf-colw'), bigCol = third || second, stackCol = third ? second : first;
     px(stackCol, uw, hb); px(stack, uw, hb); px(bigCol, hb * asp[1], hb); px(bigCol.querySelector('.rf-slot'), hb * asp[1], hb);
+    if (claimEl) { px(first, uw, uh * claimN); px(claimEl, uw, uh * claimN); }
     stack.querySelectorAll('.rf-u').forEach((u) => {
       const part = u.classList.contains('rf-part');
       px(u, uw, part ? uh * (span - whole) : uh);

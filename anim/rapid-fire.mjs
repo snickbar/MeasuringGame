@@ -7,14 +7,15 @@
 //  - A tap is the answer: there is no Lock it in. choice === null means the timer ran out.
 import { pickBiggerPair } from './which-bigger.mjs';
 
-export const RF_START_SECONDS = 10;   // the most time any question gets
+export const RF_START_SECONDS = 15;   // the most time any question gets (the first rounds)
+export const RF_FLOOR_SECONDS = 6;    // the least time a question ever gets
 export const RF_HOLD_RIGHT_MS = 3500; // how long the answer picture stays after a right answer
 export const RF_HOLD_WRONG_MS = 5000; // after a wrong answer or a timeout, so the right answer registers
 export const RF_LIGHT_MS = 350;       // the tapped answer stays lit this long before the reveal picture replaces the boxes
 export const RF_WIPE_MS = 400;        // the reveal picture wipes in from the bottom to the top
 
-// Seconds for a question. The ramp comes later; for now every question gets the full time.
-export const rfSeconds = (round) => RF_START_SECONDS;
+// Seconds for a question: the full time for rounds 1 and 2, then one second less every two rounds, down to the floor (round 19 on).
+export const rfSeconds = (round) => Math.max(RF_FLOOR_SECONDS, RF_START_SECONDS - Math.floor((Math.max(1, round) - 1) / 2));
 
 export const rfNewRun = () => ({ round: 1, passed: 0, used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
 
@@ -50,6 +51,16 @@ export const rfDescribeDefault = (unit, target) => ({
   unitNote: '', targetNote: '', dimension: 'length',
 });
 
+// The question for a claim about how many small objects fit the big one: unit on the left, big on the right.
+function countQuestion(type, p, describeFn, real, shown, answers, correct) {
+  const d = describeFn();
+  return {
+    type, objects: [p.unit, p.target], answers, correct,
+    text: `The ${d.noun} of ${d.subject}${d.targetNote} is about ${rfFmtCount(shown)} ${d.unitPlural}${d.unitNote} ${d.adjective}.`,
+    ratio: p.ratio, real, shown, used: [p.unit.id, p.target.id],
+  };
+}
+
 // ---- question types ----
 // Each builder returns a question, or null if it cannot build one (the caller then tries another type).
 const TYPES = {
@@ -61,7 +72,7 @@ const TYPES = {
       ratio: p.ratio, kind: p.kind, used: [p.left.id, p.right.id],
     };
   },
-  // "True or false: the height of a giraffe is about 6 basketballs tall." Half the claims are true. A false claim is off by a
+  // True/False: "The height of a giraffe is about 6 basketballs tall." Half the claims are true. A false claim is off by a
   // clear factor (never close enough to argue about), so the true value only needs rounding to the game's nice count.
   truefalse({ objects, run, rng, describe = rfDescribeDefault }) {
     const p = rfPickCountPair({ objects, run, rng });
@@ -73,17 +84,22 @@ const TYPES = {
       shown = rfNiceCount(p.ratio / f >= 1.2 && rng() < 0.5 ? p.ratio / f : p.ratio * f);
       if (Math.abs(shown / real - 1) < 0.2) shown = rfNiceCount(real * 2);
     }
-    const d = describe(p.unit, p.target);
-    return {
-      type: 'truefalse', objects: [p.unit, p.target], answers: [{ label: 'True' }, { label: 'False' }], correct: truth ? 0 : 1,
-      text: `The ${d.noun} of ${d.subject}${d.targetNote} is about ${rfFmtCount(shown)} ${d.unitPlural}${d.unitNote} ${d.adjective}.`,
-      ratio: p.ratio, real, shown, used: [p.unit.id, p.target.id],
-    };
+    return countQuestion('truefalse', p, d => describe(p.unit, p.target), real, shown, [{ label: 'True' }, { label: 'False' }], truth ? 0 : 1, used => used);
+  },
+  // Bluff: the same kind of claim, but the player says whether it is Too Low, Correct or Too High (the same three options as the party mode).
+  bluff({ objects, run, rng, describe = rfDescribeDefault }) {
+    const p = rfPickCountPair({ objects, run, rng });
+    if (!p) return null;
+    const real = rfNiceCount(p.ratio), kind = ['low', 'correct', 'high'][Math.floor(rng() * 3)];
+    let shown = real;
+    if (kind === 'low') { shown = Math.max(1, rfNiceCount(p.ratio * (0.55 + rng() * 0.3))); if (shown > real * 0.88) shown = Math.max(1, rfNiceCount(real * 0.7)); }
+    if (kind === 'high') { shown = rfNiceCount(p.ratio * (1.2 + rng() * 0.6)); if (shown < real * 1.12) shown = rfNiceCount(real * 1.5); }
+    return countQuestion('bluff', p, d => describe(p.unit, p.target), real, shown, [{ label: 'Too Low' }, { label: 'Correct' }, { label: 'Too High' }], ['low', 'correct', 'high'].indexOf(kind));
   },
 };
 export const RF_TYPE_NAMES = Object.keys(TYPES);
 // The banner on the question box, so the kind of question is clear at a glance.
-export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false' };
+export const RF_TYPE_LABELS = { bigger: 'Which is bigger', truefalse: 'True or false', bluff: 'Bluff' };
 
 // The type for the next question: random, but never the same type three times in a row when another exists.
 export function rfPickType(run, rng = Math.random, names = RF_TYPE_NAMES) {

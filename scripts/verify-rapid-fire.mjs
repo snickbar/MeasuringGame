@@ -2,7 +2,7 @@
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
-  RF_TYPE_NAMES, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS } from '../anim/rapid-fire.mjs';
+  RF_TYPE_NAMES, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS } from '../anim/rapid-fire.mjs';
 
 const objects = Array.from({ length: 60 }, (_, i) => ({ id: 'o' + i, name: 'Thing ' + i, mm: Math.round(10 * Math.pow(1.18, i)), image: 'x.webp' }));
 let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -61,7 +61,9 @@ for (const ratio of [1.25, 2, 10, 40, 500]) {
 // 9. timing and timer helpers
 assert.equal(rfHoldMs(true), RF_HOLD_RIGHT_MS); assert.equal(rfHoldMs(false), RF_HOLD_WRONG_MS);
 assert(RF_HOLD_WRONG_MS > RF_HOLD_RIGHT_MS);
-assert.equal(rfSeconds(1), RF_START_SECONDS); assert(RF_START_SECONDS <= 10);
+assert.equal(rfSeconds(1), RF_START_SECONDS); assert.equal(rfSeconds(2), RF_START_SECONDS); assert(RF_START_SECONDS > 10, 'more time to start');
+for (let r = 1; r < 60; r++) assert(rfSeconds(r + 1) <= rfSeconds(r) && rfSeconds(r) >= RF_FLOOR_SECONDS, 'the time never grows and never goes under the floor');
+assert(rfSeconds(3) < rfSeconds(2) && rfSeconds(40) === RF_FLOOR_SECONDS, 'it shrinks as the run goes on, down to the floor');
 assert.equal(rfSecondsLeft(10000), 10); assert.equal(rfSecondsLeft(9001), 10); assert.equal(rfSecondsLeft(900), 1); assert.equal(rfSecondsLeft(0), 0);
 assert.equal(rfTickKind(5), 'normal'); assert.equal(rfTickKind(3), 'fast'); assert.equal(rfTickKind(1), 'fast');
 
@@ -81,6 +83,21 @@ assert.equal(rfNiceCount(3.24), 3.2); assert.equal(rfNiceCount(12.4), 12); asser
   }
   assert(t > 90 && f > 90, 'about half the claims are true (' + t + ' true, ' + f + ' false)');
   assert.equal(rfPickCountPair({ objects: [{ id: 'a', mm: 5 }], run: rfNewRun() }), null, 'no pair when there is only one object');
+}
+
+// 12. Bluff: three options in a fixed order, the right one matches how the claim compares with the real count
+{
+  const seenKinds = new Set();
+  for (let i = 0; i < 300; i++) {
+    const rn = rfNewRun(), bq = rfMakeQuestion({ objects, run: rn, rng, names: ['bluff'] });
+    assert.deepEqual(bq.answers.map(a => a.label), ['Too Low', 'Correct', 'Too High']);
+    seenKinds.add(bq.correct);
+    if (bq.correct === 1) assert.equal(bq.shown, bq.real);
+    if (bq.correct === 0) assert(bq.shown < bq.real * 0.89 && bq.shown >= 1, 'low claim ' + bq.shown + ' vs ' + bq.real);
+    if (bq.correct === 2) assert(bq.shown > bq.real * 1.11, 'high claim ' + bq.shown + ' vs ' + bq.real);
+    assert(bq.objects[0].mm < bq.objects[1].mm);
+  }
+  assert.equal(seenKinds.size, 3, 'all three answers come up');
 }
 
 console.log('Rapid Fire rules: ok');
