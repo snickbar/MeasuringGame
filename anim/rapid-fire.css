@@ -138,6 +138,14 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-mascot{align-self:center;width:104px;height:104px;margin:0 0 10px;border-radius:50%;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);display:grid;place-items:center;box-sizing:border-box}
 .rf-mascot img{width:62%;height:62%;object-fit:contain}
 @media (max-height:700px){.rf-mascot{width:76px;height:76px;margin-bottom:6px}}
+/* the run-over screen: the app's shared hero, coins, ad bar and high scores; it scrolls when a small phone can't hold it all */
+#rf-screen.active:has(.rf-over){padding-bottom:0}
+#rf-content[data-rf-phase="over"]{overflow-y:auto;overscroll-behavior:contain}
+#rf-content>.rf-over{display:flex;flex-direction:column;min-height:100%;flex:none}
+.rf-over>.dc-title{text-align:center}
+.rf-over>.pin-bottom{padding-inline:12px;margin-inline:-12px}
+.rf-hero .rf-mascot{width:68px;height:68px;margin:0 auto 4px}
+@media (max-height:700px){.rf-hero .rf-mascot{width:52px;height:52px;margin-bottom:2px}}
 .rf-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
 .rf-title{margin:0;font-size:34px;color:var(--text,#5a4a3a)}
 .rf-sub{margin:0;font-weight:800;color:var(--text-muted,#8a7a5a)}

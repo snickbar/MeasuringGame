@@ -4,8 +4,8 @@ import {roundAccuracy} from './accuracy.mjs';
 import {recordDiscoveries} from './discoveries.mjs';
 import {isRetiredMonthlyRecord} from './monthly-challenge.mjs';
 
-export const MODE_NAMES = {party:'Party',quick:'Quick Game',daily:'Daily',worlds:'Worlds',monthly:'Monthly',survival:'Survival',teamvteam:'Team vs Team',teamworlds:'Team Worlds',hlsurvival:'High/Low Survival',highstakes:'High Stakes',bluff:'Bluff',whichbigger:'Which Is Bigger'};
-export const MODE_CODE = {party:0,quick:1,daily:2,worlds:3,monthly:4,survival:5,teamvteam:6,teamworlds:7,hlsurvival:8,highstakes:9,bluff:10,whichbigger:11};
+export const MODE_NAMES = {party:'Party',quick:'Quick Game',daily:'Daily',worlds:'Worlds',monthly:'Monthly',survival:'Survival',teamvteam:'Team vs Team',teamworlds:'Team Worlds',hlsurvival:'High/Low Survival',highstakes:'High Stakes',bluff:'Bluff',whichbigger:'Which Is Bigger',rapidfire:'Rapid Fire'};
+export const MODE_CODE = {party:0,quick:1,daily:2,worlds:3,monthly:4,survival:5,teamvteam:6,teamworlds:7,hlsurvival:8,highstakes:9,bluff:10,whichbigger:11,rapidfire:12};
 export const safeKey = value => String(value).replace(/[.#$\[\]/]/g,'_');
 const list = value => Array.isArray(value)?value:Object.values(value||{});
 // Seed older profiles from the history still available; then keep totals even
@@ -159,6 +159,12 @@ export function applyCareerRecord(profile,record){
     const top=[...list(old.top),...((record.score||0)>0?[{s:record.score,t:record.t||Date.now()}]:[])].sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,5);
     result.whichBigger={...old,best:Math.max(old.best||0,record.score||0),runs:(old.runs||0)+1,rounds:(old.rounds||0)+(record.rounds||0),picks:(old.picks||0)+(record.score||0),top};
     stats.whichBiggerRuns=(stats.whichBiggerRuns||0)+1;
+  }else if(record.mode==='rapidfire'){
+    // Rapid Fire: scored in questions right before the third miss in ten. Coins: 1 per 2 right, rounded up, on every run.
+    const old=profile.rapidFire||{};coins=Math.ceil(Math.max(0,record.score||0)/2);
+    const top=[...list(old.top),...((record.score||0)>0?[{s:record.score,t:record.t||Date.now()}]:[])].sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,5);
+    result.rapidFire={...old,best:Math.max(old.best||0,record.score||0),runs:(old.runs||0)+1,right:(old.right||0)+(record.score||0),asked:(old.asked||0)+(record.asked||0),top};
+    stats.rapidFireRuns=(stats.rapidFireRuns||0)+1;
   }else if(record.mode==='daily'){
     const old=profile.dailyStreak||{},count=old.last===record.date?(old.count||1):old.last===record.yesterday?(old.count||0)+1:1;
     coins=10+(({3:20,7:50,30:200})[count]||0);
@@ -197,7 +203,7 @@ export function applyCareerRecord(profile,record){
   const paid=boosted?coins*2:coins;
   result.stats=stats;result.coins=(profile.coins||0)+paid;
   result.attemptReceipts={...profile.attemptReceipts,[key]:{mode:record.mode,coins:paid,accuracy:record.accuracy||0,t:record.t,...(boosted?{boosted:true,base:coins}:{})}};
-  result.attemptHistory=[...list(profile.attemptHistory),{...result.attemptReceipts[key],world:record.world||null,level:record.level||null,survived:record.survived??null,stars:record.stars??null,partnerName:record.partnerName||null,rounds:record.rounds??null,score:record.mode==='whichbigger'?(record.score??null):null}].slice(-60);
+  result.attemptHistory=[...list(profile.attemptHistory),{...result.attemptReceipts[key],world:record.world||null,level:record.level||null,survived:record.survived??null,stars:record.stars??null,partnerName:record.partnerName||null,rounds:record.rounds??null,score:record.mode==='whichbigger'||record.mode==='rapidfire'?(record.score??null):null}].slice(-60);
   return result;
 }
 

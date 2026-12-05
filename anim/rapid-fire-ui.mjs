@@ -4,7 +4,11 @@
 // createRapidFire({ root, objects, tick, playSound, vibrate, reduced, getBest, saveRun, renderIntro, onBack, now, rng })
 //   root: the element to draw into.  objects: every object a question may use (needs id, name, mm, image).
 //   tick(kind): the timer's tick sound ('normal' or 'fast').  getBest(): the personal best (questions right in one run).
-//   saveRun({ score, asked }): called when a run ends, so the app can keep the best, the run count and the high scores.
+//   saveRun({ score, asked, runId }): called when a run ends, so the app can keep the best, the run count and the high scores.
+//     It may return an object (coins earned, new best, ...); that object is handed on to renderOver and onOverShown.
+//   onSeen(ids, runId): called when an answer comes in, with the ids of the objects that were on screen (for "objects discovered").
+//   renderOver({ score, asked, best, isBest, ...saveRun's result }): the end screen's html (buttons use data-act: start, intro, back, share).
+//   onOverShown(root, info): called right after the end screen is drawn (coin count-up, flair).  onAct(name, info): any other data-act (share).
 //   renderIntro({ best, startSeconds, floorSeconds, window, maxMisses }): returns the intro screen's html (its Start button needs data-act="start").
 //   types: limit the mix to these question types (for testing and previews); omit for every type.
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
@@ -25,8 +29,8 @@ export function rfFaceHtml(q) {
 }
 
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
-  getBest = () => 0, saveRun = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
-  let sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
+  getBest = () => 0, saveRun = () => {}, onSeen = () => {}, renderOver = null, onOverShown = () => {}, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
+  let overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; };
 
@@ -44,7 +48,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   }
 
   function start() {
-    clearAll(); run = rfNewRun();
+    clearAll(); run = rfNewRun(); run.id = 'rf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); overInfo = null;
     root.dataset.rfPhase = 'play';
     root.innerHTML = `<div class="rf-play"><div class="rf-top"><div class="rf-clock" aria-hidden="true"></div>
       <div class="rf-bar"><i class="rf-fill"></i><span class="rf-round"></span></div><div class="rf-sec" role="timer"></div></div>
@@ -125,6 +129,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     phase = 'judged'; clearInterval(loop); loop = 0;
     const { ok, timedOut } = rfJudge(run, choice);
     drawMeter(true);
+    try { onSeen(run.q.used || [], run.id); } catch (e) { /* discoveries are never worth breaking a question */ }
     if (run.q.type === 'orderup' && !ok && !timedOut) run.picked = choice;   // the wrong object that was tapped (rfJudge keeps a number choice)
     if (!timedOut && !ordered) { playSound('pick'); vibrate(15); }
     const ans = root.querySelector('.rf-ans');
@@ -226,10 +231,17 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
 
   function finish() {
     clearAll(); phase = 'over'; root.dataset.rfPhase = 'over';
-    const old = getBest(), score = run.passed, isBest = score > old;
-    saveRun({ score, asked: rfAsked(run) });
+    const old = getBest(), score = run.passed, asked = rfAsked(run), isBest = score > old;
+    let saved = null;
+    try { saved = saveRun({ score, asked, runId: run.id }); } catch (e) { /* the screen still shows the result */ }
+    overInfo = { score, asked, best: Math.max(old, score), isBest, runId: run.id, ...(saved || {}) };
+    if (renderOver) {
+      root.innerHTML = `<div class="rf-over">${renderOver(overInfo)}</div>`;
+      try { onOverShown(root, overInfo); } catch (e) { /* ditto */ }
+      return;
+    }
     root.innerHTML = `<div class="rf-card"><h2 class="rf-title">Run over</h2>
-      <div class="rf-score"><b>${score}</b><span>right out of ${rfAsked(run)}</span></div>
+      <div class="rf-score"><b>${score}</b><span>right out of ${asked}</span></div>
       <p class="rf-sub">${isBest ? 'New best!' : `Your best: ${Math.max(old, score)}`}</p>
       <button type="button" class="rf-btn rf-go" data-act="start">Go again</button>
       <button type="button" class="rf-btn rf-alt" data-act="back">Back</button></div>`;
@@ -249,7 +261,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     const act = e.target.closest('[data-act]');
     if (act) handleAct(act.dataset.act);
   });
-  function handleAct(a) { if (a === 'start') start(); else if (a === 'back') onBack(); }
+  function handleAct(a) { if (a === 'start') start(); else if (a === 'intro') intro(); else if (a === 'back') onBack(); else onAct(a, overInfo); }
 
   // The clock never runs while the app is hidden.
   const onVisibility = () => {

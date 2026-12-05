@@ -15,6 +15,17 @@ const fresh=()=>({coins:100,stats:{},worlds:{},seenObjects:{},seenCombos:{},hist
  const half=applyCareerRecord({...base,seenObjects:{ant:true}},{...rec,key:'wbseen_ant_cat',g:'cat'});
  assert(half.seenObjects.cat&&half.objectDiscoveries.cat&&!half.objectDiscoveries.ant,'only the new object gets a discovery time');
 }
+// Rapid Fire: one attempt per run. Pays 1 coin per 2 right (rounded up), keeps best/runs/right/asked and a top five, and a repeat changes nothing.
+{
+ const base=fresh(),rec={kind:'attempt',key:'rf1',mode:'rapidfire',t:50,score:7,rounds:9,accuracy:78};
+ const got=applyCareerRecord(base,rec);
+ assert.equal(got.coins,104,'7 right pays 4 coins');
+ assert.deepEqual(got.rapidFire,{best:7,runs:1,right:7,asked:0,top:[{s:7,t:50}]},'asked comes from record.asked');
+ const two=applyCareerRecord(got,{...rec,key:'rf2',t:60,score:3,asked:5,rounds:5});
+ assert.equal(two.rapidFire.best,7);assert.equal(two.rapidFire.runs,2);assert.equal(two.rapidFire.right,10);assert.equal(two.rapidFire.top.length,2);assert.equal(two.stats.rapidFireRuns,2);
+ assert.equal(two.attemptHistory.at(-1).score,3);assert.equal(applyCareerRecord(two,{...rec,key:'rf2'}),two,'a repeat changes nothing');
+ const none=applyCareerRecord(base,{...rec,key:'rf0',score:0});assert.equal(none.coins,100);assert.deepEqual(none.rapidFire.top,[]);
+}
 // A global Monthly reset retires old offline records before both the profile
 // transaction and its leaderboard/ad callbacks, while other modes still save.
 {

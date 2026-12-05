@@ -7593,7 +7593,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     practice: { key: () => mo?.justFinished && mo.practice && monthlyScreenEl.classList.contains("active") ? mo.runId : null, done: () => mo.phase === "done" && mo.practice },
     survival: { key: () => sv && sv.runId, done: () => sv.phase === "over" },
     highstakes: { key: () => roomState && currentRoomCode && gameRewardKey(currentRoomCode, roomState) + "_hs" },
-    whichbigger: { key: () => wb && wb.runId, done: () => wb.phase === "over" || wb.phase === "done" }
+    whichbigger: { key: () => wb && wb.runId, done: () => wb.phase === "over" || wb.phase === "done" },
+    rapidfire: { key: () => rfLast && rfLast.runId, done: () => !!rf && rf.phase === "over" }
   };
   function adBarHtml(mode, finishId, primaryLabel) { // primaryLabel: this screen's own pinned button (e.g. Monthly's Replay) in place of Finish
     if (primaryLabel) {
@@ -14459,27 +14460,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ==================== Rapid Fire: a solo run of rapid tap questions (rules in anim/rapid-fire.mjs, screen in anim/rapid-fire-ui.mjs) ====================
   // Always on the Solo hub (only the owner and a few friends are testing). Add ?rftype=truefalse (a comma list of types) to the address to practise one type.
   const rfContentEl = document.getElementById("rf-content");
-  const rfBestKey = () => "mg_rf_best_" + deviceId;
-  const rfBest = () => { try { return Number(localStorage.getItem(rfBestKey())) || 0; } catch (e) { return 0; } };
+  // Records come from the saved profile (profile.rapidFire, written by the career ledger). The run that has just ended is merged in
+  // until the profile catches up, so the numbers never lag behind the score on screen.
+  let rfLast = null;
+  function rfData() {
+    const d = myProfile.rapidFire || {};
+    let top = (Array.isArray(d.top) ? d.top : Object.values(d.top || {})).map((r) => ({ s: r.s, t: r.t }));
+    let best = d.best || 0, runs = d.runs || 0, right = d.right || 0, asked = d.asked || 0;
+    if (rfLast && runs <= rfLast.preRuns) {
+      runs += 1; best = Math.max(best, rfLast.score); right += rfLast.score; asked += rfLast.asked;
+      if (rfLast.score > 0) top = [...top, { s: rfLast.score, t: rfLast.t }].sort((x, y) => y.s - x.s || x.t - y.t).slice(0, 5);
+    }
+    return { top: top.slice(0, 5), best, runs, right, asked };
+  }
+  const rfBest = () => rfData().best;
   const rfSub = () => { const b = rfBest(); return b ? `Your best: ${b} right` : "Rapid taps. Misses add up."; };
-  // Runs played, questions right and asked (for the average) and the five best runs, kept on this device next to the best.
-  const rfRunsKey = () => "mg_rf_runs_" + deviceId;
-  const rfRuns = () => {
-    try { const d = JSON.parse(localStorage.getItem(rfRunsKey()) || "{}"); return { runs: Number(d.runs) || 0, right: Number(d.right) || 0, asked: Number(d.asked) || 0, top: Array.isArray(d.top) ? d.top : [] }; }
-    catch (e) { return { runs: 0, right: 0, asked: 0, top: [] }; }
-  };
-  function rfSaveRun({ score, asked }) {
+  // A run is one career-ledger attempt (1 coin per 2 right, rounded up). Every object that was on screen counts as seen.
+  function rfSaveRun({ score, asked, runId }) {
+    rfLast = { runId, score, asked, t: Date.now(), preRuns: (myProfile.rapidFire && myProfile.rapidFire.runs) || 0, gain: Math.ceil(Math.max(0, score) / 2), coinsCounted: false };
+    completedAttempt({ key: runId, mode: "rapidfire", score, asked, rounds: asked, accuracy: asked ? Math.round(100 * score / asked) : 0 });
+    return { gain: rfLast.gain };
+  }
+  function rfSeen(ids, runId) {
     try {
-      const d = rfRuns(); d.runs++; d.right += score; d.asked += asked;
-      d.top = [...d.top, { s: score, a: asked, t: Date.now() }].sort((x, y) => y.s - x.s || y.t - x.t).slice(0, 5);
-      localStorage.setItem(rfRunsKey(), JSON.stringify(d));
-      if (score > rfBest()) localStorage.setItem(rfBestKey(), String(score));
-    } catch (e) {}
+      if (!careerLedger) return;
+      const list = [...new Set(ids)];
+      for (let i = 0; i < list.length; i += 2) careerLedger.save({ kind: "discovery", key: "rfseen_" + runId + "_" + i, mode: "rapidfire", session: runId, t: Date.now(), u: list[i], g: list[i + 1] });
+    } catch (e) { /* never break a question */ }
   }
   // The intro, built from the same pieces as Survival and Which Is Bigger: title, best, rules, record tiles, high scores, Start.
   // The stopwatch stands in for the rabbit mascot until its art is ready.
   function rfIntroHtml(p) {
-    const d = rfRuns(), medals = ["gold", "silver", "bronze"];
+    const d = rfData(), medals = ["gold", "silver", "bronze"];
     const tiles = d.top.map((r, i) => `<div class="wb-hs-tile${i === 0 ? " first" : ""}" style="--i:${i}">${i < 3 ? `<span class="medal ${medals[i]}" style="display:inline-block;width:34px;height:34px"></span>` : `<span class="wb-rk">${i + 1}</span>`}<b>${r.s}</b><span>${new Date(r.t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`).join("");
     return `<h2 class="dc-title">Rapid Fire</h2><p class="dc-sub">${rfSub()}</p>
       <div class="rf-mascot" aria-hidden="true"><img src="icons/ui-stopwatch.webp" alt="" draggable="false"></div>
@@ -14493,6 +14505,54 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="cozy-panel"><div class="cs-tiles">${statTile(rfBest(), "Best run")}${statTile(d.runs, "Runs finished")}${statTile(d.asked ? Math.round(100 * d.right / d.asked) + "%" : "—", "Average accuracy")}</div></div>
       ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}
       <div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn rf-go" id="rf-start" data-act="start" data-fit-single-line="true">Start</button></div>`;
+  }
+  // The run-over screen, from the same pieces as Which Is Bigger: big score, coins earned, the ad bar (double the coins), Play again, Share, high scores.
+  // The stopwatch stands in for the rabbit mascot until its art is ready.
+  function rfOverHtml(p) {
+    const d = rfData(), medals = ["gold", "silver", "bronze"];
+    const tiles = d.top.map((r, i) => {
+      const now = !!rfLast && r.s === rfLast.score && r.t === rfLast.t;
+      return `<div class="wb-hs-tile${i === 0 ? " first" : ""}${now ? " now" : ""} drop" style="--i:${i}">${i < 3 ? `<span class="medal ${medals[i]}" style="display:inline-block;width:34px;height:34px"></span>` : `<span class="wb-rk">${i + 1}</span>`}<b>${r.s}</b><span>${new Date(r.t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>${now ? '<i class="wb-hs-now">This run</i>' : ""}</div>`;
+    }).join("");
+    return `<h2 class="dc-title">Run over</h2>
+      <div class="wb-over"><div class="wb-over-hero rf-hero">
+        <div class="rf-mascot" aria-hidden="true"><img src="icons/ui-stopwatch.webp" alt="" draggable="false"></div>
+        <div class="wb-over-num">${p.score}</div>
+        <div class="wb-over-cap">right out of ${p.asked}</div>
+      </div>
+      ${p.gain ? `<div class="wb-coins"><img src="icons/coin-v2.webp" alt="" draggable="false"><b id="rf-coin-n">+${p.gain}</b><span>coins<br>earned</span></div>` : ""}</div>
+      ${adBarSlot("rapidfire", "rf-finish")}
+      <button type="button" class="dc-btn" data-act="start">Play again</button>
+      <button type="button" class="dc-btn dc-alt" data-act="share" id="rf-share">Share my score</button>
+      ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}`;
+  }
+  // The coins tick up one at a time with a rising ding. Runs once per run over.
+  let rfCoinTimer = 0;
+  function rfOverShown(root, info) {
+    clearInterval(rfCoinTimer);
+    if (info.score > 0) soloFlair(root.querySelector(".rf-hero"), 900);
+    const n = root.querySelector("#rf-coin-n");
+    if (!n || !rfLast || !rfLast.gain || rfLast.coinsCounted || prefersReducedMotion()) return;
+    rfLast.coinsCounted = true;
+    const total = rfLast.gain, per = Math.max(1, Math.round(total / Math.min(14, Math.max(1, total))));
+    let shown = 0, i = 0;
+    n.textContent = "+0";
+    setTimeout(() => {
+      rfCoinTimer = setInterval(() => {
+        const el = document.getElementById("rf-coin-n");
+        if (!el || !rf || rf.phase !== "over") { clearInterval(rfCoinTimer); return; }
+        shown = Math.min(total, shown + per); i++;
+        setText(el, "+" + shown);
+        try { playSoundAt("tap", Math.min(2, 1 + i * 0.06)); } catch (e) {}
+        if (shown >= total) clearInterval(rfCoinTimer);
+      }, 95);
+    }, 650);
+  }
+  async function rfAct(name, info) {
+    if (name !== "share" || !info) return;
+    const b = document.getElementById("rf-share");
+    await shareResultCard({ text: `Size Em Up! Rapid Fire: ${info.score} right out of ${info.asked}`, url: "https://size-em-up.web.app/?play=rapidfire", dialogTitle: "Share your score", btn: b, label: "Share my score",
+      card: { modeLabel: "Rapid Fire", headline: String(info.score), headlineLabel: "RIGHT OUT OF " + info.asked } });
   }
   // The timer's tick reuses the reel tick; it speeds up in the last 3 seconds.
   function rfTick(kind) {
@@ -14520,13 +14580,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function rfLeave() { if (rf) rf.stop(); closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub(); }
   function openRapidFire() {
     if (!rf) rf = createRapidFire({ root: rfContentEl, objects: OBJECTS, describe: rfDescribe, types: (new URLSearchParams(location.search).get("rftype") || "").split(",").filter(Boolean), tick: rfTick, playSound, vibrate, reduced: prefersReducedMotion,
-      getBest: rfBest, saveRun: rfSaveRun, renderIntro: rfIntroHtml, onBack: rfLeave });
+      getBest: rfBest, saveRun: rfSaveRun, onSeen: rfSeen, renderIntro: rfIntroHtml, renderOver: rfOverHtml, onOverShown: rfOverShown, onAct: rfAct, onBack: rfLeave });
     const fromHub = soloScreenEl.classList.contains("active");
     rfMeasureTop(); rf.open();
     openOverlay(rfScreenEl);
     if (fromHub) overlayReturnScreen = soloScreenEl;
   }
   window.addEventListener("resize", () => { if (rfScreenEl.classList.contains("active")) rfMeasureTop(); });
+  rfContentEl.addEventListener("click", (e) => { if (e.target.closest("#rf-finish") && rf) rf.open(); });
   document.getElementById("rf-close-btn").addEventListener("click", guardGameBack(rfLeave));
 
   // ==================== Solo hub: Daily Challenge, Worlds, Quick Game, Survival ====================
@@ -17832,7 +17893,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return list.filter((x) => x && Number.isFinite(x.r) && x.r >= 0 && x.answered !== false && OBJECT_BY_ID.has(x.u) && OBJECT_BY_ID.has(x.g));
   }
   // Recent games / attempts on the Stats screen: one card row each - mode art, name and detail, result badge on the right.
-  const RECENT_ICONS = { party: "icons/shop-host-crown.webp", quick: "items/ant.webp", daily: "icons/toolbar-daily.webp", worlds: "items/hot-air-balloon.webp", survival: "items/t-rex.webp", teamvteam: "items/soccer-ball.webp", teamworlds: "icons/mode-team-worlds.webp", hlsurvival: "icons/mode-high-low.webp", highstakes: "items/poker-chip.webp", bluff: "icons/reactions/giggle.webp", whichbigger: "items/elephant.webp" };
+  const RECENT_ICONS = { party: "icons/shop-host-crown.webp", quick: "items/ant.webp", daily: "icons/toolbar-daily.webp", worlds: "items/hot-air-balloon.webp", survival: "items/t-rex.webp", teamvteam: "items/soccer-ball.webp", teamworlds: "icons/mode-team-worlds.webp", hlsurvival: "icons/mode-high-low.webp", highstakes: "items/poker-chip.webp", bluff: "icons/reactions/giggle.webp", whichbigger: "items/elephant.webp", rapidfire: "icons/ui-stopwatch.webp" };
   const ordinal = (n) => { n = Number(n) || 0; const v = n % 100; return n + ((v >= 11 && v <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")); };
   function recentRowHtml(r, kind) {
     const mode = r.mode, name = MODE_NAMES[mode] || "Monthly practice";
@@ -17860,6 +17921,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (mode === "worlds" || mode === "teamworlds") starsHtml = starRow(r.stars != null ? r.stars : worldStarsFor(acc || 0));
       if (mode === "teamworlds" || mode === "hlsurvival") { const pn = twPartner(); if (pn) bits.push(`with ${pn}`); }
       if (mode === "whichbigger" && r.rounds) bits.unshift(`Level ${r.rounds}`);
+      if (mode === "rapidfire" && r.score != null) bits.unshift(`${r.score} right${r.rounds ? " of " + r.rounds : ""}`);
     }
     if (when) bits.push(when);
     return `<div class="cs-recent-row"><img class="cs-recent-ic" src="${icon}" alt="" draggable="false"><div class="cs-recent-tx"><b>${escapeHtml(name)}</b><small>${starsHtml}${starsHtml && bits.length ? " " : ""}${escapeHtml(bits.join(" · "))}</small></div>${coinBadge}<span class="cs-recent-badge ${tone}">${escapeHtml(badge)}</span></div>`;
@@ -18028,11 +18090,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { rows, runs: Math.max(d.runs || 0, rows.length), best: Math.max(d.best || 0, ...rows.map((r) => r.score), 0) };
   }
   function wbHeroTiles() {
+    if (statsMode === "rapidfire") { const d = myProfile.rapidFire || {}; return statTile(d.runs || 0, "Runs finished") + statTile(d.best || 0, "Best run") + statTile(d.runs ? (d.right / d.runs).toFixed(1) : "—", "Average run"); }
     const { rows, runs, best } = wbRunRows();
     const picks = rows.reduce((n, r) => n + r.score, 0);
     return statTile(runs, "Runs finished") + statTile(best, "Best run") + statTile(rows.length ? (picks / rows.length).toFixed(1) : "—", "Average run");
   }
   function wbDetailHtml() {
+    if (statsMode === "rapidfire") {
+      const d = myProfile.rapidFire || {};
+      const tile = (n, label) => `<div class="cs-tile" data-tone="${statTone(label)}"><div class="cs-num">${n}</div><div class="cs-lab">${label}</div></div>`;
+      return `<p class="cs-note">Every run ends on the third miss within ten questions. Each right answer counts toward your score.</p><div class="cs-tiles">${tile(d.right || 0, "Right answers")}${tile(d.asked ? Math.round(100 * (d.right || 0) / d.asked) + "%" : "—", "Answer accuracy")}${tile(d.asked || 0, "Questions asked")}</div>`;
+    }
     const { rows } = wbRunRows();
     const picks = rows.reduce((n, r) => n + r.score, 0), rounds = rows.reduce((n, r) => n + (r.rounds || 0), 0);
     const bestLevel = Math.max(0, ...rows.map((r) => r.rounds || 0));
@@ -18050,7 +18118,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tile = (n, label) => `<div class="cs-tile" data-tone="${statTone(label)}"><div class="cs-num">${n}</div><div class="cs-lab">${label}</div></div>`;
     let rankIdx = 0; CAREER_RANKS.forEach(([minLvl], i) => { if (lv.lvl >= minLvl) rankIdx = i; });
     let html = `<div class="cs-level"><div class="cs-lvl-top">${BADGE_RANK_ICONS[rankIdx] ? `<img class="cs-lvl-badge" src="${BADGE_RANK_ICONS[rankIdx]}" alt="" draggable="false">` : ""}<span class="cs-lvl-num">Level ${lv.lvl}</span><span class="cs-rank">${lv.rank}</span></div><div class="cs-bar"><div class="cs-bar-fill" style="width:${Math.round((lv.into / lv.span) * 100)}%"></div></div><div class="cs-lvl-sub">${lv.into} / ${lv.span} XP to level ${lv.lvl + 1}</div><div class="cs-lvl-sub">Every new level: a free avatar pull and ${levelRewardCoins(lv.lvl + 1)} coins</div></div>`;
-    const scoped=myProfile.modeStats?.[statsMode]||{},hsView=statsMode==='highstakes',bluffView=statsMode==='bluff',wbView=statsMode==='whichbigger',roomMode=['all','quick','party','teamvteam','highstakes','bluff'].includes(statsMode),games=statsMode==='all'?(st.gamesPlayed||0):(scoped.games||0),wins=statsMode==='all'?(st.gamesWon||0):(scoped.wins||0);
+    const scoped=myProfile.modeStats?.[statsMode]||{},hsView=statsMode==='highstakes',bluffView=statsMode==='bluff',wbView=statsMode==='whichbigger'||statsMode==='rapidfire',roomMode=['all','quick','party','teamvteam','highstakes','bluff'].includes(statsMode),games=statsMode==='all'?(st.gamesPlayed||0):(scoped.games||0),wins=statsMode==='all'?(st.gamesWon||0):(scoped.wins||0);
     // Per-mode counters only cover rounds saved since they were added, so never show less than the saved history (and, for Daily/Monthly, the full per-day record) proves.
     const dmRows=statsMode==='daily'?dailyHistoryRows():statsMode==='monthly'?monthlyHistoryRows():null,ans=hist.filter(h=>Number.isFinite(h.r));
     const histSpot=ans.filter(h=>roundAccuracy(h.r)>=99).length,histPerfect=ans.filter(h=>(h.f&2)||Math.abs(h.r-1)<1e-9).length;
@@ -18608,6 +18676,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (mode === "survival") return !!sv && sv.phase === "over" && on(survivalScreenEl);
     if (mode === "worlds") return wl.phase === "done" && on(worldsScreenEl);
     if (mode === "whichbigger") return !!wb && (wb.phase === "over" || wb.phase === "done") && on(wbScreenEl);
+    if (mode === "rapidfire") return !!rf && rf.phase === "over" && on(rfScreenEl);
     return true;
   };
   registerCoinHold(() => {
@@ -27984,6 +28053,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(active('worlds-screen')&&wl?.phase==='done')return {session:wl.runId,element:document.querySelector('#worlds-content .dc-card.dc-hot')};
       if(active('daily-screen')&&daily?.phase==='done'&&!daily.replay)return {session:'daily_'+daily.date,element:document.querySelector('#daily-content .dc-card.dc-hot')};
       if(active('monthly-screen')&&mo?.phase==='done'&&mo.justFinished)return {session:mo.practice?mo.runId:'monthly_'+mo.key+'_L'+mo.level+'_v'+MONTHLY_FORMAT,element:document.querySelector('#monthly-content .dc-card.dc-hot')};
+      if(active('rf-screen')&&rf?.phase==='over'&&rfLast)return {session:rfLast.runId,element:document.querySelector('#rf-content .rf-hero')};
       if(active('survival-screen')&&sv?.phase==='over')return {session:sv.runId,element:document.querySelector('#survival-content .dc-card.dc-hot')};
       if(active('hs-screen')&&roomState.hs?.stage==='over')return {session:gameRewardKey(currentRoomCode,roomState),element:hsContentEl.querySelector('.hs-end-hero')};
       return null;

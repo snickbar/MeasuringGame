@@ -152,9 +152,18 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.screenshot({path:'output/rapid-fire-'+type+'-meter-last.png'});
    await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 4'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: two misses ended the run (it should go on)`));
    await miss();
-   await p.waitForSelector('.rf-score',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the run-over card never appeared after the 3rd miss`));
-   if((await p.textContent('.rf-score b'))!=='1'||!/out of 4/.test(await p.textContent('.rf-score span')))fail(`${type} ${W}x${H}: run over should say 1 right out of 4`);
+   await p.waitForSelector('.rf-over .wb-over-num',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the run-over screen never appeared after the 3rd miss`));
+   if((await p.textContent('.rf-over .wb-over-num'))!=='1'||!/right out of 4/.test(await p.textContent('.rf-over .wb-over-cap')))fail(`${type} ${W}x${H}: run over should say 1 right out of 4`);
+   const over=await p.evaluate(()=>{const c=document.getElementById('rf-content'),t=s=>document.querySelector(s);return {coins:t('#rf-coin-n')?.textContent||'',finish:!!t('#rf-finish'),again:!!t('.rf-over [data-act="start"]'),share:!!t('#rf-share'),best:/best/i.test(c.textContent),title:t('.rf-over .dc-title')?.textContent,thumbs:[...document.querySelectorAll('.rf-over .discovery-thumb')].filter(e=>{const r=e.getBoundingClientRect();return r.width>8&&r.height>8;}).length,strip:!!t('.rf-over .session-discoveries'),wide:c.scrollWidth>c.clientWidth+1,bar:(()=>{const r=t('#ad-done-bar')?.getBoundingClientRect();return r?{b:Math.round(r.bottom),h:innerHeight}:null;})()};});
+   if(!over.finish||!over.again||!over.share)fail(`${type} ${W}x${H}: run over must have the finish bar, Play again and Share (${JSON.stringify(over)})`);
+   if(!over.strip||over.thumbs<1)fail(`${type} ${W}x${H}: the objects discovered strip (with pictures) should show on the run-over screen (${JSON.stringify({strip:over.strip,thumbs:over.thumbs})})`);
+   if(over.best)fail(`${type} ${W}x${H}: run over should not show the personal best`);
+   if(over.title!=='Run over'||over.wide)fail(`${type} ${W}x${H}: run over title/overflow wrong (${JSON.stringify(over)})`);
+   if(!over.bar||over.bar.b>over.bar.h)fail(`${type} ${W}x${H}: the run-over bar runs off the bottom (${JSON.stringify(over.bar)})`);
+   await p.waitForFunction(()=>document.getElementById('rf-coin-n')?.textContent==='+1',null,{timeout:4000}).catch(()=>fail(`${type} ${W}x${H}: the coins earned should end on +1`));
    await p.screenshot({path:'output/rapid-fire-'+type+'-run-over.png'});
+   await p.click('.rf-over [data-act="start"]');
+   await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 1'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: Play again did not start a new run`));
   }
   await p.close();
  }
