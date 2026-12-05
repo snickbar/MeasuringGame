@@ -124,6 +124,7 @@ Follows the existing mascot system: idle pose loop already standing there, react
 
 ### Rapid Fire: a waistcoat rabbit with a pocket watch (decided)
 - Owner picked a rabbit "like from Alice in Wonderland with the coat and watch". Draw it in the original book style (waistcoat, pocket watch), **not** Disney's look, and give it our own name (working name "Hurry").
+- **Artwork v1 (December 5):** the 16 requested original drawings are ready in `art-source/hurry-rabbit-v1/`: nine full-body frames and seven portraits, all named exactly as requested, 1024-square PNGs with real alpha. The body idle and head calm were made first and attached as references for the later poses; paired endings also reference their preceding frame. `prompts.json` and `manifest.json` record the prompts, references, hashes and canvas registration. Generated originals are preserved under `raw/`. `node scripts/build-hurry-rabbit-art-v1.cjs` exports the final canvases, contact sheet and replay preview into `output/hurry-rabbit-v1/`; the sixteen-PNG archive is `output/hurry-rabbit-v1.zip`. This is the art handoff, not a change to the running mascot controller. Keep the full-resolution PNG sources when preparing the controller's smaller WebP copies.
 - Fits the 10-second timer ("I'm late!"). **(suggestion)** Idle: foot tapping, checking the watch. The last 3 seconds: panic. A growing streak: sweating, then smoldering. Run over: skids to a stop or collapses.
 
 ### Maker Mayhem: a chameleon (decided)

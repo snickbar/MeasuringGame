@@ -1,0 +1,598 @@
+{
+  "version": 1,
+  "generator": "built-in image_gen",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "groundBaseline": 942,
+  "jumpBaselineTarget": 840,
+  "assets": [
+    {
+      "name": "rabbit-body-idle.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 329,
+        "t": 144,
+        "r": 694,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 866250,
+      "bytes": 356118,
+      "sha256": "83f07227a25abb841642c24031ba95b352cfe305d6e4c56c180fdc05cab04367",
+      "raw": "raw/rabbit-body-idle.png",
+      "rawSha256": "32cc9e64f603de3eb32973b59253c18f4429f884c48bb008fc7a4ae77b2a6079",
+      "transform": {
+        "masterCrop": {
+          "l": 357,
+          "t": 98,
+          "r": 859,
+          "b": 1194
+        },
+        "masterScale": 0.7274384685505926,
+        "x": 329,
+        "y": 144
+      },
+      "references": []
+    },
+    {
+      "name": "rabbit-body-wave-1.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 238,
+        "t": 138,
+        "r": 699,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 848205,
+      "bytes": 391077,
+      "sha256": "f7d2daadb882b5f4ecbdc54b290096ef873d8951162b84d1cc3d6838e13c7c46",
+      "raw": "raw/rabbit-body-wave-1.png",
+      "rawSha256": "842c3f2ada20a2185f90978f9c98cc6334c9009d8622f3da3caa3ebbb36b62cc",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": -1
+      },
+      "references": [
+        "rabbit-body-idle.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-wave-2.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 278,
+        "t": 128,
+        "r": 716,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 846434,
+      "bytes": 383710,
+      "sha256": "7d4349329f73f08cb4437d7cb54fd12abed86257dea9a8e4fb203fe65f53355d",
+      "raw": "raw/rabbit-body-wave-2.png",
+      "rawSha256": "2a1977ab870547f1b86561ba84c1b4c9880714309e23b7b7ae0c6aa5429d304d",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-body-idle.png",
+        "rabbit-body-wave-1.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-beg-1.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 330,
+        "t": 198,
+        "r": 705,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 883900,
+      "bytes": 323846,
+      "sha256": "6bf1a95d09ca161fda024a4823aa7df25a61ef6b204f9910aa90d204f58467f9",
+      "raw": "raw/rabbit-body-beg-1.png",
+      "rawSha256": "1a361bcc7ad5d465cc1d7c058259bcdbdd2113766df1004891e9b2db378ebc62",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": -1
+      },
+      "references": [
+        "rabbit-body-idle.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-beg-2.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 310,
+        "t": 334,
+        "r": 724,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 886819,
+      "bytes": 317796,
+      "sha256": "20a6f0457f3faa96e9201d5caea2439e8b702668cefac3e3299b6a78d2abc827",
+      "raw": "raw/rabbit-body-beg-2.png",
+      "rawSha256": "002d62df75100048976c0fa957e4a517a708a95ee5b98038f67d4ea15b6d2994",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-body-idle.png",
+        "rabbit-body-beg-1.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-cheer-1.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 275,
+        "t": 348,
+        "r": 736,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 869464,
+      "bytes": 336529,
+      "sha256": "d050d9bb8f05035a86ae23ac0fba675a1a098d32926449225b7670e73539ac31",
+      "raw": "raw/rabbit-body-cheer-1.png",
+      "rawSha256": "1dc45a793ae4b19656e5409e69bd69c8a88f109711868164a2e11c6a09616715",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 9
+      },
+      "references": [
+        "rabbit-body-idle.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-cheer-2.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 251,
+        "t": 20,
+        "r": 758,
+        "b": 853
+      },
+      "footBaseline": 854,
+      "transparentPixels": 821733,
+      "bytes": 424652,
+      "sha256": "42c980c4af07343a9bbd6f3667f867c4d95dae91f7542357088b056532b85bf9",
+      "raw": "raw/rabbit-body-cheer-2.png",
+      "rawSha256": "d5d0170e2c865b02416f204b013ef537a8dbbde7208f8dea498078e076cd01e7",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": -7
+      },
+      "references": [
+        "rabbit-body-idle.png",
+        "rabbit-body-cheer-1.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-sad-1.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 333,
+        "t": 267,
+        "r": 716,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 876486,
+      "bytes": 343282,
+      "sha256": "1b74b31964e3c443a6d3b827cbd6aa1c59d88029d7e7992075449fe364404fde",
+      "raw": "raw/rabbit-body-sad-1.png",
+      "rawSha256": "9f63779d93f75dd3586829d4fcd0ee6a07983942d73c835bdfef483d695cb06d",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-body-idle.png"
+      ]
+    },
+    {
+      "name": "rabbit-body-sad-2.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 334,
+        "t": 353,
+        "r": 682,
+        "b": 941
+      },
+      "footBaseline": 942,
+      "transparentPixels": 900051,
+      "bytes": 282097,
+      "sha256": "8f74a9c296b5cd23f366ef2cba7088dec4a4a0446cc47d74ca2507f271035459",
+      "raw": "raw/rabbit-body-sad-2.png",
+      "rawSha256": "6122515f9728f99a9817864da03a9a6ded07bfb4b6332fe04be23101e2ee279c",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-body-idle.png",
+        "rabbit-body-sad-1.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-calm.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 145,
+        "t": 110,
+        "r": 811,
+        "b": 1023
+      },
+      "transparentPixels": 663497,
+      "bytes": 596213,
+      "sha256": "c464246bfe532c3040e749ff9c0f0ddd7d31c02e272e0e21e750fe3c65e1348a",
+      "raw": "raw/rabbit-head-calm.png",
+      "rawSha256": "eba0189c58151bdf71efd063f6a596d3634ea1f29497811b53052580ff495c8d",
+      "transform": {
+        "masterCanvas": 922,
+        "x": 51,
+        "y": 102
+      },
+      "references": [
+        "rabbit-body-idle.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-blink.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 145,
+        "t": 109,
+        "r": 812,
+        "b": 1023
+      },
+      "transparentPixels": 658043,
+      "bytes": 572186,
+      "sha256": "05225227da3988c31ae2f4027481a880e229c14fce494ff75acd6148230562ed",
+      "raw": "raw/rabbit-head-blink.png",
+      "rawSha256": "e110b511eb31e8199fbb6a965f0c0acdc7c6f225c326af5e4e25a5cbdef07e0c",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-head-calm.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-worried.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 136,
+        "t": 160,
+        "r": 869,
+        "b": 1023
+      },
+      "transparentPixels": 672600,
+      "bytes": 578856,
+      "sha256": "949e445319db35000d7c975ab8100769c21037cf26d7bd3a6d0b9937d50e8b1e",
+      "raw": "raw/rabbit-head-worried.png",
+      "rawSha256": "deb694f6532b70092fc08195512afb739575a364bae54dd53e51e4e3bb5f8d9d",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-head-calm.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-panic.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 59,
+        "t": 176,
+        "r": 957,
+        "b": 1023
+      },
+      "transparentPixels": 585547,
+      "bytes": 730170,
+      "sha256": "cbcc6e14335846869dc4b6cdd056468efe60fcdf5d9d92bfc9124989affaf7d5",
+      "raw": "raw/rabbit-head-panic.png",
+      "rawSha256": "da28061a4b5163cab79a875694d62e51dfbd7d39fdff3e02aa1cad237881473a",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-head-calm.png",
+        "rabbit-head-worried.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-surprise.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 143,
+        "t": 49,
+        "r": 760,
+        "b": 1023
+      },
+      "transparentPixels": 634122,
+      "bytes": 622536,
+      "sha256": "810123010fa851879ff335cbe5b3bba1546132df1c19c40dbadfbbe5c5d79daa",
+      "raw": "raw/rabbit-head-surprise.png",
+      "rawSha256": "2be256d0fdd85aee0e30ece56aa324d55958aeb8bd2117a061b0a955283ff851",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-head-calm.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-cheer.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 103,
+        "t": 66,
+        "r": 909,
+        "b": 1023
+      },
+      "transparentPixels": 594754,
+      "bytes": 711725,
+      "sha256": "d54ef38f2b89d177f0bff5db5be5804e7871b30f172a636c6b2b656101b95487",
+      "raw": "raw/rabbit-head-cheer.png",
+      "rawSha256": "397fe64b6e2b0adfe232357c86b6536acfe7fab044d346f32fade10997434443",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-head-calm.png",
+        "rabbit-head-surprise.png"
+      ]
+    },
+    {
+      "name": "rabbit-head-wince.png",
+      "width": 1024,
+      "height": 1024,
+      "alpha": true,
+      "bounds": {
+        "l": 143,
+        "t": 276,
+        "r": 891,
+        "b": 1023
+      },
+      "transparentPixels": 675978,
+      "bytes": 566713,
+      "sha256": "2c179f90416f253a9580d9f82dd9b712820cd446379f9f065ca24b8e4f07a600",
+      "raw": "raw/rabbit-head-wince.png",
+      "rawSha256": "f214981397ee2922521d1265786294356787b813721692c2e345d82728d55f8f",
+      "transform": {
+        "canvasResample": [
+          1024,
+          1024
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "references": [
+        "rabbit-head-calm.png",
+        "rabbit-head-surprise.png"
+      ]
+    }
+  ],
+  "sequences": {
+    "Hello": [
+      [
+        "rabbit-body-idle.png",
+        650
+      ],
+      [
+        "rabbit-body-wave-1.png",
+        100
+      ],
+      [
+        "rabbit-body-wave-2.png",
+        100
+      ],
+      [
+        "rabbit-body-wave-1.png",
+        100
+      ],
+      [
+        "rabbit-body-wave-2.png",
+        100
+      ],
+      [
+        "rabbit-body-idle.png",
+        900
+      ]
+    ],
+    "Ad offer": [
+      [
+        "rabbit-body-idle.png",
+        650
+      ],
+      [
+        "rabbit-body-beg-1.png",
+        100
+      ],
+      [
+        "rabbit-body-beg-2.png",
+        1600
+      ]
+    ],
+    "Good run": [
+      [
+        "rabbit-body-idle.png",
+        650
+      ],
+      [
+        "rabbit-body-cheer-1.png",
+        100
+      ],
+      [
+        "rabbit-body-cheer-2.png",
+        100
+      ],
+      [
+        "rabbit-body-cheer-1.png",
+        220
+      ]
+    ],
+    "Short run": [
+      [
+        "rabbit-body-idle.png",
+        650
+      ],
+      [
+        "rabbit-body-sad-1.png",
+        100
+      ],
+      [
+        "rabbit-body-sad-2.png",
+        1600
+      ]
+    ],
+    "Clock": [
+      [
+        "rabbit-head-calm.png",
+        650
+      ],
+      [
+        "rabbit-head-blink.png",
+        120
+      ],
+      [
+        "rabbit-head-calm.png",
+        650
+      ],
+      [
+        "rabbit-head-worried.png",
+        650
+      ],
+      [
+        "rabbit-head-panic.png",
+        1000
+      ]
+    ],
+    "Correct": [
+      [
+        "rabbit-head-calm.png",
+        650
+      ],
+      [
+        "rabbit-head-surprise.png",
+        120
+      ],
+      [
+        "rabbit-head-cheer.png",
+        1400
+      ]
+    ],
+    "Miss": [
+      [
+        "rabbit-head-calm.png",
+        650
+      ],
+      [
+        "rabbit-head-surprise.png",
+        120
+      ],
+      [
+        "rabbit-head-wince.png",
+        1400
+      ]
+    ]
+  }
+}

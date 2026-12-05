@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "generator": "built-in image_gen",
+  "transparentBackground": true,
+  "prompts": [
+    {
+      "name": "rabbit-body-idle.png",
+      "prompt": "Create a picture (generate an image) of Hurry the rabbit standing relaxed and facing the viewer, holding his open gold pocket watch in one hand and glancing down at it with a small worried frown, his other hand at his side, one foot slightly forward.  Hurry is an original cartoon rabbit mascot for a mobile game. Soft light-gray fur, cream muzzle and belly, tall ears with pink insides, big round dark eyes, small pink nose. He wears a small buttoned teal waistcoat with gold buttons and a tiny white collar, and carries a round gold pocket watch on a short chain. He looks friendly and a little flustered, always in a hurry.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-wave-1.png",
+      "prompt": "Create a picture (generate an image) of Hurry waving hello at the viewer. Wave frame 1 of 2: his free arm raised high with the palm open and tilted slightly toward the left of the picture, a bright friendly smile, the other hand still holding the pocket watch.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-wave-2.png",
+      "prompt": "Create a picture (generate an image) of Hurry waving hello at the viewer. Wave frame 2 of 2: identical to wave frame 1 except the raised hand and forearm tilt slightly toward the right of the picture and the ears bounce half a step, the smile a little wider.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png",
+        "rabbit-body-wave-1.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-beg-1.png",
+      "prompt": "Create a picture (generate an image) of Hurry starting to beg. Begging frame 1 of 2, the in-between: leaning forward a little, the pocket watch let go so it hangs from its chain, both hands just starting to come together in front of his chest, eyebrows raised, a hopeful face, ears tilted slightly forward.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-beg-2.png",
+      "prompt": "Create a picture (generate an image) of Hurry begging. Begging frame 2 of 2: leaning forward, both hands clasped under his chin as if pleading, huge shiny eyes, eyebrows tilted up in the middle, a small wobbly mouth, ears flopped slightly down, the pocket watch dangling from its chain.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png",
+        "rabbit-body-beg-1.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-cheer-1.png",
+      "prompt": "Create a picture (generate an image) of Hurry about to jump for joy. Cheer frame 1 of 2, the wind-up: knees bent in a small crouch, arms pulled down and back with clenched fists, a huge excited grin, sparkling eyes, ears pushed down slightly, both feet flat on the baseline, the pocket watch tucked in his waistcoat pocket with the chain showing.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-cheer-2.png",
+      "prompt": "Create a picture (generate an image) of Hurry jumping for joy. Cheer frame 2 of 2: in mid-air with both feet off the ground (about 10% of the picture height above the baseline), both arms thrown straight up with the pocket watch held overhead in one hand, mouth wide open laughing, eyes closed with joy, ears streaming straight up. The head is the same size as in frame 1.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png",
+        "rabbit-body-cheer-1.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-sad-1.png",
+      "prompt": "Create a picture (generate an image) of Hurry getting sad. Sad frame 1 of 2, the in-between: the smile gone, eyebrows drooping, ears starting to fold down, shoulders dropping, the pocket watch sliding out of his hand and held loosely by its chain, head tilted slightly down.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-body-sad-2.png",
+      "prompt": "Create a picture (generate an image) of Hurry sad. Sad frame 2 of 2: slumped and hunched, head hanging, long ears drooping down in front of his shoulders, half-closed eyes with a single small tear, the mouth a small downturned line, arms hanging limp, the pocket watch dangling from its chain near the ground.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: full body, character centered, feet on a baseline about 8% above the bottom edge, whole character including the ears visible. The character is about 78% of the picture height so there is headroom for jumping.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png",
+        "rabbit-body-sad-1.png"
+      ],
+      "productionNotes": "Registered 1024 square canvas. Preserve identity, skull and torso size, camera and handedness. Grounded soles on y=942; airborne cheer soles on y=840. Ear folding and crouching must not trigger fit-to-canvas scaling. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-calm.png",
+      "prompt": "Create a picture (generate an image) of Hurry the rabbit, head and shoulders, calm and focused: eyes open looking down and to the left at a small gold pocket watch held up at chest level in the lower-left corner of the picture, a slight small smile, ears upright.  Hurry is an original cartoon rabbit mascot for a mobile game. Soft light-gray fur, cream muzzle and belly, tall ears with pink insides, big round dark eyes, small pink nose. He wears a small buttoned teal waistcoat with gold buttons and a tiny white collar, and carries a round gold pocket watch on a short chain. He looks friendly and a little flustered, always in a hurry.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-body-idle.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-blink.png",
+      "prompt": "Create a picture (generate an image) of Hurry's head and shoulders, exactly the same as the calm reference except his eyes are closed in a blink, drawn as two simple curved lines. Nothing else changes.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-head-calm.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-worried.png",
+      "prompt": "Create a picture (generate an image) of Hurry's head and shoulders, worried: eyes wide open looking at the watch, eyebrows raised and drawn together, ears tilted slightly back, the mouth a small flat worried line, one small sweat drop on his forehead.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-head-calm.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-panic.png",
+      "prompt": "Create a picture (generate an image) of Hurry's head and shoulders in full panic: huge eyes with tiny pupils, ears flattened back, mouth open in a shaky gasp, three sweat drops flying off his head, cheeks slightly flushed, the watch held up and shaking with a few small motion lines.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-head-calm.png",
+        "rabbit-head-worried.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-surprise.png",
+      "prompt": "Create a picture (generate an image) of Hurry's head and shoulders, frozen in surprise: eyes wide open with big shiny pupils, eyebrows high, the mouth a round O, ears standing straight up, the watch held at chest level.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-head-calm.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-cheer.png",
+      "prompt": "Create a picture (generate an image) of Hurry's head and shoulders cheering: a huge happy smile with the mouth open, eyes closed as happy curved arcs, rosy cheeks, ears bouncing up and slightly outward, a few small sparkles around his head, the pocket watch raised.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-head-calm.png",
+        "rabbit-head-surprise.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    },
+    {
+      "name": "rabbit-head-wince.png",
+      "prompt": "Create a picture (generate an image) of Hurry's head and shoulders wincing, an oops face: eyes squeezed shut, teeth gritted in a grimace, ears folded down and back, one cheek flushed, a small sweat drop, head tilted slightly.  Use the attached reference image of Hurry: the same character, colors, outfit, line weight and style, drawn at exactly the same size and in the same position in the picture.  Framing: head and shoulders only, face centered, head about 70% of the picture height, shoulders cut off by the bottom edge, ears fully visible with a small margin on top. It must still read clearly at 50 pixels wide: big simple shapes, a bold outline and a clear expression.  Style: friendly hand-drawn cartoon with a clean thick dark-brown outline, soft cel shading and warm light, glossy and cozy like a children's game. No text, letters or numbers anywhere in the picture.  Background: fully transparent (a PNG with an alpha channel). If you cannot make a transparent background, use one flat pure magenta (#FF00FF) background instead, with no shadow, glow or gradient on it. Square picture, 1024 x 1024.",
+      "referenceImages": [
+        "rabbit-head-calm.png",
+        "rabbit-head-surprise.png"
+      ],
+      "productionNotes": "Preserve the same identity and skull/muzzle dimensions, camera and face position. Do not auto-fit folded ears. Shoulders crop at the bottom. Watch face unnumbered; true alpha."
+    }
+  ]
+}
