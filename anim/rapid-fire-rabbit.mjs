@@ -94,10 +94,11 @@ export function rfRabbitBodyStandIn(frame) {
 
 // What each place plays: [frame, ms] steps; `loop` restarts after `pause` ms, `hold` is the frame it settles on.
 export const RF_BODY_PLAYS = {
-  intro: { steps: [['idle', 2200], ['wave-1', 200], ['wave-2', 200], ['wave-1', 200], ['wave-2', 200], ['wave-1', 200], ['wave-2', 200]], hold: 'idle', loop: true, pause: 1800, still: 'idle' },
-  offer: { steps: [['idle', 250], ['beg-1', 170]], hold: 'beg-2', loop: false, still: 'beg-2' },
-  cheer: { steps: [['idle', 150], ['cheer-1', 170], ['cheer-2', 260], ['cheer-1', 170], ['cheer-2', 260], ['cheer-1', 200]], hold: 'idle', loop: true, pause: 3500, still: 'cheer-2' },
-  sad:   { steps: [['idle', 250], ['sad-1', 220]], hold: 'sad-2', loop: false, still: 'sad-2' },
+  // The 'idle' picture has a worried mouth (he is checking his watch), so no screen rests on it: the intro rests on a smile, the cheer settles on the proud pose.
+  intro: { steps: [['wave-1', 2200], ['wave-2', 200], ['wave-1', 200], ['wave-2', 200], ['wave-1', 200], ['wave-2', 200], ['wave-1', 200]], hold: 'wave-1', loop: true, pause: 1800, still: 'wave-1' },
+  offer: { steps: [['beg-1', 400]], hold: 'beg-2', loop: false, still: 'beg-2' },
+  cheer: { steps: [['cheer-1', 250], ['cheer-2', 260], ['cheer-1', 170], ['cheer-2', 260], ['cheer-1', 200]], hold: 'cheer-1', loop: true, pause: 3500, still: 'cheer-2' },
+  sad:   { steps: [['sad-1', 400]], hold: 'sad-2', loop: false, still: 'sad-2' },
 };
 
 // How the run went, for the end screen's rabbit: cheer when it beats a modest bar (80% of the player's usual run, at least 3), otherwise sad.

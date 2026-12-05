@@ -14,6 +14,7 @@ const MODE_MASCOTS = {
   hl: { srcs: [[M('hl-shark'), .66], [M('hl-bird'), .62]], compact: 1 },
   survival: { srcs: [M('survival-knight'), M('survival-dragon')] },
   wb: { srcs: [M('wb-elephant'), M('wb-mouse')] },
+  rapidfire: { srcs: [M('rapidfire')] },
   teamvteam: { srcs: [M('team-dog'), M('team-cat')] },
   quick: { srcs: [M('quick-robot')], side: 'right' },
   worlds: { srcs: [M('worlds-fox')] },

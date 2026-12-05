@@ -424,3 +424,21 @@ html[data-motion=reduce] #mode-tutorial .mt-mascot{animation:none}
 
 /* The room setup screen hides this button outside Quick Game; display:flex above must not win over [hidden]. */
 button.dc-btn.tour-btn[hidden]{display:none}
+
+/* Rapid Fire slides */
+.xt-rf-types{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:100%}
+.xt-rf-types>span{padding:5px 11px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.1;color:#fff;background:#3f7fd1;border:2px solid #2c5b9c;animation:xtPop .4s var(--d,0s) both}
+.xt-rf-types>span:nth-child(2){background:#8a56c9;border-color:#63399a}.xt-rf-types>span:nth-child(3){background:#d9822b;border-color:#a85f17}.xt-rf-types>span:nth-child(4){background:#c0463d;border-color:#8c2f28}
+.xt-rf-types>span:nth-child(5){background:#3d9a5b;border-color:#2a703f}.xt-rf-types>span:nth-child(6){background:#2f9aa8;border-color:#21707a}.xt-rf-types>span:nth-child(7){background:#c0508a;border-color:#8c3563}
+.xt-rf-clock{display:flex;align-items:center;gap:12px;width:100%}
+.xt-rf-secs{flex:none;position:relative;width:58px;height:58px;border-radius:50%;background:#c17a54;border:4px solid #8f4f2f;color:#fff;font-size:30px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.xt-rf-secs>span{grid-area:1/1;opacity:0}.xt-rf-secs>.a{animation:xtRfA 3.6s both}.xt-rf-secs>.b{animation:xtRfB 3.6s both}.xt-rf-secs>.c{animation:xtRfC 3.6s both}
+@keyframes xtRfA{0%,30%{opacity:1}34%,100%{opacity:0}}@keyframes xtRfB{0%,30%{opacity:0}34%,64%{opacity:1}68%,100%{opacity:0}}@keyframes xtRfC{0%,64%{opacity:0}68%,100%{opacity:1}}
+.xt-rf-bar{flex:1;width:auto;height:26px}.xt-rf-bar>i{background:linear-gradient(90deg,#d9a441,#c17a54);animation:xtRfDrain 3.6s linear both;transform-origin:0 50%}
+@keyframes xtRfDrain{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+.xt-rf-dots{display:flex;justify-content:space-between;width:92%;gap:4px}
+.xt-rf-dots>i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #2a703f;background:#3d9a5b;animation:xtPop .35s var(--d,0s) both}
+.xt-rf-dots>i.bad{background:#d6493d;border-color:#9f2f26}
+.xt-rf-dots>i.xt-rf-gold{animation:xtPop .35s var(--d,0s) both,xtRfGold .6s 2.2s both}
+@keyframes xtRfGold{to{background:#f0b429;border-color:#b07a10}}
+@media(prefers-reduced-motion:reduce){.xt-rf-secs>span{animation:none!important;opacity:0!important}.xt-rf-secs>.a{opacity:1!important}.xt-rf-bar>i{animation:none!important}}

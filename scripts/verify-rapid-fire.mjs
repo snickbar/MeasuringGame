@@ -70,7 +70,9 @@ assert.equal(rfEndMood(10, 20), 'sad', 'well under your usual run'); assert.equa
 {
   const el = { dataset: {}, innerHTML: '' }, b = createBodyRabbit(el, { mode: 'cheer', reduced: () => true });
   assert.equal(b.frame, 'cheer-2', 'reduced motion shows one still pose'); b.destroy();
-  const el2 = { dataset: {}, innerHTML: '' }, b2 = createBodyRabbit(el2, { mode: 'sad' }); assert.equal(b2.frame, 'idle', 'every play starts from idle'); b2.destroy();
+  const el2 = { dataset: {}, innerHTML: '' }, b2 = createBodyRabbit(el2, { mode: 'sad' }); assert.equal(b2.frame, 'sad-1', 'a play starts on its own pose'); b2.destroy();
+  // no screen rests on the worried 'idle' picture (he is checking his watch): the intro and cheer settle on smiles
+  for (const [name, play] of Object.entries(RF_BODY_PLAYS)) for (const f of [play.hold, play.still, play.steps[0][0]]) assert.notEqual(f, 'idle', name + ' must not rest on the worried frame');
 }
 // the meter list: newest first, at most 10
 run = play(rfNewRun(), [true, true, false, true]);
@@ -223,3 +225,14 @@ for (const type of RF_TYPE_NAMES) {
   const lq = rfMakeQuestion({ objects, run: rfNewRun(), rng, names: ['highlow'] }); assert(lq.face.big.endsWith(lq.direction === 'high' ? 'HIGH' : 'LOW')); assert(/closest not (under|over)/.test(lq.face.small)); }
 
 console.log('Rapid Fire rules: ok');
+
+// the tutorial: five slides, every scene it names draws something, and the rules it states match the game's
+{
+  const { MORE_MODE_TUTORIALS, extraTutorialScene } = await import('../anim/more-tutorials.mjs');
+  const t = MORE_MODE_TUTORIALS.rapidfire;
+  assert(t && t.slides.length === 5, 'Rapid Fire has a five-slide tutorial');
+  for (const sl of t.slides) { assert.equal(sl.scene, 'extraExample'); assert(extraTutorialScene(sl.lesson, {}).includes('xt-stage'), sl.lesson + ' draws a scene'); }
+  const text = t.slides.map((x) => x.text + ' ' + x.head).join(' ');
+  assert(new RegExp('start with ' + rfSeconds(1) + ' seconds').test(text) && new RegExp('down to ' + RF_FLOOR_SECONDS).test(text), 'the tutorial states the real timer');
+  assert(/Miss 3 in 10/.test(text) && /miss 2 in any 10/.test(text), 'the tutorial states the real miss rule');
+}

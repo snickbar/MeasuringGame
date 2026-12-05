@@ -7032,6 +7032,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       monthly: null,
       survival: null,
       whichBigger: null,
+      rapidFire: null,
       achClaimed: {},
     };
   }
@@ -7303,6 +7304,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         monthly: data.monthly || null,
         survival: data.survival || null,
         whichBigger: data.whichBigger || null,
+        rapidFire: data.rapidFire || null,
         achClaimed: { ...(data.achClaimed || {}) },
         favAvatars: { ...(data.favAvatars || {}) },
         botRounds: { ...(data.botRounds || {}) },
@@ -14492,12 +14494,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       for (let i = 0; i < list.length; i += 2) careerLedger.save({ kind: "discovery", key: "rfseen_" + runId + "_" + i, mode: "rapidfire", session: runId, t: Date.now(), u: list[i], g: list[i + 1] });
     } catch (e) { /* never break a question */ }
   }
-  // The intro, built from the same pieces as Survival and Which Is Bigger: title, best, rules, record tiles, high scores, Start.
-  // The stopwatch stands in for the rabbit mascot until its art is ready.
+  // The last five runs, newest first, like Survival's "Recent runs": the score, a bar against your best, and the accuracy.
+  function rfRecentHtml() {
+    const d = rfData();
+    let hist = (myProfile.attemptHistory || []).filter((r) => r.mode === "rapidfire").slice(-5);
+    if (rfLast && (((myProfile.rapidFire && myProfile.rapidFire.runs) || 0) <= rfLast.preRuns)) hist = [...hist, { score: rfLast.score, accuracy: rfLast.asked ? Math.round(100 * rfLast.score / rfLast.asked) : 0, t: rfLast.t }].slice(-5);
+    hist = hist.reverse();
+    if (!hist.length) return "";
+    const top = Math.max(d.best, ...hist.map((r) => r.score || 0), 1);
+    return `<h3 class="rf-runs-h">Recent runs</h3><div class="sv-runs">${hist.map((r, i) => {
+      const sc = r.score || 0, isBest = sc > 0 && sc >= d.best;
+      return `<div class="sv-run${isBest ? " best" : ""}${i === 0 ? " latest" : ""}"><img class="sv-run-ic" src="icons/ui-stopwatch.webp" alt="" draggable="false"><span class="sv-run-n"><b>${sc}</b> right</span><span class="sv-run-bar"><i style="width:${Math.max(6, Math.round(sc / top * 100))}%"></i></span><span class="sv-run-acc">${formatAccuracy(r.accuracy || 0)}%</span>${isBest ? '<em class="sv-run-tag">Best</em>' : i === 0 ? '<em class="sv-run-tag new">Latest</em>' : ""}</div>`;
+    }).join("")}</div>`;
+  }
+  // The intro, built from the same pieces as Survival and Which Is Bigger: title, tutorial, rules, earn coins, records and recent runs, high scores, Start.
   function rfIntroHtml(p) {
     const d = rfData(), medals = ["gold", "silver", "bronze"];
     const tiles = d.top.map((r, i) => `<div class="wb-hs-tile${i === 0 ? " first" : ""}" style="--i:${i}">${i < 3 ? `<span class="medal ${medals[i]}" style="display:inline-block;width:34px;height:34px"></span>` : `<span class="wb-rk">${i + 1}</span>`}<b>${r.s}</b><span>${new Date(r.t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`).join("");
-    return `<h2 class="dc-title">Rapid Fire</h2><p class="dc-sub">${rfSub()}</p>
+    return `<h2 class="dc-title">Rapid Fire</h2><p class="dc-sub">${rfSub()}</p>${tourBtn("rapidfire")}
       <div class="rf-body" data-rf-body="intro" aria-hidden="true"></div>
       <div class="dc-card dc-hot sv-rules">
         <div class="mode-rule-grid">
@@ -14506,12 +14520,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="mode-rule"><img src="icons/life-heart-full.webp" alt=""><strong>Miss ${p.maxMisses + 1} in ${p.window} and it's over</strong><span>A wrong answer or running out of time is a miss. You can miss ${p.maxMisses} in any ${p.window} questions.</span></div>
         </div>
       </div>
-      <div class="cozy-panel"><div class="cs-tiles">${statTile(rfBest(), "Best run")}${statTile(d.runs, "Runs finished")}${statTile(d.asked ? Math.round(100 * d.right / d.asked) + "%" : "—", "Average accuracy")}</div></div>
+      <div class="dc-card rf-earn"><img src="icons/coin-v2.webp" alt="" draggable="false"><div><div class="dc-big">Earn coins</div><div class="dc-note">1 coin for every 2 right answers, rounded up.</div></div></div>
+      <div class="cozy-panel rf-records"><div class="cs-tiles">${statTile(rfBest(), "Best run")}${statTile(d.runs, "Runs finished")}${statTile(d.asked ? Math.round(100 * d.right / d.asked) + "%" : "—", "Average accuracy")}</div>${rfRecentHtml()}</div>
       ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}
       <div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn rf-go" id="rf-start" data-act="start" data-fit-single-line="true">Start</button></div>`;
   }
   // The run-over screen, from the same pieces as Which Is Bigger: big score, coins earned, the ad bar (double the coins), Play again, Share, high scores.
-  // The stopwatch stands in for the rabbit mascot until its art is ready.
   function rfOverHtml(p) {
     const d = rfData(), medals = ["gold", "silver", "bronze"];
     const tiles = d.top.map((r, i) => {
@@ -14641,7 +14655,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const bk = banner && (banner.match(/banner-(.+)\.webp$/) || [])[1], pos = bk && SOLO_ART_POS[bk];
       const mm = extra && extra.mascot && bannerMascot(extra.mascot);
       const pic = extra && extra.icon ? `<img class="sh-bimg" src="${banner}" alt="" draggable="false"><img class="sh-bic" src="${img}" alt="" draggable="false">`
-        : mm ? `<img class="sh-bimg" src="icons/banner-${bk}-blank.webp" alt="" draggable="false"><img class="sh-tilt sh-bart sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style};--tilt-delay:${pos ? pos[4] : 0}s">`
+        : mm ? `<img class="sh-bimg" src="${extra.blank || `icons/banner-${bk}-blank.webp`}" alt="" draggable="false"><img class="sh-tilt sh-bart sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style};--tilt-delay:${pos ? pos[4] : 0}s">`
         : pos ? `<img class="sh-bimg" src="icons/banner-${bk}-blank.webp" alt="" draggable="false"><img class="sh-tilt sh-bart" src="icons/banner-${bk}-art.webp" alt="" draggable="false" style="left:${pos[0]}%;top:${pos[1]}%;width:${pos[2]}%;height:${pos[3]}%;--tilt-delay:${pos[4]}s">`
         : banner ? `<img class="sh-bimg" src="${banner}" alt="" draggable="false">` : `<img class="sh-ic" src="${img}" alt="" draggable="false">`;
       return `<button type="button" class="${cls}" id="${id}"${extra && extra.disabled ? " disabled" : ""}>${pic}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span><span class="sh-dot"${extra && extra.dot ? "" : " hidden"}></span></button>`;
@@ -14652,7 +14666,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${card("sh-monthly", monthlyIcon(), "Monthly Challenge", monthlySub(), { hot: !monthlyPlayed(), dot: !monthlyPlayed(), banner: "icons/banner-monthly.webp", mascot: "monthly" })}
       ${card("sh-worlds", "items/hot-air-balloon.webp", "Worlds", savedW ? `Saved &middot; ${escapeHtml(WORLDS[savedW.wi].name)}, Level ${savedW.level}` : `${worldTotalStars()} / ${WORLDS.length * WORLD_LEVELS * 3} stars`, { banner: "icons/banner-worlds.webp", saved: !!savedW, mascot: "worlds" })}
       ${card("sh-survival", "items/t-rex.webp", "Survival", savedS ? `Saved &middot; ${savedS.survived} round${savedS.survived === 1 ? "" : "s"} survived` : survivalSub(), { banner: "icons/banner-survival.webp", saved: !!savedS, mascot: "survival" })}
-      ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}${card("sh-rf", "icons/ui-stopwatch.webp", "Rapid Fire", rfSub(), { banner: "icons/banner-blank-blue.webp", icon: true })}`;
+      ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}${card("sh-rf", "icons/ui-stopwatch.webp", "Rapid Fire", rfSub(), { banner: "icons/banner-rapidfire.webp", blank: "icons/banner-blank-blue.webp", mascot: "rapidfire" })}`;
   }
   function openSolo() {
     renderSoloHub();
@@ -28138,8 +28152,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       avatars:AVATARS.filter(a=>AVATAR_TIERS[a]==='default').slice(0,4).map(a=>`avatars/${a}.webp`)})
   });
   (function(){
-    const names=[['quick','Quick Game','anim/mode-mascots/quick-robot-tutorial.webp'],['party','Classic Party','anim/mode-mascots/party-ant-tutorial.webp'],['teamvteam','Team vs Team','anim/mode-mascots/team-dog-tutorial.webp'],['hl','High / Low','anim/mode-mascots/hl-shark-tutorial.webp'],['highstakes','High Stakes','anim/mode-mascots/highstakes-pig-tutorial.webp'],['bluff','Bluff the Room','anim/mode-mascots/bluff-raccoon-tutorial.webp'],['daily','Daily','anim/mode-mascots/daily-rooster-tutorial.webp'],['monthly','Monthly','anim/mode-mascots/monthly-squirrel-tutorial.webp'],['worlds','Worlds','anim/mode-mascots/worlds-fox-tutorial.webp'],['teamworlds','Team Worlds','anim/mode-mascots/teamworlds-boy-tutorial.webp'],['survival','Survival','anim/mode-mascots/survival-knight-tutorial.webp'],['wb','Which Is Bigger','anim/mode-mascots/wb-elephant-tutorial.webp']];
-    const MODE_ORDER=['quick','daily','monthly','worlds','survival','wb','party','teamvteam','teamworlds','hl','highstakes','bluff'];names.sort((a,b)=>MODE_ORDER.indexOf(a[0])-MODE_ORDER.indexOf(b[0]));
+    const names=[['quick','Quick Game','anim/mode-mascots/quick-robot-tutorial.webp'],['party','Classic Party','anim/mode-mascots/party-ant-tutorial.webp'],['teamvteam','Team vs Team','anim/mode-mascots/team-dog-tutorial.webp'],['hl','High / Low','anim/mode-mascots/hl-shark-tutorial.webp'],['highstakes','High Stakes','anim/mode-mascots/highstakes-pig-tutorial.webp'],['bluff','Bluff the Room','anim/mode-mascots/bluff-raccoon-tutorial.webp'],['daily','Daily','anim/mode-mascots/daily-rooster-tutorial.webp'],['monthly','Monthly','anim/mode-mascots/monthly-squirrel-tutorial.webp'],['worlds','Worlds','anim/mode-mascots/worlds-fox-tutorial.webp'],['teamworlds','Team Worlds','anim/mode-mascots/teamworlds-boy-tutorial.webp'],['survival','Survival','anim/mode-mascots/survival-knight-tutorial.webp'],['wb','Which Is Bigger','anim/mode-mascots/wb-elephant-tutorial.webp'],['rapidfire','Rapid Fire','anim/mode-mascots/rapidfire-tutorial.webp']];
+    const MODE_ORDER=['quick','daily','monthly','worlds','survival','wb','rapidfire','party','teamvteam','teamworlds','hl','highstakes','bluff'];names.sort((a,b)=>MODE_ORDER.indexOf(a[0])-MODE_ORDER.indexOf(b[0]));
     const el=document.getElementById('tutorial-mode-list');if(el)el.innerHTML=names.filter(([k])=>modeTutorialUI.has(k)).map(([k,n,i])=>`<button type="button" class="tutorial-mode-btn" data-tour="${k}"><img src="${i}" alt=""><span>${n}</span></button>`).join('');})();
   document.addEventListener('click',e=>{const t=e.target.closest('[data-tour]');if(t)modeTutorialUI.play(t.dataset.tour);});
 

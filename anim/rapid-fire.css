@@ -6,14 +6,15 @@ body:has(#rf-screen.active){overflow:hidden}
 #rf-content{flex:1;min-height:0;display:flex;flex-direction:column}
 #rf-content>.rf-play,#rf-content>.rf-card{flex:1;min-height:0}
 
-.rf-play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:66px 22px 92px 128px minmax(0,1fr);gap:12px;padding-top:4px}
-@media (max-height:700px){.rf-play{grid-template-rows:56px 20px 78px 104px minmax(0,1fr);gap:8px}.rf-q{font-size:19px}}
+.rf-play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:84px 24px 92px 128px minmax(0,1fr);gap:10px;padding-top:2px}
+@media (max-height:700px){.rf-play{grid-template-rows:66px 22px 78px 104px minmax(0,1fr);gap:8px}.rf-q{font-size:19px}}
 
 /* timer row: the rabbit (Hurry, see rapid-fire-rabbit.mjs), a thick draining bar with the round, and a big seconds circle */
 .rf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-right:42px}
-.rf-rab{width:50px;height:50px;border-radius:50%;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);box-sizing:border-box;overflow:hidden;display:grid;place-items:center}
+.rf-rab{width:clamp(64px,21vw,84px);height:clamp(64px,21vw,84px);display:grid;place-items:center;filter:drop-shadow(0 2px 1px rgba(60,30,0,.3))}   /* no circle: the rabbit stands on the row by himself, looking toward the middle */
 .rf-rab svg,.rf-rab img{width:100%;height:100%;display:block;object-fit:contain}
-.rf-low .rf-rab{border-color:#b94a3d}
+.rf-low .rf-rab{filter:drop-shadow(0 0 7px rgba(214,73,61,.85)) drop-shadow(0 2px 1px rgba(60,30,0,.3))}
+@media (max-height:700px){.rf-rab{width:clamp(56px,18vw,68px);height:clamp(56px,18vw,68px)}}
 .rf-bar{position:relative;height:38px;border-radius:19px;background:#e2d3b3;border:3px solid var(--line,#d9c8a6);overflow:hidden;box-sizing:border-box}
 .rf-fill{position:absolute;inset:0;border-radius:19px;background:linear-gradient(90deg,var(--gold,#d9a441),var(--brand,#c17a54));transform-origin:left center;transform:scaleX(var(--f,1));transition:transform .1s linear}
 .rf-round{position:absolute;left:12px;top:0;bottom:0;display:flex;align-items:center;font-weight:900;font-size:14px;letter-spacing:.5px;color:#3b2f25}
@@ -23,9 +24,9 @@ body:has(#rf-screen.active){overflow:hidden}
 
 /* the meter: the last 10 answers, newest on the left, everything shifts right with each answer. Green = right, red = miss.
    It sits in its own row so the question screen and the answer screen show it in the same place. */
-.rf-meter{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.rf-dots{display:flex;gap:5px;align-items:center;min-width:0}
-.rf-d{flex:none;width:15px;height:15px;border-radius:50%;box-sizing:border-box;background:rgba(90,74,58,.12);border:2px solid var(--line,#d9c8a6)}
+.rf-meter{display:flex;align-items:center;gap:12px;min-width:0}
+.rf-dots{flex:1;display:flex;justify-content:space-between;align-items:center;min-width:0;padding:0 2px}   /* the ten dots spread across the whole row */
+.rf-d{flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;background:rgba(90,74,58,.12);border:2px solid var(--line,#d9c8a6)}
 .rf-d.ok{background:#3d9a5b;border-color:#2a703f}
 .rf-d.bad{background:#d6493d;border-color:#9f2f26}
 .rf-d.saved{background:#f0b429;border-color:#b07a10}
@@ -138,6 +139,20 @@ body:has(#rf-screen.active){overflow:hidden}
 #rf-content>.rf-intro{display:flex;flex-direction:column;min-height:100%;flex:none}
 .rf-intro>.dc-title,.rf-intro>.dc-sub{text-align:center}
 .rf-intro>.pin-bottom{margin:auto 0 0;padding-inline:0}
+/* boxes: everything centred, with a little more life than the plain cards */
+.rf-intro .mode-rule{border:2px solid #e3cfa0;background:linear-gradient(#fffdf6,#fff1d2);box-shadow:0 2px 0 rgba(168,128,60,.28);padding:9px 5px 8px;justify-items:center;text-align:center;gap:6px}
+.rf-intro .mode-rule img{box-sizing:content-box;width:30px;height:30px;padding:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffe7a6);border:2px solid #efc968}
+.rf-intro .mode-rule strong{text-align:center}
+.rf-intro .mode-rule span{text-align:center}
+.rf-earn{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;background:linear-gradient(#fff7d6,#ffe7a0);border-color:#e6b936;box-shadow:0 2px 0 rgba(168,128,60,.3)}
+.rf-earn img{flex:none;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(90,50,0,.3))}
+.rf-earn>div{min-width:0;text-align:center}
+.rf-records{text-align:center}
+.rf-intro .cs-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.rf-intro .cs-tile>span{text-align:center}
+.rf-runs-h{margin:12px 0 6px;font:700 15px/1.1 Fredoka,sans-serif;color:#6b4a2a;text-align:center}
+.rf-records .sv-run{box-shadow:0 2px 0 rgba(168,128,60,.18)}
+.rf-intro .wb-hs-sum,.rf-intro .cs-h{text-align:center}
 /* the ad to continue: the third miss ended the run; watch an ad and it is forgiven */
 #rf-screen.active:has(.rf-offer){padding-bottom:0}
 #rf-content[data-rf-phase="offer"]{overflow-y:auto;overscroll-behavior:contain}

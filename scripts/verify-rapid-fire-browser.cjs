@@ -41,6 +41,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.goto('http://127.0.0.1:'+server.address().port+'/test?rf=1&rftype='+type);await p.waitForFunction('window.__rf',null,{timeout:20000});await p.waitForTimeout(1200);
   await p.evaluate(()=>window.__rf.openSolo());await p.waitForTimeout(400);
   if(!(await box(p,'#sh-rf')))fail(`${type} ${W}x${H}: no Rapid Fire card on the Solo hub with ?rf=1`);
+  if(!await p.evaluate(()=>{const m=document.querySelector('#sh-rf .sh-bmasc');return !!m&&m.getBoundingClientRect().width>20;}))fail(`${type} ${W}x${H}: the Rapid Fire hub banner has no rabbit like the other modes`);
   await p.click('#sh-rf');await p.waitForTimeout(500);
   if(!await p.evaluate(()=>document.getElementById('rf-screen').classList.contains('active')))fail(`${type} ${W}x${H}: Rapid Fire screen did not open`);
   // the intro: the same pieces the other solo modes have, the Start button on screen, nothing wider than the phone
@@ -50,6 +51,10 @@ server.listen(0,'127.0.0.1',async()=>{
   if(!intro.mascotBox||intro.mascotBox.top<intro.mascotBox.subBottom-1||intro.mascotBox.h<80)fail(`${type} ${W}x${H}: the intro rabbit overlaps the title or is too small (${JSON.stringify(intro.mascotBox)})`);
   if(intro.rules!==3||!/Miss 3 in 10/.test(intro.rulesText||'')||!/15 seconds/.test(intro.rulesText||''))fail(`${type} ${W}x${H}: the intro rules are wrong (${JSON.stringify(intro.rulesText)})`);
   if(intro.tiles.length!==3)fail(`${type} ${W}x${H}: the intro should show 3 record tiles (${JSON.stringify(intro.tiles)})`);
+  { const x=await p.evaluate(()=>{const c=document.getElementById('rf-content');const earn=c.querySelector('.rf-earn');const tile=c.querySelector('.cs-tile');return {tour:!!c.querySelector('.tour-btn[data-tour="rapidfire"]'),earn:earn?earn.textContent:'',tileAlign:tile?getComputedStyle(tile).textAlign:'',tileBox:tile&&c.querySelector('.cs-tile strong')?(()=>{const t=tile.getBoundingClientRect(),n=c.querySelector('.cs-tile strong').getBoundingClientRect();return Math.abs((t.left+t.width/2)-(n.left+n.width/2));})():99};});
+    if(!x.tour)fail(`${type} ${W}x${H}: the intro has no "Watch how to play" button for the Rapid Fire tutorial`);
+    if(!/Earn coins/.test(x.earn)||!/1 coin for every 2/.test(x.earn))fail(`${type} ${W}x${H}: the intro needs the Earn coins box (${JSON.stringify(x.earn)})`);
+    if(x.tileAlign!=='center'||x.tileBox>2)fail(`${type} ${W}x${H}: the record tiles should be centred (${JSON.stringify(x)})`); }
   if(!intro.startOk||intro.startBottom>H)fail(`${type} ${W}x${H}: the Start button is not fully on screen (${intro.startBottom} > ${H})`);
   const edge=await p.evaluate(()=>Math.round(document.getElementById('rf-content').getBoundingClientRect().bottom));
   if(edge<H-1)fail(`${type} ${W}x${H}: the intro scroll area stops ${H-edge}px above the bottom edge (a flat cut line under the content)`);
@@ -58,6 +63,9 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.click('.rf-go');await p.waitForSelector('.rf-a',{timeout:3000});
   // question screen geometry
   const q1={top:await box(p,'.rf-top'),meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
+  { const g=await p.evaluate(()=>{const r=document.querySelector('.rf-rab').getBoundingClientRect(),cs=getComputedStyle(document.querySelector('.rf-rab')),d=document.querySelector('.rf-dots').getBoundingClientRect(),m=document.querySelector('.rf-meter').getBoundingClientRect();return {w:Math.round(r.width),border:cs.borderTopWidth,radius:cs.borderRadius,dots:Math.round(d.width),meter:Math.round(m.width)};});
+    if(g.w<56||g.border!=='0px'||g.radius!=='0px')fail(`${type} ${W}x${H}: the rabbit should be big and stand without a circle (${JSON.stringify(g)})`);
+    if(g.dots<g.meter*0.6)fail(`${type} ${W}x${H}: the ten-dot meter should spread across the row (${JSON.stringify(g)})`); }
   { const f=await p.getAttribute('.rf-rab','data-f'); if(!['calm','blink'].includes(f))fail(`${type} ${W}x${H}: the rabbit should start calm (it shows ${f})`); if(!(await p.$('.rf-rab img, .rf-rab svg')))fail(`${type} ${W}x${H}: the rabbit slot is empty`); }
   for(const [k,v] of Object.entries(q1))if(!v||v.w<=0||v.h<=0)fail(`${type} ${W}x${H}: ${k} missing or empty`);
   if(q1.ans.y+q1.ans.h>H)fail(`${type} ${W}x${H}: the answer area runs off the bottom (${q1.ans.y+q1.ans.h} > ${H})`);
