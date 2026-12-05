@@ -143,3 +143,11 @@ Mockup sent in chat (rapid-fire-layout-v2.png). The layout matters a lot for thi
 - **(suggestion)** Rabbit sits left of the timer, holding his watch, so it never covers the question.
 - **(suggestion)** Which Is Bigger's two answers are the objects' names in the 2-box answer area, so it matches the other types.
 - **Open:** Order Up (tap 3 objects in order) does not fit the 2/3/4 answer area; it needs a variant of the same frame.
+
+### Rapid Fire answer reveal (December 4, owner chose)
+- **Reveal = the answer area is replaced by a picture; timer row, question box and object boxes stay exactly where they were.** No entrance animation or hopping.
+- **Chosen style (owner: "one"):** the finished picture is already in place, **side by side in columns directly under the object boxes**, and a soft edge **wipes it in from the bottom to the top** (about 0.4 s). A red or green verdict banner sits above the picture and the right answer is written big under it.
+- **Small objects always on the left, big objects on the right** (owner, December 4), on the question screen and in the reveal. **(suggestion)** Which Is Bigger is the exception: its two objects stay in random order, otherwise the answer would always be "the right one".
+- **(suggestion) Picture per type:** How-many types (Classic, High Stakes, Ballpark, High/Low): the stack of units next to the big object, a dashed partial unit for a fraction. Which Is Bigger: both drawn to scale, bottom-aligned, the bigger one tagged. Bluff and True/False: the real count next to a dashed box for the claimed count. Order Up: the three objects re-sorted small to large, to scale, numbered 1 2 3.
+- Other options looked at and not chosen: stacked layout with a left-to-right wipe, count-in-place, plain all-at-once fade (the end state of the wipe).
+- **Open:** show fractions as a dashed partial unit, or round the picture to whole units?
