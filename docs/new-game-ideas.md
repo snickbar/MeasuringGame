@@ -74,14 +74,19 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - The Mayhem rule comes from a **spinning wheel** everyone sees spin (the rule is random). **The maker still picks the objects**, with the rule in mind, in the same ~10 seconds.
 - **Rename "maker" in Bluff the Room** so the word is free for this mode. Done December 4: Bluff now says **Bluffer** everywhere players can see (internal names unchanged).
 
+### Waiting screens and visual direction (owner, December 5)
+- **Mascot:** keep the chameleon beside the wheel, looking excited. This also fills the very first maker wait, when there are no previous objects. Keep the performance simple; the elaborate machine/lever/party-horn sequence was not chosen.
+- **Later maker waits:** cycle through the **previous question's objects**, normally two or three depending on the rule. Each card shows the object, its name and **one fact**. Change objects automatically after a readable interval; there is **no tap to advance**. It is fine for the maker to finish before every object appears. The precise interval is still to tune.
+- **One encounter, one fact per object:** choose a fact for that encounter and keep it fixed. Returning to the same object in the carousel must show the same fact; cycling, redraws and screen changes do not uncover more facts. A later encounter can uncover the next of its three facts. Showing the previous round's object again is a recap of that encounter, not another encounter.
+- **Fact collection:** keep fact discovery separate from object discovery/unlocks and existing object statistics. Uncovered facts can be viewed on the Objects page. Preserve source links in the underlying research library; the gameplay card shows the fact text without citations or hyperlinks. The research collection is `content/object-fun-facts-v1.json`; it is not integrated into gameplay yet.
+- **Look and feel (approved):** super silly, fun and chaotic: crooked panels, chunky colorful controls, oversized rule stamps, springy entrances and chameleon reactions. Keep the question and fact text steady and readable, and preserve object proportions and meaningful relative sizes. Put the visual mischief around the content.
+- **Lobby discussion, not a finished redesign:** public matchmaking may emphasize a getting-ready message, countdown and rotating objects/facts rather than showing that only one player is there. A first-time online player could receive four or five starter facts on different objects. This is separate from the unique first Mayhem wait above. Private lobbies only need light refinement; detailed lobby layout and starter-fact rules remain to settle.
+
 ### Mayhem rules already saved (October 25; only the names survived)
 Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
 
 ### Suggestions
-- **The wait screen (the "something interesting" part):**
-  - Everyone sees the 6 boxes as black silhouettes and watches the maker's taps light up live (silhouettes keep the pair a surprise).
-  - A free-for-all reaction bar while waiting, plus the mascot idling.
-  - Optional later: a tiny "guess which two they pick" side game for coins, not points.
+- **The wait screen:** use the approved previous-object fact cards and excited chameleon beside the wheel described above. Earlier silhouette-deal and guessing-side-game ideas were suggestions, not selected features.
 - **Timeout:** if the maker runs out of time, the game picks a random pair from the 6 and the round goes on; no penalty, no points anyway.
 - **The 6 boxes:** deal them with a deliberate spread (some tiny, some mid, some huge), so every deal can make a good pair. Maybe one free reshuffle.
 - **Which one is the unit?** Decide automatically: the smaller object is the unit, the bigger is the target, exactly like Classic.
@@ -125,7 +130,7 @@ Follows the existing mascot system: idle pose loop already standing there, react
 - Owner picked a chameleon whose colors change. Owner's production idea: **draw the poses once and fill him in with color in code as needed, instead of making a separate version of every pose per color.**
 - **(suggestion) How to build that:** ask the image maker for one pose sheet with the body in neutral light gray (belly, eyes and outlines kept as their own layers or clearly separated), then tint the body only in code (mask the body, multiply a color over it) and ease the color change over about half a second so he visibly shifts.
 - **Color (owner, December 4):** keep it simple: **each mode gets one color and he turns that color.** No split colors, no camouflage fade. **Confirmed: each rule / wheel spin result has its own single color**, and he fades to it when the wheel lands (9 rules, so 9 colors). **Wheel match (owner: yes):** each wheel slice is the same color as its rule's chameleon color. **Finale with two rules (owner, December 4):** no mixing of colors; he shows **both colors at once as a pattern** (spots, checkers or zigzags, exact pattern still to pick), one color per rule. **He fades into the color once it is picked, and fades out to a different color for the next one** (owner, December 4): a smooth color fade, not a snap and not a fade to see-through. Build idea: two tint layers on the plain-gray body, crossfade the old color out while the new one fades in. The earlier ideas of a split-color Odd Couple, a matching Twin Peaks and a fading Mystery Stack are dropped.
-- **(suggestion) Roles:** he shows on the wheel as it lands and idles with a sideways glance during the maker's 10-second wait (that is the "something interesting").
+- **Role (owner, December 5):** he stays **beside the wheel, excited**, during the maker's wait. Keep the mascot performance simple; the surrounding interface supplies the silly, colorful Mayhem energy. See the waiting-screen decisions above.
 - Rejected: jack-in-the-box imp, hooded gremlin with a ray gun, top-hat rabbit, grinning cat, octopus.
 
 ---
