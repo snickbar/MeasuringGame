@@ -9,7 +9,7 @@ import { roundAccuracy } from '../anim/accuracy.mjs';
 const source=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=name=>{let i=source.indexOf('  function '+name+'(');if(i<0)i=source.indexOf('  async function '+name+'(');assert(i>=0);return source.slice(i,source.indexOf('\n  }',i)+4)};
 const math=Object.create(Math);let random=0;math.random=()=>random;
-const bot=vm.createContext({Math:math,shapeRatio:r=>r,personalityFor:()=>({})});
+const bot=vm.createContext({Math:math,shapeRatio:r=>r,shapeGuess:(answer,ratio)=>answer*ratio,personalityFor:()=>({})});
 vm.runInContext(source.match(/  const BOT_DIFFICULTY_RANGES = [^;]+;/)[0]+'\n'+extract('botGuessValue'),bot);
 for(const [r,expected] of [[0,0],[.25,100],[.5,200],[.75,300],[.999999,400]]){random=r;assert.equal(bot.botGuessValue(100,'easy'),expected)}
 random=0;assert.equal(bot.botGuessValue(100,'medium'),5);assert.equal(bot.botGuessValue(100,'hard'),60);

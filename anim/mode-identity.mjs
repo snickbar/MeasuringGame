@@ -5,6 +5,7 @@ export const MODE_IDENTITIES = {
  worlds:{label:'Worlds',accent:'#62b6d5',wash:'#dff1f7',ink:'#277896',art:'items/hot-air-balloon.webp'},
  survival:{label:'Survival',accent:'#bb514b',wash:'#f7dfd4',ink:'#9c3935',art:'items/t-rex.webp'},
  highstakes:{label:'High Stakes',accent:'#8f6eb9',wash:'#eee2f2',ink:'#69478e',art:'items/poker-chip.webp'},
+ mayhem:{label:'Maker Mayhem',accent:'#aa7fc0',wash:'#eee2f2',ink:'#69478e',art:'icons/mayhem/chameleon.webp'},
  bluff:{label:'Bluff the Room',accent:'#aa7fc0',wash:'#eee2f2',ink:'#69478e',art:'icons/reactions/giggle.webp'},
  daily:{label:'Daily Challenge',accent:'#eda64e',wash:'#fff0d3',ink:'#9e611c',art:'icons/toolbar-daily.webp'},
  monthly:{label:'Monthly Challenge',accent:'#b285c8',wash:'#f0e3f7',ink:'#805298',art:'items/pumpkin.webp'},
@@ -17,7 +18,7 @@ const mixHex=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*
 const BG_TINT={daily:{accent:'#e3c235',wash:'#fcf3c4'},bluff:{accent:'#d65fa0',wash:'#fbe0ee'},monthly:{accent:'#3fae9c',wash:'#d9f1ec'}};
 export const modeGradient=id=>{const k=id.replace(/^mode-/,''),m=MODE_IDENTITIES[k]&&{...MODE_IDENTITIES[k],...BG_TINT[k]};return m?`linear-gradient(${mixHex(m.accent,m.wash,.8)}, ${mixHex(m.accent,m.wash,.4)} 40%, ${m.wash} 75%, #fff7e5)`:null;};
 export function screenMode(id,setup,settings={}){
- const fixed={'bluff-screen':'bluff','worlds-screen':'worlds','teamworlds-screen':'worlds','daily-screen':'daily','monthly-screen':'monthly','survival-screen':'survival','rf-screen':'rapidfire','hs-screen':'highstakes','teamvteam-screen':'quick'};
+ const fixed={'mayhem-screen':'mayhem','bluff-screen':'bluff','worlds-screen':'worlds','teamworlds-screen':'worlds','daily-screen':'daily','monthly-screen':'monthly','survival-screen':'survival','rf-screen':'rapidfire','hs-screen':'highstakes','teamvteam-screen':'quick'};
  if(fixed[id])return fixed[id];
  if(!['create-screen','name-avatar-screen','lobby-screen','hud','final-screen','left-screen','ended-screen'].includes(id))return null;
  const mode=['create-screen','name-avatar-screen'].includes(id)?setup:(settings.mode||(settings.solo?'solo':'classic'));

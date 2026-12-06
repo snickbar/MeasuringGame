@@ -61,6 +61,8 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     if (bluffScreen) bluffScreen.style.cssText = 'position:fixed;left:0;top:0;width:392px;z-index:99999;display:block';
     if (finalScreen) { finalScreen.classList.add('bluff-final'); finalScreen.style.cssText = 'position:fixed;left:0;top:0;width:392px;z-index:99999;display:block'; }
     const cases = [
+      ['Mayhem Maker card', '<div class="mm-player player-frame-host">X' + art + '</div>', hud],
+      ['Mayhem answer / standings card', '<div class="mm-player mm-answer player-frame-host">X' + art + '</div>', hud],
       ['High Stakes card', '<div class="hs-pl player-frame-host">X' + art + '</div>', hud],
       ['High Stakes card, your turn', '<div class="hs-pl turn player-frame-host">X' + art + '</div>', hud],
       ['High/Low player card', '<div class="tw-qs-half player-frame-host hl-mine hl-mine-high">X' + art + '</div>', qv],

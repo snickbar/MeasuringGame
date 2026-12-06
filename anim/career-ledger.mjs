@@ -3,9 +3,10 @@ import {roundCareerProfile} from './opponent-xp.mjs';
 import {roundAccuracy} from './accuracy.mjs';
 import {recordDiscoveries} from './discoveries.mjs';
 import {isRetiredMonthlyRecord} from './monthly-challenge.mjs';
+import {uncoverFactEncounter} from './object-facts.mjs';
 
-export const MODE_NAMES = {party:'Party',quick:'Quick Game',daily:'Daily',worlds:'Worlds',monthly:'Monthly',survival:'Survival',teamvteam:'Team vs Team',teamworlds:'Team Worlds',hlsurvival:'High/Low Survival',highstakes:'High Stakes',bluff:'Bluff',whichbigger:'Which Is Bigger',rapidfire:'Rapid Fire'};
-export const MODE_CODE = {party:0,quick:1,daily:2,worlds:3,monthly:4,survival:5,teamvteam:6,teamworlds:7,hlsurvival:8,highstakes:9,bluff:10,whichbigger:11,rapidfire:12};
+export const MODE_NAMES = {party:'Party',quick:'Quick Game',daily:'Daily',worlds:'Worlds',monthly:'Monthly',survival:'Survival',teamvteam:'Team vs Team',teamworlds:'Team Worlds',hlsurvival:'High/Low Survival',highstakes:'High Stakes',bluff:'Bluff',whichbigger:'Which Is Bigger',rapidfire:'Rapid Fire',mayhem:'Maker Mayhem'};
+export const MODE_CODE = {party:0,quick:1,daily:2,worlds:3,monthly:4,survival:5,teamvteam:6,teamworlds:7,hlsurvival:8,highstakes:9,bluff:10,whichbigger:11,rapidfire:12,mayhem:13};
 export const safeKey = value => String(value).replace(/[.#$\[\]/]/g,'_');
 const list = value => Array.isArray(value)?value:Object.values(value||{});
 // Seed older profiles from the history still available; then keep totals even
@@ -48,6 +49,11 @@ export function discover(profile,u,g){
 export function applyCareerRecord(profile,record){
   if(!profile||!record?.key||isRetiredMonthlyRecord(record))return profile;
   const key=safeKey(record.key);
+  if(record.kind==='factEncounter'){
+    const result=uncoverFactEncounter(profile,key,record.ids||[]);
+    if(!record.discover)return result;
+    return {...result,seenObjects:{...result.seenObjects,...Object.fromEntries((record.ids||[]).map(id=>[id,true]))},objectDiscoveries:recordDiscoveries(result,record.ids||[],{t:record.t||0,round:key,session:record.session||key,mode:record.mode||''})};
+  }
   if(record.kind==='bluffRound'){
     if(profile.careerRounds?.[key])return profile;
     const result=roundCareerProfile(profile,key,{rounds:1},{},record.players||{},record.playerId,record.history);
@@ -57,9 +63,10 @@ export function applyCareerRecord(profile,record){
       missedVotes:(old.missedVotes||0)+(!record.maker&&!record.submitted?1:0),fooled:(old.fooled||0)+(record.fooled||0)}};
     result.objectFrequency=recordObjectFrequency(profile,record.history,'bluff');
     result.objectDiscoveries=recordDiscoveries(profile,[record.history.u,record.history.g],{t:record.history.t,round:key,session:record.history.match,mode:'bluff'});
-    return discover(result,record.history.u,record.history.g);
+    return uncoverFactEncounter(discover(result,record.history.u,record.history.g),key,[record.history.u,record.history.g]);
   }
   if(record.kind==='discovery'){   // objects seen in a mode with no scored round (Which Is Bigger): only the Objects page and Recently discovered, no stats or combinations
+    profile=uncoverFactEncounter(profile,key,[record.u,record.g]);
     const ids=[...new Set([record.u,record.g].filter(Boolean))];
     if(!ids.length||ids.every(id=>profile.seenObjects?.[id]))return profile;
     return {...profile,
@@ -89,7 +96,8 @@ export function applyCareerRecord(profile,record){
         peakStack: Math.max(oldHs.peakStack || 0, progress.peak || 0) };
     }
     result.objectDiscoveries=recordDiscoveries(profile,[h?.u,h?.g],{t:h?.t??record.t??0,round:key,session:h?.match||record.session||String(record.key).replace(/_round_\d+$/,''),mode});
-    return discover(result,h?.u,h?.g);
+    const discovered=discover(result,h?.u,h?.g);
+    return record.mode==='mayhem'?discovered:uncoverFactEncounter(discovered,key,[h?.u,h?.g]);
   }
   if(record.kind==='match'){
     if(profile.careerGames?.[key])return profile;

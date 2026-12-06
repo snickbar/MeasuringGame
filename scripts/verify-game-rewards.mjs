@@ -83,7 +83,7 @@ for(const [room,expectedPhase,collected,expectedReloads] of [
   [{phase:'waiting'},'waiting',false,0],
 ]) {
   let savedRoom=room&&{...room,players:{me:{isHost:true}}},reloads=0;
-  const context=vm.createContext({currentRoomCode:'ABCD',currentPlayerId:'me',currentPlayers:{me:{}},updateFinalButtons:()=>{},gameRewardKey,finishRoomDeparture,leavingGame:false,db:{},ref:(_,p)=>p,
+  const context=vm.createContext({roomState:{settings:{}},onlineParty:{owns:()=>false},currentRoomCode:'ABCD',currentPlayerId:'me',currentPlayers:{me:{}},updateFinalButtons:()=>{},gameRewardKey,finishRoomDeparture,leavingGame:false,db:{},ref:(_,p)=>p,
     runTransaction:async(_,fn)=>{const next=fn(savedRoom);if(next!==undefined)savedRoom=next;return {committed:next!==undefined,snapshot:{val:()=>savedRoom}}},
     get:async()=>({val:()=>savedRoom}),onDisconnect:()=>({cancel:async()=>{}}),cancelRevealEffects:()=>{},removeRecentRoom:()=>{},
     setTimeout:fn=>fn(),location:{reload:()=>{reloads++}},
