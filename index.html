@@ -3152,7 +3152,7 @@ if (location.protocol === "file:") {
   #next-round-btn,
   #play-again-btn,
   #final-home-btn,
-  #exit-confirm-yes-btn, #paused-resume-btn, #kick-yes-btn,
+  #exit-confirm-yes-btn, #kick-yes-btn,
   .coin-pack-buy-btn:not(.ad-reward-btn):not(#host-unlock-shop-btn) {
     --pic-h: 38px;
     display: flex; align-items: center; justify-content: center; text-align: center;
@@ -3171,11 +3171,11 @@ if (location.protocol === "file:") {
   button#reveal-next-btn,
   button#show-summary-btn,
   button#next-round-btn,
-  button#play-again-btn, button#paused-resume-btn, button#kick-yes-btn { border-image-source: url(icons/btn-bot-easy.webp); }
+  button#play-again-btn, button#kick-yes-btn { border-image-source: url(icons/btn-bot-easy.webp); }
   button#final-home-btn,
   button#exit-confirm-yes-btn { border-image-source: url(icons/btn-bot-hard.webp); }
   .coin-pack-buy-btn:not(.ad-reward-btn):not(#host-unlock-shop-btn) { border-image-source: url(icons/btn-bot-medium.webp); }
-  #exit-confirm-yes-btn, #paused-resume-btn, #kick-yes-btn { --pic-h: 44px; width: 100%; font-size: 16px; }
+  #exit-confirm-yes-btn, #kick-yes-btn { --pic-h: 44px; width: 100%; font-size: 16px; }
   .coin-pack-buy-btn:not(.ad-reward-btn):not(#host-unlock-shop-btn):disabled { opacity: .6; filter: grayscale(.4); }
   /* The rule above resets margin to 0, which cancels the margin-top:auto that's
      supposed to pin every coin-pack button to the bottom of its (grid-stretched,
@@ -5919,7 +5919,7 @@ if (location.protocol === "file:") {
     <p class="exit-reason" id="paused-msg">Waiting for the host to resume</p>
     <ul id="paused-players" class="paused-players" style="display:none;"></ul>
     <button id="paused-resume-btn" type="button" class="menu-action-art art-start-game" data-fit-single-line="true" style="display:none;">Resume</button>
-    <button id="paused-settings-btn" type="button" class="menu-action-art art-start-game" data-fit-single-line="true">Settings</button>
+    <button id="paused-settings-btn" type="button" class="menu-action-art art-room-settings" data-fit-single-line="true">Settings</button>
     <button id="paused-home-btn" type="button" class="menu-action-art art-start-game" data-fit-single-line="true" style="display:none;">Go home</button>
     <button id="paused-host-btn" type="button" class="menu-action-art art-start-game" data-fit-single-line="true" style="display:none;">Take over as host</button>
   </section>
@@ -28249,6 +28249,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     act:a=>runTransaction(ref(db,'rooms/'+currentRoomCode),cur=>mayhemAction(cur,a,nowMs(),mayhemPool(),measurementQuestionPrompt),{applyLocally:false}),
     pool:mayhemPool,families:mayhemFamilies,describe:measurementQuestionPrompt,object:id=>OBJECT_BY_ID.get(id),avatar:avatarHtml,frame:frameEdgeHtml,
     flair:p=>{const item=COSMETIC_CATALOG.effects.concat(MONTHLY_FLAIR_ITEMS).find(x=>x.id===p?.flair);return item?`<img class="mm-flair" src="${item.poster||flairPic(item.pic)}" alt="">`:'';},
+    winnerFlair:(el,p)=>{try{flairBurst(el,flairIdFor({flair:p?.flair}));}catch(e){/* the flourish is optional */}},
     keypad:kpKeysHtml,applyKey:kpApply,profile:()=>myProfile,onEncounter:(key,ids)=>careerLedger.save({kind:'factEncounter',mode:'mayhem',key,ids,discover:true,t:Date.now(),session:roomState.gameId}),sound:playSound,vibrate,reduced:prefersReducedMotion,toast:showAchToast,
     visible:()=>mayhemScreenEl.classList.contains('active')&&!document.hidden&&nativeAudioActive&&audioPageActive});
   document.addEventListener('visibilitychange',()=>mayhemUI?.refresh());
