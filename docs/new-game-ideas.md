@@ -89,7 +89,26 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - The review demonstrates two-object selection, confirmation, automatic object cycling (default seven seconds), fixed encounter facts, locked fact slots and wheel-matched body tinting. Preview controls and sample statistics are design-review state, not game records. Neither the mockups nor this art handoff integrate Mayhem into gameplay.
 - Source links stay in the research library. Object/fact discovery remain separate. The precise timing, final layout, mascot treatment and unbuilt rule mechanics remain subject to the owner's comments.
 
+### Interactive design review v2 (December 5)
+- The Objects list opens one shared detail popup on **Stats**, with **Measuring** and **Fun facts** tabs. Measuring uses the existing catalog's measurement sentence and includes/excludes notes. Facts remain a separate collection from object statistics. The visible “1 / 3 facts uncovered” line is removed.
+- Both the waiting player and the Maker get a full player card with the equipped frame, avatar, aura, sticker and flair. The countdown meter sits separately underneath. These are sample cosmetics for design review, not profile edits.
+- The paper plates and unselected picker tiles rock visibly back and forth; their reading content stays steady. Hover/focus pauses picker rocking, selected tiles settle level, and reduced motion stops the rocking. Tap a selected tile to deselect it and choose another before confirming.
+- Nine new wheel illustrations represent the actual deal rules and question twists. The original generated sheet and prompt live in `art-source/mayhem-preview-v2/`; the builder reuses the original v1 chameleon drawing.
+- `node scripts/build-mayhem-mockups-v2.cjs` builds the four-screen offline review in `output/mayhem-preview-v2/`. The Objects screen starts on the list so the complete open/tab/close flow can be reviewed. This remains a mockup, pending approval for gameplay integration.
+- Browser checks cover 320, 390, 412 and 740 pixel widths, visible player frames/cosmetics and timers, selection replacement, every object's three detail tabs, fixed encounter facts and automatic object cycling. Popup content and real paper content fit; rocking decorative paper edges deliberately extend outside their unbordered layout boxes.
+
 ### Mayhem rules already saved (October 25; only the names survived)
+### Playable Maker Mayhem v1 (December 5)
+- Owner approved building the mode and placing it **last in the Party menu**. Intro, standard private-room lobby, fixed-roster play, final podium/rewards and rematch use the existing room system. This is independent of public Classic matchmaking.
+- One Maker turn per player in each of two laps, followed by one double-points finale. The finale combines a deal rule with a question twist, so conflicting deals cannot be paired. Bots can fill seats for testing and receive the same Maker rotation.
+- Runtime rules and snapshot-checked transitions: `anim/mayhem.mjs`. UI, 10-second picks, touch-down keypad, wheel, cosmetics, second chances, results and host driver: `anim/mayhem-ui.mjs` / `anim/mayhem.css`. Normal questions get 60 seconds; missed Maker picks fall back automatically. Host migration/reconnects resume from stored deadlines; pauses move those deadlines on resume. New players cannot join a game already in progress.
+- All nine wheel rules have dedicated artwork. Double Stack and Triple Trouble select three objects and compare one unit to the combined measured sizes of the other two; the smaller selected object becomes the unit. Mystery hides the target until results; rays apply explicit quarter/half/double/four-times factors. Finale wheels spin in succession and the chameleon wears a two-color pattern. One original drawing is reused with a skin-only color transition.
+- Classic scoring: closest 3 points, or 5 within 1%; second-chance truth +1, successful double-down +2 with at least two guesses, crowd favorite +1 for at least two votes. Maker turns are excluded from both score opportunities and accuracy. Finale doubles awarded points. Finished matches use normal coin receipts and podiums; Mayhem has its own statistics.
+- Reviewed fact prose ships without source links in `anim/object-facts-data.mjs`, generated from the source library. Each encounter receipt fixes one fact for every object shown, up to three discoveries. Recap rotation does not create encounters. Boolean discovery slots and string receipt indices merge safely across devices. Object discovery and fact discovery remain separate fields.
+- Objects opens one Stats / Measuring / Fun facts popup. In-game measurement popups remain available as before. New facts also unlock on recorded encounters in other modes without changing their scores.
+- `npm run test:mayhem` checks rules, equal turns, scoring, Firebase empty-value round trips, stale actions, deadlines and the real app from Party menu through a complete match at five phone sizes. The new framed card kinds also live in the shared frame audit.
+
+### Earlier rule notes
 Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
 
 ### Suggestions

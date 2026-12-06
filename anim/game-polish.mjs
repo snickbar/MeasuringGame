@@ -11,6 +11,7 @@ export const MENU_BANNERS = {
   hlsurvival: ['icons/banner-blank-red.webp', 'icons/mode-high-low.webp'],
   highstakes: ['icons/banner-blank-purple.webp', 'items/poker-chip.webp'],
   bluff: ['icons/banner-blank-pink.webp', 'icons/reactions/giggle.webp'],
+  mayhem: ['icons/banner-blank-purple.webp','icons/mayhem/chameleon.webp'],
   join: ['icons/banner-blank-blue.webp', 'icons/home-join.webp'],
 };
 // Mode mascots that stand on the big mode buttons and on each mode's own header banner (picture aspect ratio = width / height after cropping).
@@ -168,7 +169,7 @@ export function createPolish({ document: doc = document, reduced = () => false, 
       if (!mode || /^(Question|Round |After round)/.test(title.textContent)) continue;
       // Several Party intro pages share the same container.
       if (host.id === 'teamvteam-content') {
-        mode = ({'Classic Party': 'classic', 'High/Low Survival': 'hlsurvival', 'High Stakes': 'highstakes', 'Bluff the Room':'bluff'})[title.textContent.trim()] || 'teamvteam';
+        mode = ({'Classic Party': 'classic', 'High/Low Survival': 'hlsurvival', 'High Stakes': 'highstakes', 'Bluff the Room':'bluff','Maker Mayhem':'mayhem'})[title.textContent.trim()] || 'teamvteam';
       }
       title.classList.add('polish-banner');
       applyMenuBanner(title, mode);

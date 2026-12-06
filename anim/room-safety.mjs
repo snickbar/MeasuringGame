@@ -89,7 +89,7 @@ export function admitPlayer(room, id, player, reclaim = false) {
   if (room === null) return null;
   if (!room || room.phase === 'ended') return undefined;
   const players = room.players || {}, old = players[id];
-  if(room.settings?.mode==='bluff'&&room.phase!=='waiting'&&!old)return undefined;
+  if(['bluff','mayhem'].includes(room.settings?.mode)&&room.phase!=='waiting'&&!old)return undefined;
   if (reclaim === 'own') {
     // This phone's own seat (its id is saved on the phone): take it back even if the room still thinks it is
     // connected - after a crash or a quick reopen the server may not have noticed the old connection dropped yet.

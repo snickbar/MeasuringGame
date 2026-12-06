@@ -1,0 +1,84 @@
+import {createMayhemChameleon} from './mayhem-chameleon.mjs';
+import {MAYHEM_RULES,mayhemLap,mayhemRequired,mayhemEligible,validMayhemSelection,automaticMayhemSelection,mayhemAdvance} from './mayhem.mjs';
+import {loadObjectFacts,encounterFact} from './object-facts.mjs';
+import {setText} from './set-text.mjs';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+export function mayhemPlayerCard(p,label,{avatar,frame,flair},cls=''){
+  return `<div class="mm-player ${cls}${p?.playerFrame?' player-frame-host':''}">${frame(p?.playerFrame,p?.frameIndex)}<span class="mm-portrait"><span class="avatar">${avatar(p?.avatar)}</span>${flair?flair(p):''}</span><span class="mm-player-copy"><b>${esc(p?.name||'Player')}</b><span>${esc(label)}</span></span></div>`;
+}
+export function createMayhemUI({element,context,now,transact,act,pool,families,describe,object,avatar,frame,flair,keypad,applyKey,profile,onEncounter,sound,vibrate,reduced,visible,toast}){
+  let signature='',selected=[],input='',busy=false,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='';
+  const paintChameleon=createMayhemChameleon();
+  const card=(p,label,cls)=>mayhemPlayerCard(p,label,{avatar,frame,flair},cls);
+  const encounterKey=(room,round)=>`${room.gameId}_mayhem_facts_${round}`.replace(/[.#$\[\]/]/g,'_');
+  const img=(id,cls='',hide=false)=>{const o=object(id);return `<img class="${cls}${hide?' mm-silhouette':''}" src="${esc(o?.image||'')}" alt="${esc(hide?'Mystery object':o?.name)}" draggable="false">`;};
+  const ruleNames=s=>(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id).name).join(' + ');
+  const wheel=(s,large=false)=>{const ids=s.rules?.length===2?s.rules:[s.rules?.[0]||'family'];return `<div class="mm-wheel-scene${large?' large':''}${s.stage==='spin'?' spinning':''}${ids.length===2?' mm-double-wheel':''}">${ids.map((id,j)=>{const index=MAYHEM_RULES.findIndex(r=>r.id===id);return `<div class="mm-wheel-box" style="--wheel-turn:${-s.round*1080-index*40-20}deg;--spin-delay:${j*2600}ms"><div class="mm-wheel">${MAYHEM_RULES.map((r,i)=>`<img src="icons/mayhem/rule-${i}.webp" alt="${esc(r.name)}" style="--angle:${20+i*40}deg">`).join('')}</div><span class="mm-wheel-center">?</span><span class="mm-pointer"></span>${ids.length===2?`<small>${esc(MAYHEM_RULES[index].name)}</small>`:''}</div>`;}).join('')}<canvas class="mm-chameleon" width="350" height="410" aria-label="Excited chameleon"></canvas></div>`;};
+
+  function heading(s,room,me){const lap=mayhemLap(s),maker=s.maker?(room.players[s.maker]||{name:s.names?.[s.maker]||'Maker',avatar:s.avatars?.[s.maker]}):null;return `<h2 class="mm-heading">Maker Mayhem</h2><div class="mm-laps">${['1 · Pick','2 · Mayhem','3 · Finale'].map((l,i)=>`<span class="${lap===i+1?'current':''}">${l}</span>`).join('')}</div>${maker?card(maker,me===s.maker?'You’re the Maker!':['make','spin'].includes(s.stage)?'is choosing…':'made this question'):card({name:'Grand finale',avatar:room.players[me]?.avatar,playerFrame:room.players[me]?.playerFrame,frameIndex:room.players[me]?.frameIndex},'Everyone answers · double points!')}<div class="mm-time-row"><div class="mm-time-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="mm-clock" role="timer"></span></div>`;}
+  function waiting(s,room){
+    if(!s.previous)return `<div class="mm-paper mm-opening"><strong class="mm-stamp">LET THE MAYHEM BEGIN!</strong>${wheel(s,true)}<h3>A wonderfully weird pair is on its way…</h3></div>`;
+    return `${wheel(s)}<div class="mm-history-label"><span>From the last question</span><span data-mm-position></span></div><div class="mm-paper mm-fact" aria-live="polite"></div>`;
+  }
+  function make(s,room,me){
+    if(s.stage==='spin')return `<div class="mm-paper mm-opening">${wheel(s,true)}<h3>${mayhemLap(s)===3?'Two twists. One grand finale.':'Give the wheel a whirl!'}</h3><p>${esc(ruleNames(s))}</p></div>`;
+    if(me!==s.maker)return waiting(s,room);
+    const r=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id));
+    return `<p class="mm-rule-line">${r.length?esc(r.map(x=>x.text).join(' ')):'Pick two objects. Make it silly—or make it tricky!'}</p>${s.family?`<b class="mm-family">${esc(s.family)}</b>`:''}<div class="mm-deal">${s.cards.map((id,i)=>`<button type="button" class="mm-object-box" data-mm-select="${esc(id)}" aria-pressed="false">${s.groups?`<small>${(s.rules||[]).includes('odd')?(s.groups[0].includes(id)?'Small':'Big'):(s.groups[0].includes(id)?'Group A':'Group B')}</small>`:''}${img(id)}<b>${esc(object(id)?.name)}</b><span class="mm-check">✓</span></button>`).join('')}</div><p class="mm-pick-summary" aria-live="polite"></p><button class="mm-confirm" type="button" data-mm-confirm disabled></button>`;
+  }
+  function question(s,room,me){
+    const maker=me===s.maker,submitted=s.guesses?.[me]!==undefined;
+    const objects=`<div class="mm-question-objects">${s.q.ids.map(id=>`<div>${img(id,'',s.q.hiddenId===id)}<b>${esc(s.q.hiddenId===id?'Mystery · '+s.q.clue:object(id)?.name)}</b>${id!==s.q.unitId&&s.q.scale!==1?`<em>${s.q.scale<1?(s.q.scale===.5?'½':'¼'):s.q.scale+'×'} size</em>`:''}</div>`).join('')}</div>`;
+    return `<div class="mm-prompt">${esc(s.q.prompt)}</div>${objects}${maker||submitted?`<div class="mm-submitted"><h3>${maker?'Your pair is in play!':'Locked in: '+fmt(s.guesses[me])}</h3><p>${maker?'You sit this question out. Enjoy the guesses!':'Waiting for the other guesses…'}</p><div class="mm-ready-count"></div>${wheel(s)}</div>`:`<div class="mm-input-pad"><div class="dc-display mm-display" aria-live="polite">${esc(input||'0')}</div>${keypad()}<button type="button" class="mm-confirm" id="mm-submit">Lock it in</button></div>`}`;
+  }
+  function chance(s,room,me){
+    if(me===s.maker||s.picks?.[me])return `<h3 class="mm-centered">${me===s.maker?'Second chances!':'Pick locked in'}</h3><p class="mm-centered">${me===s.maker?'The others get one more shot.':'Waiting for the other players…'}</p>${wheel(s,true)}`;
+    // Truth and submitted guesses share the same anonymous presentation, as in Classic.
+    const options=[...Object.entries(s.guesses||{}).filter(([id])=>id!==me).map(([id,n])=>({id,n})),{id:'truth',n:s.q.answer}].sort((a,b)=>a.n-b.n);
+    return `<h3 class="mm-centered">Second chance</h3><p class="mm-centered">Pick another answer—or double down on yours.</p><div class="mm-chance-list">${options.map((x,i)=>`<button type="button" data-mm-pick="${esc(x.id)}"><small>Answer ${i+1}</small><b>${fmt(x.n)}</b></button>`).join('')}<button type="button" data-mm-pick="double" ${s.guesses?.[me]===undefined||Object.keys(s.guesses||{}).length<2?'disabled':''}><small>Double down</small><b>${s.guesses?.[me]===undefined?'No guess':fmt(s.guesses[me])}</b></button></div>`;
+  }
+  function picture(s){
+    const q=s.q,answer=q.answer,n=Math.floor(answer),fraction=answer-n,draw=Math.min(12,n),unitCount=draw+(fraction>0?1:0);
+    return `<div class="mm-proof" aria-label="${esc(q.targetName)} equals ${fmt(answer)} ${esc(q.unitName)} units"><div class="mm-unit-stack">${n>12?`${img(q.unitId)}<b>× ${fmt(answer)}</b>`:Array.from({length:unitCount},(_,i)=>`<div class="mm-unit-cell" style="height:${Math.max(4,Math.min(65,190/Math.max(1,unitCount)))*(i===n?fraction:1)}px">${img(q.unitId)}</div>`).join('')}</div><span class="mm-equals">=</span><div class="mm-target-stack">${q.targetIds.map((id,i)=>`<div style="flex:${q.targetMM[i]}">${img(id)}</div>`).join('')}</div></div>`;
+  }
+  function results(s,room,me){
+    if(s.stage==='reveal')return `<div class="mm-prompt">${esc(s.q.prompt)}</div><div class="mm-real-answer">Answer: <b>${fmt(s.q.answer)}</b>${mayhemLap(s)===3?'<span>Double points!</span>':''}</div>${picture(s)}<div class="mm-reveal-list">${(s.result.entries||[]).map((e,i)=>`<div class="mm-result-reveal" style="--reveal-delay:${reduced()?0:i*1400}ms">${card(room.players[e.id],`${fmt(e.guess)} · ${Math.round(e.accuracy)}% · +${e.points}`,`mm-answer${e.closest?' closest':''}`)}</div>`).join('')}${!s.result.entries?.length?'<p>No guesses submitted.</p>':''}</div>`;
+    const ranks=[...s.order].sort((a,b)=>s.scores[b]-s.scores[a]||(s.accuracy[b]||0)/(s.judged[b]||1)-(s.accuracy[a]||0)/(s.judged[a]||1));
+    return `<h3 class="mm-centered">Current standings</h3><div class="mm-standings">${ranks.map(id=>card(room.players[id],`${s.scores[id]} points · +${s.result.points[id]||0} this turn`)).join('')}</div><p class="mm-centered">${s.round===s.total?'The final results are next.':'Next up: '+esc(room.players[s.order[s.round%s.order.length]]?.name||'the finale')}</p>`;
+  }
+  function refresh(){
+    const {room,me,host,leaving}=context(),s=room?.mayhem;
+    const active=room?.phase==='mayhem'&&!leaving&&visible();
+    if(!active){stopTimer();return;}
+    if(!timer)timer=setInterval(tick,200);
+    if(!s)return;
+    if(!factsLoading){factsLoading=true;void loadObjectFacts().then(v=>{facts=v;renderFact();});}
+    const roundKey=room.gameId+':'+s.round;if(roundKey!==lastRound){lastRound=roundKey;selected=[];input='';lastTick=-1;}
+    if(s.q&&['question','chance','reveal','summary'].includes(s.stage)){
+      const key=encounterKey(room,s.round);if(lastEncounter!==key){lastEncounter=key;onEncounter(key,s.q.ids);}
+    }
+    const sig=JSON.stringify([room.gameId,s.round,s.stage,s.guesses?.[me],s.picks?.[me],s.rules,room.paused,room.players,host]);
+    if(sig!==signature){signature=sig;element.innerHTML=`<div class="mm-content${reduced()?' mm-reduced':''}" data-mm-stage="${s.stage}">${heading(s,room,me)}${['make','spin'].includes(s.stage)?make(s,room,me):s.stage==='question'?question(s,room,me):s.stage==='chance'?chance(s,room,me):results(s,room,me)}${host&&['reveal','summary'].includes(s.stage)?'<button type="button" class="mm-confirm" data-mm-next>Continue</button>':''}${room.paused?'<div class="mm-pause-note">Paused</div>':''}<p class="mm-error" role="alert"></p></div>`;updateSelection();renderFact();tint(s);const stageKey=room.gameId+':'+s.round+':'+s.stage;if(lastStage!==stageKey){lastStage=stageKey;window.scrollTo({top:0,behavior:'instant'});}requestAnimationFrame(fitQuestion);}
+    updateTimer(s,room);const count=element.querySelector('.mm-ready-count');if(count)setText(count,Object.keys(s.guesses||{}).length+' / '+mayhemEligible(s).length+' guesses in');
+  }
+  function fitQuestion(){const confirm=element.querySelector('[data-mm-confirm]'),tiles=[...element.querySelectorAll('[data-mm-select]')],edge=document.getElementById('bottom-toolbar')?.getBoundingClientRect().top||innerHeight;if(confirm&&tiles.length){element.style.removeProperty('--mm-tile-height');element.style.removeProperty('--mm-tile-image');const over=confirm.getBoundingClientRect().bottom-edge+22;if(over>0){const size=Math.max(55,tiles[0].getBoundingClientRect().height-Math.ceil(over/3));element.style.setProperty('--mm-tile-height',size+'px');element.style.setProperty('--mm-tile-image',Math.max(20,size-40)+'px');}}const submit=element.querySelector('#mm-submit'),keys=[...element.querySelectorAll('.dc-key')];if(!submit||!keys.length)return;element.style.removeProperty('--mm-key-height');const bottom=document.getElementById('bottom-toolbar')?.getBoundingClientRect().top||innerHeight,over=submit.getBoundingClientRect().bottom-bottom+18;if(over>0){const height=Math.max(24,keys[0].getBoundingClientRect().height-Math.ceil(over/4));element.style.setProperty('--mm-key-height',height+'px');}}
+  window.addEventListener('resize',fitQuestion);
+  function updateTimer(s,room){const remaining=Math.min(Math.ceil((s.endsAt-s.startedAt)/1000),Math.max(0,Math.ceil((s.endsAt-(room.paused?room.pausedAt:now()))/1000))),clock=element.querySelector('.mm-clock'),track=element.querySelector('.mm-time-track');if(clock)setText(clock,remaining);if(track){const pct=Math.max(0,Math.min(100,100*(s.endsAt-(room.paused?room.pausedAt:now()))/Math.max(1,s.endsAt-s.startedAt)));track.firstElementChild.style.width=pct+'%';track.setAttribute('aria-valuenow',String(Math.round(pct)));}if(!room.paused&&lastTick!==remaining){lastTick=remaining;if(remaining>0&&remaining<=3&&!['reveal','summary'].includes(s.stage))sound('tick');}}
+  function updateSelection(){const s=context().room?.mayhem;if(!s)return;element.querySelectorAll('[data-mm-select]').forEach(b=>b.setAttribute('aria-pressed',String(selected.includes(b.dataset.mmSelect))));const summary=element.querySelector('.mm-pick-summary'),button=element.querySelector('[data-mm-confirm]');if(summary)setText(summary,selected.length+' of '+mayhemRequired(s)+' selected');if(button){button.disabled=busy||!validMayhemSelection(s,selected);setText(button,selected.length<mayhemRequired(s)?'Pick '+(mayhemRequired(s)-selected.length)+' more':s.groups&&!validMayhemSelection(s,selected)?'Pick from both groups':'Use these objects');}}
+  async function send(action,value,actor=context().me){const {room}=context(),s=room?.mayhem;if(busy||!s||room.paused)return;busy=true;updateSelection();try{const r=await act({gameId:room.gameId,round:s.round,stage:s.stage,actor,action,value});if(r?.committed===false)toast('That turn has moved on.');}catch{const error=element.querySelector('.mm-error');if(error)setText(error,'Could not send. Try again.');}finally{busy=false;updateSelection();}}
+  element.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const {room,me}=context(),s=room?.mayhem;if(!s||room.paused)return;
+    if(b.dataset.mmSelect){const id=b.dataset.mmSelect;if(selected.includes(id))selected=selected.filter(x=>x!==id);else if(selected.length<mayhemRequired(s))selected.push(id);sound('tap');vibrate(8);updateSelection();}
+    else if(b.hasAttribute('data-mm-confirm')){sound('submit');void send('select',[...selected]);}
+    else if(b.classList.contains('dc-key')){if(s.stage!=='question'||me===s.maker||s.guesses?.[me]!==undefined)return;input=applyKey(input,b.dataset.k);setText(element.querySelector('.mm-display'),input||'0');}
+    else if(b.id==='mm-submit'){if(input!==''&&Number.isFinite(Number(input))){sound('submit');vibrate(14);void send('guess',Number(input));}}
+    else if(b.dataset.mmPick){sound('tap');vibrate(8);void send('pick',b.dataset.mmPick);}
+    else if(b.hasAttribute('data-mm-next'))void advance(true);
+  });
+  function renderFact(){const {room}=context(),s=room?.mayhem,node=element.querySelector('.mm-fact');if(!node||!s?.previous)return;const key=room.gameId+':'+s.round;if(lastWait!==key){lastWait=key;factIndex=0;factAt=now();}const ids=s.previous.ids,id=ids[factIndex%ids.length],index=encounterFact(profile(),encounterKey(room,s.round-1),id)??0;node.innerHTML=img(id)+'<h3>'+esc(object(id)?.name)+'</h3><p>'+esc(facts?.[id]?.[index]||'Every great question starts with a curious pair.')+'</p>';setText(element.querySelector('[data-mm-position]'),(factIndex%ids.length+1)+' / '+ids.length);}
+  async function advance(force=false){const {room,host,me,leaving}=context(),s=room?.mayhem;if(!host||leaving||room?.phase!=='mayhem'||room.paused||busy||!s)return;const next=mayhemAdvance(s,pool(),families(),now(),{force,describe});if(!next)return;busy=true;try{await transact(room,next,me);}catch{toast('Reconnecting to the game…');}finally{busy=false;}}
+  function tick(){if(!visible()){stopTimer();return;}refresh();const {room,host}=context(),s=room?.mayhem;if(!s||room.paused)return;if(element.querySelector('.mm-fact')&&now()-factAt>=7000){factIndex++;factAt=now();renderFact();}if(host){const bots=s.order.filter(id=>room.players[id]?.isBot);for(const id of bots){const delay=1500+(hash(id+room.gameId+s.round)%4500);if(now()<s.startedAt+delay)continue;if(s.stage==='make'&&s.maker===id){void send('select',automaticMayhemSelection(s),id);break;}if(s.stage==='question'&&id!==s.maker&&s.guesses?.[id]===undefined){const noise=room.players[id].botDifficulty==='hard'?.18:room.players[id].botDifficulty==='easy'?1.1:.5;const value=Math.max(0,Math.min(99999999,Number((s.q.answer*Math.exp((Math.random()-.5)*2*noise)).toFixed(2))));void send('guess',value,id);break;}if(s.stage==='chance'&&id!==s.maker&&!s.picks?.[id]){const options=[...Object.keys(s.guesses||{}).filter(p=>p!==id),'truth','double'];void send('pick',options[Math.floor(Math.random()*options.length)],id);break;}}void advance();}}
+  function stopTimer(){clearInterval(timer);timer=null;}
+  function tint(s){const canvas=element.querySelector('canvas');if(!canvas)return;const colors=(s.rules?.length?s.rules:['family']).map(id=>MAYHEM_RULES.find(r=>r.id===id).color);void paintChameleon(canvas,colors,reduced());}
+  function hash(str){let h=0;for(const c of str)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h;}
+  return {refresh,advance,stop:stopTimer,encounterKey};
+}

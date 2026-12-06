@@ -5,7 +5,7 @@
 // The number pads fire on pointerdown (that is where the tap sound, the buzz and the glow come from), so a physical digit sends the same pointerdown.
 
 // Every mode's submit button (Lock it in, send the High Stakes fake answer). The first one that is on screen and enabled is used.
-const SUBMIT = ["#submit-guess-btn", "#dc-submit", "#wl-submit", "#mo-submit", "#sv-submit", "#wb-lock", "#hs-fake-send"];
+const SUBMIT = ["#submit-guess-btn", "#dc-submit", "#wl-submit", "#mo-submit", "#sv-submit", "#wb-lock", "#hs-fake-send", "#mm-submit"];
 // "Save name" style buttons that close a text keyboard (the name screen, Settings): used for Enter when that keyboard has no Done key of its own.
 const SAVE = ["#name-edit-btn", "#settings-name-edit"];
 
