@@ -4,6 +4,7 @@ const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'
 // cut a child along an axis that cannot scroll. A clip that only hides content scrolled out of a real scroll area is fine; anything else is an invisible wall.
 // Boxes that clip on purpose (a visible bordered sky panel, a sprite strip, the home scenery) are listed in WALL_ALLOW with the reason.
 const WALL_ALLOW=[
+ '#mm-animation-stage', // visible bordered measurement canvas; scenery stays within its art frame
  '.wl-sky',          // bordered sky panel: clouds drift and the rocket/balloon fly inside its visible frame
  '.hs-pig-frames',   // sprite strip: one frame shown at a time
  '#home-art','#home-fx','#home-title-shine','.hs-sheen', // home scenery and shine sweep

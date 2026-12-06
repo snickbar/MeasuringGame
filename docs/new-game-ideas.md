@@ -108,6 +108,17 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - Objects opens one Stats / Measuring / Fun facts popup. In-game measurement popups remain available as before. New facts also unlock on recorded encounters in other modes without changing their scores.
 - `npm run test:mayhem` checks rules, equal turns, scoring, Firebase empty-value round trips, stale actions, deadlines and the real app from Party menu through a complete match at five phone sizes. The new framed card kinds also live in the shared frame audit.
 
+### Maker Mayhem v2 flow and polish (December 5)
+- Maker picks now have 30 seconds. Each turn opens with a 5-second introduction; selection is followed by 5 seconds to read the question and 60 seconds to answer. Once guesses are locked, a separate 5-second breath precedes the actual stack animation.
+- The wheel decelerates over 5 seconds, followed by a 5.5-second large illustrated rule announcement. Finale spins are sequential, then announce both rules together. The larger illustrations are clean exports of the existing source sheet. Paper and text rock together.
+- Reveals use the shared measurement animation, including composed, proportionally sized targets for multi-object questions and a cropped measured unit for a target smaller than one unit. The existing global renderer and entry zoom remain unchanged.
+- Second Chance, double-down and crowd-favorite points are removed from this mode. Closest earns 3, or 5 within 1%; finale doubles these points.
+- Answers arrive one by one; the animated round summary shows the active leaderboard, rank movement, score count-up and points gained. Continue is unavailable for the first 5 seconds; summaries also advance automatically.
+- Repeated headings are hidden on the answer screen so number keys remain at least 40 pixels high on supported small phones. Existing touch-down sound, buzz and glow remain.
+- Mystery clues use the actual measured dimension or a specific fairground/fastener description, rather than a guessed world category. Hidden objects are discovered when the animation reveals them; receipt updates add that object without unlocking another fact for already-seen objects.
+- Finale history explicitly stores a missing Maker and empty guesses safely; outgoing room updates strip undefined values before reaching Firebase. Failed transitions show a stable inline message with a 2–15 second retry backoff, and stop on exit or the final podium.
+- Regression coverage includes strict Firebase write validation, 2–10 player rules, full matches at five phone sizes, actual moving reveal canvases, a forced connection failure, ten-player leaderboard scrolling and all equipped card frames.
+
 ### Earlier rule notes
 Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
 

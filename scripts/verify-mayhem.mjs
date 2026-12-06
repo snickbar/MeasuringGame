@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {MAYHEM_RULES,newMayhem,dealMayhem,mayhemQuestion,mayhemAdvance,mayhemAction,commitMayhem,mayhemLap,automaticMayhemSelection,validMayhemSelection,scoreMayhem} from '../anim/mayhem.mjs';
+import {MAYHEM_RULES,newMayhem,dealMayhem,mayhemQuestion,mayhemAdvance,mayhemAction,commitMayhem,mayhemLap,automaticMayhemSelection,validMayhemSelection,scoreMayhem,mayhemCanContinue,mayhemMysteryClue} from '../anim/mayhem.mjs';
 import {normalize,present} from '../anim/local-rooms.mjs';
 import {uncoverFactEncounter,encounterFact,factMask} from '../anim/object-facts.mjs';
 import {applyCareerRecord} from '../anim/career-ledger.mjs';
@@ -10,16 +10,16 @@ for(const count of [2,3,5,10]){
  while(s.stage!=='over'){
   s=present(normalize(s,()=>now)); // Every transition also survives an RTDB round trip.
   if(s.stage==='ready')s=dealMayhem(s,pool,families,now,rng);
-  if(s.stage==='spin'){now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});}
-  if(s.stage==='make'){turns[s.maker]=(turns[s.maker]||0)+1;const picks=automaticMayhemSelection(s,rng);assert(validMayhemSelection(s,picks));const room={phase:'mayhem',gameId:'test',players:Object.fromEntries(ids.map(id=>[id,{isHost:id===ids[0],connected:true}])),mayhem:s};const action={gameId:'test',round:s.round,stage:'make',actor:s.maker,action:'select',value:picks};assert.equal(mayhemAction(room,{...action,actor:ids.find(id=>id!==s.maker)},now,pool),undefined);s=mayhemAction(room,action,now,pool).mayhem;}
-  assert.equal(s.stage,'question');assert(Number.isFinite(s.q.answer)&&s.q.answer>0);
-  s.guesses=Object.fromEntries(ids.filter(id=>id!==s.maker).map(id=>[id,s.q.answer]));s=mayhemAdvance(s,pool,families,now,{rng});assert.equal(s.stage,'chance');s.picks=Object.fromEntries(ids.filter(id=>id!==s.maker).map(id=>[id,'double']));s=mayhemAdvance(s,pool,families,now,{rng});assert.equal(s.stage,'reveal');
+  while(['intro','spin','rule'].includes(s.stage)){now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});}
+  if(s.stage==='make'){assert.equal(s.endsAt-s.startedAt,30000);turns[s.maker]=(turns[s.maker]||0)+1;const picks=automaticMayhemSelection(s,rng);assert(validMayhemSelection(s,picks));const room={phase:'mayhem',gameId:'test',players:Object.fromEntries(ids.map(id=>[id,{isHost:id===ids[0],connected:true}])),mayhem:s};const action={gameId:'test',round:s.round,stage:'make',actor:s.maker,action:'select',value:picks};assert.equal(mayhemAction(room,{...action,actor:ids.find(id=>id!==s.maker)},now,pool),undefined);s=mayhemAction(room,action,now,pool).mayhem;}
+  assert.equal(s.stage,'preview');assert.equal(s.endsAt-s.startedAt,5000);now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});assert.equal(s.stage,'question');assert(Number.isFinite(s.q.answer)&&s.q.answer>0);
+  s.guesses=Object.fromEntries(ids.filter(id=>id!==s.maker).map(id=>[id,s.q.answer]));s=mayhemAdvance(s,pool,families,now,{rng});assert.equal(s.stage,'locked');assert.equal(mayhemAdvance(s,pool,families,s.startedAt+4999,{force:true}),null);now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng,animationMs:23456});assert.equal(s.stage,'animation');assert.equal(s.endsAt-s.startedAt,24156);assert(!mayhemCanContinue(s,s.startedAt+4999));now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});assert.equal(s.stage,'reveal');assert.equal(mayhemAdvance(s,pool,families,s.startedAt+4999,{force:true}),null);
   if(s.maker)assert.equal(s.result.points[s.maker],0);
-  const voters=count-(s.maker?1:0),each=(5+(voters>=2?2:0))*(mayhemLap(s)===3?2:1);for(const id of ids.filter(id=>id!==s.maker))assert.equal(s.result.points[id],each);
-  const saved=JSON.stringify(s.scores);s=mayhemAdvance(s,pool,families,s.endsAt,{rng});assert.equal(s.stage,'summary');assert.equal(JSON.stringify(s.scores),saved);completed++;now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});
+  const voters=count-(s.maker?1:0),each=5*(mayhemLap(s)===3?2:1);for(const id of ids.filter(id=>id!==s.maker))assert.equal(s.result.points[id],each);
+  const saved=JSON.stringify(s.scores);s=mayhemAdvance(s,pool,families,s.endsAt,{rng});assert.equal(s.stage,'summary');assert.equal(JSON.stringify(s.scores),saved);assert.equal(mayhemAdvance(s,pool,families,s.startedAt+4999,{force:true}),null);const players=Object.fromEntries(ids.map(id=>[id,{isHost:id===ids[0]}]));const room={phase:'mayhem',gameId:'test',players,mayhem:s};strictValue(commitMayhem(room,room,s,ids[0]));completed++;now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});
  }
  assert.equal(completed,count*2+1);assert(ids.every(id=>turns[id]===2));assert.equal(Object.keys(s.history).length,s.total);
- console.log('PASS '+count+' players: equal Maker turns, all guesses, second chances, no Maker points, double finale, complete history');
+ console.log('PASS '+count+' players: equal Maker turns, all guesses, 5s buffers, animated reveal, no Second Chance, no Maker points, double finale, complete history');
 }
 for(const r of MAYHEM_RULES){
  let s={...newMayhem(['a','b']),round:3,rules:[r.id],scale:r.id==='shrink'?.25:r.id==='grow'?4:1,stage:'make',cards:pool.slice(0,6).map(o=>o.id),maker:'a'};
@@ -33,11 +33,14 @@ const action={gameId:'race',round:s.round,stage:s.stage,actor:s.maker,action:'se
 const chance={...next,stage:'chance',guesses:{},picks:{}};assert.equal(mayhemAction({...room,mayhem:chance},{gameId:'race',round:chance.round,stage:'chance',actor:'b',action:'pick',value:'double'},100,pool),undefined);
 let p={};for(let i=0;i<5;i++){p=uncoverFactEncounter(p,'enc'+i,['banana','banana','giraffe']);const before=JSON.stringify(p);p=uncoverFactEncounter(p,'enc'+i,['banana','giraffe']);assert.equal(JSON.stringify(p),before);assert.equal(encounterFact(p,'enc'+i,'banana'),i<3?i:encounterFact(p,'enc'+i,'banana'));assert.equal(Object.keys(p.objectFacts.banana).length,Math.min(3,i+1));}assert.equal(factMask(p.objectFacts.banana),7);assert(!p.seenObjects&&!p.stats);
 const f=applyCareerRecord({}, {kind:'factEncounter',key:'once',ids:['banana']});assert.equal(factMask(f.objectFacts.banana),1);assert.deepEqual(applyCareerRecord(f,{kind:'factEncounter',key:'once',ids:['banana']}),f);
+assert.equal(mayhemMysteryClue({id:'zipper-ride',category:'Toy'}),'Fairground ride');assert.equal(mayhemMysteryClue({id:'zipper'}),'Clothing fastener');let hidden=uncoverFactEncounter({},'mystery',['banana']);hidden=uncoverFactEncounter(hidden,'mystery',['banana','zipper']);assert.equal(encounterFact(hidden,'mystery','banana'),0);assert.equal(factMask(hidden.objectFacts.zipper),1);
 console.log('PASS all nine rule formulas, selection constraints, deadlines, stale/duplicate actions, Firebase normalization, host ownership and one fact per encounter');
 let missed=newMayhem(['a','b','c']),clock=100;
 while(missed.stage!=='over'){
  const next=missed.stage==='ready'?dealMayhem(missed,pool,families,clock,rng):mayhemAdvance(missed,pool,families,missed.endsAt,{rng});
- assert(next,'Every missed-turn deadline must advance');missed=present(normalize(next,()=>clock));clock+=100;
+ assert(next,'Every missed-turn deadline must advance');const room={phase:'mayhem',gameId:'test',players:{a:{isHost:true},b:{},c:{}},mayhem:missed};strictValue(commitMayhem(room,room,next,'a'));missed=present(normalize(next,()=>clock));clock+=100;
 }
 assert(Object.values(missed.scores).every(n=>n===0));
-console.log('PASS fully missed game auto-progresses through all Maker turns, guesses, second chances and finale');
+console.log('PASS fully missed game auto-progresses through all Maker turns, guesses, animation and SDK-safe finale');
+
+function strictValue(v,path="root"){assert(v!==undefined,"Firebase rejects undefined: "+path);if(v&&typeof v==="object")for(const [k,x]of Object.entries(v))strictValue(x,path+"."+k);}

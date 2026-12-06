@@ -10,7 +10,8 @@ export const MAYHEM_RULES = [
   {id:'shrink',name:'Shrink Ray',color:'#85a6df',kind:'twist',text:'The target shrinks to half or quarter size.'},
   {id:'grow',name:'Growth Ray',color:'#edc758',kind:'twist',text:'The target grows to double or four times its size.'},
 ];
-export const MAYHEM_PICK_MS=10000, MAYHEM_SPIN_MS=2600, MAYHEM_ANSWER_MS=60000;
+export const MAYHEM_PICK_MS=30000, MAYHEM_SPIN_MS=5000, MAYHEM_ANSWER_MS=60000;
+export const MAYHEM_BUFFER_MS=5000, MAYHEM_RULE_MS=5500, MAYHEM_READ_MS=5000;
 const copy=x=>structuredClone(x),shuffle=(xs,rng)=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const rule=id=>MAYHEM_RULES.find(r=>r.id===id);
 function shape(v){if(v==null)return null;if(typeof v!=='object')return v;if(Array.isArray(v))return v.length?v.map(shape):null;const entries=Object.keys(v).sort().map(k=>[k,shape(v[k])]).filter(([,v])=>v!==null);return entries.length?Object.fromEntries(entries):null;}
@@ -18,9 +19,18 @@ const clean=x=>JSON.stringify(shape(x));
 export const mayhemLap=s=>s.round>s.order.length*2?3:s.round>s.order.length?2:1;
 export const mayhemRequired=s=>s.rules?.some(id=>['double','triple'].includes(id))?3:2;
 export const mayhemEligible=s=>s.order.filter(id=>id!==s.maker);
+export const mayhemCanContinue=(s,now)=>['animation','reveal','summary'].includes(s.stage)&&now>=s.startedAt+MAYHEM_READ_MS;
+// The SDK rejects undefined children; RTDB also removes empty maps and null fields.
+// Keep every transition writable, including a finale with no Maker and an unanswered turn.
+export const mayhemFirebaseValue=value=>JSON.parse(JSON.stringify(value));
+export function mayhemMysteryClue(object){
+  if(/(?:-ride|roller-coaster|ferris-wheel|carousel)$/.test(object.id))return 'Fairground ride';
+  if(object.id==='zipper')return 'Clothing fastener';
+  return 'Measured by '+(object.measurement?.dimension||'length');
+}
 export function newMayhem(ids,rng=Math.random){
   if(new Set(ids).size!==ids.length||ids.length<2||ids.length>10)throw Error('Mayhem needs 2–10 players');
-  return {order:shuffle(ids,rng),round:0,total:ids.length*2+1,stage:'ready',scores:Object.fromEntries(ids.map(id=>[id,0])),accuracy:{},judged:{},rules:[],history:{}};
+  return {version:2,order:shuffle(ids,rng),round:0,total:ids.length*2+1,stage:'ready',scores:Object.fromEntries(ids.map(id=>[id,0])),accuracy:{},judged:{},rules:[],history:{}};
 }
 function makeDeal(pool,families,id,rng){
   const ordered=[...pool].sort((a,b)=>a.mm-b.mm),all=()=>shuffle(pool,rng).slice(0,6).map(o=>o.id);
@@ -52,18 +62,19 @@ export function mayhemQuestion(s,ids,pool,describe){
   objects.sort((a,b)=>a.mm-b.mm);
   const unit=objects[0],targets=objects.slice(1),scale=s.scale||1;
   const q={unitId:unit.id,targetId:targets[0].id,targetIds:targets.map(o=>o.id),ids:objects.map(o=>o.id),unitName:unit.name,targetName:targets.map(o=>o.name).join(' + '),unitMM:unit.mm,targetMM:targets.map(o=>o.mm*scale),scale,
-    answer:targets.reduce((v,o)=>v+o.mm*scale,0)/unit.mm,hiddenId:(s.rules||[]).includes('mystery')?targets[0].id:null,clue:(s.rules||[]).includes('mystery')?(targets[0].category||'mystery object'):null};
+    answer:targets.reduce((v,o)=>v+o.mm*scale,0)/unit.mm,hiddenId:(s.rules||[]).includes('mystery')?targets[0].id:null,clue:(s.rules||[]).includes('mystery')?mayhemMysteryClue(targets[0]):null};
   const subject=q.hiddenId?'the mystery object':targets.map(o=>o.name).join(' + ');
   q.prompt=targets.length===1&&!q.hiddenId&&scale===1&&describe?describe(unit,targets[0]):`How many ${unit.name} units match ${targets.length>1?'the combined measured sizes of ':''}${subject}${scale===1?'':scale<1?' at '+(scale===.5?'half':'quarter')+' size':' at '+scale+'× size'}?`;
   return q;
 }
-function beginQuestion(s,ids,pool,now,describe){return {...s,stage:'question',q:mayhemQuestion(s,ids,pool,describe),selected:ids,guesses:{},picks:{},startedAt:now,endsAt:now+MAYHEM_ANSWER_MS};}
+const stage=(s,name,now,ms)=>({...s,version:2,stage:name,startedAt:now,endsAt:now+ms});
+function beginQuestion(s,ids,pool,now,describe){return {...stage(s,'preview',now,MAYHEM_BUFFER_MS),q:mayhemQuestion(s,ids,pool,describe),selected:ids,guesses:{},picks:{}};}
 export function dealMayhem(s,pool,families,now,rng=Math.random,describe){
   if(!['ready','summary'].includes(s.stage)||s.round>=s.total)return null;
   const round=s.round+1,lap=round>s.order.length*2?3:round>s.order.length?2:1;
   const rules=lap===1?[]:lap===2?[shuffle(MAYHEM_RULES,rng)[0].id]:[shuffle(MAYHEM_RULES.filter(r=>r.kind==='deal'),rng)[0].id,shuffle(MAYHEM_RULES.filter(r=>r.kind==='twist'),rng)[0].id];
   const scale=rules.includes('shrink')?(rng()<.5?.5:.25):rules.includes('grow')?(rng()<.5?2:4):1;
-  const next={...s,round,rules,scale,maker:lap===3?null:s.order[(round-1)%s.order.length],previous:s.q||null,result:null,selected:[],guesses:{},picks:{},groups:null,family:null,...makeDeal(pool,families,rules.find(id=>rule(id).kind==='deal'),rng),startedAt:now,endsAt:now+(lap===1?MAYHEM_PICK_MS:MAYHEM_SPIN_MS*(lap===3?2:1)),stage:lap===1?'make':'spin'};
+  const next={...stage(s,'intro',now,MAYHEM_BUFFER_MS),round,rules,scale,maker:lap===3?null:s.order[(round-1)%s.order.length],previous:s.q||null,result:null,selected:[],guesses:{},picks:{},groups:null,family:null,...makeDeal(pool,families,rules.find(id=>rule(id).kind==='deal'),rng)};
   if(lap===3)next.finalSelection=automaticMayhemSelection(next,rng);
   return next;
 }
@@ -71,26 +82,33 @@ export function scoreMayhem(s,now){
   const eligible=mayhemEligible(s),entries=eligible.filter(id=>Number.isFinite(s.guesses?.[id])).map(id=>({id,guess:s.guesses[id],error:Math.abs(s.guesses[id]-s.q.answer)})).sort((a,b)=>b.error-a.error);
   const best=entries.at(-1)?.error,tolerance=Math.max(1e-9,s.q.answer*1e-12),points=Object.fromEntries(s.order.map(id=>[id,0])),scores={...s.scores},accuracy={...s.accuracy},judged={...s.judged};
   const closest=new Set(entries.filter(e=>Math.abs(e.error-best)<=tolerance).map(e=>e.id)),mult=mayhemLap(s)===3?2:1;
-  const votes={};for(const id of eligible){const p=s.picks?.[id];if(p&&p!==id&&p!=='truth'&&p!=='double'&&entries.some(e=>e.id===p))votes[p]=(votes[p]||0)+1;}
-  const most=Math.max(0,...Object.values(votes));
   for(const id of eligible){const entry=entries.find(e=>e.id===id),pct=entry?Math.max(0,100-Math.abs(entry.guess/s.q.answer-1)*100):0;
     let n=closest.has(id)?(entry.error<=s.q.answer*.01+tolerance?5:3):0;
-    if(s.picks?.[id]==='double'&&closest.has(id)&&entries.length>=2)n+=2;
-    if(s.picks?.[id]==='truth'&&!closest.has(id))n++;
-    if(most>=2&&votes[id]===most)n++;
     points[id]=n*mult;scores[id]=(scores[id]||0)+points[id];accuracy[id]=(accuracy[id]||0)+pct;judged[id]=(judged[id]||0)+1;
     if(entry)Object.assign(entry,{accuracy:pct,closest:closest.has(id),points:points[id]});
   }
-  return {...s,stage:'reveal',scores,accuracy,judged,result:{entries,points},startedAt:now,endsAt:now+Math.max(4000,entries.length*1400+2500)};
+  return {...stage(s,'reveal',now,Math.max(12000,entries.length*1800+5000)),scores,accuracy,judged,result:{entries,points,before:{scores:s.scores||{},accuracy:s.accuracy||{},judged:s.judged||{}}}};
 }
-export function mayhemAdvance(s,pool,families,now,{force=false,rng=Math.random,describe}={}){
+export function mayhemStandings(s,before=false,ids=s.order){
+  const old=before?s.result?.before:null;
+  const scores=old?.scores||s.scores||{},accuracy=old?.accuracy||s.accuracy||{},judged=old?.judged||s.judged||{};
+  const rows=ids.map(id=>({id,score:scores[id]||0,accuracy:(accuracy[id]||0)/(judged[id]||1)})).sort((a,b)=>b.score-a.score||b.accuracy-a.accuracy);
+  let rank=0;return rows.map((r,i)=>{if(!i||r.score!==rows[i-1].score||Math.abs(r.accuracy-rows[i-1].accuracy)>1e-8)rank=i+1;return {...r,rank};});
+}
+export function mayhemAdvance(s,pool,families,now,{force=false,rng=Math.random,describe,animationMs=15000}={}){
+  if(!s||s.stage==='over')return null;
   const timed=now>=s.endsAt,eligible=mayhemEligible(s);
-  if(s.stage==='spin'&&timed)return mayhemLap(s)===3?beginQuestion(s,s.finalSelection,pool,now,describe):{...s,stage:'make',startedAt:now,endsAt:now+MAYHEM_PICK_MS};
+  if(s.version!==2&&s.stage!=='chance')return {...s,version:2,...(s.stage==='make'?{startedAt:now,endsAt:now+MAYHEM_PICK_MS}:{})};
+  if(s.stage==='intro'&&timed)return (s.rules||[]).length?stage(s,'spin',now,MAYHEM_SPIN_MS*(mayhemLap(s)===3?2:1)):stage(s,'make',now,MAYHEM_PICK_MS);
+  if(s.stage==='spin'&&timed)return stage(s,'rule',now,MAYHEM_RULE_MS);
+  if(s.stage==='rule'&&timed)return mayhemLap(s)===3?beginQuestion(s,s.finalSelection,pool,now,describe):stage(s,'make',now,MAYHEM_PICK_MS);
   if(s.stage==='make'&&timed)return beginQuestion(s,automaticMayhemSelection(s,rng),pool,now,describe);
-  if(s.stage==='question'&&(timed||eligible.every(id=>s.guesses?.[id]!==undefined)))return {...s,stage:'chance',startedAt:now,endsAt:now+15000};
-  if(s.stage==='chance'&&(timed||eligible.every(id=>s.picks?.[id]!==undefined)))return scoreMayhem(s,now);
-  if(s.stage==='reveal'&&(timed||force))return {...s,stage:'summary',history:{...s.history,['r'+s.round]:{q:s.q,maker:s.maker,guesses:s.guesses,result:s.result,lap:mayhemLap(s)}},startedAt:now,endsAt:now+8000};
-  if(s.stage==='summary'&&(timed||force))return s.round===s.total?{...s,stage:'over',startedAt:now}:dealMayhem(s,pool,families,now,rng,describe);
+  if(s.stage==='preview'&&timed)return stage(s,'question',now,MAYHEM_ANSWER_MS);
+  if(s.stage==='chance'||s.stage==='question'&&(timed||eligible.every(id=>s.guesses?.[id]!==undefined)))return {...stage(s,'locked',now,MAYHEM_BUFFER_MS),picks:{}};
+  if(s.stage==='locked'&&timed)return stage(s,'animation',now,Math.max(1000,Math.min(60000,Number(animationMs)||15000))+700);
+  if(s.stage==='animation'&&(timed||force&&mayhemCanContinue(s,now)))return scoreMayhem(s,now);
+  if(s.stage==='reveal'&&(timed||force&&mayhemCanContinue(s,now)))return {...stage(s,'summary',now,Math.max(15000,s.order.length*1700)),history:{...s.history,['r'+s.round]:{q:s.q,maker:s.maker||null,guesses:s.guesses||{},result:s.result,lap:mayhemLap(s)}}};
+  if(s.stage==='summary'&&(timed||force&&mayhemCanContinue(s,now)))return s.round===s.total?stage(s,'over',now,0):dealMayhem(s,pool,families,now,rng,describe);
   return null;
 }
 export function mayhemAction(room,a,now,pool,describe){
@@ -98,11 +116,10 @@ export function mayhemAction(room,a,now,pool,describe){
   let next;
   if(a.action==='select'&&s.stage==='make'&&a.actor===s.maker&&validMayhemSelection(s,a.value))next=beginQuestion(s,a.value,pool,now,describe);
   if(a.action==='guess'&&s.stage==='question'&&a.actor!==s.maker&&s.guesses?.[a.actor]===undefined&&Number.isFinite(a.value)&&a.value>=0&&a.value<1e8)next={...s,guesses:{...s.guesses,[a.actor]:a.value}};
-  if(a.action==='pick'&&s.stage==='chance'&&a.actor!==s.maker&&!s.picks?.[a.actor]&&(a.value==='truth'||a.value==='double'&&s.guesses?.[a.actor]!==undefined||a.value!==a.actor&&mayhemEligible(s).includes(a.value)&&s.guesses?.[a.value]!==undefined))next={...s,picks:{...s.picks,[a.actor]:a.value}};
-  return next?{...room,mayhem:next}:undefined;
+  return next?mayhemFirebaseValue({...room,mayhem:next}):undefined;
 }
 export function commitMayhem(room,expected,next,host){
   if(room===null)return null;
   if(!room||room.phase!=='mayhem'||room.paused||room.gameId!==expected.gameId||!room.players?.[host]?.isHost||room.players[host].connected===false||clean(room.mayhem)!==clean(expected.mayhem))return;
-  return {...room,phase:next.stage==='over'?'final':'mayhem',round:next.round,mayhem:next,players:Object.fromEntries(Object.entries(room.players).map(([id,p])=>[id,next.order.includes(id)?{...p,score:next.scores?.[id]||0,accuracySum:next.accuracy?.[id]||0,roundsCounted:next.judged?.[id]||0}:p]))};
+  return mayhemFirebaseValue({...room,phase:next.stage==='over'?'final':'mayhem',round:next.round,mayhem:next,players:Object.fromEntries(Object.entries(room.players).map(([id,p])=>[id,next.order.includes(id)?{...p,score:next.scores?.[id]||0,accuracySum:next.accuracy?.[id]||0,roundsCounted:next.judged?.[id]||0}:p]))});
 }
