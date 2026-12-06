@@ -119,6 +119,8 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
   await page.evaluate(()=>window.__mayhemTest.elapse(400));await page.waitForTimeout(120);
   const introBoxes=()=>page.evaluate(()=>[...document.querySelectorAll('.mm-stack-intro .mm-stack-piece')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,opacity:+getComputedStyle(e).opacity};}));
   let landing=await introBoxes();assert(landing.length===2,'Stack reveal drops both stacked objects');
+  assert(await page.evaluate(()=>{const o=document.querySelector('.mm-stack-intro'),c=getComputedStyle(o).backgroundColor;return c==='rgba(0, 0, 0, 0)'||c==='transparent';}),'Stack drop plays over the real scene background, not a plain colour');
+  assert(await page.evaluate(()=>(window.__mayhemCues||[]).includes('swipe')),'Each stacked object falls with a whoosh');
   await page.evaluate(()=>window.__mayhemTest.elapse(900));await page.waitForTimeout(120);landing=await introBoxes();
   assert(landing[0].opacity===1&&landing[0].height>landing[1].height,'Biggest stacked object lands first and is the biggest');
   await page.evaluate(()=>window.__mayhemTest.elapse(700));await page.waitForTimeout(120);landing=await introBoxes();

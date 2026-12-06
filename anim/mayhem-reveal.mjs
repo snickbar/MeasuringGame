@@ -6,26 +6,29 @@ const loadImage=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload
 // The shared animation's own big-object entrance is skipped (it starts SKIP_S in), so the combined object is already standing when the units arrive.
 const PIECE_STEP_MS=850,PIECE_DROP_MS=560,INTRO_TAIL_MS=700,FADE_MS=380,SKIP_S=1.45;
 export const stackIntroMs=n=>n>1?(n-1)*PIECE_STEP_MS+PIECE_DROP_MS+INTRO_TAIL_MS:0;
-function buildIntro(node,pieces){
-  const W=node.clientWidth||340,H=node.clientHeight||260,ground=H*.88,total=pieces.reduce((a,p)=>a+p.mm,0),shares=pieces.map(p=>Math.max(p.mm/total,.1)),norm=shares.reduce((a,b)=>a+b,0);
-  let heights=shares.map(v=>v/norm*H*.84);const widest=Math.max(...pieces.map((p,i)=>heights[i]*p.w/p.h)),k=Math.min(1,W*.6/widest);heights=heights.map(h=>h*k);
+function buildIntro(node,pieces,geo){
+  // geo.ground is the scene's own floor line (in this box's pixels), so the pieces stand on the same ground the shared animation draws.
+  const W=node.clientWidth||340,H=node.clientHeight||260,ground=Math.min(H-4,Math.max(120,geo?.ground||H*.88)),room=ground-10,total=pieces.reduce((a,p)=>a+p.mm,0),shares=pieces.map(p=>Math.max(p.mm/total,.1)),norm=shares.reduce((a,b)=>a+b,0),biggest=Math.max(...pieces.map(p=>p.mm));
+  let heights=shares.map(v=>v/norm*room*.94);const widest=Math.max(...pieces.map((p,i)=>heights[i]*p.w/p.h)),k=Math.min(1,W*.6/widest);heights=heights.map(h=>h*k);
   const root=document.createElement('div');root.className='mm-stack-intro';root.setAttribute('aria-hidden','true');
-  const floor=document.createElement('i');floor.className='mm-stack-intro-floor';floor.style.top=ground+'px';root.append(floor);
   let base=ground;const items=pieces.map((p,i)=>{
     const h=heights[i],w=h*p.w/p.h,top=base-h;base=top;
     const img=document.createElement('img');img.src=p.url;img.alt='';img.draggable=false;img.className='mm-stack-piece';Object.assign(img.style,{left:(W-w)/2+'px',top:top+'px',width:w+'px',height:h+'px',opacity:'0'});
     const tag=document.createElement('span');tag.className='mm-stack-piece-name';tag.textContent=p.name;Object.assign(tag.style,{top:top+h/2+'px'});
-    root.append(img,tag);return {img,tag,rise:top+h+24,landed:false};
+    root.append(img,tag);return {img,tag,rise:top+h+24,landed:false,whooshed:false,weight:Math.max(.15,Math.min(1,p.mm/biggest)),w,h,top,bottom:top+h};
   });
   node.append(root);
-  return {root,items,frame(ms,onLand){
+  // A puff of dust where a piece lands: bigger pieces kick up a wider, slower cloud. Only transform and opacity move.
+  const dust=(it)=>{for(const side of [-1,1]){const d=document.createElement('i');d.className='mm-stack-dust';const size=14+it.weight*22;Object.assign(d.style,{left:(W/2+side*it.w*.42-size/2)+'px',top:(it.bottom-size*.7)+'px',width:size+'px',height:size+'px','--dust-x':side*(18+it.weight*34)+'px'});root.append(d);setTimeout(()=>d.remove(),900);}};
+  return {root,items,frame(ms,onLand,onDrop){
     items.forEach((it,i)=>{
       const start=i*PIECE_STEP_MS,u=(ms-start)/PIECE_DROP_MS;
       if(u<0){it.img.style.opacity='0';return;}
+      if(!it.whooshed){it.whooshed=true;onDrop?.(i,it);}
       if(u<1){it.img.style.opacity='1';it.img.style.transform=`translateY(${-(1-u*u)*it.rise}px)`;return;}
       it.img.style.opacity='1';
-      if(!it.landed){it.landed=true;it.tag.style.opacity='1';onLand?.(i);}
-      const t=Math.min(1,(ms-start-PIECE_DROP_MS)/380),squash=Math.sin(Math.PI*t)*(1-t)*.16;
+      if(!it.landed){it.landed=true;it.tag.style.opacity='1';dust(it);onLand?.(i,it);}
+      const t=Math.min(1,(ms-start-PIECE_DROP_MS)/380),squash=Math.sin(Math.PI*t)*(1-t)*(.1+.14*it.weight);
       it.img.style.transform=`scale(${1+squash*.5},${1-squash})`;
     });
   }};
@@ -64,11 +67,18 @@ export function createMayhemReveal({object,load,clock,reduced,initAudio,cueForRu
         node.querySelector('.mm-animation-loading')?.remove();node.dataset.ready='true';initAudio();
         const cue=cueForRun(),pieces=objects[1]?.pieces,introMs=pieces?.length>1&&!reduced()?stackIntroMs(pieces.length):0;
         if(!introMs){controller.start(scene,{startAt:state.startedAt,now:clock,onCue:cue});return;}
-        const intro=buildIntro(node,pieces);let begun=false,faded=false;
+        // Show the scene's own sky and ground behind the falling pieces, and stand them on that ground.
+        try{scene.render(0);}catch{}
+        const nodeTop=node.getBoundingClientRect().top,canvasTop=controller.canvas?.getBoundingClientRect?.().top??nodeTop,floorY=scene.getFraming?.(0)?.floorY;
+        const intro=buildIntro(node,pieces,{ground:Number.isFinite(floorY)?floorY+(canvasTop-nodeTop):undefined});let begun=false,faded=false,finished=false;
         const tick=()=>{
           if(stopped||!node.isConnected)return;
           const ms=clock()-state.startedAt;
-          intro.frame(Math.min(ms,introMs),i=>cue?.({name:'tap',vol:.6,rate:.78+i*.1}));
+          // Bigger pieces sound deeper and heavier: a whoosh as each one falls, a body thud (louder with size) and a crisp tap as it lands.
+          intro.frame(Math.min(ms,introMs),(i,it)=>{
+            cue?.({name:'thud',vol:.4+.6*it.weight});cue?.({name:'tap',vol:.45+.25*it.weight,rate:.62+.5*(1-it.weight)});
+            if(i===pieces.length-1&&!finished){finished=true;timers.push(setTimeout(()=>{if(!stopped)cue?.({name:'reel-clink-b',vol:.45});},260));}
+          },(i,it)=>cue?.({name:'swipe',vol:.4+.2*it.weight,rate:.65+.45*(1-it.weight)}));
           if(ms>=introMs&&!begun){begun=true;controller.start(scene,{startAt:state.startedAt+introMs-SKIP_S*1000,now:clock,onCue:cue});}
           if(ms>=introMs+110&&!faded){faded=true;intro.root.style.opacity='0';timers.push(setTimeout(()=>intro.root.remove(),FADE_MS+60));}
           if(!faded)raf=requestAnimationFrame(tick);

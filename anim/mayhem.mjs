@@ -10,7 +10,9 @@ export const MAYHEM_RULES = [
   {id:'shrink',name:'Shrink Ray',color:'#85a6df',kind:'twist',text:'The target shrinks to half or quarter size.'},
   {id:'grow',name:'Growth Ray',color:'#edc758',kind:'twist',text:'The target grows to double or four times its size.'},
 ];
-export const MAYHEM_PICK_MS=30000, MAYHEM_SPIN_MS=5000, MAYHEM_ANSWER_MS=60000;
+export const MAYHEM_PICK_MS=30000, MAYHEM_SPIN_MS=5000, MAYHEM_SPIN_HOLD_MS=3000, MAYHEM_ANSWER_MS=60000;
+// Each spin runs MAYHEM_SPIN_MS; the finale's first result then holds for MAYHEM_SPIN_HOLD_MS (shown big) before the second spin starts.
+export const MAYHEM_SPIN_PERIOD_MS=MAYHEM_SPIN_MS+MAYHEM_SPIN_HOLD_MS, mayhemSpinStageMs=spins=>spins*MAYHEM_SPIN_MS+(spins-1)*MAYHEM_SPIN_HOLD_MS;
 export const MAYHEM_BUFFER_MS=5000, MAYHEM_RULE_MS=5500, MAYHEM_READ_MS=5000;
 const copy=x=>structuredClone(x),shuffle=(xs,rng)=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const rule=id=>MAYHEM_RULES.find(r=>r.id===id);
@@ -101,7 +103,7 @@ export function mayhemAdvance(s,pool,families,now,{force=false,rng=Math.random,d
   if(!s||s.stage==='over')return null;
   const timed=now>=s.endsAt,eligible=mayhemEligible(s);
   if(s.version!==2&&s.stage!=='chance')return {...s,version:2,...(s.stage==='make'?{startedAt:now,endsAt:now+MAYHEM_PICK_MS}:{})};
-  if(s.stage==='intro'&&timed)return (s.rules||[]).length?stage(s,'spin',now,MAYHEM_SPIN_MS*(mayhemLap(s)===3?2:1)):stage(s,'make',now,MAYHEM_PICK_MS);
+  if(s.stage==='intro'&&timed)return (s.rules||[]).length?stage(s,'spin',now,mayhemSpinStageMs(mayhemLap(s)===3?2:1)):stage(s,'make',now,MAYHEM_PICK_MS);
   if(s.stage==='spin'&&timed)return stage(s,'rule',now,MAYHEM_RULE_MS);
   if(s.stage==='rule'&&timed)return mayhemLap(s)===3?beginQuestion(s,s.finalSelection,pool,now,describe):stage(s,'make',now,MAYHEM_PICK_MS);
   if(s.stage==='make'&&timed)return beginQuestion(s,automaticMayhemSelection(s,rng),pool,now,describe);

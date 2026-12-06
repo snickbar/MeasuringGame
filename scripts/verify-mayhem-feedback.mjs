@@ -15,7 +15,7 @@ feedback.update('other',s,1000,false);feedback.update('other',s,1200,false);feed
 assert.deepEqual(mayhemFeedbackPlan({...s,result:{entries:[]},stage:'summary'}).map(e=>e.sound),['swipe','turn']);
 const lap2={round:4,order:['a','b','c'],startedAt:0,endsAt:30000,rules:['double']};
 assert.deepEqual(mayhemFeedbackPlan({...lap2,round:1,stage:'intro'}).map(e=>e.sound),['start']);assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'intro'}).map(e=>e.sound),['turn']);assert.deepEqual(mayhemFeedbackPlan({...lap2,round:7,stage:'intro'}).map(e=>e.sound),['allin']);
-assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'spin'}),[{at:0,sound:'crank'},{at:2700,sound:'roll'}]);assert.equal(mayhemFeedbackPlan({...lap2,round:7,rules:['double','odd'],stage:'spin'}).length,4,'Two spins crank and roll twice');
+assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'spin'}),[{at:0,sound:'crank'},{at:2700,sound:'roll'}]);assert.deepEqual(mayhemFeedbackPlan({...lap2,round:7,rules:['double','odd'],stage:'spin'}),[{at:0,sound:'crank'},{at:2700,sound:'roll'},{at:5000,sound:'star'},{at:8000,sound:'crank'},{at:10700,sound:'roll'}],'Two spins crank and roll twice, with a chime and a breather between them');
 assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'preview'}),[{at:0,sound:'swipe'},{at:520,sound:'bluff-thud'}],'The question whooshes in and thuds when it lands');
 assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'question'}).map(e=>e.at),[27000,28000,29000],'Last three seconds tick');assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'locked'}).map(e=>e.sound),['lockin']);
 for(let t=0;t<20;t+=.03)for(const age of [undefined,Infinity,0,.3,.8,1.4,4])assert(Object.values(mayhemChameleonPose(t,age)).every(Number.isFinite),'All idle/reaction poses stay finite');

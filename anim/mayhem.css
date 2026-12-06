@@ -181,7 +181,7 @@
    Names already written in the question need not repeat below all three pictures. */
 #mayhem-content[data-mm-compact] .mm-content[data-mm-stage=question] .mm-prompt{font-size:14px;line-height:1.15;padding:6px}
 #mayhem-content[data-mm-compact] .mm-question-objects img{height:32px}
-#mayhem-content[data-mm-compact] .mm-question-objects b,#mayhem-content[data-mm-compact] .mm-question-objects em{display:none}
+#mayhem-content[data-mm-compact] .mm-question-objects b:not(.mm-clue){display:none}
 #mayhem-content[data-mm-compact] .mm-question-objects [data-mm-mystery=true] b{display:block;font-size:11px}
 #mayhem-content[data-mm-compact] .mm-input-pad .dc-display{min-height:34px;font-size:25px}
 #mayhem-content[data-mm-compact] .mm-content[data-mm-stage=question] .mm-time-row{min-height:42px}
@@ -209,8 +209,9 @@
 .mm-stack-pieces{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%}
 .mm-stack-pieces>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font:700 13px Fredoka,sans-serif}
 /* Stack reveal opening: the pieces drop in biggest first and land on one another. */
-.mm-stack-intro{position:absolute;inset:0;z-index:3;overflow:hidden;background:#fdf6e4;transition:opacity .38s ease;pointer-events:none}
-.mm-stack-intro-floor{position:absolute;left:0;right:0;bottom:0;border-top:3px solid #b9a17e;background:#ead9b2}
+.mm-stack-intro{position:absolute;inset:0;z-index:3;overflow:hidden;transition:opacity .38s ease;pointer-events:none}
+.mm-stack-dust{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0,#e6d6b8 70%);opacity:0;animation:mm-stack-dust .75s ease-out forwards}
+@keyframes mm-stack-dust{0%{opacity:.85;transform:translate(0,0) scale(.3)}100%{opacity:0;transform:translate(var(--dust-x,20px),-14px) scale(1.5)}}
 .mm-stack-piece{position:absolute;display:block;object-fit:contain;transform-origin:50% 100%;will-change:transform}
 .mm-stack-piece-name{position:absolute;right:8px;max-width:34%;padding:3px 8px;border-radius:10px;background:#fffaf0cc;border:2px solid #cdb6dc;color:#402617;font:700 13px/1.1 Fredoka,sans-serif;text-align:center;transform:translateY(-50%);opacity:0;transition:opacity .25s}
 /* Tight phones: the compact mode also slims the number display and lets the keys get a little shorter, so the pictures keep their size. */
@@ -283,3 +284,29 @@
 .mm-wait-many .mm-seat-face{width:42px;height:42px}
 .mm-wait-many .mm-seat-check{width:18px;height:18px;font-size:12px}
 .mm-wait-many .mm-seat-dots{top:-11px;padding:2px 5px}
+/* Size sticker: a resized object (half, quarter, double, quadruple) says so loudly. Blue = shrunk, orange = grown. It sits on the object's corner and stays in compact mode. */
+.mm-question-objects>div,.mm-obj-box{position:relative}
+.mm-size-badge{position:absolute;top:-8px;right:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--mm-sz:clamp(46px,calc(var(--mm-obj-h,100px) * .62),68px);width:var(--mm-sz);height:var(--mm-sz);border:3px solid #fff;border-radius:50%;background:radial-gradient(circle at 35% 28%,#9be6f6,#2c9fca);color:#fff;font-style:normal;text-shadow:0 2px 0 #1b6d8e;box-shadow:0 4px 0 #1b6d8e,0 6px 10px #0003;transform:rotate(9deg);animation:mm-badge-pop .55s cubic-bezier(.2,.9,.3,1.6) .5s backwards}
+.mm-size-badge[data-shrink=false]{background:radial-gradient(circle at 35% 28%,#ffd98a,#f0841c);text-shadow:0 2px 0 #a3580b;box-shadow:0 4px 0 #a3580b,0 6px 10px #0003}
+.mm-size-badge i{font:700 calc(var(--mm-sz) * .52)/1 Fredoka,sans-serif;font-style:normal}
+.mm-size-badge small{font:700 max(9px,calc(var(--mm-sz) * .17))/1 Fredoka,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.mm-stack-box>.mm-size-badge{top:-10px;right:-4px}
+@keyframes mm-badge-pop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:rotate(9deg);opacity:1}}
+/* Categories: the mystery clue and the group / family tags are big, readable labels. */
+#mayhem-content .mm-content .mm-question-objects .mm-clue{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:100%;padding:4px 12px;border-radius:13px;background:#4a2a63;color:#fff5c9;font:700 18px/1.1 Fredoka,sans-serif}
+#mayhem-content .mm-content .mm-question-objects .mm-clue small{font:700 11px/1 Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d9c2ee}
+#mayhem-content[data-mm-compact] .mm-content .mm-question-objects .mm-clue{font-size:15px;padding:3px 10px}
+#mayhem-content[data-mm-compact] .mm-content .mm-question-objects .mm-clue small{display:none}
+.mm-family{display:block;width:max-content;max-width:100%;margin:0 auto;padding:4px 16px;border-radius:999px;background:#4a2a63;color:#fff5c9;font:700 20px/1.15 Fredoka,sans-serif}
+.mm-object-box>small{position:absolute;top:-10px;left:8px;padding:2px 10px;border:2px solid #fff;border-radius:999px;background:#7b4fa0;color:#fff;font:700 14px/1.1 Fredoka,sans-serif;box-shadow:0 2px 0 #4a2a63}
+/* Wheel result: when a spin stops, the rule it landed on is shown big and holds for a few seconds (the finale waits before the second spin). */
+.mm-spinning-paper .mm-wheel-scene{padding-bottom:84px}
+.mm-wheel-result{position:absolute;left:50%;top:calc(100% + 10px);z-index:3;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);padding:6px 16px 6px 8px;border:4px solid var(--rule-color,#a37bd8);border-radius:20px;background:linear-gradient(#fffdf6,#fff1cf);box-shadow:0 4px 0 #6b4a8f;transform:translateX(-50%);animation:mm-result-pop .65s cubic-bezier(.2,.9,.3,1.35) var(--result-delay,0ms) backwards}
+.mm-wheel-result img{width:46px;height:46px;flex:none;object-fit:contain}
+.mm-wheel-result span{display:flex;flex-direction:column;min-width:0}
+.mm-wheel-result small{font:700 12px/1.1 Fredoka,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7c4695}
+.mm-wheel-result b{font:700 26px/1.05 Fredoka,sans-serif;color:#402617;white-space:nowrap}
+@keyframes mm-result-pop{from{opacity:0;transform:translateX(-50%) scale(.55)}to{opacity:1;transform:translateX(-50%)}}
+.spinning .mm-wheel-box{animation:mm-wheel-land .5s ease-out var(--result-delay,0ms) backwards}
+@keyframes mm-wheel-land{0%{transform:none}40%{transform:scale(1.07)}100%{transform:none}}
+@media(max-height:760px){.mm-spinning-paper .mm-wheel-scene{padding-bottom:76px}.mm-wheel-result b{font-size:22px}.mm-wheel-result img{width:38px;height:38px}}

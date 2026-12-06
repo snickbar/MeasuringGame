@@ -1,4 +1,4 @@
-import {mayhemAnswerOrder,mayhemLap,MAYHEM_SPIN_MS} from './mayhem.mjs';
+import {mayhemAnswerOrder,mayhemLap,MAYHEM_SPIN_MS,MAYHEM_SPIN_PERIOD_MS} from './mayhem.mjs';
 // The question box flies in for this long (see .mm-q-fly in mayhem.css) and the thud lands exactly when it arrives.
 export const MAYHEM_LAND_MS=520;
 const countdown=s=>[3000,2000,1000].map(left=>({at:Math.max(0,s.endsAt-s.startedAt-left),sound:'tick'}));
@@ -8,7 +8,7 @@ export function mayhemFeedbackPlan(s){
   if(s.stage==='rule')return [{at:0,sound:'star'},{at:380,sound:'flair-sparkle'}];
   // Fun little cues for the rest of the match: each lap opens with its own sound, the wheel cranks and rolls to a stop, the question whooshes in and thuds.
   if(s.stage==='intro')return [{at:0,sound:s.round===1?'start':mayhemLap(s)===3?'allin':'turn'}];
-  if(s.stage==='spin')return Array.from({length:Math.max(1,s.rules?.length||1)},(_,j)=>[{at:j*MAYHEM_SPIN_MS,sound:'crank'},{at:(j+1)*MAYHEM_SPIN_MS-2300,sound:'roll'}]).flat();
+  if(s.stage==='spin'){const n=Math.max(1,s.rules?.length||1);return Array.from({length:n},(_,j)=>[{at:j*MAYHEM_SPIN_PERIOD_MS,sound:'crank'},{at:j*MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS-2300,sound:'roll'},...(j<n-1?[{at:j*MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS,sound:'star'}]:[])]).flat();}
   if(s.stage==='make')return [{at:0,sound:'turn'},...countdown(s)];
   if(s.stage==='preview')return [{at:0,sound:'swipe'},{at:MAYHEM_LAND_MS,sound:'bluff-thud'}];
   if(s.stage==='question')return countdown(s);
