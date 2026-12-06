@@ -361,13 +361,23 @@
 .mm-mini>.player-frame-art{inset:-2px}
 .mm-mini .avatar{width:36px;height:36px}
 .mm-mini{flex-basis:82px}
-.mm-showcase{position:relative;isolation:isolate;display:grid;place-items:center;width:112px;height:112px;margin:0 auto;padding:12px;border:2px solid transparent;border-radius:18px;background:radial-gradient(circle,#fff8e0,#f3e1b9);box-shadow:0 3px 0 #d2b58a;--player-frame-edge:14px;animation:mm-showcase-pop .6s cubic-bezier(.2,.9,.3,1.35) both}
-.mm-showcase>.player-frame-art{inset:-2px;z-index:5}
+.mm-showcase{position:relative;display:grid;place-items:center;width:132px;height:132px;margin:0 auto;animation:mm-showcase-pop .6s cubic-bezier(.2,.9,.3,1.35) both}
 .mm-showcase>.avatar{display:block;width:100%;height:100%}
 .mm-showcase .avatar img,.mm-showcase .avatar svg{width:100%;height:100%;object-fit:contain}
+.mm-showcase .mm-flair{right:-6px;bottom:2px;width:36px;height:36px}
 @keyframes mm-showcase-pop{0%{opacity:0;transform:scale(.5) rotate(-6deg)}65%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mm-showcase{animation:none}}
-@media(max-height:760px){.mm-player.player-frame-host{--player-frame-edge:10px}.mm-showcase{width:92px;height:92px;padding:10px}}
-@media(max-height:700px){.mm-showcase{width:72px;height:72px;padding:8px}.mm-mini{padding:9px 8px 8px}}
+@media(max-height:760px){.mm-player.player-frame-host{--player-frame-edge:10px}.mm-showcase{width:104px;height:104px}}
+@media(max-height:700px){.mm-showcase{width:84px;height:84px}.mm-mini{padding:9px 8px 8px}}
 /* With the wheel on the paper (laps 2 and 3) the wheel needs the room on shorter phones; the Maker card above still shows their avatar and border. */
 @media(max-height:830px){.mm-opening:has(.mm-wheel-scene) .mm-showcase{display:none}}
+/* An equipped border goes around the whole up-next paper. */
+.mm-paper.player-frame-host{--player-frame-edge:14px;padding:calc(var(--player-frame-edge) + 8px) calc(var(--player-frame-edge) + 8px) calc(var(--player-frame-edge) + 12px)}
+.mm-paper.player-frame-host>.player-frame-art{inset:-2px;z-index:5}
+.mm-paper.player-frame-host::after{border-color:transparent;inset:3px}
+/* Framed cards: the border picture is the card's edge. The card colour sits just inside it, so no cream rim shows outside the art (some pictures have empty margins). */
+.mm-player{--mm-card-bg:linear-gradient(#fffef4,#fbefd1)}
+.mm-answer.closest{--mm-card-bg:linear-gradient(#fff4b8,#ffe18d)}
+.mm-mini{--mm-card-bg:linear-gradient(#fffef4,#fbefd1)}
+.mm-player.player-frame-host,.mm-mini.player-frame-host{background:none;box-shadow:none}
+.mm-player.player-frame-host::before,.mm-mini.player-frame-host::before{content:"";position:absolute;inset:calc(var(--player-frame-edge) * .35);z-index:-1;border-radius:9px;background:var(--mm-card-bg);pointer-events:none}
