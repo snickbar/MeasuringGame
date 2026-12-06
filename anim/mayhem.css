@@ -421,3 +421,38 @@
 @keyframes mm-twist-pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
 @media(max-width:400px){.mm-twists{gap:3px;padding:0}.mm-twist-rest{gap:3px}.mm-twists .mm-wheel-result{padding:3px 8px 3px 4px;gap:4px}.mm-twists .mm-wheel-result small{display:none}.mm-twists .mm-wheel-result img{width:28px;height:28px}.mm-twists .mm-plus{width:22px;height:22px}}
 @media(max-width:400px){.mm-twists{left:-12px;right:-12px}.mm-twists .mm-wheel-result b{font-size:clamp(12px,3.9vw,16px)}.mm-twists .mm-wheel-result img{width:24px;height:24px}.mm-twists .mm-plus{width:20px;height:20px}}
+
+/* Player colours: each card is lightly shaded in its player's colour (same colours as the lobby and score cards); the equipped frame still draws on top */
+.mm-player[data-pc="1"],.mm-mini[data-pc="1"]{--mm-pt:#dd9a79;--mm-t1:#f5dfcff2;--mm-t2:#f9eadcf2}
+.mm-player[data-pc="2"],.mm-mini[data-pc="2"]{--mm-pt:#f0c070;--mm-t1:#fbeaccf2;--mm-t2:#fcf0daf2}
+.mm-player[data-pc="3"],.mm-mini[data-pc="3"]{--mm-pt:#b9b2b4;--mm-t1:#ebe6dff2;--mm-t2:#f3eee6f2}
+.mm-player[data-pc="4"],.mm-mini[data-pc="4"]{--mm-pt:#5fb8e8;--mm-t1:#d2e8eef2;--mm-t2:#e4efeff2}
+.mm-player[data-pc="5"],.mm-mini[data-pc="5"]{--mm-pt:#3fa89a;--mm-t1:#c9e3d8f2;--mm-t2:#deece1f2}
+.mm-player[data-pc="6"],.mm-mini[data-pc="6"]{--mm-pt:#6cc83a;--mm-t1:#d6ecbdf2;--mm-t2:#e6f2d1f2}
+.mm-player[data-pc="7"],.mm-mini[data-pc="7"]{--mm-pt:#f070a8;--mm-t1:#fbd3dcf2;--mm-t2:#fce3e4f2}
+.mm-player[data-pc="8"],.mm-mini[data-pc="8"]{--mm-pt:#8fd68f;--mm-t1:#e0f0d5f2;--mm-t2:#ecf4e0f2}
+.mm-player[data-pc="9"],.mm-mini[data-pc="9"]{--mm-pt:#f65d63;--mm-t1:#fccec9f2;--mm-t2:#fddfd8f2}
+.mm-player[data-pc="10"],.mm-mini[data-pc="10"]{--mm-pt:#f5b84a;--mm-t1:#fce8c2f2;--mm-t2:#fdefd4f2}
+.mm-player[data-pc]:not(.closest),.mm-mini[data-pc]{--mm-card-bg:linear-gradient(var(--mm-t1),var(--mm-t2))}
+.mm-player[data-pc]:not(.closest):not(.player-frame-host),.mm-mini[data-pc]:not(.player-frame-host){background:linear-gradient(var(--mm-t1),var(--mm-t2))}
+.mm-player[data-pc]:not(.player-frame-host){border-color:var(--mm-pt)}
+.mm-mini[data-pc]{box-shadow:0 2px 0 var(--mm-pt)}
+.mm-mini[data-pc].player-frame-host{box-shadow:none}
+
+/* The chameleon is bigger on the screens that have room and stands right on the box below (feet touching it, a little overlap), with no empty bands above or below him. */
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:84px;margin-top:-8px;margin-bottom:-13px;position:relative;z-index:3}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:92px;height:108px;margin-bottom:-2px}
+#mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-row{min-height:104px}
+#mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:104px;height:122px}
+@media(max-height:780px){
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:70px;margin-top:-6px;margin-bottom:-11px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:74px;height:87px}
+#mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-row{min-height:82px}
+#mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:82px;height:96px}
+}
+@media(max-height:660px){
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:54px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:58px;height:68px}
+#mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-row{min-height:64px}
+#mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:66px;height:77px}
+}

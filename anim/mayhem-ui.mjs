@@ -4,8 +4,10 @@ import {createMayhemFeedback,MAYHEM_LAND_MS} from './mayhem-feedback.mjs';
 import {loadObjectFacts,encounterFact} from './object-facts.mjs';
 import {setText} from './set-text.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+// Every player has a colour (1-10, the same one as their lobby card); cards are lightly shaded in it.
+export const mayhemColorAttr=p=>p?.frameIndex?` data-pc="${((Number(p.frameIndex)||1)-1+10)%10+1}"`:'';
 export function mayhemPlayerCard(p,label,{avatar,frame,flair},cls=''){
-  return `<div class="mm-player ${cls}${p?.playerFrame?' player-frame-host':''}">${frame(p?.playerFrame,p?.frameIndex)}<span class="mm-portrait"><span class="avatar">${avatar(p?.avatar)}</span>${flair?flair(p):''}</span><span class="mm-player-copy"><b>${esc(p?.name||'Player')}</b><span>${esc(label)}</span></span></div>`;
+  return `<div class="mm-player ${cls}${p?.playerFrame?' player-frame-host':''}"${mayhemColorAttr(p)}>${frame(p?.playerFrame,p?.frameIndex)}<span class="mm-portrait"><span class="avatar">${avatar(p?.avatar)}</span>${flair?flair(p):''}</span><span class="mm-player-copy"><b>${esc(p?.name||'Player')}</b><span>${esc(label)}</span></span></div>`;
 }
 // A chunky cartoon plus sign that sits between two rules.
 const PLUS='<svg viewBox="0 0 48 48" focusable="false"><path d="M16.5 5H31.5V16.5H43V31.5H31.5V43H16.5V31.5H5V16.5H16.5Z" fill="#ffcf4a" stroke="#5b3a26" stroke-width="4.5" stroke-linejoin="round"/><path d="M20.5 11V20.5M11 20.5H20.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -34,7 +36,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   function revealBoard(s,room){
     const entries=mayhemAnswerOrder(s),winners=entries.filter(e=>e.closest),losers=entries.filter(e=>!e.closest),times=mayhemRevealTimes(s),age=Math.max(0,now()-s.startedAt);
     const delay=at=>reduced()||at===null?-9999:at-age,rows=mayhemPyramidRows(losers.length);let at=0;
-    const mini=(e,i)=>{const p=player(s,room,e.id);return `<div class="mm-mini player-frame-host" data-mm-answer="${esc(e.id)}" style="--tilt:${[-2,1.5,-1,2.5,-1.5][i%5]}deg">${frame(p?.playerFrame,p?.frameIndex)}<span class="avatar">${avatar(p?.avatar)}</span><b>${esc(p?.name||'Player')}</b><strong>${fmt(e.guess)}</strong></div>`;};
+    const mini=(e,i)=>{const p=player(s,room,e.id);return `<div class="mm-mini player-frame-host"${mayhemColorAttr(p)} data-mm-answer="${esc(e.id)}" style="--tilt:${[-2,1.5,-1,2.5,-1.5][i%5]}deg">${frame(p?.playerFrame,p?.frameIndex)}<span class="avatar">${avatar(p?.avatar)}</span><b>${esc(p?.name||'Player')}</b><strong>${fmt(e.guess)}</strong></div>`;};
     const pyramid=rows.length?`<div class="mm-pyramid" style="--pop-delay:${delay(times.losers)}ms">${rows.map(n=>`<div class="mm-pyramid-row">${losers.slice(at,at+=n).map((e,i)=>mini(e,at-n+i)).join('')}</div>`).join('')}</div>`:'';
     const top=winners.length?`<div class="mm-winners${winners.length>1?' tie':''}" style="--win-delay:${delay(times.winner)}ms">${winners.map(e=>`<div class="mm-result-reveal mm-winning-answer" data-mm-answer="${esc(e.id)}">${card(player(s,room,e.id),`${winners.length>1?'Tied · ':''}${fmt(e.guess)} · ${Math.round(e.accuracy)}% close`,'mm-answer closest mm-winner-card')}</div>`).join('')}<div class="mm-points-notice" style="--points-delay:${delay(times.points)}ms">${winners.map(e=>'+'+e.points).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')} point${winners[0].points===1&&winners.length===1?'':'s'}${mayhemLap(s)===3?' · double!':'!'}</div></div>`:'';
     return `<div class="mm-prompt">${esc(s.q.prompt)}</div><div class="mm-real-answer">Answer: <b>${fmt(s.q.answer)}</b></div><div class="mm-podium${winners.length?'':' mm-no-winner'}">${top}${pyramid}${entries.length?'':'<p class="mm-centered">No guesses submitted.</p>'}</div>`;
