@@ -1,6 +1,6 @@
 import {createMayhemChameleon} from './mayhem-chameleon.mjs';
 import {MAYHEM_RULES,MAYHEM_SPIN_MS,mayhemLap,mayhemRequired,mayhemEligible,validMayhemSelection,automaticMayhemSelection,mayhemAdvance,mayhemCanContinue,mayhemStandings,mayhemAnswerOrder} from './mayhem.mjs';
-import {createMayhemFeedback} from './mayhem-feedback.mjs';
+import {createMayhemFeedback,MAYHEM_LAND_MS} from './mayhem-feedback.mjs';
 import {loadObjectFacts,encounterFact} from './object-facts.mjs';
 import {setText} from './set-text.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -8,7 +8,7 @@ export function mayhemPlayerCard(p,label,{avatar,frame,flair},cls=''){
   return `<div class="mm-player ${cls}${p?.playerFrame?' player-frame-host':''}">${frame(p?.playerFrame,p?.frameIndex)}<span class="mm-portrait"><span class="avatar">${avatar(p?.avatar)}</span>${flair?flair(p):''}</span><span class="mm-player-copy"><b>${esc(p?.name||'Player')}</b><span>${esc(label)}</span></span></div>`;
 }
 export function createMayhemUI({element,context,now,transact,act,pool,families,describe,object,avatar,frame,flair,keypad,applyKey,profile,onEncounter,sound,vibrate,reduced,visible,revealAnimation}){
-  let signature='',selected=[],input='',busy=false,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='';
+  let signature='',selected=[],input='',busy=false,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='',arrivedRound='',arrivedStage='',seatRound='',seatsIn=new Set();
   const paintChameleon=createMayhemChameleon();
   const feedback=createMayhemFeedback(sound);
   let stopAnimation=null,retryAt=0,retries=0,errorText='',preloaded='';
@@ -38,9 +38,16 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     const r=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id));
     return `<p class="mm-rule-line">${r.length?esc(r.map(x=>x.text).join(' ')):'Pick two objects. Make it silly—or make it tricky!'}</p>${s.family?`<b class="mm-family">${esc(s.family)}</b>`:''}<div class="mm-deal">${s.cards.map((id,i)=>`<button type="button" class="mm-object-box" data-mm-select="${esc(id)}" aria-pressed="false">${s.groups?`<small>${(s.rules||[]).includes('odd')?(s.groups[0].includes(id)?'Small':'Big'):(s.groups[0].includes(id)?'Group A':'Group B')}</small>`:''}${img(id)}<b>${esc(object(id)?.name)}</b><span class="mm-check">✓</span></button>`).join('')}</div><p class="mm-pick-summary" aria-live="polite"></p><button class="mm-confirm" type="button" data-mm-confirm disabled></button>`;
   }
+  // The "waiting" board for the Maker (sitting out) and for guessers who already locked in: a sticker title, one seat per guesser that pops (with a check) when their guess lands, and a progress pill.
+  function waitBoard(s,room,me,maker){
+    const eligible=mayhemEligible(s),done=s.guesses||{};
+    const seats=eligible.map(id=>{const p=player(s,room,id);return `<div class="mm-seat" role="listitem" data-mm-seat="${esc(id)}" data-in="${done[id]!==undefined}"><span class="mm-seat-face"><span class="avatar">${avatar(p.avatar)}</span><i class="mm-seat-check" aria-hidden="true">✓</i><i class="mm-seat-dots" aria-hidden="true"><b></b><b></b><b></b></i></span><small>${id===me?'You':esc(p.name)}</small></div>`;}).join('');
+    const chips=(s.rules||[]).map(id=>{const i=MAYHEM_RULES.findIndex(r=>r.id===id),r=MAYHEM_RULES[i];return r?`<span class="mm-rule-chip" style="--rule-color:${r.color}"><img src="icons/mayhem/rule-${i}.webp" alt=""><b>${esc(r.name)}</b></span>`:'';}).join('');
+    return `<div class="mm-submitted mm-wait ${maker?'mm-wait-maker':'mm-wait-locked'}${eligible.length>6?' mm-wait-many':''}"><div class="mm-wait-title"><span>${maker?'Your pair is in play!':'Locked in!'}</span>${maker?'':`<strong aria-label="Your guess">${fmt(done[me])}</strong>`}</div><p>${maker?'You sit this question out. Enjoy the guesses!':'Waiting for the other guesses…'}</p><div class="mm-seats" role="list" aria-label="Guesses">${seats}</div><div class="mm-ready-count"></div>${chips?`<div class="mm-rule-chips">${chips}</div>`:''}</div>`;
+  }
   function question(s,room,me){
     const maker=me===s.maker,submitted=s.guesses?.[me]!==undefined;
-    return `<div class="mm-prompt">${esc(s.q.prompt)}</div>${objects(s)}${maker||submitted?`<div class="mm-submitted"><h3>${maker?'Your pair is in play!':'Locked in: '+fmt(s.guesses[me])}</h3><p>${maker?'You sit this question out. Enjoy the guesses!':'Waiting for the other guesses…'}</p><div class="mm-ready-count"></div>${wheel(s)}</div>`:`<div class="mm-input-pad"><div class="dc-display mm-display" aria-live="polite">${esc(input||'0')}</div>${keypad()}<button type="button" class="mm-confirm" id="mm-submit">Lock it in</button></div>`}`;
+    return `<div class="mm-prompt">${esc(s.q.prompt)}</div>${objects(s)}${maker||submitted?waitBoard(s,room,me,maker):`<div class="mm-input-pad"><div class="dc-display mm-display" aria-live="polite">${esc(input||'0')}</div>${keypad()}<button type="button" class="mm-confirm" id="mm-submit">Lock it in</button></div>`}`;
   }
   function results(s,room,me){
     if(s.stage==='reveal')return `<div class="mm-prompt">${esc(s.q.prompt)}</div><div class="mm-real-answer">Answer: <b>${fmt(s.q.answer)}</b>${mayhemLap(s)===3?'<span>Double points!</span>':''}</div><div class="mm-reveal-list">${mayhemAnswerOrder(s).map((e,i)=>`<div class="mm-result-reveal${e.closest?' mm-winning-answer':''}" data-mm-answer="${esc(e.id)}" style="--reveal-delay:${reduced()?0:Math.max(0,i*1800-(now()-s.startedAt))}ms">${card(player(s,room,e.id),`${e.closest?'Winning guess · ':''}${fmt(e.guess)} · ${Math.round(e.accuracy)}% · +${e.points}`,`mm-answer${e.closest?' closest':''}`)}</div>`).join('')}${!s.result.entries?.length?'<p>No guesses submitted.</p>':''}</div>`;
@@ -63,7 +70,14 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     if(sig!==signature){
       stopAnimation?.();stopAnimation=null;signature=sig;
       const body=['make','spin'].includes(s.stage)?make(s,room,me):s.stage==='question'?question(s,room,me):s.stage==='chance'?interlude({...s,stage:'locked'},room):['intro','rule','preview','locked'].includes(s.stage)?interlude(s,room):s.stage==='animation'?`<div class="mm-prompt">${esc(s.q.prompt)}</div><div id="mm-animation-stage" aria-label="Animated measurement reveal"></div>`:results(s,room,me);
-      element.innerHTML=`<div class="mm-content${reduced()?' mm-reduced':''}" data-mm-stage="${s.stage}" data-mm-waiting="${mayhemLap(s)===1&&(s.stage==='intro'||s.stage==='make'&&me!==s.maker)}">${heading(s,room,me)}${body}${host&&['reveal','summary'].includes(s.stage)?'<button type="button" class="mm-confirm" data-mm-next disabled>Continue in 5…</button>':''}${room.paused?'<div class="mm-pause-note">Paused</div>':''}<p class="mm-error" role="alert">${esc(errorText)}</p></div>`;
+      // The question box flies in once, the first time a question shows (Get ready, or the keypad if that was skipped), in step with the shared clock.
+      const arriveKey=room.gameId+':'+s.round,stageKey0=arriveKey+':'+s.stage,age0=now()-s.startedAt;
+      // A redraw inside the first moments keeps the flag; the negative delay in the CSS resumes the flight exactly where the shared clock says.
+      const arriving=!reduced()&&age0<1500&&(s.stage==='preview'||s.stage==='question')&&(arrivedStage===stageKey0||arrivedRound!==arriveKey),firstTime=arriving&&arrivedStage!==stageKey0;
+      if(arriving){arrivedRound=arriveKey;arrivedStage=stageKey0;}
+      const colors=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id)?.color).filter(Boolean),accent=`--mm-accent:${colors[0]||'#a37bd8'};--mm-accent2:${colors[1]||colors[0]||'#ffcf4a'};`;
+      if(firstTime)setTimeout(()=>{if(visible())vibrate(24);},Math.max(0,MAYHEM_LAND_MS-age0));
+      element.innerHTML=`<div class="mm-content${reduced()?' mm-reduced':''}" style="${accent}${arriving?`--mm-land-ms:${MAYHEM_LAND_MS}ms;--mm-arrive-age:${Math.max(0,age0)}ms`:''}"${arriving?' data-mm-arrive':''} data-mm-stage="${s.stage}" data-mm-waiting="${mayhemLap(s)===1&&(s.stage==='intro'||s.stage==='make'&&me!==s.maker)}">${heading(s,room,me)}${body}${host&&['reveal','summary'].includes(s.stage)?'<button type="button" class="mm-confirm" data-mm-next disabled>Continue in 5…</button>':''}${room.paused?'<div class="mm-pause-note">Paused</div>':''}<p class="mm-error" role="alert">${esc(errorText)}</p></div>`;
       updateSelection();renderFact();tint(s);const stageKey=room.gameId+':'+s.round+':'+s.stage;
       if(lastStage!==stageKey){lastStage=stageKey;window.scrollTo({top:0,behavior:'instant'});if(s.stage==='rule'||s.stage==='summary')vibrate(18);}
       if(s.stage==='animation')stopAnimation=revealAnimation?.mount(element.querySelector('#mm-animation-stage'),s.q,s);
@@ -71,7 +85,10 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     }
     feedback.update(room.gameId,s,now(),!room.paused&&visible());
     animateScores(s,room);
-    updateTimer(s,room);const count=element.querySelector('.mm-ready-count');if(count)setText(count,Object.keys(s.guesses||{}).length+' / '+mayhemEligible(s).length+' guesses in');
+    updateTimer(s,room);const count=element.querySelector('.mm-ready-count');if(count){const total=mayhemEligible(s).length,got=Math.min(total,Object.keys(s.guesses||{}).length);setText(count,got+' / '+total+' guesses in');count.style.setProperty('--mm-fill',(total?got/total*100:0)+'%');count.dataset.full=String(total>0&&got>=total);}
+    const seats=[...element.querySelectorAll('[data-mm-seat]')];
+    if(seats.length){const roundKey=room.gameId+':'+s.round;if(seatRound!==roundKey){seatRound=roundKey;seatsIn=new Set(seats.filter(e=>e.dataset.in==='true').map(e=>e.dataset.mmSeat));}
+      for(const e of seats){const id=e.dataset.mmSeat,isIn=s.guesses?.[id]!==undefined;if(e.dataset.in!==String(isIn))e.dataset.in=String(isIn);if(isIn&&!seatsIn.has(id)){seatsIn.add(id);if(id!==me&&visible()&&!room.paused){sound('flair-pop');vibrate(8);}}}}
   }
   function fitQuestion(){element.removeAttribute('data-mm-compact');const confirm=element.querySelector('[data-mm-confirm]'),tiles=[...element.querySelectorAll('[data-mm-select]')],edge=document.getElementById('bottom-toolbar')?.getBoundingClientRect().top||innerHeight;if(confirm&&tiles.length){element.style.removeProperty('--mm-tile-height');element.style.removeProperty('--mm-tile-image');const over=confirm.getBoundingClientRect().bottom-edge+22;if(over>0){const size=Math.max(55,tiles[0].getBoundingClientRect().height-Math.ceil(over/3));element.style.setProperty('--mm-tile-height',size+'px');element.style.setProperty('--mm-tile-image',Math.max(20,size-40)+'px');}}const submit=element.querySelector('#mm-submit'),keys=[...element.querySelectorAll('.dc-key')];if(!submit||!keys.length)return;element.style.removeProperty('--mm-key-height');const bottom=document.getElementById('bottom-toolbar')?.getBoundingClientRect().top||innerHeight;
     // Pictures get as big as the screen allows. If the board is too tall, drop the repeated names first (compact), then the picture height, then the key height.

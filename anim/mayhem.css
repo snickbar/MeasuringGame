@@ -220,3 +220,66 @@
 .mm-stack-pieces{flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
 .mm-stack-pieces>div{flex:0 1 auto;width:100%}
 #mayhem-content .mm-content[data-mm-stage=question] .mm-stack-question .mm-stack-pieces img{height:auto;width:auto;max-width:100%;max-height:calc(var(--mm-obj-h,90px)/var(--mm-n,2) - 3px)}
+/* Question box: a chunky game-show sign. The rim takes the colour of the current rule (purple on the first lap), with a gold ring inside it, a stitched line and two corner stars. Only borders, shadows and pictures are used, so nothing is clipped. */
+.mm-prompt{--mm-star:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5l3 7.1 7.6.6-5.8 5 1.8 7.5L12 17.6 5.4 21.7l1.8-7.5-5.8-5 7.6-.6z' fill='%23ffd34d' stroke='%23c28a00' stroke-width='1.5' stroke-linejoin='round'/></svg>");position:relative;border:4px solid var(--mm-accent,#a37bd8);border-radius:20px;background:linear-gradient(#fffdf6,#fff3d9cc);box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 5px var(--mm-accent2,#ffcf4a),0 4px 0 #6b4a8f;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 5px var(--mm-accent2,#ffcf4a),0 4px 0 color-mix(in srgb,var(--mm-accent,#a37bd8) 55%,#34204b)}
+.mm-prompt::before{content:"";position:absolute;inset:-9px;pointer-events:none;background:var(--mm-star) no-repeat left top/22px 22px,var(--mm-star) no-repeat right bottom/16px 16px}
+.mm-prompt::after{content:"";position:absolute;inset:9px;border:2px dashed var(--mm-accent,#a37bd8);border-radius:13px;opacity:.28;pointer-events:none}
+/* The scale is anchored at the top-right corner so the flying box only grows up and to the left: it never widens the page (that stretches the fixed toolbar).
+   The question flies in from outside the screen, towards you, slams down with a thud and shakes the box. The sound plan (mayhem-feedback.mjs) lands its thud at --mm-land-ms. */
+@keyframes mm-q-fly{
+  0%{transform:translateY(-80px) scale(2.6) rotate(6deg);opacity:0;animation-timing-function:cubic-bezier(.55,0,.9,.55)}
+  16%{opacity:1}
+  88%{transform:translateY(0) scale(1) rotate(0);animation-timing-function:ease-out}
+  94%{transform:scale(1.05,.9)}
+  100%{transform:none}
+}
+@keyframes mm-q-shake{
+  0%,100%{transform:none}
+  12%{transform:translate(-8px,3px) rotate(-.9deg)}
+  28%{transform:translate(7px,-3px) rotate(.8deg)}
+  44%{transform:translate(-5px,2px) rotate(-.5deg)}
+  60%{transform:translate(3px,-1px)}
+  80%{transform:translate(-1.5px,0)}
+}
+@keyframes mm-q-pop{from{transform:translateY(16px) scale(.93);opacity:0}to{transform:none;opacity:1}}
+.mm-content[data-mm-arrive] .mm-prompt{transform-origin:100% 0;animation:mm-q-fly var(--mm-land-ms,520ms) linear calc(-1 * var(--mm-arrive-age,0ms)) both,mm-q-shake 440ms ease-out calc(var(--mm-land-ms,520ms) - var(--mm-arrive-age,0ms)) forwards}
+.mm-content[data-mm-arrive] .mm-question-objects>*{animation:mm-q-pop 380ms cubic-bezier(.2,.9,.3,1.2) calc(var(--mm-land-ms,520ms) + 80ms - var(--mm-arrive-age,0ms)) backwards}
+.mm-content[data-mm-arrive] .mm-question-objects>*:nth-child(2){animation-delay:calc(var(--mm-land-ms,520ms) + 200ms - var(--mm-arrive-age,0ms))}
+/* Waiting board (Maker sitting out, or a guesser who locked in): a sticker title, one seat per guesser, a progress pill. */
+.mm-wait{align-items:center;gap:8px;padding:6px 4px 2px}
+.mm-wait-title{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;max-width:100%;padding:7px 16px;border:3px solid var(--mm-accent,#a37bd8);border-radius:999px;background:linear-gradient(#fffdf6,#ffe9a8);box-shadow:0 3px 0 #6b4a8f;transform:rotate(-2deg);font:700 22px/1.1 Fredoka,sans-serif;color:#4a2a63}
+.mm-wait-title strong{min-width:2ch;padding:1px 12px;border-radius:12px;background:#4a2a63;color:#fff5c9;font:700 26px/1.15 Fredoka,sans-serif;font-variant-numeric:tabular-nums;transform:rotate(3deg)}
+.mm-wait>p{margin:0;font:600 16px/1.2 Fredoka,sans-serif;color:#4f3a62}
+.mm-seats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:100%;padding:2px 0}
+.mm-seat{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;min-width:0}
+.mm-seat>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px/1.1 Fredoka,sans-serif;color:#4f3a62}
+.mm-seat-face{position:relative;display:block;width:52px;height:52px}
+.mm-seat-face .avatar{display:block;width:100%;height:100%;border-radius:50%;filter:grayscale(.85) brightness(1.05);opacity:.5;transition:filter .25s,opacity .25s}
+.mm-seat-face .avatar img,.mm-seat-face .avatar svg{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.mm-seat-check{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff;border-radius:50%;background:#5aa63a;color:#fff;font:700 14px/1 Fredoka,sans-serif;font-style:normal;transform:scale(0);box-shadow:0 2px 0 #3d7a26}
+.mm-seat-dots{position:absolute;left:50%;top:-12px;display:flex;gap:3px;padding:3px 6px;border-radius:10px;background:#fff;border:2px solid #cdb6dc;transform:translateX(-50%)}
+.mm-seat-dots b{width:5px;height:5px;border-radius:50%;background:#a37bd8;animation:mm-think 1.1s ease-in-out infinite}
+.mm-seat-dots b:nth-child(2){animation-delay:.15s}.mm-seat-dots b:nth-child(3){animation-delay:.3s}
+.mm-seat[data-in=true] .mm-seat-face .avatar{filter:none;opacity:1}
+.mm-seat[data-in=true] .mm-seat-face{animation:mm-seat-pop .55s cubic-bezier(.2,.9,.3,1.3)}
+.mm-seat[data-in=true] .mm-seat-check{transform:scale(1);animation:mm-seat-check .4s cubic-bezier(.2,.9,.3,1.5) .12s backwards}
+.mm-seat[data-in=true] .mm-seat-dots{display:none}
+@keyframes mm-think{0%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-3px);opacity:1}}
+@keyframes mm-seat-pop{0%{transform:scale(.7)}55%{transform:scale(1.18) rotate(-4deg)}100%{transform:none}}
+@keyframes mm-seat-check{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1)}}
+.mm-ready-count{position:relative;min-width:178px;padding:5px 16px;border:3px solid #cdb6dc;border-radius:999px;background:linear-gradient(90deg,#c9eeb0 var(--mm-fill,0%),#fffaf0 var(--mm-fill,0%));font:700 16px/1.2 Fredoka,sans-serif;color:#3f2d52;font-variant-numeric:tabular-nums;transition:background .3s}
+.mm-ready-count[data-full=true]{border-color:#5aa63a}
+.mm-rule-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mm-rule-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border:2px solid var(--rule-color,#a37bd8);border-radius:999px;background:#fffaf0cc;font:700 13px/1 Fredoka,sans-serif;color:#402617}
+.mm-rule-chip img{width:24px;height:24px;object-fit:contain}
+@media(max-height:760px){.mm-wait{gap:6px}.mm-wait-title{font-size:19px;padding:5px 14px}.mm-wait-title strong{font-size:22px}.mm-wait>p{font-size:14px}.mm-seat{width:54px}.mm-seat-face{width:44px;height:44px}}
+@media(max-height:700px){.mm-wait>p{display:none}.mm-seat>small{display:none}.mm-seats{gap:6px 8px}}
+@media(max-height:830px){.mm-wait:has(.mm-rule-chips)>p{display:none}}
+/* Big rooms (more than six guessers): smaller seats, five to a row, no names or subtitle, so the progress pill stays above the toolbar. */
+.mm-wait-many{gap:5px}
+.mm-wait-many>p,.mm-wait-many .mm-seat>small{display:none}
+.mm-wait-many .mm-seats{gap:16px 6px}
+.mm-wait-many .mm-seat{width:56px}
+.mm-wait-many .mm-seat-face{width:42px;height:42px}
+.mm-wait-many .mm-seat-check{width:18px;height:18px;font-size:12px}
+.mm-wait-many .mm-seat-dots{top:-11px;padding:2px 5px}
