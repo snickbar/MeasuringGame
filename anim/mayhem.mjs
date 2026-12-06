@@ -73,7 +73,7 @@ export function mayhemQuestion(s,ids,pool,describe){
   const q={unitId:unit.id,targetId:targets[0].id,targetIds:targets.map(o=>o.id),ids:objects.map(o=>o.id),unitName:unit.name,targetName:targets.map(o=>o.name).join(' + '),unitMM:unit.mm,targetMM:targets.map(o=>o.mm*scale),scale,
     answer:targets.reduce((v,o)=>v+o.mm*scale,0)/unit.mm,hiddenId:(s.rules||[]).includes('mystery')?targets[0].id:null,clue:(s.rules||[]).includes('mystery')?mayhemMysteryClue(targets[0]):null};
   const subject=q.hiddenId?'the mystery object':targets.map(o=>o.name).join(' + ');
-  q.prompt=targets.length===1&&!q.hiddenId&&scale===1&&describe?describe(unit,targets[0]):`How many ${unit.name} units match ${targets.length>1?'the combined measured sizes of ':''}${subject}${scale===1?'':scale<1?' at '+(scale===.5?'half':'quarter')+' size':' at '+scale+'× size'}?`;
+  q.prompt=describe?describe(unit,targets,{scale,mystery:!!q.hiddenId}):`How many ${unit.name} units match ${targets.length>1?'the combined measured sizes of ':''}${subject}${scale===1?'':scale<1?' at '+(scale===.5?'half':'quarter')+' size':' at '+scale+'× size'}?`;
   return q;
 }
 const stage=(s,name,now,ms)=>({...s,version:2,stage:name,startedAt:now,endsAt:now+ms});
