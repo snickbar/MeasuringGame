@@ -23,6 +23,11 @@ export const mayhemRequired=s=>s.rules?.some(id=>['double','triple'].includes(id
 export const mayhemEligible=s=>s.order.filter(id=>id!==s.maker);
 // Presentation order is independent of the scoring ledger: winning guesses lead.
 export const mayhemAnswerOrder=s=>[...(s.result?.entries||[])].sort((a,b)=>Number(b.closest)-Number(a.closest)||a.error-b.error||s.order.indexOf(a.id)-s.order.indexOf(b.id));
+// The answer board: every losing guess pops in together as a pyramid, then the winner drops in big, then the points stamp lands.
+export const MAYHEM_REVEAL_MS=10000;
+export function mayhemRevealTimes(s){const entries=s.result?.entries||[],winners=entries.filter(e=>e.closest).length,losers=entries.length-winners,winnerAt=losers?1800:300;return {losers:losers?250:null,winner:winners?winnerAt:null,points:winners?winnerAt+1500:null};}
+// Row sizes for n losing cards: a pyramid (small row on top, widest at the bottom), never more than `cap` cards in a row.
+export function mayhemPyramidRows(n,cap=4){if(n<=0)return [];if(n<=cap)return [n];for(let k=2;k<=n;k++){const tri=k*(k+1)/2;let prev=0;const rows=Array.from({length:k},(_,i)=>{const cum=Math.round(n*((i+1)*(i+2)/2)/tri),size=cum-prev;prev=cum;return size;});if(rows.every(r=>r>=1&&r<=cap))return rows;}return [n];}
 export const mayhemCanContinue=(s,now)=>['animation','reveal','summary'].includes(s.stage)&&now>=s.startedAt+MAYHEM_READ_MS;
 // The SDK rejects undefined children; RTDB also removes empty maps and null fields.
 // Keep every transition writable, including a finale with no Maker and an unanswered turn.
@@ -91,7 +96,7 @@ export function scoreMayhem(s,now){
     points[id]=n*mult;scores[id]=(scores[id]||0)+points[id];accuracy[id]=(accuracy[id]||0)+pct;judged[id]=(judged[id]||0)+1;
     if(entry)Object.assign(entry,{accuracy:pct,closest:closest.has(id),points:points[id]});
   }
-  return {...stage(s,'reveal',now,Math.max(12000,entries.length*1800+5000)),scores,accuracy,judged,result:{entries,points,before:{scores:s.scores||{},accuracy:s.accuracy||{},judged:s.judged||{}}}};
+  return {...stage(s,'reveal',now,MAYHEM_REVEAL_MS),scores,accuracy,judged,result:{entries,points,before:{scores:s.scores||{},accuracy:s.accuracy||{},judged:s.judged||{}}}};
 }
 export function mayhemStandings(s,before=false,ids=s.order){
   const old=before?s.result?.before:null;

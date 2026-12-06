@@ -733,3 +733,8 @@ button.art-start-game { position: relative; }
 .se-hero{padding:0 38px}
 .se-hero #se-title{font-size:23px;-webkit-text-stroke-width:5px;white-space:nowrap}
 .se-hero .se-medal{width:34px;height:34px}
+
+/* Long games (11+ rounds, e.g. Maker Mayhem with 10 players): the round dots sit in two even rows of small dots inside the pill, so the Pause/Exit bar never grows taller. */
+#hud-round-label .round-tracker.long{display:grid;grid-template-columns:repeat(var(--cols),var(--long-dot,7px));gap:1px;max-width:none;justify-content:center;padding:1px 4px}
+#hud-round-label .round-tracker.long .round-slot{width:var(--long-dot,7px);height:var(--long-dot,7px);border-width:1px;box-sizing:border-box}
+@media(max-width:340px){#hud-round-label .round-tracker.long{--long-dot:6px;gap:1px}}

@@ -25665,17 +25665,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function renderHudTop(data) {
     renderHudRoomCode();
-    const totalRounds = (data.settings || currentSettings).totalRounds || 5;
-    const round = data.round || 1;
+    // Maker Mayhem keeps its own turn counter (2 turns per player + the finale), so it can reach 21 rounds with 10 players.
+    const mayhemTurns = data.phase === "mayhem" && data.mayhem ? data.mayhem : null;
+    const totalRounds = mayhemTurns ? (mayhemTurns.total || 5) : (data.settings || currentSettings).totalRounds || 5;
+    const round = mayhemTurns ? (mayhemTurns.round || 1) : (data.round || 1);
     let slots = "";
     for (let i = 1; i <= totalRounds; i++) {
       slots += `<span class="round-slot${i < round ? " done" : i === round ? " current" : ""}"></span>`;
     }
+    // Long games (more than 10 rounds) use two even rows of small dots instead of a ragged stack that overflows the pill and grows the bar.
+    const trackerCols = totalRounds > 10 ? Math.ceil(totalRounds / 2) : totalRounds;
+    const trackerCls = totalRounds > 10 ? " long" : "";
     const holdingHlResult = data.phase === "animation" || (data.phase === "reveal" && ((data.revealIndex || 0) < revealStepCount(data.revealOrder || []) || isHlSettings(data.settings) && hlRevealBusy()));
     const shownSyncStreak = holdingHlResult ? (data.hlLast?.previousSyncStreak ?? 0) : (data.hlSyncStreak || 0);
     hudRoundLabelEl.innerHTML = isHlSettings(data.settings)
       ? `<span class="round-text hl-round">Round <b>${round}</b>${shownSyncStreak >= 3 ? `<span class="hl-flame" title="${shownSyncStreak} in a row">${FIRE_IC}</span>` : ""}</span>`
-      : `<span class="round-text">Round ${round} of ${totalRounds}</span><span class="round-tracker">${slots}</span>`;
+      : `<span class="round-text">Round ${round} of ${totalRounds}</span><span class="round-tracker${trackerCls}" style="--cols:${trackerCols}">${slots}</span>`;
     const showRoundControls = data.phase !== "final";
     hudHostControlsEl.style.display = (isHost && showRoundControls) ? "flex" : "none";
     hudGuestControlsEl.style.display = (!isHost && showRoundControls) ? "flex" : "none";

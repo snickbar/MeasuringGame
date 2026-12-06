@@ -310,3 +310,46 @@
 .spinning .mm-wheel-box{animation:mm-wheel-land .5s ease-out var(--result-delay,0ms) backwards}
 @keyframes mm-wheel-land{0%{transform:none}40%{transform:scale(1.07)}100%{transform:none}}
 @media(max-height:760px){.mm-spinning-paper .mm-wheel-scene{padding-bottom:76px}.mm-wheel-result b{font-size:22px}.mm-wheel-result img{width:38px;height:38px}}
+/* Waiting seats: bigger faces, and room above every row for the thinking bubble so the top row never touches the "Locked in!" box. */
+.mm-seats{padding-top:18px;row-gap:24px}
+.mm-seat{width:64px}
+.mm-seat-face{width:58px;height:58px}
+.mm-wait-many .mm-seats{gap:24px 6px}
+.mm-wait-many .mm-seat{width:60px}
+.mm-wait-many .mm-seat-face{width:54px;height:54px}
+@media(max-height:760px){.mm-seats{padding-top:16px;row-gap:20px}.mm-seat{width:58px}.mm-seat-face{width:48px;height:48px}.mm-wait-many .mm-seats{gap:20px 5px}.mm-wait-many .mm-seat{width:54px}.mm-wait-many .mm-seat-face{width:46px;height:46px}}
+@media(max-height:700px){.mm-seats{padding-top:15px;row-gap:18px}.mm-wait-many .mm-seats{gap:18px 4px}.mm-wait-many .mm-seat-face{width:42px;height:42px}.mm-wait-many .mm-seat{width:50px}}
+/* Answer board: losing guesses pop in together as a pyramid, the winner drops in big on top, the points stamp lands last. */
+.mm-podium{display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0}
+.mm-winners{position:relative;display:flex;flex-direction:column;gap:8px;width:100%;perspective:600px}
+.mm-winners .mm-result-reveal{animation:mm-winner-drop .7s cubic-bezier(.2,.9,.3,1.2) var(--win-delay,0ms) both}
+.mm-winner-card{min-height:92px;padding:12px 16px;border-color:#e4b742;box-shadow:0 4px 0 #b88a1d,0 0 22px #efc75d90}
+.mm-winner-card .mm-portrait{width:68px;height:68px}.mm-winner-card .mm-portrait>.avatar{width:64px;height:64px}
+.mm-winner-card .mm-player-copy>b{font-size:25px}.mm-winner-card .mm-player-copy>span{font-size:18px}
+.mm-winners.tie .mm-winner-card{min-height:74px}
+.mm-points-notice{position:absolute;right:-2px;bottom:-17px;z-index:6;padding:3px 16px;border:3px solid #6b4a8f;border-radius:999px;background:linear-gradient(#fffdf6,#ffe39a);box-shadow:0 4px 0 #6b4a8f;color:#4a2a63;font:700 22px/1.1 Fredoka,sans-serif;transform:rotate(4deg);animation:mm-points-slam .55s cubic-bezier(.2,.9,.3,1.4) var(--points-delay,0ms) both}
+.mm-pyramid{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin-top:6px}
+.mm-pyramid-row{display:flex;justify-content:center;gap:6px;width:100%}
+.mm-mini{position:relative;isolation:isolate;display:flex;flex:0 1 78px;min-width:0;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 5px;border:2px solid transparent;border-radius:12px;background:linear-gradient(#fffef4,#fbefd1);box-shadow:0 2px 0 #d2b58a;color:#402617;text-align:center;animation:mm-mini-pop .5s cubic-bezier(.2,.9,.3,1.4) var(--pop-delay,0ms) both}
+.mm-mini>.player-frame-art{z-index:5;pointer-events:none}
+.mm-mini .avatar{display:block;width:38px;height:38px}
+.mm-mini .avatar img,.mm-mini .avatar svg{width:100%;height:100%;object-fit:contain}
+.mm-mini b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px/1.15 Fredoka,sans-serif}
+.mm-mini strong{font:700 16px/1.1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.mm-pyramid .mm-pyramid-row .mm-mini{animation-name:mm-mini-pop}
+@keyframes mm-mini-pop{0%{opacity:0;transform:scale(.4) rotate(var(--tilt,0deg))}65%{opacity:1;transform:scale(1.1) rotate(var(--tilt,0deg))}100%{opacity:1;transform:rotate(var(--tilt,0deg))}}
+@keyframes mm-winner-drop{0%{opacity:0;transform:translateY(-40px) scale(1.35)}60%{opacity:1;transform:translateY(4px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes mm-points-slam{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}60%{opacity:1;transform:scale(.92) rotate(4deg)}100%{opacity:1;transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.mm-mini,.mm-winners .mm-result-reveal,.mm-points-notice{animation:none}}
+@media(max-height:760px){.mm-winner-card{min-height:76px;padding:8px 14px}.mm-winner-card .mm-portrait{width:54px;height:54px}.mm-winner-card .mm-portrait>.avatar{width:52px;height:52px}.mm-winner-card .mm-player-copy>b{font-size:21px}.mm-winner-card .mm-player-copy>span{font-size:16px}.mm-mini .avatar{width:32px;height:32px}.mm-mini{padding:4px 3px}.mm-points-notice{font-size:22px;padding:3px 18px}.mm-pyramid{gap:5px}}
+@media(max-height:700px){.mm-mini .avatar{width:28px;height:28px}.mm-winner-card{min-height:64px}.mm-winner-card .mm-portrait{width:46px;height:46px}.mm-winner-card .mm-portrait>.avatar{width:44px;height:44px}}
+#mayhem-content[data-mm-tight] .mm-content[data-mm-stage=reveal] .mm-time-row{display:none}
+#mayhem-content[data-mm-tight] .mm-content[data-mm-stage=reveal] .mm-prompt{font-size:15px;line-height:1.15;padding:7px 10px}
+#mayhem-content[data-mm-tight] .mm-content[data-mm-stage=reveal] .mm-real-answer{font-size:19px}
+#mayhem-content[data-mm-tight] .mm-content[data-mm-stage=reveal] .mm-real-answer b{font-size:25px}
+#mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini .avatar,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini .avatar{width:26px;height:26px}
+#mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini{padding:3px 2px}
+#mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini strong,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini strong{font-size:13px}
+#mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-winner-card,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-winner-card{min-height:60px;padding:6px 12px}
+#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal]>.mm-laps{display:none}
+.mm-winners+.mm-pyramid{margin-top:15px}

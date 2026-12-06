@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mayhemAnswerOrder} from '../anim/mayhem.mjs';
+import {mayhemAnswerOrder,mayhemPyramidRows,mayhemRevealTimes} from '../anim/mayhem.mjs';
 import {mayhemFeedbackPlan,createMayhemFeedback} from '../anim/mayhem-feedback.mjs';
 import {mayhemChameleonPose} from '../anim/mayhem-chameleon.mjs';
 import fs from 'node:fs';
@@ -7,11 +7,13 @@ import {createAudioLifecycle} from '../anim/audio-lifecycle.mjs';
 const s={round:1,stage:'reveal',startedAt:1000,order:['a','b','c'],result:{entries:[{id:'a',error:7,closest:false,points:0},{id:'c',error:1,closest:true,points:3},{id:'b',error:1,closest:true,points:3}]}};
 assert.deepEqual(mayhemAnswerOrder(s).map(e=>e.id),['b','c','a']);assert.equal(s.result.entries[0].id,'a','Presentation does not mutate scoring history');
 const sounds=[],feedback=createMayhemFeedback(sound=>sounds.push(sound));
-feedback.update('g',s,1000,true);feedback.update('g',s,1200,true);feedback.update('g',s,1200,true);assert.deepEqual(sounds,['answers','roundwin']);
-feedback.update('g',s,3000,true);assert.deepEqual(sounds,['answers','roundwin','cardflip']);feedback.update('g',s,9999,true);assert.equal(sounds.length,3,'Late cards never play a backlog');
-const summary={...s,stage:'summary',startedAt:10000};for(const t of [10000,10250,10550,10850,11200])feedback.update('g',summary,t,true);assert.deepEqual(sounds.slice(3),['swipe','tally','tally','tally','tallyend']);
-feedback.update('g',summary,11200,true);assert.equal(sounds.length,8,'Redraws never repeat feedback');
-feedback.update('other',s,1000,false);feedback.update('other',s,1200,false);feedback.update('other',s,1400,true);assert.equal(sounds.length,8,'Paused/muted events are discarded');
+feedback.update('g',s,1000,true);feedback.update('g',s,1250,true);feedback.update('g',s,1250,true);assert.deepEqual(sounds,['answers','flair-pop'],'Losing cards pop in together with one sound');
+feedback.update('g',s,2800,true);assert.deepEqual(sounds,['answers','flair-pop','roundwin'],'Winner drops in after the losers');feedback.update('g',s,4300,true);assert.deepEqual(sounds,['answers','flair-pop','roundwin','star'],'Points stamp lands last');feedback.update('g',s,9999,true);assert.equal(sounds.length,4,'Late cues never play a backlog');
+assert.deepEqual(mayhemPyramidRows(0),[]);assert.deepEqual(mayhemPyramidRows(3),[3]);assert.deepEqual(mayhemPyramidRows(5),[2,3]);for(let n=1;n<=9;n++){const r=mayhemPyramidRows(n);assert.equal(r.reduce((a,b)=>a+b,0),n);assert.ok(r.every(x=>x>=1&&x<=4),'rows 1-4 wide: '+n);assert.ok(r.every((x,i)=>!i||x>=r[i-1]),'widest row at the bottom: '+n);}
+assert.deepEqual(mayhemRevealTimes({result:{entries:[{closest:true}]}}),{losers:null,winner:300,points:1800},'No losers: winner drops in straight away');
+const summary={...s,stage:'summary',startedAt:10000};for(const t of [10000,10250,10550,10850,11200])feedback.update('g',summary,t,true);assert.deepEqual(sounds.slice(4),['swipe','tally','tally','tally','tallyend']);
+feedback.update('g',summary,11200,true);assert.equal(sounds.length,9,'Redraws never repeat feedback');
+feedback.update('other',s,1000,false);feedback.update('other',s,1300,false);feedback.update('other',s,1500,true);assert.equal(sounds.length,9,'Paused/muted events are discarded');
 assert.deepEqual(mayhemFeedbackPlan({...s,result:{entries:[]},stage:'summary'}).map(e=>e.sound),['swipe','turn']);
 const lap2={round:4,order:['a','b','c'],startedAt:0,endsAt:30000,rules:['double']};
 assert.deepEqual(mayhemFeedbackPlan({...lap2,round:1,stage:'intro'}).map(e=>e.sound),['start']);assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'intro'}).map(e=>e.sound),['turn']);assert.deepEqual(mayhemFeedbackPlan({...lap2,round:7,stage:'intro'}).map(e=>e.sound),['allin']);
