@@ -24,7 +24,7 @@ export const mayhemEligible=s=>s.order.filter(id=>id!==s.maker);
 // Presentation order is independent of the scoring ledger: winning guesses lead.
 export const mayhemAnswerOrder=s=>[...(s.result?.entries||[])].sort((a,b)=>Number(b.closest)-Number(a.closest)||a.error-b.error||s.order.indexOf(a.id)-s.order.indexOf(b.id));
 // The answer board: every losing guess pops in together as a pyramid, then the winner drops in big, then the points stamp lands.
-export const MAYHEM_REVEAL_MS=10000;
+export const MAYHEM_REVEAL_MS=10000, MAYHEM_LAST_GUESS_PAUSE_MS=1000;
 export function mayhemRevealTimes(s){const entries=s.result?.entries||[],winners=entries.filter(e=>e.closest).length,losers=entries.length-winners,winnerAt=losers?1800:300;return {losers:losers?250:null,winner:winners?winnerAt:null,points:winners?winnerAt+1500:null};}
 // Row sizes for n losing cards: a pyramid (small row on top, widest at the bottom), never more than `cap` cards in a row.
 export function mayhemPyramidRows(n,cap=4){if(n<=0)return [];if(n<=cap)return [n];for(let k=2;k<=n;k++){const tri=k*(k+1)/2;let prev=0;const rows=Array.from({length:k},(_,i)=>{const cum=Math.round(n*((i+1)*(i+2)/2)/tri),size=cum-prev;prev=cum;return size;});if(rows.every(r=>r>=1&&r<=cap))return rows;}return [n];}
@@ -113,7 +113,8 @@ export function mayhemAdvance(s,pool,families,now,{force=false,rng=Math.random,d
   if(s.stage==='rule'&&timed)return mayhemLap(s)===3?beginQuestion(s,s.finalSelection,pool,now,describe):stage(s,'make',now,MAYHEM_PICK_MS);
   if(s.stage==='make'&&timed)return beginQuestion(s,automaticMayhemSelection(s,rng),pool,now,describe);
   if(s.stage==='preview'&&timed)return stage(s,'question',now,MAYHEM_ANSWER_MS);
-  if(s.stage==='chance'||s.stage==='question'&&(timed||eligible.every(id=>s.guesses?.[id]!==undefined)))return {...stage(s,'locked',now,MAYHEM_BUFFER_MS),picks:{}};
+  // When the last guess lands, hold a beat so the final guesser sees their lock-in before the screen changes.
+  if(s.stage==='chance'||s.stage==='question'&&(timed||eligible.every(id=>s.guesses?.[id]!==undefined)&&now>=(Number(s.lastGuessAt)||0)+MAYHEM_LAST_GUESS_PAUSE_MS))return {...stage(s,'locked',now,MAYHEM_BUFFER_MS),picks:{}};
   if(s.stage==='locked'&&timed)return stage(s,'animation',now,Math.max(1000,Math.min(60000,Number(animationMs)||15000))+700);
   if(s.stage==='animation'&&(timed||force&&mayhemCanContinue(s,now)))return scoreMayhem(s,now);
   if(s.stage==='reveal'&&(timed||force&&mayhemCanContinue(s,now)))return {...stage(s,'summary',now,Math.max(15000,s.order.length*1700)),history:{...s.history,['r'+s.round]:{q:s.q,maker:s.maker||null,guesses:s.guesses||{},result:s.result,lap:mayhemLap(s)}}};
@@ -124,7 +125,7 @@ export function mayhemAction(room,a,now,pool,describe){
   const s=room?.mayhem;if(!s||room.phase!=='mayhem'||room.paused||room.gameId!==a.gameId||s.round!==a.round||s.stage!==a.stage||!room.players?.[a.actor]||!s.order.includes(a.actor)||now>=s.endsAt)return;
   let next;
   if(a.action==='select'&&s.stage==='make'&&a.actor===s.maker&&validMayhemSelection(s,a.value))next=beginQuestion(s,a.value,pool,now,describe);
-  if(a.action==='guess'&&s.stage==='question'&&a.actor!==s.maker&&s.guesses?.[a.actor]===undefined&&Number.isFinite(a.value)&&a.value>=0&&a.value<1e8)next={...s,guesses:{...s.guesses,[a.actor]:a.value}};
+  if(a.action==='guess'&&s.stage==='question'&&a.actor!==s.maker&&s.guesses?.[a.actor]===undefined&&Number.isFinite(a.value)&&a.value>=0&&a.value<1e8)next={...s,guesses:{...s.guesses,[a.actor]:a.value},lastGuessAt:now};
   return next?mayhemFirebaseValue({...room,mayhem:next}):undefined;
 }
 export function commitMayhem(room,expected,next,host){

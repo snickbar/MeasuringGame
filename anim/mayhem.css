@@ -348,8 +348,26 @@
 #mayhem-content[data-mm-tight] .mm-content[data-mm-stage=reveal] .mm-real-answer{font-size:19px}
 #mayhem-content[data-mm-tight] .mm-content[data-mm-stage=reveal] .mm-real-answer b{font-size:25px}
 #mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini .avatar,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini .avatar{width:26px;height:26px}
-#mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini{padding:3px 2px}
+#mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini{padding:8px 7px 7px}
 #mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-mini strong,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-mini strong{font-size:13px}
 #mayhem-content[data-mm-tight=2] .mm-content[data-mm-stage=reveal] .mm-winner-card,#mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal] .mm-winner-card{min-height:60px;padding:6px 12px}
 #mayhem-content[data-mm-tight=3] .mm-content[data-mm-stage=reveal]>.mm-laps{display:none}
 .mm-winners+.mm-pyramid{margin-top:15px}
+/* Player borders: the art covers the card's whole edge (2px border included) and the card's padding clears it, so no content is cut and no card colour shows outside it. */
+.mm-player.player-frame-host{--player-frame-edge:12px}
+.mm-player.player-frame-host>.player-frame-art{inset:-2px}
+.mm-player.player-frame-host{padding-top:max(10px,calc(var(--player-frame-edge) + 2px));padding-bottom:max(10px,calc(var(--player-frame-edge) + 2px))}
+.mm-mini{--player-frame-edge:9px;padding:11px 9px 10px;border:2px solid transparent}
+.mm-mini>.player-frame-art{inset:-2px}
+.mm-mini .avatar{width:36px;height:36px}
+.mm-mini{flex-basis:82px}
+.mm-showcase{position:relative;isolation:isolate;display:grid;place-items:center;width:112px;height:112px;margin:0 auto;padding:12px;border:2px solid transparent;border-radius:18px;background:radial-gradient(circle,#fff8e0,#f3e1b9);box-shadow:0 3px 0 #d2b58a;--player-frame-edge:14px;animation:mm-showcase-pop .6s cubic-bezier(.2,.9,.3,1.35) both}
+.mm-showcase>.player-frame-art{inset:-2px;z-index:5}
+.mm-showcase>.avatar{display:block;width:100%;height:100%}
+.mm-showcase .avatar img,.mm-showcase .avatar svg{width:100%;height:100%;object-fit:contain}
+@keyframes mm-showcase-pop{0%{opacity:0;transform:scale(.5) rotate(-6deg)}65%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mm-showcase{animation:none}}
+@media(max-height:760px){.mm-player.player-frame-host{--player-frame-edge:10px}.mm-showcase{width:92px;height:92px;padding:10px}}
+@media(max-height:700px){.mm-showcase{width:72px;height:72px;padding:8px}.mm-mini{padding:9px 8px 8px}}
+/* With the wheel on the paper (laps 2 and 3) the wheel needs the room on shorter phones; the Maker card above still shows their avatar and border. */
+@media(max-height:830px){.mm-opening:has(.mm-wheel-scene) .mm-showcase{display:none}}

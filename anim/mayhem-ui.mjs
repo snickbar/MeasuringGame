@@ -23,6 +23,8 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   // One object: picture, name (or the big category clue for a mystery object) and, for a resized target, its size sticker. A stack question keeps the small unit in its own box and shares one box between the stacking objects (which get a single sticker).
   const objectCell=(s,id,note=true)=>`<div data-mm-mystery="${s.q.hiddenId===id}">${img(id,'',s.q.hiddenId===id)}${s.q.hiddenId===id?`<b class="mm-clue"><small>Mystery object</small>${esc(s.q.clue)}</b>`:`<b>${esc(object(id)?.name)}</b>`}${note&&id!==s.q.unitId?sizeBadge(s):''}</div>`;
   const objects=s=>s.q.targetIds.length>1?`<div class="mm-question-objects mm-stack-question"><div class="mm-obj-box mm-unit-box">${objectCell(s,s.q.unitId)}</div><div class="mm-obj-box mm-stack-box">${sizeBadge(s)}<div class="mm-stack-pieces" style="--mm-n:${s.q.targetIds.length}">${s.q.targetIds.map(id=>objectCell(s,id,false)).join('')}</div></div></div>`:`<div class="mm-question-objects">${s.q.ids.map(id=>objectCell(s,id)).join('')}</div>`;
+  // The next Maker, big: their avatar with everything they have equipped (border, flair).
+  const showcase=p=>`<div class="mm-showcase${p?.playerFrame?' player-frame-host':''}">${frame(p?.playerFrame,p?.frameIndex)}<span class="avatar">${avatar(p?.avatar)}</span>${flair?flair(p):''}</div>`;
   // Round answer board: the losing guesses pop in together as a pyramid, then the winner drops in big, then the points stamp lands.
   function revealBoard(s,room){
     const entries=mayhemAnswerOrder(s),winners=entries.filter(e=>e.closest),losers=entries.filter(e=>!e.closest),times=mayhemRevealTimes(s),age=Math.max(0,now()-s.startedAt);
@@ -35,7 +37,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   function announcement(s){return `<div class="mm-rule-announcement"><span class="mm-stamp">${mayhemLap(s)===3?'GRAND FINALE COMBO!':'THE WHEEL HAS SPOKEN!'}</span><div class="mm-rule-posters">${s.rules.map(id=>{const i=MAYHEM_RULES.findIndex(r=>r.id===id),r=MAYHEM_RULES[i];return `<div class="mm-rule-poster" style="--rule-color:${r.color}"><img src="icons/mayhem/rule-large-${i}.webp" alt="${esc(r.name)}"><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p></div>`;}).join('')}</div></div>`;}
   function interlude(s,room){
     if(s.stage==='rule')return announcement(s);
-    if(s.stage==='intro')return `<div class="mm-paper mm-opening"><strong class="mm-stamp">${mayhemLap(s)===3?'GRAND FINALE!':'MAKE SOME MAYHEM!'}</strong><h3>${s.maker?esc(player(s,room,s.maker).name)+' is up next':'Everyone plays · double points'}</h3><p>${s.round===1?'Two objects. One wonderfully weird question.':'Take a breath. A new question is on its way.'}</p>${wheel(s,true)}</div>`;
+    if(s.stage==='intro')return `<div class="mm-paper mm-opening"><strong class="mm-stamp">${mayhemLap(s)===3?'GRAND FINALE!':'MAKE SOME MAYHEM!'}</strong><h3>${s.maker?esc(player(s,room,s.maker).name)+' is up next':'Everyone plays · double points'}</h3>${s.maker?showcase(player(s,room,s.maker)):''}<p>${s.round===1?'Two objects. One wonderfully weird question.':'Take a breath. A new question is on its way.'}</p>${wheel(s,true)}</div>`;
     return `<div class="mm-prompt">${esc(s.q.prompt)}</div>${objects(s)}<div class="mm-paper mm-opening mm-short"><h3>${s.stage==='locked'?'Guesses locked!':'Get ready…'}</h3><p>${s.stage==='locked'?'Let’s see how they measure up.':'Read the question. Your keypad is next.'}</p></div>`;
   }
 

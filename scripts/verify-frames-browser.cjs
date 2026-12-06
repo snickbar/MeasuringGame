@@ -65,6 +65,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
       ['Mayhem answer / standings card', '<div class="mm-player mm-answer player-frame-host">X' + art + '</div>', hud],
       ['Mayhem winning answer glow', '<div class="mm-result-reveal mm-winning-answer"><div class="mm-player mm-answer closest player-frame-host">X' + art + '</div></div>', hud],
       ['Mayhem answer pyramid mini card', '<div class="mm-pyramid"><div class="mm-pyramid-row"><div class="mm-mini player-frame-host">X' + art + '</div></div></div>', hud],
+      ['Mayhem up-next showcase', '<div class="mm-showcase player-frame-host">X' + art + '</div>', hud],
       ['Mayhem winner big card', '<div class="mm-winners"><div class="mm-result-reveal mm-winning-answer"><div class="mm-player mm-answer closest mm-winner-card player-frame-host">X' + art + '</div></div></div>', hud],
       ['Mayhem animated leaderboard card', '<div class="mm-rank-entry"><div class="mm-player mm-answer mm-summary-player player-frame-host">X' + art + '</div><span class="mm-score">5</span></div>', hud],
       ['High Stakes card', '<div class="hs-pl player-frame-host">X' + art + '</div>', hud],
