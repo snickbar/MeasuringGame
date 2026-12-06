@@ -1,8 +1,10 @@
 // Fact discovery is independent of seeing/unlocking an object or scoring a guess.
 export function uncoverFactEncounter(profile,key,ids){
-  if(!profile||!key||profile.factEncounters?.[key])return profile;
-  const found={...profile.objectFacts},encounter={};
-  for(const id of new Set(ids.filter(Boolean))){const mask=factMask(found[id]),next=[0,1,2].find(i=>!(mask&(1<<i)));const index=next??(hash(key+id)%3);found[id]={...found[id],[index]:true};encounter[id]=String(index);}
+  if(!profile||!key)return profile;
+  const encounter={...profile.factEncounters?.[key]},missing=[...new Set(ids.filter(Boolean))].filter(id=>!Object.hasOwn(encounter,id));
+  if(!missing.length)return profile;
+  const found={...profile.objectFacts};
+  for(const id of missing){const mask=factMask(found[id]),next=[0,1,2].find(i=>!(mask&(1<<i)));const index=next??(hash(key+id)%3);found[id]={...found[id],[index]:true};encounter[id]=String(index);}
   return {...profile,objectFacts:found,factEncounters:{...profile.factEncounters,[key]:encounter}};
 }
 function hash(s){let n=0;for(const c of s)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;return n;}

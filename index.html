@@ -5991,6 +5991,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import {createBluffUI,bluffFinalHtml} from './anim/bluff-ui.mjs';
   import {newMayhem,dealMayhem,mayhemAction,commitMayhem,mayhemLap} from './anim/mayhem.mjs';
   import {createMayhemUI} from './anim/mayhem-ui.mjs';
+  import {createMayhemReveal} from './anim/mayhem-reveal.mjs';
   import {openObjectDetails} from './anim/object-details.mjs';
   import { MODE_IDENTITIES, MODE_BACKGROUNDS, modeGradient, screenMode, backgroundPresentation } from "./anim/mode-identity.mjs";
   import { createAudioLifecycle } from "./anim/audio-lifecycle.mjs";
@@ -14985,7 +14986,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function mayhemFamilies(){mayhemPool();return mayhemWorlds;}
   function openMayhemInfo(){
-    teamvteamContentEl.innerHTML=`<h2 class="dc-title mode-intro-title">Maker Mayhem</h2><div class="dc-card dc-hot"><img src="icons/mayhem/chameleon.webp" alt="Mayhem chameleon" style="display:block;width:110px;height:130px;object-fit:contain;margin:auto"><div class="dc-big">You make the questions!</div><p>2–10 players. Take turns choosing two objects from six. Everyone else guesses; the Maker sits that question out.</p></div><div class="dc-card"><div class="dc-big">Three laps of mayhem</div><p>Pick: everyone makes one question. Mayhem: everyone makes another, with a rule from the wheel. Finale: the game picks a pair of compatible twists and everyone answers for double points.</p></div><div class="dc-card"><div class="dc-big">Quick picks. Classic scoring.</div><p>10 seconds to choose. Tap a selected object to change your mind. If time runs out, the game picks for you. Closest guess earns 3 points, or 5 within 1%. Second chances work like Classic Party. Bots can fill seats while you try it.</p></div><h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
+    teamvteamContentEl.innerHTML=`<h2 class="dc-title mode-intro-title">Maker Mayhem</h2><div class="dc-card dc-hot"><img src="icons/mayhem/chameleon.webp" alt="Mayhem chameleon" style="display:block;width:110px;height:130px;object-fit:contain;margin:auto"><div class="dc-big">You make the questions!</div><p>2–10 players. Take turns choosing two objects from six. Everyone else guesses; the Maker sits that question out.</p></div><div class="dc-card"><div class="dc-big">Three laps of mayhem</div><p>Pick: everyone makes one question. Mayhem: everyone makes another, with a rule from the wheel. Finale: the game picks a pair of compatible twists and everyone answers for double points.</p></div><div class="dc-card"><div class="dc-big">Make it yours.</div><p>30 seconds to choose. Tap a selected object to change your mind. If time runs out, the game picks for you. Closest guess earns 3 points, or 5 within 1%. No Second Chance. Watch the animated comparison, then see who scored and where everyone stands. Bots can fill seats while you try it.</p></div><h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
     document.getElementById('mayhem-start').onclick=()=>showRoomOptions({title:'Maker Mayhem',like:{mode:'mayhem'},back:openMayhemInfo,onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
@@ -27558,7 +27559,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const chip = (icon, text) => `<span class="lr-chip">${icon.startsWith('<') ? icon : `<i>${icon}</i>`}<b>${text}</b></span>`;
     const img = (src) => `<img src="${src}" alt="" draggable="false">`;
     let lrKey, lrTitle, lrChips;
-    if (mayhemMode) { lrKey="mayhem"; lrTitle="Maker Mayhem"; lrChips=[chip("🔁","2 Maker laps"),chip("🎡","9 Mayhem rules"),chip("🏁","Double-points finale"),chip("⏱","10 seconds to pick")]; }
+    if (mayhemMode) { lrKey="mayhem"; lrTitle="Maker Mayhem"; lrChips=[chip("🔁","2 Maker laps"),chip("🎡","9 Mayhem rules"),chip("🏁","Double-points finale"),chip("⏱","30 seconds to pick")]; }
     else if (bluffMode) { lrKey='bluff'; lrTitle='Bluff the Room'; lrChips=[chip('🔁', data.settings.bluffTurns===1?'1 turn each':data.settings.bluffTurns===2?'2 turns each':'Auto turns'), chip('✅','+2 correct vote'), chip('🎭','+1 per player fooled'), chip('🚫','No Second Chance')]; }
     else if (teamMode) { lrKey='teamvteam'; lrTitle='Team vs Team'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} rounds`), ...(data.settings?.soloTeamDouble !== false ? [chip('2️⃣','Solo team: 2× second chance')] : [])]; }
     else if (hsMode) { lrKey='highstakes'; lrTitle='High Stakes'; lrChips=[chip(img('icons/coin.webp'), `${data.settings?.startCoins || HS.HS_START_COINS} coins each`), chip('🏁', `Up to ${HS.HS_MAX_ROUNDS} rounds`)]; }
@@ -28226,6 +28227,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     visible:()=>bluffScreenEl.classList.contains('active')&&!document.hidden&&nativeAudioActive&&audioPageActive});
   bluffUI.refresh();
   mayhemUI=createMayhemUI({element:document.getElementById('mayhem-content'),context:()=>({room:roomState,me:currentPlayerId,host:isHost,leaving:leavingGame}),now:nowMs,
+    revealAnimation:createMayhemReveal({object:id=>OBJECT_BY_ID.get(id),load:loadAnimModule,clock:animClock,reduced:prefersReducedMotion,initAudio:animAudioInit,cue:audioLifecycle.guard(playAnimCue)}),
     transact:(expected,next,host)=>runTransaction(ref(db,'rooms/'+currentRoomCode),cur=>commitMayhem(cur,expected,next,host),{applyLocally:false}),
     act:a=>runTransaction(ref(db,'rooms/'+currentRoomCode),cur=>mayhemAction(cur,a,nowMs(),mayhemPool(),measurementQuestionPrompt),{applyLocally:false}),
     pool:mayhemPool,families:mayhemFamilies,describe:measurementQuestionPrompt,object:id=>OBJECT_BY_ID.get(id),avatar:avatarHtml,frame:frameEdgeHtml,
