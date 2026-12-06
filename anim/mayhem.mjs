@@ -19,6 +19,8 @@ const clean=x=>JSON.stringify(shape(x));
 export const mayhemLap=s=>s.round>s.order.length*2?3:s.round>s.order.length?2:1;
 export const mayhemRequired=s=>s.rules?.some(id=>['double','triple'].includes(id))?3:2;
 export const mayhemEligible=s=>s.order.filter(id=>id!==s.maker);
+// Presentation order is independent of the scoring ledger: winning guesses lead.
+export const mayhemAnswerOrder=s=>[...(s.result?.entries||[])].sort((a,b)=>Number(b.closest)-Number(a.closest)||a.error-b.error||s.order.indexOf(a.id)-s.order.indexOf(b.id));
 export const mayhemCanContinue=(s,now)=>['animation','reveal','summary'].includes(s.stage)&&now>=s.startedAt+MAYHEM_READ_MS;
 // The SDK rejects undefined children; RTDB also removes empty maps and null fields.
 // Keep every transition writable, including a finale with no Maker and an unanswered turn.
