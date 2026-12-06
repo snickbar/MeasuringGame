@@ -31,7 +31,7 @@ export function mayhemMysteryClue(object){
   return 'Measured by '+(object.measurement?.dimension||'length');
 }
 export function newMayhem(ids,rng=Math.random){
-  if(new Set(ids).size!==ids.length||ids.length<2||ids.length>10)throw Error('Mayhem needs 2–10 players');
+  if(new Set(ids).size!==ids.length||ids.length<3||ids.length>10)throw Error('Mayhem needs 3–10 players');
   return {version:2,order:shuffle(ids,rng),round:0,total:ids.length*2+1,stage:'ready',scores:Object.fromEntries(ids.map(id=>[id,0])),accuracy:{},judged:{},rules:[],history:{}};
 }
 function makeDeal(pool,families,id,rng){

@@ -55,12 +55,12 @@ A huge hodgepodge of every game mode, one question after another, getting harder
 
 ---
 
-## 2. Maker Mayhem (working title; party mode, 2-10 humans, like Classic)
+## 2. Maker Mayhem (working title; party mode, 3-10 humans, like Classic)
 
 Each person takes a turn as the **maker**. The maker chooses the question; everyone else answers.
 
 ### Decided
-- Party mode, same as Classic: **2-10 human players**.
+- Party mode, same as Classic: **3-10 human players** (with 2, the Maker sits out and the only guesser wins every round).
 - Each person takes a turn being the maker (equal turns).
 - The maker gets **6 object boxes**, taps **2** (they light up as you tap). Those two objects are used for everyone else.
 - The maker has only **about 10 seconds**; everyone else is waiting, so it must be quick.
@@ -117,7 +117,7 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - Repeated headings are hidden on the answer screen so number keys remain at least 40 pixels high on supported small phones. Existing touch-down sound, buzz and glow remain.
 - Mystery clues use the actual measured dimension or a specific fairground/fastener description, rather than a guessed world category. Hidden objects are discovered when the animation reveals them; receipt updates add that object without unlocking another fact for already-seen objects.
 - Finale history explicitly stores a missing Maker and empty guesses safely; outgoing room updates strip undefined values before reaching Firebase. Failed transitions show a stable inline message with a 2–15 second retry backoff, and stop on exit or the final podium.
-- Regression coverage includes strict Firebase write validation, 2–10 player rules, full matches at five phone sizes, actual moving reveal canvases, a forced connection failure, ten-player leaderboard scrolling and all equipped card frames.
+- Regression coverage includes strict Firebase write validation, 3–10 player rules, full matches at five phone sizes, actual moving reveal canvases, a forced connection failure, ten-player leaderboard scrolling and all equipped card frames.
 
 ### Maker Mayhem v3 mascot and feedback (December 5)
 - No wheel is displayed during the first Pick lap, including intro, Maker waiting and submitted-answer waiting screens. An animated, tappable chameleon sits left of the timer meter, larger on first-lap waits.
@@ -159,7 +159,7 @@ Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was 
 - With 3 or more makers a Mayhem lap is long: should round 2 be one lap only, whatever the player count?
 - What exactly are Double Stack, Triple Trouble, Mystery Stack and Odd Couple? (Pick from the ideas above or replace them.)
 - How is a hidden object kept fair?
-- Do bots count toward the 2-10 players? (Classic needs a human; bots as makers would need a pair-picking rule.)
+- Do bots count toward the 3-10 players? (Classic needs a human; bots as makers would need a pair-picking rule.)
 
 ---
 

@@ -5,7 +5,8 @@ import {uncoverFactEncounter,encounterFact,factMask} from '../anim/object-facts.
 import {applyCareerRecord} from '../anim/career-ledger.mjs';
 const pool=Array.from({length:72},(_,i)=>({id:'o'+i,name:'Object '+i,mm:10*Math.pow(1.18,i),category:'Toy'})),families=Array.from({length:6},(_,i)=>({name:'Family '+i,ids:pool.slice(i*12,i*12+12).map(o=>o.id)}));
 let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-for(const count of [2,3,5,10]){
+assert.throws(()=>newMayhem(['a','b']),/3–10/,'Maker Mayhem needs at least 3 players: with 2 the only guesser wins every round');assert.throws(()=>newMayhem(['a']),/3–10/);
+for(const count of [3,5,10]){
  const ids=Array.from({length:count},(_,i)=>'p'+i),turns={};let now=1000,s=newMayhem(ids,rng),completed=0;
  while(s.stage!=='over'){
   s=present(normalize(s,()=>now)); // Every transition also survives an RTDB round trip.
@@ -22,12 +23,12 @@ for(const count of [2,3,5,10]){
  console.log('PASS '+count+' players: equal Maker turns, all guesses, 5s buffers, animated reveal, no Second Chance, no Maker points, double finale, complete history');
 }
 for(const r of MAYHEM_RULES){
- let s={...newMayhem(['a','b']),round:3,rules:[r.id],scale:r.id==='shrink'?.25:r.id==='grow'?4:1,stage:'make',cards:pool.slice(0,6).map(o=>o.id),maker:'a'};
+ let s={...newMayhem(['a','b','c']),round:3,rules:[r.id],scale:r.id==='shrink'?.25:r.id==='grow'?4:1,stage:'make',cards:pool.slice(0,6).map(o=>o.id),maker:'a'};
  for(let i=0;i<20;i++){s=dealMayhem({...s,stage:'summary',round:2},pool,families,100,rng);if(s.rules[0]===r.id)break;}
  s={...s,rules:[r.id],scale:r.id==='shrink'?.25:r.id==='grow'?4:1};const picks=automaticMayhemSelection(s,rng),q=mayhemQuestion(s,picks,pool);assert(validMayhemSelection(s,picks));assert(Math.abs(q.answer*q.unitMM-q.targetMM.reduce((n,v)=>n+v,0))<1e-7);
  if(['double','triple'].includes(r.id))assert.equal(q.targetIds.length,2);if(r.id==='mystery')assert(q.hiddenId);if(s.groups)assert(!validMayhemSelection(s,s.groups[0].slice(0,2)));
 }
-let s=dealMayhem(newMayhem(['a','b']),pool,families,100,rng),room={phase:'mayhem',gameId:'race',players:{a:{isHost:true,connected:true},b:{}},mayhem:s};
+let s=dealMayhem(newMayhem(['a','b','c']),pool,families,100,rng),room={phase:'mayhem',gameId:'race',players:{a:{isHost:true,connected:true},b:{},c:{}},mayhem:s};
 const next=mayhemAdvance(s,pool,families,s.endsAt,{rng}),stored=present(normalize(room,()=>1));assert(commitMayhem(stored,room,next,'a'),'Firebase empty maps and key order must compare by meaning');assert.equal(commitMayhem({...stored,paused:true},room,next,'a'),undefined);assert.equal(commitMayhem(stored,room,next,'b'),undefined);assert.equal(commitMayhem({...stored,gameId:'new'},room,next,'a'),undefined);
 const action={gameId:'race',round:s.round,stage:s.stage,actor:s.maker,action:'select',value:automaticMayhemSelection(s,rng)};assert.equal(mayhemAction(room,action,s.endsAt,pool),undefined);assert.equal(mayhemAction(room,{...action,round:99},100,pool),undefined);
 const chance={...next,stage:'chance',guesses:{},picks:{}};assert.equal(mayhemAction({...room,mayhem:chance},{gameId:'race',round:chance.round,stage:'chance',actor:'b',action:'pick',value:'double'},100,pool),undefined);

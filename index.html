@@ -14760,7 +14760,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderPartyHub() {
     const card = (id, img, name, sub, mode, banner) => {
       const mm = bannerMascot(mode);
-      const pl = { classic: ["2-10", "2 to 10"], mayhem: ["2-10", "2 to 10"], bluff: ["3-10", "3 to 10"], highstakes: ["2-10", "2 to 10"], teamvteam: ["3-10", "3 to 10"], teamworlds: ["2", "2"], hlsurvival: ["2", "2"] }[mode];
+      const pl = { classic: ["2-10", "2 to 10"], mayhem: ["3-10", "3 to 10"], bluff: ["3-10", "3 to 10"], highstakes: ["2-10", "2 to 10"], teamvteam: ["3-10", "3 to 10"], teamworlds: ["2", "2"], hlsurvival: ["2", "2"] }[mode];
       const players = pl ? `<img class="sh-players" src="icons/players-${pl[0]}.webp" alt="${pl[1]} players" draggable="false">` : "";
       return `<button type="button" class="sh-card sh-banner" id="${id}"><img class="sh-bimg" src="${banner}" alt="" draggable="false">${mm ? `<img class="sh-bic sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style}">` : `<img class="sh-bic" src="${img}" alt="" draggable="false">`}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span>${players}</button>`;
     };
@@ -14986,7 +14986,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function mayhemFamilies(){mayhemPool();return mayhemWorlds;}
   function openMayhemInfo(){
-    teamvteamContentEl.innerHTML=`<h2 class="dc-title mode-intro-title">Maker Mayhem</h2><div class="dc-card dc-hot"><img src="icons/mayhem/chameleon.webp" alt="Mayhem chameleon" style="display:block;width:110px;height:130px;object-fit:contain;margin:auto"><div class="dc-big">You make the questions!</div><p>2–10 players. Take turns choosing two objects from six. Everyone else guesses; the Maker sits that question out.</p></div><div class="dc-card"><div class="dc-big">Three laps of mayhem</div><p>Pick: everyone makes one question. Mayhem: everyone makes another, with a rule from the wheel. Finale: the game picks a pair of compatible twists and everyone answers for double points.</p></div><div class="dc-card"><div class="dc-big">Make it yours.</div><p>30 seconds to choose. Tap a selected object to change your mind. If time runs out, the game picks for you. Closest guess earns 3 points, or 5 within 1%. No Second Chance. Watch the animated comparison, then see who scored and where everyone stands. Bots can fill seats while you try it.</p></div><h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
+    teamvteamContentEl.innerHTML=`<h2 class="dc-title mode-intro-title">Maker Mayhem</h2><div class="dc-card dc-hot"><img src="icons/mayhem/chameleon.webp" alt="Mayhem chameleon" style="display:block;width:110px;height:130px;object-fit:contain;margin:auto"><div class="dc-big">You make the questions!</div><p>3–10 players. Take turns choosing two objects from six. Everyone else guesses; the Maker sits that question out.</p></div><div class="dc-card"><div class="dc-big">Three laps of mayhem</div><p>Pick: everyone makes one question. Mayhem: everyone makes another, with a rule from the wheel. Finale: the game picks a pair of compatible twists and everyone answers for double points.</p></div><div class="dc-card"><div class="dc-big">Make it yours.</div><p>30 seconds to choose. Tap a selected object to change your mind. If time runs out, the game picks for you. Closest guess earns 3 points, or 5 within 1%. No Second Chance. Watch the animated comparison, then see who scored and where everyone stands. Bots can fill seats while you try it.</p></div><h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
     document.getElementById('mayhem-start').onclick=()=>showRoomOptions({title:'Maker Mayhem',like:{mode:'mayhem'},back:openMayhemInfo,onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
@@ -14996,7 +14996,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }});
   }
   async function startMayhemGame(){
-    const code=currentRoomCode,host=currentPlayerId,roster=Object.keys(roomState.players||{}),date=new Date();if(roster.length<2)return false;
+    const code=currentRoomCode,host=currentPlayerId,roster=Object.keys(roomState.players||{}),date=new Date();if(roster.length<3)return false;
     const frozen={activePacks:activePackIdsFor(date,myProfile.holidayPacks),seasonPacks:seasonPackIds(date),fantasyIds:unlockedFantasyIds()};
     const pool=poolFor(frozen.activePacks,frozen.seasonPacks,frozen.fantasyIds,roomState.settings).objects,next=dealMayhem(newMayhem(roster),pool,WORLDS,nowMs()),gameId=crypto.randomUUID();
     next.names=Object.fromEntries(roster.map(id=>[id,roomState.players[id].name]));
@@ -27542,7 +27542,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       needsFriend = everyone.length < 3 || usedTeams < 2 || unassigned > 0;
       waitingMsg = unassigned > 0 ? "Everyone needs a team — pick a color above." : "Need at least 3 players on 2 teams (2 v 1 is fine) — pick a color above, or add bots.";
     } else if(mayhemMode){
-      needsFriend=Object.keys(data.players||{}).length<2;waitingMsg="Invite a friend or add a bot to play Maker Mayhem.";
+      needsFriend=Object.keys(data.players||{}).length<3;waitingMsg='Need at least 3 players — the Maker sits each question out, so invite friends or add bots.';
     } else if(bluffMode){
       needsFriend=Object.keys(data.players||{}).length<3;waitingMsg='Need at least 3 players — invite friends or add bots.';
     } else if (hsMode) {
