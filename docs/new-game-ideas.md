@@ -119,6 +119,14 @@ Each person takes a turn as the **maker**. The maker chooses the question; every
 - Finale history explicitly stores a missing Maker and empty guesses safely; outgoing room updates strip undefined values before reaching Firebase. Failed transitions show a stable inline message with a 2–15 second retry backoff, and stop on exit or the final podium.
 - Regression coverage includes strict Firebase write validation, 2–10 player rules, full matches at five phone sizes, actual moving reveal canvases, a forced connection failure, ten-player leaderboard scrolling and all equipped card frames.
 
+### Maker Mayhem v3 mascot and feedback (December 5)
+- No wheel is displayed during the first Pick lap, including intro, Maker waiting and submitted-answer waiting screens. An animated, tappable chameleon sits left of the timer meter, larger on first-lap waits.
+- The original drawing is reused with a continuous mesh for head tilts, fist waves, tail motion and little hops, plus curved blinks/winks. Motion stops when hidden or paused; Reduced animation stays still. Rendering contexts are released on screen changes, with a simpler canvas fallback when WebGL is unavailable.
+- Results display winning guesses first, including ties, without changing the scoring ledger. Arrival, winner, score-tally and settle sounds follow the shared visual clock and never replay a stale backlog. Winning cards retain equipped frame artwork above their glow.
+- Fixed silent measurement audio by creating its lifecycle-guarded callback when that reveal starts, rather than during home-screen startup. Browser regression checks observe both dispatched cues and actual decoded Web Audio sources starting.
+- Exceptional long three-object questions drop duplicate picture captions and tighten board spacing before keys can overflow; keys remain at least 40 pixels high. Mystery clues stay visible.
+- Validation includes full matches at five phone sizes, longest three-object question fit, animated mascot and tap response, first-lap wheel absence, winner-first ordering, answer/summary sound routing, frame preservation, reduced/stale feedback rules and the existing game-wide checks.
+
 ### Earlier rule notes
 Double Stack, Triple Trouble, Mystery Stack, Odd Couple. The direction then was "a random rule each round". Their exact rules were not written down. The owner remembers "2 items on top of each other as the big object" and "maybe one object is hidden (not super fair)".
 

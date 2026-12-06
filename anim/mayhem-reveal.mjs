@@ -2,7 +2,7 @@ import {standingSprite} from './rapid-fire-pose.mjs';
 import {ORIENT} from './orient-data.js';
 const upright={rot:0,flip:false,leanL:'none',leanR:'none',mirR:false};
 const loadImage=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});
-export function createMayhemReveal({object,load,clock,reduced,initAudio,cue}){
+export function createMayhemReveal({object,load,clock,reduced,initAudio,cueForRun}){
   const pairs=new Map();
   function pair(q){
     const key=JSON.stringify([q.ids,q.unitMM,q.targetMM]);
@@ -32,7 +32,7 @@ export function createMayhemReveal({object,load,clock,reduced,initAudio,cue}){
         controller=mod.createStackAnimation(node,{theme:mod.LIGHT_THEME,imageUrl:o=>o.image,orientationFor:o=>o.mayhemReady?upright:(ORIENT[o.id]||{rot:0,flip:false,leanL:'ccw',leanR:'cw',mirR:false}),reduceMotion:reduced(),formatTally:n=>Number(n*(q.answer<1?q.answer:1)).toLocaleString('en-US',{maximumFractionDigits:2})});
         const bottom=document.getElementById('bottom-toolbar')?.getBoundingClientRect().top||innerHeight,h=Math.max(235,Math.min(570,bottom-node.getBoundingClientRect().top-24));
         const scene=await controller.prepare(...objects,{hMax:h-55,minStageH:h});if(stopped||!node.isConnected){controller.stop();return;}
-        node.querySelector('.mm-animation-loading')?.remove();node.dataset.ready='true';initAudio();controller.start(scene,{startAt:state.startedAt,now:clock,onCue:cue});
+        node.querySelector('.mm-animation-loading')?.remove();node.dataset.ready='true';initAudio();controller.start(scene,{startAt:state.startedAt,now:clock,onCue:cueForRun()});
       }catch(e){if(!stopped){console.warn('Mayhem reveal',e);node.textContent='The answer is '+Number(q.answer.toFixed(2))+'.';}}})();
       return ()=>{stopped=true;controller?.stop();};
     }
