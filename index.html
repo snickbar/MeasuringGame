@@ -28021,7 +28021,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // A new game (its round-1 countdown) gives everyone with Equip Random on a fresh set of random items.
       // Every round (and every new game) of every room mode gets a fresh set of random items.
       {
-        const roundNo = data.phase === "countdown" ? data.countdownRound : (data.phase === "hs" ? data.hs?.round : data.phase === "bluff" ? data.bluff?.round : (["question", "answers", "reveal", "results", "summary"].includes(data.phase) ? data.round : null));
+        const roundNo = data.phase === "countdown" ? data.countdownRound : (data.phase === "hs" ? data.hs?.round : data.phase === "bluff" ? data.bluff?.round : data.phase === "mayhem" ? data.mayhem?.round : (["question", "answers", "reveal", "results", "summary"].includes(data.phase) ? data.round : null));
         const rollKey = roundNo ? `${data.gameId || ""}:${roundNo}` : null;
         if (rollKey && rollKey !== lastRandomRollKey) { lastRandomRollKey = rollKey; rollRandomEquips(); }
       }

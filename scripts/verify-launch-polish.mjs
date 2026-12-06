@@ -10,6 +10,9 @@ for(const phase of ['question','answers','reveal','summary','final']) {
 }
 for(const phase of ['animation','countdown','waiting','ended','unknown'])assert(!reactionAvailability({room:{phase}}).allowed);
 assert(!reactionAvailability({room:{phase:'bluff',bluff:{stage:'animation'}}}).allowed);
+assert(reactionAvailability({room:{phase:'mayhem',mayhem:{stage:'make'}}}).allowed);
+assert(reactionAvailability({room:{phase:'mayhem',mayhem:{stage:'reveal'}}}).allowed);
+assert(!reactionAvailability({room:{phase:'mayhem',mayhem:{stage:'animation'}}}).allowed);
 assert(reactionAvailability({room:{phase:'bluff',bluff:{stage:'vote'}}}).allowed);
 for(const stage of ['animation','anim','countdown','dealing'])assert(!reactionAvailability({room:{phase:'hs',hs:{stage}}}).allowed);
 assert(!reactionAvailability({room:{phase:'hs',hs:{stage:'reveal',animEndsAt:200}},now:100}).allowed);

@@ -4,9 +4,10 @@ export function reactionAvailability({room, connected = true, visible = true, ov
   if (room.paused) return {allowed:false, reason:'Reactions resume when the game resumes'};
   if (['animation','countdown','waiting','ended'].includes(room.phase)) return {allowed:false, reason:'Reactions return after the animation'};
   if (room.phase === 'bluff' && room.bluff?.stage === 'animation') return {allowed:false, reason:'Reactions return after the animation'};
+  if (room.phase === 'mayhem' && room.mayhem?.stage === 'animation') return {allowed:false, reason:'Reactions return after the animation'};
   if (room.phase === 'hs' && (['anim','animation','countdown','dealing'].includes(room.hs?.stage) ||
       (room.hs?.stage === 'reveal' && (!room.hs.animEndsAt || now < room.hs.animEndsAt)))) {
     return {allowed:false, reason:'Reactions return after the animation'};
   }
-  return {allowed:['question','answers','reveal','summary','final','hs','bluff'].includes(room.phase), reason:''};
+  return {allowed:['question','answers','reveal','summary','final','hs','bluff','mayhem'].includes(room.phase), reason:''};
 }

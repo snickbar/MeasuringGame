@@ -275,7 +275,6 @@
 .mm-rule-chip img{width:24px;height:24px;object-fit:contain}
 @media(max-height:760px){.mm-wait{gap:6px}.mm-wait-title{font-size:19px;padding:5px 14px}.mm-wait-title strong{font-size:22px}.mm-wait>p{font-size:14px}.mm-seat{width:54px}.mm-seat-face{width:44px;height:44px}}
 @media(max-height:700px){.mm-wait>p{display:none}.mm-seat>small{display:none}.mm-seats{gap:6px 8px}}
-@media(max-height:830px){.mm-wait:has(.mm-rule-chips)>p{display:none}}
 /* Big rooms (more than six guessers): smaller seats, five to a row, no names or subtitle, so the progress pill stays above the toolbar. */
 .mm-wait-many{gap:5px}
 .mm-wait-many>p,.mm-wait-many .mm-seat>small{display:none}
@@ -381,3 +380,20 @@
 .mm-mini{--mm-card-bg:linear-gradient(#fffef4,#fbefd1)}
 .mm-player.player-frame-host,.mm-mini.player-frame-host{background:none;box-shadow:none}
 .mm-player.player-frame-host::before,.mm-mini.player-frame-host::before{content:"";position:absolute;inset:calc(var(--player-frame-edge) * .35);z-index:-1;border-radius:9px;background:var(--mm-card-bg);pointer-events:none}
+
+/* Continue stays pinned above the reaction bar while the long result list scrolls behind it */
+.mm-content>.mm-confirm{position:sticky;bottom:calc(var(--bottom-bar-h,58px) + 8px);z-index:6;filter:drop-shadow(0 4px 6px #3b1f5a30)}
+/* Rank movement under each player's points */
+.mm-score .mm-move{font:700 14px/1 Fredoka,sans-serif;font-style:normal;margin-top:1px}
+.mm-score .mm-move.up{color:#2f8f3a}
+.mm-score .mm-move.down{color:#d2473b}
+.mm-score .mm-move.same{color:#a89bb5}
+.mm-score .mm-move.up,.mm-score .mm-move.down{animation:mm-points-pop .5s .95s both}
+
+/* Rule pill(s) hang over the bottom edge of the question box */
+.mm-prompt.mm-has-rules{margin-bottom:12px}
+.mm-prompt>.mm-rule-chips{position:absolute;left:8px;right:8px;bottom:0;transform:translateY(55%);z-index:3;flex-wrap:nowrap;pointer-events:none}
+.mm-prompt>.mm-rule-chips .mm-rule-chip{background:#fffaf0;box-shadow:0 2px 0 color-mix(in srgb,var(--rule-color,#a37bd8) 60%,#34204b);white-space:nowrap}
+.mm-content>.mm-confirm:disabled{opacity:1;filter:grayscale(.55) brightness(.94) drop-shadow(0 4px 6px #3b1f5a30)}
+/* Text stops above the pill so it never covers the question */
+.mm-prompt.mm-has-rules{padding-bottom:22px!important}
