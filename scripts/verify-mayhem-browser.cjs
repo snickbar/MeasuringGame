@@ -21,6 +21,7 @@ window.__mayhemTest={
  elapse:ms=>{window.__mayhemClock+=ms;mayhemUI.refresh();},
  pause:()=>togglePause(),next:expected=>!expected||roomState.mayhem.stage===expected?mayhemUI.advance(true):Promise.resolve(),
  repaint:()=>mayhemUI.refresh(),
+ stackReveal:async()=>{const pool=[...mayhemPool()].filter(o=>o.mm>0).sort((a,b)=>a.mm-b.mm),n=pool.length,ids=[Math.floor(n*.35),Math.floor(n*.72),Math.floor(n*.8)].map(i=>pool[i].id),s=roomState.mayhem,q=mayhemModule.mayhemQuestion({rules:['double'],cards:ids,scale:1},ids,mayhemPool(),measurementQuestionPrompt);currentPlayerId='a';isHost=true;window.__mayhemClock=nowMs();await update(ref(db,'rooms/MAYH'),{phase:'mayhem',mayhem:{...s,stage:'animation',q,maker:'p1',guesses:{},startedAt:window.__mayhemClock,endsAt:window.__mayhemClock+40000}});},
  longQuestion:async()=>{const objects=[...mayhemPool()].sort((a,b)=>b.name.length-a.name.length).slice(0,3),ids=objects.map(o=>o.id),s=roomState.mayhem,q=mayhemModule.mayhemQuestion({rules:['double'],cards:ids,scale:4},ids,mayhemPool(),measurementQuestionPrompt);currentPlayerId='a';isHost=true;await update(ref(db,'rooms/MAYH'),{phase:'mayhem',mayhem:{...s,stage:'question',q,maker:'p1',guesses:{},startedAt:window.__mayhemClock,endsAt:window.__mayhemClock+60000}});},
  recap:async()=>{const s=roomState.mayhem;currentPlayerId='a';isHost=true;window.__mayhemClock=nowMs();await update(ref(db,'rooms/MAYH'),{phase:'mayhem',mayhem:{...s,stage:'make',round:2,maker:'p1',previous:s.history.r1.q,rules:[],startedAt:window.__mayhemClock,endsAt:window.__mayhemClock+10000}});},
  rotate:()=>{window.__mayhemClock+=7100;},
@@ -105,6 +106,19 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
   }
 
   await page.evaluate(()=>window.__mayhemTest.longQuestion());await page.waitForSelector('#mm-submit');await page.waitForTimeout(120);assert(await page.locator('#mm-submit').evaluate(e=>e.getBoundingClientRect().bottom<=document.getElementById('bottom-toolbar').getBoundingClientRect().top+1),'Longest multi-object question keeps keypad on screen');
+  assert(await page.evaluate(()=>!document.querySelector('.mm-heading')&&!/Maker Mayhem/.test(document.querySelector('#mayhem-content').innerText)),'No Maker Mayhem banner on the party pages');
+  assert(await page.evaluate(()=>{const c=document.querySelector('#mayhem-content .mm-content'),b=getComputedStyle(c).backgroundColor;return b==='rgba(0, 0, 0, 0)'||b==='transparent';}),'No solid box floats over the background');
+  assert(await page.evaluate(()=>{const u=document.querySelector('.mm-unit-box'),k=document.querySelector('.mm-stack-box');return u&&k&&!u.contains(k)&&k.querySelectorAll('img').length===2&&u.querySelectorAll('img').length===1;}),'Double Stack: small object in its own box, stacked objects share one box');
+  await page.evaluate(()=>window.__mayhemTest.stackReveal());await page.waitForSelector('#mm-animation-stage[data-ready=true] .mm-stack-intro');
+  await page.evaluate(()=>window.__mayhemTest.elapse(400));await page.waitForTimeout(120);
+  const introBoxes=()=>page.evaluate(()=>[...document.querySelectorAll('.mm-stack-intro .mm-stack-piece')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,opacity:+getComputedStyle(e).opacity};}));
+  let landing=await introBoxes();assert(landing.length===2,'Stack reveal drops both stacked objects');
+  await page.evaluate(()=>window.__mayhemTest.elapse(900));await page.waitForTimeout(120);landing=await introBoxes();
+  assert(landing[0].opacity===1&&landing[0].height>landing[1].height,'Biggest stacked object lands first and is the biggest');
+  await page.evaluate(()=>window.__mayhemTest.elapse(700));await page.waitForTimeout(120);landing=await introBoxes();
+  assert(landing.every(b=>b.opacity===1)&&Math.abs(landing[1].bottom-landing[0].top)<8,'Second object lands on top of the first');
+  await page.evaluate(()=>window.__mayhemTest.elapse(1200));await page.waitForTimeout(700);
+  assert(await page.evaluate(()=>!document.querySelector('.mm-stack-intro')&&!!document.querySelector('#mm-animation-stage canvas')),'After the landing the normal unit-stacking animation takes over');
   if(width===360&&height===640){
    await page.evaluate(async()=>{const {createMayhemChameleon}=await import('/anim/mayhem-chameleon.mjs');const c=document.createElement('canvas');c.id='mascot-review';c.width=350;c.height=410;c.style.cssText='position:fixed;left:0;top:0;width:350px;height:410px;z-index:99999;background:#fff4d9';document.body.append(c);window.__mascotReview=createMayhemChameleon();await window.__mascotReview(c,['#9fc959'],false);window.__mascotReview.react();});
    await page.waitForTimeout(850);await page.locator('#mascot-review').screenshot({path:path.join(root,'output/mayhem-tests/mascot-wink-detail.png')});await page.evaluate(()=>{window.__mascotReview.stop();document.getElementById('mascot-review').remove();});

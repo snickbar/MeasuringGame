@@ -186,3 +186,37 @@
 #mayhem-content[data-mm-compact] .mm-input-pad .dc-display{min-height:34px;font-size:25px}
 #mayhem-content[data-mm-compact] .mm-content[data-mm-stage=question] .mm-time-row{min-height:42px}
 #mayhem-content[data-mm-compact] .mm-content[data-mm-stage=question] .mm-time-mascot{height:42px;width:38px}
+/* Mayhem v4: no floating page panel and no title banner; the boxes that remain are see-through and only as big as their content. */
+.mm-heading{display:none}
+.mm-content{background:none;min-height:0}
+.mm-player{background:linear-gradient(#fffef4d9,#fbefd1d9)}
+.mm-laps span{background:#fff8eed1}
+.mm-paper::after{background:#fffbedcc}
+.mm-prompt{background:#fffaf0cc}
+.mm-object-box{background:linear-gradient(#fffefae6,#f5ecd9e6)}
+.mm-chance-list button{background:#fffaf0d1}
+.mm-rule-poster{background:#fffbedd9}
+.mm-input-pad .dc-display{background:#fffaf0d1}
+.mm-round-celebration{background:radial-gradient(ellipse at 50% 0,#fff0a6d9,#fffaf0c7 75%)}
+.mm-pause-note{background:#fff1b8e0}
+/* Stack question: the small unit gets its own box and the stacking objects share one; pictures use the room the screen has (fitQuestion sets --mm-obj-h). */
+#mayhem-content .mm-content[data-mm-stage=question] .mm-question-objects img{height:var(--mm-obj-h,90px)}
+.mm-stack-question{align-items:stretch;gap:10px}
+.mm-obj-box{display:flex;align-items:center;justify-content:center;min-width:0;padding:8px 6px;border:2px solid #cdb6dc;border-radius:16px;background:#fffaf0a8}
+.mm-unit-box{flex:0 0 27%}
+.mm-stack-box{flex:1 1 0}
+.mm-obj-box>div{flex:1;min-width:0}
+.mm-stack-pieces{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%}
+.mm-stack-pieces>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font:700 13px Fredoka,sans-serif}
+/* Stack reveal opening: the pieces drop in biggest first and land on one another. */
+.mm-stack-intro{position:absolute;inset:0;z-index:3;overflow:hidden;background:#fdf6e4;transition:opacity .38s ease;pointer-events:none}
+.mm-stack-intro-floor{position:absolute;left:0;right:0;bottom:0;border-top:3px solid #b9a17e;background:#ead9b2}
+.mm-stack-piece{position:absolute;display:block;object-fit:contain;transform-origin:50% 100%;will-change:transform}
+.mm-stack-piece-name{position:absolute;right:8px;max-width:34%;padding:3px 8px;border-radius:10px;background:#fffaf0cc;border:2px solid #cdb6dc;color:#402617;font:700 13px/1.1 Fredoka,sans-serif;text-align:center;transform:translateY(-50%);opacity:0;transition:opacity .25s}
+/* Tight phones: the compact mode also slims the number display and lets the keys get a little shorter, so the pictures keep their size. */
+#mayhem-content[data-mm-compact] .mm-input-pad .dc-display{height:36px;min-height:0;padding-top:0;padding-bottom:0;line-height:32px;font-size:24px}
+#mayhem-content[data-mm-compact] .mm-input-pad .dc-key{min-height:0}
+/* Stacked objects share one box and are drawn as an actual stack: smallest on top, biggest at the bottom, each as wide as the box allows. */
+.mm-stack-pieces{flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.mm-stack-pieces>div{flex:0 1 auto;width:100%}
+#mayhem-content .mm-content[data-mm-stage=question] .mm-stack-question .mm-stack-pieces img{height:auto;width:auto;max-width:100%;max-height:calc(var(--mm-obj-h,90px)/var(--mm-n,2) - 3px)}
