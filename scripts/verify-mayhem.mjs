@@ -47,4 +47,15 @@ while(missed.stage!=='over'){
 assert(Object.values(missed.scores).every(n=>n===0));
 console.log('PASS fully missed game auto-progresses through all Maker turns, guesses, animation and SDK-safe finale');
 
+{ // Podium: 3/2/1 by closeness (ties share the place), +2 bullseye within 1%, double in the finale, Maker never scores.
+ const base={...newMayhem(['m','a','b','c','d','e']),maker:'m',round:1,stage:'locked',q:{answer:100}};
+ const score=(guesses,extra={})=>scoreMayhem({...base,...extra,guesses},500).result.points;
+ assert.deepEqual(score({a:101,b:110,c:85,d:150,e:300}),{m:0,a:5,b:2,c:1,d:0,e:0},'closest 3 plus bullseye, second 2, third 1');
+ assert.deepEqual(score({a:120,b:80,c:130,d:50,e:1}),{m:0,a:3,b:3,c:1,d:0,e:0},'a tie shares first place and skips second');
+ assert.deepEqual(score({a:105,b:100.9,c:100.5}),{m:0,a:1,b:4,c:5,d:0,e:0},'any guess within 1% earns the bullseye, even when not closest');
+ assert.deepEqual(score({a:140,b:160},{round:13}),{m:0,a:6,b:4,c:0,d:0,e:0},'finale doubles podium points');
+ const r=scoreMayhem({...base,guesses:{a:101,b:110}},500).result.entries;assert(r.find(e=>e.id==='a').closest&&r.find(e=>e.id==='a').rank===1&&r.find(e=>e.id==='a').bullseye&&r.find(e=>e.id==='b').rank===2&&!r.find(e=>e.id==='b').closest);
+ console.log('PASS podium scoring: 3/2/1, ties, bullseye, finale double');
+}
+
 function strictValue(v,path="root"){assert(v!==undefined,"Firebase rejects undefined: "+path);if(v&&typeof v==="object")for(const [k,x]of Object.entries(v))strictValue(x,path+"."+k);}

@@ -13,6 +13,7 @@ export const MAYHEM_RULES = [
 export const MAYHEM_PICK_MS=30000, MAYHEM_SPIN_MS=5000, MAYHEM_SPIN_HOLD_MS=3000, MAYHEM_ANSWER_MS=60000;
 // Each spin runs MAYHEM_SPIN_MS; the finale's first result then holds for MAYHEM_SPIN_HOLD_MS (shown big) before the second spin starts.
 export const MAYHEM_SPIN_PERIOD_MS=MAYHEM_SPIN_MS+MAYHEM_SPIN_HOLD_MS, mayhemSpinStageMs=spins=>spins*MAYHEM_SPIN_MS+(spins-1)*MAYHEM_SPIN_HOLD_MS;
+export const MAYHEM_PODIUM=[3,2,1], MAYHEM_BULLSEYE=2;
 export const MAYHEM_BUFFER_MS=5000, MAYHEM_RULE_MS=5500, MAYHEM_READ_MS=5000;
 const copy=x=>structuredClone(x),shuffle=(xs,rng)=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const rule=id=>MAYHEM_RULES.find(r=>r.id===id);
@@ -92,9 +93,11 @@ export function scoreMayhem(s,now){
   const best=entries.at(-1)?.error,tolerance=Math.max(1e-9,s.q.answer*1e-12),points=Object.fromEntries(s.order.map(id=>[id,0])),scores={...s.scores},accuracy={...s.accuracy},judged={...s.judged};
   const closest=new Set(entries.filter(e=>Math.abs(e.error-best)<=tolerance).map(e=>e.id)),mult=mayhemLap(s)===3?2:1;
   for(const id of eligible){const entry=entries.find(e=>e.id===id),pct=entry?Math.max(0,100-Math.abs(entry.guess/s.q.answer-1)*100):0;
-    let n=closest.has(id)?(entry.error<=s.q.answer*.01+tolerance?5:3):0;
+    // Podium: the closest guess earns 3, second 2, third 1 (ties share the place), and any guess within 1% adds a +2 bullseye.
+    let n=0,rank=0,bullseye=false;
+    if(entry){rank=1+entries.filter(o=>o.error<entry.error-tolerance).length;bullseye=entry.error<=s.q.answer*.01+tolerance;n=(MAYHEM_PODIUM[rank-1]||0)+(bullseye?MAYHEM_BULLSEYE:0);}
     points[id]=n*mult;scores[id]=(scores[id]||0)+points[id];accuracy[id]=(accuracy[id]||0)+pct;judged[id]=(judged[id]||0)+1;
-    if(entry)Object.assign(entry,{accuracy:pct,closest:closest.has(id),points:points[id]});
+    if(entry)Object.assign(entry,{accuracy:pct,closest:closest.has(id),rank,bullseye,points:points[id]});
   }
   return {...stage(s,'reveal',now,MAYHEM_REVEAL_MS),scores,accuracy,judged,result:{entries,points,before:{scores:s.scores||{},accuracy:s.accuracy||{},judged:s.judged||{}}}};
 }
