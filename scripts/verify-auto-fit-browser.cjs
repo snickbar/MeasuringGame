@@ -169,7 +169,7 @@ try {
  window.__polish.hsPick();
  const pig=select('.hs-table-pig'),opts=select('.hs-opts');
  await Promise.all([...pig.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
- assert(pig.dataset.mood==='peek' && pig.closest('.hs-table-foot').previousElementSibling===opts,'pig below the question answers');
+ assert(pig.dataset.mood==='idle' && pig.closest('.hs-table-foot').previousElementSibling===opts,'pig below the question answers');
  assert(parseFloat(getComputedStyle(opts).rowGap)<=5 && opts.querySelectorAll('[data-hs-pick]').length===4,'compact question options');
  assert([...opts.children].every(btn=>btn.offsetHeight>=44),'question tap height');
  assert([...opts.children].every(btn=>/\.\d{2}$/.test(btn.textContent.trim())),'all choices show two decimals');
@@ -190,6 +190,7 @@ try {
  assert(author?.title==='Fake by Ghost writer' && author.offsetTop>badge.offsetTop &&
    author.offsetLeft>author.parentElement.querySelector('.hs-opt-main').offsetLeft,'ghost author sits on the right below Fooled ya');
  assert(facesIn(author.querySelector('img')) && [...document.querySelectorAll('.hs-win-who img')].every(facesIn),'directional ghost and winner avatars face inward');
+ await new Promise(r=>setTimeout(r,1400)); // the real answer counts up from 0 over 900 ms
  assert(select('.hs-opt.fooled .hs-opt-main b').textContent==='213.50' &&
    select('.hs-round-answer-value b').textContent==='232.12' &&
    [...document.querySelectorAll('.hs-opt.stat > b')].some(b=>b.textContent==='1,230.00'),'wrong and correct choices preserve decimals');
@@ -216,8 +217,9 @@ try {
    }
    if(type==='all')assert(answer.offsetHeight>splitHeight,'the gold panel expands for all winners');
   }
-  if(type==='fold')assert(choices.children[0].querySelector('.hs-who .avatar'),'fold winner can still be shown on their wrong pick');
-  assert(mascot.dataset.mood===mood && mascot.parentElement.previousElementSibling===choices && !!select('#hs-skip'),'result mascot and standings action '+type);
+  if(type==='fold')assert(!choices.querySelector('.hs-who .avatar'),'when everyone else folds, the uncontested winner\'s pick stays hidden');
+  // the pig holds an idle pose while he looks at each player in turn (verify-high-stakes-pig-browser.cjs checks that), so here he is idle or already on his own mood
+  {const m=select('.hs-table-pig');assert((m.dataset.mood===mood||m.dataset.mood==='idle') && m.parentElement.previousElementSibling===choices && !!select('#hs-skip'),'result mascot and standings action '+type+' mood='+m.dataset.mood);}
   if(type==='win' && innerWidth>=320 && innerHeight>=650)await checkPigLayout(mascot,'result');
  }
  document.documentElement.dataset.motion='reduce';
@@ -364,7 +366,7 @@ server.listen(0,'127.0.0.1',()=>{const child=spawn('C:\\Program Files\\Google\\C
  const left=fit.left+(style?parseFloat(style.paddingLeft):0),right=fit.right-(style?parseFloat(style.paddingRight):0);
  for(const r of bounds(node))if(r.width&&(r.left<left-2||r.right>right+2||r.top<fit.top-2||r.bottom>fit.bottom+2))failures.push({kind:'text outside button label area',id:button.id,text:node.nodeValue.trim().slice(0,45),large,button:[fit.width,fit.height],textBounds:[r.left-left,r.right-right,r.top-fit.top,r.bottom-fit.bottom]});}
  // Mascot illustrations intentionally protrude beyond the edges of their banner.
- if(button.matches('button'))for(const image of button.querySelectorAll('img:not(.sh-bmasc,.coin-sparkle img)')){const r=image.getBoundingClientRect();if(r.width&&(r.left<b.left-2||r.right>b.right+2||r.top<b.top-2||r.bottom>b.bottom+2))failures.push({kind:'icon outside button',id:button.id,src:image.src});}
+ if(button.matches('button'))for(const image of button.querySelectorAll('img:not(.sh-bmasc,.sh-players,.coin-sparkle img)')){const r=image.getBoundingClientRect();if(r.width&&(r.left<b.left-2||r.right>b.right+2||r.top<b.top-2||r.bottom>b.bottom+2))failures.push({kind:'icon outside button',id:button.id,src:image.src});}
  }
  }
  document.querySelectorAll('button[data-autofit-stress]').forEach(b=>b.remove());

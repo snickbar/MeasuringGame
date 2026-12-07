@@ -1204,7 +1204,7 @@ if (location.protocol === "file:") {
   }
   .hs-coin { position: fixed; z-index: 100000; width: 26px; height: 26px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
   /* The opening deal: a big pot of chips in the middle that empties into the player cards. */
-  .hs-deal-pot { position: relative; width: clamp(142px, 24dvh, 210px); aspect-ratio: 1; margin: 6px auto 8px; box-sizing: border-box; border: 4px solid #4a2c12; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #fff3b0, #f7c948 58%, #e0a520); box-shadow: 0 5px 0 rgba(74,44,18,.5), inset 0 0 22px rgba(255,255,255,.6); }
+  .hs-deal-pot { position: relative; width: clamp(142px, 22.5dvh, 210px); aspect-ratio: 1; margin: 6px auto 8px; box-sizing: border-box; border: 4px solid #4a2c12; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #fff3b0, #f7c948 58%, #e0a520); box-shadow: 0 5px 0 rgba(74,44,18,.5), inset 0 0 22px rgba(255,255,255,.6); }
   .hs-deal-stack { position: absolute; z-index: 2; top: 5%; left: 50%; width: 46%; height: auto; translate: -50% 0; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
   .hs-pile-chip { position: absolute; z-index: 1; width: 17%; height: auto; translate: -50% -50%; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); transition: opacity .25s ease, transform .3s ease; }
   .hs-pile-chip.gone { opacity: 0; transform: rotate(var(--r, 0deg)) scale(.2); }
