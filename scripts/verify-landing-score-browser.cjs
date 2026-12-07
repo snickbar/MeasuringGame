@@ -13,7 +13,7 @@ const summaryListEl=document.querySelector('#summary-list'),nextRoundBtn=documen
 const currentPlayers={a:{name:'You',avatar:'a',team:'Red',score:20},b:{name:'Teammate',avatar:'b',team:'Red',score:20},c:{name:'Other team',avatar:'c',team:'Blue',score:18}};
 const avatarHtml=()=>'<span style="font-size:28px">🐙</span>',recordRoundStats=()=>{},setRoundWinner=()=>{},isHost=true;
 const nowMs=()=>time,isHlSettings=()=>false,currentSettings={totalRounds:5};
-const escapeHtml=s=>String(s);
+const escapeHtml=s=>String(s),nameHtml=(p,fallback='')=>escapeHtml((p&&p.name)||fallback),zeroPointNote=()=>'';
 const roundScoreReveal=createRoundScoreReveal({now:()=>time,request:f=>(queued=f,1),cancel:()=>queued=null,reduced:()=>reduce,visible:()=>shown});
 const advance=t=>{time=t;const f=queued;queued=null;f?.()};
 let roomState={settings:{mode:'classic'}};
