@@ -21504,15 +21504,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ];
   // The screen you leave slides off and fades while the new one slides in from the side the finger moved toward. Web Animations on the
   // screens' children (not the Back button, which is position:fixed): nothing is left on the elements afterwards, so the Solo screen's own
-  // enter animation cannot start again. The page is clipped sideways only while it runs, because a slide past the screen edge made the
-  // phone widen the page and stretched the toolbar.
+  // enter animation cannot start again. The two screens are clipped sideways only while it runs (overflow-x:clip, which does not turn them into
+  // scroll boxes, so sticky headers stay put), because a slide past the edge made the phone widen the page and stretched the toolbar.
   function menuSwipeSlide(from, to, sign) {
-    const kids = (el) => [...el.children].filter((c) => !c.classList.contains("screen-back-btn") && c.animate), root = document.documentElement, D = 84;
-    root.classList.add("menu-swiping");
+    const kids = (el) => [...el.children].filter((c) => !c.classList.contains("screen-back-btn") && c.animate), D = 84;
+    [from, to].forEach((el) => { el.style.overflowX = "clip"; });
     kids(to).forEach((c) => c.animate([{ opacity: 0, transform: `translateX(${sign * D}px)` }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" }));
     const out = kids(from).map((c) => c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-sign * D * 0.7}px)` }], { duration: 150, easing: "ease-in", fill: "forwards" }));
     setTimeout(() => out.forEach((a) => a.cancel()), 260);
-    setTimeout(() => root.classList.remove("menu-swiping"), 400);
+    setTimeout(() => [from, to].forEach((el) => { el.style.overflowX = ""; }), 400);
   }
   let menuSwipe = null;
   document.addEventListener("touchstart", (e) => {
