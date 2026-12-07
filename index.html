@@ -13990,6 +13990,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const today = dailyDateStr();
     return (st.last === today || st.last === dailyShiftDate(today, -1)) ? (st.count || 0) : 0;
   }
+  // The streak you lost: its number is still saved after a missed day, so watching an ad can carry it on (the next Daily then makes it one longer).
+  function dailyBrokenStreak() {
+    const st = myProfile.dailyStreak;
+    return st && st.last && dailyStreakNow() === 0 ? (st.count | 0) : 0;
+  }
+  // Pretend you played yesterday: shown at once, the save goes out in the background (and only goes through if the streak is still broken).
+  function dailyRestoreStreak() {
+    const st = myProfile.dailyStreak, yesterday = dailyShiftDate(dailyDateStr(), -1);
+    if (!st || dailyBrokenStreak() <= 0) return;
+    myProfile = { ...myProfile, dailyStreak: { ...st, last: yesterday } };
+    void runTransaction(ref(db, `profiles/${deviceId}/dailyStreak`), (cur) => {
+      if (!cur || !cur.last || cur.last === yesterday || cur.last === dailyDateStr()) return;
+      return { ...cur, last: yesterday };
+    }).catch(() => {});
+  }
   function dailyPlayedToday() {
     const d = myProfile.daily;
     return !!(d && d.date === dailyDateStr() && d.done);
@@ -14062,7 +14077,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pct = next ? Math.round(((streak - prev) / (next - prev)) * 100) : 100;
     const left = next ? next - streak : 0;
     const line = streak === 0 ? "Play today to light your flame." : next ? `${left} more day${left === 1 ? "" : "s"} for +${DAILY_STREAK_BONUS[next]} coins` : "Legend! You've reached every bonus.";
-    return `<div class="dc-card dc-streak t${tier}${pop ? " pop" : ""}"><div class="dc-streak-top"><span class="dc-flame"><img src="icons/reactions/fire.webp" alt="" draggable="false"></span><span class="dc-streak-txt"><b>${streak > 0 ? streak : "Start a streak"}</b>${streak > 0 ? `<span>day streak</span>` : ""}</span></div><div class="dc-streak-bar" aria-hidden="true"><i style="width:${streak > 0 ? Math.max(pct, 6) : 0}%"></i></div><div class="dc-note">${line}</div>${note || ""}</div>`;
+    return `<div class="dc-card dc-streak t${tier}${pop ? " pop" : ""}"><div class="dc-streak-top"><span class="dc-flame"><img src="icons/reactions/fire.webp" alt="" draggable="false"></span><span class="dc-streak-txt"><b${streak > 0 ? "" : ' class="dc-new"'}>${streak > 0 ? streak : "Start a new streak"}</b>${streak > 0 ? `<span>day streak</span>` : ""}</span></div>${streak === 0 && dailyBrokenStreak() > 0 ? `<button type="button" class="dc-restore" id="dc-restore"><img src="icons/howto-tv.webp" alt="" draggable="false"><span>or watch an ad to continue your previous one</span></button>` : `<div class="dc-streak-bar" aria-hidden="true"><i style="width:${streak > 0 ? Math.max(pct, 6) : 0}%"></i></div>`}<div class="dc-note">${line}</div>${note || ""}</div>`;
   }
   // Streak calendar: a paper month where each day you played gets a green marker check and each missed day a red X
   // (days before your first Daily stay blank). A gold medal marks a perfect day, a flame + number marks a day that hit a streak bonus.
@@ -14442,6 +14457,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const b = e.target.closest("button");
     if (!b || !daily) return;
     if (b.id === "dc-start") { daily.phase = "question"; renderDaily(); return; }
+    if (b.id === "dc-restore") {
+      b.disabled = true;
+      if (!(await showFakeAd())) { b.disabled = false; return; }
+      dailyRestoreStreak();
+      showAchToast(`Streak back: ${dailyStreakNow()} days!`);
+      if (daily && dailyScreenEl.classList.contains("active")) renderDaily(true);
+      return;
+    }
     if (b.id === "dc-replay" && DAILY_PLAYTEST_REPLAY && daily.phase === "complete" && daily.date === dailyDateStr()) {
       const { date, questions, guesses: officialGuesses } = daily;
       daily = { date, questions, officialGuesses, guesses: [], input: "", phase: "question", replay: true };
