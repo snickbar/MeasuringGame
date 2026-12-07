@@ -7,8 +7,9 @@
 .dc-streak-txt b{font:800 34px/1 'Fredoka',sans-serif;color:#5b3a26}
 .dc-streak-txt b.dc-new{font-size:26px;line-height:1.1}
 .dc-streak-txt span{font:700 16px/1 'Fredoka',sans-serif;color:#8a6a4a}
-.dc-restore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:2px solid #d2a862;border-radius:18px;background:linear-gradient(#fff3d3,#f5d89a);box-shadow:0 3px 0 #c39448;color:#5b3a26;font:700 16px/1.15 'Fredoka',sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
-.dc-restore img{flex:none;width:30px;height:30px;object-fit:contain}
+.dc-restore{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;border:2px solid #d2a862;border-radius:16px;background:linear-gradient(#fff3d3,#f5d89a);box-shadow:0 2px 0 #c39448;color:#5b3a26;font:700 15px/1.15 'Fredoka',sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
+.dc-restore span{text-wrap:balance}
+.dc-restore img{flex:none;width:26px;height:26px;object-fit:contain}
 .dc-restore:active:not(:disabled){filter:brightness(1.08)}
 .dc-restore:disabled{filter:grayscale(.3) opacity(.7);cursor:default}
 .dc-streak-bar{height:10px;border-radius:6px;background:#eadbc0;overflow:hidden}
