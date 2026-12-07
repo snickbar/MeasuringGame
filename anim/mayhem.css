@@ -382,7 +382,7 @@
 .mm-player.player-frame-host::before,.mm-mini.player-frame-host::before{content:"";position:absolute;inset:calc(var(--player-frame-edge) * .35);z-index:-1;border-radius:9px;background:var(--mm-card-bg);pointer-events:none}
 
 /* Continue stays pinned above the reaction bar while the long result list scrolls behind it */
-.mm-content>.mm-confirm{position:sticky;bottom:calc(var(--bottom-bar-h,58px) + 8px);z-index:6;filter:drop-shadow(0 4px 6px #3b1f5a30)}
+.mm-content:is([data-mm-stage=reveal],[data-mm-stage=summary])>.mm-confirm{position:sticky;bottom:calc(var(--bottom-bar-h,58px) + 8px);z-index:6;filter:drop-shadow(0 4px 6px #3b1f5a30)}
 /* Rank movement under each player's points */
 .mm-score .mm-move{font:700 14px/1 Fredoka,sans-serif;font-style:normal;margin-top:1px}
 .mm-score .mm-move.up{color:#2f8f3a}
@@ -394,7 +394,7 @@
 .mm-prompt.mm-has-rules{margin-bottom:12px}
 .mm-prompt>.mm-rule-chips{position:absolute;left:8px;right:8px;bottom:0;transform:translateY(55%);z-index:3;flex-wrap:nowrap;pointer-events:none}
 .mm-prompt>.mm-rule-chips .mm-rule-chip{background:#fffaf0;box-shadow:0 2px 0 color-mix(in srgb,var(--rule-color,#a37bd8) 60%,#34204b);white-space:nowrap}
-.mm-content>.mm-confirm:disabled{opacity:1;filter:grayscale(.55) brightness(.94) drop-shadow(0 4px 6px #3b1f5a30)}
+.mm-content:is([data-mm-stage=reveal],[data-mm-stage=summary])>.mm-confirm:disabled{opacity:1;filter:grayscale(.55) brightness(.94) drop-shadow(0 4px 6px #3b1f5a30)}
 /* Text stops above the pill so it never covers the question */
 .mm-prompt.mm-has-rules{padding-bottom:22px!important}
 
@@ -440,19 +440,26 @@
 .mm-mini[data-pc].player-frame-host{box-shadow:none}
 
 /* The chameleon is bigger on the screens that have room and stands right on the box below (feet touching it, a little overlap), with no empty bands above or below him. */
-#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:84px;margin-top:-8px;margin-bottom:-13px;position:relative;z-index:3}
-#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:92px;height:108px;margin-bottom:-2px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make][data-mm-waiting=true],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:84px;margin-top:-8px;margin-bottom:-13px;position:relative;z-index:3}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make][data-mm-waiting=true],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:92px;height:108px;margin-bottom:-2px}
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-row{min-height:104px}
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:104px;height:122px}
 @media(max-height:780px){
-#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:70px;margin-top:-6px;margin-bottom:-11px}
-#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:74px;height:87px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make][data-mm-waiting=true],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:70px;margin-top:-6px;margin-bottom:-11px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make][data-mm-waiting=true],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:74px;height:87px}
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-row{min-height:82px}
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:82px;height:96px}
 }
 @media(max-height:660px){
-#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:54px}
-#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:58px;height:68px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make][data-mm-waiting=true],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-row{min-height:54px}
+#mayhem-content .mm-content:is([data-mm-stage=intro],[data-mm-stage=rule],[data-mm-stage=make][data-mm-waiting=true],[data-mm-stage=spin],[data-mm-stage=preview],[data-mm-stage=locked],[data-mm-stage=chance],[data-mm-stage=summary]) .mm-time-mascot{width:58px;height:68px}
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-row{min-height:64px}
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:66px;height:77px}
 }
+
+/* Maker's pick screen: the category pill hangs over the bottom edge of the Maker's card */
+.mm-pick-tag{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:-23px;pointer-events:none}
+.mm-content[data-mm-stage=make] .mm-player:has(+ .mm-pick-tag){padding-bottom:24px}
+.mm-pick-tag .mm-family{margin:0;box-shadow:0 3px 0 #2a1740;font-size:19px}
+.mm-pick-tag .mm-rule-chips{position:static;transform:none}
+.mm-rule-line{min-height:0}

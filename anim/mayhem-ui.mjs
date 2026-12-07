@@ -15,7 +15,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   let signature='',selected=[],input='',busy=false,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='',arrivedRound='',arrivedStage='',seatRound='',seatsIn=new Set();
   const paintChameleon=createMayhemChameleon();
   const feedback=createMayhemFeedback(sound);
-  let flairKey='',flairTimer=0;
+  let flairKey='',flairTimer=0,tintTimer=0;
   let stopAnimation=null,retryAt=0,retries=0,errorText='',preloaded='';
   const card=(p,label,cls)=>mayhemPlayerCard(p,label,{avatar,frame,flair},cls);
   const encounterKey=(room,round)=>`${room.gameId}_mayhem_facts_${round}`.replace(/[.#$\[\]/]/g,'_');
@@ -57,7 +57,9 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     if(s.stage==='spin')return `<div class="mm-paper mm-opening mm-spinning-paper">${wheel(s,true)}<h3>${mayhemLap(s)===3?'Two spins. One grand finale.':'Give the wheel a whirl!'}</h3></div>`;
     if(me!==s.maker)return waiting(s,room);
     const r=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id));
-    return `<p class="mm-rule-line">${r.length?esc(r.map(x=>x.text).join(' ')):'Pick two objects. Make it silly—or make it tricky!'}</p>${s.family?`<b class="mm-family">${esc(s.family)}</b>`:''}<div class="mm-deal">${s.cards.map((id,i)=>`<button type="button" class="mm-object-box" data-mm-select="${esc(id)}" aria-pressed="false">${s.groups?`<small>${(s.rules||[]).includes('odd')?(s.groups[0].includes(id)?'Small':'Big'):(s.groups[0].includes(id)?'Group A':'Group B')}</small>`:''}${img(id)}<b>${esc(object(id)?.name)}</b><span class="mm-check">✓</span></button>`).join('')}</div><p class="mm-pick-summary" aria-live="polite"></p><button class="mm-confirm" type="button" data-mm-confirm disabled></button>`;
+    // The category (and any twist) hangs over the bottom edge of the Maker's card; the plain family rule needs no sentence of its own.
+    const twists=r.filter(x=>x.id!=='family'),tag=`${s.family?`<b class="mm-family">${esc(s.family)}</b>`:''}${ruleChips({rules:twists.map(x=>x.id)})}`;
+    return `${tag?`<div class="mm-pick-tag">${tag}</div>`:''}${twists.length?`<p class="mm-rule-line">${esc(twists.map(x=>x.text).join(' '))}</p>`:''}<div class="mm-deal">${s.cards.map((id,i)=>`<button type="button" class="mm-object-box" data-mm-select="${esc(id)}" aria-pressed="false">${s.groups?`<small>${(s.rules||[]).includes('odd')?(s.groups[0].includes(id)?'Small':'Big'):(s.groups[0].includes(id)?'Group A':'Group B')}</small>`:''}${img(id)}<b>${esc(object(id)?.name)}</b><span class="mm-check">✓</span></button>`).join('')}</div><p class="mm-pick-summary" aria-live="polite"></p><button class="mm-confirm" type="button" data-mm-confirm disabled></button>`;
   }
   // The "waiting" board for the Maker (sitting out) and for guessers who already locked in: a sticker title, one seat per guesser that pops (with a check) when their guess lands, and a progress pill.
   function waitBoard(s,room,me,maker){
@@ -175,7 +177,21 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     flairTimer=setTimeout(()=>{if(!visible()||context().room?.paused)return;for(const e of s.result.entries.filter(x=>x.closest)){const el=element.querySelector(`.mm-winning-answer[data-mm-answer="${CSS.escape(e.id)}"] .mm-player`);if(el?.isConnected)winnerFlair(el,room.players[e.id]);}},Math.max(0,delay));
   }
   function stopTimer(){clearInterval(timer);timer=null;}
-  function tint(s){const canvas=element.querySelector('canvas.mm-chameleon');if(!canvas)return;const colors=(s.rules?.length?s.rules:['family']).map(id=>MAYHEM_RULES.find(r=>r.id===id).color);void paintChameleon(canvas,colors,reduced(),()=>visible()&&!context().room?.paused&&canvas.getBoundingClientRect().width>0);}
+  // The chameleon only takes on the wheel's colour once the wheel has landed (the first colour after the first spin, both after the second).
+  function tintColors(s){
+    const all=(s.rules?.length?s.rules:['family']).map(id=>MAYHEM_RULES.find(r=>r.id===id).color);
+    if(s.stage!=='spin'||!s.rules?.length)return all;
+    const age=Math.max(0,now()-s.startedAt),twin=s.rules.length===2;
+    if(twin&&age>=MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS)return all;
+    return age>=MAYHEM_SPIN_MS?[all[0]]:null;
+  }
+  function tint(s){
+    clearTimeout(tintTimer);let canvas=element.querySelector('canvas.mm-chameleon');if(!canvas)return;
+    if(canvas.dataset.renderer){const fresh=canvas.cloneNode(false);fresh.removeAttribute('data-renderer');canvas.replaceWith(fresh);canvas=fresh;}   // a painted canvas has given up its drawing context
+    void paintChameleon(canvas,tintColors(s),reduced(),()=>visible()&&!context().room?.paused&&canvas.getBoundingClientRect().width>0);
+    if(s.stage==='spin'&&s.rules?.length){const age=Math.max(0,now()-s.startedAt),marks=[MAYHEM_SPIN_MS,MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS].slice(0,s.rules.length).filter(m=>m>age);
+      if(marks.length)tintTimer=setTimeout(()=>{const cur=context().room?.mayhem;if(cur&&cur.stage==='spin'&&cur.startedAt===s.startedAt)tint(cur);},marks[0]-age+30);}
+  }
   function hash(str){let h=0;for(const c of str)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h;}
-  return {refresh,advance,stop:()=>{clearTimeout(flairTimer);flairKey='';stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';},encounterKey};
+  return {refresh,advance,stop:()=>{clearTimeout(flairTimer);clearTimeout(tintTimer);flairKey='';stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';},encounterKey};
 }

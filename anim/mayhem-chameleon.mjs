@@ -41,21 +41,29 @@ function eyelid(ctx,x,y,rx,ry,angle,close,rgb){
  const grad=ctx.createLinearGradient(0,-ry,0,ry);grad.addColorStop(0,`rgb(${rgb.map(v=>Math.min(255,v*1.3)).join(',')})`);grad.addColorStop(1,`rgb(${rgb.map(v=>v*.8).join(',')})`);ctx.fillStyle=grad;const lidY=-ry+(ry*2+4)*close;ctx.beginPath();ctx.moveTo(-rx-2,-ry-2);ctx.lineTo(rx+2,-ry-2);ctx.lineTo(rx+2,lidY);ctx.quadraticCurveTo(0,lidY+ry*.25,-rx-2,lidY);ctx.closePath();ctx.fill();
  if(close>.45){const lineY=Math.min(ry*.1,lidY);ctx.strokeStyle='#513215';ctx.lineWidth=2.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-rx*.8,lineY);ctx.quadraticCurveTo(0,lineY+ry*.3,rx*.8,lineY);ctx.stroke();}ctx.restore();
 }
+export const MAYHEM_CHAMELEON_FADE_MS=650;
+const hexRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+// The chameleon remembers the colour it is wearing, so a repaint on a new canvas carries on from it and a new colour fades in over the old one.
 export function createMayhemChameleon(){
- let generation=0,raf=0,reactionAt=-Infinity,release=null;
+ let generation=0,raf=0,reactionAt=-Infinity,release=null,from=null,to=[hexRgb('#9fc959')],fadeAt=-Infinity;
  const stop=()=>{generation++;cancelAnimationFrame(raf);release?.();release=null;};
+ const pair=list=>[list[0],list[1]||list[0]];
+ const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+ const palette=at=>{const k=Math.max(0,Math.min(1,(at-fadeAt)/MAYHEM_CHAMELEON_FADE_MS)),e=k*k*(3-2*k),a=pair(from||to),b=pair(to);return {k,rgbs:[mix(a[0],b[0],e),mix(a[1],b[1],e)]};};
  async function paint(canvas,colors,reduced,active=()=>true){
   stop();const token=generation,base=await baseArt();if(!base||token!==generation||!canvas.isConnected)return;
-  const pixels=new Uint8ClampedArray(base.data.data),rgbs=colors.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
-  for(const i of base.indices){const rgb=rgbs[rgbs.length>1&&(Math.floor((i/4%350)/21)+Math.floor(i/4/350/21))%2?1:0],light=(base.data.data[i]+base.data.data[i+1]+base.data.data[i+2])/420;for(let c=0;c<3;c++)pixels[i+c]=Math.min(255,rgb[c]*light);}
-  const texture=document.createElement('canvas');texture.width=350;texture.height=410;const tx=texture.getContext('2d'),frame=new ImageData(pixels,350,410),render=meshRenderer(canvas);let last=-Infinity;
+  if(colors){const next=colors.map(hexRgb);if(JSON.stringify(next)!==JSON.stringify(to)){from=reduced?null:palette(performance.now()).rgbs;to=next;fadeAt=performance.now();}}
+  const pixels=new Uint8ClampedArray(base.data.data);
+  const recolor=rgbs=>{for(const i of base.indices){const rgb=rgbs[(Math.floor((i/4%350)/21)+Math.floor(i/4/350/21))%2?1:0],light=(base.data.data[i]+base.data.data[i+1]+base.data.data[i+2])/420;for(let c=0;c<3;c++)pixels[i+c]=Math.min(255,rgb[c]*light);}};
+  const texture=document.createElement('canvas');texture.width=350;texture.height=410;const tx=texture.getContext('2d'),frame=new ImageData(pixels,350,410),render=meshRenderer(canvas);let last=-Infinity,settled=false;
   release=render.dispose;
   function draw(at){
    if(token!==generation||!canvas.isConnected)return;
    if(at-last<1000/24){raf=requestAnimationFrame(draw);return;}last=at;
-   const on=active(),p=reduced||!on?{head:0,arm:0,tail:0,hop:0,blink:0,wink:0}:mayhemChameleonPose(at/1000,(at-reactionAt)/1000);
-   tx.putImageData(frame,0,0);eyelid(tx,96,146,19,25,.36,p.blink,rgbs[0]);eyelid(tx,169,162,30,29,.2,Math.max(p.blink,p.wink),rgbs[0]);render(texture,p);
-   if(!reduced&&on)raf=requestAnimationFrame(draw);
+   const on=active(),p=reduced||!on?{head:0,arm:0,tail:0,hop:0,blink:0,wink:0}:mayhemChameleonPose(at/1000,(at-reactionAt)/1000),pal=palette(performance.now());
+   if(!settled){recolor(pal.rgbs);settled=pal.k>=1||reduced;}
+   tx.putImageData(frame,0,0);eyelid(tx,96,146,19,25,.36,p.blink,pal.rgbs[0]);eyelid(tx,169,162,30,29,.2,Math.max(p.blink,p.wink),pal.rgbs[0]);render(texture,p);
+   if(!reduced&&(on||!settled))raf=requestAnimationFrame(draw);
   }
   draw(performance.now());
  }
