@@ -10810,9 +10810,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return (measure.subject || [article, obj.name].filter(Boolean).join(" ")) + note;
     };
     const scale = opts.scale || 1, many = targets.length > 1;
-    const size = scale === 1 ? "" : scale < 1 ? ` at ${scale === .5 ? "half" : "quarter"} size` : ` at ${scale}× size`;
+    const size = scale === 1 ? "" : ` at ${scale}× size`;
+    const unitScale = opts.unitScale || 1, unitSize = unitScale === 1 ? "" : unitScale === .5 ? "half-size " : "quarter-size ";
     const names = targets.map(subjectOf), list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
-    const lead = `How many ${unit.plural}${unitNote} ${unitType.adjective}`;
+    const lead = `How many ${unitSize}${unit.plural}${unitNote} ${unitType.adjective}`;
     if (opts.mystery) return `${lead} is the mystery object${size}?`;
     if (many) return `${lead} is the combined ${targetType.noun} of ${list}${size ? "," + size.replace(" at", " each at") : ""}?`;
     return `${lead} is the ${targetType.noun} of ${list}${size}?`;

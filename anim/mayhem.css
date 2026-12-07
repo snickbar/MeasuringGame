@@ -467,3 +467,27 @@
 /* Podium: second and third place (and any bullseye) show their points on the small answer card. */
 .mm-mini-pts{position:absolute;top:-9px;right:-6px;z-index:6;padding:1px 7px;border:2px solid #6b4a8f;border-radius:999px;background:linear-gradient(#fffdf6,#ffe39a);box-shadow:0 2px 0 #6b4a8f;color:#4a2a63;font:700 14px/1.2 Fredoka,sans-serif;font-style:normal;transform:rotate(6deg);animation:mm-points-slam .5s cubic-bezier(.2,.9,.3,1.4) var(--points-delay,0ms) both}
 @media(prefers-reduced-motion:reduce){.mm-mini-pts{animation:none}}
+
+/* Size Ray looks. Shrink: the picture stays whole, only its bottom part is lit (half for ½, a quarter for ¼) and the rest is dimmed.
+   Grow: the picture pulses with a ripple, once for 2× and twice for 4×, then rests. */
+.mm-ray-pic{position:relative;display:grid;width:100%;justify-items:center;align-items:center}
+.mm-ray-pic>img{grid-area:1/1}
+.mm-ray-dim{filter:grayscale(1) brightness(1.15);opacity:.28}
+.mm-ray-pic[data-n="2"] .mm-ray-lit{clip-path:inset(50% 0 0 0)}
+.mm-ray-pic[data-n="4"] .mm-ray-lit{clip-path:inset(75% 0 0 0)}
+.mm-ray-pic[data-ray=grow]>img{transform-origin:50% 100%;animation:mm-ray-pulse1 2.6s ease-in-out infinite}
+.mm-ray-pic[data-ray=grow]::before,.mm-ray-pic[data-ray=grow]::after{content:"";position:absolute;inset:-4% 6%;border:3px solid #edc758;border-radius:50%;opacity:0;pointer-events:none;animation:mm-ray-ring1 2.6s ease-out infinite}
+.mm-ray-pic[data-ray=grow]::after{display:none}
+.mm-ray-pic[data-ray=grow][data-n="4"]>img{animation-name:mm-ray-pulse2}
+.mm-ray-pic[data-ray=grow][data-n="4"]::before{animation-name:mm-ray-ring2}
+.mm-ray-pic[data-ray=grow][data-n="4"]::after{display:block;animation-name:mm-ray-ring2b}
+@keyframes mm-ray-pulse1{0%,30%,100%{transform:scale(1)}15%{transform:scale(1.08)}}
+@keyframes mm-ray-ring1{0%{opacity:.85;transform:scale(.6)}30%,100%{opacity:0;transform:scale(1.15)}}
+@keyframes mm-ray-pulse2{0%,50%,100%{transform:scale(1)}12%,38%{transform:scale(1.08)}25%{transform:scale(1)}}
+@keyframes mm-ray-ring2{0%{opacity:.85;transform:scale(.6)}25%,100%{opacity:0;transform:scale(1.15)}}
+@keyframes mm-ray-ring2b{0%,25%{opacity:0;transform:scale(.6)}25.1%{opacity:.85}50%,100%{opacity:0;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.mm-ray-pic[data-ray=grow]>img,.mm-ray-pic[data-ray=grow]::before,.mm-ray-pic[data-ray=grow]::after{animation:none}}
+
+/* High / Low: a guess on the wrong side is out and says why. */
+.mm-mini-out{position:absolute;left:50%;bottom:-9px;z-index:6;padding:0 7px;border-radius:999px;background:#6b4a8f;color:#fff;font:700 11px/1.5 Fredoka,sans-serif;font-style:normal;white-space:nowrap;transform:translateX(-50%)}
+.mm-mini:has(.mm-mini-out)>strong,.mm-mini:has(.mm-mini-out)>.avatar{opacity:.55}

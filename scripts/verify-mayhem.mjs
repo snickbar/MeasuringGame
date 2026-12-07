@@ -26,10 +26,10 @@ for(const count of [3,5,10]){
  console.log('PASS '+count+' players: equal Maker turns, all guesses, 5s buffers, animated reveal, no Second Chance, no Maker points, double finale, complete history');
 }
 for(const r of MAYHEM_RULES){
- let s={...newMayhem(['a','b','c']),round:3,rules:[r.id],scale:r.id==='shrink'?.25:r.id==='grow'?4:1,stage:'make',cards:pool.slice(0,6).map(o=>o.id),maker:'a'};
+ let s={...newMayhem(['a','b','c']),round:3,rules:[r.id],ray:r.id==='size'?{kind:'shrink',factor:4}:null,hl:r.id==='highlow'?'low':null,stage:'make',cards:pool.slice(0,6).map(o=>o.id),maker:'a'};
  for(let i=0;i<20;i++){s=dealMayhem({...s,stage:'summary',round:2},pool,families,100,rng);if(s.rules[0]===r.id)break;}
- s={...s,rules:[r.id],scale:r.id==='shrink'?.25:r.id==='grow'?4:1};const picks=automaticMayhemSelection(s,rng),q=mayhemQuestion(s,picks,pool);assert(validMayhemSelection(s,picks));assert(Math.abs(q.answer*q.unitMM-q.targetMM.reduce((n,v)=>n+v,0))<1e-7);
- if(['double','triple'].includes(r.id))assert.equal(q.targetIds.length,2);if(r.id==='mystery')assert(q.hiddenId);if(s.groups)assert(!validMayhemSelection(s,s.groups[0].slice(0,2)));
+ s={...s,rules:[r.id],ray:r.id==='size'?{kind:'shrink',factor:4}:null,hl:r.id==='highlow'?'low':null};const picks=automaticMayhemSelection(s,rng),q=mayhemQuestion(s,picks,pool);assert(validMayhemSelection(s,picks));assert(Math.abs(q.answer*q.unitMM-q.targetMM.reduce((n,v)=>n+v,0))<1e-7);
+ if(['double','triple'].includes(r.id))assert.equal(q.targetIds.length,2);if(r.id==='mystery')assert(q.hiddenId);if(r.id==='size'){assert.equal(q.unitScale,.25);assert(q.answer>=4,'a shrunk unit always makes the answer bigger');}if(r.id==='highlow')assert.equal(q.hl,'low');if(s.groups)assert(!validMayhemSelection(s,s.groups[0].slice(0,2)));
 }
 let s=dealMayhem(newMayhem(['a','b','c']),pool,families,100,rng),room={phase:'mayhem',gameId:'race',players:{a:{isHost:true,connected:true},b:{},c:{}},mayhem:s};
 const next=mayhemAdvance(s,pool,families,s.endsAt,{rng}),stored=present(normalize(room,()=>1));assert(commitMayhem(stored,room,next,'a'),'Firebase empty maps and key order must compare by meaning');assert.equal(commitMayhem({...stored,paused:true},room,next,'a'),undefined);assert.equal(commitMayhem(stored,room,next,'b'),undefined);assert.equal(commitMayhem({...stored,gameId:'new'},room,next,'a'),undefined);
@@ -56,6 +56,19 @@ console.log('PASS fully missed game auto-progresses through all Maker turns, gue
  assert.deepEqual(score({a:140,b:160},{round:13}),{m:0,a:6,b:4,c:0,d:0,e:0},'finale doubles podium points');
  const r=scoreMayhem({...base,guesses:{a:101,b:110}},500).result.entries;assert(r.find(e=>e.id==='a').closest&&r.find(e=>e.id==='a').rank===1&&r.find(e=>e.id==='a').bullseye&&r.find(e=>e.id==='b').rank===2&&!r.find(e=>e.id==='b').closest);
  console.log('PASS podium scoring: 3/2/1, ties, bullseye, finale double');
+}
+
+{ // Size Ray never lets the answer drop under 1, whichever two objects are picked; High / Low drops guesses on the wrong side.
+ const sz=(kind,factor)=>({...newMayhem(['a','b','c']),round:3,rules:['size'],ray:{kind,factor},stage:'make',cards:pool.slice(0,6).map(o=>o.id),maker:'a'});
+ for(const kind of ['shrink','grow'])for(const factor of [2,4])for(let i=0;i<pool.length-1;i++){const pair=['o'+i,'o'+(i+1)],q=mayhemQuestion({...sz(kind,factor),cards:pair},pair,pool);
+  assert(q.answer>=2*(pool[i+1].mm/pool[i].mm)-1e-9&&q.answer>=2-1e-9,'Size Ray always makes the answer bigger, never under 1');
+  assert.equal(q.ray.kind,kind);assert.equal(kind==='shrink'?q.unitScale:q.scale,kind==='shrink'?1/factor:factor);}
+ {const pair=['o3','o4'],q=mayhemQuestion({...sz('shrink',2),cards:pair},pair,pool);assert.equal(q.unitMM,pool[3].mm/2);assert(Math.abs(q.answer-2*pool[4].mm/pool[3].mm)<1e-9);}
+ const hl=(side,guesses)=>scoreMayhem({...newMayhem(['m','a','b','c','d']),maker:'m',round:1,stage:'locked',q:{answer:100,hl:side},guesses},500).result;
+ {const r=hl('high',{a:98,b:101,c:130,d:140});assert.deepEqual(r.points,{m:0,a:0,b:5,c:2,d:1});assert(r.entries.find(e=>e.id==='a').out);assert(!r.entries.find(e=>e.id==='b').out);}
+ {const r=hl('low',{a:98,b:101,c:60,d:140});assert.deepEqual(r.points,{m:0,a:3,b:0,c:2,d:0});}
+ {const r=hl('high',{a:90,b:80,c:50,d:10});assert.deepEqual(r.points,{m:0,a:0,b:0,c:0,d:0});assert(r.entries.every(e=>e.out&&!e.closest));}
+ console.log('PASS Size Ray never under 1, High / Low wrong side is out and unranked');
 }
 
 function strictValue(v,path="root"){assert(v!==undefined,"Firebase rejects undefined: "+path);if(v&&typeof v==="object")for(const [k,x]of Object.entries(v))strictValue(x,path+"."+k);}

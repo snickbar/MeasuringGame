@@ -7,8 +7,8 @@ export const MAYHEM_RULES = [
   {id:'double',name:'Double Stack',color:'#a37bd8',kind:'twist',text:'Pick three. The two bigger objects stack together.'},
   {id:'triple',name:'Triple Trouble',color:'#ed7d71',kind:'twist',text:'Pick three. Match their combined measured sizes.'},
   {id:'mystery',name:'Mystery Stack',color:'#6fa99d',kind:'twist',text:'One target stays a silhouette until the reveal.'},
-  {id:'shrink',name:'Shrink Ray',color:'#85a6df',kind:'twist',text:'The target shrinks to half or quarter size.'},
-  {id:'grow',name:'Growth Ray',color:'#edc758',kind:'twist',text:'The target grows to double or four times its size.'},
+  {id:'size',name:'Size Ray',color:'#85a6df',kind:'twist',text:'After you pick, one of the two objects gets resized.'},
+  {id:'highlow',name:'High / Low',color:'#edc758',kind:'twist',text:'Everyone guesses HIGH or everyone guesses LOW.'},
 ];
 export const MAYHEM_PICK_MS=30000, MAYHEM_SPIN_MS=5000, MAYHEM_SPIN_HOLD_MS=3000, MAYHEM_ANSWER_MS=60000;
 // Each spin runs MAYHEM_SPIN_MS; the finale's first result then holds for MAYHEM_SPIN_HOLD_MS (shown big) before the second spin starts.
@@ -70,11 +70,12 @@ export function mayhemQuestion(s,ids,pool,describe){
   if(!validMayhemSelection(s,ids))throw Error('Invalid Maker selection');
   const objects=ids.map(id=>pool.find(o=>o.id===id));if(objects.some(o=>!(o?.mm>0)))throw Error('Missing Mayhem object');
   objects.sort((a,b)=>a.mm-b.mm);
-  const unit=objects[0],targets=objects.slice(1),scale=s.scale||1;
-  const q={unitId:unit.id,targetId:targets[0].id,targetIds:targets.map(o=>o.id),ids:objects.map(o=>o.id),unitName:unit.name,targetName:targets.map(o=>o.name).join(' + '),unitMM:unit.mm,targetMM:targets.map(o=>o.mm*scale),scale,
-    answer:targets.reduce((v,o)=>v+o.mm*scale,0)/unit.mm,hiddenId:(s.rules||[]).includes('mystery')?targets[0].id:null,clue:(s.rules||[]).includes('mystery')?mayhemMysteryClue(targets[0]):null};
+  // Size Ray: decided at the deal, applied once the pair is known. It always makes the answer bigger (the small unit shrinks, or the bigger target grows), so it never drops under 1.
+  const unit=objects[0],targets=objects.slice(1),ray=(s.rules||[]).includes('size')&&s.ray?.factor?{kind:s.ray.kind==='shrink'?'shrink':'grow',factor:s.ray.factor}:null,unitScale=ray?.kind==='shrink'?1/ray.factor:1,scale=ray?.kind==='grow'?ray.factor:1;
+  const q={unitId:unit.id,targetId:targets[0].id,targetIds:targets.map(o=>o.id),ids:objects.map(o=>o.id),unitName:unit.name,targetName:targets.map(o=>o.name).join(' + '),unitMM:unit.mm*unitScale,targetMM:targets.map(o=>o.mm*scale),scale,unitScale,ray,hl:(s.rules||[]).includes('highlow')?(s.hl==='low'?'low':'high'):null,
+    answer:targets.reduce((v,o)=>v+o.mm*scale,0)/(unit.mm*unitScale),hiddenId:(s.rules||[]).includes('mystery')?targets[0].id:null,clue:(s.rules||[]).includes('mystery')?mayhemMysteryClue(targets[0]):null};
   const subject=q.hiddenId?'the mystery object':targets.map(o=>o.name).join(' + ');
-  q.prompt=describe?describe(unit,targets,{scale,mystery:!!q.hiddenId}):`How many ${unit.name} units match ${targets.length>1?'the combined measured sizes of ':''}${subject}${scale===1?'':scale<1?' at '+(scale===.5?'half':'quarter')+' size':' at '+scale+'× size'}?`;
+  q.prompt=describe?describe(unit,targets,{scale,unitScale,mystery:!!q.hiddenId}):`How many ${unit.name} units match ${targets.length>1?'the combined measured sizes of ':''}${subject}${scale===1?'':' at '+scale+'× size'}?`;
   return q;
 }
 const stage=(s,name,now,ms)=>({...s,version:2,stage:name,startedAt:now,endsAt:now+ms});
@@ -83,21 +84,24 @@ export function dealMayhem(s,pool,families,now,rng=Math.random,describe){
   if(!['ready','summary'].includes(s.stage)||s.round>=s.total)return null;
   const round=s.round+1,lap=round>s.order.length*2?3:round>s.order.length?2:1;
   const rules=lap===1?[]:lap===2?[shuffle(MAYHEM_RULES,rng)[0].id]:[shuffle(MAYHEM_RULES.filter(r=>r.kind==='deal'),rng)[0].id,shuffle(MAYHEM_RULES.filter(r=>r.kind==='twist'),rng)[0].id];
-  const scale=rules.includes('shrink')?(rng()<.5?.5:.25):rules.includes('grow')?(rng()<.5?2:4):1;
-  const next={...stage(s,'intro',now,MAYHEM_BUFFER_MS),round,rules,scale,maker:lap===3?null:s.order[(round-1)%s.order.length],previous:s.q||null,result:null,selected:[],guesses:{},picks:{},groups:null,family:null,...makeDeal(pool,families,rules.find(id=>rule(id).kind==='deal'),rng)};
+  const ray=rules.includes('size')?{kind:rng()<.5?'shrink':'grow',factor:rng()<.5?2:4}:null,hl=rules.includes('highlow')?(rng()<.5?'high':'low'):null;
+  const next={...stage(s,'intro',now,MAYHEM_BUFFER_MS),round,rules,ray,hl,maker:lap===3?null:s.order[(round-1)%s.order.length],previous:s.q||null,result:null,selected:[],guesses:{},picks:{},groups:null,family:null,...makeDeal(pool,families,rules.find(id=>rule(id).kind==='deal'),rng)};
   if(lap===3)next.finalSelection=automaticMayhemSelection(next,rng);
   return next;
 }
 export function scoreMayhem(s,now){
   const eligible=mayhemEligible(s),entries=eligible.filter(id=>Number.isFinite(s.guesses?.[id])).map(id=>({id,guess:s.guesses[id],error:Math.abs(s.guesses[id]-s.q.answer)})).sort((a,b)=>b.error-a.error);
-  const best=entries.at(-1)?.error,tolerance=Math.max(1e-9,s.q.answer*1e-12),points=Object.fromEntries(s.order.map(id=>[id,0])),scores={...s.scores},accuracy={...s.accuracy},judged={...s.judged};
-  const closest=new Set(entries.filter(e=>Math.abs(e.error-best)<=tolerance).map(e=>e.id)),mult=mayhemLap(s)===3?2:1;
+  // High / Low: everyone is HIGH (a guess under the answer is out) or everyone is LOW (a guess over it is out). Out guesses never rank or score.
+  const wrong=e=>s.q.hl==='high'?e.guess<s.q.answer-Math.max(1e-9,s.q.answer*1e-12):s.q.hl==='low'?e.guess>s.q.answer+Math.max(1e-9,s.q.answer*1e-12):false;
+  for(const e of entries)e.out=wrong(e);
+  const ranked=entries.filter(e=>!e.out),best=ranked.at(-1)?.error,tolerance=Math.max(1e-9,s.q.answer*1e-12),points=Object.fromEntries(s.order.map(id=>[id,0])),scores={...s.scores},accuracy={...s.accuracy},judged={...s.judged};
+  const closest=new Set(ranked.filter(e=>Math.abs(e.error-best)<=tolerance).map(e=>e.id)),mult=mayhemLap(s)===3?2:1;
   for(const id of eligible){const entry=entries.find(e=>e.id===id),pct=entry?Math.max(0,100-Math.abs(entry.guess/s.q.answer-1)*100):0;
     // Podium: the closest guess earns 3, second 2, third 1 (ties share the place), and any guess within 1% adds a +2 bullseye.
     let n=0,rank=0,bullseye=false;
-    if(entry){rank=1+entries.filter(o=>o.error<entry.error-tolerance).length;bullseye=entry.error<=s.q.answer*.01+tolerance;n=(MAYHEM_PODIUM[rank-1]||0)+(bullseye?MAYHEM_BULLSEYE:0);}
+    if(entry&&!entry.out){rank=1+ranked.filter(o=>o.error<entry.error-tolerance).length;bullseye=entry.error<=s.q.answer*.01+tolerance;n=(MAYHEM_PODIUM[rank-1]||0)+(bullseye?MAYHEM_BULLSEYE:0);}
     points[id]=n*mult;scores[id]=(scores[id]||0)+points[id];accuracy[id]=(accuracy[id]||0)+pct;judged[id]=(judged[id]||0)+1;
-    if(entry)Object.assign(entry,{accuracy:pct,closest:closest.has(id),rank,bullseye,points:points[id]});
+    if(entry)Object.assign(entry,{accuracy:pct,closest:closest.has(id),rank,bullseye,out:!!entry.out,points:points[id]});
   }
   return {...stage(s,'reveal',now,MAYHEM_REVEAL_MS),scores,accuracy,judged,result:{entries,points,before:{scores:s.scores||{},accuracy:s.accuracy||{},judged:s.judged||{}}}};
 }
