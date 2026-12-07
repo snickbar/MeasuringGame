@@ -111,17 +111,18 @@ export function mayhemStandings(s,before=false,ids=s.order){
   const rows=ids.map(id=>({id,score:scores[id]||0,accuracy:(accuracy[id]||0)/(judged[id]||1)})).sort((a,b)=>b.score-a.score||b.accuracy-a.accuracy);
   let rank=0;return rows.map((r,i)=>{if(!i||r.score!==rows[i-1].score||Math.abs(r.accuracy-rows[i-1].accuracy)>1e-8)rank=i+1;return {...r,rank};});
 }
-export function mayhemAdvance(s,pool,families,now,{force=false,rng=Math.random,describe,animationMs=15000}={}){
+export function mayhemAdvance(s,pool,families,now,{force=false,rng=Math.random,describe,animationMs=15000,away=[]}={}){
   if(!s||s.stage==='over')return null;
-  const timed=now>=s.endsAt,eligible=mayhemEligible(s);
+  // Players who are away (closed or minimized the app) never hold a turn up: an away Maker is auto-picked for, and once everyone still here has guessed the question moves on.
+  const timed=now>=s.endsAt,eligible=mayhemEligible(s),gone=new Set(away),here=eligible.filter(id=>!gone.has(id)),waiting=here.length?here:eligible;
   if(s.version!==2&&s.stage!=='chance')return {...s,version:2,...(s.stage==='make'?{startedAt:now,endsAt:now+MAYHEM_PICK_MS}:{})};
   if(s.stage==='intro'&&timed)return (s.rules||[]).length?stage(s,'spin',now,mayhemSpinStageMs(mayhemLap(s)===3?2:1)):stage(s,'make',now,MAYHEM_PICK_MS);
   if(s.stage==='spin'&&timed)return stage(s,'rule',now,MAYHEM_RULE_MS);
   if(s.stage==='rule'&&timed)return mayhemLap(s)===3?beginQuestion(s,s.finalSelection,pool,now,describe):stage(s,'make',now,MAYHEM_PICK_MS);
-  if(s.stage==='make'&&timed)return beginQuestion(s,automaticMayhemSelection(s,rng),pool,now,describe);
+  if(s.stage==='make'&&(timed||gone.has(s.maker)))return beginQuestion(s,automaticMayhemSelection(s,rng),pool,now,describe);
   if(s.stage==='preview'&&timed)return stage(s,'question',now,MAYHEM_ANSWER_MS);
   // When the last guess lands, hold a beat so the final guesser sees their lock-in before the screen changes.
-  if(s.stage==='chance'||s.stage==='question'&&(timed||eligible.every(id=>s.guesses?.[id]!==undefined)&&now>=(Number(s.lastGuessAt)||0)+MAYHEM_LAST_GUESS_PAUSE_MS))return {...stage(s,'locked',now,MAYHEM_BUFFER_MS),picks:{}};
+  if(s.stage==='chance'||s.stage==='question'&&(timed||waiting.every(id=>s.guesses?.[id]!==undefined)&&now>=(Number(s.lastGuessAt)||0)+MAYHEM_LAST_GUESS_PAUSE_MS))return {...stage(s,'locked',now,MAYHEM_BUFFER_MS),picks:{}};
   if(s.stage==='locked'&&timed)return stage(s,'animation',now,Math.max(1000,Math.min(60000,Number(animationMs)||15000))+700);
   if(s.stage==='animation'&&(timed||force&&mayhemCanContinue(s,now)))return scoreMayhem(s,now);
   if(s.stage==='reveal'&&(timed||force&&mayhemCanContinue(s,now)))return {...stage(s,'summary',now,Math.max(15000,s.order.length*1700)),history:{...s.history,['r'+s.round]:{q:s.q,maker:s.maker||null,guesses:s.guesses||{},result:s.result,lap:mayhemLap(s)}}};

@@ -17,6 +17,7 @@ window.__mayhemTest={
  inspectMaker:()=>{currentPlayerId=roomState.mayhem.maker||'a';isHost=!!roomState.players[currentPlayerId]?.isHost;mayhemUI.refresh();},
  host:()=>{currentPlayerId='a';isHost=true;mayhemUI.refresh();},
  staleBotMake:async()=>{const s=roomState.mayhem;window.__mayhemClock=nowMs();currentPlayerId='a';isHost=true;await update(ref(db,'rooms/MAYH'),{players:{...roomState.players,p1:{...roomState.players.p1,isBot:true}},mayhem:{...s,stage:'make',maker:'p1',guesses:{},startedAt:window.__mayhemClock-60000,endsAt:window.__mayhemClock-1000}});},
+ cover:on=>{window.__covered=on;if(!window.__coverWatch){window.__coverWatch=new MutationObserver(()=>{if(window.__covered&&mayhemScreenEl.classList.contains('active')){mayhemScreenEl.classList.remove('active');mayhemUI.refresh();}});window.__coverWatch.observe(mayhemScreenEl,{attributes:true,attributeFilter:['class']});}mayhemScreenEl.classList.toggle('active',!on);mayhemUI.refresh();},
  expire:()=>{window.__mayhemClock=Math.max(window.__mayhemClock||nowMs(),roomState.mayhem.endsAt+1);},
  as:id=>{currentPlayerId=id;isHost=!!roomState.players[id]?.isHost;mayhemUI.refresh();},
  elapse:ms=>{window.__mayhemClock+=ms;mayhemUI.refresh();},
@@ -51,6 +52,11 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
  { // Minimized past the pick deadline: a bot's late pick is refused and must not block the timeout that moves the game on.
   await page.evaluate(()=>window.__mayhemTest.staleBotMake());await page.waitForFunction(()=>window.__mayhemTest.state().mayhem.stage!=='make',null,{timeout:6000}).catch(()=>{throw Error('A bot pick that is already late blocked the timeout: the game is stuck after minimizing');});
   await page.evaluate(()=>window.__mayhemTest.start());await page.waitForFunction(()=>window.__mayhemTest.state().phase==='mayhem');
+ }
+ { // The host opens Settings/Stats (the Mayhem screen is covered): the room must keep moving, like the other modes.
+  await page.evaluate(()=>{window.__mayhemTest.cover(true);window.__mayhemTest.expire();});
+  await page.waitForFunction(()=>window.__mayhemTest.state().mayhem.stage!=='intro',null,{timeout:6000}).catch(()=>{throw Error('A host with an overlay open froze the room (Mayhem clock stopped when the screen was covered)');});
+  await page.evaluate(()=>window.__mayhemTest.cover(false));await page.evaluate(()=>window.__mayhemTest.start());await page.waitForFunction(()=>window.__mayhemTest.state().phase==='mayhem');
  }
 
   const stage=()=>page.evaluate(()=>window.__mayhemTest.state().mayhem.stage);

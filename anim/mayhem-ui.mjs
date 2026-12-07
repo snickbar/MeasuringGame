@@ -11,8 +11,8 @@ export function mayhemPlayerCard(p,label,{avatar,frame,flair},cls=''){
 }
 // A chunky cartoon plus sign that sits between two rules.
 const PLUS='<svg viewBox="0 0 48 48" focusable="false"><path d="M16.5 5H31.5V16.5H43V31.5H31.5V43H16.5V31.5H5V16.5H16.5Z" fill="#ffcf4a" stroke="#5b3a26" stroke-width="4.5" stroke-linejoin="round"/><path d="M20.5 11V20.5M11 20.5H20.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-export function createMayhemUI({element,context,now,transact,act,pool,families,describe,object,avatar,frame,flair,winnerFlair,keypad,applyKey,profile,onEncounter,sound,vibrate,reduced,visible,revealAnimation}){
-  let signature='',selected=[],input='',busy=false,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='',arrivedRound='',arrivedStage='',seatRound='',seatsIn=new Set();
+export function createMayhemUI({element,context,now,transact,act,pool,families,describe,object,avatar,frame,flair,winnerFlair,keypad,applyKey,profile,onEncounter,sound,vibrate,reduced,visible,canHost,isAway,revealAnimation}){
+  let signature='',selected=[],input='',busy=false,busySince=0,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='',arrivedRound='',arrivedStage='',seatRound='',seatsIn=new Set();
   const paintChameleon=createMayhemChameleon();
   const feedback=createMayhemFeedback(sound);
   let flairKey='',flairTimer=0,tintTimer=0;
@@ -84,9 +84,11 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   }
   function refresh(){
     const {room,me,host,leaving}=context(),s=room?.mayhem;
-    const active=room?.phase==='mayhem'&&!leaving&&visible();
-    if(!active){stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';errorText='';retries=0;retryAt=0;return;}
+    const inRoom=room?.phase==='mayhem'&&!leaving,active=inRoom&&visible();
+    if(!inRoom){stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';errorText='';retries=0;retryAt=0;return;}
+    // The clock keeps running while Settings, Stats or another overlay covers this screen, so a host who opens one never freezes the room (same as the other modes' host watchdog).
     if(!timer)timer=setInterval(tick,200);
+    if(!active){stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';return;}
     if(!s||s.stage==='over')return;
     if(!factsLoading){factsLoading=true;void loadObjectFacts().then(v=>{facts=v;renderFact();});}
     const roundKey=room.gameId+':'+s.round;if(roundKey!==lastRound){lastRound=roundKey;selected=[];input='';lastTick=-1;}
@@ -139,7 +141,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   function updateSelection(){const s=context().room?.mayhem;if(!s)return;element.querySelectorAll('[data-mm-select]').forEach(b=>b.setAttribute('aria-pressed',String(selected.includes(b.dataset.mmSelect))));const summary=element.querySelector('.mm-pick-summary'),button=element.querySelector('[data-mm-confirm]');if(summary)setText(summary,selected.length+' of '+mayhemRequired(s)+' selected');if(button){button.disabled=busy||!validMayhemSelection(s,selected);setText(button,selected.length<mayhemRequired(s)?'Pick '+(mayhemRequired(s)-selected.length)+' more':s.groups&&!validMayhemSelection(s,selected)?'Pick from both groups':'Use these objects');}}
   // A network call that never answers (the app was minimized and the connection stalled) must not leave the screen "busy" forever, or Continue stays disabled and the host never advances.
   const limit=(promise,ms=9000)=>new Promise((resolve,reject)=>{const id=setTimeout(()=>reject(Error('timeout')),ms);Promise.resolve(promise).then(v=>{clearTimeout(id);resolve(v);},e=>{clearTimeout(id);reject(e);});});
-  async function send(action,value,actor=context().me){const {room}=context(),s=room?.mayhem;if(busy||!s||room.paused||now()>=s.endsAt)return;busy=true;updateSelection();try{const r=await limit(act({gameId:room.gameId,round:s.round,stage:s.stage,actor,action,value}));if(r?.committed===false&&context().room?.mayhem?.stage===s.stage){const error=element.querySelector('.mm-error');if(error)setText(error,'That turn has moved on.');}}catch{if(context().room?.phase==='mayhem'){const error=element.querySelector('.mm-error');if(error)setText(error,'Could not send. Try again.');}}finally{busy=false;updateSelection();}}
+  async function send(action,value,actor=context().me){const {room}=context(),s=room?.mayhem;if(busy||!s||room.paused||now()>=s.endsAt)return;busy=true;busySince=now();updateSelection();try{const r=await limit(act({gameId:room.gameId,round:s.round,stage:s.stage,actor,action,value}));if(r?.committed===false&&context().room?.mayhem?.stage===s.stage){const error=element.querySelector('.mm-error');if(error)setText(error,'That turn has moved on.');}}catch{if(context().room?.phase==='mayhem'){const error=element.querySelector('.mm-error');if(error)setText(error,'Could not send. Try again.');}}finally{busy=false;updateSelection();}}
   element.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const {room,me}=context(),s=room?.mayhem;if(!s||room.paused)return;
     if(b.hasAttribute('data-mm-mascot')){paintChameleon.react();sound('flair-boing');vibrate(10);}
     else if(b.dataset.mmSelect){const id=b.dataset.mmSelect;if(selected.includes(id))selected=selected.filter(x=>x!==id);else if(selected.length<mayhemRequired(s))selected.push(id);sound('tap');vibrate(8);updateSelection();}
@@ -159,17 +161,17 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     const {room,host,me,leaving}=context(),s=room?.mayhem;
     if(!host||leaving||room?.phase!=='mayhem'||room.paused||busy||!s||s.stage==='over'||now()<retryAt)return;
     force=force&&mayhemCanContinue(s,now());
-    busy=true;
+    busy=true;busySince=now();
     try{
       const animationMs=s.stage==='locked'&&now()>=s.endsAt?await limit(revealAnimation?.duration(s.q),6000).catch(()=>undefined):undefined;
       const current=context();if(current.leaving||!current.host||current.room?.phase!=='mayhem'||current.room.gameId!==room.gameId||current.room.mayhem.startedAt!==s.startedAt)return;
-      const next=mayhemAdvance(s,pool(),families(),now(),{force,describe,animationMs});if(!next)return;
+      const away=isAway?s.order.filter(id=>isAway(room.players?.[id])):[],next=mayhemAdvance(s,pool(),families(),now(),{force,describe,animationMs,away});if(!next)return;
       await limit(transact(room,next,me));retries=0;retryAt=0;errorText='';const error=element.querySelector('.mm-error');if(error)setText(error,'');
     }catch{
       const current=context();if(!current.leaving&&current.room?.phase==='mayhem'&&current.room.gameId===room.gameId){retryAt=now()+Math.min(15000,2000*2**Math.min(3,retries++));errorText='Connection interrupted. Retrying shortly…';const error=element.querySelector('.mm-error');if(error)setText(error,errorText);}
     }finally{busy=false;}
   }
-  function tick(){if(!visible()){refresh();return;}refresh();const {room,host}=context(),s=room?.mayhem;if(room?.phase!=='mayhem'||!s||room.paused||s.stage==='over')return;if(element.querySelector('.mm-fact')&&now()-factAt>=7000){factIndex++;factAt=now();renderFact();}if(host){// Once the clock has run out the bots must stay quiet: a late pick or guess is refused, and the refused send would hold the busy flag so the timeout advance below never ran (stuck after the app was minimized past the deadline).
+  function tick(){const shown=visible();refresh();const {room,host}=context(),s=room?.mayhem;if(room?.phase!=='mayhem'||!s||room.paused||s.stage==='over')return;if(shown&&element.querySelector('.mm-fact')&&now()-factAt>=7000){factIndex++;factAt=now();renderFact();}if(host&&(canHost?canHost():shown)){// Once the clock has run out the bots must stay quiet: a late pick or guess is refused, and the refused send would hold the busy flag so the timeout advance below never ran (stuck after the app was minimized past the deadline).
     const bots=now()<s.endsAt?s.order.filter(id=>room.players[id]?.isBot):[];for(const id of bots){const delay=(s.stage==='make'?8000:4000)+(hash(id+room.gameId+s.round)%(s.stage==='make'?5000:12000));if(now()<s.startedAt+delay)continue;if(s.stage==='make'&&s.maker===id){void send('select',automaticMayhemSelection(s),id);break;}if(s.stage==='question'&&id!==s.maker&&s.guesses?.[id]===undefined){const noise=room.players[id].botDifficulty==='hard'?.18:room.players[id].botDifficulty==='easy'?1.1:.5;let drift=(Math.random()-.5)*2*noise;if(s.q.hl){const wrongSide=room.players[id].botDifficulty==='easy'&&Math.random()<.25;drift=Math.abs(drift)*((s.q.hl==='high')!==wrongSide?1:-1);}const value=Math.max(0,Math.min(99999999,Number((s.q.answer*Math.exp(drift)).toFixed(2))));void send('guess',value,id);break;}}void advance();}}
   // The winner's equipped flair pops beside their card once it has landed (once per round, never for a screen that is already old).
   function scheduleWinnerFlair(s,room){
@@ -198,5 +200,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
       if(marks.length)tintTimer=setTimeout(()=>{const cur=context().room?.mayhem;if(cur&&cur.stage==='spin'&&cur.startedAt===s.startedAt)tint(cur);},marks[0]-age+30);}
   }
   function hash(str){let h=0;for(const c of str)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h;}
-  return {refresh,advance,stop:()=>{clearTimeout(flairTimer);clearTimeout(tintTimer);flairKey='';stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';},encounterKey};
+  // A phone can silently kill a running setInterval, or leave a network call hanging, while the app is minimized. Coming back restarts the clock, forgets any retry back-off and frees a stuck busy flag (as Bluff does).
+  function wake(){stopTimer();if(busy&&now()-busySince>8000)busy=false;retryAt=0;retries=0;signature='';refresh();}
+  return {refresh,advance,wake,stop:()=>{clearTimeout(flairTimer);clearTimeout(tintTimer);flairKey='';stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';},encounterKey};
 }

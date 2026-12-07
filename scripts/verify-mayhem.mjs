@@ -71,4 +71,18 @@ console.log('PASS fully missed game auto-progresses through all Maker turns, gue
  console.log('PASS Size Ray never under 1, High / Low wrong side is out and unranked');
 }
 
+{ // Away players never hold a turn up (same rule as the other modes): an away Maker is picked for at once, and the question moves on once everyone still here has guessed.
+ const rng=()=>.3;let now=1000,s=dealMayhem(newMayhem(['m','a','b','c']),pool,families,now,rng);
+ while(['intro','spin','rule'].includes(s.stage)){now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});}
+ assert.equal(s.stage,'make');assert.equal(mayhemAdvance(s,pool,families,s.startedAt+1000,{rng}),null,'A present Maker keeps the full pick time');
+ assert.equal(mayhemAdvance(s,pool,families,s.startedAt+1000,{rng,away:[s.maker]})?.stage,'preview','An away Maker is picked for straight away');
+ s=mayhemAdvance(s,pool,families,s.endsAt,{rng});now=s.endsAt;s=mayhemAdvance(s,pool,families,now,{rng});assert.equal(s.stage,'question');
+ const guessers=s.order.filter(id=>id!==s.maker),[g1,g2,g3]=guessers;
+ const two={...s,guesses:{[g1]:5,[g2]:6},lastGuessAt:now};
+ assert.equal(mayhemAdvance(two,pool,families,now+5000,{rng}),null,'Without the away rule the question waits for the third guesser');
+ assert.equal(mayhemAdvance(two,pool,families,now+5000,{rng,away:[g3]})?.stage,'locked','The question does not wait for an away player');
+ assert.equal(mayhemAdvance({...s,guesses:{},lastGuessAt:0},pool,families,now+5000,{rng,away:guessers}),null,'If everybody is away the normal timer still decides');
+ console.log('PASS away Maker is auto-picked and away guessers do not hold the question up');
+}
+
 function strictValue(v,path="root"){assert(v!==undefined,"Firebase rejects undefined: "+path);if(v&&typeof v==="object")for(const [k,x]of Object.entries(v))strictValue(x,path+"."+k);}

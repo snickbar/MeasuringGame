@@ -28252,10 +28252,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     flair:p=>{const item=COSMETIC_CATALOG.effects.concat(MONTHLY_FLAIR_ITEMS).find(x=>x.id===p?.flair);return item?`<img class="mm-flair" src="${item.poster||flairPic(item.pic)}" alt="">`:'';},
     winnerFlair:(el,p)=>{try{flairBurst(el,flairIdFor({flair:p?.flair}));}catch(e){/* the flourish is optional */}},
     keypad:kpKeysHtml,applyKey:kpApply,profile:()=>myProfile,onEncounter:(key,ids)=>careerLedger.save({kind:'factEncounter',mode:'mayhem',key,ids,discover:true,t:Date.now(),session:roomState.gameId}),sound:playSound,vibrate,reduced:prefersReducedMotion,toast:showAchToast,
-    visible:()=>mayhemScreenEl.classList.contains('active')&&!document.hidden&&nativeAudioActive&&audioPageActive});
-  document.addEventListener('visibilitychange',()=>mayhemUI?.refresh());
+    visible:()=>mayhemScreenEl.classList.contains('active')&&!document.hidden&&nativeAudioActive&&audioPageActive,
+    canHost:()=>!document.hidden&&nativeAudioActive,isAway:p=>isPlayerAway(p)});
+  document.addEventListener('visibilitychange',()=>document.hidden?mayhemUI?.refresh():mayhemUI?.wake());
   window.addEventListener('focus',()=>mayhemUI?.refresh());
-  window.addEventListener('size-em-up:app-active',()=>mayhemUI?.refresh());
+  window.addEventListener('size-em-up:app-active',()=>mayhemUI?.wake());
+  window.addEventListener('pageshow',()=>mayhemUI?.wake());
   getPlayLayout();
   menuTourUI = createMenuTour({
     owner:()=>deviceId,
