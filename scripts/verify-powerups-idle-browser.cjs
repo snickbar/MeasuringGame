@@ -29,7 +29,7 @@ const start=String.raw`(async()=>{
  $('host-start-btn').click();await wait(3500);
  const how=$('mode-tutorial');if(how&&how.open){const skip=[...how.querySelectorAll('button')].find(b=>/skip|close|got it/i.test(b.textContent));skip&&skip.click();}
  const tray=$('quick-powerups');
- for(let n=0;n<200&&!(tray&&!tray.hidden&&tray.querySelectorAll('.pu-button').length===5);n++)await wait(100);
+ for(let n=0;n<200&&!(tray&&!tray.hidden&&tray.querySelectorAll('.pu-button').length===4);n++)await wait(100);
  await wait(1200); // let the entrance animations and the first fitting of the button labels finish
  return tray.querySelectorAll('.pu-button').length;
 })()`;
@@ -64,7 +64,7 @@ const where=String.raw`(()=>{
   rerollTops:rects.slice(2).map(r=>r.top),minWidth:Math.min(...rects.map(r=>r.width))});
 })()`;
 function checkPlace(name,w){
- assert(!w.hidden&&w.buttons===5,name+': the tray shows its five buttons: '+JSON.stringify(w));
+ assert(!w.hidden&&w.buttons===4,name+': the tray shows its four buttons: '+JSON.stringify(w));
  assert(Math.abs(w.left-(w.mainRight+6))<=1&&Math.abs(w.right-w.sideRight)<=1,name+': the tray fills the gap between the question and the sidebar edge: '+JSON.stringify(w));
  assert(w.right<=w.viewport+1,name+': the tray stays on screen: '+JSON.stringify(w));
  assert(Math.abs(w.padding-w.paddingWanted)<=1,name+': the scoreboard starts just below the tray: '+JSON.stringify(w));
@@ -74,7 +74,7 @@ function checkPlace(name,w){
 runFixture({html,widths:[390],height:844,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,call,sessionId})=>{
  await evaluate("new Promise(r=>{const t=()=>document.getElementById('home-screen')?.classList.contains('active')?r(true):setTimeout(t,50);t()})");
  await evaluate('new Promise(r=>setTimeout(r,1500))');
- assert.equal(await evaluate(start),5,'A Quick question shows the five power-up buttons');
+ assert.equal(await evaluate(start),4,'A Quick question shows the four power-up buttons (50/50 comes with the answers)');
  const place=async name=>{const w=JSON.parse(await evaluate(where));checkPlace(name,w);return w;};
  const first=await place('as drawn');
 
