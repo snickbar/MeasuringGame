@@ -229,3 +229,7 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-over>.pin-bottom{margin-top:10px}
 #rf-content .rf-over #ad-done-bar .wl-done-split button.dc-btn:not(.wl-ad-btn){border-image-source:url('../icons/btn-cream-pill.webp')!important;color:var(--cozy-ink);text-shadow:none}
 #rf-content .rf-over #ad-done-bar>button.dc-btn{background-image:url('../icons/btn-cream-pill.webp')!important;color:var(--cozy-ink);text-shadow:none;min-height:54px;font-size:18px}
+
+/* The intro has a mode banner now, like the other modes: its sticky header starts at the top of this screen (which already begins under the toolbar), and Back sits beside it. */
+#rf-content .mode-menu-header{top:0}
+#rf-screen:has(.mode-menu-header)>.screen-back-btn{position:fixed;top:calc(var(--rf-top,62px) + 2px)!important;right:max(8px,calc((100vw - 520px)/2 + 8px))}

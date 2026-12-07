@@ -313,6 +313,9 @@ html[data-motion=reduce] .solo-result-avatar{animation:none}
 .matching-mode-banner::after{content:"";flex:0 0 5%}
 .dc-title.polish-banner.matching-mode-banner.has-banner-mascot,.setup-header #create-room-btn.matching-mode-banner.has-banner-mascot{overflow:visible}
 .matching-mode-banner>.polish-banner-mascot{max-width:none!important;filter:drop-shadow(0 2px 1px rgba(60,30,0,.35));z-index:1}
+/* Rapid Fire's waving rabbit stands where the other modes' banner picture stands. */
+.matching-mode-banner>.rf-banner-bunny{position:absolute;margin:0!important;pointer-events:none;align-self:auto}
+.matching-mode-banner>.rf-banner-bunny img{width:100%;height:100%;object-fit:contain;filter:none}
 .dc-title.polish-banner.matching-mode-banner.has-banner-mascot,.setup-header #create-room-btn.matching-mode-banner.has-banner-mascot{font-size:clamp(12px,4.3vw,21px)}
 
 /* Worlds results: the happy fox cheers from the bottom-left corner of the stars card. */

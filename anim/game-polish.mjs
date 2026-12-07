@@ -11,13 +11,14 @@ export const MENU_BANNERS = {
   hlsurvival: ['icons/banner-blank-red.webp', 'icons/mode-high-low.webp'],
   highstakes: ['icons/banner-blank-purple.webp', 'items/poker-chip.webp'],
   bluff: ['icons/banner-blank-pink.webp', 'icons/reactions/giggle.webp'],
-  mayhem: ['icons/banner-blank-purple.webp','icons/mayhem/chameleon.webp'],
+  mayhem: ['icons/banner-blank-teal.webp','icons/mayhem/chameleon.webp'],
+  rapidfire: ['icons/banner-blank-pink.webp','icons/ui-stopwatch.webp'],
   join: ['icons/banner-blank-blue.webp', 'icons/home-join.webp'],
 };
 // Mode mascots that stand on the big mode buttons and on each mode's own header banner (picture aspect ratio = width / height after cropping).
 // Banners are 1000 x 222; the artwork is capped so the title keeps its room. Modes without a mascot keep their own icon.
 export const BANNER_MASCOT = { classic: ['party-ant', .943], teamvteam: ['team', 2.357], teamworlds: ['teamworlds', 1.33], highstakes: ['highstakes', 1.117], bluff: ['bluff', .86],
-  quick: ['quick', .897], daily: ['daily', 1.58], monthly: ['monthly', 1.517], worlds: ['worlds', 1.063], survival: ['survival', .833], hlsurvival: ['hl', 1.713], rapidfire: ['rapidfire', .573] };
+  quick: ['quick', .897], daily: ['daily', 1.58], monthly: ['monthly', 1.517], worlds: ['worlds', 1.063], survival: ['survival', .833], hlsurvival: ['hl', 1.713], rapidfire: ['rapidfire', .573], mayhem: ['mayhem', .907] };
 export const BLANK_BANNER = { quick: 'icons/banner-quick-blank.webp', daily: 'icons/banner-daily-blank.webp', monthly: 'icons/banner-monthly-blank.webp', worlds: 'icons/banner-worlds-blank.webp', survival: 'icons/banner-survival-blank.webp' };
 // A screen can swap the banner's art for a different picture (data-banner-art on the title), e.g. the Worlds results page shows the balloon because the fox cheers inside the card.
 export const BANNER_ART_OVERRIDE = { balloon: ['items/hot-air-balloon.webp', .705, 100] };
@@ -41,10 +42,12 @@ export function applyMenuBanner(element, mode) {
   element.querySelector('.polish-banner-icon')?.remove();
   if (mm) {
     // Same mascot, size and text room as the mode's button; the title is centred in the space beside it.
-    const img = element.ownerDocument.createElement('img');
-    img.className = 'polish-banner-icon polish-banner-mascot'; img.src = mm.src; img.alt = ''; img.draggable = false;
+    // A title can carry its own live (animated) mascot, marked data-banner-live: it is placed like the picture would be.
+    const live = element.querySelector('[data-banner-live]');
+    const img = live || element.ownerDocument.createElement('img');
+    if (!live) { img.className = 'polish-banner-icon polish-banner-mascot'; img.src = mm.src; img.alt = ''; img.draggable = false; }
     for (const [k, v] of [['left', mm.left], ['top', mm.top], ['width', mm.w], ['height', mm.h]]) img.style.setProperty(k, v.toFixed(2) + '%', 'important');
-    element.prepend(img);
+    if (!live) element.prepend(img);
     element.style.setProperty('--bm-pad', mm.pad.toFixed(2) + '%');
     element.classList.add('has-banner-mascot');
   } else if (config[1]) {
@@ -165,7 +168,7 @@ export function createPolish({ document: doc = document, reduced = () => false, 
   function refresh(root) {
     for (const title of root.querySelectorAll('.dc-title:not(.wl-run-title):not(.polish-banner)')) {
       const host = title.parentElement.matches?.('.wl-menu-header,.mode-menu-header') ? title.parentElement.parentElement : title.parentElement;
-      let mode = headers[host.id];
+      let mode = headers[host.id] || (host.classList?.contains('rf-intro') ? 'rapidfire' : undefined);
       if (!mode || /^(Question|Round |After round)/.test(title.textContent)) continue;
       // Several Party intro pages share the same container.
       if (host.id === 'teamvteam-content') {
