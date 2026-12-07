@@ -21496,12 +21496,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   homeSoloBtn.addEventListener("click", () => activateButton(homeSoloBtn, () => openSolo()));
   homeCreateBtn.addEventListener("click", () => activateButton(homeCreateBtn, () => openPartyHub()));
   // Swipe left / right between the three menu screens, in the order of the home tiles: Solo, Party, Join.
-  // Navigation fires the moment the finger lifts; the slide-in is only decoration (.menu-swipe-fwd / .menu-swipe-bwd).
+  // Navigation fires the moment the finger lifts; the slide (menuSwipeSlide) is only decoration.
   const MENU_SWIPE = [
     { el: soloScreenEl, open: () => openSolo() },
     { el: partyScreenEl, open: () => openPartyHub() },
     { el: joinScreen, open: () => showJoinScreen() },
   ];
+  // The screen you leave slides off and fades while the new one slides in from the side the finger moved toward. Web Animations on the
+  // screens' children (not the Back button, which is position:fixed): nothing is left on the elements afterwards, so the Solo screen's own
+  // enter animation cannot start again. The page is clipped sideways only while it runs, because a slide past the screen edge made the
+  // phone widen the page and stretched the toolbar.
+  function menuSwipeSlide(from, to, sign) {
+    const kids = (el) => [...el.children].filter((c) => !c.classList.contains("screen-back-btn") && c.animate), root = document.documentElement, D = 84;
+    root.classList.add("menu-swiping");
+    kids(to).forEach((c) => c.animate([{ opacity: 0, transform: `translateX(${sign * D}px)` }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" }));
+    const out = kids(from).map((c) => c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-sign * D * 0.7}px)` }], { duration: 150, easing: "ease-in", fill: "forwards" }));
+    setTimeout(() => out.forEach((a) => a.cancel()), 260);
+    setTimeout(() => root.classList.remove("menu-swiping"), 400);
+  }
   let menuSwipe = null;
   document.addEventListener("touchstart", (e) => {
     menuSwipe = null;
@@ -21526,12 +21538,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - s.t > 800) return;
     const j = s.i + (dx < 0 ? 1 : -1);
     if (j < 0 || j >= MENU_SWIPE.length) return;
+    const from = MENU_SWIPE[s.i].el, to = MENU_SWIPE[j].el, animate = document.documentElement.dataset.motion !== "reduce";
+    if (animate) fadeOutScreen(from); // the screen you leave stays on top for a moment so it can slide away
     MENU_SWIPE[j].open();
     window.scrollTo({ top: 0, behavior: "instant" });
-    const el = MENU_SWIPE[j].el, cls = dx < 0 ? "menu-swipe-fwd" : "menu-swipe-bwd";
-    el.classList.remove("menu-swipe-fwd", "menu-swipe-bwd");
-    el.classList.add(cls);
-    setTimeout(() => el.classList.remove(cls), 320);
+    if (animate) menuSwipeSlide(from, to, dx < 0 ? 1 : -1);
   }, { passive: true });
   let soloFromHub = false; // the Solo hub's Quick Game card opened the create screen
   let partyFromHub = false; // a Party Mode hub card (Classic Party/Team vs Team) opened the create screen

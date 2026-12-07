@@ -742,8 +742,5 @@ button.art-start-game { position: relative; }
 #hud-round-label .round-tracker.long .round-slot{width:var(--long-dot,7px);height:var(--long-dot,7px);border-width:1px;box-sizing:border-box}
 @media(max-width:340px){#hud-round-label .round-tracker.long{--long-dot:6px;gap:1px}}
 
-/* Swiping between Solo / Party / Join: the new screen's content slides in from the side the finger moved toward. Everything except the Back button, which is position:fixed and must not sit under a transform. */
-@keyframes menuSwipeFwd{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
-@keyframes menuSwipeBwd{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
-body :is(#solo-screen,#party-screen,#join-screen).menu-swipe-fwd.active>:not(.screen-back-btn):not(#_){animation:menuSwipeFwd 240ms cubic-bezier(.22,1,.36,1)!important}
-body :is(#solo-screen,#party-screen,#join-screen).menu-swipe-bwd.active>:not(.screen-back-btn):not(#_){animation:menuSwipeBwd 240ms cubic-bezier(.22,1,.36,1)!important}
+/* Swiping between Solo / Party / Join (menuSwipeSlide in index.html): clip the page sideways only while the slide runs, so the toolbar keeps its width. */
+html.menu-swiping{overflow-x:hidden}
