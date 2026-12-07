@@ -988,7 +988,7 @@ if (location.protocol === "file:") {
   #toolbar-daily-streak { position: absolute; left: 2px; top: 2px; min-width: 18px; padding: 0 4px; height: 18px; border-radius: 9px; background: #fff; border: 2px solid #4a2c12; font: 700 12px/14px 'Fredoka', sans-serif; color: #000; text-align: center; }
   #daily-screen.active #daily-close-btn { position: fixed; top: 64px; right: max(8px, calc((100vw - 520px) / 2 + 8px)); z-index: 9; }
   #solo-screen.active #solo-close-btn { position: fixed; top: 64px; right: max(8px, calc((100vw - 520px) / 2 + 8px)); z-index: 9; }
-  #solo-content { padding: 8px 0 28px; font-weight: 700; color: #000; text-align: center; }
+  #solo-content { padding: 0 0 28px; font-weight: 700; color: #000; text-align: center; }
   .sh-card { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; margin: 12px 0 0; padding: 12px 14px; background: linear-gradient(#fffdf6, #f6ead0); border: 3px solid #4a2c12; border-radius: 18px; box-shadow: 0 3px 0 rgba(74,44,18,.45); font-family: inherit; color: #000; text-align: center; text-shadow: none; }
   .sh-card.sh-hot { background: linear-gradient(#fff3d1, #ffd36a); }
   .sh-card[disabled] { opacity: .55; }
@@ -2312,7 +2312,7 @@ if (location.protocol === "file:") {
      switch with the toolbar buttons instead, so no Back button there. */
   body:not(.overlay-has-return) #gacha-screen > .screen-back-btn, body:not(.overlay-has-return) #career-screen > .screen-back-btn,
   body:not(.overlay-has-return) #achievements-screen > .screen-back-btn, body:not(.overlay-has-return) #items-screen > .screen-back-btn,
-  body:not(.overlay-has-return) #settings-screen .screen-back-btn, body:not(.overlay-has-return) #solo-screen > .screen-back-btn, body:not(.overlay-has-return) #party-screen > .screen-back-btn { display: none; }
+  body:not(.overlay-has-return) #settings-screen .screen-back-btn, body:not(.overlay-has-return) #solo-screen > .screen-back-btn, body:not(.overlay-has-return) #party-screen > .screen-back-btn, body:not(.overlay-has-return) #join-screen > .screen-back-btn { display: none; }
   /* ...except when one of them was opened from a lobby or room: then Back is the way to return to it. */
   body.overlay-has-return #shop-tabs { margin-right: 56px; }
   body.overlay-has-return .career-tabs { padding-right: 60px; }
@@ -14742,13 +14742,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         : banner ? `<img class="sh-bimg" src="${banner}" alt="" draggable="false">` : `<img class="sh-ic" src="${img}" alt="" draggable="false">`;
       return `<button type="button" class="${cls}" id="${id}"${extra && extra.disabled ? " disabled" : ""}>${pic}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span><span class="sh-dot"${extra && extra.dot ? "" : " hidden"}></span></button>`;
     };
-    soloContentEl.innerHTML = `<div class="setup-header solo-mode-header"><h2 class="mode-heading-banner solo-mode-heading">Solo</h2></div>
+    soloContentEl.innerHTML = `<div class="setup-header solo-mode-header"><h2 class="dc-title polish-banner solo-mode-heading">Solo</h2></div>
       ${card("sh-quick", "items/ant.webp", "Quick Game", savedQ ? `Saved &middot; Round ${savedQ.round} of ${savedQ.total}` : "A solo game against bots", { banner: "icons/banner-quick.webp", saved: !!savedQ, mascot: "quick" })}
       ${card("sh-daily", "icons/toolbar-daily.webp", "Daily Challenge", dailySub, { hot: !played, dot: !played, banner: "icons/banner-daily.webp", mascot: "daily" })}
       ${card("sh-monthly", monthlyIcon(), "Monthly Challenge", monthlySub(), { hot: !monthlyPlayed(), dot: !monthlyPlayed(), banner: "icons/banner-monthly.webp", mascot: "monthly" })}
       ${card("sh-worlds", "items/hot-air-balloon.webp", "Worlds", savedW ? `Saved &middot; ${escapeHtml(WORLDS[savedW.wi].name)}, Level ${savedW.level}` : `${worldTotalStars()} / ${WORLDS.length * WORLD_LEVELS * 3} stars`, { banner: "icons/banner-worlds.webp", saved: !!savedW, mascot: "worlds" })}
       ${card("sh-survival", "items/t-rex.webp", "Survival", savedS ? `Saved &middot; ${savedS.survived} round${savedS.survived === 1 ? "" : "s"} survived` : survivalSub(), { banner: "icons/banner-survival.webp", saved: !!savedS, mascot: "survival" })}
       ${card("sh-wb", "items/elephant.webp", "Which Is Bigger", savedB ? `Saved &middot; ${savedB.score} right pick${savedB.score === 1 ? "" : "s"}` : wbSub(), { banner: "icons/banner-which-bigger.webp", saved: !!savedB })}${card("sh-rf", "icons/ui-stopwatch.webp", "Rapid Fire", rfSub(), { banner: "icons/banner-rapidfire.webp", blank: "icons/banner-blank-pink.webp", mascot: "rapidfire" })}`;
+    applyMenuBanner(soloContentEl.querySelector(".solo-mode-heading"), "solo");
   }
   function openSolo() {
     renderSoloHub();
@@ -14798,13 +14799,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const players = pl ? `<img class="sh-players" src="icons/players-${pl[0]}.webp" alt="${pl[1]} players" draggable="false">` : "";
       return `<button type="button" class="sh-card sh-banner" id="${id}"><img class="sh-bimg" src="${banner}" alt="" draggable="false">${mm ? `<img class="sh-bic sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style}">` : `<img class="sh-bic" src="${img}" alt="" draggable="false">`}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span>${players}</button>`;
     };
-    partyContentEl.innerHTML = `<div class="setup-header solo-mode-header"><h2 class="mode-heading-banner party-mode-heading">Party Mode</h2></div>
+    partyContentEl.innerHTML = `<div class="setup-header solo-mode-header"><h2 class="dc-title polish-banner party-mode-heading">Party Mode</h2></div>
       ${card("pm-classic", "icons/shop-host-crown.webp", "Classic Party", "Everyone for themselves &mdash; closest guess wins the round", "classic", "icons/banner-blank-orange.webp")}
       ${card("pm-teamvteam", "items/soccer-ball.webp", "Team vs Team", "2v2 &mdash; round points go to your whole team", "teamvteam", "icons/banner-blank-green.webp")}
       ${card("pm-teamworlds", "icons/mode-team-worlds.webp", "Team Worlds", "Your guesses, averaged together", "teamworlds", "icons/banner-blank-blue.webp")}${HL_PREVIEW ? card("pm-hlsurvival", "icons/mode-high-low.webp", "High/Low Survival", "One of you picks a ceiling, one a floor &mdash; stay in sync to survive", "hlsurvival", "icons/banner-blank-red.webp") : ""}
       ${card("pm-highstakes", "items/poker-chip.webp", "High Stakes", "Bet your chips on the real answer &mdash; bluff, raise, outlast", "highstakes", "icons/banner-blank-purple.webp")}`;
     partyContentEl.insertAdjacentHTML('beforeend',card('pm-bluff','icons/reactions/giggle.webp','Bluff the Room','One claim. Tell the truth or fool your friends.','bluff',"icons/banner-blank-pink.webp"));
     partyContentEl.insertAdjacentHTML('beforeend',card('pm-mayhem','icons/mayhem/chameleon.webp','Maker Mayhem','Pick the objects. Spin the wheel. Unleash the mayhem!','mayhem',"icons/banner-blank-teal.webp"));
+    applyMenuBanner(partyContentEl.querySelector(".party-mode-heading"), "party");
   }
   // Opening a mode's info page from its own settings page (Back) must not toggle the overlay shut, which is what openOverlay does
   // when its screen is already showing (that dropped you out to Party Mode).

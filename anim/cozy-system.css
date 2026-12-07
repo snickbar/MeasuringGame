@@ -304,6 +304,9 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 .dc-title.polish-banner.flow-banner{margin:4px 54px 8px 0}
 .dc-title.polish-banner.flow-banner:empty{display:none}
 .matching-mode-banner[data-menu-banner=join]{--sqb:#7cb4ee}
+.matching-mode-banner[data-menu-banner=solo]{--sqb:#7cc4f0}.matching-mode-banner[data-menu-banner=party]{--sqb:#f5a95a}
+/* The three top menus (Solo, Party, Join) have no Back arrow, so their title boxes use the full width. */
+:is(#solo-screen,#party-screen,#join-screen) .dc-title.polish-banner{width:100%;box-sizing:border-box}
 /* Join Game banner: the room-code boxes from the Home Join button, enlarged to read at banner size. */
 .matching-mode-banner[data-menu-banner=join]>.polish-banner-icon{left:2%;top:-30%;width:30%!important;height:140%!important;transform:scale(1.7);transform-origin:left center;object-position:left center}
 

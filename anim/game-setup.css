@@ -15,10 +15,6 @@
  text-shadow:-2px -2px 0 #5b3a26,2px -2px 0 #5b3a26,-2px 2px 0 #5b3a26,2px 2px 0 #5b3a26,0 -2px 0 #5b3a26,0 2px 0 #5b3a26,-2px 0 0 #5b3a26,2px 0 0 #5b3a26,0 3px 0 #5b3a26;
 }
 .host-party-heading { background-image:url('../icons/btn-create-room.webp'); }
-.solo-mode-heading { background-image:url('../icons/banner-solo.webp'); }
-/* Party Mode has its own look: orange banner with the party icon where Solo shows the player. */
-.party-mode-heading { position:relative; background-image:url('../icons/banner-blank-orange.webp'); }
-.party-mode-heading::before { content:''; position:absolute; left:4%; top:50%; height:84%; aspect-ratio:1; transform:translateY(-50%); background:url('../icons/home-host.webp') center/contain no-repeat; pointer-events:none; }
 .cozy-setup .cozy-setup-header.has-mode-banner { display:block; min-height:0; margin-right:60px; }
 .cozy-setup-header.has-mode-banner > div { width:100%; }
 .solo-mode-header { margin:4px 0 8px; padding-right:0; }

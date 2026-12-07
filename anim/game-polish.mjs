@@ -14,6 +14,8 @@ export const MENU_BANNERS = {
   mayhem: ['icons/banner-blank-teal.webp','icons/mayhem/chameleon.webp'],
   rapidfire: ['icons/banner-blank-pink.webp','icons/ui-stopwatch.webp'],
   join: ['icons/banner-blank-blue.webp', 'icons/home-join.webp'],
+  solo: ['icons/banner-blank-blue.webp', 'icons/home-solo.webp'],
+  party: ['icons/banner-blank-orange.webp', 'icons/home-host.webp'],
 };
 // Mode mascots that stand on the big mode buttons and on each mode's own header banner (picture aspect ratio = width / height after cropping).
 // Banners are 1000 x 222; the artwork is capped so the title keeps its room. Modes without a mascot keep their own icon.
