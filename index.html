@@ -13386,6 +13386,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let overlayFocusReturn=null;
   // Back on Shop / Cosmetics / Stats only shows when there is a lobby or room to go back to (see the CSS above).
   function syncOverlayReturnFlag() { document.body.classList.toggle("overlay-has-return", !!overlayReturnScreen && overlayReturnScreen !== homeScreen); }
+  const overlayScroll = new Map(); // screen -> page scroll when it was left for another overlay
+  // A screen you open always starts at its top: the page, and any scrolling box of its own (the *-content panels).
+  function scrollScreenToTop(screenEl) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    screenEl.scrollTop = 0;
+    screenEl.querySelectorAll('[id$="-content"]').forEach((el) => { el.scrollTop = 0; });
+  }
   function openOverlay(screenEl) {
     if (screenEl.classList.contains("active")) {
       closeOverlay();
@@ -13401,9 +13408,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (currentActive && !OVERLAY_SCREENS.includes(currentActive)) {
       overlayReturnScreen = currentActive;
     }
+    if (currentActive) overlayScroll.set(currentActive, window.scrollY); // Back returns to this spot
     ALL_SCREEN_ELS.forEach((el) => el.classList.remove("active"));
     stopScreenLeave(screenEl); // re-opened while it was still fading out
     screenEl.classList.add("active");
+    scrollScreenToTop(screenEl); // the page scroll is shared by every screen, so a screen opened after another one was scrolled used to open part-way down
     if (screenEl === settingsScreen) renderSettingsAvatarGrid();
     const heading=screenEl.querySelector("h1,h2,[role=heading]");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
     if ([settingsScreen, gachaScreen, careerScreenEl, achievementsScreen, itemsScreen, soloScreenEl, partyScreenEl].includes(screenEl)) overlayReturnScreen = null;
@@ -13439,6 +13448,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // never re-show the last pull's leftover capsule/reveal animation state.
     if (dest === gachaScreen) resetGachaScene();
     dest.classList.add("active");
+    window.scrollTo({ top: overlayScroll.get(dest) || 0, behavior: "instant" });
     if(overlayFocusReturn?.isConnected)overlayFocusReturn.focus({preventScroll:true});
     overlayFocusReturn=null;
     overlayReturnScreen = null;
@@ -21492,6 +21502,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // so only clearing homeScreen left the hub/info screen stuck visible underneath.
     ALL_SCREEN_ELS.forEach((el) => el.classList.remove("active"));
     createScreenEl.classList.add("active");
+    scrollScreenToTop(createScreenEl);
   }
   // Navigation responds to the click; visual feedback never delays the action.
   function activateButton(btn, fn) { if (btn && !btn.disabled) return fn(); }
@@ -21567,6 +21578,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));
     overlayReturnScreen=null;syncOverlayReturnFlag();
     joinScreen.classList.add("active");
+    scrollScreenToTop(joinScreen);
   }
   homeJoinBtn.addEventListener("click", () => activateButton(homeJoinBtn, showJoinScreen));
   // Back on the home screen = the game is over: the next game starts from your default avatar again, even where there is no avatar screen.
