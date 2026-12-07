@@ -21495,6 +21495,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function activateButton(btn, fn) { if (btn && !btn.disabled) return fn(); }
   homeSoloBtn.addEventListener("click", () => activateButton(homeSoloBtn, () => openSolo()));
   homeCreateBtn.addEventListener("click", () => activateButton(homeCreateBtn, () => openPartyHub()));
+  // Swipe left / right between the three menu screens, in the order of the home tiles: Solo, Party, Join.
+  // Navigation fires the moment the finger lifts; the slide-in is only decoration (.menu-swipe-fwd / .menu-swipe-bwd).
+  const MENU_SWIPE = [
+    { el: soloScreenEl, open: () => openSolo() },
+    { el: partyScreenEl, open: () => openPartyHub() },
+    { el: joinScreen, open: () => showJoinScreen() },
+  ];
+  let menuSwipe = null;
+  document.addEventListener("touchstart", (e) => {
+    menuSwipe = null;
+    if (e.touches.length !== 1) return;
+    const i = MENU_SWIPE.findIndex((s) => s.el.classList.contains("active"));
+    if (i < 0) return;
+    const screen = MENU_SWIPE[i].el, target = e.target;
+    // Starting on the screen itself, or on the empty page under a short screen (Join), counts. The room-code field is read-only (its own keyboard), so it counts too; the keyboard keys and real text fields do not.
+    if (!(target instanceof Element) || !(screen.contains(target) || target === document.body || target === document.documentElement) || target.closest("#code-keyboard, textarea, select, input:not([readonly])")) return;
+    // A row that scrolls sideways keeps its own swipe.
+    for (let n = target; n && n !== screen; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return;
+    }
+    menuSwipe = { i, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { menuSwipe = null; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const s = menuSwipe;
+    menuSwipe = null;
+    if (!s || !e.changedTouches.length || !MENU_SWIPE[s.i].el.classList.contains("active")) return;
+    const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - s.t > 800) return;
+    const j = s.i + (dx < 0 ? 1 : -1);
+    if (j < 0 || j >= MENU_SWIPE.length) return;
+    MENU_SWIPE[j].open();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const el = MENU_SWIPE[j].el, cls = dx < 0 ? "menu-swipe-fwd" : "menu-swipe-bwd";
+    el.classList.remove("menu-swipe-fwd", "menu-swipe-bwd");
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), 320);
+  }, { passive: true });
   let soloFromHub = false; // the Solo hub's Quick Game card opened the create screen
   let partyFromHub = false; // a Party Mode hub card (Classic Party/Team vs Team) opened the create screen
   createBackBtn.addEventListener("click", () => {
