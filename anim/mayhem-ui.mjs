@@ -109,7 +109,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
       if(arriving){arrivedRound=arriveKey;arrivedStage=stageKey0;}
       const colors=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id)?.color).filter(Boolean),accent=`--mm-accent:${colors[0]||'#a37bd8'};--mm-accent2:${colors[1]||colors[0]||'#ffcf4a'};`;
       if(firstTime)setTimeout(()=>{if(visible())vibrate(24);},Math.max(0,MAYHEM_LAND_MS-age0));
-      element.innerHTML=`<div class="mm-content${reduced()?' mm-reduced':''}" style="${accent}${arriving?`--mm-land-ms:${MAYHEM_LAND_MS}ms;--mm-arrive-age:${Math.max(0,age0)}ms`:''}"${arriving?' data-mm-arrive':''} data-mm-stage="${s.stage}" data-mm-waiting="${mayhemLap(s)===1&&(s.stage==='intro'||s.stage==='make'&&me!==s.maker)}">${heading(s,room,me)}${body}${host&&['reveal','summary'].includes(s.stage)?'<button type="button" class="mm-confirm" data-mm-next disabled>Continue in 5…</button>':''}${room.paused?'<div class="mm-pause-note">Paused</div>':''}<p class="mm-error" role="alert">${esc(errorText)}</p></div>`;
+      element.innerHTML=`<div class="mm-content${reduced()?' mm-reduced':''}" style="${accent}${arriving?`--mm-land-ms:${MAYHEM_LAND_MS}ms;--mm-arrive-age:${Math.max(0,age0)}ms`:''}"${arriving?' data-mm-arrive':''} data-mm-stage="${s.stage}" data-mm-waiting="${mayhemLap(s)===1&&(s.stage==='intro'||s.stage==='make'&&me!==s.maker)}" data-mm-watching="${s.stage==='make'&&me!==s.maker}">${heading(s,room,me)}${body}${host&&['reveal','summary'].includes(s.stage)?'<button type="button" class="mm-confirm" data-mm-next disabled>Continue in 5…</button>':''}${room.paused?'<div class="mm-pause-note">Paused</div>':''}<p class="mm-error" role="alert">${esc(errorText)}</p></div>`;
       element.querySelectorAll('.mm-twists').forEach(row=>row.style.setProperty('--slide',(row.querySelector('.mm-twist-rest').offsetWidth+6)/2+'px'));
       updateSelection();renderFact();tint(s);const stageKey=room.gameId+':'+s.round+':'+s.stage;
       if(lastStage!==stageKey){lastStage=stageKey;window.scrollTo({top:s.stage==='summary'&&!reduced()?document.documentElement.scrollHeight:0,behavior:'instant'});if(s.stage==='summary'&&!reduced())setTimeout(()=>{if(lastStage===stageKey)window.scrollTo({top:0,behavior:'smooth'});},450);if(s.stage==='rule'||s.stage==='summary')vibrate(18);}
@@ -186,8 +186,9 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     flairTimer=setTimeout(()=>{if(!visible()||context().room?.paused)return;for(const e of s.result.entries.filter(x=>x.closest)){const el=element.querySelector(`.mm-winning-answer[data-mm-answer="${CSS.escape(e.id)}"] .mm-player`);if(el?.isConnected)winnerFlair(el,room.players[e.id]);}},Math.max(0,delay));
   }
   function stopTimer(){clearInterval(timer);timer=null;}
-  // The chameleon only takes on the wheel's colour once the wheel has landed (the first colour after the first spin, both after the second).
+  // The chameleon only takes on the wheel's colour once the wheel has landed (the first colour after the first spin, both after the second) Before the spin (the intro) he keeps whatever he was wearing.
   function tintColors(s){
+    if(s.stage==='intro'&&s.rules?.length)return null;   // the intro comes before the spin: keep the old colour so the new one is not given away
     const all=(s.rules?.length?s.rules:['family']).map(id=>MAYHEM_RULES.find(r=>r.id===id).color);
     if(s.stage!=='spin'||!s.rules?.length)return all;
     const age=Math.max(0,now()-s.startedAt),twin=s.rules.length===2;

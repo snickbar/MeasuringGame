@@ -457,6 +457,18 @@
 #mayhem-content .mm-content[data-mm-waiting=true]:is([data-mm-stage=intro],[data-mm-stage=make]) .mm-time-mascot{width:66px;height:77px}
 }
 
+/* Guessers watching the Maker pick (laps 2 and 3, with the wheel and the last question below) get the same bigger chameleon as the other waiting screens. */
+#mayhem-content .mm-content[data-mm-stage=make][data-mm-watching=true] .mm-time-row{min-height:104px}
+#mayhem-content .mm-content[data-mm-stage=make][data-mm-watching=true] .mm-time-mascot{width:104px;height:122px}
+@media(max-height:780px){
+#mayhem-content .mm-content[data-mm-stage=make][data-mm-watching=true] .mm-time-row{min-height:88px}
+#mayhem-content .mm-content[data-mm-stage=make][data-mm-watching=true] .mm-time-mascot{width:90px;height:106px}
+}
+@media(max-height:660px){
+#mayhem-content .mm-content[data-mm-stage=make][data-mm-watching=true] .mm-time-row{min-height:70px}
+#mayhem-content .mm-content[data-mm-stage=make][data-mm-watching=true] .mm-time-mascot{width:70px;height:82px}
+}
+
 /* Maker's pick screen: the category pill hangs over the bottom edge of the Maker's card */
 .mm-pick-tag{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:-23px;pointer-events:none}
 .mm-content[data-mm-stage=make] .mm-player:has(+ .mm-pick-tag){padding-bottom:24px}
