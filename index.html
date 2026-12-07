@@ -14848,20 +14848,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // Classic Party and High/Low Survival get an intro page like Team vs Team's (the same overlay
   // screen, different content): what the mode is, how it scores, then "your best" at the bottom.
+  // The records box on the mode screens: three tinted tiles (games, wins, best), then your top three with a medal, a big score and a bar against your best.
+  // rows: {avatars (html), names (html or ""), score, extra (html), t (ms), place, accuracy}. Same look in every mode; only the unit and the avatars change.
+  const recTile = (tone, value, label) => `<div class="cs-tile rec-tile" data-tone="${tone}"><strong>${value}</strong><span>${label}</span></div>`;
+  const recDate = (t) => { const d = new Date(t), same = d.getFullYear() === new Date().getFullYear(); return d.toLocaleDateString(undefined, same ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }); };
+  function recordsPanelHtml(tiles, rows, unit, pair) {
+    const top = Math.max(1, ...rows.map((r) => r.score || 0));
+    const list = rows.map((r, i) => `<div class="rec-row${i === 0 ? " first" : ""}"><div class="rec-lead${pair ? " pair" : ""}"><span class="tw-best-avatars">${r.avatars}</span><span class="place-medallion rec-rank" data-rank="${i + 1}">${i + 1}</span></div>
+      <div class="rec-mid">${r.names ? `<div class="rec-names">${r.names}</div>` : ""}<div class="rec-score"><b>${r.score}</b> ${unit}</div><div class="rec-bar"><i style="width:${Math.max(8, Math.round(100 * (r.score || 0) / top))}%"></i></div></div>
+      <div class="rec-side"><span>${recDate(r.t)}</span>${r.extra ? `<em>${r.extra}</em>` : ""}</div></div>`).join("");
+    return `<div class="dc-card rec-panel"><div class="cs-tiles rec-tiles">${tiles}</div><div class="rec-sub">Top games</div><div class="rec-rows">${list}</div></div>`;
+  }
+  function recordsEmptyHtml(title, hint) {
+    return `<div class="dc-card rec-panel rec-empty"><div class="rec-slots"><span>1</span><span>2</span><span>3</span></div><b>${title}</b><span>${hint}</span></div>`;
+  }
   function classicBestHtml(mode = "party", unit = "points") {
     const games = (myProfile.matches || []).filter((m) => m.mode === mode && Number.isFinite(m.score));
     const st = myProfile.modeStats?.[mode] || {};
-    if (!games.length && !st.games) return `<div class="dc-card">${emptyHtml("icons/party-results-podium.webp", "No games yet", "Host one to get started!")}</div>`;
+    if (!games.length && !st.games) return recordsEmptyHtml("Your first game sets the bar", "Host one to claim the gold spot.");
     const rows = games.slice().sort((a, b) => b.score - a.score || b.t - a.t).slice(0, 3);
-    const head = st.games ? `<div class="dc-note" style="text-align:center;font-weight:700">${st.games} game${st.games === 1 ? "" : "s"} played &middot; ${st.wins || 0} win${(st.wins || 0) === 1 ? "" : "s"}</div>` : "";
-    return `<div class="dc-card">${head}${rows.map((r) => `<div class="tw-best-row"><div class="tw-best-avatars"><span class="avatar">${avatarHtml(r.myAvatar)}</span></div>
-      <div class="tw-best-info"><div class="tw-best-names">${r.score} ${unit}</div><div class="tw-best-stats">${r.place ? "Place #" + r.place + " &middot; " : ""}${r.accuracy ? formatAccuracy(r.accuracy) + "% avg &middot; " : ""}${new Date(r.t).toLocaleDateString()}</div></div></div>`).join("")}</div>`;
+    const tiles = recTile("blue", st.games || games.length, "Games") + recTile("gold", st.wins || 0, st.wins === 1 ? "Win" : "Wins") + recTile("purple", rows.length ? rows[0].score : 0, "Best score");
+    return recordsPanelHtml(tiles, rows.map((r) => ({ avatars: `<span class="avatar">${avatarHtml(r.myAvatar)}</span>`, names: "", score: r.score, t: r.t,
+      extra: `${r.place ? "Place #" + r.place : ""}${r.place && r.accuracy ? " &middot; " : ""}${r.accuracy ? formatAccuracy(r.accuracy) + "%" : ""}` })), unit, false);
   }
   function hlBestHtml() {
     const rows = topScores(historyRows(myProfile.hlHistory || {}), 3);
-    if (!rows.length) return `<div class="dc-card">${emptyHtml("icons/mode-team-worlds.webp", "No runs yet", "Play with a partner to get started!")}</div>`;
-    return `<div class="dc-card">${rows.map((r) => twBestRowHtml(r.myAvatar, r.partnerName, r.partnerAvatar,
-      `${r.s} round${r.s === 1 ? "" : "s"} survived${r.syncStreak ? ` &middot; best streak ${r.syncStreak}` : ""}`, r.t)).join("")}</div>`;
+    if (!rows.length) return recordsEmptyHtml("Your first run sets the bar", "Play with a partner to claim the gold spot.");
+    const h = myProfile.hlSurvival || {};
+    const tiles = recTile("blue", h.runs || rows.length, "Runs") + recTile("purple", h.best || rows[0].s, "Best run") + recTile("purple", h.bestStreak || Math.max(0, ...rows.map((r) => r.syncStreak || 0)), "Best streak");
+    return recordsPanelHtml(tiles, rows.map((r) => ({ avatars: `<span class="avatar">${avatarHtml(r.myAvatar)}</span><span class="avatar">${avatarHtml(r.partnerAvatar)}</span>`,
+      names: `You &amp; ${escapeHtml(r.partnerName || "Partner")}`, score: r.s, t: r.t, extra: r.syncStreak ? `Streak ${r.syncStreak}` : "" })), "rounds", true);
   }
   function openClassicInfo() {
     teamvteamContentEl.innerHTML = `<h2 class="dc-title">Classic Party</h2>${tourBtn('party')}
@@ -15085,9 +15101,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function teamVTeamBestHtml() {
     const rows = topScores(historyRows(myProfile.teamHistory || {}), 3);
-    if (!rows.length) return `<div class="dc-card">${emptyHtml("icons/party-results-podium.webp", "No games yet", "Host one to get started!")}</div>`;
-    return `<div class="dc-card">${rows.map((r) => twBestRowHtml(r.myAvatar, r.partnerName, r.partnerAvatar,
-      `${r.s} points${r.accuracy ? ` &middot; ${formatAccuracy(r.accuracy)}% avg` : ""}`, r.t)).join("")}</div>`;
+    if (!rows.length) return recordsEmptyHtml("Your first game sets the bar", "Host one to claim the gold spot.");
+    const st = myProfile.modeStats?.teamvteam || {};
+    const tiles = recTile("blue", st.games || rows.length, "Games") + recTile("gold", st.wins || 0, st.wins === 1 ? "Win" : "Wins") + recTile("purple", rows[0].s, "Best score");
+    return recordsPanelHtml(tiles, rows.map((r) => ({ avatars: `<span class="avatar">${avatarHtml(r.myAvatar)}</span><span class="avatar">${avatarHtml(r.partnerAvatar)}</span>`,
+      names: `You &amp; ${escapeHtml(r.partnerName || "Partner")}`, score: r.s, t: r.t, extra: r.accuracy ? `${formatAccuracy(r.accuracy)}% avg` : "" })), "points", true);
   }
   function renderTeamVTeamInfo() {
     teamvteamContentEl.innerHTML = `<h2 class="dc-title">Team vs Team</h2>${tourBtn('teamvteam')}

@@ -371,3 +371,34 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 
 /* Stats mode chips: rows sit close together (no gap between lines); side-to-side spacing is unchanged. */
 #career-content .stats-views{row-gap:0}
+
+/* Records box on the mode screens (Classic, High Stakes, Bluff, Maker Mayhem, High/Low Survival, Team vs Team): tinted tiles, then your top three with a medal, a big score and a bar. */
+.rec-panel{display:flex;flex-direction:column;gap:10px;padding:12px}
+.rec-tiles{margin:0;gap:6px}
+.rec-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px 7px;text-align:center;min-width:0}
+.rec-tile strong{font:700 26px/1 Fredoka,sans-serif;color:#3b2718}
+.rec-tile span{font:600 12px/1.1 Fredoka,sans-serif;color:#7a5a3c}
+.rec-sub{font:700 13px/1 Fredoka,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b0713c;text-align:center}
+.rec-rows{display:flex;flex-direction:column;gap:6px}
+.rec-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px 7px 8px;border:2px solid #e3cfa0;border-radius:13px;background:#fffdf6}
+.rec-row.first{border-color:#efbe45;background:linear-gradient(#fff9dc,#ffefb0)}
+.rec-lead{position:relative;display:flex;align-items:center;min-width:40px;padding-bottom:4px}
+.rec-lead .tw-best-avatars{gap:0}
+.rec-lead .avatar{font-size:36px}
+.rec-lead.pair .avatar{font-size:28px}
+.rec-lead.pair .avatar+.avatar{margin-left:-8px}
+.rec-lead .rec-rank{position:absolute;left:-6px;bottom:-4px;width:22px;height:22px;flex:0 0 22px;font-size:12px;padding-bottom:2px}
+.rec-mid{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rec-names{font:700 13px/1.1 Fredoka,sans-serif;color:#5b3a26;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-score{font:600 13px/1 Fredoka,sans-serif;color:#7a5a3c;white-space:nowrap}
+.rec-score b{font-size:22px;color:#3b2718;margin-right:2px}
+.rec-bar{height:8px;border-radius:5px;background:#eadbc0;overflow:hidden}
+.rec-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffb22e,#ff6a1a)}
+.rec-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;font:600 12px/1.1 Fredoka,sans-serif;color:#7a5a3c;white-space:nowrap}
+.rec-side em{font:500 11.5px/1.1 Fredoka,sans-serif;font-style:normal;color:#9a7c5c}
+.rec-empty{align-items:center;text-align:center;gap:8px;padding:16px 12px;border-style:dashed}
+.rec-empty b{font:700 16px/1.1 Fredoka,sans-serif;color:#3b2718}
+.rec-empty>span{font:500 13px/1.3 Fredoka,sans-serif;color:#7a5a3c}
+.rec-slots{display:flex;gap:10px}
+.rec-slots span{width:38px;height:38px;border-radius:50%;border:3px dashed #cdb98a;display:grid;place-items:center;font:700 16px/1 Fredoka,sans-serif;color:#cdb98a}
+@media(max-width:360px){.rec-tile strong{font-size:23px}.rec-lead .avatar{font-size:32px}.rec-lead.pair .avatar{font-size:25px}.rec-row{gap:8px}}
