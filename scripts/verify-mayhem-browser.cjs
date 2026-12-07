@@ -16,6 +16,7 @@ window.__mayhemTest={
  act:(actor,action,value)=>runTransaction(ref(db,'rooms/MAYH'),cur=>mayhemAction(cur,{actor,action,value,gameId:cur.gameId,round:cur.mayhem.round,stage:cur.mayhem.stage},window.__mayhemClock||nowMs(),mayhemPool(),measurementQuestionPrompt),{applyLocally:false}),
  inspectMaker:()=>{currentPlayerId=roomState.mayhem.maker||'a';isHost=!!roomState.players[currentPlayerId]?.isHost;mayhemUI.refresh();},
  host:()=>{currentPlayerId='a';isHost=true;mayhemUI.refresh();},
+ staleBotMake:async()=>{const s=roomState.mayhem;window.__mayhemClock=nowMs();currentPlayerId='a';isHost=true;await update(ref(db,'rooms/MAYH'),{players:{...roomState.players,p1:{...roomState.players.p1,isBot:true}},mayhem:{...s,stage:'make',maker:'p1',guesses:{},startedAt:window.__mayhemClock-60000,endsAt:window.__mayhemClock-1000}});},
  expire:()=>{window.__mayhemClock=Math.max(window.__mayhemClock||nowMs(),roomState.mayhem.endsAt+1);},
  as:id=>{currentPlayerId=id;isHost=!!roomState.players[id]?.isHost;mayhemUI.refresh();},
  elapse:ms=>{window.__mayhemClock+=ms;mayhemUI.refresh();},
@@ -47,6 +48,10 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
   await page.evaluate(()=>window.__mayhemTest.hub());assert(await page.locator('#party-content .sh-card').last().getAttribute('id')==='pm-mayhem','Mayhem is last in Party menu');await page.locator('#pm-mayhem').click();await page.waitForSelector('#mayhem-start');assert((await page.locator('#teamvteam-content').innerText()).includes('30 seconds'),'Rules shown');
   assert(await page.evaluate(()=>window.__mayhemTest.start(2))===false&&await page.evaluate(()=>window.__mayhemTest.state().phase)==='waiting','Maker Mayhem will not start with only 2 players');
   await page.evaluate(()=>window.__mayhemTest.start());await page.waitForFunction(()=>window.__mayhemTest.state().phase==='mayhem');
+ { // Minimized past the pick deadline: a bot's late pick is refused and must not block the timeout that moves the game on.
+  await page.evaluate(()=>window.__mayhemTest.staleBotMake());await page.waitForFunction(()=>window.__mayhemTest.state().mayhem.stage!=='make',null,{timeout:6000}).catch(()=>{throw Error('A bot pick that is already late blocked the timeout: the game is stuck after minimizing');});
+  await page.evaluate(()=>window.__mayhemTest.start());await page.waitForFunction(()=>window.__mayhemTest.state().phase==='mayhem');
+ }
 
   const stage=()=>page.evaluate(()=>window.__mayhemTest.state().mayhem.stage);
   const step=async()=>{await page.evaluate(()=>window.__mayhemTest.host());const old=await stage();await page.evaluate(()=>window.__mayhemTest.expire());await page.evaluate(()=>window.__mayhemTest.next());await page.waitForFunction(old=>window.__mayhemTest.state().mayhem.stage!==old,old,{timeout:20000});};
