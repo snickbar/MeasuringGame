@@ -491,3 +491,12 @@
 /* High / Low: a guess on the wrong side is out and says why. */
 .mm-mini-out{position:absolute;left:50%;bottom:-9px;z-index:6;padding:0 7px;border-radius:999px;background:#6b4a8f;color:#fff;font:700 11px/1.5 Fredoka,sans-serif;font-style:normal;white-space:nowrap;transform:translateX(-50%)}
 .mm-mini:has(.mm-mini-out)>strong,.mm-mini:has(.mm-mini-out)>.avatar{opacity:.55}
+
+/* High / Low marker between the two objects: red with an up arrow for HIGH, blue with a down arrow for LOW. */
+.mm-question-objects{position:relative}
+.mm-hl-dot{position:absolute;left:50%;top:50%;z-index:7;display:grid;place-items:center;gap:0;width:58px;height:58px;border:3px solid #4a2418;border-radius:50%;box-shadow:0 3px 0 #4a2418,inset 0 3px 0 rgba(255,255,255,.45);margin:-29px 0 0 -29px;pointer-events:none}
+.mm-hl-dot[data-hl=high]{background:radial-gradient(circle at 35% 25%,#ff9b86,#ee4d3a 60%,#c43321)}
+.mm-hl-dot[data-hl=low]{background:radial-gradient(circle at 35% 25%,#a6d9ff,#3f93ee 60%,#2364c8)}
+.mm-hl-dot svg{width:26px;height:26px;margin-top:3px}
+.mm-hl-dot i{margin-top:-3px;color:#fff;font:700 11px/1 Fredoka,sans-serif;font-style:normal;letter-spacing:.04em;text-shadow:0 1px 0 #4a2418,1px 0 0 #4a2418,-1px 0 0 #4a2418,0 -1px 0 #4a2418}
+@media(max-width:400px){.mm-hl-dot{width:50px;height:50px;margin:-25px 0 0 -25px}.mm-hl-dot svg{width:22px;height:22px}.mm-hl-dot i{font-size:10px}}
