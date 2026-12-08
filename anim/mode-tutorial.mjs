@@ -177,7 +177,7 @@ export function createModeTutorial({ owner, sample, storage }) {
     timers.push(setTimeout(() => {
       fill.style.setProperty('--accuracy', to + '%');
       const t0 = performance.now();
-      const tick = now => { const k = Math.min(1, (now - t0) / DUR); setText(num, Math.round(to * (1 - Math.pow(1 - k, 3))) + '%'); if (k < 1) raf = requestAnimationFrame(tick); };
+      const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / DUR)); setText(num, Math.round(to * (1 - Math.pow(1 - k, 3))) + '%'); if (k < 1) raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
       marks.forEach((m, i) => { if (to > AT[i]) timers.push(setTimeout(() => m.classList.add('earned'), DUR * Math.pow(AT[i] / to, 0.8))); });
     }, 700));

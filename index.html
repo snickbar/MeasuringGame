@@ -18925,7 +18925,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const dur = Math.min(3000, Math.max(1000, 700 + gain * 18, extra + 500));
       const step = (now) => {
         if (phase !== "counting") return;
-        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 1.6);
+        const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 1.6); // the frame's own timestamp can be a hair older than t0 (taken mid-frame): without the max(0) the first step of a restarted count showed a number below the one on screen
         if (target < from) { settleNow(); return; }
         show(Math.round(from + (target - from) * e));
         if (k < 1) rafId = requestAnimationFrame(step);
@@ -25167,7 +25167,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const t0 = performance.now();
     (function step(now) {
       if (!el.isConnected) return;
-      const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);
+      const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - t, 3);
       setText(el, formatAccuracy(to * e) + suffix);
       if (t < 1) requestAnimationFrame(step);
     })(t0);
@@ -25205,7 +25205,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const t0 = performance.now();
     (function step(now) {
       if (!el.isConnected) return;
-      const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);
+      const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - t, 3);
       setText(el, formatAccuracy(from + (to - from) * e) + suffix);
       if (t < 1) requestAnimationFrame(step);
     })(t0);
@@ -25601,7 +25601,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function tickScore(el, from, to) {
     if (prefersReducedMotion() || !(to > from)) return;
     const t0 = performance.now(), dur = Math.min(900, 300 + (to - from) * 12);
-    const step = (now) => { const k = Math.min(1, (now - t0) / dur); el.textContent = String(Math.round(from + (to - from) * k)); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+    const step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / dur)); el.textContent = String(Math.round(from + (to - from) * k)); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
     el.textContent = String(from); requestAnimationFrame(step);
   }
   function renderScoreColumn(overrideScores) {
@@ -26877,7 +26877,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (burstOnly && li.__mmFlair && li.__mmFlair.isConnected) return;
     const r = li.getBoundingClientRect(), s = Math.min(2.2, Math.max(1, window.innerWidth / 300));
     const host = document.createElement("div");
-    host.className = "flair-layer mm-flair";
+    host.className = "flair-layer mm-flair-host";
     host.style.cssText = `inset:auto;left:${r.left + r.width / 2 - 150 * s}px;top:${r.top + r.height / 2 - 215 * s}px;width:300px;height:440px;transform:scale(${s});transform-origin:0 0`;
     reactionsPanelEl.appendChild(host);
     li.__mmFlair = host;
