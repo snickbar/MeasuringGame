@@ -24,7 +24,7 @@ The game is not live yet (only the owner and a friend or two are testing), so no
 
 ## Reliability and safety (added November 30, 2026)
 - [x] Error reporting built (`docs/error-reporting.md`, `npm run test:error-report`). **Deploy the database rules for it to work.**
-- [ ] Add Firebase Crashlytics to the Android app for native crashes the web logger cannot see.
+- [x] Firebase Crashlytics added to the Android app (December 8, 2026): `android/build.gradle` (classpath `firebase-crashlytics-gradle:3.0.8`) and `android/app/build.gradle` (plugin applied with google-services, `firebase-bom:35.2.0` + `firebase-crashlytics`), taken from Firebase's setup page. **Never built yet**: the Android build cannot run in the cloud workspace. On the PC, Claude Code must (1) run a debug and a release build and fix any version clash with the Capacitor Firebase sign-in plugin, (2) open Firebase console > Crashlytics once and press "Enable", (3) force one test crash on a phone, restart the app, and check it appears in the console (it can take a few minutes). Privacy policy updated to mention it. Without Analytics, Crashlytics works but has no "breadcrumb" trail; that is fine, and it keeps the policy line that the game uses no analytics.
 - [ ] Turn on Firebase App Check (Play Integrity) so only the real app can write to the database.
 - [ ] Rooms sign-in switch: rules are ready (`config/requireAuth`, see docs/anti-cheat.md). Run `npm run test:room-auth-rules` on the PC, deploy the database rules, wait for testers to update, then set `config/requireAuth` to `true` in the console and test two phones. Set it back to `false` to undo.
 - [ ] Turn on automatic Realtime Database backups.
