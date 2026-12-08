@@ -1,0 +1,86 @@
+{
+ "batch": "object-batch4-bugs-2026-12-08",
+ "note": "Art pending. Add each id to BATCH3_IMAGE_IDS in index.html when items/<id>.webp is installed.",
+ "objects": [
+  {
+   "id": "black-widow-spider",
+   "name": "black widow spider",
+   "plural": "black widow spiders",
+   "mm": 13,
+   "dimension": "length",
+   "worlds": [
+    "birds-bugs"
+   ],
+   "entry": "skitter",
+   "scenery": "forest",
+   "art": "a single female black widow spider seen from above, glossy jet-black round body with the red hourglass mark on the underside showing, eight thin jointed legs spread naturally"
+  },
+  {
+   "id": "tarantula",
+   "name": "tarantula",
+   "plural": "tarantulas",
+   "mm": 130,
+   "dimension": "width",
+   "worlds": [
+    "birds-bugs",
+    "wild"
+   ],
+   "entry": "skitter",
+   "scenery": "forest",
+   "art": "a single large hairy tarantula seen from above, chunky brown-and-tan fuzzy body, eight thick hairy legs spread out wide, small fangs"
+  },
+  {
+   "id": "scorpion",
+   "name": "scorpion",
+   "plural": "scorpions",
+   "mm": 70,
+   "dimension": "length",
+   "worlds": [
+    "birds-bugs",
+    "wild"
+   ],
+   "entry": "skitter",
+   "scenery": "cave",
+   "art": "a single golden-brown desert scorpion seen from above, two big pincers held forward, segmented tail curved up over its back with the stinger on the end"
+  },
+  {
+   "id": "grasshopper",
+   "name": "grasshopper",
+   "plural": "grasshoppers",
+   "mm": 40,
+   "dimension": "length",
+   "worlds": [
+    "birds-bugs"
+   ],
+   "entry": "skitter",
+   "scenery": "blossom",
+   "art": "a single green grasshopper seen from the side, big folded back legs, long antennae, small wings folded along its back"
+  },
+  {
+   "id": "monarch-butterfly",
+   "name": "monarch butterfly",
+   "plural": "monarch butterflies",
+   "mm": 95,
+   "dimension": "width",
+   "worlds": [
+    "birds-bugs"
+   ],
+   "entry": "flap",
+   "scenery": "blossom",
+   "art": "a single monarch butterfly seen from above with wings fully open, bright orange wings with black veins and a black edge dotted with white spots"
+  },
+  {
+   "id": "stag-beetle",
+   "name": "stag beetle",
+   "plural": "stag beetles",
+   "mm": 50,
+   "dimension": "length",
+   "worlds": [
+    "birds-bugs"
+   ],
+   "entry": "skitter",
+   "scenery": "forest",
+   "art": "a single male stag beetle seen from above, shiny dark brown body with large curved antler-like jaws, six legs"
+  }
+ ]
+}
