@@ -251,7 +251,7 @@ function formatBottleNumbers(){
  function update(next,{animate=true}={}){
   if(destroyed)return;data=next;model=highLowRevealModel(data);answer=model.answer>0?model.answer:1;limit=model.limit;
   const index=Math.max(0,Math.min(2,data.revealIndex||0));requested=index;pause(!!data.paused||document.hidden);
-  for(const role of ['high','low']){const card=root.querySelector('.rs-'+role),entry=model[role];card.querySelector('.rs-name').replaceChildren(document.createTextNode(entry?.name||'Player'),card.querySelector('.rs-role'));card.querySelector('.rs-avatar').innerHTML=options.avatarHtml?.(entry?.playerId)||'';}
+  for(const role of ['high','low']){const card=root.querySelector('.rs-'+role),entry=model[role];{const nm=card.querySelector('.rs-name'),role_=card.querySelector('.rs-role'),html=options.nameHtml?.(entry?.playerId,entry?.name||'Player');if(html){nm.innerHTML=html;nm.appendChild(role_);}else nm.replaceChildren(document.createTextNode(entry?.name||'Player'),role_);}card.querySelector('.rs-avatar').innerHTML=options.avatarHtml?.(entry?.playerId)||'';}
   prompt.textContent=model.prompt;
   if(!ready||index===previous)return;
   const fresh=animate&&(previous===index-1||previous===-1&&index===0);previous=index;showStep(index+1,fresh);

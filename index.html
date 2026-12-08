@@ -15715,11 +15715,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const sides = ["", ""];
     winners.forEach((id, i) => { sides[i % 2] += `<span class="avatar">${avatarHtml(players?.[id]?.avatar)}</span>`; });
     const trophy = '<img class="hs-win-trophy" src="icons/reactions/trophy.webp" alt="">';
-    const names = winners.map((id) => escapeHtml(players?.[id]?.name || "Gone")).join(" &amp; ");
+    const names = winners.map((id) => nameHtml(players?.[id], "Gone")).join(" &amp; ");
     const note = result.pots ? "Pot payouts" : result.uncontested ? "Won the pot after everyone else folded" : split ? "Split the pot" : "Won the pot";
     const chip = '<img class="hs-win-chip" src="icons/poker-chip-blue.webp" alt="chips">';
     const payout = result.pots
-      ? `<div class="hs-win-payouts">${winners.map(id => `<span>${escapeHtml(players?.[id]?.name || "Gone")} <b>+${hsChipsFmt(HS.hsPayout(hs, id))}</b></span>`).join("")}</div>`
+      ? `<div class="hs-win-payouts">${winners.map(id => `<span>${nameHtml(players?.[id], "Gone")} <b>+${hsChipsFmt(HS.hsPayout(hs, id))}</b></span>`).join("")}</div>`
       : `<div class="hs-win-names">${names}</div><div class="hs-win-amt">+${hsChipsFmt(HS.hsPayout(hs, winners[0]))} ${chip}${split ? " <span>each</span>" : ""}</div>`;
     return `<div class="hs-win hs-round-answer"><span class="hs-win-shine" aria-hidden="true"></span>
       <div class="hs-round-answer-value"><b>${HS.hsFormatAnswer(answer)}</b><span class="hs-real-tag">Real answer</span></div>
@@ -15998,13 +15998,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } else {
         // Waiting on someone else: a box at the bottom shows whose turn it is.
         const tp = b.turn && b.turn !== me ? data.players?.[b.turn] : null;
-        const think = tp ? `<div class="hs-think"><span class="avatar">${avatarHtml(tp.avatar)}</span><span class="hs-think-txt"><b>${escapeHtml(tp.name || "Someone")}</b> is thinking<span class="hs-tdots"><i></i><i></i><i></i></span></span></div>` : "";
+        const think = tp ? `<div class="hs-think"><span class="avatar">${avatarHtml(tp.avatar)}</span><span class="hs-think-txt"><b>${nameHtml(tp, "Someone")}</b> is thinking<span class="hs-tdots"><i></i><i></i><i></i></span></span></div>` : "";
         const note = folded ? `<p class="hs-hint">You folded &mdash; watch it play out and send a reaction.</p>` : seated ? "" : `<p class="hs-hint">Watching &mdash; cheer the others on!</p>`;
         turnHtml = think;
         if (note) html += `<div class="pin-bottom">${note}</div>`;
       }
     } else if (result?.ghost) {
-      const g = Object.entries(result.ghost).map(([id, c]) => `${escapeHtml(data.players?.[id]?.name || "Gone")} +${c}`).join(", ");
+      const g = Object.entries(result.ghost).map(([id, c]) => `${nameHtml(data.players?.[id], "Gone")} +${c}`).join(", ");
       html += `<p class="hs-hint">Fooled players: ${g} &#128176; bounty${result.ghost[me] ? " &mdash; nice fake!" : ""}</p>`;
     }
     if (revealing && isHost && !animating) html += `<button type="button" class="dc-btn dc-alt" id="hs-skip">Show standings</button>`;
@@ -25228,6 +25228,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         reducedMotion: prefersReducedMotion,
         onCue: name => {if(!document.hidden && !leavingGame && roomState.phase === "reveal")playSound(name);},
         avatarHtml: id => avatarHtml((currentPlayers[id] || {}).avatar),
+        nameHtml: (id, fallback) => nameHtml(currentPlayers[id], fallback),
         offInfo: hlOffInfo,
         verdictHtml: current => hlVerdictHtml(current, true),
         onBusyChange: () => { hlRevealBusy(); if (hlOceanKey === key) { controls();renderHudTop(roomState); } },
@@ -25859,7 +25860,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.getElementById("paused-home-btn").style.display = hold ? "flex" : "none";
     if (hold) {
       const hereNow = humans.filter(([, p]) => p.connected !== false); // only who is here: it does not matter which absent player comes back
-      list.innerHTML = hereNow.map(([id, p]) => `<li class="here"><span>${escapeHtml(p.name || "Player")}${p.isHost ? " (host)" : ""}${id === currentPlayerId ? " (you)" : ""}</span><span class="pp-state">Here</span></li>`).join("") + (ready ? "" : `<li class="away"><span>Another player</span><span class="pp-state">Not back yet</span></li>`);
+      list.innerHTML = hereNow.map(([id, p]) => `<li class="here"><span>${nameHtml(p, "Player")}${p.isHost ? " (host)" : ""}${id === currentPlayerId ? " (you)" : ""}</span><span class="pp-state">Here</span></li>`).join("") + (ready ? "" : `<li class="away"><span>Another player</span><span class="pp-state">Not back yet</span></li>`);
       document.getElementById("paused-msg").textContent = !ready ? "The game is on hold until one more player is back." : (isHost ? "Another player is back. Continue when you're ready." : "Another player is back. Waiting for the host to continue.");
     } else {
       document.getElementById("paused-msg").textContent = canResume ? "Pick up where you left off." : "Waiting for the host to resume";
@@ -26306,7 +26307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const finCards=[...finalListEl.querySelectorAll('.bl-final-card')],finStep=300,finLast=Math.max(0,finCards.length-1)*finStep;
     finCards.forEach((li,i)=>{const d=(finCards.length-1-i)*finStep;li.style.animationDelay=d+'ms';countNode(li.querySelector('.bl-final-score'),500,d+200);const det=li.querySelector('.bl-final-detail');if(det){det.classList.add('hl-arr');det.style.setProperty('--a',((d+350)/1000).toFixed(2)+'s');}});
     const recap=document.createElement('section');recap.id='final-session-recap';recap.className='cozy-panel bl-final-hero';
-    const winners=standings.filter(r=>r.rank===1),names=winners.map(r=>escapeHtml(currentPlayers[r.id]?.name||s.names?.[r.id]||'Player'));
+    const winners=standings.filter(r=>r.rank===1),names=winners.map(r=>nameHtml(currentPlayers[r.id]||{name:s.names?.[r.id]},'Player'));
     recap.innerHTML=`<div class="bl-final-winners">${winners.map(r=>`<span class="avatar" data-bluff-hero-winner="${escapeHtml(r.id)}">${avatarHtml(currentPlayers[r.id]?.avatar)}</span>`).join('')}<img class="bl-hero-trophy" src="icons/reactions/trophy.webp" alt=""></div><h2>${winners.length>1?'Shared victory!':mine.rank===1?'You won!':`${names[0]} wins!`}</h2><div class="bl-final-personal"><span><b>${mine.score}</b> your points</span><span><b>${Math.round(mine.accuracy)}%</b> vote accuracy</span><span><b>${s.fooled?.[me]||0}</b> fooled</span></div>`;
     finalListEl.before(recap);
     if(!document.hidden){
@@ -26474,7 +26475,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const adjusted = Number.isFinite(row.rawGuess) && row.rawGuess !== row.guess;
           const round = Number.isInteger(row.round) ? " · Round " + row.round : "";
           return '<li><span class="avatar">' + avatarHtml(row.avatar) + '</span><div><strong>' +
-            escapeHtml(row.name) + ' · ' + guess + '</strong><small>' +
+            nameHtml(currentPlayers[row.id] || row, 'Player') + ' · ' + guess + '</strong><small>' +
             accuracy + '% accurate' + (adjusted ? ' with Buffer' : '') + round +
             '</small>' + (row.prompt ? '<small>' + escapeHtml(row.prompt) + '</small>' : '') + '</div></li>';
         }).join("") + '</ul>';
@@ -26621,7 +26622,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     finalListEl.innerHTML = "";
     const previousRecap = document.getElementById("final-session-recap"); if (previousRecap) previousRecap.remove();
     const avatars = ids.map((id) => `<span class="avatar">${avatarHtml(currentPlayers[id].avatar)}</span>`).join("");
-    const names = ids.map((id) => escapeHtml(currentPlayers[id].name)).join(" &amp; ");
+    const names = ids.map((id) => nameHtml(currentPlayers[id])).join(" &amp; ");
     const memberRows = ids.map((id) => {
       const p = currentPlayers[id], a = p.individualRoundsCounted ? p.individualAccuracySum / p.individualRoundsCounted : null;
       return `<div class="tw-fin-member"><span class="tw-mvp-slot"></span><span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><span class="member-acc">${a == null ? "" : formatAccuracy(a) + "%"}</span></div>`;
