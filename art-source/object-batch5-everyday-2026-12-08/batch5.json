@@ -1,0 +1,216 @@
+{
+ "batch": "object-batch5-everyday-2026-12-08",
+ "note": "Art pending. Add each id to BATCH3_IMAGE_IDS in index.html when items/<id>.webp is installed. Already in the game and not duplicated: gold bar, shopping cart, lottery ticket (scratch-off), tractor, manhole cover, billboard, garbage truck, telephone pole, monster truck, recliner, stone fireplace, SUV (Jeep-style).",
+ "objects": [
+  {
+   "id": "pickaxe",
+   "name": "pickaxe",
+   "plural": "pickaxes",
+   "mm": 900,
+   "dimension": "length",
+   "worlds": [
+    "gadgets"
+   ],
+   "entry": "tumble",
+   "scenery": "cave",
+   "art": "a classic mining pickaxe, long light-wood handle with a dark gray curved double-pointed iron head, shown at a slight diagonal"
+  },
+  {
+   "id": "paint-bucket",
+   "name": "paint bucket",
+   "plural": "paint buckets",
+   "mm": 190,
+   "dimension": "height",
+   "worlds": [
+    "gadgets"
+   ],
+   "entry": "tumble",
+   "scenery": "workshop",
+   "art": "a one-gallon metal paint bucket with a wire handle folded down, open top full of bright blue paint with a drip running down one side, blank label"
+  },
+  {
+   "id": "bumper-sticker",
+   "name": "bumper sticker",
+   "plural": "bumper stickers",
+   "mm": 300,
+   "dimension": "length",
+   "worlds": [
+    "town"
+   ],
+   "entry": "scoot",
+   "scenery": "town",
+   "art": "a rectangular bumper sticker with a white border and rounded corners, sunny yellow background with a simple smiling sun, no words or letters, original design"
+  },
+  {
+   "id": "dollar-bill",
+   "name": "dollar bill",
+   "plural": "dollar bills",
+   "mm": 156,
+   "dimension": "length",
+   "worlds": [
+    "town"
+   ],
+   "entry": "scoot",
+   "scenery": "tabletop",
+   "art": "a single flat stylized cartoon paper dollar bill, soft green and cream with a simple oval portrait of a generic friendly figure and scrollwork corners, slightly curled corners, simplified design that is not an accurate copy of real money"
+  },
+  {
+   "id": "monster-truck-tire",
+   "name": "monster truck tire",
+   "plural": "monster truck tires",
+   "mm": 1680,
+   "dimension": "diameter",
+   "worlds": [
+    "wheels"
+   ],
+   "entry": "roll",
+   "scenery": "fair",
+   "art": "a giant knobby monster truck tire seen straight on, black with deep chunky treads, shiny chrome rim with lug nuts"
+  },
+  {
+   "id": "beach-lounge-chair",
+   "name": "beach lounge chair",
+   "plural": "beach lounge chairs",
+   "mm": 1750,
+   "dimension": "length",
+   "worlds": [
+    "toy-box"
+   ],
+   "entry": "scoot",
+   "scenery": "beach",
+   "art": "a striped blue-and-white folding beach lounge chair laid back, seen from the side, with a small rolled headrest pillow and a wooden frame"
+  },
+  {
+   "id": "keg",
+   "name": "keg",
+   "plural": "kegs",
+   "mm": 590,
+   "dimension": "height",
+   "worlds": [
+    "home"
+   ],
+   "entry": "roll",
+   "scenery": "restaurant",
+   "art": "a stainless steel half-barrel beer keg with a tap valve on top, rounded rim bands, no logos or labels"
+  },
+  {
+   "id": "fuzzy-dice",
+   "name": "pair of fuzzy dice",
+   "plural": "pairs of fuzzy dice",
+   "mm": 200,
+   "dimension": "height",
+   "worlds": [
+    "wheels"
+   ],
+   "entry": "bounce",
+   "scenery": "town",
+   "art": "a pair of fuzzy white dice with black dots hanging side by side from one short loop of cord"
+  },
+  {
+   "id": "classic-1950s-car",
+   "name": "classic 1950s car",
+   "plural": "classic 1950s cars",
+   "mm": 5000,
+   "dimension": "length",
+   "worlds": [
+    "retro",
+    "wheels"
+   ],
+   "entry": "drive",
+   "scenery": "town",
+   "art": "a classic 1950s American two-tone baby-blue and white sedan with chrome bumpers, small tail fins and whitewall tires, side view, generic design with no badges or logos"
+  },
+  {
+   "id": "hamster-wheel",
+   "name": "hamster wheel",
+   "plural": "hamster wheels",
+   "mm": 200,
+   "dimension": "diameter",
+   "worlds": [
+    "critters"
+   ],
+   "entry": "roll",
+   "scenery": "living",
+   "art": "a pink plastic hamster exercise wheel on a small stand, side view, simple spokes"
+  },
+  {
+   "id": "pet-bed",
+   "name": "pet bed",
+   "plural": "pet beds",
+   "mm": 800,
+   "dimension": "length",
+   "worlds": [
+    "critters",
+    "bedroom"
+   ],
+   "entry": "scoot",
+   "scenery": "living",
+   "art": "a plush oval pet bed in soft tan with a raised padded rim and a thick cushion inside"
+  },
+  {
+   "id": "doormat",
+   "name": "doormat",
+   "plural": "doormats",
+   "mm": 760,
+   "dimension": "width",
+   "worlds": [
+    "home"
+   ],
+   "entry": "scoot",
+   "scenery": "living",
+   "art": "a rectangular woven coir doormat, brown fibrous texture with a simple darker border, no words"
+  },
+  {
+   "id": "pipe-organ",
+   "name": "pipe organ",
+   "plural": "pipe organs",
+   "mm": 8000,
+   "dimension": "height",
+   "worlds": [
+    "town"
+   ],
+   "entry": "scoot",
+   "scenery": "city",
+   "art": "a church pipe organ, rows of tall gleaming silver pipes in graduated sizes set in a carved wooden case, with the keyboard console at the bottom"
+  },
+  {
+   "id": "human-heart",
+   "name": "human heart",
+   "plural": "human hearts",
+   "mm": 120,
+   "dimension": "length",
+   "worlds": [
+    "wild"
+   ],
+   "entry": "bounce",
+   "scenery": "living",
+   "art": "a cute simplified anatomical human heart, red with blue and red vessels on top, friendly cartoon style, not gory"
+  },
+  {
+   "id": "human-brain",
+   "name": "human brain",
+   "plural": "human brains",
+   "mm": 167,
+   "dimension": "length",
+   "worlds": [
+    "wild"
+   ],
+   "entry": "scoot",
+   "scenery": "library",
+   "art": "a cute simplified human brain seen from the side, soft pink with wrinkled folds, friendly cartoon style, not gory"
+  },
+  {
+   "id": "inflatable-lawn-snowman",
+   "name": "inflatable lawn snowman",
+   "plural": "inflatable lawn snowmen",
+   "mm": 1800,
+   "dimension": "height",
+   "worlds": [
+    "town"
+   ],
+   "entry": "waddle",
+   "scenery": "snow",
+   "art": "a big glossy puffy inflatable lawn snowman, white with a black top hat, red scarf and orange carrot nose, small tether stakes at its base"
+  }
+ ]
+}
