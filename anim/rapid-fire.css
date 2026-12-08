@@ -133,13 +133,15 @@ body:has(#rf-screen.active){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rf-wipe .rf-colw{animation:none}.rf-edge{display:none}}
 
 /* intro and run-over cards */
-/* the intro uses the app's shared pieces (title, rules card, record tiles, pinned Start button); it scrolls on small phones and
-   reaches the bottom edge so nothing is cut by a flat line above the Start button */
-#rf-screen.active:has(.rf-intro){padding-bottom:0}
+/* the intro uses the app's shared pieces (title, rules card, record tiles, Start button) and scrolls on small phones.
+   Like every other mode menu (anim/cozy-system.css) the Start button sits right under the banner, above "Watch how to play",
+   so it never covers the records at the bottom. */
+#rf-screen.active:has(.rf-intro){padding-bottom:0}   /* the scroll area reaches the bottom edge (no flat cut line); the intro pads its own end */
 #rf-content[data-rf-phase="intro"]{overflow-y:auto;overscroll-behavior:contain}
-#rf-content>.rf-intro{display:flex;flex-direction:column;min-height:100%;flex:none}
+#rf-content>.rf-intro{display:flex;flex-direction:column;min-height:100%;flex:none;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .rf-intro>.dc-title,.rf-intro>.dc-sub{text-align:center}
-.rf-intro>.pin-bottom{margin:auto 0 0;padding-inline:0}
+.rf-intro:has(>.mode-menu-header)>.mode-menu-header{order:-3}
+.rf-intro:has(>.mode-menu-header)>.pin-bottom{position:static;order:-2!important;margin:6px 0 10px!important;padding:0!important;z-index:auto}
 /* boxes: everything centred, with a little more life than the plain cards */
 .rf-intro .mode-rule{border:2px solid #e3cfa0;background:linear-gradient(#fffdf6,#fff1d2);box-shadow:0 2px 0 rgba(168,128,60,.28);padding:9px 5px 8px;justify-items:center;text-align:center;gap:6px}
 .rf-intro .mode-rule img{box-sizing:content-box;width:30px;height:30px;padding:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffe7a6);border:2px solid #efc968}
