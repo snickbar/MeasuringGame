@@ -6,6 +6,8 @@
 #toolbar-coin-cart { position:absolute; width:16px; height:16px; right:-3px; bottom:-1px; z-index:3; pointer-events:none; }
 #app-toolbar #toolbar-coin-box { width:48px; height:20px; margin:0; border-radius:0; background:transparent url('../icons/coin-pouch/plaque.webp') center/100% 100% no-repeat; box-shadow:none; }
 #app-toolbar #toolbar-coin-count { font-family:'Fredoka',sans-serif; font-size:18px; font-weight:700; line-height:1; color:#4a2c12; letter-spacing:-.7px; text-align:center; }
+#app-toolbar #toolbar-coin-count[data-len="4"] { font-size:14px; letter-spacing:-.5px; }
+#app-toolbar #toolbar-coin-count[data-len="5"], #app-toolbar #toolbar-coin-count[data-len="6"] { font-size:11px; letter-spacing:-.4px; }
 #app-toolbar #toolbar-boost-tag { position:absolute; top:1px; left:-1px; z-index:4; padding:2px 3px; font-size:8px; border-width:1px; pointer-events:none; }
 #app-toolbar #toolbar-coin-balance:focus-visible { outline:2px solid #5a3a1a; outline-offset:1px; border-radius:9px; }
 @media(prefers-reduced-motion:reduce) { #toolbar-coin-icon { animation:none!important; } }

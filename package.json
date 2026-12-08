@@ -8,7 +8,7 @@
     "test:style": "node scripts/verify-style-selection.mjs && node scripts/verify-style-selection-browser.cjs",
     "test:monthly-rewards": "node scripts/verify-monthly-art.mjs && node scripts/verify-monthly-art-browser.cjs && node scripts/verify-monthly-rewards.mjs && node scripts/verify-question-clock.mjs && node scripts/verify-monthly-rewards-browser.cjs",
     "test:autofit": "node scripts/verify-auto-fit-browser.cjs",
-    "test:set-text": "node scripts/verify-set-text.mjs && node scripts/verify-set-text-browser.cjs && node scripts/verify-coin-counter-browser.cjs",
+    "test:set-text": "node scripts/verify-set-text.mjs && node scripts/verify-set-text-browser.cjs && node scripts/verify-coin-counter-browser.cjs && node scripts/verify-coin-size-browser.cjs",
     "test:powerups-idle": "node scripts/verify-powerups-idle-browser.cjs",
     "test:mascot-bob": "node scripts/verify-mascot-bob-browser.cjs",
     "test:idle": "node scripts/verify-animation-properties.mjs && node scripts/verify-idle-screens-browser.cjs",

@@ -11121,6 +11121,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const toolbarCoinBalanceEl = document.getElementById("toolbar-coin-balance");
   const toolbarCoinCountEl = document.getElementById("toolbar-coin-count");
   const coinPouch = createCoinPouch(toolbarCoinBalanceEl, { reducedMotion: prefersReducedMotion });
+  // Longer balances get a smaller font (CSS reads data-len) so "9999+" fits the plaque.
+  if (toolbarCoinCountEl) {
+    const markLen = () => { const n = (toolbarCoinCountEl.textContent || "").length; if (toolbarCoinCountEl.dataset.len !== String(n)) toolbarCoinCountEl.dataset.len = String(n); };
+    new MutationObserver(markLen).observe(toolbarCoinCountEl, { childList: true, characterData: true, subtree: true });
+    markLen();
+  }
   const watchAdBtn = document.getElementById("watch-ad-btn");
   const watchAdStatusEl = document.getElementById("watch-ad-status");
   const coinPackBtns = document.querySelectorAll(".coin-pack-buy-btn");
