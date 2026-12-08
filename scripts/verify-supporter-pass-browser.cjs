@@ -21,6 +21,9 @@ check(/ad: adOrPass,\s*free: isSupporter,/.test(src), 'the game reward screen sk
 check(/const earned = await adOrPass\(\);\s*if \(earned !== true\) return "cancel";/.test(src), 'claimAdDouble skips the ad for supporters');
 check(/supporterUntil: Math\.max\(0, \+data\.supporterUntil \|\| 0\)/.test(src) && /passPullDate: null,/.test(src), 'the pass fields are kept when a profile loads and exist in a new profile');
 
+check((src.match(/gameNameColor = null/g) || []).length >= 3, 'the game-only name colour is declared and cleared both when a new game starts and when you are back on Home');
+check(!/class="sup-medal"/.test(src) && !/sup-medal/.test(fs.readFileSync(path.join(root, 'anim/game-polish.css'), 'utf8')), 'no medal markup or style is left beside player names');
+
 const passBox = '<div id="supporter-pass-box" class="supporter-pass-box"></div>';
 const hostBox = '<div id="host-unlock-shop-box" class="host-unlock-shop-box"><h3>Party Mode</h3></div>';
 const pullCard = between('<div id="pass-pull-card"', '<p id="gacha-status">');
@@ -49,7 +52,7 @@ ${purchaseCode}
 const runTransaction = async (_r, fn) => { const out = fn(store ? JSON.parse(JSON.stringify(store)) : null); if (out === undefined) return { committed: false }; store = out; myProfile = { ...store }; return { committed: true }; };
 ${code}
 window.T = { store: () => store, set: (o) => { store = { ...store, ...o }; myProfile = { ...store }; }, toasts: () => toasts, bought: () => bought, ads: () => ads, galleries: () => galleryRenders, render: renderSupporterUi,
-  isSupporter: () => isSupporter(), days: () => supporterDaysLeft(), adOrPass: () => adOrPass(), setBuy: (v) => { buyAnswer = v; }, setOffset: (ms) => { offset = ms; }, claim: () => claimPassPull(), setDelay: (v) => { buyDelay = v; }, realPurchase: (d) => showFakePurchase(d), nameHtml: (p, f) => nameHtml(p, f), setExtras: (x) => setSupporterExtras(x), roomLook: () => supporterRoomLook(), colours: NAME_COLOURS.length, auras: SUPPORTER_AURAS.length };
+  isSupporter: () => isSupporter(), days: () => supporterDaysLeft(), adOrPass: () => adOrPass(), setBuy: (v) => { buyAnswer = v; }, setOffset: (ms) => { offset = ms; }, claim: () => claimPassPull(), setDelay: (v) => { buyDelay = v; }, realPurchase: (d) => showFakePurchase(d), nameHtml: (p, f) => nameHtml(p, f), setExtras: (x) => setSupporterExtras(x), roomLook: () => supporterRoomLook(), gameName: (id) => setGameNameColor(id), equipped: () => equippedNameColor(), resetGame: () => { gameNameColor = null; }, colours: NAME_COLOURS.length, auras: SUPPORTER_AURAS.length };
 renderSupporterUi();`;
 const page = `<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">${links.map((l) => `<link rel="stylesheet" href="${l}">`).join('')}<style>${inlineCss}</style></head><body>
 <div id="shop-tab-hosting" class="shop-tab-panel active" style="display:block;padding:0 12px"><div class="shop-subpanel" id="sub">${passBox}${hostBox}</div></div>
@@ -126,7 +129,7 @@ srv.listen(0, async () => {
     const txt = await p.textContent('#supporter-extras');
     check(/Bonus just for supporters/.test(txt) && /Choose your name color/.test(txt) && /Also available for supporters/.test(txt), `${tag}: the page has the bonus heading, the name colour prompt and the Also available box`);
     check((await p.locator('#se-grid .se-tile').count()) === 7 && (await p.locator('#se-frames .se-tile').count()) === 1 && /Jewel Setting/.test(await p.textContent('#se-frames')) && (await p.locator('#se-auras .se-tile').count()) === 1 && /Eclipse/.test(await p.textContent('#se-auras')), `${tag}: name colours (None + six) on top; the box lists the Jewel Setting border and the Eclipse aura`);
-    check((await p.locator('#se-name .sup-medal').count()) === 1 && !(await p.getAttribute('#se-av img', 'data-aura')) && (await p.locator('#se-av .player-frame-art').count()) === 0, `${tag}: the avatar starts plain beside the name with the supporter medal`);
+    check((await p.locator('#se-name .sup-medal, #se-name img').count()) === 0 && !(await p.getAttribute('#se-av img', 'data-aura')) && (await p.locator('#se-av .player-frame-art').count()) === 0, `${tag}: the avatar starts plain beside the name, with no medal`);
     const noScroll = await p.evaluate(() => { const c = document.querySelector('#supporter-extras .ss-card'); return c.scrollHeight <= c.clientHeight + 1; });
     if (w === 320) console.log(noScroll ? 'ok   320x568 (unsupported size) also fits' : 'note 320x568 (unsupported size) scrolls a little'); else check(noScroll, `${tag}: the extras page fits one screen with no scrolling`);
     const where = await p.textContent('#supporter-extras .se-where');
@@ -150,13 +153,22 @@ srv.listen(0, async () => {
     check((await T('setExtras', { supporterFrame: 24, supporterAura: 'eclipse' })) === true && !(await T('store')).supporterFrame && !(await T('store')).supporterAura, `${tag}: the page can no longer store a Founders border or aura`);
     // the look that goes into the room
     const look = await T('roomLook');
-    check(look.supporter === true && look.nameColor === 'golden' && !('avatarAura' in look), `${tag}: the room entry carries the medal and name colour (the aura goes in with the avatar's normal look)`);
+    check(look.supporter === true && look.nameColor === 'golden' && !('avatarAura' in look), `${tag}: the room entry carries the supporter flag and name colour (the aura goes in with the avatar's normal look)`);
     // nameHtml for everyone else
     const html = await p.evaluate(() => ({ plain: window.T.nameHtml({ name: '<b>Bo</b>' }), medal: window.T.nameHtml({ name: 'Al', supporter: true }), full: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: 'golden' }), spoof: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: '"><script>' }), colourOnly: window.T.nameHtml({ name: 'Al', nameColor: 'golden' }), none: window.T.nameHtml(undefined, 'Gone') }));
     check(html.plain === '&lt;b&gt;Bo&lt;/b&gt;', `${tag}: a plain name is escaped and unchanged`);
-    check(/^<span class="nmw"><img class="sup-medal"[^>]*><span class="nt">Al<\/span><\/span>$/.test(html.medal) && /sup-medal[^>]*><span class="nt nc nc-golden">Al<\/span><\/span>$/.test(html.full), `${tag}: the medal comes before the name, and the colour wraps the name`);
-    check(!/script/.test(html.spoof) && /^<span class="nmw"><img class="sup-medal"[^>]*><span class="nt">Al<\/span><\/span>$/.test(html.spoof), `${tag}: a made-up colour id is ignored`);
+    check(html.medal === 'Al' && html.full === '<span class="nmw"><span class="nt nc nc-golden">Al</span></span>' && !/<img|medal/.test(html.full), `${tag}: there is no medal; a colour wraps the name, and a supporter with no colour looks like everyone else`);
+    check(!/script/.test(html.spoof) && html.spoof === 'Al', `${tag}: a made-up colour id is ignored`);
     check(html.colourOnly === 'Al' && html.none === 'Gone', `${tag}: a colour without the pass flag shows nothing, and a missing player shows the fallback`);
+    // the name colour picked on a game's Edit card is for that game only: the saved colour is never touched, and a new game starts from it again
+    await T('setExtras', { supporterNameColor: 'sky' });
+    check((await T('equipped')) === 'sky', `${tag}: with nothing picked for this game the saved colour (Sky) is worn`);
+    check((await T('gameName', 'rose')) === true && (await T('equipped')) === 'rose' && (await T('roomLook')).nameColor === 'rose' && (await T('store')).supporterNameColor === 'sky', `${tag}: a game-only pick (Rose) goes into the room entry and leaves the saved colour alone`);
+    check((await T('gameName', '')) === true && (await T('equipped')) === '' && (await T('roomLook')).nameColor === null && (await T('roomLook')).supporter === true, `${tag}: None for this game takes the colour off but keeps the supporter flag`);
+    check((await T('gameName', '"><x')) === false && (await T('equipped')) === '', `${tag}: a made-up game colour is refused`);
+    await T('resetGame');
+    check((await T('equipped')) === 'sky', `${tag}: a new game goes back to the saved colour`);
+    await T('setExtras', { supporterNameColor: 'golden' });
     await click('#supporter-extras .ss-x');
     check((await p.locator('#supporter-extras').count()) === 0, `${tag}: the sheet closes`);
     // 5c) the real purchase pop-up: a second tap while it is open does not stack another, and Buy Now only counts once

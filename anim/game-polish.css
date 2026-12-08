@@ -616,10 +616,9 @@ button.art-start-game { position: relative; }
 .pass-pull-card button{flex:none;width:112px;min-height:40px;border:3px solid #2e6b1f;border-radius:12px;background:linear-gradient(180deg,#8fe06a,#4fb02f);color:#fff;font:700 13px 'Fredoka',sans-serif;cursor:pointer}
 .pass-pull-card button:disabled{opacity:.55;border-color:#777;background:#bbb;cursor:default}
 
-/* Supporter medal and name colours (see nameHtml in index.html): the medal sits before the name; colours keep a dark outline so they read on any card colour. */
+/* Supporter name colours (see nameHtml in anim/name-look.mjs); colours keep a dark outline so they read on any card colour. */
 .nmw{display:inline-flex;align-items:center;max-width:100%;min-width:0;vertical-align:bottom}
 .nmw>.nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sup-medal{display:block;width:1.15em;height:1.15em;margin:0 .22em 0 0;object-fit:contain;flex:none;pointer-events:none}
 .nc{font-weight:inherit;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:-1px 0 #3a2410,1px 0 #3a2410,0 -1px #3a2410,0 1px #3a2410}
 .nc-golden{color:#ffd54a;text-shadow:-1px 0 #6b4400,1px 0 #6b4400,0 -1px #6b4400,0 1px #6b4400,0 0 6px #ffb300,0 0 10px rgba(255,200,58,.85)}
 .nc-sky{color:#8fd3ff}

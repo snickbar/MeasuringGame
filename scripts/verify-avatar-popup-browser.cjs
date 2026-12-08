@@ -15,6 +15,7 @@ const FAV_HEART = src.match(/const FAV_HEART = ('.*');/)[1];
 const code = [
   between('  const AVATAR_PERKS = [', '  // Level 2 shows the play style'),
   line('  const colorArrowsHtml ='), line('  const auraArrowsHtml ='), line('  const stickerRowHtml ='),
+  line('  const nameColourPreviewHtml ='), line('  const supporterNameRowHtml ='),
   between('  function popupHost() {', '  function avatarIdFromTile('),
   between('  function avatarLevelHtml(', '  // Picker grids (join/name screen'),
   between('  function gameEditRowsHtml() {', '  document.getElementById("room-frame-edit")'),
@@ -22,6 +23,9 @@ const code = [
 const js = `
 import { avatarLevelFor, avatarLevelProgress } from '/anim/avatar-levels.mjs';
 import { auraName } from '/anim/avatar-auras.mjs';
+import { stepNameColour, nameColourLabel } from '/anim/name-look.mjs';
+let sup = false, savedNC = '', gameNC = null; const isSupporter = () => sup, savedNameColor = () => savedNC, equippedNameColor = () => (gameNC !== null ? gameNC : savedNC);
+const setGameNameColor = (id) => { gameNC = id; window.__log.push('gname:' + id); return true; }, setSupporterExtras = (patch) => { savedNC = patch.supporterNameColor; window.__log.push('sname:' + savedNC); return true; };
 const FAV_HEART = ${FAV_HEART}; const DEBUG_TOOLS = false; window.__log = [];
 const myProfile = { avatarPoints: { av01: 130, av02: 130 } };
 const avatarPoints = (id) => Number(myProfile.avatarPoints[id]) || 0, avatarLevel = (id) => avatarLevelFor(avatarPoints(id)), FRAME_LEVEL = 3;
@@ -40,7 +44,7 @@ const stepColor = (a, c, dir) => { window.__log.push('color' + dir); return 'Red
 const setDefaultColor = () => {}, setDefaultAura = () => {}, setDefaultFrame = (a, f) => window.__log.push('frame'), setDefaultSticker = () => {};
 const setGameColor = () => {}, setGameAura = () => {}, setGameFrame = () => window.__log.push('gframe'), setGameSticker = () => {};
 ${code}
-window.T = { openAvatarZoom, openGameEdit, closeAvatarZoom };`;
+window.T = { openAvatarZoom, openGameEdit, closeAvatarZoom, setSupporter: (v) => { sup = v; savedNC = ''; gameNC = null; window.__log.length = 0; } };`;
 const page = `<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">${links.map((l) => `<link rel="stylesheet" href="${l}">`).join('')}<style>${inlineCss}</style></head><body style="background:#4a3a2a"><button id="tile" class="avatar-choice" style="position:fixed;left:4px;top:4px;width:30px"><img class="avatar-icon" src="/avatars/av01.webp"></button><button id="locked" class="avatar-choice locked" style="position:fixed;left:40px;top:4px;width:30px"><img class="avatar-icon" src="/avatars/av02.webp"></button><script type="module">${js}</script></body></html>`;
 const types = { '.webp': 'image/webp', '.css': 'text/css', '.png': 'image/png', '.mjs': 'text/javascript', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { if (q.url.startsWith('/__t')) { r.setHeader('Content-Type', 'text/html'); return r.end(page); } const f = path.resolve(root, '.' + decodeURIComponent(q.url.split('?')[0])); try { r.setHeader('Content-Type', types[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); } catch { r.writeHead(404); r.end(); } });
@@ -67,6 +71,30 @@ srv.listen(0, async () => {
       await click('#avatar-zoom-overlay .avatar-zoom-done'); check(!(await isOpen()), `${tag}: ${label}: Done closes it`);
       await open(what); await p.waitForTimeout(350); await click('#avatar-zoom-overlay .avatar-zoom-close'); check(!(await isOpen()), `${tag}: ${label}: the X closes it`);
     }
+
+    // The Supporter row (name colour): only for supporters, and only on a card you can edit
+    await open('edit'); await p.waitForTimeout(350);
+    check((await p.locator('#avatar-zoom-overlay .sup-row').count()) === 0, `${tag}: without the pass the cards have no Supporter row`);
+    for (const [what, label, saves] of [['tile', 'avatar card', 'sname:'], ['edit', 'Edit box', 'gname:']]) {
+      await p.evaluate(() => window.T.setSupporter(true));   // every card starts from no color picked
+      await open(what); await p.waitForTimeout(350);
+      const row = await p.evaluate(() => { const r = document.querySelector('#avatar-zoom-overlay .sup-row'); if (!r) return null; const c = document.querySelector('#avatar-zoom-overlay .avatar-zoom-card').getBoundingClientRect(), a = r.getBoundingClientRect(), d = document.querySelector('#avatar-zoom-overlay .avatar-zoom-done').getBoundingClientRect(), last = r.parentElement.lastElementChild === r; return { text: r.textContent, inCard: a.left >= c.left - 0.5 && a.right <= c.right + 0.5, doneOn: d.bottom <= innerHeight && d.top >= 0, doneBottom: Math.round(d.bottom), cardOn: c.top >= 0 && c.bottom <= innerHeight + 1, last, wide: r.scrollWidth <= r.clientWidth + 1 }; });
+      check(!!row && /SUPPORTER/.test(row.text) && /Name color/.test(row.text) && !/L7/.test(row.text) && row.last, `${tag}: ${label} ends with a SUPPORTER row for the name color`);
+      if (!row) continue;
+      check(row.inCard && row.wide, `${tag}: ${label}: the Supporter row stays inside the card`);
+      check(row.doneOn && row.cardOn, `${tag}: ${label}: Done still fully on screen with the Supporter row (Done bottom ${row.doneBottom} of ${h})`);
+      await click('#avatar-zoom-overlay [data-zncolor="1"]');
+      check((await p.evaluate(() => window.__log.at(-1))) === saves + 'golden' && /Golden glow/.test(await p.textContent('#avatar-zoom-overlay [data-zncolor-name]')) && (await p.locator('#avatar-zoom-overlay [data-zncolor-name] .nc-golden').count()) === 1, `${tag}: ${label}: the next arrow picks Golden glow (${saves.replace(':', '')}) and draws the name in it`);
+      if (process.env.SHOT && (w === 360 || w === 320)) await p.screenshot({ path: `${process.env.SHOT}/name-color-${what}-${w}.png` });
+      await click('#avatar-zoom-overlay [data-zncolor="-1"]');
+      check((await p.evaluate(() => window.__log.at(-1))) === saves && /None/.test(await p.textContent('#avatar-zoom-overlay [data-zncolor-name]')) && (await p.locator('#avatar-zoom-overlay [data-zncolor-name] .nc').count()) === 0, `${tag}: ${label}: the back arrow returns to None`);
+      await click('#avatar-zoom-overlay [data-zncolor="-1"]');
+      check((await p.evaluate(() => window.__log.at(-1))) === saves + 'sunset', `${tag}: ${label}: going back past None wraps to the last color`);
+      check(await isOpen(), `${tag}: ${label} stays open after the name color arrows`);
+    }
+    await open('locked'); await p.waitForTimeout(350);
+    check((await p.locator('#avatar-zoom-overlay .sup-row').count()) === 0, `${tag}: a preview card (avatar not owned) has no Supporter row even for supporters`);
+    await p.evaluate(() => window.T.setSupporter(false));
     await open('locked'); await p.waitForTimeout(350);
     const hasDone = await p.evaluate(() => !!document.querySelector('#avatar-zoom-overlay .avatar-zoom-done'));
     await click('#avatar-zoom-overlay .avatar-zoom-name'); check(!hasDone && !(await isOpen()), `${tag}: a preview card (avatar not owned) still closes on any tap`);

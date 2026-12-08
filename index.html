@@ -1886,6 +1886,15 @@ if (location.protocol === "file:") {
   #avatar-zoom-overlay .avatar-zoom-arr button { flex: none; width: 30px; height: 30px; margin: 0; padding: 0; border: 2px solid #d9c3a3; border-image: none; border-radius: 9px; background: #fffaf0; color: #4a2c12; font: 800 19px/1 system-ui; box-shadow: none; text-shadow: none; }
   #avatar-zoom-overlay .avatar-zoom-arr button:active { filter: brightness(.93); }
   #avatar-zoom-overlay .avatar-zoom-bname { flex: 1; text-align: center; font-weight: 800; font-size: 12px; line-height: 1.1; min-width: 0; }
+  /* The Supporter row (name colour): the SUPPORTER tag is wider than a level tag, so the tag and label share the first line and the arrows take the second. */
+  #avatar-zoom-overlay .avatar-zoom-perk.sup-row { grid-template-columns: auto 1fr; row-gap: 4px; }
+  #avatar-zoom-overlay .avatar-zoom-perk.sup-row b { font-size: 10px; letter-spacing: .6px; padding: 3px 8px; }
+  #avatar-zoom-overlay .avatar-zoom-perk.sup-row .avatar-zoom-arr { grid-column: 1 / -1; }
+  #avatar-zoom-overlay .avatar-zoom-perk.sup-row .avatar-zoom-bname { font-size: 13px; }
+  @media (max-height: 600px) {   /* the extra row on a very short phone: a smaller picture and tighter rows, so Done stays on screen */
+    #avatar-zoom-overlay .avatar-zoom-card:not(.avatar-edit-card):has(.sup-row) .avatar-zoom-pic { width: min(70%, 9vh); }
+    #avatar-zoom-overlay .avatar-zoom-card:has(.sup-row) .avatar-zoom-perk { padding-block: 3px; }
+  }
   #avatar-zoom-overlay .avatar-zoom-pic.player-frame-host { box-sizing: border-box; padding: 11px; --player-frame-edge: 14px; }
   #avatar-zoom-overlay .avatar-zoom-debug { margin: 6px 0 0; padding: 4px 12px; border: 2px dashed #b07a1d; border-image: none; border-radius: 9px; background: #fff3d0; color: #6b4a22; font: 700 12px/1.2 system-ui; box-shadow: none; text-shadow: none; }
   #avatar-zoom-overlay .avatar-zoom-debug:active { filter: brightness(.93); }
@@ -6042,7 +6051,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createSubmissionMotion, createLeadMotion, playSubmissionBounce, celebrateLead, sparkleCoins } from "./anim/game-motion.mjs";
   import { roundAccuracy, formatAccuracy } from "./anim/accuracy.mjs";
   import { zeroPointNote, roundBestGuesses, gameBestGuesses } from "./anim/round-result-notes.mjs";
-  import { NAME_COLOURS, isNameColour, nameHtml } from "./anim/name-look.mjs";
+  import { NAME_COLOURS, isNameColour, nameHtml, nameColourLabel, stepNameColour } from "./anim/name-look.mjs";
   import { createObjectMemory } from "./anim/object-memory.mjs";
   import { mountSettingsNameEditor } from "./anim/settings-name-editor.mjs";
   import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
@@ -7479,7 +7488,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // ---- Supporter Pass ($4.99 a month or $34.99 a year) ----
   // Perks: "Double coins" needs no ad (still one tap, still only double, never 4x), one free random capsule pull a day, and exclusive
-  // aura / border / name-colour options with a small medal beside the name. The pass is a time window (supporterUntil, in server ms), so
+  // aura / border / name-colour options (the name colour is the only visible mark; there is no medal beside the name). The pass is a time window (supporterUntil, in server ms), so
   // it simply stops when the time runs out; renewing adds time on top of what is left.
   const SUPPORTER_DAY_MS = 86400000;
   const SUPPORTER_PLANS = { month: { days: 30, price: "$4.99", label: "Monthly", per: "month" }, year: { days: 365, price: "$34.99", label: "Yearly", per: "year" } };
@@ -7499,7 +7508,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return true;
   }
   // Supporter name colours and the medal: see anim/name-look.mjs (nameHtml, NAME_COLOURS, isNameColour). Every screen that prints a player's name uses nameHtml(player).
-  const equippedNameColor = () => isSupporter() && isNameColour(myProfile.supporterNameColor) ? myProfile.supporterNameColor : "";
+  // The saved colour (Supporter Extras, or the default Edit card in Settings) and, on top of it, the pick made on a game's Edit card:
+  // gameNameColor is null until then, "" means no colour for this game, and Home / a new game puts it back to null.
+  let gameNameColor = null;
+  const savedNameColor = () => isNameColour(myProfile?.supporterNameColor) ? myProfile.supporterNameColor : "";
+  const equippedNameColor = () => !isSupporter() ? "" : gameNameColor !== null && (gameNameColor === "" || isNameColour(gameNameColor)) ? gameNameColor : savedNameColor();
+  function setGameNameColor(id) {   // this game only: the saved colour is never touched from here
+    if (!isSupporter() || (id !== "" && !isNameColour(id))) return false;
+    gameNameColor = id;
+    syncSupporterLookToRoom();
+    return true;
+  }
   // What a supporter's room entry says about them (all empty for everyone else, so nothing is written for non-supporters).
   const supporterRoomLook = () => ({ supporter: isSupporter() || null, nameColor: equippedNameColor() || null });
   let lastSyncedSupporterLook = "";
@@ -12879,6 +12898,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const all = aurasFor(avId);
     return all[(Math.max(0, all.indexOf(current)) + dir + all.length) % all.length];
   }
+  // The Supporter row at the bottom of both avatar cards (supporters only): a SUPPORTER tag where the level tag sits, then the name colour to flip through.
+  // The colour name is drawn in that colour, so the arrows double as the preview. The Edit card (this game) and the Settings card (saved) both use it.
+  const nameColourPreviewHtml = (id) => `<span class="${id ? `nc nc-${id}` : ""}">${escapeHtml(nameColourLabel(id))}</span>`;
+  const supporterNameRowHtml = (id) => `<li class="avatar-zoom-perk sup-row"><b>SUPPORTER</b><em>Name color:</em><span class="avatar-zoom-arr"><button type="button" data-zncolor="-1" aria-label="Previous name color">‹</button><span class="avatar-zoom-bname" data-zncolor-name>${nameColourPreviewHtml(id)}</span><button type="button" data-zncolor="1" aria-label="Next name color">›</button></span></li>`;
   // Each player's border is recoloured to the colour they were given for this game (the same slot colour as their card).
   const FRAME_TINTS = ["#d4825f", "#f0b98a", "#a8a0a0", "#4fb0e0", "#3a9d90", "#4cc035", "#f26fa0", "#8fd98a", "#e84a55", "#f4b94a"];
   installAuras(FRAME_TINTS);   // draws each avatar's aura (the picture's data-aura) behind it, in the player's card color
@@ -13154,7 +13177,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (perk.name === "Stickers") return `<li class="avatar-zoom-perk has-arr"><b>L${perk.lv}</b><span><em>Sticker:</em>${stickerRowHtml(equippedAvatarSticker())}</span></li>`;
       if (perk.name === "Aura") return `<li class="avatar-zoom-perk has-arr"><b>L${perk.lv}</b><span><em>Aura:</em>${auraArrowsHtml(equippedAvatarAura())}</span></li>`;
       return `<li class="avatar-zoom-perk"><b>L${perk.lv}</b><span><em>${perk.name}:</em> ${perk.built ? "" : "Coming soon"}</span></li>`;
-    }).join("");
+    }).join("") + (isSupporter() ? supporterNameRowHtml(equippedNameColor()) : "");   // the name colour is the player's, not the avatar's, so no level is needed
   }
   function openGameEdit() {
     closeAvatarZoom();
@@ -13179,6 +13202,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         setGameAura(next);
         paintZoomPic(pic, av, equippedAvatarLook());
         const label = ov.querySelector("[data-zaura-name]"); if (label) label.textContent = auraName(next);
+        return;
+      }
+      const nameBtn = e.target.closest("[data-zncolor]");
+      if (nameBtn) {   // the supporter name colour, for this game only
+        const next = stepNameColour(equippedNameColor(), Number(nameBtn.dataset.zncolor));
+        if (setGameNameColor(next)) { const label = ov.querySelector("[data-zncolor-name]"); if (label) label.innerHTML = nameColourPreviewHtml(next); }
         return;
       }
       const colorBtn = e.target.closest("[data-zcolor]");
@@ -18477,7 +18506,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     btn.disabled = false;
   }); });
   // ---- Supporter Pass UI: the card in Shop > Offers, its details sheet, and the daily free pull (Capsules tab + the card) ----
-  const SP_PERKS = ["Double coins after every game, no ad", "1 free random capsule pull every day", "Exclusive auras, borders and name colors, plus a medal"];
+  const SP_PERKS = ["Double coins after every game, no ad", "1 free random capsule pull every day", "Exclusive auras, borders and name colors"];
   const spPerksHtml = () => `<ul class="sp-perks">${SP_PERKS.map((t) => `<li>${t}</li>`).join("")}</ul>`;
   function renderSupporterUi() {
     const box = document.getElementById("supporter-pass-box");
@@ -19926,7 +19955,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const rows = AVATAR_PERKS.map((perk) => {
       const open = perk.lv <= lv || (perk.name === "Play style" && personalityKnown(id));
       return `<li class="avatar-zoom-perk ${open ? "open" : "locked"}${perk.lv === lv + 1 ? " next" : ""}${open && canEdit && (perk.name === "Borders" || perk.name === "Colors" || perk.name === "Stickers" || perk.name === "Aura") ? " has-arr" : ""}"><b>L${perk.lv}</b><span>${open ? `<em>${perk.name}:</em> ${value(perk)}` : "???"}</span></li>`;
-    }).join("");
+    }).join("") + (canEdit && isSupporter() ? supporterNameRowHtml(savedNameColor()) : "");   // saved: the colour every game starts with
     return `<span class="avatar-zoom-ap"><b>Level ${lv}</b><span class="avatar-zoom-apbar" aria-hidden="true"><i style="width:${topLevel ? 100 : Math.round(into / span * 100)}%"></i></span><small>${topLevel ? "Top of the ladder for now" : `${into} / ${span} AP to Level ${lv + 1}`}</small></span><ul class="avatar-zoom-perks">${rows}</ul>`;
   }
   function openAvatarZoom(tile, id) {
@@ -19955,6 +19984,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         setDefaultAura(id, next);
         paintZoomPic(pic, id, defaultAvatarLook(id));
         const label = ov.querySelector("[data-zaura-name]"); if (label) label.textContent = auraName(next);
+        return;
+      }
+      const nameBtn = e.target.closest("[data-zncolor]");
+      if (nameBtn) {   // the supporter name colour every game starts with (saved to the profile, same as Supporter Extras)
+        const next = stepNameColour(savedNameColor(), Number(nameBtn.dataset.zncolor));
+        if (setSupporterExtras({ supporterNameColor: next })) { const label = ov.querySelector("[data-zncolor-name]"); if (label) label.innerHTML = nameColourPreviewHtml(next); }
         return;
       }
       const colorBtn = e.target.closest("[data-zcolor]");
@@ -21584,7 +21619,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   homeJoinBtn.addEventListener("click", () => activateButton(homeJoinBtn, showJoinScreen));
   // Back on the home screen = the game is over: the next game starts from your default avatar again, even where there is no avatar screen.
-  new MutationObserver(() => { if (homeScreen.classList.contains("active")) { gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; } if (homeScreen.classList.contains("active") && currentAvatar !== defaultAvatarId()) { currentAvatar = defaultAvatarId(); renderSettingsAvatarGrid(); } }).observe(homeScreen, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { if (homeScreen.classList.contains("active")) { gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } if (homeScreen.classList.contains("active") && currentAvatar !== defaultAvatarId()) { currentAvatar = defaultAvatarId(); renderSettingsAvatarGrid(); } }).observe(homeScreen, { attributes: true, attributeFilter: ["class"] });
   joinBackBtn.addEventListener("click", () => {
     pendingQrInvite.clear();
     joinScreen.classList.remove("active");
@@ -21600,7 +21635,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     setFlowBanner(document.getElementById("na-banner"), pendingSettings || flowBannerSettings || roomState?.settings);
     // Quick Game also goes through a lobby, so the button always says Join Lobby.
     joinLobbyBtn.textContent = "Join Lobby";
-    if (cameFrom !== "lobby") { currentAvatar = defaultAvatarId(); gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; } // every new game starts from your default avatar with its default border and color
+    if (cameFrom !== "lobby") { currentAvatar = defaultAvatarId(); gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } // every new game starts from your default avatar with its default border and color
     watchTakenAvatarsForCode(pendingRoomCode);
     ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));
     nameAvatarScreenEl.classList.add("active");
