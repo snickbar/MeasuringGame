@@ -1,6 +1,7 @@
 import {partyTutorialScene} from './party-tutorial.mjs';
 import {bluffScaleHtml,bluffRevealTimes} from './bluff-ui.mjs';
 import {HL_MESSAGE_BOTTLE,HL_EMPTY_BOTTLE} from './high-low-bottles.mjs';
+import {MAYHEM_RULES} from './mayhem.mjs';
 
 const pic=(src,alt='',cls='')=>`<img src="${src}" alt="${alt}" class="${cls}" draggable="false">`;
 const av=(id,name)=>`<span class="xt-person">${pic('avatars/'+id+'.webp',name)}<b>${name}</b></span>`;
@@ -62,6 +63,14 @@ export function extraTutorialScene(kind,s={}) {
   if(kind==='rfCoins')body=`<div class="xt-team-total">7 right</div>${coin(4)}${note('1 coin for every 2 right, rounded up')}<span class="xt-label">Your best scores climb the worldwide board</span>`;
   if(kind==='hlShield')body=`<div class="xt-levels xt-charge">${[1,2,3].map(n=>`<span class="xt-current">✓ ${n}</span>`).join('')}</div>${pic(HL_EMPTY_BOTTLE,'Empty bottle ready','xt-shield xt-arrive')}<div class="xt-hearts">${[0,1,2].map(()=>pic(HL_MESSAGE_BOTTLE)).join('')}</div>${note('Three survivals earn one empty bottle')}`;
   if(kind==='hlRewards')body=`${rows([['Normal survival','+2 coins each'],['Every fifth survival: themed','+4 coins each']])}${note('A failed themed round keeps its theme')}<span class="xt-label">Keep surviving to beat your best run</span>`;
+  // Maker Mayhem: the rule chips take their names and colours straight from the game's own rule list.
+  const mayRule=(r,i=0)=>`<span style="--c:${r.color};--d:${(i*.12).toFixed(2)}s">${r.name}</span>`,mayById=id=>MAYHEM_RULES.find(r=>r.id===id);
+  if(kind==='mayMake')body=`<span class="xt-label">Lee is the Maker · 30 seconds</span><div class="xt-month-items xt-may-boxes">${['pencil','soccer-ball','pumpkin','door','hot-air-balloon','t-rex'].map(n=>pic('items/'+n+'.webp',n.replace('-',' '),n==='pencil'||n==='door'?'xt-selected':'')).join('')}</div>${note('Lee taps two of the six')}`;
+  if(kind==='mayGuess')body=`<span class="xt-label">How many pencils fit along the door?</span><div class="xt-partners xt-may-people">${av('av06','Lee · Maker')}${av('av07','Alex: 10')}${av('av19','Sam: 12')}</div>${note('Lee sits this question out')}${note('60 seconds · no Second Chance')}`;
+  if(kind==='mayScore')body=`${rows([['Closest guess','+3'],['Second closest','+2'],['Third closest','+1'],['Within 1%','+2 bullseye']])}${note('The Maker scores nothing that turn')}`;
+  if(kind==='mayLaps')body=`<div class="xt-may-laps">${[['1','Pick','A plain question from every player'],['2','Mayhem','Another one, with a rule from the wheel'],['3','Finale','No Maker · everyone answers · double points']].map(([n,t,d],i)=>`<div style="--d:${(i*.25).toFixed(2)}s"><i>${n}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`;
+  if(kind==='mayWheel')body=`<span class="xt-label">Some rules change the six objects</span><div class="xt-may-rules">${MAYHEM_RULES.filter(r=>r.kind==='deal').map(mayRule).join('')}</div><span class="xt-label">Others twist the question</span><div class="xt-may-rules">${MAYHEM_RULES.filter(r=>r.kind==='twist').map(mayRule).join('')}</div>`;
+  if(kind==='mayFinale')body=`<span class="xt-label">The wheel picks a deal and a twist</span><div class="xt-may-rules xt-may-pair">${mayRule(mayById('mix'))}<b>+</b>${mayRule(mayById('size'),1)}</div><div class="xt-team-total xt-arrive">Double points</div>${note('No Maker: everyone answers')}`;
   return `<div class="xt-stage xt-${kind==='stars'&&s.meter?'meterstage':kind}" data-extra-lesson="${kind}">${body}</div>`;
 }
 
@@ -113,6 +122,14 @@ export const MORE_MODE_TUTORIALS={
     slide('wbPick','Choose the bigger real object','Tap the object that is larger in real life. The pictures can look similar in size; that is not the measurement.'),
     slide('wbWrong','Three lives for your run','A wrong pick costs one life. Lose all three and the run ends.'),
     slide('wbRun','Keep going for a new best','Pairs get closer in size as you progress. Correct picks earn coins and build your run score.'),
+  ]),
+  mayhem:mode('Maker Mayhem',[
+    slide('mayMake','Be the Maker','On your turn you get six objects. Tap two of them and they become the question for everyone else. You have 30 seconds, or the game picks for you.'),
+    slide('mayGuess','Everyone else guesses','The Maker sits this question out. Everyone else has 60 seconds to guess how many of the smaller object fit along the bigger one.'),
+    slide('mayScore','A podium, plus bullseyes','The closest guess earns 3 points, second closest 2 and third closest 1. Any guess within 1% adds a +2 bullseye. The Maker earns nothing.'),
+    slide('mayLaps','Three laps of mayhem','Everyone makes one plain question in the Pick lap, then another in the Mayhem lap with a rule from the wheel. Then comes the Finale.'),
+    slide('mayWheel','Spin the wheel','Some rules change your six objects, like Mix Tape. Others twist the question: stack, hide or resize objects, or make everyone guess High or Low.'),
+    slide('mayFinale','Double-points finale','A deal and a twist that fit together. No Maker: everyone answers for double points. Most points wins.'),
   ]),
   rapidfire:mode('Rapid Fire',[
     slide('rfTypes','Quick taps, one after another','Questions from seven of the game’s modes come one after another. Tap an answer and it moves on by itself.'),

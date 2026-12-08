@@ -1,0 +1,41 @@
+/* How to Play: topics grouped under coloured banners, a mascot or icon on each topic, highlighted key words, tip callouts and fact chips.
+   Loaded after game-polish.css, which sets the card border, padding and summary font with !important. Keep every rule here free of overflow clipping. */
+#howto-screen{--hs:#3f9aa6;--hsd:#1f6f7a;--hss:#e3f3f4}
+#howto-screen [data-hue=a]{--hs:#3f9aa6;--hsd:#1f6f7a;--hss:#e3f3f4}
+#howto-screen [data-hue=b]{--hs:#e58a2b;--hsd:#a85a0b;--hss:#fff0da}
+#howto-screen [data-hue=c]{--hs:#8a67c9;--hsd:#613f9f;--hss:#efe8fb}
+#howto-screen [data-hue=d]{--hs:#5b9a3c;--hsd:#3a7220;--hss:#e9f5df}
+#howto-screen [data-hue=e]{--hs:#d0627f;--hsd:#a53a59;--hss:#fbe8ee}
+#howto-screen [data-hue=f]{--hs:#cf9b1c;--hsd:#876204;--hss:#fff3cc}
+
+#howto-screen .howto-group{margin:22px 0 2px;padding:5px 14px;border-radius:12px;background:linear-gradient(color-mix(in srgb,var(--hs) 80%,#fff),var(--hs));color:#fff;font:700 17px/1.2 Fredoka,sans-serif;letter-spacing:.3px;text-shadow:0 2px 0 color-mix(in srgb,var(--hs) 55%,#000);box-shadow:0 3px 0 color-mix(in srgb,var(--hs) 70%,#000)}
+
+#howto-screen .howto-section[data-hue]{border-left:8px solid var(--hs)!important;padding:8px 12px 8px 10px!important}
+#howto-screen .howto-section[data-hue][open]{background:linear-gradient(var(--hss),#fffbee 120px)!important}
+#howto-screen .howto-section summary{gap:10px;min-height:44px}
+#howto-screen .howto-section summary>span{flex:1;min-width:0}
+#howto-screen .howto-section summary::after{color:var(--hs)}
+#howto-screen .howto-section[open] summary{border-bottom:2px dashed color-mix(in srgb,var(--hs) 45%,#fff)}
+#howto-screen .hs-ico{flex:none;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 0 #4b301c26)}
+
+#howto-screen .howto-body{padding:10px 2px 2px}
+#howto-screen .howto-section p{margin:0 0 9px}
+#howto-screen .howto-body b{color:var(--hsd);background:linear-gradient(transparent 58%,color-mix(in srgb,var(--hs) 28%,transparent) 58%);border-radius:2px}
+#howto-screen .howto-section[data-hue] p:last-child{margin-bottom:0}
+
+#howto-screen .howto-list{list-style:none;margin:0 0 9px;padding:0}
+/* index.html gives every li a panel border and a flex row; a topic's bullet is plain text with a dot */
+#howto-screen .howto-list li{display:block;position:relative;margin:0 0 8px;padding:0 0 0 20px;border:0;border-image:none;background:none;box-shadow:none;color:inherit;font-size:14px;line-height:1.45}
+#howto-screen .howto-list li:last-child{margin-bottom:0}
+#howto-screen .howto-list li::before{content:"";position:absolute;left:3px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--hs);box-shadow:0 0 0 3px var(--hss)}
+#howto-screen .howto-list li>b:first-child{display:block;width:max-content;max-width:100%;margin:0 0 1px;background:none;font:700 15px/1.25 Fredoka,sans-serif}
+
+#howto-screen .howto-tip{margin:10px 0 2px;padding:8px 10px;border:2px dashed var(--hs);border-radius:12px;background:var(--hss);font-size:13.5px;line-height:1.45;color:#4b301c}
+#howto-screen .howto-tip::before{content:"Tip";display:inline-block;margin:0 8px 0 0;padding:0 8px;border-radius:8px;background:var(--hs);color:#fff;font:700 11px/18px Fredoka,sans-serif;letter-spacing:.6px;text-transform:uppercase;vertical-align:1px}
+
+#howto-screen .howto-facts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+#howto-screen .howto-facts span{padding:3px 11px;border:2px solid var(--hs);border-radius:999px;background:var(--hss);font-size:13px;line-height:1.3;color:#4b301c}
+#howto-screen .howto-facts b{background:none;color:var(--hsd);font:700 15px Fredoka,sans-serif}
+
+html[data-large-text=true] #howto-screen .howto-section :is(p,.howto-list li){font-size:16px}
+html[data-large-text=true] #howto-screen .howto-tip,html[data-large-text=true] #howto-screen .howto-facts span{font-size:15px}

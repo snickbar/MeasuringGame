@@ -45,6 +45,12 @@ for(const [mode,def] of Object.entries(MORE_MODE_TUTORIALS)){
     for(const match of html.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(match[1]),'Art exists: '+match[1]);
   }
 }
+assert(MODE_TUTORIALS.mayhem,'Maker Mayhem has a tutorial');assert.equal(MODE_TUTORIALS.mayhem.slides.length,6);
+assert.match(extraTutorialScene('mayScore'),/\+2 bullseye/);assert.match(extraTutorialScene('mayLaps'),/double points/i);
+assert.match(source,/\['mayhem','Maker Mayhem'/,'The How to Play list names Maker Mayhem');
+assert.match(source,/MODE_ORDER=\['quick','daily','monthly','worlds','survival','wb','rapidfire','party','teamvteam','teamworlds','hl','highstakes','bluff','mayhem'\]/,'The tutorial list follows the menu order');
+assert.match(fs.readFileSync('anim/tutorial.css','utf8'),/#tutorial-mode-list\{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat\(7,auto\);grid-auto-flow:column/,'Two columns, Solo on the left and Party on the right');
+assert.match(source,/\$\{tourBtn\('mayhem'\)\}/,'The Maker Mayhem menu has Watch how to play');
 assert.match(MODE_TUTORIALS.survival.slides.find(s=>s.lesson==='svShield').text,/75%/);
 assert.match(MODE_TUTORIALS.worlds.slides.find(s=>s.lesson==='stars').text,/above 60%, 75% and 90%/);
 assert.match(MODE_TUTORIALS.highstakes.slides.find(s=>s.lesson==='hsCarry').text,/several players.*nobody correct/);
