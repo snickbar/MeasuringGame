@@ -208,7 +208,7 @@ function formatBottleNumbers(){
   let splashed=false,previousWaterSide=null;
   function crossing(){
    if(n===1||splashed||document.hidden||paused)return;
-   const r=el.getBoundingClientRect(),sea=stage.getBoundingClientRect().top+p.sea;
+   const r=el.getBoundingClientRect(),sea=stage.getBoundingClientRect().top+p.sea*scaleK(); // the reveal paper can be scaled, so the waterline is scaled too
    const side=r.top+r.height/2-sea;
    if(previousWaterSide!=null&&((previousWaterSide<0&&side>=0)||(previousWaterSide>0&&side<=0))){splashed=true;options.onCue?.('ocean-splash');}
    previousWaterSide=side;
@@ -236,10 +236,10 @@ function formatBottleNumbers(){
     artBeat(animal,LOOK_AT_BOTTLE.map(([x,y,turn])=>[x,y*vertical,turn*vertical]),430,0,'forwards');
    }
   },delay+duration-310);
-  function watch(){if(current!==token||!busy)return;if(!paused&&!document.hidden){syncMeterMarks();const sea=stage.getBoundingClientRect().top+p.sea;
+  function watch(){if(current!==token||!busy)return;if(!paused&&!document.hidden){syncMeterMarks();const sea=stage.getBoundingClientRect().top+p.sea*scaleK();
    crossing();
-   if(n===2&&c.hi!=null&&c.hi<answer&&bird.getBoundingClientRect().top+bird.offsetHeight/2>sea+2)reaction(bird,true);
-   if(n===3&&c.lo!=null&&c.lo>answer&&shark.getBoundingClientRect().top+shark.offsetHeight/2<sea-2)reaction(shark,true);
+   if(n===2&&c.hi!=null&&c.hi<answer&&(r=>r.top+r.height/2)(bird.getBoundingClientRect())>sea+2)reaction(bird,true);
+   if(n===3&&c.lo!=null&&c.lo>answer&&(r=>r.top+r.height/2)(shark.getBoundingClientRect())<sea-2)reaction(shark,true);
   }raf=requestAnimationFrame(watch);}
   raf=requestAnimationFrame(watch);wait(done,delay+duration+120);if(paused||document.hidden)a.pause();
  }
