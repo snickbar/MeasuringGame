@@ -24,6 +24,8 @@ check(/supporterUntil: Math\.max\(0, \+data\.supporterUntil \|\| 0\)/.test(src) 
 check((src.match(/gameNameColor = null/g) || []).length >= 3, 'the game-only name colour is declared and cleared both when a new game starts and when you are back on Home');
 check(!/class="sup-medal"/.test(src) && !/sup-medal/.test(fs.readFileSync(path.join(root, 'anim/game-polish.css'), 'utf8')), 'no medal markup or style is left beside player names');
 
+check(!/isBot: true, botDifficulty[^}]*(supporter|nameColor)/.test(src), 'a new bot entry is created without the supporter flag or a name colour');
+
 const passBox = '<div id="supporter-pass-box" class="supporter-pass-box"></div>';
 const hostBox = '<div id="host-unlock-shop-box" class="host-unlock-shop-box"><h3>Party Mode</h3></div>';
 const pullCard = between('<div id="pass-pull-card"', '<p id="gacha-status">');
@@ -155,7 +157,7 @@ srv.listen(0, async () => {
     const look = await T('roomLook');
     check(look.supporter === true && look.nameColor === 'golden' && !('avatarAura' in look), `${tag}: the room entry carries the supporter flag and name colour (the aura goes in with the avatar's normal look)`);
     // nameHtml for everyone else
-    const html = await p.evaluate(() => ({ plain: window.T.nameHtml({ name: '<b>Bo</b>' }), medal: window.T.nameHtml({ name: 'Al', supporter: true }), full: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: 'golden' }), spoof: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: '"><script>' }), colourOnly: window.T.nameHtml({ name: 'Al', nameColor: 'golden' }), none: window.T.nameHtml(undefined, 'Gone') }));
+    const html = await p.evaluate(() => ({ plain: window.T.nameHtml({ name: '<b>Bo</b>' }), medal: window.T.nameHtml({ name: 'Al', supporter: true }), full: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: 'golden' }), spoof: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: '"><script>' }), colourOnly: window.T.nameHtml({ name: 'Al', nameColor: 'golden' }), bot: window.T.nameHtml({ name: 'Rex', supporter: true, nameColor: 'golden', isBot: true }), human: window.T.nameHtml({ name: 'Rex', supporter: true, nameColor: 'golden', isBot: false }), none: window.T.nameHtml(undefined, 'Gone') }));
     check(html.plain === '&lt;b&gt;Bo&lt;/b&gt;', `${tag}: a plain name is escaped and unchanged`);
     check(html.medal === 'Al' && html.full === '<span class="nmw"><span class="nt nc nc-golden">Al</span></span>' && !/<img|medal/.test(html.full), `${tag}: there is no medal; a colour wraps the name, and a supporter with no colour looks like everyone else`);
     check(!/script/.test(html.spoof) && html.spoof === 'Al', `${tag}: a made-up colour id is ignored`);
@@ -169,6 +171,7 @@ srv.listen(0, async () => {
     await T('resetGame');
     check((await T('equipped')) === 'sky', `${tag}: a new game goes back to the saved colour`);
     await T('setExtras', { supporterNameColor: 'golden' });
+    check(html.bot === 'Rex' && html.human.includes('nc-golden'), `${tag}: a bot never shows a name colour (even with the flags on its entry); a human seat still does`);
     await click('#supporter-extras .ss-x');
     check((await p.locator('#supporter-extras').count()) === 0, `${tag}: the sheet closes`);
     // 5c) the real purchase pop-up: a second tap while it is open does not stack another, and Buy Now only counts once
