@@ -5343,6 +5343,7 @@ if (location.protocol === "file:") {
   <div class="settings-card" id="settings-account-card">
   <div class="settings-account-heading"><h3>Account</h3><button id="settings-delete-account-btn" type="button" class="settings-delete-link" aria-label="Delete profile and game data">Delete profile</button></div>
   <p id="settings-account-label" class="settings-account-label">Playing as a guest</p>
+  <p id="settings-account-hint" class="settings-account-hint">Guest progress (coins, avatars, unlocks) is saved on this phone only. Sign in with Google to keep it if you switch phones or reinstall.</p>
   <button id="settings-sign-in-btn" type="button" class="settings-cream-btn google-account-btn" style="display:none;">
     <svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
     <span>Sign in with Google</span>
@@ -5696,6 +5697,17 @@ if (location.protocol === "file:") {
   <details class="howto-section" data-hue="f"><summary><img class="hs-ico" src="icons/toolbar-settings.webp" alt=""><span>Account &amp; saving progress</span></summary><div class="howto-body">
     <p>Play immediately as a guest. <b>Welcome to Size Em Up!</b> automatically gives you <b>100 coins</b> when your profile is established. Connecting Google is optional: the separate <b>Account Connected</b> achievement automatically adds <b>50 coins</b> the first time. Both appear in Awards and pay only once.</p>
     <p>Signing in with <b>Google</b> (Settings &gt; Account) saves your coins, avatars, and unlocks to your account instead of just this device, so you can pick up where you left off on a new phone. A new account inherits your guest progress and reward history. If the account already has progress, its saved progress takes precedence. Reopening the game or signing in again does not repeat either starter reward.</p>
+  </div></details>
+
+  <details class="howto-section" data-hue="f"><summary><img class="hs-ico" src="icons/toolbar-settings.webp" alt=""><span>For parents</span></summary><div class="howto-body">
+    <ul class="howto-list">
+      <li><b>No chat</b> Players can't type messages to each other. The only thing they can send is a small set of emoji reactions.</li>
+      <li><b>Names and avatars</b> Each player picks a display name (up to 12 characters, it doesn't need to be a real name) and an illustrated avatar. Other players in the room can see them.</li>
+      <li><b>Rooms by code</b> Friends join a party with a room code from the host. Solo games and games with bots involve nobody else.</li>
+      <li><b>What we collect</b> No real names, phone numbers, contacts, photos or precise location. You never need an account. Details are in the <b>Privacy policy</b> in Settings.</li>
+      <li><b>Ads and purchases</b> Ads are optional and always something you choose to watch for a reward. Purchases (Party Mode, coin packs, Supporter Pass) are all in the <b>Shop</b>.</li>
+      <li><b>Deleting data</b> <b>Settings &gt; Account &gt; Delete profile</b> removes everything the game keeps about a player.</li>
+    </ul>
   </div></details>
 
   <details class="howto-section" data-hue="f"><summary><img class="hs-ico" src="icons/toolbar-menu.webp" alt=""><span>Good to know</span></summary><div class="howto-body">
@@ -11505,6 +11517,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     toolbarSettingsBtn.classList.toggle("has-account-hint", !signedIn && !acctHintSeen());
     settingsSignInBtn.style.display = signedIn ? "none" : "flex";
     document.getElementById("settings-account-label").hidden = signedIn;
+    document.getElementById("settings-account-hint").hidden = signedIn;
     settingsSignOutBox.style.display = signedIn ? "flex" : "none";
     settingsSignedInEmailEl.textContent = signedIn ? (accountUser.email || accountUser.displayName || "Google account") : "";
   }
@@ -18717,9 +18730,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const box = document.getElementById("supporter-pass-box");
     if (!box) return;
     const on = isSupporter(), claimed = myProfile.passPullDate === todayDateStr();
-    // Party Mode stays on top of Offers until it is owned; after that the pass goes first.
+    // Party Mode always stays on top of Offers (owned or not); the Supporter Pass sits right under it.
     const host = document.getElementById("host-unlock-shop-box");
-    if (host && host.parentNode) host.parentNode.insertBefore(box, myProfile.hostUnlocked ? host : host.nextSibling);
+    if (host && host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
     if (!on) {
       box.classList.remove("active");
       box.innerHTML = `<span class="sp-ribbon">NEW</span>

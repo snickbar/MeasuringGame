@@ -5,7 +5,7 @@
 //  - the daily free pull: once a day, exactly one general free pull, then the buttons rest; the next day it works again
 //  - double coins: supporters skip the ad (adOrPass), everyone else still sees it
 //  - the labels at every double-coins button switch to "Double coins · Free" for supporters
-//  - Party Mode stays on top of Offers until it is owned, then the pass goes first
+//  - Party Mode always stays on top of Offers, with the pass right under it
 //  - the cards fit on small phones
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..'); let failed = 0;
@@ -109,7 +109,7 @@ srv.listen(0, async () => {
     check((await p.locator('#supporter-sheet').count()) === 0 && /ACTIVE/.test(await p.textContent('#supporter-pass-box')) && /36[4-6] days left/.test(await p.textContent('#supporter-pass-box')), `${tag}: the sheet closes and the card shows ACTIVE with the days left`);
     check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'host-unlock-shop-box', `${tag}: the pass still sits under an unowned Party Mode`);
     await T('set', { hostUnlocked: true }); await T('render');
-    check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'supporter-pass-box', `${tag}: once Party Mode is owned the pass goes on top`);
+    check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'host-unlock-shop-box', `${tag}: Party Mode stays on top even once it is owned`);
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-b.png', fullPage: true });
     // 5) the daily pull
     check(!(await p.$eval('#pass-pull-card', (e) => e.hidden)) && !(await p.$eval('#pass-pull-btn', (e) => e.disabled)), `${tag}: supporters see the daily-pull card with the button ready`);
