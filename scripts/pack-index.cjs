@@ -37,8 +37,8 @@ function cspMeta(html) {
   const fb = 'https://*.firebaseio.com https://*.firebasedatabase.app';
   const policy = [
     "default-src 'self'",
-    // gstatic: the Firebase modules; jsdelivr: confetti; the database hosts: Firebase's long-polling fallback when WebSockets fail.
-    `script-src 'self' ${cspHashes(html).join(' ')} https://www.gstatic.com https://cdn.jsdelivr.net ${fb}`,
+    // gstatic: the Firebase modules (confetti is served from our own site, anim/vendor); the database hosts: Firebase's long-polling fallback when WebSockets fail.
+    `script-src 'self' ${cspHashes(html).join(' ')} https://www.gstatic.com ${fb}`,
     "style-src 'self' 'unsafe-inline'", // inline style="" attributes are everywhere; styles cannot run code
     "img-src 'self' data: blob:",
     "media-src 'self' data: blob:",
