@@ -37,9 +37,9 @@ runFixture({html,widths:[390,320],modules:{'/__fake/app.mjs':'export const initi
  const out=JSON.parse(await evaluate(script));
  assert.deepEqual(out.initial,['data-bar-empty'],'Bar starts empty at home');
  assert.deepEqual(out.empty,{display:'none',height:0,attrs:['data-bar-empty']},'Nothing showing: the bar takes no space');
- assert.deepEqual(out.reveal,{display:'flex',align:'center',autoMin:'72px',autoGrow:'0',nextWhite:'nowrap',nextFont:'13px',allFont:'13px',maxWidth:'260px',attrs:['data-bar-reveal']},'Solo reveal row: small Auto, single-line Reveal buttons');
+ assert.deepEqual(out.reveal,{display:'flex',align:'center',autoMin:'0px',autoGrow:'0',nextWhite:'nowrap',nextFont:'13px',allFont:'13px',maxWidth:'none',attrs:['data-bar-reveal']},'Solo reveal row: small Auto, single-line Reveal buttons');
  assert.deepEqual(out.final,{display:'flex',align:'stretch',maxWidth:'none',basis:'0px',attrs:['data-bar-final']},'Final results row: equal-width stretched buttons');
- assert.deepEqual(out.lone,{display:'flex',align:'center',maxWidth:'260px',attrs:[]},'A single button keeps the default layout');
+ assert.deepEqual(out.lone,{display:'flex',align:'center',maxWidth:'none',attrs:[]},'A single Next round button fills the bar (it is exempt from the 260px cap)');
  assert.deepEqual(out.afterMicrotask,['data-bar-final'],'The switches follow a button change before the page next paints');
  assert.deepEqual(out.backToEmpty,{display:'none',attrs:['data-bar-empty']},'Hiding every button empties the bar again');
  console.log({pass:true,width,checks:'bottom bar empty / reveal / final / default layouts follow the buttons\' inline display'});

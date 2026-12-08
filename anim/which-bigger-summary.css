@@ -325,3 +325,21 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 .sv-callout.dot{display:inline-flex;align-items:center;gap:8px;padding-left:8px;background:#dcecff;color:#1f5fb8;border:2px solid #7db1ec}
 .sv-callout.near{background:#eef3fb;color:#4a6a96;border:2px dashed #9db8dc;font-weight:700}
 html[data-motion=reduce] .sv-pips i,html[data-motion=reduce] .sv-pips i::after,html[data-motion=reduce] .sv-shieldrow.tick img{animation:none}
+
+/* 320px phones: the Survival status row (lives and shield, Round, Accuracy, Correct, coins) was 331px wide in a 296px column, so the whole screen
+   ran past the right edge. These last rules (they must come after the ones above) squeeze it to fit. */
+@media(max-width:340px){
+  #survival-content .wb-hud.sv-top{padding:7px 37px 7px 2px;gap:0}
+  #survival-content .sv-top .sv-heart{width:15px}
+  #survival-content .sv-top .sv-hearts{gap:2px}
+  #survival-content .sv-top .sv-pips{gap:2px}
+  #survival-content .sv-top .sv-shieldrow{gap:3px}
+  #survival-content .sv-top .wb-score{min-width:34px;padding:4px 3px 5px}
+  #survival-content .sv-top .wb-score b{font-size:20px}
+  #survival-content .sv-top .wb-best{min-width:38px;padding:4px 3px 5px}
+  #survival-content .sv-top .sv-correctbox{min-width:38px}
+  #survival-content .sv-top .wb-score-l{font-size:7.5px}
+  #survival-content .sv-coinbox{min-width:40px;padding:5px 4px;gap:2px}
+  #survival-content .sv-coinbox img{width:16px;height:16px}
+  #survival-content .sv-coinbox b{font-size:15px}
+}

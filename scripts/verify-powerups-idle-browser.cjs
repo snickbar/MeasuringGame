@@ -58,17 +58,17 @@ const where=String.raw`(()=>{
  const body=document.querySelector('.game-body'),main=document.querySelector('.main-col'),board=$('question-prompt');
  const t=tray.getBoundingClientRect(),s=side.getBoundingClientRect(),m=main.getBoundingClientRect(),b=body.getBoundingClientRect(),q=board.getBoundingClientRect();
  const buttons=[...tray.querySelectorAll('.pu-button')],rects=buttons.map(x=>x.getBoundingClientRect());
- return JSON.stringify({hidden:tray.hidden,buttons:buttons.length,disabled:buttons.map(x=>x.disabled),
+ return JSON.stringify({hidden:tray.hidden,buttons:buttons.length,disabled:buttons.map(x=>x.disabled),free:buttons.map(x=>x.dataset.free==='true'),
   left:t.left,right:t.right,bottom:t.bottom,mainRight:m.right,sideRight:s.right,viewport:innerWidth,
-  padding:parseFloat(side.style.paddingTop),paddingWanted:t.bottom-b.top+6,boardBottom:q.bottom,
+  padding:parseFloat(side.style.paddingTop),paddingWanted:t.bottom-b.top+6,boardBottom:q.bottom,boardRight:q.right,
   rerollTops:rects.slice(2).map(r=>r.top),minWidth:Math.min(...rects.map(r=>r.width))});
 })()`;
 function checkPlace(name,w){
  assert(!w.hidden&&w.buttons===4,name+': the tray shows its four buttons: '+JSON.stringify(w));
- assert(Math.abs(w.left-(w.mainRight+6))<=1&&Math.abs(w.right-w.sideRight)<=1,name+': the tray fills the gap between the question and the sidebar edge: '+JSON.stringify(w));
+ assert(Math.abs(w.left-Math.max(w.mainRight+6,w.boardRight+2))<=1&&Math.abs(w.right-(w.sideRight+6))<=1,name+': the tray starts just past the question board (never over it) and ends 6px past the score cards edge: '+JSON.stringify(w));
  assert(w.right<=w.viewport+1,name+': the tray stays on screen: '+JSON.stringify(w));
- assert(Math.abs(w.padding-w.paddingWanted)<=1,name+': the scoreboard starts just below the tray: '+JSON.stringify(w));
- assert(w.rerollTops.every(top=>top>=w.boardBottom-1),name+': Small, Big and Both start below the question board: '+JSON.stringify(w));
+ assert(Math.abs(w.padding-Math.max(0,w.paddingWanted))<=1,name+': the scoreboard starts just below the tray (no padding when the tray sits beside the timer, above the cards): '+JSON.stringify(w));
+ assert(w.left>=w.boardRight-1||w.rerollTops.every(top=>top>=w.boardBottom-1),name+': Small, Big and Both sit beside the question board or below it, never over it: '+JSON.stringify(w));
  assert(w.minWidth>=30,name+': the buttons keep a usable width: '+JSON.stringify(w));
 }
 runFixture({html,widths:[390],height:844,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,call,sessionId})=>{
@@ -98,7 +98,7 @@ runFixture({html,widths:[390],height:844,modules:{'/__fake/app.mjs':'export cons
  // 3. The question board grows without the screen changing: the reroll row must move down below it.
  await evaluate("(document.getElementById('question-prompt').style.minHeight='320px',0)");await wait(900);
  const tall=await place('with a tall question board');
- assert(tall.rerollTops[0]>first.rerollTops[0],'The reroll row moves down with the board: '+first.rerollTops[0]+' -> '+tall.rerollTops[0]);
+ assert(tall.boardBottom>first.boardBottom,'The board really grew: '+first.boardBottom+' -> '+tall.boardBottom);assert(tall.left>=tall.boardRight-1||tall.rerollTops.every(top=>top>=tall.boardBottom-1),'The taller board never covers the tray: '+JSON.stringify(tall));
  await evaluate("(document.getElementById('question-prompt').style.minHeight='',0)");await wait(900);
  const normal=await place('with the board back to normal');
  assert.deepEqual([normal.left,normal.right,normal.padding],[first.left,first.right,first.padding],'It returns to where it started again');
@@ -107,10 +107,10 @@ runFixture({html,widths:[390],height:844,modules:{'/__fake/app.mjs':'export cons
  const coins=amount=>evaluate(`(()=>{const db=window.__fakeDB,id=Object.keys(db.read('profiles')||{})[0];db.put('profiles/'+id+'/coins',${amount});db.notify('profiles/'+id);return db.read('profiles/'+id+'/coins');})()`);
  await coins(0);await wait(900);
  const broke=await place('with no coins');
- assert(broke.disabled.every(Boolean),'With no coins every power-up is greyed out: '+JSON.stringify(broke.disabled));
+ assert(broke.disabled.every((d,i)=>d||broke.free[i]),'With no coins every power-up is greyed out or offered free for a short ad: '+JSON.stringify(broke));
  await coins(5000);await wait(900);
  const rich=await place('with coins again');
- assert(rich.disabled.some(d=>!d),'With coins again the power-ups can be used: '+JSON.stringify(rich.disabled));
+ assert(rich.disabled.some(d=>!d)&&rich.free.every(f=>!f),'With coins again the power-ups cost coins again: '+JSON.stringify(rich));
 
  // 5. After all of that the tray is quiet again.
  const after=JSON.parse(await evaluate(idle));
