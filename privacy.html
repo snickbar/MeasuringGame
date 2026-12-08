@@ -71,24 +71,34 @@
     <li>A display name (it doesn't need to be your real name; names are checked and ones with contact details, slurs, sexual or hate terms or swearing are not allowed)</li>
     <li>An avatar from a built-in set of illustrated icons</li>
   </ul>
-  <p>While you play, the game also stores your guesses, scores, and any emoji reactions you send, so the game can run and other players in your room can see them.</p>
-  <p>We do <strong>not</strong> collect passwords, real names, phone numbers, payment information, precise location, contacts, or photos. You never need an account: anyone can play as a guest without signing up and without giving an email address. The only time an email address reaches the game is if you choose to sign in with Google, described under &ldquo;Signing in with Google&rdquo; below.</p>
+  <p>While you play, the game also stores your guesses, scores, and any emoji reactions you send, so the game can run and other players in your room can see them. There is no text chat.</p>
+  <p>The game also keeps:</p>
+  <ul>
+    <li><strong>A game profile</strong>: your coins, unlocked avatars and cosmetics, level, stats, achievements, game settings and, if you have it, when your Supporter Pass ends. It is saved under a random ID, not under your name.</li>
+    <li><strong>Leaderboard entries</strong>: when you finish a Daily Challenge, Monthly Challenge, Survival or Rapid Fire run, the game posts your display name, score, your answers for that run and the date. Leaderboards can be seen by anyone who opens them. A guest's entry is stored under a one-way code that can't be turned back into the ID on your phone.</li>
+    <li><strong>A quiet anonymous sign-in</strong>: each install signs in to Google Firebase without any screen or information from you. This only gives your install a random ID so the database can tell real installs from scripts. It holds no name or email.</li>
+  </ul>
+  <p>We do <strong>not</strong> collect passwords, real names, phone numbers, payment card details, precise location, contacts, or photos. You never need an account: anyone can play as a guest without signing up and without giving an email address. The only time an email address reaches the game is if you choose to sign in with Google, described under &ldquo;Signing in with Google&rdquo; below.</p>
 
   <h2>Information stored only on your device</h2>
   <p>To make repeat visits more convenient, your browser saves a few small preferences locally (using standard browser storage), including your last-used name and avatar, your sound on/off setting, the code of your most recent room, and whether you've already seen the how-to-play tips. This stays on your device — it isn't sent anywhere except when you use it to join a game.</p>
   <p>Your device also stores a randomly generated identifier used only for the coin/avatar-unlock feature described below.</p>
 
   <h2>How your information is used</h2>
-  <p>Your name, avatar, guesses, and scores are used solely to run the game you're playing — showing other players in your room who you are and how you're doing. Nothing is used for advertising, and nothing is sold to anyone.</p>
+  <p>Your name, avatar, guesses, and scores are used to run the game you're playing, to show other players in your room who you are and how you're doing, to keep your coins and unlocks, to show leaderboards, to protect the game from cheating and misuse, and to fix bugs. We do not sell your information, and we do not use your name, profile or guesses to build advertising profiles. Ads and purchases are described below.</p>
 
   <h2>Where data is stored, and for how long</h2>
-  <p>Game data is stored using Google Firebase (a cloud database service), scoped to the specific room code you're playing in. A room is deleted when the last player leaves, and any room that gets left behind (for example if everyone's phone loses power) is removed automatically after about a day of nobody being in it. The game doesn't keep a permanent history of past games or players.</p>
+  <p>Game data is stored using Google Firebase (a cloud database service) and is sent over encrypted connections. Room data is scoped to the room code you're playing in. A room is deleted when the last player leaves, and any room that gets left behind (for example if everyone's phone loses power) is removed automatically after about a day of nobody being in it. Your game profile is kept until you delete it (see &ldquo;Your choices&rdquo;). Leaderboard entries stay on their board for as long as that board is shown.</p>
 
   <h2>Coins and unlockable avatars</h2>
-  <p>Size Em Up! has an optional coin system: your score from a finished game is converted into coins, which can be spent to unlock additional avatar options. To make this possible, your device is given a randomly generated ID (stored locally, not tied to your name or any personal information), and your coin balance and unlocked avatars are saved under that ID so they carry over between games. This is tied to your specific device and browser — clearing your browser's site data or switching devices will reset it, since there's no account system to restore it from.</p>
+  <p>Size Em Up! has an optional coin system: your score from a finished game is converted into coins, which can be spent on avatars, cosmetics and other unlocks. To make this possible, your device is given a randomly generated ID (stored locally, not tied to your name or any personal information), and your coin balance and unlocks are saved under that ID so they carry over between games. As a guest this is tied to your specific device and browser, so clearing your browser's site data or switching devices will reset it. In the Android app you can sign in with Google to keep your progress across phones.</p>
 
+
+  <h2>Ads and purchases</h2>
+  <p>You can choose to watch a short video ad in return for a reward, for example a second chance, doubled coins or a free capsule pull. Ads are never required to play. The ads are shown by a third-party ad service, which may collect information such as your device's advertising ID, IP address and how you interact with the ad, under its own privacy policy. The game is set up to request family-friendly ads without personalized targeting. We do not give ad services your name, profile or guesses.</p>
+  <p>You can also buy things in the Shop (such as unlocking Party Mode, coin packs or the Supporter Pass subscription). Payments are handled by Google Play. We never see your card or payment details; the game only receives confirmation that a purchase happened, and, for the Supporter Pass, when it ends. You can cancel a subscription any time in Google Play.</p>
   <h2>Third-party services</h2>
-  <p>The game runs on Google Firebase for hosting and its real-time database. Google's handling of this data is governed by <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Size Em Up! does not use any analytics, advertising, or tracking services of its own.</p>
+  <p>The game runs on Google Firebase for hosting, its real-time database and sign-in. Optional features use Google Sign-In (Android), Google Play (purchases) and a third-party ad service (rewarded ads). Each handles information under its own privacy policy, for example <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Size Em Up! does not use any analytics or tracking services of its own.</p>
 
   <h2>Children's privacy</h2>
   <p>Size Em Up! is a family-friendly party game, but it is not specifically directed at children under 13, and we don't knowingly collect personal information from children. Since no real names or accounts are required to play, we believe the risk here is low — but if you believe a child has provided personal information, contact us using the details below and we'll remove it.</p>
@@ -100,7 +110,8 @@
   <p>If the game hits an error, it may send a short report to our database so we can fix the problem: the error message, where in the game's code it happened, the game version, whether it was the web or the app version, which screen was open, and a short code that stands for your install (it cannot be turned back into your device ID). Reports never include your name, room code, coins or profile data. They are used only to fix bugs.</p>
 
   <h2>Your choices</h2>
-  <p>You can delete your data yourself at any time: open Settings, go to Account and tap "Delete my account and data". This permanently removes your profile (coins, avatars, stats and progress), your Google sign-in if you used one, and your leaderboard scores if you were signed in, and it clears the game's saved data from your phone. Guest leaderboard scores are stored under a one-way code that cannot be linked back to you once your profile is gone. You can also clear the preferences saved on your device through your browser's site-settings or "clear browsing data" option. Leaving a room removes you from it, and the room's data is deleted automatically once it's empty.</p>
+  <p>You can delete your data yourself at any time: open Settings, go to Account and tap &ldquo;Delete profile&rdquo;. This permanently removes your profile (coins, avatars, stats and progress), your Google sign-in if you used one, and your leaderboard scores if you were signed in, and it clears the game's saved data from your phone. Guest leaderboard scores are stored under a one-way code that cannot be linked back to you once your profile is gone. You can also clear the preferences saved on your device through your browser's site-settings or &ldquo;clear browsing data&rdquo; option, and leaving a room removes you from it.</p>
+  <p>If you can't use the in-app button, or you want a copy of your data or have a question about it, email us at the address below and we'll help.</p>
 
   <h2>Changes to this policy</h2>
   <p>If this policy changes, we'll update the date at the top of this page.</p>
