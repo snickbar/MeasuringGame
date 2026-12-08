@@ -33,6 +33,7 @@ let offset = 0; const nowMs = () => Date.now() + offset;
 const defaultProfile = () => ({ coins: 0, freePulls: 0, supporterUntil: 0, supporterPlan: null, passPullDate: null });
 import { isSupporterAura, SUPPORTER_AURAS, installAuras } from '/anim/avatar-auras.mjs';
 import { isSupporterFrame, supporterFrames, playerFrameCatalog } from '/anim/player-frames.mjs';
+import { NAME_COLOURS, isNameColour, nameHtml } from '/anim/name-look.mjs';
 const frameEdgeHtml = (id, fi) => '<span class="player-frame-art" aria-hidden="true" data-pf="' + id + '|' + fi + '" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.png)"></span>';
 const showPlayerFrame = (target, id, fi) => { target.classList.toggle('player-frame-host', Boolean(id)); target.querySelector(':scope > .player-frame-art')?.remove(); if (id) target.insertAdjacentHTML('beforeend', frameEdgeHtml(id, fi)); };
 installAuras(['#e04e4e', '#4e8ce0', '#4ec06e', '#e0b84e', '#a14ee0', '#e07a4e', '#4ee0d2', '#e04ea6', '#8a8a8a', '#4e4ee0']);
@@ -152,7 +153,7 @@ srv.listen(0, async () => {
     check(look.supporter === true && look.nameColor === 'golden' && !('avatarAura' in look), `${tag}: the room entry carries the medal and name colour (the aura goes in with the avatar's normal look)`);
     // nameHtml for everyone else
     const html = await p.evaluate(() => ({ plain: window.T.nameHtml({ name: '<b>Bo</b>' }), medal: window.T.nameHtml({ name: 'Al', supporter: true }), full: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: 'golden' }), spoof: window.T.nameHtml({ name: 'Al', supporter: true, nameColor: '"><script>' }), colourOnly: window.T.nameHtml({ name: 'Al', nameColor: 'golden' }), none: window.T.nameHtml(undefined, 'Gone') }));
-    check(html.plain === '&#60;b&#62;Bo&#60;/b&#62;', `${tag}: a plain name is escaped and unchanged`);
+    check(html.plain === '&lt;b&gt;Bo&lt;/b&gt;', `${tag}: a plain name is escaped and unchanged`);
     check(/^<span class="nmw"><img class="sup-medal"[^>]*><span class="nt">Al<\/span><\/span>$/.test(html.medal) && /sup-medal[^>]*><span class="nt nc nc-golden">Al<\/span><\/span>$/.test(html.full), `${tag}: the medal comes before the name, and the colour wraps the name`);
     check(!/script/.test(html.spoof) && /^<span class="nmw"><img class="sup-medal"[^>]*><span class="nt">Al<\/span><\/span>$/.test(html.spoof), `${tag}: a made-up colour id is ignored`);
     check(html.colourOnly === 'Al' && html.none === 'Gone', `${tag}: a colour without the pass flag shows nothing, and a missing player shows the fallback`);
