@@ -55,8 +55,8 @@ export function createUIDelight({screens, reduced, sound=()=>{}, document:doc=do
   });
   observer.observe(doc.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   refresh();
-  async function unlock({name,image,equip,wide=false,tier}){
-    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,tier});return;}
+  async function unlock({name,image,equip,wide=false,tier,note}){
+    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,tier,note});return;}
     const previous=doc.activeElement,dialog=doc.createElement('dialog');dialog.id='unlock-spotlight';
     dialog.setAttribute('aria-labelledby','unlock-spotlight-title');
     const title=doc.createElement('h2');title.id='unlock-spotlight-title';title.textContent='Unlocked!';
@@ -67,6 +67,8 @@ export function createUIDelight({screens, reduced, sound=()=>{}, document:doc=do
     const buttons=doc.createElement('div');buttons.className='unlock-actions';
     const use=doc.createElement('button');use.type='button';use.textContent='Equip';
     const keep=doc.createElement('button');keep.type='button';keep.textContent='Keep current';
+    // Nothing to equip yet (for example a border before the avatar can wear one): no Equip button that would only fail, just the reason.
+    if(typeof equip!=='function'){use.hidden=true;keep.textContent='Got it';if(note)status.textContent=note;}
     buttons.append(use,keep);dialog.append(title,mat,label,status,buttons);doc.body.append(dialog);
     dialog.addEventListener('close',()=>{dialog.remove();const next=unlockQueue.shift();if(next)unlock(next);else if(previous?.isConnected)previous.focus({preventScroll:true});},{once:true});
     keep.onclick=()=>dialog.close();

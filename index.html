@@ -1763,6 +1763,7 @@ if (location.protocol === "file:") {
      row doesn't stretch them taller than their own text and leave empty space. */
   button.items-stat-box.ach-hide-box { flex: 1; width: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: inherit; cursor: pointer; }
   #achievements-content .ach-head .items-stat-box { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  #achievements-content .ach-ready-box .ach-claim-all:disabled { opacity: .45; filter: grayscale(.6); cursor: default; }
   #achievements-content .ach-ready-box .ach-claim-all { justify-content: center; margin: auto 0 0; width: 100%; min-height: 32px; padding: 5px 3px; font: 600 12px/1.15 'Fredoka', sans-serif; color: #402500; }
   #achievements-content .ach-ready-box .items-stat-label { margin-bottom: 3px; }
   #achievements-content .ach-head .ach-hide-box { justify-content: flex-start; margin: 0; }
@@ -5524,7 +5525,7 @@ if (location.protocol === "file:") {
   <h2 class="howto-group" data-hue="c">Party modes</h2>
 
   <details class="howto-section" data-hue="c"><summary><img class="hs-ico" src="anim/mode-mascots/party-ant-tutorial.webp" alt=""><span>Classic Party &amp; Quick Game</span></summary><div class="howto-body">
-    <p>Two objects appear, like a hot dog and a sneaker. <b>Guess how many of the small one fit along the big one.</b> Decimals are allowed. Lock in before the timer ends.</p>
+    <p>Two objects appear, like an apple and an ice cream cone. <b>Guess how many of the small one fit along the big one.</b> Decimals are allowed. Lock in before the timer ends.</p>
     <p>Then comes the <b>Second Chance</b>: change your mind to the hidden real answer, or <b>double down</b> on your own guess. The reveal shows who was closest. <b>Closest scores +3</b>, or <b>+5 within 1%</b>, and the most points wins.</p>
     <p>Classic Party is played with friends on their own devices. Quick Game is the same round format against bots, with power-ups on.</p>
     <div class="howto-tip">The details of every point are in <b>Second chances</b> and <b>Scoring</b>.</div>
@@ -19874,7 +19875,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     // If the saved copy comes back without the claim a few seconds later, say so with the connection state instead of silently undoing it.
     setTimeout(() => { if (deviceId === claimOwner && !(myProfile.achClaimed || {})[id]) showAchToast("The claim was undone by the server copy. [" + syncDiag() + "]"); }, 6000);
-    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.frame){uiDelight.unlock({name:a.frameLabel+" border",image:"anim/player-frames/equipped-"+a.frame+".png",equip:avatarLevel(currentAvatar)>=FRAME_LEVEL?()=>{if(deviceId===claimOwner){setDefaultFrame(currentAvatar,a.frame);setGameFrame(a.frame);}}:undefined});}
+    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.frame){uiDelight.unlock({name:a.frameLabel+" border",image:"anim/player-frames/equipped-"+a.frame+".png",equip:avatarLevel(currentAvatar)>=FRAME_LEVEL?()=>{if(deviceId===claimOwner){setDefaultFrame(currentAvatar,a.frame);setGameFrame(a.frame);}}:undefined,note:`Your avatar can wear borders from level ${FRAME_LEVEL}. This border is saved for you.`});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.mrw)uiDelight?.unlock({name:a.mrw.label,image:a.mrw.img,wide:a.mrw.kindLabel==="Board",equip:()=>mrwEquip(claimOwner,a.mrw.id)});
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.bg)uiDelight?.unlock({name:a.bgLabel||"New scene",image:backgroundUrl(a.bg),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/background":a.bg,"randomEquip/backgrounds":false})});
