@@ -9093,7 +9093,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const NAME_BLOCK_LONG = "snttbg juber uvgyre crqbcuvyr jrgonpx gbjryurnq genaal furznyr oybjwbo pbpxfhpx".split(" ").map((w) => _nameRx(_rot(w)));
   // Checked against the whole name with the spaces taken out, so "f u c k" or "fu ck" cannot slip through (only words that are never part of an innocent name).
   const NAME_BLOCK_JOINED = "shpx avtt".split(" ").map((w) => _nameRx(_rot(w)));
-  const NAME_BLOCK_WORDS = "phag pbba puvax fcvp fcvpx xvxr qlxr snt snttl ergneq ergneqrq gneq anmv cbea chffl fyhg phz wvmm qvyqb tbbx ornare cnxv xxx crqb encr encrl encvfg fuvg nff penc qnza uryy qvpx pbpx gvg gvggl gvggvrf obbo obbof obbovrf frk frkl frkhny frkgvat ahqr ahqrf nany nahf obare zvys gubg ubr gjng jnax jnaxre cevpx obyybpxf nefr nefrubyr phzzvat phzqhzc fyhggl jgs fgsh xlf spx shx shp shd fhvpvqr ubzb yrfob wnc jbc qntb xnssve enturnq gebba fcnm fcnfgvp zbat pevccyr arteb pyvg ovngpu urvy".split(" ").map((w) => new RegExp("^" + _nameRx(_rot(w)).source + "s?$"));
+  const NAME_BLOCK_WORDS = "phag pbba puvax fcvp fcvpx xvxr qlxr snt snttl ergneq ergneqrq gneq anmv cbea chffl fyhg phz wvmm qvyqb tbbx ornare cnxv xxx crqb encr encrl encvfg fuvg nff penc qnza uryy qvpx pbpx gvg gvggl gvggvrf obbo obbof obbovrf frk frkl frkhny frkgvat ahqr ahqrf nany nahf obare zvys gubg ubr gjng jnax jnaxre cevpx obyybpxf nefr nefrubyr phzzvat phzqhzc fyhggl jgs fgsh xlf spx shx shp shd fhvpvqr ubzb yrfob wnc jbc qntb xnssve enturnq gebba fcnm fcnfgvp zbat pevccyr arteb pyvg ovngpu urvy wvunq tnl kkk zs nmm".split(" ").map((w) => new RegExp("^" + _nameRx(_rot(w)).source + "s?$"));
   // Letters from other alphabets that look like plain ones (Cyrillic, Greek and friends), so they cannot be used to dodge the screen.
   const NAME_LOOKALIKES = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ɡ": "g", "ƒ": "f", "ѵ": "v", "ս": "u", "օ": "o", "ο": "o", "υ": "u", "ν": "v", "ι": "i", "α": "a", "ε": "e", "ρ": "p", "τ": "t", "κ": "k", "χ": "x", "ɑ": "a", "ı": "i", "ø": "o", "đ": "d", "ł": "l", "ħ": "h", "ß": "ss", "æ": "ae", "œ": "oe" };
   // Names that contain a blocked word as part of a real word.
@@ -9108,11 +9108,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const spaced = leet.replace(/[^a-z\s]/g, "");
     const tokens = spaced.split(/\s+/).filter(Boolean);
     const joined = tokens.join("");
-    // Letters typed one at a time with spaces ("f u c k") count as one word.
+    // Letters or tiny pieces typed with spaces ("f u c k", "fu ck", "shi t") count as one word.
     const runs = [];
-    let run = "";
-    for (const t of tokens) { if (t.length === 1) run += t; else { if (run.length > 1) runs.push(run); run = ""; } }
-    if (run.length > 1) runs.push(run);
+    let run = "", pieces = 0;
+    for (const t of tokens) { if (t.length <= 2) { run += t; pieces++; } else { if (pieces > 1) runs.push(run); run = ""; pieces = 0; } }
+    if (pieces > 1) runs.push(run);
+    tokens.forEach((t, i) => { if (t.length === 1) { if (i > 0) runs.push(tokens[i - 1] + t); if (i < tokens.length - 1) runs.push(t + tokens[i + 1]); } });
     const bad = tokens.concat(runs).some((t) => !NAME_OK_TOKENS.has(t) && (NAME_BLOCK_SUBSTR.some((rx) => rx.test(t)) || NAME_BLOCK_WORDS.some((rx) => rx.test(t)))) || NAME_BLOCK_LONG.some((rx) => rx.test(joined)) || NAME_BLOCK_JOINED.some((rx) => rx.test(joined));
     return bad ? "That name isn't allowed. Try another one." : null;
   }
