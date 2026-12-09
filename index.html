@@ -12610,7 +12610,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // restart or wipe the writing.
   // Party/team question phase: the board is squeezed to make room for the keypad, but the question is still written at the
   // board's normal size (same as the next screen) and only shrinks when a long question would not fit.
-  function qbFitFlat(target) {
+  function qbFitFlat(target, maxFs) {
     if (!qPromptEl.clientHeight || !questionPromptTextEl.textContent) return;
     const cs = getComputedStyle(qPromptEl);
     const available = target - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -12618,9 +12618,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       qPromptEl.style.fontSize = fs + "px";
       const answer = questionAnswerLineEl.offsetHeight;
       const answerSpace = answer ? answer + parseFloat(getComputedStyle(questionAnswerLineEl).marginTop) : 0;
-      return questionPromptTextEl.scrollHeight + answerSpace <= available + 1 && questionPromptTextEl.scrollWidth <= qBodyEl.clientWidth + 1;
+      const textH = Math.max(questionPromptTextEl.scrollHeight, questionPromptTextEl.getBoundingClientRect().height); // scrollHeight is 0 for an inline text element (the party paper board)
+      return textH + answerSpace <= available + 1 && questionPromptTextEl.scrollWidth <= qBodyEl.clientWidth + 1;
     };
-    let lo = 11, hi = qBoard === "curtains" ? 34 : 48;
+    let lo = 11, hi = maxFs || (qBoard === "curtains" ? 34 : 48);
     if (!fits(hi)) {
       while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
       fits(lo);
@@ -12640,8 +12641,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (qPromptEl.parentElement?.classList.contains("dq-board")) { qbFitFlat(parseFloat(getComputedStyle(qPromptEl).minHeight) || 184); return; }
     if (hudEl.dataset.playLayout !== "party" || !qPromptEl.clientHeight) return; // every phase, so the question is the same size before and after the answer shows
     if (qBoard === "curtains") { qbFitFlat(qPromptEl.clientHeight); return; }
-    let fs = parseFloat(getComputedStyle(qPromptEl).fontSize), guard = 30;
-    while (fs > 12 && guard-- > 0 && qPromptEl.scrollHeight > qPromptEl.clientHeight + 1) { fs -= 0.5; qPromptEl.style.fontSize = fs + "px"; }
+    // Fit the question text itself inside the board's writing area (the board minus its padding, so it never sits on the shelf).
+    // The old loop watched the whole board's scrollHeight: the pencil or eraser parked at the old board height inflated that, so the text shrank to 12px,
+    // and text that crept into the bottom padding never counted as overflow, so a long question sat on the shelf.
+    qbFitFlat(qPromptEl.clientHeight, parseFloat(getComputedStyle(qPromptEl).fontSize));
   }
   function setPromptText(text, animate) {
     if (questionPromptTextEl.dataset.txt === text) return;

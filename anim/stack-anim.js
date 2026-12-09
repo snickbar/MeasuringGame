@@ -1346,8 +1346,9 @@ export function createStackAnimation(container, options = {}) {
   // read as redundant, per the user's own request).
   const hideUnit = !!options.hideUnit;
   const tallyRowStyle = 'display:flex;align-items:baseline;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:inherit;';
-  const tallyNumberStyle = 'flex:none;font-weight:700;font-size:26px;line-height:1;';
-  const tallyLabelStyle = 'font-weight:700;overflow:hidden;text-overflow:ellipsis;';
+  // Padding with an equal negative margin: the boxes clip overflow (for the ellipsis), and this gives the text halo room so it is not cut into a box, without moving anything.
+  const tallyNumberStyle = 'flex:none;font-weight:700;font-size:26px;line-height:1;padding:7px 8px;margin:-7px -8px;';
+  const tallyLabelStyle = 'font-weight:700;overflow:hidden;text-overflow:ellipsis;padding:7px 8px;margin:-7px -8px;';
   const tally = document.createElement('div');
   tally.style.cssText = 'position:absolute;' + tallyRowStyle;
   const nEl = document.createElement('span');
@@ -1807,6 +1808,12 @@ export function createStackAnimation(container, options = {}) {
       : '';
     nEl.style.color = theme.ink;
     uEl.style.color = earthyFloor ? '#fff7e5' : theme.muted;
+    // The count and "Your guess" sit over the scene, so a big dark animal (the orca's tail) or the stack can pass behind them.
+    // A soft halo in the opposite tone keeps both readable on any background.
+    const tallyHalo = earthyFloor
+      ? '0 0 3px rgba(24,14,4,.9), 0 0 6px rgba(24,14,4,.6), 0 1px 2px rgba(24,14,4,.8)'
+      : '0 0 3px rgba(255,248,232,.98), 0 0 6px rgba(255,248,232,.85), 0 1px 1px rgba(255,248,232,.95)';
+    tally.style.textShadow = guessEl.style.textShadow = tallyHalo;
     uEl.textContent = unit.plural;
     nEl.textContent = '0';
 
