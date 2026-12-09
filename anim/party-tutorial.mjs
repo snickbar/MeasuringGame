@@ -1,11 +1,30 @@
 // A fixed teaching round, separate from live game state and player input.
-export const PARTY_TUTORIAL_EXAMPLE = {
-  unit:'hot-dog',unitMm:150,target:'sneaker',targetMm:300,answer:2,
-  guesses:[1.8,3,1,4],closest:3,doubleDown:2,secondChance:1,
-};
+// The teaching round rotates through these pairs (each has a real answer of exactly 2), so the tutorials never feel stale.
+export const PARTY_TUTORIAL_EXAMPLES = [
+  {unit:'apple',unitMm:80,unitName:'apple',unitPlural:'apples',target:'ice-cream-cone',targetMm:160,targetName:'ice cream cone',targetArticle:'an'},
+  {unit:'cowboy-hat',unitMm:400,unitName:'cowboy hat',unitPlural:'cowboy hats',target:'skateboard',targetMm:800,targetName:'skateboard',targetArticle:'a'},
+  {unit:'sock',unitMm:250,unitName:'sock',unitPlural:'socks',target:'dachshund',targetMm:500,targetName:'dachshund',targetArticle:'a'},
+  {unit:'light-bulb',unitMm:110,unitName:'light bulb',unitPlural:'light bulbs',target:'soccer-ball',targetMm:220,targetName:'soccer ball',targetArticle:'a'},
+].map(e=>({...e,answer:2,guesses:[1.8,3,1,4],closest:3,doubleDown:2,secondChance:1}));
+// A live binding: it always points at the pair the current tutorial is using.
+export let PARTY_TUTORIAL_EXAMPLE = PARTY_TUTORIAL_EXAMPLES[0];
+let exampleIndex = 0;
+// Call when a tutorial opens: moves to the next pair, so one viewing stays consistent but the next one differs.
+export function rotatePartyTutorialExample() {
+  exampleIndex = (exampleIndex + 1) % PARTY_TUTORIAL_EXAMPLES.length;
+  PARTY_TUTORIAL_EXAMPLE = PARTY_TUTORIAL_EXAMPLES[exampleIndex];
+  return PARTY_TUTORIAL_EXAMPLE;
+}
+// Tutorial texts use these tokens so they follow the current pair: {units} {the-target} {this-target} {a-target} {unit-q} {Unit} {Target}.
+export function fillExample(text) {
+  const e = PARTY_TUTORIAL_EXAMPLE, cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+  return String(text).replaceAll('{units}', e.unitPlural).replaceAll('{the-target}', 'the ' + e.targetName).replaceAll('{this-target}', 'this ' + e.targetName)
+    .replaceAll('{a-target}', e.targetArticle + ' ' + e.targetName).replaceAll('{Unit}', cap(e.unitName)).replaceAll('{Target}', cap(e.targetName))
+    .replaceAll('{question}', `How many ${e.unitPlural} long is ${e.targetArticle} ${e.targetName}?`);
+}
 const image=(src,alt,cls='')=>`<img src="${src}" alt="${alt}" class="${cls}" draggable="false">`;
 const avatar=(id,name,cls='')=>`<div class="pt-player ${cls}">${image('avatars/'+id+'.webp',name)}<b>${name}</b></div>`;
-const question='<div class="pt-question">How many hot dogs long is a sneaker?</div>';
+const questionHtml=()=>`<div class="pt-question">${fillExample('{question}')}</div>`;
 const teamStrip='<div class="pt-team-strip"><span class="red"><b>RED</b> Alex + Sam</span><span class="blue"><b>BLUE</b> Lee + Jo</span></div>';
 const options=team=>`<div class="pt-options">${[1.8,3,1,...(team?[4]:[]),2].map((n,i)=>`<div class="pt-option ${i===0?'own':n===2?'truth':''}"><small>${i===0?'Alex’s guess':'Answer'}</small><b>${n}</b>${n===2?'<span class="pt-picked">Sam’s pick</span>':''}</div>`).join('')}</div>`;
 
@@ -14,9 +33,9 @@ export function partyTutorialScene(kind,{team=false,quick=false}={}) {
   if(kind==='players')body=team
     ? `<div class="pt-team red"><b>Red team</b><div>${avatar('av07','Alex')}${avatar('av19','Sam')}</div></div><div class="pt-team blue"><b>Blue team</b><div>${avatar('av06','Lee')}${avatar('av20','Jo')}</div></div>`
     : `<div class="pt-roster">${avatar('av07','Alex','you')}${avatar('av19',quick?'Bot Sam':'Sam')}${avatar('av06',quick?'Bot Lee':'Lee')}</div><span class="pt-note">${quick?'You choose the bot difficulty':'Everyone gets the same question'}</span>`;
-  if(kind==='measure')body=`${question}<div class="pt-measuring"><div class="pt-ruler">${image('items/sneaker.webp','A 30 cm sneaker')}</div><div class="pt-arrow"><span>End to end</span></div><div class="pt-units">${[1,2].map(n=>`<div class="pt-unit unit-${n}">${image('items/hot-dog.webp','One 15 cm hot dog')}<b>${n}</b></div>`).join('')}</div></div><span class="pt-note pt-reveal">Two fit along it</span>`;
-  if(kind==='guess')body=`${question}<div class="pt-guess-layout"><div class="pt-objects"><span class="pt-object-card">${image('items/hot-dog.webp','Hot dog')}<small>Hot dog</small></span><span class="pt-object-card">${image('items/sneaker.webp','Sneaker')}<small>Sneaker</small></span></div><div class="pt-entry"><div class="pt-value">1.8</div><div class="pt-keypad" aria-hidden="true">${['1','2','3','4','5','6','7','8','9','.','0','←'].map(n=>`<span class="${n==='1'||n==='8'||n==='.'?'pt-key-lit':''}${n==='←'?' pt-key-back':''}">${n}</span>`).join('')}</div><span class="pt-lock">Lock it in</span></div></div><span class="pt-note pt-reveal">Alex’s guess is locked</span>`;
-  if(kind==='guess'&&team)body=`${question}<div class="pt-team-guesses"><div class="pt-team-guess-group red"><b>Red team</b><div><span>${avatar('av07','Alex')}<b>1.8</b></span><span>${avatar('av19','Sam')}<b>3</b></span></div></div><div class="pt-team-guess-group blue"><b>Blue team</b><div><span>${avatar('av06','Lee')}<b>1</b></span><span>${avatar('av20','Jo')}<b>4</b></span></div></div></div><span class="pt-note pt-reveal">Four guesses · two teams</span>`;
+  if(kind==='measure')body=`${questionHtml()}<div class="pt-measuring"><div class="pt-ruler">${image('items/'+PARTY_TUTORIAL_EXAMPLE.target+'.webp',fillExample('{Target}'))}</div><div class="pt-arrow"><span>End to end</span></div><div class="pt-units">${[1,2].map(n=>`<div class="pt-unit unit-${n}">${image('items/'+PARTY_TUTORIAL_EXAMPLE.unit+'.webp','One '+PARTY_TUTORIAL_EXAMPLE.unitName)}<b>${n}</b></div>`).join('')}</div></div><span class="pt-note pt-reveal">Two fit along it</span>`;
+  if(kind==='guess')body=`${questionHtml()}<div class="pt-guess-layout"><div class="pt-objects"><span class="pt-object-card">${image('items/'+PARTY_TUTORIAL_EXAMPLE.unit+'.webp',fillExample('{Unit}'))}<small>${fillExample('{Unit}')}</small></span><span class="pt-object-card">${image('items/'+PARTY_TUTORIAL_EXAMPLE.target+'.webp',fillExample('{Target}'))}<small>${fillExample('{Target}')}</small></span></div><div class="pt-entry"><div class="pt-value">1.8</div><div class="pt-keypad" aria-hidden="true">${['1','2','3','4','5','6','7','8','9','.','0','←'].map(n=>`<span class="${n==='1'||n==='8'||n==='.'?'pt-key-lit':''}${n==='←'?' pt-key-back':''}">${n}</span>`).join('')}</div><span class="pt-lock">Lock it in</span></div></div><span class="pt-note pt-reveal">Alex’s guess is locked</span>`;
+  if(kind==='guess'&&team)body=`${questionHtml()}<div class="pt-team-guesses"><div class="pt-team-guess-group red"><b>Red team</b><div><span>${avatar('av07','Alex')}<b>1.8</b></span><span>${avatar('av19','Sam')}<b>3</b></span></div></div><div class="pt-team-guess-group blue"><b>Blue team</b><div><span>${avatar('av06','Lee')}<b>1</b></span><span>${avatar('av20','Jo')}<b>4</b></span></div></div></div><span class="pt-note pt-reveal">Four guesses · two teams</span>`;
   if(kind==='chance')body=`<span class="pt-label">Second Chance · find the real answer</span>${options(team)}<span class="pt-note pt-reveal">The real answer is 2 · Sam earns +1</span>`;
   if(kind==='chance'&&team)body=body.replace('class="pt-picked"','class="pt-picked teammate"').replace('Sam’s pick','Sam · Red').replace('Sam earns +1','Sam adds +1 to Red');
   if(kind==='double')body=`${avatar('av07','Alex')}<div class="pt-own-number"><small>Your guess</small><b>1.8</b></div><span class="pt-double-action">Double Down</span><div class="pt-points pt-reveal"><span>Closest <b>+3</b></span><span>Double Down <b>+2</b></span><strong>= 5</strong></div><span class="pt-note pt-reveal">Answer: 2 · Alex was closest</span>`;

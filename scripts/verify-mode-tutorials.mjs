@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {MODE_TUTORIALS} from '../anim/mode-tutorial.mjs';
 import {HIGH_LOW_EXAMPLES} from '../anim/high-low-tutorial.mjs';
-import {PARTY_TUTORIAL_EXAMPLE,partyTutorialScene} from '../anim/party-tutorial.mjs';
+import {PARTY_TUTORIAL_EXAMPLE,PARTY_TUTORIAL_EXAMPLES,rotatePartyTutorialExample,fillExample,partyTutorialScene} from '../anim/party-tutorial.mjs';
 import {MORE_MODE_TUTORIALS,extraTutorialScene} from '../anim/more-tutorials.mjs';
 const source=fs.readFileSync('index.html','utf8');
 const route=source.match(/  function tourKeyFor\(settings\) \{[\s\S]*?\n  \}/)[0];
@@ -26,7 +26,11 @@ for(const [id,picks] of Object.entries(HIGH_LOW_EXAMPLES)){
   assert(MODE_TUTORIALS.hl.slides.some(s=>s.example===id),id+' example is shown');
 }
 assert.match(source,/slideMs: modeTutorialUI.duration\(key\)/,'Room and local preview use the same pacing');
-assert.equal(PARTY_TUTORIAL_EXAMPLE.targetMm/PARTY_TUTORIAL_EXAMPLE.unitMm,PARTY_TUTORIAL_EXAMPLE.answer);
+for(const e of PARTY_TUTORIAL_EXAMPLES)assert.equal(e.targetMm/e.unitMm,e.answer,'Every rotating example has a real answer of exactly 2: '+e.unit);
+assert.equal(PARTY_TUTORIAL_EXAMPLES.length,4,'Four rotating examples');
+const seenPairs=new Set();for(let k=0;k<PARTY_TUTORIAL_EXAMPLES.length;k++){seenPairs.add(PARTY_TUTORIAL_EXAMPLE.unit);assert(!/hot dog|sneaker/i.test(partyTutorialScene('guess')+fillExample('{question} {units} {the-target}')),'Old example gone');rotatePartyTutorialExample();}
+assert.equal(seenPairs.size,4,'Rotation visits every example once per cycle');
+assert.match(fillExample('Here, two {units} fit along {a-target}.'),/^Here, two \w[\w ]* fit along an? [\w ]+\.$/);
 for(const mode of ['quick','party','teamvteam']){
   assert.equal(MODE_TUTORIALS[mode].autoplay,true);
   assert.equal(MODE_TUTORIALS[mode].slides.length,6);
