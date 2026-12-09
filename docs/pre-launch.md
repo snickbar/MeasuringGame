@@ -60,3 +60,8 @@ The game is not live yet (only the owner and a friend or two are testing), so no
   - [ ] Decide whether "Play again" with the same friends should cost another free game (today it does, as before).
 - [ ] Marketing plan: the owner expects marketing to be the roadblock and asked to work on it when the time comes.
 - [ ] Interest in copyrighting the game.
+
+## Signing keys and the move to Google Play (added December 8, 2026)
+- [x] The friends' APKs (Dropbox) are signed with the PC's Android debug key (`C:\Users\snick\.android\debug.keystore`, certificate SHA-256 starts `6C:22:F0:4D`). Backed up December 8, 2026 to a private, unshared Dropbox folder (`Dropbox\ProjectsKeys`). Never put it in the GitHub project or a shared folder. If it is lost, friends must uninstall before they can install a new APK (that can erase guest progress).
+- [ ] Google Play needs its own proper release/upload key and Play App Signing, set up on the PC. The release build is unsigned today. Do this before the first Play upload.
+- [ ] **Friends' sideloaded copies cannot update to the Play version** (different signing key), so they must uninstall and reinstall. A guest's progress would be lost. Before that day, ask every tester to sign in with Google (Settings > Account) so their progress moves with them.
