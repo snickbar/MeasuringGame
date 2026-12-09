@@ -19397,12 +19397,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tierRank = (a) => GACHA_TIER_ORDER.indexOf(AVATAR_TIERS[a]);
     const added = new Map(AVATARS.map((a, i) => [a, i])); // the list grows at the end, so a later position means added to the game later
     // Level sorts by avatar points (what a level is made of).
-    // Avatars you don't own yet always go last, except in Newest, where seeing what was added lately is the point.
+    // Avatars you don't own yet always go last in every sort, Newest included: one you never found can't be new to you.
     const flatCmp = (x, y) => {
-      if (collectionSort !== "newest") {
-        const owned = isAvatarUnlocked(y) - isAvatarUnlocked(x);
-        if (owned || !isAvatarUnlocked(x)) return owned;
-      }
+      const owned = isAvatarUnlocked(y) - isAvatarUnlocked(x);
+      if (owned) return owned;
+      if (collectionSort !== "newest" && !isAvatarUnlocked(x)) return 0;
       if (collectionSort === "level") return desc ? avatarPoints(y) - avatarPoints(x) : avatarPoints(x) - avatarPoints(y);
       return desc ? added.get(y) - added.get(x) : added.get(x) - added.get(y);
     };
