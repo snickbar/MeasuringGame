@@ -72,6 +72,7 @@
     "test:friend-limit": "node scripts/verify-friend-limit-browser.cjs",
     "test:host-leave": "node scripts/verify-host-leave-browser.cjs",
     "test:name-screen": "node scripts/verify-name-screen.cjs",
+    "test:name-filter": "node scripts/verify-name-filter.cjs",
     "test:delete-account": "node scripts/verify-delete-account-browser.cjs",
     "test:delete-rules": "firebase emulators:exec --only database --project demo-delete-rules --config firebase.profile-test.json \"node scripts/verify-delete-rules.mjs\"",
     "test:room-auth-rules": "firebase emulators:exec --only database --project demo-room-auth-rules --config firebase.profile-test.json \"node scripts/verify-room-auth-rules.mjs\"",
