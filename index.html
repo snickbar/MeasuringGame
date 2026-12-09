@@ -19976,14 +19976,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   // ---- Level-up pop-up: level badge, coins counting up with a burst, and a "Pull now" button. ----
-  // It only appears when no game is in progress: after a game ends or is closed early, or the next time the app opens if it was
-  // closed first. Pending level-ups are kept in localStorage until they have been shown.
+  // It only appears on the Home screen: the next time you land there after a game ends or is closed early, or when the app opens
+  // if it was closed first. Never on a result, summary, lobby or any other screen. Pending level-ups are kept in localStorage until shown.
   let levelUpOpen = false, levelUpRestored = false;
   const levelUpWaiting = [];
   const LEVELUP_KEY = "mg_levelup_pending";
+  let levelUpTimer = null; // one waiting check at a time, however many level-ups are queued
   let levelUpCurrent = null; // the one on screen stays saved until it is closed, so quitting the app mid-pop-up does not lose it
   const levelUpSave = () => { const all = (levelUpCurrent ? [levelUpCurrent] : []).concat(levelUpWaiting); try { all.length ? localStorage.setItem(LEVELUP_KEY, JSON.stringify(all)) : localStorage.removeItem(LEVELUP_KEY); } catch (e) { /* optional */ } };
   function levelUpBlocked() {
+    // Only the Home screen may show it; everywhere else it waits (it is saved, so leaving the app does not lose it).
+    if (!homeScreen.classList.contains("active")) return true;
     // Any room game that is past the lobby and not yet on the final screen counts as in progress (round summaries included).
     if (currentRoomCode && roomState && roomState.phase && !["waiting", "final", "ended"].includes(roomState.phase) && !document.getElementById("final-screen")?.classList.contains("active")) return true;
     const solo = [[sv, survivalScreenEl], [wl, worldsScreenEl], [wb, wbScreenEl], [daily, dailyScreenEl], [mo, monthlyScreenEl]];
@@ -19992,7 +19995,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function pumpLevelUps() {
     if (levelUpOpen || !levelUpWaiting.length) return;
-    if (levelUpBlocked()) { setTimeout(pumpLevelUps, 1500); return; }
+    if (levelUpBlocked()) { if (!levelUpTimer) levelUpTimer = setTimeout(() => { levelUpTimer = null; pumpLevelUps(); }, 700); return; }
     levelUpCurrent = levelUpWaiting.shift();
     showLevelUp(levelUpCurrent);
   }

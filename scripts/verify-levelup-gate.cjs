@@ -1,4 +1,4 @@
-// A level-up pop-up must wait while a game is in progress, including the screen between rounds, and show once the player has left.
+// A level-up pop-up may only show on the Home screen: it waits through every game screen (including intro and end-of-run screens) and appears the next time the player lands on Home.
 // Full actual app with an in-memory Firebase adapter. No live player writes.
 const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),{spawn}=require('child_process');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
@@ -37,25 +37,30 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.goto('http://127.0.0.1:'+server.address().port+'/test');await p.waitForFunction('window.__lu',null,{timeout:20000});await p.waitForTimeout(1500);
  const fail=m=>{console.error('FAIL',m);process.exitCode=1;};
  const SCREEN={sv:'survival-screen',wl:'worlds-screen',wb:'wb-screen',daily:'daily-screen',mo:'monthly-screen'};
- // [mode, phase, should the pop-up wait?]
- const cases=[['sv','question',1],['sv','reveal',1],['sv','result',1],['sv','intro',0],['sv','over',0],
-  ['wl','question',1],['wl','reveal',1],['wl','result',1],['wl','list',0],['wl','done',0],
-  ['wb','question',1],['wb','reveal',1],['wb','result',1],['wb','intro',0],['wb','over',0],
-  ['daily','question',1],['daily','reveal',1],['daily','result',1],['daily','intro',0],['daily','complete',0],
-  ['mo','question',1],['mo','reveal',1],['mo','hub',0],['mo','done',0]];
+ // [mode, phase, should the pop-up wait?]: always, because none of these is the Home screen
+ const cases=[['sv','question',1],['sv','reveal',1],['sv','result',1],['sv','intro',1],['sv','over',1],
+  ['wl','question',1],['wl','reveal',1],['wl','result',1],['wl','list',1],['wl','done',1],
+  ['wb','question',1],['wb','reveal',1],['wb','result',1],['wb','intro',1],['wb','over',1],
+  ['daily','question',1],['daily','reveal',1],['daily','result',1],['daily','intro',1],['daily','complete',1],
+  ['mo','question',1],['mo','reveal',1],['mo','hub',1],['mo','done',1]];
  for(const [mode,phase,wait] of cases){
   const got=await p.evaluate(([m,ph,id])=>{window.__lu.clearSolo();document.querySelectorAll('.screen.active').forEach(e=>e.classList.remove('active'));document.getElementById(id).classList.add('active');window.__lu.setSolo(m,ph);return window.__lu.blocked();},[mode,phase,SCREEN[mode]]);
   if(got!==!!wait)fail(`${mode} ${phase}: pop-up ${got?'waits':'would show'}, expected it to ${wait?'wait':'show'}`);
  }
- // Leaving the game (its screen is no longer shown) frees the pop-up even though the old state is still around.
+ // Leaving the game to no particular screen is not enough: only Home frees the pop-up.
  const left=await p.evaluate(()=>{window.__lu.clearSolo();document.querySelectorAll('.screen.active').forEach(e=>e.classList.remove('active'));document.getElementById('survival-screen').classList.add('active');window.__lu.setSolo('sv','result');document.getElementById('survival-screen').classList.remove('active');return window.__lu.blocked();});
- if(left)fail('after leaving a Survival run the pop-up still waits');
+ if(!left)fail('with no screen shown the pop-up should still wait for Home');
+ for(const id of ['career-screen','gacha-screen','achievements-screen','settings-screen']){const b=await p.evaluate(i=>{document.querySelectorAll('.screen.active').forEach(e=>e.classList.remove('active'));document.getElementById(i)?.classList.add('active');return window.__lu.blocked();},id);if(!b)fail(id+': the pop-up should wait for Home');}
+ const home=await p.evaluate(()=>{window.__lu.clearSolo();document.querySelectorAll('.screen.active').forEach(e=>e.classList.remove('active'));document.getElementById('home-screen').classList.add('active');return window.__lu.blocked();});
+ if(home)fail('on the Home screen the pop-up should be free to show');
  // End to end: queued during the between-rounds screen, it stays hidden, then appears after leaving.
  await p.evaluate(()=>{window.__lu.clearSolo();document.querySelectorAll('.screen.active').forEach(e=>e.classList.remove('active'));document.getElementById('survival-screen').classList.add('active');window.__lu.setSolo('sv','result');window.__lu.queue({from:22,to:22,coins:100,pulls:1});});
  await p.waitForTimeout(400);
  if(await p.evaluate(()=>window.__lu.open()))fail('the level-up pop-up opened during a Survival run');
- await p.evaluate(()=>{document.getElementById('survival-screen').classList.remove('active');});
- await p.waitForFunction('window.__lu.open()',null,{timeout:4000}).catch(()=>fail('the level-up pop-up never appeared after leaving the run'));
- console.log(process.exitCode?'':'Level-up pop-up waits for every in-progress game screen and shows after leaving: '+cases.length+' phases checked.');
+ await p.waitForTimeout(1600);
+ if(await p.evaluate(()=>window.__lu.open()))fail('the level-up pop-up opened on a Survival end screen before Home');
+ await p.evaluate(()=>{document.getElementById('survival-screen').classList.remove('active');document.getElementById('home-screen').classList.add('active');});
+ await p.waitForFunction('window.__lu.open()',null,{timeout:4000}).catch(()=>fail('the level-up pop-up never appeared on Home'));
+ console.log(process.exitCode?'':'Level-up pop-up waits for every in-progress game screen and shows only once the player is on Home: '+cases.length+' phases checked.');
  if(errs.length)fail('page errors '+errs.join('; '));
  await b.close();server.close();});
