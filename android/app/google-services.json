@@ -15,6 +15,43 @@
       },
       "oauth_client": [
         {
+          "client_id": "436049530728-p7fa5b72br2gr7dsoiamf14kq5k2hat2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.snickbar.sizeemup",
+            "certificate_hash": "797f7ce5a0c92639d6d0f0d747a789a1f282bb17"
+          }
+        },
+        {
+          "client_id": "436049530728-95ccehd4aijtboo5mhphhl07cftinstv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEAhE3P12Hg5JzsWVobqyxutwQ009MIek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "436049530728-95ccehd4aijtboo5mhphhl07cftinstv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:436049530728:android:f4984d15438445216710dd",
+        "android_client_info": {
+          "package_name": "com.vazostudios.sizeemup"
+        }
+      },
+      "oauth_client": [
+        {
           "client_id": "436049530728-95ccehd4aijtboo5mhphhl07cftinstv.apps.googleusercontent.com",
           "client_type": 3
         }
