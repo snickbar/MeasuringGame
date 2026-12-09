@@ -20,10 +20,10 @@ def gitCommitCount = {
 def shrinkRelease = !providers.gradleProperty('unshrunkReleaseForSizeAudit').getOrElse('false').toBoolean()
 
 android {
-    namespace = "com.snickbar.sizeemup"
+    namespace = "com.vazostudios.sizeemup"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.snickbar.sizeemup"
+        applicationId "com.vazostudios.sizeemup"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode Math.max(2, gitCommitCount())

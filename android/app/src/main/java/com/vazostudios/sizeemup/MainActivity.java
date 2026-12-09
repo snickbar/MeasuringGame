@@ -1,4 +1,4 @@
-package com.snickbar.sizeemup;
+package com.vazostudios.sizeemup;
 
 import android.os.Bundle;
 import android.os.SystemClock;

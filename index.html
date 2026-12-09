@@ -21139,7 +21139,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!appIntent || document.getElementById("room-app-handoff")) return;
     const ov = document.createElement("div");
     ov.id = "qr-overlay";
-    ov.innerHTML = `<div id="qr-card"><div class="qr-title">Join in the app</div><div class="qr-sub">Open Size Em Up! to join room ${escapeHtml(code.toUpperCase())}.</div><a id="room-app-handoff" class="qr-close" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0 auto 12px;width:210px;box-sizing:border-box" href="${escapeHtml(appIntent)}">Open in app</a><a style="display:block;margin:0 auto 16px;color:#543820" href="https://play.google.com/store/apps/details?id=com.snickbar.sizeemup" target="_blank" rel="noopener">Get it on Google Play</a><button type="button" class="qr-close" style="width:210px">Keep playing here</button></div>`;
+    ov.innerHTML = `<div id="qr-card"><div class="qr-title">Join in the app</div><div class="qr-sub">Open Size Em Up! to join room ${escapeHtml(code.toUpperCase())}.</div><a id="room-app-handoff" class="qr-close" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0 auto 12px;width:210px;box-sizing:border-box" href="${escapeHtml(appIntent)}">Open in app</a><a style="display:block;margin:0 auto 16px;color:#543820" href="https://play.google.com/store/apps/details?id=com.vazostudios.sizeemup" target="_blank" rel="noopener">Get it on Google Play</a><button type="button" class="qr-close" style="width:210px">Keep playing here</button></div>`;
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("button.qr-close")) ov.remove(); });
     document.body.appendChild(ov);
   }

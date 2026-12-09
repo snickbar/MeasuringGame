@@ -1,4 +1,4 @@
-package com.snickbar.sizeemup;
+package com.vazostudios.sizeemup;
 
 import android.content.Context;
 import android.content.SharedPreferences;

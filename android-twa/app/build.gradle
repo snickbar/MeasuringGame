@@ -21,7 +21,7 @@ plugins {
 }
 
 def twaManifest = [
-    applicationId: 'com.snickbar.sizeemup',
+    applicationId: 'com.vazostudios.sizeemup',
     hostName: 'size-em-up.web.app', // The domain being opened in the TWA.
     launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
     name: 'Size Em Up!', // The application name.
@@ -52,9 +52,9 @@ def twaManifest = [
 
 android {
     compileSdkVersion 36
-    namespace "com.snickbar.sizeemup"
+    namespace "com.vazostudios.sizeemup"
     defaultConfig {
-        applicationId "com.snickbar.sizeemup"
+        applicationId "com.vazostudios.sizeemup"
         minSdkVersion 21
         targetSdkVersion 36
         versionCode 1
