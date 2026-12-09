@@ -6252,7 +6252,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
   import { createCareerLedger, MODE_NAMES, MODE_CODE, historyRows, topScores, objectFrequency } from "./anim/career-ledger.mjs";
   import { mountRoomQr, pendingRoomInvite, roomAppIntent, nativeRoomScanner } from "./anim/room-qr.mjs";
-  import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames, canUsePlayerFrame, createEarnedFrameAchievements, isSupporterFrame, supporterFrames } from "./anim/player-frames.mjs";
+  import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames, canUsePlayerFrame, createEarnedFrameAchievements, frameAwards, isSupporterFrame, supporterFrames } from "./anim/player-frames.mjs";
   import { installDebugTools } from "./anim/debug-tools.mjs";
   const DEBUG_TOOLS = true; // Settings > Debug / Admin tools. Set to false to remove the section for a public release.
   var debugTools;
@@ -19659,6 +19659,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ACHIEVEMENTS.push(...createModeAwards(() => myProfile));
 
   // Starter milestones for player borders. Progress counts play from before the award was added.
+  const STARTER_FRAME_COINS = 10;
   for (const [slug, name, desc, target, progress] of [
     ["first-game", "First game", "Finish one game", 1, ACH_STAT("gamesPlayed")],
     ["survival-two", "Finding your footing", "Survive two rounds in Survival", 2, () => survivalBest()],
@@ -19674,7 +19675,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["ten-objects", "Getting curious", "See ten different objects in rounds", 10,
       () => OBJECTS.filter(obj => myProfile.seenObjects?.[obj.id]).length],
   ]) {
-    ACHIEVEMENTS.push({ id: "frame-" + slug, cat: "Player borders", name, desc, target, reward: 0, progress });
+    // These starter milestones unlock a border and also pay a small coin reward, so claiming never shows "+0 coins".
+    const frameId = frameAwards["frame-" + slug];
+    ACHIEVEMENTS.push({ id: "frame-" + slug, cat: "Player borders", name, desc, target, reward: STARTER_FRAME_COINS, progress,
+      frame: frameId, frameLabel: playerFrameCatalog[frameId].name, icon: `anim/player-frames/equipped-${frameId}.png` });
   }
 
 
@@ -19778,7 +19782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const claimable = real.filter(achClaimable);
     const waiting = claimable.length;
     updateAwardClaimDot(waiting);
-    const baseRewardText = (a) => (a.frame ? `Border: ${a.frameLabel}` : a.fantasy ? `Unlocks the ${a.fantasyLabel}` : a.bg ? `Scene: ${a.bgLabel}` : a.mrw ? `${a.mrw.kindLabel}: ${a.mrw.label}` : a.home ? `Home screen: ${a.homeLabel}` : a.thanks ? "Our thanks!" : `+${a.reward} coins`);
+    const baseRewardText = (a) => (a.frame ? `Border: ${a.frameLabel}${a.reward > 0 ? `<br>+${a.reward} coins` : ""}` : a.fantasy ? `Unlocks the ${a.fantasyLabel}` : a.bg ? `Scene: ${a.bgLabel}` : a.mrw ? `${a.mrw.kindLabel}: ${a.mrw.label}` : a.home ? `Home screen: ${a.homeLabel}` : a.thanks ? "Our thanks!" : `+${a.reward} coins`);
     const rewardText = baseRewardText;
     const rowHtml = (a) => {
       const p = Math.min(a.progress(), a.target);
