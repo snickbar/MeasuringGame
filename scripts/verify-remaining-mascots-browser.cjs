@@ -18,7 +18,7 @@ window.__remaining={
   ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));document.getElementById('hud').classList.add('active');
   applyPhase(roomState);renderTeamWorldsSummary(roomState);window.scrollTo(0,0);
  },
- watch:()=>{window.__remainingFrames=[];window.__remainingObserver?.disconnect();window.__remainingObserver=new MutationObserver(rows=>{for(const r of rows)if(r.target.matches('[data-mascot-id]'))__remainingFrames.push({id:r.target.dataset.mascotId,frame:Number(r.target.dataset.pose)});});__remainingObserver.observe(document.getElementById('summary-list'),{subtree:true,attributes:true,attributeFilter:['data-pose']});},
+ watch:()=>{window.__remainingFrames=[];window.__remainingObserver?.disconnect();window.__remainingObserver=new MutationObserver(rows=>{for(const r of rows)if(r.target.matches('[data-mascot-id]'))__remainingFrames.push({id:r.target.dataset.mascotId,frame:Number(r.target.dataset.pose),at:performance.now()});});__remainingObserver.observe(document.getElementById('summary-list'),{subtree:true,attributes:true,attributeFilter:['data-pose']});},
  decode:async()=>{
   const result=[];
   for(const name of ['teamworlds','hlbird','hlshark']){
@@ -50,9 +50,15 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/remaining-mascots-v
   if(boxes.length!==moods.length||!boxes.every(([w,h])=>w>35&&h>35))await screenshot('slots-'+mode+'-'+scenario+'-'+width+'.png');
   assert(boxes.length===moods.length&&boxes.every(([w,h])=>w>35&&h>35),'Visible mascot slots '+mode+'/'+scenario+': '+JSON.stringify(boxes));
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>e.dataset.mascotMood)"),moods,'Correct teammate reaction for '+scenario);
-  await wait(1800);
+  await wait(scenario==='safe'?3300:1800);
   const frames=await evaluate('window.__remainingFrames');
   for(const id of mode==='teamworlds'?['teamworlds']:['hlbird','hlshark'])assert(frames.some(r=>r.id===id&&r.frame>=7&&r.frame<31),'Drawn transition used for '+id);
+  if(mode==='hlsurvival'&&scenario==='safe'){
+   const movement=id=>{const rows=frames.filter(r=>r.id===id),first=rows.findIndex(r=>r.frame>=7&&r.frame<31),start=rows[first]?.at,end=rows.slice(first+1).find(r=>r.frame===0)?.at;return {start,duration:end-start};};
+   const bird=movement('hlbird'),shark=movement('hlshark');
+   assert(shark.start-bird.start>160,'Bird and shark start their actual drawn gestures separately');
+   assert(shark.duration-bird.duration>100,'Actual bird and shark gestures have different lengths');
+  }
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>[e.offsetWidth,e.offsetHeight])"),boxes,'Pose changes do not resize the layout');
   assert(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(Math.hypot(m.a,m.b)-1)<.001&&Math.abs(Math.hypot(m.c,m.d)-1)<.001&&e.style.backgroundImage.includes('-motion-v5.webp')})"),'No runtime body zoom or old bank');
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'Phone width fits');

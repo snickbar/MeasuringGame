@@ -35,14 +35,16 @@ export function render(ctx,p,parts){
  const point=(x,y,d,a)=>[x-Math.sin(a*Math.PI/180)*d,y+Math.cos(a*Math.PI/180)*d];
  const segment=(n,x,y,w,h,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a*Math.PI/180);draw(n,-w/2,-3,w,h+6);ctx.restore();};
  const limbs=[{x:89.3,y:144.4,a:p.l,flip:false},{x:150.5,y:144.4,a:p.r,flip:true}];
- for(const q of limbs)segment('upper',q.x,q.y,13,24,q.a[0]);
+ // Sturdy robot limbs: the first release's 12–13px tubes and 16px gloves
+ // disappeared at phone size. Use the same proportions in every drawing.
+ for(const q of limbs)segment('upper',q.x,q.y,22,28,q.a[0]);
  // Fixed crop registration, unchanged in every one of the 64 frames.
  draw('body',60.3,20,119.4,218);
  for(const q of limbs){
-  const [ex,ey]=point(q.x,q.y,24,q.a[0]);const [wx,wy]=point(ex,ey,21,q.a[1]);
-  segment('fore',ex,ey,12,21,q.a[1]);draw('elbow',ex-7,ey-7,14,14);
+  const [ex,ey]=point(q.x,q.y,28,q.a[0]);const [wx,wy]=point(ex,ey,25,q.a[1]);
+  segment('fore',ex,ey,20,25,q.a[1]);draw('elbow',ex-10,ey-10,20,20);
   ctx.save();ctx.translate(wx,wy);ctx.rotate(q.a[2]*Math.PI/180);if(q.flip)ctx.scale(-1,1);
-  draw('palm',-8,-3,16,20);ctx.restore();
+  draw('palm',-12.5,-4,25,29);ctx.restore();
  }
  // Face is a luminous overlay inside the same blank emerald visor.
  draw('face-'+p.face,91+(p.look||0),87,58,30);

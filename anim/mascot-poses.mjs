@@ -53,7 +53,7 @@ export function mascotFrame(id,mood,age,key='',still=false) {
   if(refined!==null)return refined;
   const selected=pickMascotReaction(id,mood,key);
   if(id==='ant')return antFrame(selected,mood,age,still);
-  const remaining=remainingMascotFrame(id,selected,mood,age,still);
+  const remaining=remainingMascotFrame(id,selected,mood,age,still,key);
   if(remaining!==null)return remaining;
   // The fox's balloon never deflates and refills: a lost round shows his worried face with the balloon still full (frame 16, then a half sag, frame 17, that stays).
   const sad=id==='worlds'&&selected===5?17:null;

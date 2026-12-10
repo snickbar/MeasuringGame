@@ -38,11 +38,11 @@ for(const [tier,choices]of Object.entries(ROBOT_REACTIONS))for(const [id,n]of ch
  assert.notEqual(pickRobotReaction(tier,id,()=>0)[0],id,'Do not repeat previous reaction');
  assert(!/spring|sink/.test(id),'No body stretching or shrinking reactions');
 }
-for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-react-v6.webp',15360,255],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
+for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-react-v7.webp',15360,255],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
 const robotReg=JSON.parse(fs.readFileSync('art-source/robot-dance-v6/registration.json'));
 assert.equal(robotReg.frames.length,64);
 for(const f of robotReg.frames)assert.deepEqual(f.fixedRegions,robotReg.frames[0].fixedRegions,'Identical helmet, torso and feet across idle AND every outcome');
-assert(robotReg.bytes<400*1024);
+assert(robotReg.bytes<512*1024,'Lossless atlas with readable arms and gloves stays below 512 KB');
 assert.equal(new Set(robotAction('win-dance').map(([f])=>f)).size,29,'Twenty-four drawn dance steps plus return and neutral');
 for(const r of JSON.parse(fs.readFileSync('art-source/mascot-reactions-v4/registration.json'))){
  assert.equal(new Set(r.registration.map(f=>f.scale)).size,1,'One fixed scale for all '+r.animal+' poses');

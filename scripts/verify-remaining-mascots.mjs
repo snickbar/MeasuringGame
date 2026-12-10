@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,mascotMarkup,pickMascotReaction} from '../anim/mascot-poses.mjs';
-import {REMAINING_MASCOTS,remainingReturn,remainingIdle,remainingAction} from '../anim/remaining-mascot-timing.mjs';
+import {REMAINING_MASCOTS,remainingReturn,remainingIdle,remainingAction,remainingMascotFrame} from '../anim/remaining-mascot-timing.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 
 for(const id of REMAINING_MASCOTS){
@@ -14,7 +14,7 @@ for(const id of REMAINING_MASCOTS){
   assert.equal(mascotFrame(id,mood,-100,key),0);
   assert.equal(pickMascotReaction(id,mood,key,()=>.3),target,'Room redraw does not change selected reaction');
   if(mood==='lose'){
-   for(const time of [2400,4000,9000])assert.equal(mascotFrame(id,mood,time,key),target,'Sad characters do not suddenly grin');
+   for(const time of [2400,4000,9000])assert([target,connectingLast(target)].includes(mascotFrame(id,mood,time,key)),'Sad characters do not suddenly grin');
    const post=[];for(let time=2500;time<12000;time+=37)post.push(mascotFrame(id,mood,time,key));
    assert(post.every(f=>f===target||f===7+(target-1)*4+3),'Sad settle never returns through a happy body');
    assert(new Set(post).size===2,'Sad character has a gentle drawn settle instead of freezing forever');
@@ -31,6 +31,26 @@ for(const id of REMAINING_MASCOTS){
  }
  assert.deepEqual(webpSize(fs.readFileSync('icons/mascot-poses/'+id+'-motion-v5.webp')),{width:8192,height:256});
 }
+function connectingLast(pose){return 7+(pose-1)*4+3;}
+function movementTrace(id,mood,key){
+ const rows=[];let last=-1;
+ for(let t=0;t<24000;t+=20){const frame=remainingMascotFrame(id,1,mood,t,false,key);if(frame!==last){rows.push({t,frame});last=frame;}}
+ return rows;
+}
+for(const key of ['round:1','round:2','another-game:1','same-redraw']){
+ const bird=movementTrace('hlbird','win',key),shark=movementTrace('hlshark','win',key);
+ const span=rows=>{const start=rows.findIndex(r=>r.frame!==0);return {start:rows[start].t,duration:rows.slice(start+1).find(r=>r.frame===0).t-rows[start].t};};
+ const b=span(bird),s=span(shark);
+ assert(s.start-b.start>=260,'Independent first-reaction delays');
+ assert(s.duration-b.duration>=100,'Shark gestures last longer than the bird flaps');
+ assert.deepEqual(movementTrace('hlbird','win',key),bird,'Rerender does not reroll the animation clock');
+ for(const id of ['hlbird','hlshark']){
+  const rows=movementTrace(id,'win',key),starts=rows.filter((r,i)=>i>0&&rows[i-1].frame===0&&r.frame!==0).map(r=>r.t);
+  assert(new Set(starts.slice(1).map((t,i)=>t-starts[i])).size>1,'Pauses vary between cycles for '+id);
+ }
+}
+assert.notDeepEqual(movementTrace('hlbird','win','round:1'),movementTrace('hlbird','win','round:2'),'A new round gets new timings');
+for(const mood of ['idle','win','soso','lose'])assert.notDeepEqual(movementTrace('hlbird',mood,'same'),movementTrace('hlshark',mood,'same'),'Independent '+mood+' timing');
 for(const r of JSON.parse(fs.readFileSync('art-source/remaining-mascots-v5/registration.json'))){
  assert.equal(r.frames,32);assert.equal(new Set(r.registration.map(f=>f.scale)).size,1,'Never fit individual poses to cell');
  for(const axis of ['core_x','core_y']){const points=r.registration.map(f=>f[axis]);assert(Math.max(...points)-Math.min(...points)<1.6,r.name+' body landmark stays registered');}
