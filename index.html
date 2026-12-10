@@ -14895,8 +14895,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
       </div>
       <div class="dc-card rf-earn"><img src="icons/coin-v2.webp" alt="" draggable="false"><div><div class="dc-big">Earn coins</div><div class="dc-note">1 coin for every 2 right answers, rounded up.</div></div></div>
-      <div class="cozy-panel rf-records"><div class="cs-tiles">${statTile(rfBest(), "Best run")}${statTile(d.runs, "Runs finished")}${statTile(d.asked ? Math.round(100 * d.right / d.asked) + "%" : "—", "Average accuracy")}</div>${rfRecentHtml()}</div>
-      ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}
+      ${lbSectionHtml("Your best runs", `<div class="lb-board rf-records"><div class="cs-tiles">${statTile(rfBest(), "Best run")}${statTile(d.runs, "Runs finished")}${statTile(d.asked ? Math.round(100 * d.right / d.asked) + "%" : "—", "Average accuracy")}</div>${rfRecentHtml()}</div>`)}
+      ${d.runs ? lbSectionHtml("Your high scores", `<div class="lb-board wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>`) : ""}
       ${rfBoardHtml()}
       <div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn rf-go" id="rf-start" data-act="start" data-fit-single-line="true">Start</button></div>`;
   }
@@ -14916,7 +14916,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card sv-rank rf-rank" id="rf-rank" hidden></div>
       <div class="rf-over-actions"><button type="button" class="dc-btn rf-again" data-act="start">Play again</button>
         <button type="button" class="dc-btn dc-alt rf-share" data-act="share" id="rf-share">Share my score</button></div>
-      ${d.runs ? `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>` : ""}
+      ${d.runs ? lbSectionHtml("Your high scores", `<div class="lb-board wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>`) : ""}
       ${rfBoardHtml()}
       ${adBarSlot("rapidfire", "rf-finish")}`;
   }
@@ -15161,10 +15161,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const list = rows.map((r, i) => `<div class="rec-row${i === 0 ? " first" : ""}"><div class="rec-lead${pair ? " pair" : ""}"><span class="tw-best-avatars">${r.avatars}</span><span class="place-medallion rec-rank" data-rank="${i + 1}">${i + 1}</span></div>
       <div class="rec-mid">${r.names ? `<div class="rec-names">${r.names}</div>` : ""}<div class="rec-score"><b>${r.score}</b> ${unit}</div><div class="rec-bar"><i style="width:${Math.max(8, Math.round(100 * (r.score || 0) / top))}%"></i></div></div>
       <div class="rec-side"><span>${recDate(r.t)}</span>${r.extra ? `<em>${r.extra}</em>` : ""}</div></div>`).join("");
-    return `<div class="dc-card rec-panel"><div class="cs-tiles rec-tiles">${tiles}</div><div class="rec-sub">Top games</div><div class="rec-rows">${list}</div></div>`;
+    return `<div class="lb-board rec-panel"><div class="cs-tiles rec-tiles">${tiles}</div><div class="rec-sub">Top games</div><div class="rec-rows">${list}</div></div>`;
   }
   function recordsEmptyHtml(title, hint) {
-    return `<div class="dc-card rec-panel rec-empty"><div class="rec-slots"><span>1</span><span>2</span><span>3</span></div><b>${title}</b><span>${hint}</span></div>`;
+    return `<div class="lb-board rec-panel rec-empty"><div class="rec-slots"><span>1</span><span>2</span><span>3</span></div><b>${title}</b><span>${hint}</span></div>`;
   }
   function classicBestHtml(mode = "party", unit = "points") {
     const games = (myProfile.matches || []).filter((m) => m.mode === mode && Number.isFinite(m.score));
@@ -15189,7 +15189,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card"><div class="dc-big">Scoring</div><div class="dc-note">Points for the closest guess, plus second chances, crowd favorite and accuracy bonuses. Highest score at the end wins the party.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">Every player earns coins based on their final score.</div></div>
       <div class="dc-card"><div class="dc-big">Host a private party</div><div class="dc-note">Create a room and invite friends with its code. For an automatically run match with online players, choose Play Online.</div></div>
-      <h3 class="cs-h">Your personal best</h3>${classicBestHtml()}
+      ${lbSectionHtml("Your personal best", classicBestHtml())}
       <div class="classic-online-entry dc-card"><button type="button" class="menu-action-art art-join-lobby dc-btn" id="classic-online" data-fit-single-line="true">${onlineParty.saved() ? 'Resume online game' : 'Play Online'}</button><div class="dc-note">Five rounds with online players. ${ONLINE_DISCLOSURE}</div></div>
       <div class="mode-games" data-kinds="classic" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="classic-start" data-fit-single-line="true">Create new room</button></div>`;
@@ -15245,7 +15245,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card"><div class="dc-big">Survive together</div><div class="dc-note">You share 3 message bottles. You survive when the real answer sits between your two picks AND your bracket isn't too wide. HIGH &divide; LOW must stay within the max gap. It starts at ${HL_LIMIT_START}&times; and tightens by ${HL_LIMIT_STEP}&times; for every round you survive, down to ${HL_LIMIT_FLOOR}&times; after ${Math.round((HL_LIMIT_START - HL_LIMIT_FLOOR) / HL_LIMIT_STEP)} wins. The gap also works out to a combined % off: your two picks' misses added together. That is about ${hlCombinedPct(HL_LIMIT_START)}% at first and about ${hlCombinedPct(HL_LIMIT_FLOOR)}% at the tightest. Cross your picks, miss the answer or go too wide and you lose a bottle. Survive 3 rounds to earn an empty bottle that breaks in place of a message bottle. You can hold one empty bottle at a time. Every fifth survival is a themed round worth double coins. A failed attempt keeps that theme.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">2 coins for every round you survive, every game. You keep going until you run out of bottles.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Nobody around to be your partner? Add a bot in the lobby and play right away. High accuracy bots stay close to the answer, so you can focus on your own side. Low accuracy bots can wander, so your side has to cover more.</div></div>
-      <h3 class="cs-h">Your best runs</h3>${hlBestHtml()}
+      ${lbSectionHtml("Your best runs", hlBestHtml())}
       <div class="mode-games" data-kinds="hl" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="hl-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();
@@ -15263,7 +15263,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card"><div class="dc-big">Bluffs can win</div><div class="dc-note">If everyone else folds, the pot is yours. If nobody still in picked correctly, the pot rolls over.</div></div>
       <div class="dc-card"><div class="dc-big">Outlast the table</div><div class="dc-note">Start with ${HS.HS_START_COINS} chips. The ante rises by 5 every 2 rounds. Run out of chips and you’re out. The last player standing or the biggest stack after ${HS.HS_MAX_ROUNDS} rounds wins.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Short on players? Add bots in the lobby to fill empty seats. Higher accuracy bots are better at spotting the real number. It's still best with friends.</div></div>
-      <h3 class="cs-h">Your personal best</h3>${classicBestHtml("highstakes", "chips")}
+      ${lbSectionHtml("Your personal best", classicBestHtml("highstakes", "chips"))}
       <div class="mode-games" data-kinds="highstakes" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="hs-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();
@@ -15296,7 +15296,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card"><div class="dc-big">Everyone takes a turn</div><div class="dc-note">Auto gives everyone two turns with 3 players, or one turn with 4 or more. Highest score wins. Vote accuracy breaks ties, and a complete tie shares the win.</div></div>
       <div class="dc-card"><div class="dc-big">On the clock</div><div class="dc-note">60 seconds to make a claim, then 60 seconds to vote. After you submit, you can change your vote for up to 10 seconds if time remains. Missed votes earn no points. No Second Chance or power-ups.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">You need at least 3 players. Add bots in the lobby to fill empty seats. It's still best with friends.</div></div>
-      <h3 class="cs-h">Your personal best</h3>${classicBestHtml("bluff", "points")}
+      ${lbSectionHtml("Your personal best", classicBestHtml("bluff", "points"))}
       <div class="mode-games" data-kinds="bluff" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="bluff-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
@@ -15417,7 +15417,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card"><div class="dc-big">Scoring</div><div class="dc-note">Same rules as Classic Party &mdash; closest guess, second chances, crowd favorite &mdash; just credited to your team. If you and your teammate tie for the round win, your team only gets it once.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">Both teammates earn the same full amount, based on your team's final score.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">You need at least 3 players on 2 teams. Add bots in the lobby to fill empty seats.</div></div>
-      <h3 class="cs-h">Your best teams</h3>${teamVTeamBestHtml()}
+      ${lbSectionHtml("Your best teams", teamVTeamBestHtml())}
       <div class="mode-games" data-kinds="tvt" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="tvt-start" data-fit-single-line="true">Create new room</button></div>`;
   }
@@ -16502,9 +16502,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const bests=Object.values(myProfile.worldRecords?.[world.id]||{}),best=bests.length?Math.max(...bests.map(r=>r.bestAccuracy||0)):null;
     return `<div class="cozy-panel world-reward"><button class="home-reward-preview" data-world-reward="${home.id}" aria-label="Preview ${home.name} home screen"><img src="${homePreviewFile(home)}" alt="${home.name} home screen"></button><div><b>${escapeHtml(home.name)} home screen</b><p>${owned?'<span class="world-reward-owned">&#10003; Unlocked</span>':worldSceneEarned(world.id)?'Last level cleared':'Earn a star on Level '+WORLD_LEVELS+' to unlock'} · ${stars}/15 mastered</p>${best===null?'':`<p>Best level accuracy: ${formatAccuracy(best)}%</p>`}<div class="cozy-actions"><button data-world-reward="${home.id}">Preview</button>${owned?`<button data-equip-world="${home.id}" ${equipped?'disabled':''}>${equipped?'Equipped':'Equip'}</button>`:worldSceneEarned(world.id)?`<button data-claim-world="${world.id}">Claim home screen</button>`:''}</div></div></div>`;
   }
-  function survivalRecordsHtml(noRecent,noAvg){
+  function survivalRecordsHtml(noRecent,noAvg,bannerTitle){
     const data=myProfile.survival||{},stats=myProfile.modeStats?.survival||{},history=noRecent?[]:(myProfile.attemptHistory||[]).filter(r=>r.mode==='survival').slice(-5).reverse();
-    return `<div class="cozy-panel"><div class="cs-tiles">${statTile(data.best||0,'Best run')}${statTile(data.runs||0,'Runs finished')}${noAvg?'':statTile(stats.answered?formatAccuracy(stats.accuracyTotal/stats.answered)+'%':'—','Average accuracy')}</div>${history.length?'<h3>Recent runs</h3><div class="sv-runs">'+history.map((r,i)=>{const top=Math.max(data.best||0,...history.map(x=>x.survived||0),1),isBest=(r.survived||0)>0&&r.survived>=(data.best||0);return '<div class="sv-run'+(isBest?' best':'')+(i===0?' latest':'')+'"><img class="sv-run-ic" src="icons/life-heart-full.webp" alt="" draggable="false"><span class="sv-run-n"><b>'+r.survived+'</b> survived</span><span class="sv-run-bar"><i style="width:'+Math.max(6,Math.round((r.survived||0)/top*100))+'%"></i></span><span class="sv-run-acc">'+formatAccuracy(r.accuracy)+'%</span>'+(isBest?'<em class="sv-run-tag">Best</em>':i===0?'<em class="sv-run-tag new">Latest</em>':'')+'</div>';}).join('')+'</div>':''}</div>`;
+    const panel=`<div class="${bannerTitle?"lb-board":"cozy-panel"}"><div class="cs-tiles">${statTile(data.best||0,'Best run')}${statTile(data.runs||0,'Runs finished')}${noAvg?'':statTile(stats.answered?formatAccuracy(stats.accuracyTotal/stats.answered)+'%':'—','Average accuracy')}</div>${history.length?'<h3>Recent runs</h3><div class="sv-runs">'+history.map((r,i)=>{const top=Math.max(data.best||0,...history.map(x=>x.survived||0),1),isBest=(r.survived||0)>0&&r.survived>=(data.best||0);return '<div class="sv-run'+(isBest?' best':'')+(i===0?' latest':'')+'"><img class="sv-run-ic" src="icons/life-heart-full.webp" alt="" draggable="false"><span class="sv-run-n"><b>'+r.survived+'</b> survived</span><span class="sv-run-bar"><i style="width:'+Math.max(6,Math.round((r.survived||0)/top*100))+'%"></i></span><span class="sv-run-acc">'+formatAccuracy(r.accuracy)+'%</span>'+(isBest?'<em class="sv-run-tag">Best</em>':i===0?'<em class="sv-run-tag new">Latest</em>':'')+'</div>';}).join('')+'</div>':''}</div>`;
+    return bannerTitle?lbSectionHtml(bannerTitle,panel):panel;
   }
   function worldStop() { if (wlAnim) { try { wlAnim.destroy(); } catch (e) {} wlAnim = null; } }
   function worldIconSrc(world) {
@@ -16808,8 +16809,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let twWorldId = null; // which World is picked while its info screen is open
   function teamWorldsBestHtml(worldId) {
     const rows = topScores(historyRows(myProfile.teamWorldsHistory?.[worldId] || {}), 5);
-    if (!rows.length) return `<div class="dc-card">${emptyHtml("icons/mode-team-worlds.webp", "No attempts yet", "Play with a partner to get started!")}</div>`;
-    return `<div class="dc-card">${rows.map((r) => twBestRowHtml(r.myAvatar, r.partnerName, r.partnerAvatar,
+    if (!rows.length) return `<div class="lb-board">${emptyHtml("icons/mode-team-worlds.webp", "No attempts yet", "Play with a partner to get started!")}</div>`;
+    return `<div class="lb-board">${rows.map((r) => twBestRowHtml(r.myAvatar, r.partnerName, r.partnerAvatar,
       `${worldStarsHtml(worldStarsFor(r.s))} &middot; ${formatAccuracy(r.s)}%`, r.t)).join("")}</div>`;
   }
   // Best 5 team games across every World, for the bottom of the World picker.
@@ -16817,8 +16818,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const all = [];
     WORLDS.forEach((x) => historyRows(myProfile.teamWorldsHistory?.[x.id] || {}).forEach((r) => all.push({ ...r, worldName: x.name })));
     const rows = topScores(all, 5);
-    if (!rows.length) return `<div class="dc-card">${emptyHtml("icons/mode-team-worlds.webp", "No attempts yet", "Play with a partner to get started!")}</div>`;
-    return `<div class="dc-card">${rows.map((r) => twBestRowHtml(r.myAvatar, r.partnerName, r.partnerAvatar,
+    if (!rows.length) return `<div class="lb-board">${emptyHtml("icons/mode-team-worlds.webp", "No attempts yet", "Play with a partner to get started!")}</div>`;
+    return `<div class="lb-board">${rows.map((r) => twBestRowHtml(r.myAvatar, r.partnerName, r.partnerAvatar,
       `${worldStarsHtml(worldStarsFor(r.s))} &middot; ${formatAccuracy(r.s)}% &middot; ${escapeHtml(r.worldName)}`, r.t)).join("")}</div>`;
   }
   function renderTeamWorldsScreen() {
@@ -16828,7 +16829,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         WORLDS.map((x, i) => {
           const open = worldUnlocked(i);
           return worldCard("tw-world-" + i, worldIconSrc(x), x.name, open ? "Play it together" : (x.unlockHolidays ? "Finish 2 holiday Monthly Challenges first" : "Unlock this World in Solo first"), { disabled: !open });
-        }).join("") + `<h3 class="cs-h">Your best team games</h3>${teamWorldsOverallBestHtml()}`;
+        }).join("") + `${lbSectionHtml("Your best team games", teamWorldsOverallBestHtml())}`;
       return;
     }
     const w = WORLDS.find((x) => x.id === twWorldId);
@@ -16836,7 +16837,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot"><div class="dc-big">Play as a team</div><div class="dc-note">You and your partner each answer the same 5 questions independently - we average your two guesses and score that. Rated the same way as Solo Worlds: up to 3 stars for a great run.</div></div>
       <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">${WORLD_STAR_COINS} coins for every star your team earns, every game you play - replay for more.</div></div>
       <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Nobody around to be your partner? Add a bot in the lobby and play right away.</div></div>
-      <h3 class="cs-h">Your top 5 for ${escapeHtml(w.name)}</h3>${teamWorldsBestHtml(w.id)}
+      ${lbSectionHtml(`Your top 5 for ${escapeHtml(w.name)}`, teamWorldsBestHtml(w.id))}
       <div class="mode-games" data-kinds="worlds" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="tw-start" data-fit-single-line="true">Create new room</button></div>`;
   }
@@ -17732,7 +17733,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <p class="dc-note">Questions get trickier as you go.</p>
         </div>
         <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">${SURVIVAL_COINS_PER} coins for every round you survive. Every 5th round is a surprise themed round that pays ${SURVIVAL_THEME_COINS} coins.</div></div>
-        ${soloResumeHtml("survival")}${survivalRecordsHtml()}<div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn" id="sv-start" data-fit-single-line="true">${readSoloSession("survival")?"New run":"Start"}</button></div>
+        ${soloResumeHtml("survival")}${survivalRecordsHtml(false,false,"Your best runs")}<div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn" id="sv-start" data-fit-single-line="true">${readSoloSession("survival")?"New run":"Start"}</button></div>
         <button type="button" class="dc-btn dc-alt" id="sv-help">How scoring works</button>
         ${lbBoardHtml("Best survivors", "sv-board")}`;
       survivalLoadBoard();
@@ -18293,7 +18294,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const medal = i < 3 ? `<span class="medal ${["gold", "silver", "bronze"][i]}" style="display:inline-block;width:34px;height:34px"></span>` : `<span class="wb-rk">${i + 1}</span>`;
       return `<div class="wb-hs-tile${i === 0 ? " first" : ""}${now ? " now" : ""}${thisRun ? " drop" : ""}" style="--i:${i}">${medal}<b>${r.s}</b><span>${new Date(r.t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>${now ? '<i class="wb-hs-now">This run</i>' : ""}</div>`;
     }).join("");
-    return `<h3 class="cs-h">Your high scores</h3><div class="wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>`;
+    return lbSectionHtml("Your high scores", `<div class="lb-board wb-hs"><div class="wb-hs-row">${tiles}</div><div class="wb-hs-sum">${d.runs} run${d.runs === 1 ? "" : "s"} played</div></div>`);
   }
   // Run over: save the best and your top five (1 coin per 2 right picks, rounded up).
   function wbFinish() {
@@ -18467,8 +18468,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderStatsHistory(el,mode){
     const isDaily=mode==='daily',rows=isDaily?dailyHistoryRows():monthlyHistoryRows();
     const rowsHtml=rows.map(r=>`<div class="dc-lb-row"><span class="dc-lb-name">${escapeHtml(isDaily?dailyPretty(r.key):monthlyKeyLabel(r.key))}</span><span class="dc-lb-score">${formatAccuracy(r.s)}%</span></div>`).join('');
-    el.innerHTML=`<button type="button" class="dc-btn dc-alt" data-stats-history-back>&larr; Back to Stats</button><h3 class="cs-h">${isDaily?'Daily Challenge':'Monthly Challenge'} history</h3>`+
-      (rows.length?`<div class="cozy-panel">${rowsHtml}</div>`:emptyHtml("icons/toolbar-daily.webp", "No history yet", `Play the ${isDaily?'Daily':'Monthly'} Challenge to start your history.`));
+    el.innerHTML=`<button type="button" class="dc-btn dc-alt" data-stats-history-back>&larr; Back to Stats</button>`+
+      (rows.length?lbSectionHtml(`${isDaily?'Daily Challenge':'Monthly Challenge'} history`,`<div class="lb-board">${rowsHtml}</div>`):`<h3 class="cs-h">${isDaily?'Daily Challenge':'Monthly Challenge'} history</h3>`+emptyHtml("icons/toolbar-daily.webp", "No history yet", `Play the ${isDaily?'Daily':'Monthly'} Challenge to start your history.`));
   }
   // ---- Badges: every achievement is a collectible medal; ranks have their own medals. ----
   const BADGE_CAT_ICONS = { "Getting started": "icons/flair/star.webp", Collector: "icons/flair/gem-ruby.webp", Accuracy: "icons/reactions/point.webp", Winning: "icons/reactions/trophy.webp",
@@ -18664,12 +18665,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(['all','daily'].includes(statsMode)){
       html+=`<h3 class="cs-h">Daily Challenge</h3><div class="cozy-panel cs-tiles">${statTile(dailyStreakNow(),'Current streak')}${statTile(myProfile.dailyStreak?.best||0,'Best streak')}${statTile(st.dailies||0,'Challenges finished')}</div>`;
       const dTop=topScores(dailyHistoryRows(),3);
-      if(dTop.length)html+=`<p class="cs-note">Your top 3 scores</p><div class="cozy-panel">${dTop.map(r=>`<div class="dc-lb-row"><span class="dc-lb-name">${escapeHtml(dailyPretty(r.key))}</span><span class="dc-lb-score">${formatAccuracy(r.s)}%</span></div>`).join('')}</div><button type="button" class="dc-btn dc-alt" data-stats-history="daily">See all daily scores</button>`;
+      if(dTop.length)html+=lbSectionHtml('Your top 3 scores',`<div class="lb-board">${dTop.map(r=>`<div class="dc-lb-row"><span class="dc-lb-name">${escapeHtml(dailyPretty(r.key))}</span><span class="dc-lb-score">${formatAccuracy(r.s)}%</span></div>`).join('')}</div>`)+`<button type="button" class="dc-btn dc-alt" data-stats-history="daily">See all daily scores</button>`;
     }
     if(['all','monthly'].includes(statsMode)){
       html+=`<h3 class="cs-h">Monthly Challenge</h3><div class="cozy-panel cs-tiles">${statTile(st.monthlies||0,'Challenges finished')}</div>`;
       const mTop=topScores(monthlyHistoryRows(),3);
-      if(mTop.length)html+=`<p class="cs-note">Your top 3 scores</p><div class="cozy-panel">${mTop.map(r=>`<div class="dc-lb-row"><span class="dc-lb-name">${escapeHtml(monthlyKeyLabel(r.key))}</span><span class="dc-lb-score">${formatAccuracy(r.s)}%</span></div>`).join('')}</div><button type="button" class="dc-btn dc-alt" data-stats-history="monthly">See all monthly scores</button>`;
+      if(mTop.length)html+=lbSectionHtml('Your top 3 scores',`<div class="lb-board">${mTop.map(r=>`<div class="dc-lb-row"><span class="dc-lb-name">${escapeHtml(monthlyKeyLabel(r.key))}</span><span class="dc-lb-score">${formatAccuracy(r.s)}%</span></div>`).join('')}</div>`)+`<button type="button" class="dc-btn dc-alt" data-stats-history="monthly">See all monthly scores</button>`;
     }
     if(statsMode==='all')html+=`<h3 class="cs-h">Your collection</h3><div class="cozy-panel cs-tiles">${statTile(Object.keys(myProfile.seenObjects||{}).length,'Objects seen')}${statTile(Object.keys(myProfile.seenCombos||{}).length,'Combinations seen')}${statTile(ownedNonDefaultAvatars().length,'Avatars collected')}</div>`;
     const attempts=(myProfile.attemptHistory||[]).filter(r=>r.mode!=='highstakes'&&(statsMode==='all'||r.mode===statsMode)).slice(-5).reverse();
@@ -19290,6 +19291,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // Every leaderboard is one board: a gold banner with the title on top, and all the rows inside one cream board (see .lb-* in anim/game-polish.css).
   const lbBoardHtml = (title, id, extraClass = "") => `<div class="lb-wrap"><div class="lb-banner"><span>${title}</span></div><div class="lb-board${extraClass ? " " + extraClass : ""}" id="${id}">${skelRows(4)}</div></div>`;
+  // A "your best" section: the same banner, with the section's own board (an element with class lb-board) under it.
+  const lbSectionHtml = (title, boardHtml) => `<div class="lb-wrap"><div class="lb-banner"><span>${title}</span></div>${boardHtml}</div>`;
   // Shared loading and empty looks: shimmering placeholder rows while a list loads, and a little picture + hint when it has nothing yet.
   function skelRows(n = 4) {
     return `<div class="skel-list" role="status" aria-label="Loading">${Array.from({ length: n }, (_, i) => `<div class="skel-row" style="--i:${i}"><i class="skel-rank"></i><i class="skel-name" style="width:${70 - i * 9}%"></i><i class="skel-val"></i></div>`).join("")}</div>`;
