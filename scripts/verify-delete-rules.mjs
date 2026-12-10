@@ -37,8 +37,13 @@ await allowed('an account re-posts a Monthly score', 'PUT', `monthly/${month}/${
 await allowed('an account re-posts a Survival score', 'PUT', `survival/${ME}`, { n: 'Sam', s: 12, t: Date.now() }, ME);
 await allowed('a better Survival score still replaces the old one', 'PUT', `survival/${ME}`, { n: 'Sam', s: 20, t: Date.now() }, ME);
 await denied('a worse Survival score cannot replace the old one', 'PUT', `survival/${ME}`, { n: 'Sam', s: 5, t: Date.now() }, ME);
-await allowed('the account deleting its own rows in one multi-path update', 'PATCH', '', { [`daily/${day}/${ME}`]: null, [`monthly/${month}/${ME}`]: null, [`survival/${ME}`]: null }, ME);
+await allowed('an account posts a Survival day score', 'PUT', `survivalDays/${day}/${ME}`, { n: 'Sam', s: 12, t: Date.now() }, ME);
+await allowed('an account posts a Rapid Fire day score', 'PUT', `rapidfireDays/${day}/${ME}`, { n: 'Sam', s: 14, t: Date.now() }, ME);
+await denied('someone else deleting an account day score', 'DELETE', `survivalDays/${day}/${ME}`, undefined, YOU);
+await allowed('the account deleting its own rows in one multi-path update', 'PATCH', '', { [`daily/${day}/${ME}`]: null, [`monthly/${month}/${ME}`]: null, [`survival/${ME}`]: null, [`survivalDays/${day}/${ME}`]: null, [`rapidfireDays/${day}/${ME}`]: null, [`rapidfire/${ME}`]: null }, ME);
 assert((await req('GET', `survival/${ME}`)).body === null, 'the Survival row is gone');
+assert((await req('GET', `survivalDays/${day}/${ME}`)).body === null, 'the Survival day row is gone');
+assert((await req('GET', `rapidfireDays/${day}/${ME}`)).body === null, 'the Rapid Fire day row is gone');
 // guests: their rows (a one-way board id) cannot be deleted by a stranger
 await allowed('a guest posts a Daily score', 'PUT', `daily/${day}/${BOARD}`, { ...row, h: 1 });
 await denied('a stranger deleting a guest Daily row', 'DELETE', `daily/${day}/${BOARD}`, undefined, YOU);

@@ -11816,8 +11816,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const step = async (label, fn) => { try { await fn(); } catch (e) { problems.push(label); console.warn("[measuring-game] delete step failed:", label, e && (e.code || e.message)); } };
       for (const id of profileIds) await step("profile", () => fbRemove(fbRef(db, "profiles/" + id)));
       if (uid) {   // a signed-in player's leaderboard rows are keyed by their account id: one multi-path delete (about 14 months of days and 26 months)
-        const gone = {}; gone["survival/" + uid] = null;
+        const gone = {}; gone["survival/" + uid] = null; gone["rapidfire/" + uid] = null;
         const day = new Date(); for (let i = 0; i < 420; i++) { gone["daily/" + new Date(day.getTime() - i * 86400000).toISOString().slice(0, 10) + "/" + uid] = null; }
+        for (let i = 0; i < 10; i++) { const d = new Date(day.getTime() - i * 86400000).toISOString().slice(0, 10); gone["survivalDays/" + d + "/" + uid] = null; gone["rapidfireDays/" + d + "/" + uid] = null; }
         for (let i = 0; i < 26; i++) { const m = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() - i, 1)); gone["monthly/" + m.toISOString().slice(0, 7) + "/" + uid] = null; }
         await step("scores", () => fbUpdate(fbRef(db), gone));
       }
@@ -14715,6 +14716,43 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       saved:{date:daily.date,guesses:daily.guesses,done:true,total},board:{path:'daily/'+daily.date+'/'+boardKey(),value:{n:name,s:total,a:accs.map(Math.round),t:Date.now(),...boardMark()}}});
     updateDailyBadge();
   }
+  // The Survival and Rapid Fire boards cover the past 7 days: each run posts the player's best of that (UTC) day to <base>Days/<date>/<id>,
+  // and a board is every player's best over today and the 7 days before it, counting only runs from the last 7 days.
+  const WEEK_MS = 7 * 86400000;
+  const weekDates = () => { const n = Date.now(); return Array.from({ length: 8 }, (_, i) => new Date(n - i * 86400000).toISOString().slice(0, 10)); };
+  const dayBoardPath = (base) => `${base}Days/${new Date().toISOString().slice(0, 10)}/${boardKey()}`;
+  async function weekBoardRows(base) {
+    const cutoff = Date.now() - WEEK_MS, best = new Map();
+    const snaps = await Promise.all(weekDates().map((d) => get(query(ref(db, `${base}Days/${d}`), orderByChild("s"), limitToLast(50)))));
+    snaps.forEach((snap) => snap.forEach((c) => {
+      const v = c.val();
+      if (!v || typeof v.s !== "number" || !(v.t > cutoff)) return;
+      const old = best.get(c.key);
+      if (!old || v.s > old.s) best.set(c.key, { id: c.key, n: safeDisplayName(String(v.n || "Player").slice(0, 12)), s: v.s });
+    }));
+    return [...best.values()].sort((a, b) => b.s - a.s).slice(0, 50);
+  }
+  // How many other players have a better score in the past 7 days (each counted once, up to a cap).
+  async function weekPlayersAbove(base, score) {
+    const CAP = 1000, cutoff = Date.now() - WEEK_MS, who = new Set();
+    let capped = false;
+    const snaps = await Promise.all(weekDates().map((d) => get(query(ref(db, `${base}Days/${d}`), orderByChild("s"), startAfter(score), limitToFirst(CAP)))));
+    snaps.forEach((snap) => { if (snap.size >= CAP) capped = true; snap.forEach((c) => { const v = c.val(); if (v && v.t > cutoff) who.add(c.key); }); });
+    return { n: who.size, capped };
+  }
+  // Under a board you are not on: your best of the past 7 days and where it lands.
+  async function weekMyRankHtml(base, rows) {
+    if (rows.some((r) => r.id === boardKey())) return "";
+    try {
+      const cutoff = Date.now() - WEEK_MS;
+      const mine = (await Promise.all(weekDates().map((d) => get(ref(db, `${base}Days/${d}/${boardKey()}`)))))
+        .map((x) => x.val()).filter((v) => v && typeof v.s === "number" && v.t > cutoff).sort((a, b) => b.s - a.s)[0];
+      if (!mine) return "";
+      const above = await weekPlayersAbove(base, mine.s);
+      const rank = above.capped ? "1000+" : String(above.n + 1);
+      return `<div class="dc-lb-row me" style="margin-top:8px"><span class="dc-lb-rank">${rank}</span><span class="dc-lb-name">Your rank</span><span class="dc-lb-score">${mine.s}</span></div>`;
+    } catch (e) { return ""; }
+  }
   // Shown under a top-50 board when you're not on it: your own row, plus how many scores beat it (counted up to a cap).
   async function boardMyRankHtml(path, rows, fmt) {
     if (rows.some((r) => r.id === boardKey())) return "";
@@ -14893,7 +14931,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     rfLast = { runId, score, asked, t: Date.now(), preRuns: (myProfile.rapidFire && myProfile.rapidFire.runs) || 0, gain: Math.ceil(Math.max(0, score) / 2), coinsCounted: false };
     const name = (!currentName || checkName(currentName)) ? soloDisplayName() : currentName.trim().slice(0, 12);
     completedAttempt({ key: runId, mode: "rapidfire", score, asked, rounds: asked, accuracy: asked ? Math.round(100 * score / asked) : 0,
-      ...(score > 0 ? { board: { path: "rapidfire/" + boardKey(), value: { n: name, s: score, t: Date.now(), ...boardMark() }, best: true, soft: true } } : {}) });
+      ...(score > 0 ? { board: { path: dayBoardPath("rapidfire"), value: { n: name, s: score, t: Date.now(), ...boardMark() }, best: true, soft: true } } : {}) });
     return { gain: rfLast.gain, mood };
   }
   function rfSeen(ids, runId) {
@@ -14903,18 +14941,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       for (let i = 0; i < list.length; i += 2) careerLedger.save({ kind: "discovery", key: "rfseen_" + runId + "_" + i, mode: "rapidfire", session: runId, t: Date.now(), u: list[i], g: list[i + 1] });
     } catch (e) { /* never break a question */ }
   }
-  // The worldwide board of best runs (top 50, like Survival's), on the intro and the end screen.
-  const rfBoardHtml = () => lbBoardHtml("Best runs worldwide", "rf-board", "rf-board");
+  // The board of the best runs of the past 7 days (top 50, like Survival's), on the intro and the end screen.
+  const rfBoardHtml = () => lbBoardHtml("Best runs, past 7 days", "rf-board", "rf-board");
   async function rfLoadBoard() {
     const host0 = document.getElementById("rf-board");
     if (!host0) return;
     if (isOffline()) { host0.textContent = "Leaderboard needs a connection."; return; }
     let rows = null;
     try {
-      const snap = await get(query(ref(db, "rapidfire"), orderByChild("s"), limitToLast(50)));
-      rows = [];
-      snap.forEach((c) => { const v = c.val(); if (v && typeof v.s === "number") rows.push({ id: c.key, n: safeDisplayName(String(v.n || "Player").slice(0, 12)), s: v.s }); });
-      rows.sort((x, y) => y.s - x.s);
+      rows = await weekBoardRows("rapidfire");
     } catch (e) { rows = null; }
     const host = document.getElementById("rf-board");
     if (!host || !rf) return;
@@ -14923,7 +14958,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const medal = (n) => (n >= 1 && n <= 3 ? `<span class="medal ${["gold", "silver", "bronze"][n - 1]}" style="display:inline-block;width:24px;height:24px;vertical-align:middle"></span>` : String(n));
     const html = rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(r.n)}</span><span class="dc-lb-score">${r.s}</span></div>`).join("");
     host.innerHTML = html;
-    const mineHtml = await boardMyRankHtml("rapidfire", rows, (v) => v);
+    const mineHtml = await weekMyRankHtml("rapidfire", rows);
     if (mineHtml && document.getElementById("rf-board") === host && rf) host.innerHTML = html + mineHtml;
   }
   // The last five runs, newest first, like Survival's "Recent runs": the score, a bar against your best, and the accuracy.
@@ -15019,14 +15054,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Where this score lands on the global board, counting down into place (same card as Survival).
   async function rfShowRank(info) {
     if (!(info.score > 0) || isOffline()) return;
-    const CAP = 1000;
-    let n = 0;
-    try { n = (await get(query(ref(db, "rapidfire"), orderByChild("s"), startAfter(info.score), limitToFirst(CAP)))).size; } catch (e) { return; }
+    let n = 0, capped = false;
+    try { const a = await weekPlayersAbove("rapidfire", info.score); n = a.n; capped = a.capped; } catch (e) { return; }
     const host = document.getElementById("rf-rank");
     if (!host || !rf || rf.phase !== "over" || !rfLast || rfLast.runId !== info.runId) return;
-    const rank = n >= CAP ? CAP : n + 1, plus = n >= CAP ? "+" : "";
+    const rank = capped ? 1000 : n + 1, plus = capped ? "+" : "";
     host.hidden = false; host.classList.add("sv-arr"); host.style.setProperty("--a", "0s");
-    host.innerHTML = `<div class="sv-rank-l">${info.isBest ? "You're ranked" : "This run would rank"}</div><div class="sv-rank-n"><span class="sv-rank-hash">#</span><span id="rf-rank-num">${prefersReducedMotion() ? rank : Math.min(rank + 40, rank * 4)}</span>${plus}</div><div class="sv-rank-l">worldwide</div>`;
+    host.innerHTML = `<div class="sv-rank-l">${info.isBest ? "You're ranked" : "This run would rank"}</div><div class="sv-rank-n"><span class="sv-rank-hash">#</span><span id="rf-rank-num">${prefersReducedMotion() ? rank : Math.min(rank + 40, rank * 4)}</span>${plus}</div><div class="sv-rank-l">this week</div>`;
     if (prefersReducedMotion()) { host.classList.add("landed"); return; }
     const num = document.getElementById("rf-rank-num"), from = Number(num.textContent), t0 = performance.now(), dur = 1100;
     const tick = (t) => {
@@ -17694,19 +17728,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     survivalLoadBoard();
     const score = sv.survived, runId = sv.runId;
     if (!(score > 0)) return;
-    const CAP = 1000;
-    let n = 0;
-    try {
-      const above = await get(query(ref(db, "survival"), orderByChild("s"), startAfter(score), limitToFirst(CAP)));
-      n = above.size;
-    } catch (e) { return; }
+    let n = 0, capped = false;
+    try { const a = await weekPlayersAbove("survival", score); n = a.n; capped = a.capped; } catch (e) { return; }
     const host = document.getElementById("sv-rank");
     if (!host || !sv || sv.runId !== runId || sv.phase !== "over") return;
-    const rank = n >= CAP ? CAP : n + 1, plus = n >= CAP ? "+" : "";
+    const rank = capped ? 1000 : n + 1, plus = capped ? "+" : "";
     const lead = sv.newBest ? "You're ranked" : "This run would rank";
     host.hidden = false;
     host.classList.add("sv-arr"); host.style.setProperty("--a", "0s");
-    host.innerHTML = `<div class="sv-rank-l">${lead}</div><div class="sv-rank-n"><span class="sv-rank-hash">#</span><span id="sv-rank-num">${prefersReducedMotion() ? rank : Math.min(rank + 40, rank * 4)}</span>${plus}</div><div class="sv-rank-l">worldwide</div>`;
+    host.innerHTML = `<div class="sv-rank-l">${lead}</div><div class="sv-rank-n"><span class="sv-rank-hash">#</span><span id="sv-rank-num">${prefersReducedMotion() ? rank : Math.min(rank + 40, rank * 4)}</span>${plus}</div><div class="sv-rank-l">this week</div>`;
     if (!prefersReducedMotion()) {
       const num = document.getElementById("sv-rank-num"), from = Number(num.textContent), t0 = performance.now(), dur = 1100;
       const tick = (t) => {
@@ -17794,7 +17824,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">${SURVIVAL_COINS_PER} coins for every round you survive. Every 5th round is a surprise themed round that pays ${SURVIVAL_THEME_COINS} coins.</div></div>
         ${soloResumeHtml("survival")}${survivalRecordsHtml(false,false,"Your best runs")}<div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn" id="sv-start" data-fit-single-line="true">${readSoloSession("survival")?"New run":"Start"}</button></div>
         <button type="button" class="dc-btn dc-alt" id="sv-help">How scoring works</button>
-        ${lbBoardHtml("Best survivors", "sv-board")}`;
+        ${lbBoardHtml("Best survivors, past 7 days", "sv-board")}`;
       survivalLoadBoard();
       return;
     }
@@ -17866,7 +17896,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${adBarSlot("survival", "sv-finish")}
       <button type="button" class="dc-btn" id="sv-again">Play again</button>
       <button type="button" class="dc-btn dc-alt" id="sv-share">Share my score</button>
-      ${lbBoardHtml("Best survivors", "sv-board")}`;
+      ${lbBoardHtml("Best survivors, past 7 days", "sv-board")}`;
     const battle = el.querySelector(".sv-battle");
     if (battle) svBattleStop = mountSurvivalBattle(battle, survivalScreenEl, prefersReducedMotion);
     svShowRank();
@@ -17903,17 +17933,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const old=survivalBest(),score=sv.survived;sv.prevBest=old;sv.newBest=score>old;sv.gain=Math.max(0,score)*SURVIVAL_COINS_PER+(sv.bonusWins||0)*(SURVIVAL_THEME_COINS-SURVIVAL_COINS_PER);
     const name=(!currentName||checkName(currentName))?soloDisplayName():currentName.trim().slice(0,12);
     completedAttempt({key:sv.runId,mode:'survival',survived:score,themedWins:sv.bonusWins||0,accuracy:svRunAcc(sv.accs.length)||0,
-      ...(score>0?{board:{path:'survival/'+boardKey(),value:{n:name,s:score,t:Date.now(),...boardMark()},best:true}}:{})});
+      ...(score>0?{board:{path:dayBoardPath('survival'),value:{n:name,s:score,t:Date.now(),...boardMark()},best:true,soft:true}}:{})});
     clearSoloSession('survival');
   }
   async function survivalLoadBoard() {
     let rows = null;
     if (isOffline()) { const h = document.getElementById("sv-board"); if (h) h.textContent = "Leaderboard needs a connection."; return; }
     try {
-      const snap = await get(query(ref(db, "survival"), orderByChild("s"), limitToLast(50)));
-      rows = [];
-      snap.forEach((c) => { const v = c.val(); if (v && typeof v.s === "number") rows.push({ id: c.key, n: safeDisplayName(String(v.n || "Player").slice(0, 12)), s: v.s }); });
-      rows.sort((x, y) => y.s - x.s);
+      rows = await weekBoardRows("survival");
     } catch (e) { rows = null; }
     const host = document.getElementById("sv-board");
     if (!host || !sv) return;
@@ -17924,7 +17951,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     host.innerHTML = html;
     const boardArrive = () => { const lb = host.querySelectorAll(".dc-lb-row"), step = Math.min(0.12, 1.2 / Math.max(1, lb.length)); lb.forEach((r, i) => { r.classList.add("wl-row-arr"); r.style.setProperty("--a", ((lb.length - 1 - i) * step).toFixed(2) + "s"); }); };
     if (sv && sv.phase === "over") boardArrive();
-    const mineHtml = await boardMyRankHtml("survival", rows, (v) => v);
+    const mineHtml = await weekMyRankHtml("survival", rows);
     if (mineHtml && document.getElementById("sv-board") === host && sv) { host.innerHTML = html + mineHtml; if (sv.phase === "over") boardArrive(); }
   }
   survivalContentEl.addEventListener("click", async (e) => {

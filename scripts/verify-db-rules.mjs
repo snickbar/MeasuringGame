@@ -77,4 +77,21 @@ await denied('Rapid Fire extra field', 'PUT', `rapidfire/${OTHER}`, { h: 1, n: '
 await denied('deleting a Rapid Fire score', 'DELETE', `rapidfire/${ID}`);
 assert.equal((await req('GET', `rapidfire/${ID}`)).body.s, 20, 'the best Rapid Fire score stands');
 
+// ---- Survival and Rapid Fire "past 7 days" boards: one best score per player per day ----
+for (const [label, path] of [['Survival', 'survivalDays'], ['Rapid Fire', 'rapidfireDays']]) {
+  await allowed(`a ${label} day score`, 'PUT', `${path}/${day}/${ID}`, { h: 1, n: 'Sam', s: 10, t: Date.now() });
+  await denied(`a lower ${label} day score over it`, 'PUT', `${path}/${day}/${ID}`, { h: 1, n: 'Faker', s: 5, t: Date.now() });
+  await denied(`an equal ${label} day score over it`, 'PUT', `${path}/${day}/${ID}`, { h: 1, n: 'Faker', s: 10, t: Date.now() });
+  await allowed(`a new ${label} day best`, 'PUT', `${path}/${day}/${ID}`, { h: 1, n: 'Sam', s: 12, t: Date.now() });
+  await allowed(`the same player's score on another day`, 'PUT', `${path}/2026-01-02/${ID}`, { h: 1, n: 'Sam', s: 3, t: Date.now() });
+  await denied(`a ${label} day score without the hashed-key marker`, 'PUT', `${path}/${day}/${OTHER}`, { n: 'Old', s: 3, t: Date.now() });
+  await denied(`a ${label} day score under a bad date`, 'PUT', `${path}/not-a-date/${OTHER}`, { h: 1, n: 'Cheat', s: 3, t: Date.now() });
+  await denied(`a ${label} day score over 5000`, 'PUT', `${path}/${day}/${OTHER}`, { h: 1, n: 'Cheat', s: 5001, t: Date.now() });
+  await denied(`a ${label} day extra field`, 'PUT', `${path}/${day}/${OTHER}`, { h: 1, n: 'Cheat', s: 3, t: Date.now(), x: 1 });
+  await denied(`a ${label} day time far in the future`, 'PUT', `${path}/${day}/${OTHER}`, { h: 1, n: 'Cheat', s: 3, t: Date.now() + 7 * 86400000 });
+  await denied(`deleting a ${label} day score`, 'DELETE', `${path}/${day}/${ID}`);
+  assert.equal((await req('GET', `${path}/${day}/${ID}`)).body.s, 12, `the best ${label} day score stands`);
+  assert.equal((await req('GET', `${path}/${day}`)).status, 200, `${label} day boards are readable`);
+}
+
 console.log('PASS: rooms keep every game write (create, join, bots, guesses, picks, host updates, cleanup) and refuse injected avatars, bad seat ids, huge names and non-number guesses; Daily/Monthly/Survival accept real scores and refuse out-of-range, inconsistent, extra-field, duplicate, lower and deleted entries.');
