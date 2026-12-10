@@ -463,7 +463,7 @@ export const MEASURE_DETAILS = {"dreamcatcher":["Measured straight across the ci
 "mouse":["Measured from the nose to the tip of the tail."],
 "mummy":["Measured from the feet to the top of the head."],
 "nail":["Measured from the flat head to the sharp tip."],
-"napkin":["Measured along one edge of the napkin, laid flat.",["✗ Not the diagonal"]],
+"napkin":["Measured along one edge of the dinner napkin, laid flat.",["✗ Not the diagonal"]],
 "necktie":["Measured from the knot to the tip."],
 "neuschwanstein-castle":["Measured from the ground to the very top."],
 "newspaper-box":["Measured from the ground to the top."],
