@@ -940,8 +940,16 @@ if (location.protocol === "file:") {
   #collection-content .bot-looks .bot-looks-seg { align-self: stretch; justify-self: auto; gap: 3px; padding: 2px; border-radius: 13px; }
   #collection-content .bot-looks .bot-looks-opt { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 0 4px; justify-content: center; gap: 4px; font-size: 13px; }
   #collection-content .bot-looks .bot-looks-opt svg { width: 14px; height: 14px; }
-  #collection-content .collection-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 6px; margin: 0 0 10px; padding: 0; }
-  #collection-content .collection-head { grid-auto-rows: 56px; }
+  #collection-content .collection-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; padding: 0; }
+  #collection-content .collection-head { grid-auto-rows: 50px; }
+  #collection-content .collection-head .coll-chip { white-space: normal; line-height: 1.05; text-align: center; font-size: 13px; }
+  /* The hide switch lives in the Discovered box: a small label over a small switch, under a dashed line. */
+  #collection-content .coll-hide-mini { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; margin: 4px 0 0; padding: 4px 0 0; border: 0; border-top: 1.5px dashed #e0b44a; border-radius: 0; background: none; box-shadow: none; font: inherit; color: inherit; cursor: pointer; }
+  #collection-content .coll-hide-mini .items-stat-label { margin: 0; font-size: 9.5px; line-height: 1.05; white-space: normal; text-align: center; }
+  #collection-content .coll-hide-mini .ach-switch-mini { width: 30px; height: 17px; }
+  #collection-content .coll-hide-mini .ach-switch-mini::after { width: 11px; height: 11px; }
+  #collection-content .coll-hide-mini.on .ach-switch-mini::after { transform: translateX(13px); }
+  #collection-content .coll-hide-mini:active { filter: brightness(.93); }
   #collection-content .collection-head > * { box-sizing: border-box; height: 100%; min-height: 0; margin: 0; }
   #collection-content .collection-head .coll-chip { padding: 0 3px; font-size: 14px; }
   #collection-content .collection-head .items-stat-box { padding: 4px 6px; }
@@ -6917,6 +6925,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // each other avatar that was in the game (human or bot), once per avatar per game. The AP each level needs is in anim/avatar-levels.mjs (early levels are quick, later ones take more).
   const AP_PLAY = 2, AP_AGAINST = 5;
   const avatarPoints = (id) => Number((myProfile.avatarPoints || {})[id]) || 0;
+  const avatarPlays = (id) => Number((myProfile.avatarPlays || {})[id]) || 0;
   const avatarLevel = (id) => avatarLevelFor(avatarPoints(id));
   // What each level unlocks, in order. `built` is false for rewards whose feature does not exist yet (the row says so once the level is reached).
   const AVATAR_PERKS = [
@@ -6966,6 +6975,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const ap = { ...(myProfile.avatarPoints || {}) }, gained = avatarPointAwards(room, currentPlayerId);
       Object.entries(gained).forEach(([id, n]) => { ap[id] = (Number(ap[id]) || 0) + n; updates[`avatarPoints/${id}`] = ap[id]; });
       myProfile = { ...myProfile, avatarPoints: ap };   // shown at once; the save goes out in the background
+      // One more finished game played AS this avatar (feeds the "Most played" sort). Games against it do not count.
+      const playedAs = room.players?.[currentPlayerId]?.avatar;
+      if (playedAs) {
+        const plays = { ...(myProfile.avatarPlays || {}) };
+        plays[playedAs] = (Number(plays[playedAs]) || 0) + 1; updates[`avatarPlays/${playedAs}`] = plays[playedAs];
+        myProfile = { ...myProfile, avatarPlays: plays };
+      }
       if (!Object.keys(updates).length) return;
       update(ref(db, `profiles/${deviceId}`), updates).catch(() => {});
     } catch (e) { /* counting rounds and AP must never break a final screen */ }
@@ -7208,6 +7224,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       favAvatars: {},
       botRounds: {},
       avatarPoints: {},
+      avatarPlays: {},
       avatarFrames: {},
       avatarColors: {},
       avatarStickers: {},
@@ -7531,6 +7548,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         favAvatars: { ...(data.favAvatars || {}) },
         botRounds: { ...(data.botRounds || {}) },
         avatarPoints: { ...(data.avatarPoints || {}) },
+        avatarPlays: { ...(data.avatarPlays || {}) },
         avatarFrames: { ...(data.avatarFrames || {}) },
         avatarColors: { ...(data.avatarColors || {}) },
         avatarStickers: { ...(data.avatarStickers || {}) },
@@ -19355,10 +19373,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const GACHA_TIER_ORDER = ["default", "common", "rare", "ultra"];
   const GACHA_TIER_DISPLAY_LABELS = { default: "Default", common: "Common", rare: "Rare", ultra: "Ultra-rare" };
   const GACHA_TIER_DOT_COLORS = { default: "#8a9a6f", common: "#7a8fa6", rare: "#9a6fc1", ultra: "#d9a441" };
-  // Sorting: one of Rarity / Level / Newest is active; tapping the active one flips its direction. Rarity starts common -> ultra-rare (asc); the others start with the high end first (desc).
+  // Sorting: one of Rarity / Level / Newest / Most played is active; tapping the active one flips its direction. Rarity starts common -> ultra-rare (asc); the others start with the high end first (desc).
   let collectionSort = "rarity";
-  const COLLECTION_SORTS = ["rarity", "level", "newest"];
-  const collectionDir = { rarity: "asc", level: "desc", newest: "desc" };
+  const COLLECTION_SORTS = ["rarity", "level", "newest", "played"];
+  const collectionDir = { rarity: "asc", level: "desc", newest: "desc", played: "desc" };
   let collectionHideLocked = false;
   let stopCollectionLazy = () => {}; // stops waking the previous grid's pictures when the grid is drawn again
   try { collectionHideLocked = localStorage.getItem("mg_coll_hide") === "1"; } catch (e) {}
@@ -19388,10 +19406,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const BOT_LOOK_ICONS = { saved: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8h9v12.4L8 11.2l-4.5 3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
       random: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.6" y="1.6" width="12.8" height="12.8" rx="3.2" fill="currentColor"/><g fill="#fff8e1"><circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="5" cy="11" r="1.3"/><circle cx="11" cy="11" r="1.3"/></g></svg>' };
     const botLooks = `<div class="bot-looks"><div class="bl-head"><img class="bl-bot" src="avatars/av17.webp" alt="" draggable="false"><span class="bot-looks-label">Bot looks</span></div><div class="bot-looks-seg" role="radiogroup" aria-label="Bot looks" title="${botLooksMode() === "random" ? "Random looks, but only what you\u2019ve unlocked on each bot\u2019s avatar." : "Bots wear what you saved on each avatar."}">${[["saved", "Saved"], ["random", "Random"]].map(([v, t]) => `<button type="button" role="radio" class="bot-looks-opt${botLooksMode() === v ? " on" : ""}" data-bot-looks="${v}" aria-checked="${botLooksMode() === v}">${BOT_LOOK_ICONS[v]}${t}</button>`).join("")}</div></div>`;
-    const hideSwitch = `<button type="button" id="collection-hide-switch" class="items-stat-box ach-hide-box${collectionHideLocked ? " on" : ""}" role="switch" aria-checked="${collectionHideLocked}" aria-label="Hide undiscovered"><span class="items-stat-label">Hide undiscovered</span><span class="ach-switch-mini"></span></button>`;
+    const hideSwitch = `<button type="button" id="collection-hide-switch" class="ach-hide-box coll-hide-mini${collectionHideLocked ? " on" : ""}" role="switch" aria-checked="${collectionHideLocked}" aria-label="Hide undiscovered"><span class="items-stat-label">Hide undiscovered</span><span class="ach-switch-mini"></span></button>`;
     // Top row: how much you have found (30%) beside Bot looks (70%); under it the grid of sort options and the hide switch.
-    const head = `<div class="collection-top"><div class="items-stat-box coll-found"><div class="items-stat-value">${totalUnlocked} / ${AVATARS.length}</div><div class="items-stat-label">Discovered</div></div>${botLooks}</div>
-      <div class="collection-head">${chip("rarity", "Rarity")}${chip("level", "Level")}${chip("newest", "Newest")}${hideSwitch}</div>`;
+    const head = `<div class="collection-top"><div class="items-stat-box coll-found"><div class="items-stat-value">${totalUnlocked} / ${AVATARS.length}</div><div class="items-stat-label">Discovered</div>${hideSwitch}</div>${botLooks}</div>
+      <div class="collection-head">${chip("rarity", "Rarity")}${chip("level", "Level")}${chip("newest", "Newest")}${chip("played", "Most played")}</div>`;
     let position = 0; // across all groups, so only the first screenful of the whole grid loads straight away
     const flat = collectionSort !== "rarity", desc = collectionDir[collectionSort] === "desc";
     const tierRank = (a) => GACHA_TIER_ORDER.indexOf(AVATAR_TIERS[a]);
@@ -19403,12 +19421,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (owned) return owned;
       if (collectionSort !== "newest" && !isAvatarUnlocked(x)) return 0;
       if (collectionSort === "level") return desc ? avatarPoints(y) - avatarPoints(x) : avatarPoints(x) - avatarPoints(y);
+      if (collectionSort === "played") { // games played as it; avatars with the same count fall back to their level
+        const d = avatarPlays(y) - avatarPlays(x) || avatarPoints(y) - avatarPoints(x);
+        return desc ? d : -d;
+      }
       return desc ? added.get(y) - added.get(x) : added.get(x) - added.get(y);
     };
-    const FLAT_TITLES = { level: ["Highest level first", "Lowest level first"], newest: ["Newest first", "Oldest first"] };
+    const FLAT_TITLES = { level: ["Highest level first", "Lowest level first"], newest: ["Newest first", "Oldest first"], played: ["Most played first", "Least played first"] };
     const lvTag = (a) => {
       if (!isAvatarUnlocked(a)) return "";
       if (collectionSort === "level" && avatarLevel(a) > 0) return `<i class="lv-tag">Lv ${avatarLevel(a)}</i>`;
+      if (collectionSort === "played" && avatarPlays(a) > 0) return `<i class="lv-tag">${avatarPlays(a)}\u00D7</i>`;
       return "";
     };
     const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? " locked" : ""}" role="button" tabindex="0">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
