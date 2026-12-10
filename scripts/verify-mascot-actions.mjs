@@ -32,13 +32,18 @@ const pig=[0,300,450,600,800,1000,3000,9000].map(t=>familiarActionFrame('pig',MA
 assert(pig.every((f,i)=>i===0||f>=pig[i-1]),'Chip toss only progresses forwards');
 assert.equal(pig.at(-1),25,'Released chips stay gone');
 for(const [tier,choices]of Object.entries(ROBOT_REACTIONS))for(const [id,n]of choices){
- const steps=robotAction(id);assert.equal(n,32);assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],0);
+ const steps=robotAction(id);assert.equal(n,64);assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],0);
  assert(steps.reduce((n,[,ms])=>n+ms,0)>1000,'Reaction has time to read and settle');
  assert(steps.some(([f])=>f===robotStillFrame(id)));
  assert.notEqual(pickRobotReaction(tier,id,()=>0)[0],id,'Do not repeat previous reaction');
  assert(!/spring|sink/.test(id),'No body stretching or shrinking reactions');
 }
-for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-react-v4.webp',7680,255],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
+for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-react-v6.webp',15360,255],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
+const robotReg=JSON.parse(fs.readFileSync('art-source/robot-dance-v6/registration.json'));
+assert.equal(robotReg.frames.length,64);
+for(const f of robotReg.frames)assert.deepEqual(f.fixedRegions,robotReg.frames[0].fixedRegions,'Identical helmet, torso and feet across idle AND every outcome');
+assert(robotReg.bytes<400*1024);
+assert.equal(new Set(robotAction('win-dance').map(([f])=>f)).size,29,'Twenty-four drawn dance steps plus return and neutral');
 for(const r of JSON.parse(fs.readFileSync('art-source/mascot-reactions-v4/registration.json'))){
  assert.equal(new Set(r.registration.map(f=>f.scale)).size,1,'One fixed scale for all '+r.animal+' poses');
  const planted=r.registration.filter(f=>r.animal!=='ant'||![2,13,14].includes(f.frame));

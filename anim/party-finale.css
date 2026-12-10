@@ -153,12 +153,12 @@ html[data-motion=reduce] .pd-mascot,.pd-stage.skip:where(.reduce) .pd-mascot{ani
 .pd-robot-confetti i:nth-child(5) { --x: 26px; --y: -10px; --color: #b47cff; }
 @keyframes pdRobotJump {
   0%, 36.51%, 100% { transform: none; }
-  6.21% { transform: scale(1.02, .95); }
+  6.21% { transform: translateY(2%); }
   8.76% { transform: translateY(-10%); }
   15.7% { transform: translateY(-31%) rotate(-2deg); }
   21.54% { transform: translateY(-16%) rotate(1deg); }
-  24.83% { transform: scale(1.025, .94); }
-  29.94% { transform: scale(.995, 1.015); }
+  24.83% { transform: translateY(2%); }
+  29.94% { transform: none; }
 }
 @keyframes pdRobotAirPose { 0%, 24.83%, 100% { opacity: 0; } 8.76% { opacity: 1; } }
 @keyframes pdRobotRestPose { 0%, 24.83%, 100% { opacity: 1; } 8.76% { opacity: 0; } }

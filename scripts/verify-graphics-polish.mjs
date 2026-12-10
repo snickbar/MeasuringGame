@@ -6,8 +6,8 @@ import {webpSize} from './verify-home-art-sizes.mjs';
 import {ROBOT_TARGETS} from '../anim/robot-action-timing.mjs';
 const choices=[];
 for(const tier of ['win','soso','lose'])for(const random of [0,.49,.99]){
- const [name,count]=pickRobotReaction(tier,'',()=>random);assert.equal(count,32);
- const size=webpSize(fs.readFileSync('anim/mode-mascots/quick-robot-react-v4.webp'));
+ const [name,count]=pickRobotReaction(tier,'',()=>random);assert.equal(count,64);
+ const size=webpSize(fs.readFileSync('anim/mode-mascots/quick-robot-react-v6.webp'));
  assert.equal(size.width,240*count);assert.equal(size.height,255);assert.equal(robotStillFrame(name),ROBOT_TARGETS[name]);choices.push(name);
 }
 assert.equal(new Set(choices).size,6,'Six coherent reactions with full connecting drawings');
