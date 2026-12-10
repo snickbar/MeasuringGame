@@ -7803,7 +7803,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     el.querySelector(".adb-watch").addEventListener("click", async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
       try {
-        const res = await claimAdDouble(k, coins);
+        const res = await claimAdDouble(k, coins, btn);
         if (res === "cancel") { btn.disabled = false; return; }
         clearTimeout(timer);
         el.innerHTML = `<div class="adb-done">${res === "paid" ? `Doubled! +${coins} coins added` : "Already doubled"}</div>`;
@@ -7812,13 +7812,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
   // Plays the ad and, if watched, credits the bonus once. Returns "paid", "already" or "cancel".
-  async function claimAdDouble(k, coins) {
+  // src is the button that was pressed: the bonus coins fly up to the toolbar counter from it.
+  async function claimAdDouble(k, coins, src) {
     const earned = await adOrPass();
     if (earned !== true) return "cancel";
-    let paid = false;
+    let paid = false, flown = false;
     await runTransaction(ref(db, `profiles/${deviceId}`), (cur) => {
       if (!cur || cur.adDoubled?.[k]) return undefined; // already doubled: abort
       paid = true;
+      if (!flown) { flown = true; flyCoinsToToolbar(coins, { early: true, from: src }); } // before the new balance reaches the screen, so the counter reuses this flight
       return { ...cur, coins: (cur.coins || 0) + coins, adDoubled: { ...(cur.adDoubled || {}), [k]: Date.now() } };
     });
     if (paid) vibrate([30, 40, 30]); // the coin sound plays when the coins land in the toolbar
@@ -7862,7 +7864,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!o || !bar) return;
     b.disabled = true;
     try {
-      const res = await claimAdDouble(o.k, o.coins);
+      const res = await claimAdDouble(o.k, o.coins, b);
       if (res === "cancel") { b.disabled = false; return; }
       b.querySelector("span").textContent = res === "paid" ? "Doubled!" : "Already doubled";
       await new Promise((r) => setTimeout(r, 900));
@@ -16763,7 +16765,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const o = wlAdOffer; if (!o) return;
       b.disabled = true;
       try {
-        const res = await claimAdDouble(o.k, o.coins);
+        const res = await claimAdDouble(o.k, o.coins, b);
         if (res === "cancel") { b.disabled = false; return; }
         b.querySelector("span").textContent = res === "paid" ? "Doubled!" : "Already doubled";
         await new Promise((r) => setTimeout(r, 900));
@@ -19238,6 +19240,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           gainPending += gain;
           if (wasIdle) { waitSince = performance.now(); shown = bal - gain; tryStart(); }
           else if (phase === "counting") { gainPending = 0; const fx = flyCoinsToToolbar(gain); count(gain, fx ? fx.remaining() : 0); } // more coins landed mid-count: keep counting up to the new total
+          else if (phase === "flying") { gainPending = 0; flyCoinsToToolbar(gain); } // more coins landed while the first batch is still in the air: send them up too (the count that follows already ends at the new total)
           return;
         }
         if (phase === "idle") show(bal);
@@ -19250,7 +19253,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // and fly up into the toolbar balance. Returns timing so the counter can wait for the first coin to land.
   let lastTapPoint = { x: innerWidth / 2, y: innerHeight * 0.6, t: 0 };
   document.addEventListener("pointerdown", (e) => { lastTapPoint = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
-  function coinOrigin() {
+  function coinOrigin(from) {
+    if (from && from.isConnected) { const r = from.getBoundingClientRect(); if (r.width && r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } // the button that was pressed
     for (const sel of [".coin-reward-hero", "[data-coin-source]"]) {
       const el = [...document.querySelectorAll(sel)].find((n) => n.offsetParent !== null && n.getBoundingClientRect().width);
       if (el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
@@ -19284,7 +19288,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const target = document.getElementById("toolbar-coin-icon") || toolbarCoinBalanceEl;
       const tr = target.getBoundingClientRect();
       if (!tr.width || !tr.height) return null;
-      const { x: ox, y: oy } = coinOrigin();
+      const { x: ox, y: oy } = coinOrigin(opts && opts.from);
       const tx = tr.left + tr.width / 2, ty = tr.top + tr.height * 0.22;
       const n = Math.max(5, Math.min(14, 5 + Math.round(gain / 12)));
       const layer = document.createElement("div");
@@ -19957,7 +19961,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // Announces awards that just became claimable. The first run on a device marks
   // everything already done as announced, so nobody gets a wall of toasts.
+  // A game still in progress (a question, a reveal, a between-rounds screen): award pop-ups wait until its results are on screen.
+  function gameInProgress() {
+    if (currentRoomCode && roomState && roomState.phase && !["waiting", "final", "ended"].includes(roomState.phase) && !document.getElementById("final-screen")?.classList.contains("active")) return true;
+    const solo = [[sv, survivalScreenEl], [wl, worldsScreenEl], [wb, wbScreenEl], [daily, dailyScreenEl], [mo, monthlyScreenEl]];
+    return solo.some(([st, el]) => st && el && el.classList.contains("active") && ["question", "reveal", "result"].includes(st.phase));
+  }
+  let achToastTimer = null;
   function checkAchievementToasts() {
+    if (gameInProgress()) { // not yet: try again shortly (nothing is marked as seen, so the toast still comes after the results show)
+      if (!achToastTimer) achToastTimer = setTimeout(() => { achToastTimer = null; checkAchievementToasts(); }, 700);
+      return;
+    }
     let seen = null;
     try { seen = JSON.parse(localStorage.getItem("mg_ach_seen") || "null"); } catch (e) {}
     const doneIds = ACHIEVEMENTS.filter((a) => !a.test && !a.auto && achDone(a) && achChainOpen(a)).map((a) => a.id);
@@ -23923,7 +23938,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const o = finalAdOffer; if (!o || finalDoubleCoinsBtn.dataset.busy) return;
     finalDoubleCoinsBtn.dataset.busy = "1"; finalDoubleCoinsBtn.disabled = true;
     try {
-      const res = await claimAdDouble(o.k, o.coins);
+      const res = await claimAdDouble(o.k, o.coins, finalDoubleCoinsBtn);
       if (res !== "cancel") {
         finalDoubleCoinsBtn.innerHTML = `<span>${res === "paid" ? "Doubled!" : "Already doubled"}</span>`;
         await new Promise((r) => setTimeout(r, 1000));
