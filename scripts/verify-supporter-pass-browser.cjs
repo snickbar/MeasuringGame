@@ -28,7 +28,7 @@ check(!/isBot: true, botDifficulty[^}]*(supporter|nameColor)/.test(src), 'a new 
 
 const passBox = '<div id="supporter-pass-box" class="supporter-pass-box"></div>';
 const hostBox = '<div id="host-unlock-shop-box" class="host-unlock-shop-box"><h3>Party Mode</h3></div>';
-const pullCard = between('<div id="pass-pull-card"', '<p id="gacha-status">');
+const pullCard = between('<div id="free-pulls-row"', '<div class="gacha-scene-wrap"');
 const purchaseCode = between('  function showFakePurchase(', '  // ---- Supporter Pass ($4.99').replace(/^[\s\S]*?(?=  function showFakePurchase)/, '');
 const code = [between('  const SUPPORTER_DAY_MS', '  // ---- "Watch an ad to double your coins"'), between('  // ---- Supporter Pass UI', '  coinPackBtns.forEach((btn) => {'),
   between('  function todayDateStr()', '  // TEMP stand-in for a real rewarded ad')].join('\n');
@@ -77,7 +77,7 @@ srv.listen(0, async () => {
     check((await p.locator('#supporter-pass-box .sp-perks li').count()) === 3, `${tag}: the card lists the three perks`);
     check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'host-unlock-shop-box', `${tag}: Party Mode is on top until it is owned`);
     check(await fits('#supporter-pass-box'), `${tag}: the card fits the screen width`);
-    check((await p.$eval('#pass-pull-card', (e) => e.hidden)), `${tag}: the daily-pull card is hidden without the pass`);
+    check((await p.$eval('#pass-pull-btn', (e) => e.disabled && e.classList.contains('locked'))), `${tag}: the daily-pull chip is greyed out and can't be pressed without the pass`);
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-a.png', fullPage: true });
     // 2) the sheet
     await click('#supporter-pass-box [data-sp-open]');
@@ -112,8 +112,8 @@ srv.listen(0, async () => {
     check((await p.$eval('#sub', (e) => e.firstElementChild.id)) === 'host-unlock-shop-box', `${tag}: Party Mode stays on top even once it is owned`);
     if (process.env.SHOT && w === 360) await p.screenshot({ path: process.env.SHOT + '/pass-b.png', fullPage: true });
     // 5) the daily pull
-    check(!(await p.$eval('#pass-pull-card', (e) => e.hidden)) && !(await p.$eval('#pass-pull-btn', (e) => e.disabled)), `${tag}: supporters see the daily-pull card with the button ready`);
-    check(await fits('#pass-pull-card') && await fits('#sp-claim-btn'), `${tag}: the pull card and claim button fit the screen width`);
+    check(!(await p.$eval('#pass-pull-btn', (e) => e.disabled || e.classList.contains('locked'))), `${tag}: supporters see the daily-pull chip ready to press`);
+    check(await fits('#pass-pull-btn') && await fits('#sp-claim-btn'), `${tag}: the pull card and claim button fit the screen width`);
     await click('#pass-pull-btn');
     let s = await T('store');
     check(s.freePulls === 1 && s.passPullDate && (await p.$eval('#pass-pull-btn', (e) => e.disabled)) && (await p.$eval('#sp-claim-btn', (e) => e.disabled)), `${tag}: claiming adds exactly one free pull and both buttons rest`);
@@ -194,7 +194,7 @@ srv.listen(0, async () => {
     await T('setOffset', 800 * 86400000); await T('render');
     check((await T('roomLook')).supporter === null && (await T('roomLook')).nameColor === null && (await T('setExtras', { supporterNameColor: 'golden' })) === false, `${tag}: after the pass runs out the extras are refused and the room entry is empty`);
     check(!(await T('isSupporter')) && (await T('adOrPass')) === true && (await T('ads')) === ads0 + 1, `${tag}: after the pass runs out the ad comes back`);
-    check((await p.$eval('#pass-pull-card', (e) => e.hidden)) && (await T('claim')) === '' && /Get the pass/.test(await p.textContent('#supporter-pass-box')), `${tag}: an expired pass gets no pull and the card offers the pass again`);
+    check((await p.$eval('#pass-pull-btn', (e) => e.disabled && e.classList.contains('locked'))) && (await T('claim')) === '' && /Get the pass/.test(await p.textContent('#supporter-pass-box')), `${tag}: an expired pass gets no pull and the card offers the pass again`);
     check(!errors.length, `${tag}: no page errors${errors.length ? ' - ' + errors[0] : ''}`);
     await p.close();
   }

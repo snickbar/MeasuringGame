@@ -560,16 +560,26 @@ button.art-start-game { position: relative; }
 .sh-card.sh-banner:has(.sh-players) .sh-tx{padding-right:max(5%,42px)}
 #party-content .sh-card .sh-players~.home-free-badge,#party-content .sh-card .sh-players~.home-lock-badge,#party-content .sh-card .sh-players~.home-ad-badge{right:44px}
 
-/* Ad meter on the Capsules tab: three ads in a day earn one random pull. */
-.ad-meter-card{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 10px;border:2px solid #a5bf83;border-radius:18px;background:#e5f1cf;box-shadow:0 3px 0 #b99b6a33;color:#4b301c}
-.ad-meter-card .am-text{flex:1;min-width:0}
-.ad-meter-card .am-title{font:700 14px/1.15 Fredoka,sans-serif}
-.ad-meter-card .am-pips{display:flex;gap:5px;margin:5px 0 3px}
-.ad-meter-card .am-pips i{width:30px;height:12px;border:2px solid #4a2c12;border-radius:99px;background:#fff;box-sizing:border-box}
-.ad-meter-card .am-pips i.on{background:#58a83c;border-color:#1f5a10}
-.ad-meter-card .am-status{font-size:12px;color:#765735;line-height:1.2}
-.ad-meter-card button#watch-ad-btn{flex:none;width:126px;white-space:nowrap;font-size:13px}
-.ad-meter-card button#watch-ad-btn:disabled{opacity:.55;filter:grayscale(.4)}
+/* The free pulls row under the Capsules tabs: watch 3 ads (green) beside the daily Supporter pull (gold; grey and locked without the pass). */
+#free-pulls-row{display:flex;gap:6px;margin:6px 0 2px}
+#free-pulls-row .fp{flex:1 1 0;min-width:0;height:50px;margin:0;padding:0 9px;box-sizing:border-box;display:flex;align-items:center;gap:7px;border-radius:14px;text-align:left;font:700 13px Fredoka,sans-serif;color:#4b301c;cursor:pointer;box-shadow:0 2px 0 #b99b6a55}
+#free-pulls-row .fp:active:not(:disabled){filter:brightness(.93)}
+#free-pulls-row .fp-ad{border:2px solid #a5bf83;background:#e5f1cf}
+#free-pulls-row .fp-ic{flex:none;width:26px;height:26px;border-radius:50%;background:#5b3fb0;display:grid;place-items:center}
+#free-pulls-row .fp-ic::before{content:"";margin-left:2px;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#free-pulls-row .fp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#free-pulls-row .fp-t b{font:700 13px/1.05 Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#free-pulls-row .fp-t small{font:700 10px/1.1 Fredoka,sans-serif}
+#free-pulls-row .am-pips{display:flex;gap:3px}
+#free-pulls-row .am-pips i{width:16px;height:8px;border:1.5px solid #4a2c12;border-radius:99px;background:#fff;box-sizing:border-box}
+#free-pulls-row .am-pips i.on{background:#58a83c;border-color:#1f5a10}
+#free-pulls-row .am-status{flex:none;font-style:normal;font-size:12px;color:#765735}
+#free-pulls-row .fp-ad:disabled{opacity:.6;filter:grayscale(.4);cursor:default}
+#free-pulls-row .fp-sup{border:2px solid #e0a82a;background:linear-gradient(180deg,#fff2bd,#f7d77a)}
+#free-pulls-row .fp-sup img{flex:none;width:28px;height:28px;object-fit:contain}
+#free-pulls-row .fp-sup.ready{border-color:#2e6b1f;background:linear-gradient(180deg,#a8ec84,#5db93d)}
+#free-pulls-row .fp-sup.locked{border-color:#d3c8a6;background:#f1ead6;filter:grayscale(.9);opacity:.75;cursor:default;box-shadow:none}
+#free-pulls-row .fp-sup:disabled:not(.locked){opacity:.6;filter:grayscale(.4);cursor:default}
 
 /* A power-up the player cannot afford shows a green "Free" tag: one short ad pays for it. */
 .pu-button .pu-free{display:inline-block;padding:0 6px;border-radius:6px;background:linear-gradient(#7bce5a,#58a83c);border:1px solid #1f5a10;color:#fff;font-weight:700;line-height:1.35}
@@ -609,13 +619,6 @@ button.art-start-game { position: relative; }
 .ss-price p{margin:4px 0 0;font-size:13px;font-weight:600}
 .ss-perks{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#fff}
 .ss-perks .sp-perks{margin:0}
-.pass-pull-card{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#fff2bd,#f7d77a);border:2px solid #e0a82a;color:#4a2c12}
-.pass-pull-card img{width:40px;height:40px;flex:none;object-fit:contain}
-.pass-pull-card .pp-text{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.2}
-.pass-pull-card .pp-text b{display:block;font:700 15px 'Fredoka',sans-serif}
-.pass-pull-card button{flex:none;width:112px;min-height:40px;border:3px solid #2e6b1f;border-radius:12px;background:linear-gradient(180deg,#8fe06a,#4fb02f);color:#fff;font:700 13px 'Fredoka',sans-serif;cursor:pointer}
-.pass-pull-card button:disabled{opacity:.55;border-color:#777;background:#bbb;cursor:default}
-
 /* Supporter name colours (see nameHtml in anim/name-look.mjs); colours keep a dark outline so they read on any card colour. */
 .nmw{display:inline-flex;align-items:center;max-width:100%;min-width:0;vertical-align:bottom}
 .nmw>.nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -740,3 +743,4 @@ button.art-start-game { position: relative; }
 #hud-round-label .round-tracker.long{display:grid;grid-template-columns:repeat(var(--cols),var(--long-dot,7px));gap:1px;max-width:none;justify-content:center;padding:1px 4px}
 #hud-round-label .round-tracker.long .round-slot{width:var(--long-dot,7px);height:var(--long-dot,7px);border-width:1px;box-sizing:border-box}
 @media(max-width:340px){#hud-round-label .round-tracker.long{--long-dot:6px;gap:1px}}
+@media (max-width:340px){#free-pulls-row .fp{padding:0 7px;gap:5px}#free-pulls-row .fp-ic{width:22px;height:22px}#free-pulls-row .fp-t b{font-size:11.5px;letter-spacing:-.2px}#free-pulls-row .fp-sup img{width:24px;height:24px}#free-pulls-row .fp-t small{font-size:9px}}

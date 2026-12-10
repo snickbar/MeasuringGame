@@ -805,7 +805,7 @@ if (location.protocol === "file:") {
   #gacha-status.error { color: var(--red); font-weight: 700; }
   /* The red panel under the machine: the "any item" title bar on top and one metal coin slot per category below it. */
   #gacha-panel {
-    position: relative; margin: 12px 0 0; padding: 8px 10px 10px; box-sizing: border-box; border-radius: 22px;
+    position: relative; margin: 8px 0 0; padding: 6px 10px 6px; box-sizing: border-box; border-radius: 22px;
     border: 3px solid #6b3f0e; background: radial-gradient(circle at 50% 0, #d9574a, #b23a31 70%);
     box-shadow: inset 0 0 0 3px #f2c75a, inset 0 0 0 5px #a8741f, inset 0 10px 22px rgba(0,0,0,.22), 0 4px 10px rgba(0,0,0,.3);
   }
@@ -821,7 +821,7 @@ if (location.protocol === "file:") {
   @keyframes gachaSlotHit { 0% { filter: brightness(1); } 35% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
   /* The title bar is the random pull: its own gold-framed button so it reads as the thing to tap. */
   #gacha-pull-btn {
-    position: relative; display: block; width: calc(100% - 100px); min-height: 44px; margin: 0 auto 8px; padding: 0 6px; box-sizing: border-box;
+    position: relative; display: block; width: calc(100% - 100px); min-height: 40px; margin: 0 auto 4px; padding: 0 6px; box-sizing: border-box;
     border: 3px solid #f2c75a; border-radius: 15px; background: linear-gradient(180deg, #8f2a24, #6c1d19);
     box-shadow: inset 0 3px 7px rgba(0,0,0,.45), 0 2px 0 #a8741f, 0 3px 6px rgba(0,0,0,.35);
   }
@@ -830,7 +830,7 @@ if (location.protocol === "file:") {
   #gacha-pull-btn.shake { animation: gachaPullShake .4s ease-in-out; }
   #gacha-pull-btn:active { filter: brightness(.9); }
   #gacha-pull-btn-text {
-    display: flex; align-items: center; justify-content: center; min-height: 38px; overflow: hidden; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center; min-height: 34px; overflow: hidden; white-space: nowrap;
     font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px; color: #fff;
     text-shadow: -1.5px -1.5px 0 #4b0d0c, 1.5px -1.5px 0 #4b0d0c, -1.5px 1.5px 0 #4b0d0c, 1.5px 1.5px 0 #4b0d0c,
                  0 -1.5px 0 #4b0d0c, 0 1.5px 0 #4b0d0c, -1.5px 0 0 #4b0d0c, 1.5px 0 0 #4b0d0c;
@@ -838,10 +838,10 @@ if (location.protocol === "file:") {
   /* Mid-pull (.busy) everything is dimmed; .soldout is the one lasting state: nothing is left in any category. */
   #gacha-pull-btn.busy, #gacha-panel.busy .gacha-cat { opacity: .55; filter: grayscale(.3); }
   #gacha-pull-btn.soldout #gacha-pull-btn-text { font-size: 17px; opacity: .85; }
-  #gacha-cat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; }
+  #gacha-cat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
   .gacha-cat {
-    flex: 0 0 33.333%; box-sizing: border-box; padding: 2px 2px 0; border: 0; background: none;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    flex: 0 0 33.333%; box-sizing: border-box; padding: 0 2px; border: 0; background: none;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
     font-family: 'Fredoka', sans-serif; font-weight: 700; color: #fff;
     text-shadow: -1px -1px 0 #4b0d0c, 1px -1px 0 #4b0d0c, -1px 1px 0 #4b0d0c, 1px 1px 0 #4b0d0c;
   }
@@ -849,19 +849,19 @@ if (location.protocol === "file:") {
   .gacha-cat-name { font-size: 15px; line-height: 1.1; }
   .gacha-cat-left { font-size: 12px; font-weight: 600; line-height: 1.1; }
   /* The coin slot: a picture (gold-rimmed). gacha-slot-metal.webp is the other option. */
-  .gacha-slot { position: relative; display: block; width: 24px; height: 49px; background: url(icons/gacha-slot-gold.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .gacha-slot { position: relative; display: block; width: 21px; height: 42px; background: url(icons/gacha-slot-gold.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
   /* The price of a pull, big, at the bottom of the panel (the corner coins sit either side of it). */
-  #gacha-cost { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px;
+  #gacha-cost { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px;
     font-family: 'Fredoka', sans-serif; font-weight: 700; line-height: 1; color: #fff;
     text-shadow: -1.5px -1.5px 0 #4b0d0c, 1.5px -1.5px 0 #4b0d0c, -1.5px 1.5px 0 #4b0d0c, 1.5px 1.5px 0 #4b0d0c, 0 -1.5px 0 #4b0d0c, 0 1.5px 0 #4b0d0c, -1.5px 0 0 #4b0d0c, 1.5px 0 0 #4b0d0c; }
   /* Coins toward the next pull: the gold bar fills as coins are earned and turns green once a pull is affordable. The pull button above stays the button. */
-  #gacha-meter { position: relative; width: calc(100% - 100px); height: 30px; box-sizing: border-box; border: 3px solid #f2c75a; border-radius: 99px;
+  #gacha-meter { position: relative; width: calc(100% - 100px); height: 26px; box-sizing: border-box; border: 3px solid #f2c75a; border-radius: 99px;
     background: linear-gradient(180deg, #5e1714, #7d211c); box-shadow: inset 0 3px 6px rgba(0,0,0,.5), 0 2px 0 #a8741f; }
   #gacha-meter-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: linear-gradient(180deg, #ffe27a, #f3b51f); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); transition: width .35s ease-out; }
   #gacha-meter.ready #gacha-meter-fill { background: linear-gradient(180deg, #9be86a, #3fae2f); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 10px rgba(155,232,106,.8); }
   #gacha-meter-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; white-space: nowrap; font-size: 16px; }
   #gacha-meter-text img { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
-  #gacha-pity { min-height: 16px; font-size: 14px; font-weight: 600; color: #ffe9a6; }
+  #gacha-pity { min-height: 14px; font-size: 13px; font-weight: 600; color: #ffe9a6; }
   #gacha-pity:empty { display: none; }
   /* Only problems show under the panel ("Not enough coins!"); progress and success messages are gone, the reveal card says it all. */
   #gacha-status:not(.error) { display: none; }
@@ -5161,6 +5161,11 @@ if (location.protocol === "file:") {
   </div>
 
   <div id="shop-tab-capsules" class="shop-tab-panel">
+    <!-- The two free pulls sit right under the tabs, where the eye lands first (below the machine they were off screen and nobody scrolled to them). -->
+    <div id="free-pulls-row">
+      <button id="watch-ad-btn" type="button" class="fp fp-ad" aria-label="Watch 3 ads, get 1 random pull"><span class="fp-ic" aria-hidden="true"></span><span class="fp-t"><b id="am-title">Watch 3 ads</b><span class="am-pips" id="am-pips" aria-hidden="true"><i></i><i></i><i></i></span></span><em id="watch-ad-status" class="am-status"></em></button>
+      <button id="pass-pull-btn" type="button" class="fp fp-sup locked" disabled><img src="icons/ach/supporter.webp" alt=""><span class="fp-t"><b>Supporter pull</b><small id="pp-status"></small></span></button>
+    </div>
     <div class="gacha-scene-wrap" id="gacha-scene-wrap">
     <div class="gacha-scene" id="gacha-scene">
       <div class="gacha-flash" id="gacha-flash"></div>
@@ -5199,15 +5204,6 @@ if (location.protocol === "file:") {
         <div id="gacha-pity"></div>
       </div>
     </div>
-    <div id="ad-meter-card" class="ad-meter-card">
-      <div class="am-text">
-        <div class="am-title" id="am-title">Watch 3 ads, get 1 random pull</div>
-        <div class="am-pips" id="am-pips" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div id="watch-ad-status" class="am-status"></div>
-      </div>
-      <button id="watch-ad-btn" type="button" class="ad-reward-btn">Watch Ad</button>
-    </div>
-    <div id="pass-pull-card" class="pass-pull-card" hidden><img src="icons/ach/supporter.webp" alt=""><div class="pp-text"><b>Supporter pull</b><span id="pp-status"></span></div><button id="pass-pull-btn" type="button">Claim</button></div>
       <p id="gacha-status"></p>
   </div>
 
@@ -18743,9 +18739,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const done = Math.min(AD_METER_STEPS, myProfile.adsWatchedDate === today ? (myProfile.adsWatchedCount | 0) : 0);
     const full = done >= AD_METER_STEPS;
     document.querySelectorAll("#am-pips i").forEach((pip, i) => pip.classList.toggle("on", i < done));
-    document.getElementById("am-title").textContent = full ? "Today's free pull is earned" : "Watch 3 ads, get 1 random pull";
+    document.getElementById("am-title").textContent = full ? "Pull earned!" : "Watch 3 ads";
     watchAdBtn.disabled = full;
-    watchAdStatusEl.textContent = full ? "Back tomorrow for another" : `${done} of ${AD_METER_STEPS} today`;
+    watchAdBtn.setAttribute("aria-label", full ? "Today's free pull is earned. Back tomorrow for another" : `Watch ads for a free random pull: ${done} of ${AD_METER_STEPS} watched today`);
+    watchAdStatusEl.textContent = full ? "\u2713" : `${done}/${AD_METER_STEPS}`;
   }
   watchAdBtn.addEventListener("click", async () => {
     watchAdBtn.disabled = true;
@@ -18794,11 +18791,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <button type="button" class="sp-btn" data-sp-extras>View your extras<small>Name colors, plus your supporter border and aura</small></button>
         <button type="button" class="sp-btn" data-sp-open="${myProfile.supporterPlan || "month"}">Add more time<small>${plan.price} a ${plan.per}</small></button>`;
     }
-    const card = document.getElementById("pass-pull-card");
-    if (card) {
-      card.hidden = !on;
-      document.getElementById("pp-status").textContent = claimed ? "Claimed today. Back tomorrow." : "Your free random pull for today";
-      document.getElementById("pass-pull-btn").disabled = claimed;
+    // The daily pull chip is always there so everyone knows it exists; without the pass it is greyed out and can't be pressed.
+    const chipBtn = document.getElementById("pass-pull-btn");
+    if (chipBtn) {
+      chipBtn.classList.toggle("locked", !on);
+      chipBtn.classList.toggle("ready", on && !claimed);
+      chipBtn.disabled = !on || claimed;
+      document.getElementById("pp-status").textContent = !on ? "Daily \u00B7 Supporters" : claimed ? "Claimed. Back tomorrow" : "Tap to claim";
     }
   }
   async function claimTodayPassPull() {

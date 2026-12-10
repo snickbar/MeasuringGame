@@ -15,7 +15,7 @@ const links = [...src.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m
 check(!/id="ad-reward-card"/.test(src), 'the Coins tab no longer has the 25-coin ad card');
 check(/tab === "coins"\) \{/.test(src), 'the Coins tab still has its own branch in renderShopTab (it must not fall through to the cosmetics shop)');
 
-const markup = between('<div id="ad-meter-card"', '<p id="gacha-status">');
+const markup = between('<div id="free-pulls-row"', '<div class="gacha-scene-wrap"');
 const code = [between('  const AD_METER_STEPS = 3;', '  // Local calendar date'), between('  function todayDateStr()', '  // TEMP stand-in for a real rewarded ad'),
   between('  // One step of the ad meter.', '  // TEMP: cosmetics are purely cosmetic'), between('  // The ad meter on the Capsules tab', '  document.querySelectorAll("button[data-boost]")')].join('\n');
 const js = `
@@ -42,23 +42,23 @@ srv.listen(0, async () => {
     const view = () => p.evaluate(() => ({ on: document.querySelectorAll('#am-pips i.on').length, title: document.getElementById('am-title').textContent, status: document.getElementById('watch-ad-status').textContent, disabled: document.getElementById('watch-ad-btn').disabled, pulls: window.T.store().freePulls, count: window.T.store().adsWatchedCount || 0 }));
     const tap = async () => { const r = await p.locator('#watch-ad-btn').boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(120); };
     let v = await view();
-    check(v.on === 0 && /0 of 3/.test(v.status) && !v.disabled && /3 ads/.test(v.title), `${tag}: starts at 0 of 3 with the button ready`);
-    const lay = await p.evaluate(() => { const c = document.getElementById('ad-meter-card').getBoundingClientRect(), bt = document.getElementById('watch-ad-btn').getBoundingClientRect(), t = document.getElementById('am-title'), s = document.getElementById('watch-ad-status'); return { inside: c.left >= 0 && c.right <= innerWidth && bt.right <= c.right + 0.5 && bt.left >= c.left, btnH: Math.round(bt.height), titleClipped: t.scrollWidth > t.clientWidth + 1, statusClipped: s.scrollWidth > s.clientWidth + 1, tall: Math.round(c.height) }; });
-    check(lay.inside && !lay.titleClipped && !lay.statusClipped, `${tag}: the card, its button and its text fit on screen (card ${lay.tall}px tall)`);
+    check(v.on === 0 && /0\/3/.test(v.status) && !v.disabled && /3 ads/.test(v.title), `${tag}: starts at 0 of 3 with the button ready`);
+    const lay = await p.evaluate(() => { const c = document.getElementById('free-pulls-row').getBoundingClientRect(), bt = document.getElementById('watch-ad-btn').getBoundingClientRect(), t = document.getElementById('am-title'), s = document.getElementById('watch-ad-status'); return { inside: c.left >= 0 && c.right <= innerWidth && bt.right <= c.right + 0.5 && bt.left >= c.left, btnH: Math.round(bt.height), titleClipped: t.scrollWidth > t.clientWidth + 1, statusClipped: s.scrollWidth > s.clientWidth + 1, tw: [t.scrollWidth, t.clientWidth], sw: [s.scrollWidth, s.clientWidth], tall: Math.round(c.height) }; });
+    check(lay.inside && !lay.titleClipped && !lay.statusClipped, `${tag}: the card, its button and its text fit on screen (card ${lay.tall}px tall) ${JSON.stringify(lay)}`);
     check(lay.btnH >= 34, `${tag}: the button is a comfortable tap target (${lay.btnH}px tall)`);
     await tap(); v = await view();
-    check(v.on === 1 && /1 of 3/.test(v.status) && v.pulls === 0 && !v.disabled, `${tag}: one ad fills one pip and gives nothing else yet`);
+    check(v.on === 1 && /1\/3/.test(v.status) && v.pulls === 0 && !v.disabled, `${tag}: one ad fills one pip and gives nothing else yet`);
     await tap(); v = await view();
     check(v.on === 2 && v.pulls === 0, `${tag}: two ads fill two pips`);
     await tap(); v = await view();
-    check(v.on === 3 && v.pulls === 1 && v.disabled && /earned/.test(v.title) && /tomorrow/.test(v.status), `${tag}: the third ad adds exactly one free pull and the meter rests`);
+    check(v.on === 3 && v.pulls === 1 && v.disabled && /earned/.test(v.title) && /\u2713/.test(v.status), `${tag}: the third ad adds exactly one free pull and the meter rests`);
     check((await p.evaluate(() => window.T.toasts.length)) === 1 && (await p.evaluate(() => window.T.galleryRenders())) === 1, `${tag}: a toast tells the player and the machine updates`);
     check((await p.evaluate(() => window.T.stats.adsWatched)) === 3, `${tag}: each ad still counts toward the Ad watcher achievement`);
     await p.evaluate(() => window.T.direct()); v = await view();
     check(v.pulls === 1 && v.count === 3, `${tag}: a fourth ad the same day (even a direct call) earns nothing`);
     check((await p.evaluate(() => window.T.direct())) === '', `${tag}: the fourth ad is refused`);
     await p.evaluate(() => { window.T.setDay('2000-01-01'); window.T.render(); }); v = await view();
-    check(v.on === 0 && !v.disabled && /0 of 3/.test(v.status), `${tag}: the next day the meter starts again`);
+    check(v.on === 0 && !v.disabled && /0\/3/.test(v.status), `${tag}: the next day the meter starts again`);
     for (let i = 0; i < 3; i++) await tap(); v = await view();
     check(v.pulls === 2 && v.disabled, `${tag}: another three ads earn another pull`);
     check(!errors.length, `${tag}: no page errors${errors.length ? ' - ' + errors[0] : ''}`);
