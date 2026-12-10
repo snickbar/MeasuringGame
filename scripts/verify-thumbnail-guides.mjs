@@ -27,7 +27,7 @@ assert.equal(measurementGuideAxis(object('butterfly'),{width:113,height:100}),'v
 assert.equal(measurementGuideAxis(object('shark-tooth'),{width:100,height:100}),'vertical','Shark tooth length runs root to tip, even though the picture is as wide as it is tall');
 assert.equal(measurementGuideAxis(object('calculator-watch','height'),{width:40,height:90}),'vertical','Calculator watch is measured along the case, top to bottom');
 // Pictures that are about as wide as tall, but whose measuring sentence runs top to bottom (found in the December 10 arrow audit).
-for(const id of ['baseball-glove','winter-gloves','kids-meal-toy','octopus','mistletoe','sock','cheer-pom-pom'])assert.equal(measurementGuideAxis(object(id),{width:100,height:100}),'vertical',id+' is measured top to bottom');
+for(const id of ['baseball-glove','winter-gloves','kids-meal-toy','octopus','mistletoe','sock','cheer-pom-pom','black-widow-spider'])assert.equal(measurementGuideAxis(object(id),{width:100,height:100}),'vertical',id+' is measured top to bottom');
 const source=fs.readFileSync('index.html','utf8');
 const start=source.indexOf('  function hsFly('),end=source.indexOf('\n  function hsRenderInto',start);
 const callbacks=[],animations=[];let targetTop=500;

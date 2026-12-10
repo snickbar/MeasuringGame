@@ -52,11 +52,11 @@ Open interpretations (change if wrong): "25c machine" = quarter gumball machine;
 
 The mascot animals are all objects except a plain dog and a chameleon (checked December 9). Planned additions, art prompts on the "Animal Object Prompts" page. Sizes are first guesses; change if wrong. Worlds: dogs and cat with the Critters world, chameleon with Wild.
 
-- [ ] German shepherd (the generic dog) — 1100 mm nose to tail tip.
-- [ ] Toy Yorkie — 350 mm nose to tail tip.
-- [ ] Husky puppy — 450 mm nose to tail tip.
-- [ ] Calico munchkin cat — 180 mm height (a standing munchkin, short legs). There are already two cats: the domestic cat (750 mm) and the Halloween black cat (750 mm); this is the third and is the only one measured by height.
-- [ ] Chameleon — 400 mm nose to tail tip, veiled chameleon, tail gently curled.
+- [x] German shepherd (the generic dog) — 1100 mm nose to tail tip.
+- [x] Toy Yorkie — 350 mm nose to tail tip.
+- [x] Husky puppy — 450 mm nose to tail tip.
+- [x] Calico munchkin cat — 180 mm height (a standing munchkin, short legs). There are already two cats: the domestic cat (750 mm) and the Halloween black cat (750 mm); this is the third and is the only one measured by height.
+- [x] Chameleon — 400 mm nose to tail tip, veiled chameleon, tail gently curled.
 
 
 ## Batch 6 (December 10, 2026): six more objects
