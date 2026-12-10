@@ -47,3 +47,14 @@ Open interpretations (change if wrong): "25c machine" = quarter gumball machine;
 
 - [x] All 51 objects have artwork and are live (ids in `BATCH3_IMAGE_IDS`).
 - [x] Retro Rewind World art: Rec Room home screen, Roller Rink reveal backdrop and Worlds badges are in the game (checked November 30).
+
+## Batch 4 (December 9, 2026): animals to match the mascots
+
+The mascot animals are all objects except a plain dog and a chameleon (checked December 9). Planned additions, art prompts on the "Animal Object Prompts" page. Sizes are first guesses; change if wrong. Worlds: dogs and cat with the Critters world, chameleon with Wild.
+
+- [ ] German shepherd (the generic dog) — 1100 mm nose to tail tip.
+- [ ] Toy Yorkie — 350 mm nose to tail tip.
+- [ ] Husky puppy — 450 mm nose to tail tip.
+- [ ] Calico munchkin cat — 180 mm height (a standing munchkin, short legs). There are already two cats: the domestic cat (750 mm) and the Halloween black cat (750 mm); this is the third and is the only one measured by height.
+- [ ] Chameleon — 400 mm nose to tail tip, veiled chameleon, tail gently curled.
+
