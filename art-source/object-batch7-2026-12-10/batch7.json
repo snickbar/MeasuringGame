@@ -1,0 +1,87 @@
+{
+ "batch": "object-batch7-2026-12-10",
+ "note": "Art pending. Add each id to BATCH3_IMAGE_IDS in index.html when items/<id>.webp is installed. Already in the game and NOT duplicated (user asked December 10): VR headset (200 mm), ride on mower (the riding lawn mower, 1800 mm). Close cousin kept: potted houseplant (700 mm) next to the potted succulent (100 mm) and flower pot (250 mm).",
+ "objects": [
+  {
+   "id": "desktop-phone",
+   "name": "desktop phone",
+   "plural": "desktop phones",
+   "mm": 260,
+   "dimension": "width",
+   "worlds": [
+    "gadgets"
+   ],
+   "entry": "scoot",
+   "scenery": "tabletop",
+   "art": "a single modern office desktop phone, light-gray plastic base with a numeric keypad, a small display and a row of function buttons, the handset resting in its cradle, a short curly cord looping out at one side, seen from a slight angle above, no logos, no text"
+  },
+  {
+   "id": "scarf",
+   "name": "scarf",
+   "plural": "scarves",
+   "mm": 1500,
+   "dimension": "length",
+   "worlds": [
+    "bedroom"
+   ],
+   "entry": "only-slide",
+   "scenery": "living",
+   "art": "a single long knitted winter scarf laid out flat and straight in a wide horizontal shape, red and cream stripes with a chunky knit texture, small fringe tassels at both ends, seen from above"
+  },
+  {
+   "id": "potted-houseplant",
+   "name": "potted houseplant",
+   "plural": "potted houseplants",
+   "mm": 700,
+   "dimension": "height",
+   "worlds": [
+    "bedroom"
+   ],
+   "entry": "bounce",
+   "scenery": "living",
+   "art": "a single leafy potted houseplant standing upright, large glossy green split-leaf leaves on slender stems, in a round terracotta pot on a matching saucer"
+  },
+  {
+   "id": "swing-set",
+   "name": "swing set",
+   "plural": "swing sets",
+   "mm": 2400,
+   "dimension": "height",
+   "worlds": [
+    "toy-box",
+    "town"
+   ],
+   "entry": "walk",
+   "scenery": "grass",
+   "art": "a single classic backyard metal swing set seen from the front, blue A-frame legs at both ends joined by a top bar, two black seat swings hanging from chains, no ground"
+  },
+  {
+   "id": "playground-slide",
+   "name": "playground slide",
+   "plural": "playground slides",
+   "mm": 3000,
+   "dimension": "length",
+   "worlds": [
+    "toy-box",
+    "town"
+   ],
+   "entry": "walk",
+   "scenery": "grass",
+   "art": "a single freestanding playground slide in side view as a wide landscape shape, a red frame with a short ladder on the left, a small square platform with side rails, and a long gently sloping yellow slide running down to the right"
+  },
+  {
+   "id": "hopscotch-grid",
+   "name": "hopscotch grid",
+   "plural": "hopscotch grids",
+   "mm": 3500,
+   "dimension": "length",
+   "worlds": [
+    "toy-box",
+    "town"
+   ],
+   "entry": "only-slide",
+   "scenery": "town",
+   "art": "a single chalk hopscotch grid seen from straight above and laid out horizontally left to right, single squares and side-by-side pairs of squares ending in a half-circle box at the right end, drawn in pink, yellow and blue chalk on a long rounded light-gray pavement strip, no numbers or letters"
+  }
+ ]
+}

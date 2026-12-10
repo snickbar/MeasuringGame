@@ -73,3 +73,16 @@ Already in the game, so not added: wolf (1700 mm), kangaroo (1500 mm), hippopota
 - [ ] Groundhog — 600 mm nose to tail tip. Wild Animals, grass scene, waddles in.
 
 Also fixed the a/an rule: "a USB drive", "a unicycle", "a unicorn" (it used to say "an" before any vowel letter).
+
+## Batch 7 (December 10, 2026): six more objects
+
+Data: `art-source/object-batch7-2026-12-10/batch7.json`, set up the same way as batch 6 (art pending, prompts on the "Newest Object Prompts" page).
+
+Already in the game, so not added: VR headset (200 mm) and ride on mower (the riding lawn mower, 1800 mm). The potted houseplant (700 mm) is a bigger cousin of the potted succulent (100 mm) and flower pot (250 mm); kept.
+
+- [ ] Desktop phone — 260 mm width of the base. Tools & Gadgets, tabletop scene, scoots in.
+- [ ] Scarf — 1500 mm end to end, laid flat, fringe included. Home & Bedroom, living-room scene, glides in.
+- [ ] Potted houseplant — 700 mm pot bottom to tallest leaf. Home & Bedroom, living-room scene, bounces in.
+- [ ] Swing set — 2400 mm ground to top bar. Toys & Games and Around Town, grass scene, walks in.
+- [ ] Playground slide — 3000 mm back of ladder to end of slide (wide side view). Toys & Games and Around Town, grass scene, walks in.
+- [ ] Hopscotch grid — 3500 mm start line to far box (laid out horizontally). Toys & Games and Around Town, town scene, glides in.
