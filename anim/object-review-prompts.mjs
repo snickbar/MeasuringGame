@@ -3,7 +3,8 @@ const MEASUREMENT_TYPES = {"length":{"noun":"length","adjective":"long"},"height
   const MEASUREMENT_DEFINITE_IDS = new Set(`lincoln-tunnel santa-monica-pier statue-of-liberty grand-canyon mariana-trench eiffel-tower empire-state-building cn-tower burj-khalifa colosseum gateway-arch titanic golden-gate-bridge brooklyn-bridge space-needle great-pyramid washington-monument sydney-opera-house taj-mahal leaning-tower-of-pisa london-eye mona-lisa-painting louvre-pyramid the-white-house flatiron-building chrysler-building the-gherkin`.split(/\s+/));
   function articleFor(obj) {
     if (obj.properNoun) return "";
-    return /^[aeiou]/i.test(obj.name) ? "an" : "a";
+    // "a unicycle", "a unicorn", "a USB drive": these start with a vowel letter but a "you" sound.
+    return /^[aeiou]/i.test(obj.name) && !/^(uni|usb|use|usu)/i.test(obj.name) ? "an" : "a";
   }
 
   function measurementQuestionPrompt(unit, target) {

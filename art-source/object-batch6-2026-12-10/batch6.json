@@ -1,0 +1,86 @@
+{
+ "batch": "object-batch6-2026-12-10",
+ "note": "Art pending. Add each id to BATCH3_IMAGE_IDS in index.html when items/<id>.webp is installed. Already in the game and NOT duplicated (user asked December 10): wolf, kangaroo, hippopotamus, rhinoceros, tank (army tank, 9800 mm), tennis court. Close cousins kept as separate objects: cinder block (400 mm) next to house brick (215 mm).",
+ "objects": [
+  {
+   "id": "matchbox",
+   "name": "matchbox",
+   "plural": "matchboxes",
+   "mm": 53,
+   "dimension": "length",
+   "worlds": [
+    "gadgets"
+   ],
+   "entry": "scoot",
+   "scenery": "living",
+   "art": "a single closed cardboard matchbox slightly open at one end, plain cream label with a simple red striker strip along one side and a small stylized flame on the front, no brand name, no text"
+  },
+  {
+   "id": "bowling-lane",
+   "name": "bowling lane",
+   "plural": "bowling lanes",
+   "mm": 18288,
+   "dimension": "length",
+   "worlds": [
+    "toy-box"
+   ],
+   "entry": "only-slide",
+   "scenery": "stadium",
+   "art": "a single polished wooden bowling lane seen from a slight angle, long glossy light-wood boards with thin dark guide arrows, a gutter channel on each side, ten white pins standing in a triangle at the far end, no ball, no text"
+  },
+  {
+   "id": "thumbtack",
+   "name": "thumbtack",
+   "plural": "thumbtacks",
+   "mm": 12,
+   "dimension": "height",
+   "worlds": [
+    "gadgets",
+    "tiny"
+   ],
+   "entry": "tumble",
+   "scenery": "tabletop",
+   "art": "a single red plastic-headed thumbtack with a short shiny steel pin, standing upright with the pin pointing down, soft highlight on the round head"
+  },
+  {
+   "id": "usb-drive",
+   "name": "USB drive",
+   "plural": "USB drives",
+   "mm": 60,
+   "dimension": "length",
+   "worlds": [
+    "gadgets"
+   ],
+   "entry": "scoot",
+   "scenery": "library",
+   "art": "a single small USB flash drive with a rounded dark-blue plastic body, an exposed silver metal plug at one end, a small hole for a keychain loop at the other, no logos, no text"
+  },
+  {
+   "id": "cinder-block",
+   "name": "cinder block",
+   "plural": "cinder blocks",
+   "mm": 400,
+   "dimension": "length",
+   "worlds": [
+    "gadgets",
+    "town"
+   ],
+   "entry": "skid",
+   "scenery": "workshop",
+   "art": "a single gray concrete cinder block lying flat, rough speckled surface, two large rectangular hollow cores visible on top, slightly chipped corners"
+  },
+  {
+   "id": "groundhog",
+   "name": "groundhog",
+   "plural": "groundhogs",
+   "mm": 600,
+   "dimension": "length",
+   "worlds": [
+    "wild"
+   ],
+   "entry": "waddle",
+   "scenery": "grass",
+   "art": "a single plump groundhog standing on all fours in a side view, grizzled brown-and-tan fur, small rounded ears, short strong legs, short bushy dark-brown tail, friendly face, no background"
+  }
+ ]
+}

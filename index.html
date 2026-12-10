@@ -9897,7 +9897,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["pipe-organ","pipe organ","pipe organs",8000,"height","town",false],
     ["human-heart","human heart","human hearts",120,"length","wild",false],
     ["human-brain","human brain","human brains",167,"length","wild",false],
-    ["inflatable-lawn-snowman","inflatable lawn snowman","inflatable lawn snowmen",1800,"height","town",false],
+    ["inflatable-lawn-snowman","inflatable lawn snowman","inflatable lawn snowmen",1800,"height","town",false],    // Added December 10, 2026. Art pending, same rule as above.
+    ["matchbox","matchbox","matchboxes",53,"length","gadgets",false],
+    ["bowling-lane","bowling lane","bowling lanes",18288,"length","toy-box",false],
+    ["thumbtack","thumbtack","thumbtacks",12,"height","gadgets tiny",false],
+    ["usb-drive","USB drive","USB drives",60,"length","gadgets",false],
+    ["cinder-block","cinder block","cinder blocks",400,"length","gadgets town",false],
+    ["groundhog","groundhog","groundhogs",600,"length","wild",false],
   ];
   const BATCH3_IMAGE_IDS = new Set([
     "mine-cart",
@@ -11059,7 +11065,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // "Komodo dragon" or "Boeing 737", which does.
   function articleFor(obj) {
     if (obj.properNoun) return "";
-    return /^[aeiou]/i.test(obj.name) ? "an" : "a";
+    // "a unicycle", "a unicorn", "a USB drive": these start with a vowel letter but a "you" sound.
+    return /^[aeiou]/i.test(obj.name) && !/^(uni|usb|use|usu)/i.test(obj.name) ? "an" : "a";
   }
 
   // Normal questions pass one target. Mayhem twists pass a list of targets and {scale, mystery}: "…is the combined length of A and B, each at half size?"

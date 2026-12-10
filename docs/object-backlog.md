@@ -58,3 +58,18 @@ The mascot animals are all objects except a plain dog and a chameleon (checked D
 - [ ] Calico munchkin cat — 180 mm height (a standing munchkin, short legs). There are already two cats: the domestic cat (750 mm) and the Halloween black cat (750 mm); this is the third and is the only one measured by height.
 - [ ] Chameleon — 400 mm nose to tail tip, veiled chameleon, tail gently curled.
 
+
+## Batch 6 (December 10, 2026): six more objects
+
+Data: `art-source/object-batch6-2026-12-10/batch6.json`. In the game as `BATCH3_DEFS` rows in `index.html`; each joins once `items/<id>.webp` exists and its id is added to `BATCH3_IMAGE_IDS`. Art prompts are on the "More Object Prompts" page. Entrance styles are in `anim/stack-anim.js`, scenery in `anim/scenery-moves.mjs`, "measured from" lines in `anim/measure-details.mjs`.
+
+Already in the game, so not added: wolf (1700 mm), kangaroo (1500 mm), hippopotamus (3500 mm), rhinoceros (3700 mm), tank (the army tank, 9800 mm), tennis court (23770 mm). The cinder block (400 mm) is a close cousin of the house brick (215 mm) but a different object and size, so both stay.
+
+- [ ] Matchbox — 53 mm longest edge. Tools & Gadgets, living-room scene, scoots in.
+- [ ] Bowling lane — 18288 mm foul line to head pin (60 ft). Toys & Games, stadium scene, slides in.
+- [ ] Thumbtack — 12 mm from the flat of the head to the pin tip. Tools & Gadgets and Tiny Things, tabletop scene, tumbles in.
+- [ ] USB drive — 60 mm including the plug. Tools & Gadgets, library scene, scoots in.
+- [ ] Cinder block — 400 mm long edge. Tools & Gadgets and Around Town, workshop scene, skids in.
+- [ ] Groundhog — 600 mm nose to tail tip. Wild Animals, grass scene, waddles in.
+
+Also fixed the a/an rule: "a USB drive", "a unicycle", "a unicorn" (it used to say "an" before any vowel letter).
