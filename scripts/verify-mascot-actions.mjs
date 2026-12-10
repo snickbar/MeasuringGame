@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
+import {antAction,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
+import {ROBOT_REACTIONS,robotAction} from '../anim/robot-action-timing.mjs';
+import {pickRobotReaction,robotStillFrame} from '../anim/quick-robot.mjs';
+import {webpSize} from './verify-home-art-sizes.mjs';
+
+for(const mood of ['win','soso','lose'])for(const random of [0,.99]){
+ const key=`v4:${mood}:${random}`,selected=pickMascotReaction('ant',mood,key,()=>random);
+ const steps=antAction(selected),duration=steps.reduce((n,[,ms])=>n+ms,0);
+ assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],0);
+ assert.equal(new Set(steps.map(([f])=>f)).size,6,'Neutral, four drawn bridges, target');
+ assert.equal(mascotFrame('ant',mood,-1,key),0);
+ assert.equal(mascotFrame('ant',mood,0,key,true),selected);
+ assert.equal(mascotFrame('ant',mood,duration+50,key),0,'Quiet rest between gestures');
+ for(let t=0;t<duration;t+=20)assert.equal(mascotFrame('ant',mood,t,key),timelineFrame(steps,t));
+ assert.deepEqual(antReturn(selected).at(-1),0,'Every interrupt can settle back to neutral');
+ if(selected===2)assert(steps.find(([f])=>f===2)[1]<=120,'No frozen airborne ant');
+}
+for(let frame=7;frame<=30;frame++){
+ const route=antReturn(frame);assert.equal(route[0],frame);assert.equal(route.at(-1),0);
+ assert(route.every((f,i)=>i===0||f===0||f===route[i-1]-1),'Interrupt cannot skip through unrelated poses');
+}
+assert.equal(mascotFrame('ant','idle',2450),31,'Drawn waiting blink');
+assert.equal(mascotFrame('ant','idle',2450,'',true),0);
+for(const [id,selected]of [['cats',3],['dogs',3],['rooster',4]]){
+ let apex=0;for(let t=0;t<3000;t+=10)if(familiarActionFrame(id,MASCOT_POSES[id],selected,'win',t)===selected)apex+=10;
+ assert(apex<=120,id+' lands without hanging in midair');
+}
+const pig=[0,300,450,600,800,1000,3000,9000].map(t=>familiarActionFrame('pig',MASCOT_POSES.pig,3,'win',t));
+assert(pig.every((f,i)=>i===0||f>=pig[i-1]),'Chip toss only progresses forwards');
+assert.equal(pig.at(-1),25,'Released chips stay gone');
+for(const [tier,choices]of Object.entries(ROBOT_REACTIONS))for(const [id,n]of choices){
+ const steps=robotAction(id);assert.equal(n,32);assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],0);
+ assert(steps.reduce((n,[,ms])=>n+ms,0)>1000,'Reaction has time to read and settle');
+ assert(steps.some(([f])=>f===robotStillFrame(id)));
+ assert.notEqual(pickRobotReaction(tier,id,()=>0)[0],id,'Do not repeat previous reaction');
+ assert(!/spring|sink/.test(id),'No body stretching or shrinking reactions');
+}
+for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-react-v4.webp',7680,255],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
+for(const r of JSON.parse(fs.readFileSync('art-source/mascot-reactions-v4/registration.json'))){
+ assert.equal(new Set(r.registration.map(f=>f.scale)).size,1,'One fixed scale for all '+r.animal+' poses');
+ const planted=r.registration.filter(f=>r.animal!=='ant'||![2,13,14].includes(f.frame));
+ assert.equal(new Set(planted.map(f=>f.baseline)).size,1,r.animal+' planted feet remain at one height');
+ assert(r.bytes<600*1024,r.animal+' atlas stays compact');
+}
+assert(mascotMarkup('ant','win').includes('ant-motion-v4.webp'));
+assert(mascotMarkup('pig','win').includes('pig-motion-v4.webp'));
+console.log('Mascot actions v4: coherent paths, short jumps, stable scale/feet, interruptions, blinking, one-way chips, compact atlases and reduced motion passed.');
