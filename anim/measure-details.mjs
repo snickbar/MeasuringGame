@@ -137,6 +137,8 @@ export const MEASURE_DETAILS = {"dreamcatcher":["Measured straight across the ci
 "checkers-piece":["Measured straight across, from edge to edge."],
 "cheerio":["Measured straight across, from edge to edge."],
 "cheese-wedge":["Measured from one end to the other, along the longest side."],
+"cheer-pom-pom":["Measured from the top of the streamers to the bottom of the handle."],
+"shark-tooth":["Measured from the root to the sharp tip.",["✓ Includes the root"]],
 "cheese-wheel":["Measured straight across the top, edge to edge."],
 "cheesesteak":["Measured from one end to the other, along the longest side."],
 "cheetah":["Measured from the nose to the tip of the tail."],
