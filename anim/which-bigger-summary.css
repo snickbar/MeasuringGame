@@ -5,9 +5,9 @@
 /* Right answer: crouch, spring up past standing height, settle, then breathe. The shadow beneath tightens and loosens with it. */
 @keyframes wbElPop{
   0%,31%,100%{transform:none}
-  6%{transform:scale(1.04,.89)}
-  15%{transform:translateY(-7px) scale(.96,1.08)}
-  23%{transform:scale(1.02,.98)}
+  6%{transform:translateY(2px) rotate(-1deg)}
+  15%{transform:translateY(-7px) rotate(1deg)}
+  23%{transform:translateY(1px)}
 }
 .wb-result-mascot.celebrate::after{content:'';position:absolute;left:14px;bottom:2px;width:112px;height:10px;border-radius:50%;background:radial-gradient(ellipse,#5b3d1e38,transparent 70%);z-index:-1;animation:wbElShadow 5s ease-in-out .55s infinite}
 @keyframes wbElShadow{0%,31%,100%{transform:scale(1);opacity:.8}6%{transform:scale(1.1);opacity:.9}15%{transform:scale(.72);opacity:.45}23%{transform:scale(1.04);opacity:.9}}
@@ -232,7 +232,7 @@ html[data-motion=reduce] .sv-earn-shield,html[data-motion=reduce] .sv-earn-shiel
 #wb-mascots .wb-drawn-w[data-wb-animal=mouse]{width:calc(100px*var(--wbm,1));height:calc(124px*var(--wbm,1))}
 #wb-mascots .wb-drawn-rig{display:block;position:relative;width:100%;height:100%;transform-origin:50% 100%;animation:wbDrawnBreathe 3.8s ease-in-out infinite}
 #wb-mascots .wb-drawn-rig.mouse{animation-duration:3.3s;animation-delay:-1.2s}
-#wb-mascots .wb-drawn{display:block;position:absolute;left:50%;bottom:calc(-5px*var(--wbm,1));width:calc(176px*var(--wbm,1));height:calc(176px*var(--wbm,1));transform-origin:50% calc(100% - 5px*var(--wbm,1));transform:translateX(-50%) scale(var(--wb-art-scale,1));background-repeat:no-repeat}
+#wb-mascots .wb-drawn{display:block;position:absolute;left:50%;bottom:calc(-5px*var(--wbm,1));width:calc(176px*var(--wbm,1));height:calc(176px*var(--wbm,1));transform-origin:50% calc(100% - 5px*var(--wbm,1));transform:translateX(-50%);background-repeat:no-repeat}
 .wb-mascots[data-pick=l]{--lean:-2deg}
 .wb-mascots[data-pick=r]{--lean:2deg}
 @keyframes wbDrawnBreathe{0%,100%{transform:rotate(calc(var(--lean) - .35deg))}50%{transform:rotate(calc(var(--lean) + .35deg))}}
@@ -264,9 +264,9 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 }
 @keyframes wbVerdictBounce{
   0%,49%,100%{transform:none}
-  7%,26%{transform:scale(1.04,.92)}
-  16%{transform:translateY(-12px) scale(.96,1.04)}
-  37%{transform:translateY(-8px) scale(.98,1.025)}
+  7%,26%{transform:translateY(2px) rotate(-1deg)}
+  16%{transform:translateY(-12px) rotate(1deg)}
+  37%{transform:translateY(-8px)}
 }
 @keyframes wbTrunkCheer{
   0%,49%,100%{transform:rotate(30deg)}
@@ -277,8 +277,8 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
   0%,9%,37%,100%{transform:none}15%,27%{transform:rotate(-6deg)}21%,32%{transform:rotate(5deg)}
 }
 @keyframes wbVerdictHop{
-  0%,8%,48%,100%{transform:none}14%,38%{transform:translateY(2px) scale(1.05,.94)}
-  25%{transform:translateY(-11px) scale(.96,1.03)}
+  0%,8%,48%,100%{transform:none}14%,38%{transform:translateY(2px)}
+  25%{transform:translateY(-11px)}
 }
 
 /* Survival HUD: a Correct count sits between Accuracy and the coin box, so the row is a little tighter. */
