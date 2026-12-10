@@ -1,6 +1,7 @@
 // Hand-drawn poses from the approved mascot expansion. No wallet/gameplay writes.
 import {refinedMascotFrame} from './refined-mascot-timing.mjs';
 import {antFrame, antReturn, familiarActionFrame, timelineFrame} from './mascot-action-timing.mjs';
+import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
   bluffrefined:{count:11,idle:[0],win:[1],soso:[2],lose:[3]},
   monthlyrefined:{count:25,idle:[0],pleased:[3],deflated:[6],puzzled:[7],cheer:[8],win:[8],soso:[7],lose:[6]},
@@ -13,16 +14,17 @@ export const MASCOT_POSES = {
   survival:{count:13,idle:[0,1,2,3,4],win:[5,6,7],soso:[8,9],lose:[10,11,12]},
   bigger:{count:8,idle:[0,1],win:[2,3,4],soso:[0,1],lose:[5,6,7]},
   worlds:{count:6,idle:[0,1],win:[2,3],soso:[4,1],lose:[5]},
-  teamworlds:{count:8,idle:[0,1],win:[2,3],soso:[4,5],lose:[6,7]},
-  hlbird:{count:6,idle:[0,1],win:[2,3],soso:[1],lose:[4,5]}, // so-so was [0,1]; 0 is the resting picture, so half the time nothing moved
-  hlshark:{count:6,idle:[0,1],win:[2,3],soso:[1],lose:[4,5]}, // so-so was [0,1]; 0 is the resting picture, so half the time nothing moved
+  teamworlds:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
+  hlbird:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
+  hlshark:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   pig:{count:6,idle:[1,2],win:[0,3],soso:[1,2],lose:[5]}, // drawing 4 (upside-down slip) is not used
 };
-// The recent expansion has two drawn connecting frames for every target pose.
+// Legacy banks have two drawn connecting frames per target; the registered
+// v4/v5 banks have explicit frame counts and four connecting drawings.
 // Older Survival/Which Is Bigger rigs are intentionally outside this atlas.
 const MOTION_MASCOTS = new Set(['ant','cats','dogs','rooster','squirrel','raccoon','worlds','teamworlds','pig','hlbird','hlshark']);
-const stripCount = id => id==='ant'?32:id==='pig'?26:MASCOT_POSES[id].count * (MOTION_MASCOTS.has(id) ? 3 : 1);
-const asset = id => new URL(`../icons/mascot-poses/${id}${['ant','pig'].includes(id)?'-motion-v4':MOTION_MASCOTS.has(id)?'-motion':''}.webp`, import.meta.url).href;
+const stripCount = id => REMAINING_MASCOTS.has(id)?REMAINING_FRAME_COUNT:id==='ant'?32:id==='pig'?26:MASCOT_POSES[id].count * (MOTION_MASCOTS.has(id) ? 3 : 1);
+const asset = id => new URL(`../icons/mascot-poses/${id}${REMAINING_MASCOTS.has(id)?'-motion-v5':['ant','pig'].includes(id)?'-motion-v4':MOTION_MASCOTS.has(id)?'-motion':''}.webp`, import.meta.url).href;
 let podiumArtReady;
 export function preloadPodiumMascots(){
   if(typeof Image==='undefined')return Promise.resolve();
@@ -51,6 +53,8 @@ export function mascotFrame(id,mood,age,key='',still=false) {
   if(refined!==null)return refined;
   const selected=pickMascotReaction(id,mood,key);
   if(id==='ant')return antFrame(selected,mood,age,still);
+  const remaining=remainingMascotFrame(id,selected,mood,age,still);
+  if(remaining!==null)return remaining;
   // The fox's balloon never deflates and refills: a lost round shows his worried face with the balloon still full (frame 16, then a half sag, frame 17, that stays).
   const sad=id==='worlds'&&selected===5?17:null;
   if(still)return mood==='idle'?spec.idle[0]:sad??selected;
@@ -102,7 +106,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     for(const el of live){const signature=[el.dataset.mascotId,el.dataset.mascotMood,el.dataset.mascotKey].join(':');if(states.get(el)?.signature===signature)continue;
       if(!starts.has(signature)){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
-      const returning=id==='ant'&&previous?.id===id?antReturn(previous.frame):[];
+      const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):[];
       states.set(el,{signature,id,start:starts.get(signature)+(returning.length*65),frame:previous?.frame??-1,returning,returnStart:performance.now()});
     }
     if(!timer&&states.size)tick();
