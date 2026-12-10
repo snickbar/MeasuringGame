@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');
+const {runFixture}=require('./browser-fixture.cjs');
+const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/anim/mascot-poses.css"><link rel="stylesheet" href="/anim/quick-robot.css"><style>body{margin:0;background:#fff8ed;color:#402617;font:18px system-ui}#sprites{display:flex;flex-wrap:wrap;padding:10px;gap:8px}.sample{width:100px;height:100px;border:1px solid #d8c3a0;border-radius:15px}#hud{position:relative;height:250px}#card{position:absolute;top:160px;right:25px;width:150px;height:80px;border:2px solid #d8c3a0;border-radius:14px}</style><h3>Mascot reactions v4</h3><div id="sprites"></div><div id="hud"><div id="card">Player card</div></div><script type="module">
+import {mascotMarkup,configureMascot,installMascotPoses,pickMascotReaction} from '/anim/mascot-poses.mjs';
+import {createQuickRobot} from '/anim/quick-robot.mjs';
+let reduce=false;
+const rows=[['ant','win'],['cats','win'],['dogs','win'],['rooster','win'],['pig','win']];
+for(const [id,mood]of rows){const p=document.createElement('div');p.className='sample';p.dataset.sample=id;pickMascotReaction(id,mood,'browser:'+id,()=>id==='ant'||id==='rooster'||id==='pig'?.99:0);p.innerHTML=mascotMarkup(id,mood,{key:'browser:'+id});document.getElementById('sprites').append(p);}
+installMascotPoses({reducedMotion:()=>reduce});
+const robot=createQuickRobot({hud:document.getElementById('hud'),cardFor:()=>document.getElementById('card'),reduceMotion:()=>reduce});
+window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySelector('[data-mascot-id=ant]');configureMascot(el,'ant','lose',{key:'interrupt'});},decode:async()=>{
+ const all=[];
+ for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/quick-robot-react-v4.webp',32,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
+  const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*n||img.naturalHeight!==h)throw Error('Wrong atlas canvas');
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
+  for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,i*w,0,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,opaque=0,edge=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40)flag++;}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);all.push({src,frame:i,flag});}
+ }
+ return all;
+},watch:()=>{window.trace=[];const sp=document.querySelector('.qr-sprite'),el=document.querySelector('.qr-robot');const observer=new MutationObserver(()=>trace.push({at:performance.now(),reaction:el.dataset.reaction,pose:Number(sp.dataset.pose)}));observer.observe(el,{subtree:true,attributes:true,attributeFilter:['data-reaction','data-pose']});return true;}};
+</script>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',limitMs:120000,check:async({width,evaluate,screenshot})=>{
+ for(let i=0;i<150&&!await evaluate('!!window.audit');i++)await wait(30);
+ const frames=await evaluate('audit.decode()');assert.equal(frames.length,90,'Every active atlas cell decodes');
+ const before=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
+ await evaluate('audit.interrupt()');await wait(85);
+ const interrupted=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
+ assert(Number.isInteger(before)&&Number.isInteger(interrupted));
+ await evaluate("audit.robot.stand('queue');audit.watch();audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],1)");
+ await wait(550);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],2)");
+ await wait(180);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],3)");
+ await wait(2700);
+ const trace=await evaluate('window.trace'),reactions=[...new Set(trace.map(t=>t.reaction).filter(t=>!t.includes('idle')))];
+ assert(reactions[0].startsWith('lose-'));assert(reactions.at(-1).startsWith('win-'));
+ assert(!reactions.some(r=>r.startsWith('soso-')),'Latest pending answer supersedes obsolete queued one');
+ const first=trace.filter(t=>t.reaction===reactions[0]);assert(first.some(t=>t.pose>=7),'Uses connecting drawings');assert.equal(first.at(-1).pose,0,'First reaction settles before another begins');
+ assert.equal(await evaluate("Number(document.querySelector('.qr-sprite').dataset.pose)"),0,'No fast repeating reaction loop');
+ const r=await evaluate("document.querySelector('.qr-robot').getBoundingClientRect().toJSON()");assert(r.x>=0&&r.right<=width,'Robot stays in view');
+ await screenshot('reactions-'+width+'.png');
+ await evaluate("audit.reduce(true);audit.robot.hide();audit.robot.react('still',10)");await wait(450);
+ const still=await evaluate("document.querySelector('.qr-sprite').dataset.pose");assert([5,6].includes(Number(still)));await wait(250);assert.equal(await evaluate("document.querySelector('.qr-sprite').dataset.pose"),still,'Reduced motion holds outcome');
+ await evaluate('audit.robot.hide()');
+ console.log('Mascot actions v4 at '+width+'px: all 90 cells visible, ant flag in all 32 frames, queued complete robot gestures, no loop snaps, fitting placement and reduced motion passed');
+}}).catch(e=>{console.error(e);process.exitCode=1});

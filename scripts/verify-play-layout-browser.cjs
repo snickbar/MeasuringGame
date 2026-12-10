@@ -131,7 +131,7 @@ window.__layoutRobotIdle=async()=>{quickRobot.hide();quickRobot.stand('idle:'+Ma
 window.__layoutRobot=async acc=>{quickRobot.hide();const key='test:'+Math.random();quickRobot.stand(key);await robotWait(700);
  const idle=robotSnap();quickRobot.react(key,acc);await robotWait(1500);
  const out=robotSnap(),seen=new Set();for(let i=0;i<5;i++){seen.add(robotSnap().pos);await robotWait(FRAME_PROBE_MS);}
- return {...out,idle,positionsSeen:seen.size};};
+ return {...out,idle,positionsSeen:seen.size,settled:Number(document.querySelector('.qr-sprite').dataset.pose)===0};};
 // With many players the score column scrolls: he must keep standing on his card (not vanish) while it scrolls up under the board.
 window.__layoutRobotScroll=async()=>{quickRobot.hide();quickRobot.stand('scroll:'+Math.random());await robotWait(500);
  const col=scoreColEl;if(col.scrollHeight<=col.clientHeight+20)return {scrollable:false};
@@ -316,7 +316,7 @@ for(const m of ['quick:many','teamvteam:many','party']){await evaluate('window._
       if(!board&&n===4){const robot=await evaluate('window.__layoutRobot(80)'),why='Quick robot '+width+'x'+height+': ';
        if(!robot||!robot.idle||!robot.idle.visible||!robot.idle.on||robot.idle.off||robot.idle.reacting||!/^idle/.test(robot.idle.reaction||''))throw Error(why+'he must wait in his standing pose while the papers are revealed: '+JSON.stringify(robot&&robot.idle));
        if(!robot.visible||!robot.on||robot.off||!robot.image||!robot.reacting)throw Error(why+'he is not reacting on your card: '+JSON.stringify(robot));
-       if(robot.positionsSeen<2)throw Error(why+'his animation must loop, but the frame never changed: '+JSON.stringify(robot));
+       if(!robot.settled)throw Error(why+'his drawn reaction must finish and settle instead of looping: '+JSON.stringify(robot));
        if(!robot.card||Math.abs(robot.rect.b-robot.card.t)>10)throw Error(why+'he must stand on top of your Player card: '+JSON.stringify(robot));
        if(robot.rect.l<robot.hud.l-1||robot.rect.r>robot.hud.r+1)throw Error(why+'he runs off the side of the game screen: '+JSON.stringify(robot));
        if(robot.rect.t>robot.boardBottom-10)throw Error(why+'he should overlap the question board a little: '+JSON.stringify(robot));

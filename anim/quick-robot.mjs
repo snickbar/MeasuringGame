@@ -1,14 +1,6 @@
-// Quick Game robot: stands on YOUR Player card in the score column for the whole round result.
-//  - He slides in from the right and waits in a happy standing pose with a tiny sway while the papers are revealed (stand()).
-//  - When YOUR paper is revealed he plays his reaction to YOUR accuracy on a loop (react()).
-// Three tiers (win 60%+, so-so 40-59%, lose under 40%), three animations each. The pick is random but never the one he
-// played last time. Each animation is one strip image (frames side by side); the frames are stepped from here (not by an
-// endless CSS animation) and the sheet is shown through quick-robot.css.
-const REACTIONS = {
-  win: [["win-jump", 7], ["win-confetti", 8], ["win-dance", 8]],
-  soso: [["soso-shrug", 5], ["soso-scratch", 7], ["soso-meh", 5]],
-  lose: [["lose-slump", 7], ["lose-spring", 7], ["lose-sink", 5]],
-};
+// The robot comments on each revealed paper. Reactions finish at rest before
+// the latest pending response starts; he never snaps between two body poses.
+import {ROBOT_REACTIONS as REACTIONS, ROBOT_TARGETS, robotAction} from './robot-action-timing.mjs';
 const IDLE = ["idle", 1]; // him standing with a small smile, fists on his hips (the still pose, used for reduced motion)
 // While he waits he plays a quiet story from one registered 20-frame sheet, then starts over.
 // [pose, how long it is held in ms]. Poses: 0 rest, 1 glance left, 2 glance right, 3 blink, 4 whistle lift, 5 whistle polish, 6 antenna left,
@@ -24,10 +16,8 @@ export const IDLE_STORY = [
   [3,160],[0,1600],
 ];
 const IDLE_SHEET = ["idle-sheet", 20];
-const FRAME_MS = 125;
-// The last drawn cells return towards rest. Reduced motion holds the outcome itself.
-export const robotStillFrame = frames => frames === 5 ? 3 : frames === 7 ? 4 : 6;
-const ART = (id) => id === "idle-sheet" ? "anim/mode-mascots/quick-robot-idle-v2.webp" : `anim/mode-mascots/quick-robot-react-${id}.webp`;
+export const robotStillFrame = id => ROBOT_TARGETS[id] || 0;
+const ART = (id) => id === 'idle-sheet' ? 'anim/mode-mascots/quick-robot-idle-v2.webp' : id==='idle'?'anim/mode-mascots/quick-robot-react-idle.webp':'anim/mode-mascots/quick-robot-react-v4.webp';
 
 // What the robot says about YOUR guess on the round summary (Quick is a single-player game), by accuracy.
 export const ROBOT_SAYINGS = [
@@ -61,6 +51,7 @@ export function pickRobotReaction(tier, last, random = Math.random) {
 // cardFor(): the TOP score card element (or null). reduceMotion(): true when animation should be skipped.
 export function createQuickRobot({ hud, cardFor, reduceMotion = () => false }) {
   let el = null, sprite = null, sayEl = null, sayKey = null, raf = 0, standKey = null, reactKey = null, last = null, stepTimer = 0, idleTimer = 0, reactTimer = 0, held = false, seen = 0;
+  let playing=false,pending=null;
 
   function build() {
     el = document.createElement("div");
@@ -69,16 +60,18 @@ export function createQuickRobot({ hud, cardFor, reduceMotion = () => false }) {
     el.innerHTML = '<div class="qr-pop"><i class="qr-sprite"></i></div>';
     sprite = el.querySelector(".qr-sprite");
     hud.appendChild(el);
+    // Fetch the shared reaction bank while his entrance/idle is playing.
+    const art=new Image();art.src=ART('win-cheer');void art.decode().catch(()=>{});
   }
 
-  function setFrame(i, frames) { sprite.style.backgroundPosition = frames > 1 ? `${(i / (frames - 1)) * 100}% 0` : "0 0"; }
+  function setFrame(i, frames) { sprite.style.backgroundPosition = frames > 1 ? `${(i / (frames - 1)) * 100}% 0` : "0 0"; sprite.dataset.pose=String(i); }
   function setStrip(id, frames) {
     sprite.style.setProperty("--n", String(frames));
     sprite.style.backgroundImage = `url(${ART(id)})`;
     el.dataset.reaction = id;
     setFrame(0, frames);
   }
-  function stopFrames() { clearInterval(stepTimer); clearTimeout(idleTimer); stepTimer = idleTimer = 0; }
+  function stopFrames() { clearTimeout(stepTimer); clearTimeout(idleTimer); stepTimer = idleTimer = 0; playing=false; }
   // the waiting story: step through IDLE_STORY until his reaction starts (or he is hidden)
   function playIdle(key) {
     let i = 0;
@@ -116,7 +109,7 @@ export function createQuickRobot({ hud, cardFor, reduceMotion = () => false }) {
 
   function hide() {
     clearTimeout(reactTimer); stopFrames();
-    standKey = reactKey = null; held = false; seen = 0;
+    standKey = reactKey = null; held = false; seen = 0; pending=null;
     cancelAnimationFrame(raf); raf = 0;
     if (el) { el.classList.remove("on", "reacting"); el.classList.add("off"); }
     say(null);
@@ -154,19 +147,37 @@ export function createQuickRobot({ hud, cardFor, reduceMotion = () => false }) {
     if (!held && el && standKey !== null && !el.classList.contains("on")) { void el.offsetWidth; el.classList.add("on"); }
   }
 
-  // Play one reaction of `tier` (looping) after a short beat; a newer one replaces it. `guard` says whether it is still wanted when the beat is over.
+  function perform(tier,wanted) {
+    if(!wanted())return;
+    const [id,frames]=pickRobotReaction(tier,last);
+    last=id;stopFrames();setStrip(id,frames);el.classList.add('reacting');
+    if(reduceMotion()){setFrame(robotStillFrame(id),frames);return;}
+    playing=true;
+    const steps=robotAction(id),key=standKey;
+    let i=0;
+    const next=()=>{
+      if(standKey!==key)return;
+      if(reduceMotion()){setFrame(robotStillFrame(id),frames);playing=false;return;}
+      if(i<steps.length){const [frame,ms]=steps[i++];setFrame(frame,frames);stepTimer=setTimeout(next,ms);return;}
+      playing=false;
+      const queued=pending;pending=null;
+      if(queued?.wanted()){perform(queued.tier,queued.wanted);return;}
+      // Remain in this bank's neutral pose, with occasional drawn blinking.
+      // No loop reset from a sad compressed body to a tall happy one.
+      const blink=()=>{if(standKey!==key||playing)return;setFrame(31,32);idleTimer=setTimeout(()=>{if(standKey!==key||playing)return;setFrame(0,32);idleTimer=setTimeout(blink,2600);},150);};
+      idleTimer=setTimeout(blink,1800);
+    };
+    next();
+  }
+
+  // A short beat follows the paper flip. While an action is playing, retain
+  // only the latest requested response and finish the current landing/settle.
   function playTier(tier, wanted) {
     clearTimeout(reactTimer);
     reactTimer = setTimeout(() => { // once the paper has finished flipping
       if (!wanted()) return;
-      const [id, frames] = pickRobotReaction(tier, last);
-      last = id;
-      stopFrames();
-      setStrip(id, frames);
-      el.classList.add("reacting");
-      if (reduceMotion()) { setFrame(robotStillFrame(frames), frames); return; }
-      let i = 0;
-      stepTimer = setInterval(() => { i = (i + 1) % frames; setFrame(i, frames); }, FRAME_MS);
+      if(playing){pending={tier,wanted};return;}
+      perform(tier,wanted);
     }, 300);
   }
 
