@@ -34,4 +34,12 @@ for(const reviewed of audit.objects){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
  if(!['bald-eagle','wooden-block'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
 }
+// Every object, including ones still waiting for art, needs its own measuring sentence (no generic "longest side" fallback).
+{
+ const vm=await import('node:vm');
+ const index=fs.readFileSync('index.html','utf8');
+ const pending=vm.runInNewContext(index.match(/const BATCH3_DEFS = (\[[\s\S]*?\n  \]);/)[1]).map(d=>d[0]);
+ const missing=[...new Set([...objects.map(o=>o.id),...pending])].filter(id=>!MEASURE_DETAILS[id]||!String(MEASURE_DETAILS[id][0]||'').startsWith('Measured'));
+ assert.deepEqual(missing,[],'Objects with no measuring sentence: '+missing.join(', '));
+}
 console.log('PASS all 902 audited entries; 16 reviewed cutouts, preserved originals, coherent eagle wingspan, corrected measurement wording/axes and latest-art grouping.');
