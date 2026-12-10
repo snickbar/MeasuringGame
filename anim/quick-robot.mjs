@@ -10,7 +10,7 @@ export const IDLE_STORY = [
 ];
 const IDLE_SHEET = ["idle-sheet", ROBOT_FRAME_COUNT];
 export const robotStillFrame = id => ROBOT_TARGETS[id] || 0;
-const ART = () => 'anim/mode-mascots/quick-robot-react-v6.webp';
+const ART = () => 'anim/mode-mascots/quick-robot-react-v7.webp';
 
 // What the robot says about YOUR guess on the round summary (Quick is a single-player game), by accuracy.
 export const ROBOT_SAYINGS = [

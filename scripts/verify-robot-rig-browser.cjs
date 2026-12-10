@@ -4,7 +4,7 @@ const {runFixture}=require('./browser-fixture.cjs');
 const report=JSON.parse(fs.readFileSync('art-source/robot-dance-v6/registration.json'));
 const html=`<!doctype html><script>
 window.checkRobot=async()=>{
- const atlas=new Image();atlas.src='/anim/mode-mascots/quick-robot-react-v6.webp';await atlas.decode();
+ const atlas=new Image();atlas.src='/anim/mode-mascots/quick-robot-react-v7.webp';await atlas.decode();
  const canvas=document.createElement('canvas');canvas.width=240;canvas.height=255;const ctx=canvas.getContext('2d',{willReadFrequently:true});
  const regions=${JSON.stringify(report.regions)},baseline=[];
  for(let i=0;i<64;i++){
@@ -26,5 +26,5 @@ runFixture({html,widths:[390],out:'output/robot-rig-v6',check:async({evaluate})=
  assert(await evaluate('checkRobot()'));
  const css=fs.readFileSync('anim/party-finale.css','utf8');
  assert(!/@keyframes pdRobotJump\s*\{[\s\S]*?(?=@keyframes)/.exec(css)[0].includes('scale('),'Rigid podium body cannot squash');
- console.log('Robot v6: decoded helmet/torso/feet identical in all 64 frames; podium assets match atlas; no podium body scaling.');
+ console.log('Robot v7: decoded helmet/torso/feet identical in all 64 frames; podium assets match atlas; no podium body scaling.');
 }}).catch(e=>{console.error(e);process.exitCode=1});

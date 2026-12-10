@@ -10,7 +10,7 @@ installMascotPoses({reducedMotion:()=>reduce});
 const robot=createQuickRobot({hud:document.getElementById('hud'),cardFor:()=>document.getElementById('card'),reduceMotion:()=>reduce});
 window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySelector('[data-mascot-id=ant]');configureMascot(el,'ant','lose',{key:'interrupt'});},decode:async()=>{
  const all=[];
- for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/quick-robot-react-v6.webp',64,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
+ for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/quick-robot-react-v7.webp',64,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
   const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*n||img.naturalHeight!==h)throw Error('Wrong atlas canvas');
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
   for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,i*w,0,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,opaque=0,edge=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40)flag++;}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);all.push({src,frame:i,flag});}

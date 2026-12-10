@@ -12,6 +12,7 @@ const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
 const RETIRED_MASCOT_ART=new Set(['anim/mode-mascots/quick-robot-idle-sheet.webp',...['elephant','mouse'].map(a=>`icons/mascot-poses/wb-${a}-choice-v2.webp`),
  'icons/mascot-poses/ant-motion.webp','icons/mascot-poses/pig-motion.webp',
  'anim/mode-mascots/quick-robot-idle-v2.webp','anim/mode-mascots/quick-robot-react-idle.webp','anim/mode-mascots/quick-robot-react-v4.webp',
+ 'anim/mode-mascots/quick-robot-react-v6.webp',
  ...['teamworlds','hlbird','hlshark'].map(id=>`icons/mascot-poses/${id}-motion.webp`),
  ...['win-jump','win-confetti','win-dance','soso-shrug','soso-scratch','soso-meh','lose-slump','lose-spring','lose-sink'].map(id=>`anim/mode-mascots/quick-robot-react-${id}.webp`)]);
 // Superseded pose banks stay in source; only the active drawings ship.
