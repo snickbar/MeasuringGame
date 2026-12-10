@@ -24361,7 +24361,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // The audio lifecycle cancels every playing sound when the visible screen changes, and Classic Party starts its reels while the game screen
   // is still switching in. So the sounds are (re)started from the landing times, and started again if they are cut short before they finish.
   function launchReelSounds(plan) {
-    if (plan.over || !audioLifecycle.canPlay() || !localSoundEnabled) return;
+    if (plan.over || !localSoundEnabled) return;
+    if (!audioLifecycle.canPlay()) {
+      // canPlay is also false inside a delayed callback that was scheduled on an earlier screen (setTimeout is wrapped by the audio lifecycle).
+      // The host's first question is drawn from the countdown's timer, so with the real database (it answers a local write at once, inside that
+      // callback) the first question's reels found the door shut and never tried again. Look again from a plain timer, which is never stale.
+      if (plan.waits++ < 25) window.setTimeout(() => { if (!plan.over && reelSounds?.plan === plan) launchReelSounds(plan); }, 150);
+      return;
+    }
     try {
       animAudioInit();
       if (!animAudio) return;
