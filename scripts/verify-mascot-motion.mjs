@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { MASCOT_POSES, mascotFrame, pickMascotReaction, mascotMarkup } from '../anim/mascot-poses.mjs';
 
 // The action-specific v4 timelines have separate behavioral tests.
-const ids=['squirrel','raccoon','worlds','teamworlds','hlbird','hlshark'];
+const ids=['squirrel','raccoon','worlds'];
 for(const id of ids)for(const mood of ['idle','win','soso','lose']) {
   const spec=MASCOT_POSES[id],key=`verify:${id}:${mood}`;
   const selected=pickMascotReaction(id,mood,key,()=>.4),rest=spec.idle[0];

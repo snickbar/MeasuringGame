@@ -131,6 +131,7 @@ window.__layoutRobotIdle=async()=>{quickRobot.hide();quickRobot.stand('idle:'+Ma
 window.__layoutRobot=async acc=>{quickRobot.hide();const key='test:'+Math.random();quickRobot.stand(key);await robotWait(700);
  const idle=robotSnap();quickRobot.react(key,acc);await robotWait(1500);
  const out=robotSnap(),seen=new Set();for(let i=0;i<5;i++){seen.add(robotSnap().pos);await robotWait(FRAME_PROBE_MS);}
+ await robotWait(1000); // The winner's longer robot dance includes a deliberate final lock and return.
  return {...out,idle,positionsSeen:seen.size,settled:Number(document.querySelector('.qr-sprite').dataset.pose)===0};};
 // With many players the score column scrolls: he must keep standing on his card (not vanish) while it scrolls up under the board.
 window.__layoutRobotScroll=async()=>{quickRobot.hide();quickRobot.stand('scroll:'+Math.random());await robotWait(500);
@@ -234,7 +235,9 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,'127.0.0.1',()=>{
  const child=spawn(process.platform==='win32'?'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe':'/usr/bin/google-chrome',[...(process.platform==='win32'?[]:['--no-sandbox']),'--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+path.join(os.tmpdir(),'wb-summary-'+process.pid),'about:blank'],{windowsHide:true});
- let stderr='',started=false,socket;const timer=setTimeout(()=>{child.kill();server.close();process.exitCode=1;},180000);
+ // Result checks wait for the full winner dance at each of four phone sizes.
+ const auditLimit=process.env.PLAY_LAYOUT_RESULTS?240000:180000;
+ let stderr='',started=false,socket;const timer=setTimeout(()=>{console.error('Phone layout audit exceeded '+auditLimit+'ms');child.kill();server.close();process.exitCode=1;},auditLimit);
  child.stderr.on('data',async chunk=>{
   stderr+=chunk;const match=stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);if(started||!match)return;started=true;
   try{
