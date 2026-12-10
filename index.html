@@ -794,6 +794,7 @@ if (location.protocol === "file:") {
   button.cosm-buy, button.cosm-unlock { border-image-source: url(icons/btn-bot-medium.webp); border-image-slice: 0 137 fill; color: #fff; text-shadow: -1.5px -1.5px 0 #5b3a26, 1.5px -1.5px 0 #5b3a26, -1.5px 1.5px 0 #5b3a26, 1.5px 1.5px 0 #5b3a26, 0 -1.5px 0 #5b3a26, 0 1.5px 0 #5b3a26, -1.5px 0 0 #5b3a26, 1.5px 0 0 #5b3a26; }
   .cosm-rnd-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
   button.cosm-buy:disabled, button.cosm-unlock:disabled { opacity: .6; filter: grayscale(.4); }
+  button.cosm-buy.cant-afford { opacity: .55; filter: grayscale(.65) brightness(.95); }
   .coming-soon-box {
     margin-top: 24px; padding: 32px 20px; text-align: center;
     border-width: 8px; border-style: solid; border-image-source: var(--btn2); border-image-slice: 55 fill;
@@ -837,6 +838,7 @@ if (location.protocol === "file:") {
   }
   /* Mid-pull (.busy) everything is dimmed; .soldout is the one lasting state: nothing is left in any category. */
   #gacha-pull-btn.busy, #gacha-panel.busy .gacha-cat { opacity: .55; filter: grayscale(.3); }
+  #gacha-pull-btn.cant-afford { opacity: .6; filter: grayscale(.6); }
   #gacha-pull-btn.soldout #gacha-pull-btn-text { font-size: 17px; opacity: .85; }
   #gacha-cat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
   .gacha-cat {
@@ -7194,7 +7196,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     pnl.innerHTML=`<h4>Equipped items <small>${items.length} equipped</small></h4><div class="cosm-thumbs" role="region" aria-label="Equipped ${CAT_NOUN[cat]}" tabindex="0">${items.map(i=>`<figure class="cosm-selected-item"><span class="cosm-th" title="${escapeHtml(i.name)}">${i.thumb}</span><figcaption>${escapeHtml(i.name)}</figcaption></figure>`).join('')||'<span class="cosm-empty-selection">No items equipped.</span>'}</div><div class="cosm-now-actions"><p class="cosm-now-cap">${cat==='reactions'?`Your bar has ${ownedReactionSlots()} slots. Extra equipped reactions rotate in randomly.`:'If more than one item is equipped, they will be chosen randomly.'}</p></div>`;
     if(cat==='reactions'&&ownedReactionSlots()<REACTION_SLOTS_MAX){
       const n=ownedReactionSlots()+1,buy=document.createElement('div');buy.className='cosm-slot-buy';
-      buy.innerHTML=`<span>Unlock reaction slot ${n}</span><div class="cosm-actions"><button type="button" class="cosm-buy" aria-label="Unlock slot ${n} for ${REACTION_SLOT_COSTS[n-6]} coins"><img class="cosm-coin" src="icons/coin-v2.webp" alt="">${REACTION_SLOT_COSTS[n-6]}</button></div>`;
+      buy.innerHTML=`<span>Unlock reaction slot ${n}</span><div class="cosm-actions"><button type="button" class="cosm-buy${(myProfile.coins|0)<REACTION_SLOT_COSTS[n-6]?' cant-afford':''}" aria-label="Unlock slot ${n} for ${REACTION_SLOT_COSTS[n-6]} coins"><img class="cosm-coin" src="icons/coin-v2.webp" alt="">${REACTION_SLOT_COSTS[n-6]}</button></div>`;
       buy.querySelector('button').addEventListener('click',()=>buyReactionSlot(n,false));pnl.append(buy);
     }
     const ownedIds=cat==='reactions'?Object.keys(REACTIONS).filter(ownsEmoji):cosmCatItems(cat).map(i=>i.id);
@@ -8707,7 +8709,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       btn.innerHTML = `<img class="lock-ic" src="icons/reactions/padlock.webp" alt=""> Locked`;
       row.querySelector(".cosm-name").insertAdjacentHTML("beforeend", `<span class="cosm-rnd-sub">${o.lockedHint}</span>`);
     } else {
-      btn.className = "cosm-buy";
+      btn.className = "cosm-buy" + ((myProfile.coins | 0) < o.cost ? " cant-afford" : ""); // dimmed when you are short on coins (still tappable: it says how many more you need)
       btn.innerHTML = `<img class="cosm-coin" src="icons/coin-v2.webp" alt="">${o.cost}`;
       btn.setAttribute("aria-label", `Buy ${o.name} for ${o.cost} coins`);
       btn.addEventListener("click", () => o.onBuy(false));
@@ -19354,6 +19356,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         gachaPullBtn.disabled = false;
         gachaPullBtn.classList.remove("soldout");
         gachaPullBtn.classList.toggle("has-free", gachaFreePulls('any') > 0);
+        gachaPullBtn.classList.toggle("cant-afford", gachaFreePulls('any') <= 0 && (myProfile.coins | 0) < GACHA_COST); // dimmed when you are short on coins (still tappable)
         gachaPullBtnTextEl.textContent = gachaFreePulls('any')>0 ? `Free pull (${gachaFreePulls('any')})` : `Any item for ${GACHA_COST}`;
       }
     }
