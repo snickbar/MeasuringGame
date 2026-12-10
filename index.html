@@ -14514,7 +14514,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ${dailyFlameHtml(streak, stampCalendar, complete ? `<div class="dc-note">Next challenge in ${dailyResetText()}</div>` : `<div class="dc-note">Play every day to keep it going. A new challenge arrives at midnight Eastern (in ${dailyResetText()}).</div>`)}
         ${complete ? '<button type="button" class="dc-btn dc-alt" id="dc-share">Share today’s result</button>'
           : `${dailyCalendarHtml(daily.calYm || daily.date.slice(0, 7))}<div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn" id="dc-start" data-fit-single-line="true">Start</button></div>`}
-        <h3 class="cs-h">Today's leaderboard</h3><div class="dc-card" id="dc-board">${skelRows(4)}</div>`;
+        ${lbBoardHtml("Today's leaderboard", "dc-board")}`;
       dailyLoadBoard();
       if (complete) dailyShowRank(total);
       if (stampCalendar) dailyWatchCalendarStamp(el.querySelector(".dc-cal-stamp"));
@@ -14847,7 +14847,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } catch (e) { /* never break a question */ }
   }
   // The worldwide board of best runs (top 50, like Survival's), on the intro and the end screen.
-  const rfBoardHtml = () => `<h3 class="cs-h">Best runs worldwide</h3><div class="dc-card rf-board" id="rf-board">${skelRows(4)}</div>`;
+  const rfBoardHtml = () => lbBoardHtml("Best runs worldwide", "rf-board", "rf-board");
   async function rfLoadBoard() {
     const host0 = document.getElementById("rf-board");
     if (!host0) return;
@@ -17145,7 +17145,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       el.innerHTML = `<h2 class="dc-title">${name} ${title}</h2><p class="dc-sub">${mo.questions.length} questions \u00b7 the same for everyone</p>${tourBtn('monthly')}
         <div class="dc-card">${thumbs(mo.split[mo.level], monthlySeenIndexes({ levels: mo.prog }, mo.split, mo.level))}</div>
         <div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn" id="mo-start" data-fit-single-line="true">Start</button></div>
-        <h3 class="cs-h">${title} leaderboard</h3><div class="dc-card" id="mo-board">${skelRows(4)}</div>`;
+        ${lbBoardHtml(title + " leaderboard", "mo-board")}`;
       monthlyLoadBoard();
       return;
     }
@@ -17186,7 +17186,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${rewardCard}
       ${adBarSlot(mo.practice ? "practice" : "monthly", "mo-replay", mo.practice ? "Replay again" : "Replay for coins")}
       ${mo.practice ? '<p class="dc-note">Practice earns half coins. The leaderboard keeps your first try.</p>'
-        : `<button type="button" class="dc-btn dc-alt" id="mo-share">Share my result</button><h3 class="cs-h">${lvTitle} leaderboard</h3><div class="dc-card" id="mo-board">${skelRows(4)}</div>`}`;
+        : `<button type="button" class="dc-btn dc-alt" id="mo-share">Share my result</button>${lbBoardHtml(lvTitle + " leaderboard", "mo-board")}`}`;
     el.querySelector(".mo-results-header h2").focus({preventScroll:true});
     if (!mo.practice) { monthlyLoadBoard(); flushAdOffer("monthly"); }
     if (animate) {
@@ -17734,7 +17734,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="dc-card"><div class="dc-big">Earn coins</div><div class="dc-note">${SURVIVAL_COINS_PER} coins for every round you survive. Every 5th round is a surprise themed round that pays ${SURVIVAL_THEME_COINS} coins.</div></div>
         ${soloResumeHtml("survival")}${survivalRecordsHtml()}<div class="pin-bottom"><button type="button" class="menu-action-art art-start-game dc-btn" id="sv-start" data-fit-single-line="true">${readSoloSession("survival")?"New run":"Start"}</button></div>
         <button type="button" class="dc-btn dc-alt" id="sv-help">How scoring works</button>
-        <h3 class="cs-h">Best survivors</h3><div class="dc-card" id="sv-board">${skelRows(4)}</div>`;
+        ${lbBoardHtml("Best survivors", "sv-board")}`;
       survivalLoadBoard();
       return;
     }
@@ -17806,7 +17806,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${adBarSlot("survival", "sv-finish")}
       <button type="button" class="dc-btn" id="sv-again">Play again</button>
       <button type="button" class="dc-btn dc-alt" id="sv-share">Share my score</button>
-      <h3 class="cs-h">Best survivors</h3><div class="dc-card" id="sv-board">${skelRows(4)}</div>`;
+      ${lbBoardHtml("Best survivors", "sv-board")}`;
     const battle = el.querySelector(".sv-battle");
     if (battle) svBattleStop = mountSurvivalBattle(battle, survivalScreenEl, prefersReducedMotion);
     svShowRank();
@@ -19288,6 +19288,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const fresh = performance.now() - lastTapPoint.t < 1500;
     return fresh ? { x: lastTapPoint.x, y: lastTapPoint.y } : { x: innerWidth / 2, y: innerHeight * 0.6 };
   }
+  // Every leaderboard is one board: a gold banner with the title on top, and all the rows inside one cream board (see .lb-* in anim/game-polish.css).
+  const lbBoardHtml = (title, id, extraClass = "") => `<div class="lb-wrap"><div class="lb-banner"><span>${title}</span></div><div class="lb-board${extraClass ? " " + extraClass : ""}" id="${id}">${skelRows(4)}</div></div>`;
   // Shared loading and empty looks: shimmering placeholder rows while a list loads, and a little picture + hint when it has nothing yet.
   function skelRows(n = 4) {
     return `<div class="skel-list" role="status" aria-label="Loading">${Array.from({ length: n }, (_, i) => `<div class="skel-row" style="--i:${i}"><i class="skel-rank"></i><i class="skel-name" style="width:${70 - i * 9}%"></i><i class="skel-val"></i></div>`).join("")}</div>`;
