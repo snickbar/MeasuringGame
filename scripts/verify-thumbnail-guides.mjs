@@ -24,6 +24,8 @@ assert.equal(measurementGuideAxis(object('soup-ladle'),{width:100,height:100}),'
 // The dragonfly is stored head-up with its wings spread wide (wider than tall), and its length is the body: stored vertical, so the 90 degree turn makes the arrow run along the body. The butterfly is measured top to bottom.
 assert.equal(measurementGuideAxis(object('dragonfly'),{width:512,height:371}),'vertical','Dragonfly length is its body, not the wing span');
 assert.equal(measurementGuideAxis(object('butterfly'),{width:113,height:100}),'vertical','Butterfly is measured top to bottom');
+assert.equal(measurementGuideAxis(object('shark-tooth'),{width:100,height:100}),'vertical','Shark tooth length runs root to tip, even though the picture is as wide as it is tall');
+assert.equal(measurementGuideAxis(object('calculator-watch','height'),{width:40,height:90}),'vertical','Calculator watch is measured along the case, top to bottom');
 const source=fs.readFileSync('index.html','utf8');
 const start=source.indexOf('  function hsFly('),end=source.indexOf('\n  function hsRenderInto',start);
 const callbacks=[],animations=[];let targetTop=500;

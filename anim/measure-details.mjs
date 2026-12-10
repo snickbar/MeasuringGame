@@ -107,7 +107,7 @@ export const MEASURE_DETAILS = {"dreamcatcher":["Measured straight across the ci
 "cable-car":["Measured from one end of the car to the other."],
 "cactus":["Measured from the ground to the very top."],
 "calculator":["Measured along the longest edge."],
-"calculator-watch":["Measured across the watch case, from its left edge to its right edge.",["✗ Not the strap length"]],
+"calculator-watch":["Measured along the watch case, from its top edge to its bottom edge.",["✗ Not the strap length"]],
 "camel":["Measured from the ground to the top of the hump."],
 "camera":["Measured from the left edge to the right edge."],
 "campfire":["Measured straight across, from edge to edge."],
