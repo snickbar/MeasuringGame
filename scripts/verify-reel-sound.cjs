@@ -102,6 +102,8 @@ server.listen(0,'127.0.0.1',async()=>{
  if(live.filter(x=>x.loop).length<2)fail('Classic Party: the rolling sound did not survive the screen change ('+live.filter(x=>x.loop).length+' live)');
  if(live.filter(x=>!x.loop).length<2)fail('Classic Party: the landing clinks did not survive the screen change');
  if(stale<2)fail('the first question drawn from a timer set on an earlier screen got no rolling sound ('+stale+' of 2 reels)');
+ // The "go" chime at the start of the first round plays inside the host's countdown deadline; it must use the plain timer (a wrapped one is silenced once the screen changed).
+ if(!/function scheduleHostDeadline\([^)]*\) \{\s*return window\.setTimeout\(/.test(source))fail('scheduleHostDeadline must use window.setTimeout so the round-start chime is not silenced by the lobby-to-game screen change');
  if(before)fail('the test expects audio not to be started before the first tap');
  if(!warmed)fail('the first tap must start the animation audio and load its files');
  if(cold<1)fail('a question that starts before the sound files have loaded got no rolling sound');

@@ -23137,8 +23137,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ==================== Timer plumbing ====================
 
+  // A host deadline moves the room to its next phase, so whatever it plays (the "go" chime, the reels) belongs to the screen the game is on when
+  // it fires. It uses the plain timer: the wrapped one (see the audio lifecycle) would silence that callback if the screen changed since it was set,
+  // which is the case for the first countdown (set in the lobby) and, with the real database answering a local write at once, muted the "go" chime.
   function scheduleHostDeadline(deadlineMs, fn) {
-    return setTimeout(fn, Math.max(0, deadlineMs - nowMs()));
+    return window.setTimeout(fn, Math.max(0, deadlineMs - nowMs()));
   }
   function questionReadingLeft() {
     if (qReduceMotion) return 0;
