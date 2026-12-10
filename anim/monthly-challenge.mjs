@@ -13,10 +13,14 @@ export function resetMonthlyProgress(profile, key) {
     monthly: { key, format: MONTHLY_FORMAT, levels: {}, done: false } };
 }
 
-export function createMonthlyPairs({ monthly, ordinary, rng, bands }) {
+// `avoid`: ordinary object ids to keep out of the pairs when there are enough others (Mega avoids the partners of Levels 1-3,
+// so its 15 questions are all different from theirs).
+export function createMonthlyPairs({ monthly, ordinary, rng, bands, avoid }) {
   const pool = [...monthly].sort((a, b) => a.id.localeCompare(b.id));
   const monthlyIds = new Set(pool.map(o => o.id));
-  const partners = ordinary.filter(o => !monthlyIds.has(o.id) && o.mm > 0);
+  const allPartners = ordinary.filter(o => !monthlyIds.has(o.id) && o.mm > 0);
+  const fresher = avoid && avoid.size ? allPartners.filter(o => !avoid.has(o.id)) : allPartners;
+  const partners = fresher.length >= pool.length * 2 ? fresher : allPartners;
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]];
   }

@@ -5498,7 +5498,7 @@ if (location.protocol === "file:") {
 
   <details class="howto-section" data-hue="b"><summary><img class="hs-ico" src="anim/mode-mascots/daily-rooster-tutorial.webp" alt=""><span>Daily &amp; Monthly Challenges</span></summary><div class="howto-body">
     <p><b>Daily Challenge:</b> everyone gets the <b>same 3 questions</b> and one try each day. Your three accuracy scores add up for the day's leaderboard. Finishing earns <b>10 coins</b>, and a daily streak adds bonuses of <b>+20 at 3 days</b>, <b>+50 at 7 days</b> and <b>+200 at 30 days</b>.</p>
-    <p><b>Monthly Challenge:</b> uses the current month's own objects, and each shows up once. Levels 1 to 3 have five questions each, then <b>Mega</b> combines all 15. Your first completion saves your progress and leaderboard score. Practice replays pay half coins and never replace your score.</p>
+    <p><b>Monthly Challenge:</b> uses the current month's own objects, and each shows up once. Levels 1 to 3 have five questions each, then <b>Mega</b> has 15 questions of its own, with every item of the month again but new comparisons. The first time through, everyone gets the same questions. Your first completion saves your progress and leaderboard score. Practice replays pay half coins and never replace your score.</p>
     <div class="howto-tip">Power-ups are off in both, including practice, so everyone is on equal footing.</div>
   </div></details>
 
@@ -16955,6 +16955,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const rng = rngOverride || dailyRng("size-em-up-monthly-all-items-v2-" + key);
     return staggerOrder(createMonthlyPairs({ monthly: monthlyObjects(key), ordinary: OBJECTS, rng, bands: MONTHLY_BANDS }), rng);
   }
+  // Mega's own 15 questions: the same month objects, but every one is paired with a different ordinary object than in Levels 1-3.
+  // Seeded by the month, so it is the same for everyone (a player's copy is also saved on their profile the first time they answer one).
+  // Replays of any level (Mega too) are random and fresh; they never use this.
+  function monthlyMegaCombos(key, base) {
+    const rng = dailyRng("size-em-up-monthly-mega-v1-" + key);
+    const packIds = new Set(monthlyObjects(key).map((o) => o.id));
+    const avoid = new Set(base.flatMap((q) => [q.unitId, q.targetId]).filter((id) => !packIds.has(id)));
+    return staggerOrder(createMonthlyPairs({ monthly: monthlyObjects(key), ordinary: OBJECTS, rng, bands: MONTHLY_BANDS, avoid }), rng);
+  }
   async function monthlyLoadCombos(key, saved) {
     const rules = { monthly: monthlyObjects(key), ordinary: OBJECTS, objects: OBJECT_BY_ID };
     const generated = monthlyCombosLocal(key);
@@ -16999,6 +17008,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const prog = JSON.parse(JSON.stringify((saved && saved.levels) || {}));
     mo = { key, combos, all: combos.map(dailyQuestionFor), split, prog, fresh: !saved, phase: "hub", level: 0, questions: [], guesses: [], input: "", coins: 0, practice: false };
     moMain = null;
+    {
+      // Mega has its own questions. A Mega already started or finished before this change keeps the old ones (all 15 of the base list).
+      const rules = { monthly: monthlyObjects(key), ordinary: OBJECTS, objects: OBJECT_BY_ID };
+      const g4 = prog[4], started4 = !!g4 && (g4.done || (Array.isArray(g4.guesses) ? g4.guesses : Object.values(g4.guesses || {})).length > 0);
+      if (saved && saved.megaCombos && validMonthlyPairs(Object.values(saved.megaCombos), rules)) { mo.mega = Object.values(saved.megaCombos).map((q) => ({ unitId: q.unitId, targetId: q.targetId })); mo.megaSaved = true; }
+      else if (started4) mo.mega = null;
+      else { const m = monthlyMegaCombos(key, combos); mo.mega = validMonthlyPairs(m, rules) ? m : null; }
+    }
     // A level whose last answer was saved but never finished (the app closed first): finish it now.
     for (const l of [1, 2, 3, 4]) {
       const lv = prog[l];
@@ -17013,7 +17030,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const monthlyPackObject = (q) => { const ids = new Set(monthlyObjects(mo.key).map((o) => o.id)); return OBJECT_BY_ID.get(ids.has(q.unitId) ? q.unitId : q.targetId); };
   function monthlyOpenLevel(l) {
     const lv = mo.prog[l] || {};
-    mo.level = l; mo.questions = mo.split[l].map((i) => mo.all[i]); mo.guesses = monthlyLevelGuesses(l);
+    mo.level = l; mo.questions = l === 4 && mo.mega ? mo.mega.map(dailyQuestionFor) : mo.split[l].map((i) => mo.all[i]); mo.guesses = monthlyLevelGuesses(l);
     mo.input = ""; mo.practice = false; mo.coins = lv.coins || 0; mo.flairShown = !!lv.done; mo.justFinished = false;
     mo.phase = lv.done ? "done" : (mo.guesses.length ? "question" : "intro");
   }
@@ -17239,7 +17256,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const coins = monthlyLevelCoins(mo.level, avg); mo.coins = coins; mo.justFinished = true;
     const name = (!currentName || checkName(currentName)) ? soloDisplayName() : currentName.trim().slice(0, 12);
     completedAttempt({ key: 'monthly_' + mo.key + '_L' + mo.level + '_v' + MONTHLY_FORMAT, mode: 'monthly', month: mo.key, format: MONTHLY_FORMAT, level: mo.level, accuracy: avg, coins,
-      combos: mo.combos.map(q => ({ unitId: q.unitId, targetId: q.targetId })), saved: { guesses: mo.guesses.slice(), total, coins },
+      combos: (mo.level === 4 && mo.mega ? mo.mega : mo.combos).map(q => ({ unitId: q.unitId, targetId: q.targetId })), saved: { guesses: mo.guesses.slice(), total, coins },
       board: { path: 'monthly/' + monthlyBoardKey(mo.key, mo.level) + '/' + boardKey(), value: { n: name, s: monthlyBoardScore(total, mo.questions.length), a: accs.map(Math.round), t: Date.now(), ...boardMark() } } });
     mo.prog[mo.level] = { ...(mo.prog[mo.level] || {}), guesses: mo.guesses.slice(), done: true, coins, total };
     updateDailyBadge();
@@ -17321,6 +17338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         mo.prog[mo.level] = { ...(mo.prog[mo.level] || {}), guesses: mo.guesses.slice(), done: false };
         if (mo.fresh) { mo.fresh = false; void update(ref(db, `profiles/${deviceId}/monthly`), { key: mo.key, format: MONTHLY_FORMAT, combos: mo.combos.map(q => ({ unitId: q.unitId, targetId: q.targetId })), levels: { [mo.level]: { guesses: mo.guesses.slice(), done: false } }, done: false }).catch(()=>{}); }
         else void update(ref(db, `profiles/${deviceId}/monthly/levels/${mo.level}`), { guesses: mo.guesses.slice(), done: false }).catch(()=>{});
+        if (mo.level === 4 && mo.mega && !mo.megaSaved) { mo.megaSaved = true; void update(ref(db, `profiles/${deviceId}/monthly`), { megaCombos: mo.mega.map(q => ({ unitId: q.unitId, targetId: q.targetId })) }).catch(()=>{}); } // frozen for this player once Mega is started
       } catch (err) {}
       renderMonthly(); return;
     }

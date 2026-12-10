@@ -84,7 +84,7 @@ Object.assign(ctx,{db:{},deviceId:"test",get:async()=>({exists:()=>shared!==null
  dailyDateStr:()=>key+'-18',monthlyContentEl:{innerHTML:''},monthlyScreenEl:{classList:{contains:()=>active}},
  soloScreenEl:{classList:{contains:()=>false}},openOverlay:()=>{active=true},
  dailyQuestionFor:q=>({...q,answer:1}),renderMonthly:()=>{},monthlyFinish:async()=>{finishes++}});
-vm.runInContext('let mo=null,moMain=null,myProfile={};const monthlyKey=()=>dailyDateStr().slice(0,7);'+line('monthlyLevelGuesses')+'\n'+line('monthlyPackObject')+'\n'+fn('monthlyLoadCombos')+fn('openMonthly')+fn('monthlyOpenLevel')+
+vm.runInContext('let mo=null,moMain=null,myProfile={};const monthlyKey=()=>dailyDateStr().slice(0,7);'+line('monthlyLevelGuesses')+'\n'+line('monthlyPackObject')+'\n'+fn('monthlyMegaCombos')+fn('monthlyLoadCombos')+fn('openMonthly')+fn('monthlyOpenLevel')+
  ';globalThis.screenApi={openLevel:monthlyOpenLevel,open:openMonthly,load:monthlyLoadCombos,setSaved:s=>myProfile.monthly=s,setProfile:p=>myProfile=p,getProfile:()=>myProfile,getRun:()=>mo};',ctx);
 const fresh=await ctx.screenApi.load(key,null);assert.equal(fresh.length,generated.length);assert.equal(cacheWrites,0,'immutable old cache never overwritten');
 shared=null;await ctx.screenApi.load(key,null);assert.equal(cacheWrites,1);assert.equal(shared.length,generated.length,'new cache stores full pack');
@@ -92,6 +92,17 @@ ctx.screenApi.setProfile({coins:123,level:4,monthly:{key,done:true,guesses:[1,2,
 {const run=ctx.screenApi.getRun();assert.equal(run.phase,'hub');assert.equal(run.all.length,generated.length);assert.equal(run.split[4].length,generated.length);assert.equal(run.split[1].length+run.split[2].length+run.split[3].length,generated.length);
  assert.equal(finishes,0);assert.equal(resetWrites,1);assert.equal(ctx.screenApi.getProfile().coins,123);assert.equal(ctx.screenApi.getProfile().level,4);assert.equal(ctx.screenApi.getProfile().monthlyResetBackup.coins,35);}
 active=false;await ctx.screenApi.open();assert.equal(resetWrites,1,'reset runs only once');
+{ // Mega has its own 15 questions: same month items, different partners than Levels 1-3, same for everyone, frozen once saved.
+ ctx.screenApi.setSaved(null);active=false;await ctx.screenApi.open();const run=ctx.screenApi.getRun();
+ assert.equal(run.mega.length,run.combos.length,'Mega has a question for every item of the month');
+ const pack=new Set(api.monthlyObjects(key).map(o=>o.id)),partner=q=>pack.has(q.unitId)?q.targetId:q.unitId,packOf=q=>pack.has(q.unitId)?q.unitId:q.targetId;
+ const basePartners=new Set(run.combos.map(partner));assert.ok(run.mega.every(q=>!basePartners.has(partner(q))),'no Mega question reuses a Level 1-3 partner');
+ assert.deepEqual(run.mega.map(packOf).sort(),run.combos.map(packOf).sort(),'Mega covers every item of the month once');
+ active=false;await ctx.screenApi.open();assert.equal(JSON.stringify(ctx.screenApi.getRun().mega),JSON.stringify(run.mega),'the same Mega for everyone');
+ ctx.screenApi.openLevel(4);assert.deepEqual(ctx.screenApi.getRun().questions.map(q=>[q.unitId,q.targetId]),run.mega.map(q=>[q.unitId,q.targetId]),'Mega plays its own questions');
+ const l4=run.split[4].length;ctx.screenApi.setSaved({key,format:MONTHLY_FORMAT,combos:generated,done:false,levels:{4:{guesses:[1],done:false}}});active=false;await ctx.screenApi.open();assert.equal(ctx.screenApi.getRun().mega,null,'a Mega started before this change keeps its old questions');
+ ctx.screenApi.setSaved({key,format:MONTHLY_FORMAT,combos:generated,megaCombos:run.mega,done:false,levels:{4:{guesses:[1],done:false}}});active=false;await ctx.screenApi.open();assert.equal(JSON.stringify(ctx.screenApi.getRun().mega),JSON.stringify(run.mega),'a saved Mega stays as saved');
+ ctx.screenApi.setSaved(null);}
 ctx.screenApi.setSaved({key,done:false,guesses:[1,2]});active=false;await ctx.screenApi.open();assert.equal(ctx.screenApi.getRun().phase,'hub');assert.equal(Object.keys(ctx.screenApi.getRun().prog).length,0,'an old-format attempt starts the levels clean');assert.equal(finishes,0);
 {const run0=ctx.screenApi.getRun();const l1=run0.split[1].length;
  ctx.screenApi.setSaved({key,format:MONTHLY_FORMAT,combos:generated,done:false,levels:{1:{guesses:Array(l1).fill(1),done:false}}});active=false;await ctx.screenApi.open();assert.equal(finishes,1,'a level whose last answer was saved but never finished is finished on open');
