@@ -400,6 +400,13 @@ body:has(#final-screen.active) #bottom-toolbar #reaction-strip::before{content:"
   #hud #question-view.tw-mode > #tw-question-prompt{margin-top:0;margin-bottom:0}
 }
 
+/* The question uses its flexible row instead of sitting short in its centre.
+   This space belongs to the board, above the object cards and fixed keypad. */
+#hud #question-view.tw-mode.active:not(.q-waiting){grid-template-rows:auto minmax(clamp(108px,18vh,168px),1fr) minmax(auto,.7fr) auto auto auto auto auto}
+@media(max-height:740px){#hud #question-view.tw-mode.active:not(.q-waiting){grid-template-rows:auto minmax(100px,1fr) minmax(auto,.7fr) auto auto auto auto auto}}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt{align-self:stretch;min-height:0;margin:4px 0;padding:0}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt>.question-prompt{height:100%;min-height:0;box-sizing:border-box}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt>.question-prompt:not([data-scene]){padding-block:16px 20px}
 /* Answer boxes: centre the number with flex instead of line-height maths, with a small lift, so the digits never sit low against the bottom edge (seen on the 0 on shorter phones). */
 #hud:is([data-play-layout=highlow],[data-play-layout=teamworlds]) #tw-guess-display:not([hidden]),
 :is(#worlds-screen[data-play-layout=worlds],.screen[data-play-layout=solo]) .dc-display:not([hidden]){display:flex;align-items:center;justify-content:center;line-height:1!important;padding-top:0!important;padding-bottom:3px!important;box-sizing:border-box}
