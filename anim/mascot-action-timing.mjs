@@ -46,9 +46,19 @@ export function familiarActionFrame(id, spec, selected, mood, age,key='') {
     return timelineFrame([[rest, 240], ...Array.from({length: 8}, (_, i) => [18 + i, i === 7 ? Infinity : 95])], age);
   }
   if(id==='pig')return timelineFrame([[rest,350],[a,90],[b,90],[selected,650],[b,90],[a,90],[rest,1700]],age%3060);
+  // These are complete disappointed gestures, not idle loops. Replaying a
+  // connecting drawing after settling makes the feather rise again or the
+  // covered face twitch. Keep the final drawing until the next response.
+  if(mood==='lose'){
+    const start=240+mascotNoise(id+key+'sad-start')*350;
+    if(id==='rooster'){
+      const route=selected===9?[27,28,29,30,9]:selected===10?[25,26,32,10]:[27,28,8];
+      return timelineFrame([[rest,start],...route.map((f,i)=>[f,i===route.length-1?Infinity:140])],age);
+    }
+    return timelineFrame([[rest,start],[a,110],[b,110],[selected,Infinity]],age);
+  }
   const period=4400+mascotNoise(id+key+'period')*1700,cycle=Math.floor(age/period),t=age%period;
   const random=part=>mascotNoise(`${id}:${key}:${mood}:${cycle}:${part}`),pace=65+random('pace')*25;
-  if(mood==='lose'&&cycle>0)return timelineFrame([[selected,1800+random('rest')*1400],[b,80],[selected,Infinity]],t);
   const airborne = (['cats', 'dogs'].includes(id) && selected === 3) || (id === 'rooster' && selected === 4);
   const hold=airborne?110:mood==='idle'?250+random('hold')*220:450+random('hold')*400;
   const steps=[[rest,(mood==='idle'?1000:240)+random('start')*500],[a,pace],[b,pace],[selected,mood==='lose'?Infinity:hold],
@@ -58,6 +68,10 @@ export function familiarActionFrame(id, spec, selected, mood, age,key='') {
 
 export function familiarReturn(id,spec,frame){
  if(!['cats','dogs','rooster'].includes(id)||frame===spec.idle[0]||frame<0)return [];
+ if(id==='rooster'){
+  const lossReturn={8:[28,27,0],9:[9,8,28,27,0],10:[32,26,25,0],27:[27,0],28:[28,27,0],29:[29,30,9,8,28,27,0],30:[30,9,8,28,27,0],31:[32,26,25,0],32:[32,26,25,0]};
+  if(lossReturn[frame])return lossReturn[frame];
+ }
  if(frame<spec.count)return [spec.count+frame*2+1,spec.count+frame*2,spec.idle[0]];
  const first=spec.count+Math.floor((frame-spec.count)/2)*2;
  return frame===first?[first,spec.idle[0]]:[frame,first,spec.idle[0]];
