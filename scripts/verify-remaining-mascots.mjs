@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,mascotMarkup,pickMascotReaction} from '../anim/mascot-poses.mjs';
-import {REMAINING_MASCOTS,remainingReturn,remainingIdle,remainingAction,remainingMascotFrame} from '../anim/remaining-mascot-timing.mjs';
+import {REMAINING_MASCOTS,remainingReturn,remainingIdle,remainingAction,remainingMascotFrame,highLowSettledAt} from '../anim/remaining-mascot-timing.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 
 for(const id of REMAINING_MASCOTS){
@@ -17,7 +17,7 @@ for(const id of REMAINING_MASCOTS){
    for(const time of [2400,4000,9000])assert([target,connectingLast(target)].includes(mascotFrame(id,mood,time,key)),'Sad characters do not suddenly grin');
    const post=[];for(let time=2500;time<12000;time+=37)post.push(mascotFrame(id,mood,time,key));
    assert(post.every(f=>f===target||f===7+(target-1)*4+3),'Sad settle never returns through a happy body');
-   assert(new Set(post).size===2,'Sad character has a gentle drawn settle instead of freezing forever');
+   assert(new Set(post).size===(id==='teamworlds'?2:1),'Team Worlds retains its existing settle; High/Low keeps the pose for local animation');
   }else assert.equal(steps.at(-1)[0],0,'Happy/curious gestures settle');
  }
  for(let frame=1;frame<31;frame++){
@@ -39,13 +39,13 @@ function movementTrace(id,mood,key){
 }
 for(const key of ['round:1','round:2','another-game:1','same-redraw']){
  const bird=movementTrace('hlbird','win',key),shark=movementTrace('hlshark','win',key);
- const span=rows=>{const start=rows.findIndex(r=>r.frame!==0);return {start:rows[start].t,duration:rows.slice(start+1).find(r=>r.frame===0).t-rows[start].t};};
- const b=span(bird),s=span(shark);
+ const span=(id,rows)=>{const start=rows.findIndex(r=>r.frame!==0);return {start:rows[start].t,duration:highLowSettledAt(id,1,'win',key)-rows[start].t};};
+ const b=span('hlbird',bird),s=span('hlshark',shark);
  assert(s.start-b.start>=260,'Independent first-reaction delays');
  assert(s.duration-b.duration>=100,'Shark gestures last longer than the bird flaps');
  assert.deepEqual(movementTrace('hlbird','win',key),bird,'Rerender does not reroll the animation clock');
  for(const id of ['hlbird','hlshark']){
-  const rows=movementTrace(id,'win',key),starts=rows.filter((r,i)=>i>0&&rows[i-1].frame===0&&r.frame!==0).map(r=>r.t);
+  const rows=movementTrace(id,'idle',key),starts=rows.filter((r,i)=>i>0&&rows[i-1].frame===0&&r.frame!==0).map(r=>r.t);
   assert(new Set(starts.slice(1).map((t,i)=>t-starts[i])).size>1,'Pauses vary between cycles for '+id);
  }
 }

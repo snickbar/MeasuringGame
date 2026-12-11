@@ -1,6 +1,6 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 
-const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11]};
+const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6]};
 export const hasFamiliarIdle=(id,frame)=>poses[id]?.includes(frame)??false;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
@@ -12,6 +12,8 @@ export function familiarIdleMotion(id,frame,age,key=''){
  const sigh=beat<1.7?Math.sin(beat/1.7*Math.PI)**2:0;
  const blinkPeriod=3.7+seed('blink')*2,bt=(t+blinkPeriod-1.4-seed('blink-first')*.8)%blinkPeriod;
  const blink=bt<.09?smooth(0,.09,bt):bt<.14?1:bt<.27?1-smooth(.14,.27,bt):0;
+ if(id==='hlbird')return {head:ramp*(breath*.018+sigh*.022),friend:ramp*Math.sin(t*Math.PI*2/(2.9+seed('wing')))*.044,tail:ramp*Math.sin(t*1.5+seed('tail'))*.03,blink:ramp*blink,float:0};
+ if(id==='hlshark')return {head:0,friend:ramp*Math.sin(t*Math.PI*2/(4.1+seed('fin')))*.04,tail:ramp*Math.sin(t*Math.PI*2/(4.7+seed('tail')))*.055,blink:ramp*blink,float:ramp*Math.sin(t*Math.PI*2/(5.2+seed('float')))*1.2};
  return {head:ramp*(breath*.019+sigh*.035),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.016+sigh*.023),tail:ramp*Math.sin(t*1.2+seed('tail'))*.025,blink:ramp*blink};
 }
 
@@ -24,6 +26,20 @@ const joints={
 };
 export function familiarIdlePoint(id,frame,x,y,p){
  let dx=0,dy=0;
+ if(id==='hlbird'||id==='hlshark'){
+  const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
+  if(id==='hlbird'){
+   turn(156,145,p.head,smooth(110,132,x)*(1-smooth(128,154,y)));
+   turn(114,150,p.friend,(1-smooth(108,132,x))*(1-smooth(182,204,y)));
+   turn(188,151,-p.friend*.75,smooth(184,207,x)*smooth(130,149,y)*(1-smooth(184,204,y)));
+   turn(89,174,p.tail,(1-smooth(84,108,x))*smooth(151,173,y)*(1-smooth(181,204,y)));
+  }else{
+   turn(88,154,p.tail,1-smooth(72,106,x));
+   turn(135,175,p.friend,smooth(96,113,x)*(1-smooth(153,174,x))*smooth(164,181,y)*(1-smooth(208,225,y)));
+   dy+=p.float;
+  }
+  return {x:x+dx,y:y+dy};
+ }
  for(const [cx,cy,top,bottom,left,right,kind]of joints[id]?.[frame]||[]){
   let weight=1-smooth(top,bottom,y);
   if(id==='rooster')weight*=kind===2?1-smooth(105,128,x):smooth(118,144,x);
@@ -62,17 +78,18 @@ function renderer(canvas,base,eyes,id,frame){
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Idle shader link');gl.useProgram(program);
  const coords=[];for(let y=0;y<256;y+=8)for(let x=0;x<256;x+=8)coords.push([x,y],[x+8,y],[x,y+8],[x+8,y+8],[x,y+8],[x+8,y]);
  const vertices=new Float32Array(coords.length*4);coords.forEach(([x,y],i)=>{vertices[i*4+2]=x/256;vertices[i*4+3]=y/256;});
+ const grid=new Float32Array(33*33*2),indices=coords.map(([x,y])=>((y/8)*33+x/8)*2);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
  for(const [name,offset]of [['pos',0],['uv',8]]){const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
  const textures=[base,eyes].map((source,i)=>{const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.uniform1i(gl.getUniformLocation(program,i?'eyes':'base'),i);return tex;});
  const blink=gl.getUniformLocation(program,'blink');gl.clearColor(0,0,0,0);gl.viewport(0,0,256,256);
- return {draw:p=>{coords.forEach(([x,y],i)=>{const d=familiarIdlePoint(id,frame,x,y,p);vertices[i*4]=d.x;vertices[i*4+1]=d.y;});gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);gl.uniform1f(blink,p.blink);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,coords.length);},destroy(){textures.forEach(tex=>gl.deleteTexture(tex));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
+ return {draw:p=>{let k=0;for(let y=0;y<=256;y+=8)for(let x=0;x<=256;x+=8){const d=familiarIdlePoint(id,frame,x,y,p);grid[k++]=d.x;grid[k++]=d.y;}indices.forEach((source,i)=>{vertices[i*4]=grid[source];vertices[i*4+1]=grid[source+1];});gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);gl.uniform1f(blink,p.blink);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,coords.length);},destroy(){textures.forEach(tex=>gl.deleteTexture(tex));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
 }
 
 export function createFamiliarIdle(el,id,frame,key,src){
  const doc=el.ownerDocument,canvas=doc.createElement('canvas');canvas.width=canvas.height=256;canvas.className='mp-pose-idle';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
- const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-v11.webp`,import.meta.url).href;
+ const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
  Promise.all([load(src),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
   const base=cell(doc,image,frame),blink=eye?cell(doc,eye,poses[id].indexOf(frame)):base;
