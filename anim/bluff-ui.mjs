@@ -164,13 +164,13 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     if(s.stage==='reveal'&&!s.showStand){
       const ck=room.gameId+':'+s.round,sAge=ck===celebrationKey?(celebrationAbandoned?Infinity:now()-celebrationAt):0;
       const motion=!reduced()&&visible();
-      const flip=motion&&Number.isFinite(sAge)&&!room.paused?bluffRevealTimes(s).answerLand-240-sAge:null;
       const outcome=bluffRaccoonOutcome(s.claim.kind,s.result.wrong),mood=bluffRaccoonMood(s.result);
       const reacting=motion&&Number.isFinite(sAge)&&!room.paused;
       const at=bluffRevealTimes(s).answerLand+430-sAge;
       revealRaccoon='<span class="bl-raccoon-outcome" aria-hidden="true" style="--raccoon-react-at:'+
         (reacting?Math.round(at):0)+'ms">'+
-        (reacting&&at> -300 ? '<span class="bl-raccoon-outcome-before">'+bluffRaccoonHtml('reveal',flip,s.claim.kind)+'</span>' : '')+
+        // The registered sprite waits in its neutral pose until the answer lands.
+        // A second notepad picture here exposed two differently sized bodies.
         '<span class="bl-raccoon-outcome-after bl-raccoon-outcome-'+outcome+(reacting?' moving':'')+'">'+
         bluffRaccoonResultArt(mood,{key:ck+':'+mood,delay:reacting?at:0,still:!reacting})+'</span>'+
         '<span class="solo-bubble solo-bubble-down bl-say" style="--raccoon-say-at:'+(reacting?Math.max(0,Math.round(at))+350:0)+'ms">'+esc(bluffRaccoonSaying(mood,ck))+'</span></span>';
@@ -197,9 +197,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     {const list=element.querySelector('.bl-stand-list'),rows=list?list.children:[];if(rows.length>1)list.style.setProperty('--step',(rows[1].offsetTop-rows[0].offsetTop)+'px');}
     const select=value=>{
       selection=value;signature='';render();
-      const action=element.querySelector('[data-send-claim],[data-send-vote]'),view=element.ownerDocument.defaultView;
-      const bottom=element.ownerDocument.getElementById('bottom-toolbar')?.getBoundingClientRect().top||view.innerHeight;
-      if(action&&action.getBoundingClientRect().bottom>bottom-12)view.scrollBy({top:action.getBoundingClientRect().bottom-bottom+12,behavior:'instant'});
+      revealInScrollArea(element.querySelector('[data-send-claim],[data-send-vote]'),'instant');
     };
     element.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>select(Number(b.dataset.claim)));
     element.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>send('vote',b.dataset.vote));
@@ -271,15 +269,19 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     voters.forEach((id,i)=>later(()=>{sound('tick');if(id===me)vibrate(18);},T.drop0+i*T.step+330));
     if(voters.some(id=>s.votes[id]!==s.claim.kind))later(()=>sound('tap'),T.judged);
   }
-  // Scrolls the faker's result row (who was fooled, and the points) up above the dock button and toolbar when a big table pushes it off screen.
-  function scrollToMaker(){
-    const doc=element.ownerDocument,maker=element.querySelector('.bl-maker-result'),rect=maker?.getBoundingClientRect();
+  // Bluff can scroll inside play-middle while the document itself is locked.
+  // Move the actual scroll owner, leaving the dock and reaction tray visible.
+  function revealInScrollArea(node,behavior){
+    const doc=element.ownerDocument,view=doc.defaultView,rect=node?.getBoundingClientRect();
     if(!rect||!(rect.height>0))return false;
+    let scroller=node.parentElement;
+    while(scroller&&!( /auto|scroll/.test(view.getComputedStyle(scroller).overflowY)&&scroller.scrollHeight>scroller.clientHeight+1))scroller=scroller.parentElement;
     const tops=[doc.getElementById('bottom-toolbar'),element.querySelector('.bl-dock')].map(n=>n?.getBoundingClientRect().top).filter(t=>t>0);
-    const bottom=Math.min(innerHeight,...tops);
+    const bottom=Math.min(view.innerHeight,scroller?.getBoundingClientRect().bottom??view.innerHeight,...tops);
     if(rect.bottom<=bottom-8)return false;
-    doc.defaultView.scrollBy({top:rect.bottom-bottom+20,behavior:reduced()?'instant':'smooth'});return true;
+    (scroller||view).scrollBy({top:rect.bottom-bottom+20,behavior});return true;
   }
+  function scrollToMaker(){return revealInScrollArea(element.querySelector('.bl-maker-result'),reduced()?'instant':'smooth');}
   function celebrateRound(){
     const {room}=context(),s=room?.bluff;
     if(s?.stage==='reveal'&&s.showStand&&visible()&&!room.paused){const key=room.gameId+':'+s.round;if(key!==rankingCueKey){rankingCueKey=key;if(bluffNewLeaders(s).length)sound('winner');const rs=[...element.querySelectorAll('.bl-standing')];rs.forEach((r,i)=>countUpEl(r.querySelector('.bl-standing-score strong'),500,(rs.length-1-i)*180+200,reduced()));}}
