@@ -62,7 +62,7 @@ export function mascotFrame(id,mood,age,key='',still=false) {
   if(remaining!==null)return remaining;
   // The fox's balloon never deflates and refills: a lost round shows his worried face with the balloon still full (frame 16, then a half sag, frame 17, that stays).
   const sad=id==='worlds'&&selected===5?17:null;
-  if(still)return mood==='idle'?spec.idle[0]:sad??selected;
+  if(still)return id==='pig'&&selected===3?25:mood==='idle'?spec.idle[0]:sad??selected;
   const familiar=familiarActionFrame(id,spec,selected,mood,age,key);
   if(familiar!==null)return familiar;
   if(MOTION_MASCOTS.has(id)) {
@@ -108,17 +108,20 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
   void preloadPodiumMascots();
   const doc=root.ownerDocument||root,states=new Map(),starts=new Map();let timer=0;
   void preloadRefinedEyes().then(()=>{for(const state of states.values())if(refinedBaseCount(state.id))state.frame=-1;});
-  const scan=()=>{
+  const scan=()=>{let changed=false;
     const live=new Set(root.querySelectorAll('[data-mascot-id]'));
-    for(const el of states.keys())if(!live.has(el)){states.get(el).idle?.destroy();states.delete(el);}
+    for(const el of states.keys())if(!live.has(el)){states.get(el).idle?.destroy();states.delete(el);changed=true;}
     for(const el of live){const signature=[el.dataset.mascotId,el.dataset.mascotMood,el.dataset.mascotKey].join(':');if(states.get(el)?.signature===signature)continue;
       if(!starts.has(signature)){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
+      changed=true;
       const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);
       previous?.idle?.destroy();
       states.set(el,{signature,id,start:starts.get(signature)+(returning.length*65),frame:previous?.idle?-1:previous?.frame??-1,returning,returnStart:performance.now(),idle:null});
     }
-    if(!timer&&states.size)tick();
+    // Paint new/rebuilt sprites in this mutation microtask, before the browser
+    // can expose the markup's initial pose (or reappear with old poker chips).
+    if(states.size&&(changed||!timer)){clearTimeout(timer);timer=0;tick();}
   };
   function tick(){timer=0;const now=performance.now();for(const [el,state]of states){if(!el.isConnected){state.idle?.destroy();states.delete(el);continue;}if(!el.getClientRects().length)continue;
     const id=el.dataset.mascotId,spec=MASCOT_POSES[id];if(!spec)continue;
@@ -128,9 +131,9 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const age=now-state.start-(id==='bluffrefined'?0:Number(el.dataset.mascotDelay||0));
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,el.dataset.mascotMood,age,el.dataset.mascotKey,still);
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
-    const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood;
-    const idleAt=highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
-    if(!still&&!returning&&(highLow?mood!=='idle':mood==='lose')&&age>=idleAt&&hasFamiliarIdle(id,frame)){
+    const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig';
+    const idleAt=pig?1400:highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
+    if(!still&&!returning&&(highLow||pig?mood!=='idle':mood==='lose')&&age>=idleAt&&hasFamiliarIdle(id,frame)){
       state.idle??=createFamiliarIdle(el,id,frame,el.dataset.mascotKey,asset(id));state.idle.paint(age-idleAt);
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}

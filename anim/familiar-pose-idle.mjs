@@ -1,6 +1,6 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 
-const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6]};
+const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25]};
 export const hasFamiliarIdle=(id,frame)=>poses[id]?.includes(frame)??false;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
@@ -14,6 +14,10 @@ export function familiarIdleMotion(id,frame,age,key=''){
  const blink=bt<.09?smooth(0,.09,bt):bt<.14?1:bt<.27?1-smooth(.14,.27,bt):0;
  if(id==='hlbird')return {head:ramp*(breath*.018+sigh*.022),friend:ramp*Math.sin(t*Math.PI*2/(2.9+seed('wing')))*.044,tail:ramp*Math.sin(t*1.5+seed('tail'))*.03,blink:ramp*blink,float:0};
  if(id==='hlshark')return {head:0,friend:ramp*Math.sin(t*Math.PI*2/(4.1+seed('fin')))*.04,tail:ramp*Math.sin(t*Math.PI*2/(4.7+seed('tail')))*.055,blink:ramp*blink,float:ramp*Math.sin(t*Math.PI*2/(5.2+seed('float')))*1.2};
+ if(id==='pig'){
+  const earBeat=(t+(seed('ear')*2))%(4.9+seed('ear-period')*1.5),ear=earBeat<.75?Math.sin(earBeat/.75*Math.PI)**2*Math.sin(earBeat*11)*.06:0;
+  return {head:ramp*(breath*.012+sigh*(frame===5?.025:.014)),friend:ramp*ear,tail:ramp*Math.sin(t*1.5+seed('tail'))*.035,blink:ramp*blink,hoof:frame===25?ramp*Math.sin(t*1.1)*.028:0};
+ }
  return {head:ramp*(breath*.019+sigh*.035),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.016+sigh*.023),tail:ramp*Math.sin(t*1.2+seed('tail'))*.025,blink:ramp*blink};
 }
 
@@ -26,6 +30,15 @@ const joints={
 };
 export function familiarIdlePoint(id,frame,x,y,p){
  let dx=0,dy=0;
+ if(id==='pig'){
+  const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
+  turn(132,169,p.head,1-smooth(frame===5?174:169,frame===5?202:195,y));
+  turn(102,112,p.friend,(1-smooth(89,107,x))*smooth(78,91,y)*(1-smooth(110,127,y)));
+  turn(171,111,-p.friend*.8,smooth(165,180,x)*(1-smooth(193,203,x))*smooth(79,92,y)*(1-smooth(111,127,y)));
+  turn(187,170,p.tail,smooth(184,198,x)*smooth(141,157,y)*(1-smooth(186,204,y)));
+  if(frame===25)turn(103,184,p.hoof,(1-smooth(89,109,x))*smooth(165,179,y)*(1-smooth(198,212,y)));
+  return {x:x+dx,y:y+dy};
+ }
  if(id==='hlbird'||id==='hlshark'){
   const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
   if(id==='hlbird'){
@@ -89,7 +102,7 @@ function renderer(canvas,base,eyes,id,frame){
 export function createFamiliarIdle(el,id,frame,key,src){
  const doc=el.ownerDocument,canvas=doc.createElement('canvas');canvas.width=canvas.height=256;canvas.className='mp-pose-idle';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
- const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
+ const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
  Promise.all([load(src),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
   const base=cell(doc,image,frame),blink=eye?cell(doc,eye,poses[id].indexOf(frame)):base;

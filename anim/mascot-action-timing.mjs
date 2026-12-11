@@ -45,7 +45,7 @@ export function familiarActionFrame(id, spec, selected, mood, age,key='') {
     // A single forward toss ends empty-handed. Chips never rewind into his hand.
     return timelineFrame([[rest, 240], ...Array.from({length: 8}, (_, i) => [18 + i, i === 7 ? Infinity : 95])], age);
   }
-  if(id==='pig')return timelineFrame([[rest,350],[a,90],[b,90],[selected,650],[b,90],[a,90],[rest,1700]],age%3060);
+  if(id==='pig')return mood==='idle'?timelineFrame([[rest,350],[a,90],[b,90],[selected,650],[b,90],[a,90],[rest,1700]],age%3060):timelineFrame([[rest,350],[a,90],[b,90],[selected,Infinity]],age);
   // These are complete disappointed gestures, not idle loops. Replaying a
   // connecting drawing after settling makes the feather rise again or the
   // covered face twitch. Keep that pose; the local idle renderer adds sighs,
