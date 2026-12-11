@@ -14,11 +14,10 @@ export function remainingReturn(frame){
 export function remainingAction(pose,mood){
   const bridge=connectingFrames(pose);
   const enter=[[0,260],...bridge.map(f=>[f,75]),[pose,mood==='lose'?1400:mood==='soso'?700:550]];
-  // Disappointed characters keep their expression. They do not inexplicably
-  // grin between repeats; a small anticipation drawing adds a quiet settle.
-  if(mood==='lose')return enter;
-  return [...enter,...bridge.slice().reverse().map(f=>[f,75]),[0,1800]];
+  // Result gestures enter once; their settled poses get continuous local idles.
+  return enter;
 }
+export const remainingSettledAt=(pose,mood)=>remainingAction(pose,mood).reduce((sum,[,ms])=>sum+ms,0);
 
 export function remainingIdle(id){
   const lift=connectingFrames(1),lower=connectingFrames(2);
@@ -71,9 +70,5 @@ export function remainingMascotFrame(id,pose,mood,age,still=false,key=''){
   if(id==='hlbird'||id==='hlshark')return highLowFrame(id,pose,mood,age,key);
   const steps=mood==='idle'?remainingIdle(id):remainingAction(pose,mood);
   const duration=steps.reduce((n,[,ms])=>n+ms,0);
-  if(mood==='lose'){
-    if(age<duration)return timelineFrame(steps,age);
-    return timelineFrame([[pose,2300],[connectingFrames(pose).at(-1),100],[pose,600]],(age-duration)%3000);
-  }
-  return timelineFrame(steps,age%duration);
+  return timelineFrame(steps,mood==='idle'?age%duration:age);
 }

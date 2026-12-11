@@ -4,7 +4,7 @@ import {antFrame, antReturn, familiarActionFrame, familiarReturn, timelineFrame}
 import {mascotBreathStyle} from './mascot-natural-timing.mjs';
 import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mascot-art.mjs';
 import {createFamiliarIdle,hasFamiliarIdle} from './familiar-pose-idle.mjs';
-import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt} from './remaining-mascot-timing.mjs';
+import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt,remainingSettledAt} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
   bluffrefined:{count:14,idle:[0],win:[1],soso:[2],lose:[3]},
   monthlyrefined:{count:29,idle:[0],pleased:[3],deflated:[6],puzzled:[7],cheer:[8],win:[8],soso:[7],lose:[6]},
@@ -131,9 +131,9 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const age=now-state.start-(id==='bluffrefined'?0:Number(el.dataset.mascotDelay||0));
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,el.dataset.mascotMood,age,el.dataset.mascotKey,still);
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
-    const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig';
-    const idleAt=pig?1400:highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
-    if(!still&&!returning&&(highLow||pig?mood!=='idle':mood==='lose')&&age>=idleAt&&hasFamiliarIdle(id,frame)){
+    const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig',team=id==='teamworlds';
+    const idleAt=pig?1400:team&&mood!=='idle'&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
+    if(!still&&!returning&&(highLow||pig||team?mood!=='idle':mood==='lose')&&age>=idleAt&&hasFamiliarIdle(id,frame)){
       state.idle??=createFamiliarIdle(el,id,frame,el.dataset.mascotKey,asset(id));state.idle.paint(age-idleAt);
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}

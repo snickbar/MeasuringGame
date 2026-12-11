@@ -17,8 +17,8 @@ for(const id of REMAINING_MASCOTS){
    for(const time of [2400,4000,9000])assert([target,connectingLast(target)].includes(mascotFrame(id,mood,time,key)),'Sad characters do not suddenly grin');
    const post=[];for(let time=2500;time<12000;time+=37)post.push(mascotFrame(id,mood,time,key));
    assert(post.every(f=>f===target||f===7+(target-1)*4+3),'Sad settle never returns through a happy body');
-   assert(new Set(post).size===(id==='teamworlds'?2:1),'Team Worlds retains its existing settle; High/Low keeps the pose for local animation');
-  }else assert.equal(steps.at(-1)[0],0,'Happy/curious gestures settle');
+   assert(new Set(post).size===1,'Settled reactions retain their pose for continuous local animation');
+  }else assert.equal(steps.at(-1)[0],target,'Happy/curious gestures settle into their result pose');
  }
  for(let frame=1;frame<31;frame++){
   const route=remainingReturn(frame);assert.equal(route.at(-1),0);assert(route.length<=5);
