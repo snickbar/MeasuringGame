@@ -12731,7 +12731,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     qPromptEl.style.fontSize = "";
     qEraserEl.style.visibility = "";
     if (qPromptEl.classList.contains("tw-plain")) return;
-    if (qPromptEl.parentElement?.classList.contains("dq-board")) { qbFitFlat(parseFloat(getComputedStyle(qPromptEl).minHeight) || 184); return; }
+    if (qPromptEl.parentElement?.classList.contains("dq-board")) {
+      const fillsRow = qPromptEl.parentElement.matches('#question-view:not(.q-waiting)>#tw-question-prompt');
+      qbFitFlat(fillsRow ? qPromptEl.clientHeight : parseFloat(getComputedStyle(qPromptEl).minHeight) || 184); return;
+    }
     if (hudEl.dataset.playLayout !== "party" || !qPromptEl.clientHeight) return; // every phase, so the question is the same size before and after the answer shows
     if (qBoard === "curtains") { qbFitFlat(qPromptEl.clientHeight); return; }
     // Fit the question text itself inside the board's writing area (the board minus its padding, so it never sits on the shelf).
@@ -12839,6 +12842,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   document.addEventListener("playfit", (e) => {
     const owner = e.target, m = qFit[qFitKey];
     if (!m || !qPromptEl.isConnected || !owner.contains(qPromptEl) || !owner.id || !qFitKey.startsWith(owner.id + "|")) return;
+    // Team Worlds / High-Low typing boards fill the grid row; density adjusts
+    // the controls around them, so shrinking a separate fixed height is futile.
+    if (qPromptEl.parentElement?.matches('#question-view:not(.q-waiting)>#tw-question-prompt')) return;
     const cur = qCardH || SB_CARD_H, d = owner.dataset.playDensity;
     if (d) {
       m.bad = Math.min(m.bad, cur);
