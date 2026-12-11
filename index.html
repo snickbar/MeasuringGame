@@ -1713,7 +1713,7 @@ if (location.protocol === "file:") {
   .dc-pics { display: flex; justify-content: center; align-items: stretch; gap: 14px; margin: 6px 0; }
   .dc-pic { flex: 1 1 0; min-width:0; max-width: 150px; padding: 8px 6px; background: #fffdf6; border: 2px solid #ecdcc0; border-radius: 14px; display:flex;flex-direction:column;align-items:center; }
   .dc-pic img { display: block; margin: 0 auto 4px; width: 100%; height: 96px; object-fit: contain; }
-  .dc-pic span { display:block;width:100%;margin-top:auto;font-size: 12px; color: #6b3a05; text-transform: uppercase; letter-spacing: .3px; }
+  .dc-pic > span { display:block;width:100%;margin-top:auto;font-family:'Fredoka',sans-serif;font-weight:600;text-align:center;font-size: 12px; color: #6b3a05; text-transform: uppercase; letter-spacing: .3px; }
   .dc-prompt { margin: 8px 0; font-size: 17px; color: #000; }
   .dc-display { margin: 6px 0 8px; padding: 8px; font-size: 32px; background: #fffdf6; border: 3px solid #4a2c12; border-radius: 14px; min-height: 44px; font-variant-numeric: tabular-nums; }
   .dc-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -3897,7 +3897,7 @@ if (location.protocol === "file:") {
   #q-preview { display: flex; gap: 6px; justify-content: center; margin: 4px 0; }
   #q-preview .qp { position: relative; flex: 1; min-width: 0; height: 72px; padding: 2px 1px 0; box-sizing: border-box; background: #fffdf6; border: 2px solid #ecdcc0; border-radius: 12px; text-align: center; overflow: hidden; }
   #q-preview .qp img { display: block; margin: 0 auto; width: 62px; height: 62px; object-fit: contain; }
-  #q-preview .qp span { position: absolute; left: 1px; right: 1px; bottom: 1px; font-size: 8.5px; font-weight: 700; line-height: 1.05; text-transform: uppercase; letter-spacing: 0; color: #6b3a05; text-shadow: 0 0 3px #fffdf6, 0 0 3px #fffdf6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #q-preview .qp span { position: absolute; left: 1px; right: 1px; bottom: 1px; font-family:'Fredoka',sans-serif;font-size: 8.5px; font-weight: 600; text-align:center;line-height: 1.05; text-transform: uppercase; letter-spacing: 0; color: #6b3a05; text-shadow: 0 0 3px #fffdf6, 0 0 3px #fffdf6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
   /* After Lock it in (Classic, Party, Team vs Team): the answer slides to the bottom, a fact box pops in under each object, and the mascot waits in between. */
   #question-view.q-waiting .play-input-body { display: flex; flex-direction: column; }
@@ -28170,6 +28170,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const heldView = (d) => (lobbyHeld(d) ? { ...d, phase: "waiting" } : d);
   function applyPhase(data) {
     if (lobbyHeld(data)) data = heldView(data);
+    // Freeze the waiting art before returning the board or restoring layout:
+    // those operations resize its container even while the old view is visible.
+    if (!leftScreenEl.classList.contains("active") && !leavingGame) qWaitExit(data.phase);
     if (![dailyScreenEl, monthlyScreenEl, worldsScreenEl, survivalScreenEl].some((s) => s.classList.contains("active")) && !(data.phase === "question" && data.settings?.mode === "teamworlds")) qBoardHome(); // the question card may still be borrowed by a Daily/Monthly screen
     const questionLayout = data.phase !== "question" ? null : data.settings?.mode !== "teamworlds" ? "party"
       : isHlSettings(data.settings) ? "highlow" : "teamworlds";
@@ -28203,7 +28206,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(data.phase==='waiting')finalRendered=false;
     requestAnimationFrame(fitScoreNames);
     const phase = data.phase;
-    qWaitExit(phase); // the waiting mascot slides out to the left as the second-chance page arrives
     if (!["answers", "animation", "reveal", "summary"].includes(phase)) { quickRobot.hide(); partyAnt.hide(); } else standMascots(phase); // they arrive with the second-chance page and stay through the reveal and the round summary; any other screen sends them off
     // The game actually starting (or anything else moving the phase off
     // "waiting") while someone's mid-edit cancels the edit outright rather
