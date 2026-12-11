@@ -6,7 +6,7 @@ import {webpSize} from './verify-home-art-sizes.mjs';
 
 for(const id of REMAINING_MASCOTS){
  assert.equal(mascotFrame(id,'idle',-100),0,'Delay holds neutral');
- const idle=remainingIdle(id);assert(idle.some(([f])=>f===31),id+' blinks while waiting');assert(idle.some(([f])=>f>=7&&f<=30),id+' has drawn idle movement');
+ const idle=remainingIdle(id);if(id==='teamworlds')assert.deepEqual(idle,[[0,1]],'Waiting uses continuous independent monkey motion');else{assert(idle.some(([f])=>f===31),id+' blinks while waiting');assert(idle.some(([f])=>f>=7&&f<=30),id+' has drawn idle movement');}
  for(const mood of ['win','soso','lose'])for(const random of [0,.99]){
   const key=`v5:${id}:${mood}:${random}`,target=pickMascotReaction(id,mood,key,()=>random),steps=remainingAction(target,mood);
   assert.equal(steps[0][0],0);assert.equal(new Set(steps.slice(1,5).map(([f])=>f)).size,4,'Four distinct connecting drawings');
