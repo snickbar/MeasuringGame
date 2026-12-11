@@ -4,6 +4,7 @@ import {antFrame, antReturn, familiarActionFrame, familiarReturn, timelineFrame}
 import {mascotBreathStyle} from './mascot-natural-timing.mjs';
 import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mascot-art.mjs';
 import {createFamiliarIdle,hasFamiliarIdle} from './familiar-pose-idle.mjs';
+import {createPigRig,preloadPigRig} from './pig-rig.mjs';
 import {bluffExtraFrame} from './bluff-reactions.mjs';
 import {extraMascotFrame,extraMascotTimeline,preloadExtraMascot} from './extra-mascot-reactions.mjs';
 import {monthlyExtraFrame,monthlySettledAt} from './monthly-reactions.mjs';
@@ -113,31 +114,32 @@ export function mascotMarkup(id,mood='idle',{key='',delay=0,still=false,cls='',v
   return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-variant="${esc(variant)}" data-mascot-delay="${delay}" data-mascot-still="${still}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${art.count*100}% 100%;background-position:${art.frame/(art.count-1)*100}% 0"></span>`;
 }
 export function installMascotPoses({root=document,reducedMotion=()=>false,paused=()=>false}={}) {
-  void preloadPodiumMascots();
+  void preloadPodiumMascots();void preloadPigRig().catch(()=>{});
   const doc=root.ownerDocument||root,states=new Map(),starts=new Map();let timer=0;
   void preloadRefinedEyes().then(()=>{for(const state of states.values())if(refinedBaseCount(state.id))state.frame=-1;});
   const scan=()=>{let changed=false;
     const live=new Set(root.querySelectorAll('[data-mascot-id]'));
-    for(const el of states.keys())if(!live.has(el)){states.get(el).idle?.destroy();states.delete(el);changed=true;}
+    for(const el of states.keys())if(!live.has(el)){states.get(el).idle?.destroy();states.get(el).pig?.destroy();states.delete(el);changed=true;}
     for(const el of live){const signature=[el.dataset.mascotId,el.dataset.mascotMood,el.dataset.mascotKey,el.dataset.mascotVariant||''].join(':');if(states.get(el)?.signature===signature)continue;
       if(!starts.has(signature)){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
       changed=true;
       const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);
-      previous?.idle?.destroy();
-      states.set(el,{signature,id,start:starts.get(signature)+(returning.length*65),frame:previous?.idle?-1:previous?.frame??-1,returning,returnStart:performance.now(),idle:null});
+      previous?.idle?.destroy();if(previous?.pig&&id!=='pig')previous.pig.destroy();
+      states.set(el,{signature,id,start:starts.get(signature)+(returning.length*65),frame:previous?.idle||previous?.pig?-1:previous?.frame??-1,returning,returnStart:performance.now(),idle:null,pig:id==='pig'?(previous?.pig||createPigRig(el)):null});
     }
     // Paint new/rebuilt sprites in this mutation microtask, before the browser
     // can expose the markup's initial pose (or reappear with old poker chips).
     if(states.size&&(changed||!timer)){clearTimeout(timer);timer=0;tick();}
   };
-  function tick(){timer=0;const now=performance.now();for(const [el,state]of states){if(!el.isConnected){state.idle?.destroy();states.delete(el);continue;}if(!el.getClientRects().length)continue;
+  function tick(){timer=0;const now=performance.now();for(const [el,state]of states){if(!el.isConnected){state.idle?.destroy();state.pig?.destroy();states.delete(el);continue;}if(!el.getClientRects().length)continue;
     const id=el.dataset.mascotId,spec=MASCOT_POSES[id];if(!spec)continue;
     const still=reducedMotion()||el.dataset.mascotStill==='true';
     if((doc.hidden||paused())&&!still)continue;
     const returning=!still&&state.returning.length&&now-state.returnStart<state.returning.length*65;
     const age=now-state.start-(id==='bluffrefined'?0:Number(el.dataset.mascotDelay||0));
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,el.dataset.mascotMood,age,el.dataset.mascotKey,still,el.dataset.mascotVariant);
+    if(id==='pig'){state.frame=frame;el.dataset.pose=String(frame);state.pig.paint(el.dataset.mascotMood,age,el.dataset.mascotKey,pickMascotReaction(id,el.dataset.mascotMood,el.dataset.mascotKey),still,el.dataset.mascotVariant);continue;}
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
     const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig',team=id==='teamworlds',bluff=id==='bluffrefined',monthly=id==='monthlyrefined',fox=id==='worlds'&&mood==='lose';
     const idleAt=monthly?monthlySettledAt(el.dataset.mascotVariant):pig?1400:team&&mood==='idle'?0:team&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
@@ -146,5 +148,5 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}
   const observer=new MutationObserver(scan);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-mascot-id','data-mascot-mood','data-mascot-key','data-mascot-still','data-mascot-variant']});scan();
-  return {refresh:scan,destroy(){clearTimeout(timer);observer.disconnect();for(const state of states.values())state.idle?.destroy();states.clear();starts.clear();}};
+  return {refresh:scan,destroy(){clearTimeout(timer);observer.disconnect();for(const state of states.values()){state.idle?.destroy();state.pig?.destroy();}states.clear();starts.clear();}};
 }

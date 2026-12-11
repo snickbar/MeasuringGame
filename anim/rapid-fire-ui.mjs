@@ -41,7 +41,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   // The full-body rabbit on the intro, offer and end screens: the app's html holds an empty <div data-rf-body="intro|offer|cheer|sad">.
   function mountBody() {
     const el = root.querySelector('[data-rf-body]');
-    if (el) bodyRabbit = createBodyRabbit(el, { mode: el.dataset.rfBody, reduced });
+    if (el) bodyRabbit = createBodyRabbit(el, { mode: el.dataset.rfBody, reduced, key: run?.id ? run.id+':'+phase : '' });
   }
 
   function intro() {

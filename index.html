@@ -6216,6 +6216,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createRoundScoreReveal } from "./anim/round-score-reveal.mjs";
   import { reactionAvailability } from "./anim/reaction-availability.mjs";
   import { createWorldProgressPolish } from "./anim/world-progress-polish.mjs";
+  import { preloadPigRig } from "./anim/pig-rig.mjs";
   import { survivalBattleHtml, mountSurvivalBattle, preloadSurvivalRigArt, SURVIVAL_IMPACT_MS } from "./anim/survival-rigs.mjs";
   import { reactionEntrance } from "./anim/reaction-entrance.mjs";
   import { createBotReactions } from "./anim/bot-reactions.mjs";
@@ -15846,7 +15847,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const started=hsPigSeq.key===roomState.gameId+':'+hs.round, seatedN=(hs.seats||[]).filter((id)=>roomState.players?.[id]).length;
     const pending=!!result&&(started?!hsPigSeq.done:seatedN>=2);
     const on=result&&hsPigSeqOn(hs), mood=on?hsPigSeq.mood:pending?'idle':own;
-    return '<span class="hs-table-pig" data-mood="'+mood+'" aria-hidden="true">'+mascotMarkup('pig',mood,{key:roomState.gameId+':'+hs.round+':'+mood+(on?':'+hsPigSeq.step:''),delay:result?500:0,still:on||pending})+'</span>';
+    return '<span class="hs-table-pig" data-mood="'+mood+'" aria-hidden="true">'+mascotMarkup('pig',mood,{key:roomState.gameId+':'+hs.round+':'+mood+(on?':'+hsPigSeq.step:''),delay:on||pending?0:result?500:0,still:false,variant:on?'walk':''})+'</span>';
   }
   function hsPigApplyLook() {
     hsContentEl.querySelectorAll(".hs-pl.hs-pig-look").forEach((el) => el.classList.remove("hs-pig-look"));
@@ -15864,12 +15865,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const apply = () => {
       const pig = hsContentEl.querySelector(".hs-table-pig"), sprite = pig && pig.querySelector("[data-mascot-id]");
       if (pig) pig.dataset.mood = hsPigSeq.mood || pig.dataset.mood;
-      if (sprite && hsPigSeq.mood) { sprite.dataset.mascotStill = "true"; sprite.dataset.mascotMood = hsPigSeq.mood; sprite.dataset.mascotKey = `${data.gameId}:${hs.round}:${hsPigSeq.mood}:${hsPigSeq.step}`; }
+      if (sprite && hsPigSeq.mood) { sprite.dataset.mascotStill = "false"; sprite.dataset.mascotVariant = "walk"; sprite.dataset.mascotDelay = "0"; sprite.dataset.mascotMood = hsPigSeq.mood; sprite.dataset.mascotKey = `${data.gameId}:${hs.round}:${hsPigSeq.mood}:${hsPigSeq.step}`; }
       hsPigApplyLook();
     };
     const alive = () => hsPigSeq.key === key && roomState.hs?.round === hs.round && roomState.hs?.stage === "reveal";
     order.forEach((id, i) => hsPigSeq.timers.push(setTimeout(() => { if (!alive()) return; Object.assign(hsPigSeq, { mood: moodAt(i), step: i + 1, look: id }); apply(); }, 1500 + i * 1200)));
-    hsPigSeq.timers.push(setTimeout(() => { if (hsPigSeq.key !== key) return; Object.assign(hsPigSeq, { mood: null, look: null, done: true }); hsPigApplyLook(); const foot = hsContentEl.querySelector(".hs-table-foot"); if (foot && !hsContentEl.querySelector(".hs-say-anchor")) foot.insertAdjacentHTML("afterend", hsPigSayHtml(hs, currentPlayerId, hs.result)); const pig = hsContentEl.querySelector(".hs-table-pig"); if (pig) { const own = hsPigOwnMood(hs, currentPlayerId); pig.dataset.mood = own; const sp = pig.querySelector("[data-mascot-id]"); if (sp) { sp.dataset.mascotStill = "false"; sp.dataset.mascotMood = own; sp.dataset.mascotKey = `${data.gameId}:${hs.round}:${own}`; } } }, 1500 + n * 1200 + 300));
+    hsPigSeq.timers.push(setTimeout(() => { if (hsPigSeq.key !== key) return; Object.assign(hsPigSeq, { mood: null, look: null, done: true }); hsPigApplyLook(); const foot = hsContentEl.querySelector(".hs-table-foot"); if (foot && !hsContentEl.querySelector(".hs-say-anchor")) foot.insertAdjacentHTML("afterend", hsPigSayHtml(hs, currentPlayerId, hs.result)); const pig = hsContentEl.querySelector(".hs-table-pig"); if (pig) { const own = hsPigOwnMood(hs, currentPlayerId); pig.dataset.mood = own; const sp = pig.querySelector("[data-mascot-id]"); if (sp) { sp.dataset.mascotStill = "false"; sp.dataset.mascotVariant = ""; sp.dataset.mascotDelay = "0"; sp.dataset.mascotMood = own; sp.dataset.mascotKey = `${data.gameId}:${hs.round}:${own}`; } } }, 1500 + n * 1200 + 300));
   }
   function hsStartTablePig(pig, gameId, round) {
     const expanded = pig.querySelector("[data-mascot-id]");
@@ -16269,15 +16270,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         hsContentEl.dataset.sig = sig;
       }
       const dealTotal = order.reduce((s, id) => s + (hs.chips[id] || 0), 0);
-      const dealer = hs.round ? "" : `<span class="hs-dealer hs-pig-frames" style="${bannerMascot('highstakes').style}" aria-hidden="true"><img src="anim/mode-mascots/highstakes-dealer-tip.webp" alt="" draggable="false"></span>`;
+      const dealer = hs.round ? "" : `<span class="hs-dealer hs-dealer-rig" style="${bannerMascot('highstakes').style}" aria-hidden="true">${mascotMarkup("pig","idle",{key:data.gameId+":dealer",variant:"dealer"})}</span>`;
       html += `<h2 class="dc-title${dealer ? " hs-dealer-heading" : ""}">${hs.round ? "Round " + hs.round + " done" : "High Stakes"}${dealer}</h2><p class="dc-sub">${hs.round ? "Next up: round " + (hs.round + 1) + ", ante " + HS.hsAnteFor(hs.round + 1) + (hs.carry ? ` &middot; ${hs.carry} rolled over` : "") : "Everyone starts with " + hsFmt(Object.values(hs.chips)[0] || 0) + " chips"}</p>`;
       html += hs.round ? `<p class="hs-hint">Dealing...</p>` : `<div class="hs-players">${order.map((id) => hsPlayerChip(id, hs, {})).join("")}</div>
         <div class="hs-deal-pot" id="hs-pot"><img class="hs-deal-stack" src="icons/poker-chip-stack.webp" alt="" draggable="false">${HS_PILE.map(([x, y, r]) => `<img class="hs-pile-chip" src="icons/poker-chip-blue.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;--r:${r}deg">`).join("")}<div class="hs-deal-num"><div class="hs-pot-lab">POT</div><div class="hs-pot-num">${hsFmt(dealTotal)}</div></div></div>`;
       if (!hs.round) html += isHost ? `<button type="button" class="dc-btn" id="hs-deal">Deal round 1</button>` : `<p class="hs-hint">Waiting for the host to deal the first round...</p>`;
       hsContentEl.innerHTML = html;
       if (!hs.round) {
-        const sprite = hsContentEl.querySelector(".hs-dealer img");
-        sprite.decode().then(() => sprite.closest(".hs-dealer-heading")?.classList.add("hs-dealer-loaded"), () => {});
+        const dealer = hsContentEl.querySelector(".hs-dealer");
+        preloadPigRig().then(() => dealer?.closest(".hs-dealer-heading")?.classList.add("hs-dealer-loaded"), () => {});
         hsDealAnim(order, hs, data);
       }
       return;
@@ -17780,7 +17781,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return `<div class="pin-top">${svHudHtml(sv.lives + (sv.lossPending ? 1 : 0), sv.asked, svRunAcc(sv.accs.length), !!sv.prevShield, sv.prevChain || 0)}${r.themed ? svThemeStripHtml(r.themed) : ""}</div>
       <div class="wb-cards sv-rcards">${card(u)}${card(t)}</div>
       <div class="wb-verdict ${r.saved ? "saved" : ok ? "ok" : "bad"}">
-        ${survivalBattleHtml(r.saved ? "saved" : ok ? "safe" : "miss", prefersReducedMotion())}
+        ${survivalBattleHtml(r.saved ? "saved" : ok ? "safe" : "miss", prefersReducedMotion(),(sv.runId||"preview")+":"+sv.asked+":result")}
         <div class="sv-result-heading"><div class="wb-verdict-t${r.checkpoint ? " mile" : ""}">${r.checkpoint ? "Checkpoint!" : title}</div>${r.checkpoint ? `<span class="sv-checkpoint-coins" aria-hidden="true">${svCoinBurstHtml()}</span>` : ""}</div>
         ${r.themed && ok ? `<div class="sv-callout bonus sv-arr" style="--a:.55s"><b>Bonus!</b> Themed round won &middot; +${SURVIVAL_THEME_COINS} coins instead of +${SURVIVAL_COINS_PER}</div>` : ""}
         <div class="sv-answer">
@@ -17900,7 +17901,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     survivalStop();
     const best = survivalBest();
     el.innerHTML = `<h2 class="dc-title">Game over</h2>
-      <div class="dc-card dc-hot sv-arr sv-over-card" style="--a:.05s">${survivalBattleHtml(svOverScene(), prefersReducedMotion())}<div class="sv-over-quip">${svOverQuip()}</div><div class="wl-big">${sv.survived}</div><div class="dc-big">round${sv.survived === 1 ? "" : "s"} survived</div>${svBestLine()}${sv.gain ? `<div class="dc-note">+${sv.gain} coins</div>` : ""}</div>
+      <div class="dc-card dc-hot sv-arr sv-over-card" style="--a:.05s">${survivalBattleHtml(svOverScene(), prefersReducedMotion(),(sv.runId||"preview")+":final")}<div class="sv-over-quip">${svOverQuip()}</div><div class="wl-big">${sv.survived}</div><div class="dc-big">round${sv.survived === 1 ? "" : "s"} survived</div>${svBestLine()}${sv.gain ? `<div class="dc-note">+${sv.gain} coins</div>` : ""}</div>
       ${svRecapHtml()}
       <div class="dc-card sv-rank" id="sv-rank" hidden></div>
       ${adBarSlot("survival", "sv-finish")}

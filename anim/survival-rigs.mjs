@@ -1,3 +1,4 @@
+import {chooseRigReaction} from './rig-reaction-variety.mjs';
 import { puppetBattleHtml, puppetArtFiles } from './survival-puppets.mjs';
 export const SURVIVAL_IMPACT_MS = Object.freeze({ miss: 2240, saved: 1450 });
 
@@ -13,8 +14,9 @@ export function preloadSurvivalRigArt() {
 }
 
 const labels = {safe:'Replay the knight’s swing', miss:'Replay the dragon’s fire', saved:'Replay the shield block', record:'Replay the personal best celebration'};
-export function survivalBattleHtml(mood, reduced = false) {
-  return `<button type="button" class="sv-battle" data-scene="${mood}" aria-label="${labels[mood]}"${reduced ? ' disabled' : ''}>
+export function survivalBattleHtml(mood, reduced = false, key = '') {
+  const variant=key?chooseRigReaction('survival',mood,key):0;
+  return `<button type="button" class="sv-battle" data-scene="${mood}" data-rig-variant="${variant}" aria-label="${labels[mood]}"${reduced ? ' disabled' : ''}>
     <span class="sv-battle-stage" aria-hidden="true">${puppetBattleHtml(mood)}</span>
   </button>`;
 }
