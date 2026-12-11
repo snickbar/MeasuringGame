@@ -3942,8 +3942,7 @@ if (location.protocol === "file:") {
   #hud #question-view.tw-mode.q-waiting #tw-guess-display { grid-column: 1; grid-row: 7; justify-self: center; margin: 2px 0; }
   #hud #question-view.tw-mode.q-waiting .qw-timer { display: flex; grid-column: 2; grid-row: 7; justify-self: center; align-self: center; width: 58px; height: 58px; font-size: 21px; padding-top: 10px; visibility: hidden; }
   .qw-mascot > .mp-sprite[data-mascot-id="teamworlds"] { width: min(84cqh, 100cqw); height: min(84cqh, 100cqw); } /* a little smaller than their space so the float never touches the boxes around them */
-  .qw-mascot > .mp-sprite[data-mascot-id="teamworlds"][data-mascot-still="false"] { transform-origin: 50% 50%; animation: mpBreathe 3.4s ease-in-out infinite, qwFloat 3.4s ease-in-out infinite; } /* the monkeys float up and down in space (on top of the usual breathing) */
-  @keyframes qwFloat { 0%, 100% { transform: translateY(7%) rotate(-1.5deg); } 50% { transform: translateY(-7%) rotate(1.5deg); } }
+  /* Each waiting monkey floats and blinks on its own clock inside the registered sprite. */
   html[data-motion=reduce] .qw-mascot > .mp-sprite[data-mascot-id="teamworlds"] { animation: none; }
   @media (prefers-reduced-motion: reduce) { .qw-mascot > .mp-sprite[data-mascot-id="teamworlds"] { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .qw-mascot img { animation: none; } }
@@ -6179,6 +6178,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { HL_MESSAGE_BOTTLE, HL_EMPTY_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
+  import { captureWaitMascot, slideWaitMascot } from "./anim/wait-mascot-exit.mjs";
   import { createCoinPouch } from "./anim/coin-pouch.mjs";
   import { createQuickRobot, robotSaying } from "./anim/quick-robot.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
@@ -24805,8 +24805,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function qWaitSnap() {
     const m = document.querySelector("#q-wait-scene .qw-mascot");
     if (!m || document.getElementById("q-wait-scene").hidden) return;
-    const r = m.getBoundingClientRect();
-    if (r.width >= 20 && r.height >= 20 && getComputedStyle(m).opacity !== "0") qWaitSeen = { left: r.left, top: r.top, width: r.width, height: r.height, right: r.right };
+    const snapshot = captureWaitMascot(m);
+    if (snapshot) qWaitSeen = snapshot;
   }
   function qWaitExit(phase) {
     if (phase === "question" || phase === "countdown" || !qWaitLastKey || qWaitExited === qWaitLastKey) return;
@@ -24814,14 +24814,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     qWaitSnap();
     qWaitExited = qWaitLastKey;
     if (!m || prefersReducedMotion() || !m.animate || !qWaitSeen) return;
-    const r = qWaitSeen;
-    const copy = document.createElement("div");
-    copy.setAttribute("aria-hidden", "true");
-    copy.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none;z-index:60`;
-    m.querySelectorAll("img").forEach((i) => { const c = i.cloneNode(); c.style.cssText = `height:92%;max-width:${m.querySelectorAll("img").length > 1 ? "calc(50% - 2px)" : "100%"};width:auto;object-fit:contain`; copy.appendChild(c); });
-    m.querySelectorAll('.mp-sprite').forEach(sprite=>{const c=sprite.cloneNode(true);c.style.width=c.style.height='100%';c.style.maxWidth='100%';copy.appendChild(c);});
-    document.body.appendChild(copy);
-    copy.animate([{ transform: "none" }, { transform: `translateX(${-(r.right + 30)}px)` }], { duration: 520, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" }).finished.then(() => copy.remove(), () => copy.remove());
+    slideWaitMascot(qWaitSeen);
   }
   function qWaitScene(on) {
     const qv = document.getElementById("question-view"), scene = document.getElementById("q-wait-scene");

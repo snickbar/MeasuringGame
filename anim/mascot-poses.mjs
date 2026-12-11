@@ -132,8 +132,8 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,el.dataset.mascotMood,age,el.dataset.mascotKey,still);
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
     const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig',team=id==='teamworlds',bluff=id==='bluffrefined',monthly=id==='monthlyrefined';
-    const idleAt=monthly?2400:pig?1400:team&&mood!=='idle'&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
-    if(!still&&!returning&&(bluff||monthly||((highLow||pig||team)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
+    const idleAt=monthly?2400:pig?1400:team&&mood==='idle'?0:team&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
+    if(!still&&!returning&&(bluff||monthly||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
       state.idle??=createFamiliarIdle(el,id,frame,el.dataset.mascotKey,asset(id));state.idle.paint(age-idleAt);
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}

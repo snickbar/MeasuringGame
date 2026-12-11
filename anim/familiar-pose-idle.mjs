@@ -1,6 +1,6 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 
-const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[1,2,3,4,5,6],bluffrefined:[0,1,2,3],monthlyrefined:[0,1,3,4,6,7]};
+const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[0,1,2,3,4,5,6],bluffrefined:[0,1,2,3],monthlyrefined:[0,1,3,4,6,7]};
 export const hasFamiliarIdle=(id,frame)=>poses[id]?.includes(frame)??false;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
@@ -16,7 +16,7 @@ export function familiarIdleMotion(id,frame,age,key=''){
  if(id==='bluffrefined')return{head:ramp*(breath*.014+sigh*(frame===3?.012:.02)),friend:ramp*Math.sin(t*1.9+seed('ears'))*.023,tail:ramp*Math.sin(t*1.15+seed('tail'))*.025,blink:ramp*blink};
  if(id==='teamworlds'){
   const otherPeriod=4.3+seed('friend-blink')*1.7,otherTime=(t+otherPeriod-2.2-seed('friend-first')*.7)%otherPeriod,otherBlink=otherTime<.09?smooth(0,.09,otherTime):otherTime<.14?1:otherTime<.28?1-smooth(.14,.28,otherTime):0;
-  return{head:ramp*(breath*.015+sigh*.012),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.013-sigh*.008),tail:ramp*Math.sin(t*1.3+seed('tail'))*.025,otherTail:ramp*Math.sin(t*1.05+seed('other-tail'))*.025,blink:ramp*blink,friendBlink:ramp*otherBlink};
+  return{head:ramp*(breath*.015+sigh*.012),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.013-sigh*.008),tail:ramp*Math.sin(t*1.3+seed('tail'))*.025,otherTail:ramp*Math.sin(t*1.05+seed('other-tail'))*.025,blink:ramp*blink,friendBlink:ramp*otherBlink,...(frame===0?{float:ramp*Math.sin(t*Math.PI*2/(4.1+seed('float')))*1.4,friendFloat:ramp*Math.sin(t*Math.PI*2/(5.1+seed('friend-float'))+.8)*1.6}:{})};
  }
  if(id==='hlbird')return {head:ramp*(breath*.018+sigh*.022),friend:ramp*Math.sin(t*Math.PI*2/(2.9+seed('wing')))*.044,tail:ramp*Math.sin(t*1.5+seed('tail'))*.03,blink:ramp*blink,float:0};
  if(id==='hlshark')return {head:0,friend:ramp*Math.sin(t*Math.PI*2/(4.1+seed('fin')))*.04,tail:ramp*Math.sin(t*Math.PI*2/(4.7+seed('tail')))*.055,blink:ramp*blink,float:ramp*Math.sin(t*Math.PI*2/(5.2+seed('float')))*1.2};
@@ -57,6 +57,7 @@ export function familiarIdlePoint(id,frame,x,y,p){
   turn(178,147,p.friend,smooth(126,130,x)*(1-smooth(139,157,y)));
   turn(53,178,p.tail,(1-smooth(48,65,x))*smooth(152,168,y)*(1-smooth(199,213,y)));
   turn(205,178,p.otherTail,smooth(201,217,x)*smooth(152,168,y)*(1-smooth(199,213,y)));
+  if(frame===0){const right=smooth(126,130,x);dy+=p.float*(1-right)+p.friendFloat*right;}
   return{x:x+dx,y:y+dy};
  }
  if(id==='pig'){
@@ -133,8 +134,8 @@ export function createFamiliarIdle(el,id,frame,key,src){
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
  const bank=name=>new URL(`../icons/mascot-poses/${name}.webp`,import.meta.url).href,monthly=id==='monthlyrefined',happy=monthly&&(frame===1||frame===3);
  const baseSrc=happy?bank('monthlyrefined-eyes-v9'):src,baseFrame=happy?(frame===1?0:1):frame;
- const eyeSrc=monthly?(happy?src:bank(frame===0||frame===4?'monthlyrefined-idle-eyes-v16':'monthlyrefined-eyes-v9')):id==='bluffrefined'?bank(`bluffrefined-${frame===0?'idle-eyes-v15':'eyes-v9'}`):bank(`${id}-idle-eyes-${id==='teamworlds'?'v14':id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}`);
- const eyeFrame=monthly?(happy?frame:frame===0?0:frame===4?1:frame===6?2:3):id==='bluffrefined'?Math.max(0,frame-1):poses[id].indexOf(frame);
+ const eyeSrc=monthly?(happy?src:bank(frame===0||frame===4?'monthlyrefined-idle-eyes-v16':'monthlyrefined-eyes-v9')):id==='bluffrefined'?bank(`bluffrefined-${frame===0?'idle-eyes-v15':'eyes-v9'}`):bank(`${id}-idle-eyes-${id==='teamworlds'?(frame===0?'v17':'v14'):id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}`);
+ const eyeFrame=monthly?(happy?frame:frame===0?0:frame===4?1:frame===6?2:3):id==='bluffrefined'||id==='teamworlds'?Math.max(0,frame-1):poses[id].indexOf(frame);
  Promise.all([load(baseSrc),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
   const base=cell(doc,image,baseFrame),blink=eye?cell(doc,eye,eyeFrame):base;

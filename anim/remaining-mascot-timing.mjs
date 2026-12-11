@@ -20,6 +20,7 @@ export function remainingAction(pose,mood){
 export const remainingSettledAt=(pose,mood)=>remainingAction(pose,mood).reduce((sum,[,ms])=>sum+ms,0);
 
 export function remainingIdle(id){
+  if(id==='teamworlds')return [[0,1]]; // Independent local motion; no partial gesture or paired blink.
   const lift=connectingFrames(1),lower=connectingFrames(2);
   if(id==='hlbird')return [[0,700],[31,130],[0,420],...lift.map(f=>[f,65]),[1,80],...lift.slice().reverse().map(f=>[f,65]),
     [0,80],...lower.map(f=>[f,65]),[2,80],...lower.slice().reverse().map(f=>[f,65]),[0,950]];
@@ -67,6 +68,7 @@ export function remainingMascotFrame(id,pose,mood,age,still=false,key=''){
   if(!REMAINING_MASCOTS.has(id))return null;
   if(still)return mood==='idle'?0:pose;
   if(age<0)return 0;
+  if(id==='teamworlds'&&mood==='idle')return 0;
   if(id==='hlbird'||id==='hlshark')return highLowFrame(id,pose,mood,age,key);
   const steps=mood==='idle'?remainingIdle(id):remainingAction(pose,mood);
   const duration=steps.reduce((n,[,ms])=>n+ms,0);
