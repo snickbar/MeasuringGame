@@ -1,11 +1,12 @@
+import {bluffReaction} from './bluff-reactions.mjs';
 // One continuous action per answer. Acorns stay gone after release.
 export const REFINED_MASCOTS=new Set(['bluffrefined','monthlyrefined']);
 const at=(age,steps)=>{let frame=steps[0][1];for(const [time,next]of steps){if(age<time)break;frame=next;}return frame;};
-export function refinedMascotFrame(id,mood,age,key,still){
+export function refinedMascotFrame(id,mood,age,key,still,variant=''){
   if(id==='bluffrefined'){
-    const end={win:1,soso:2,lose:3}[mood]??0;
+    const reaction=bluffReaction(mood,variant),end=reaction?.pose??({win:1,soso:2,lose:3}[mood]??0);
     if(still)return end;
-    const bridge={win:[4,5],soso:[8,9],lose:[6,7]}[mood];
+    const bridge=reaction?.bridge??{win:[4,5],soso:[8,9],lose:[6,7]}[mood];
     if(age>=1800)return end; // Local motion preserves the settled expression.
     return bridge?at(age,[[0,0],[120,bridge[0]],[240,bridge[1]],[360,end]]):0;
   }

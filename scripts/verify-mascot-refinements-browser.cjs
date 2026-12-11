@@ -5,7 +5,9 @@ vm.runInNewContext(old.slice(old.indexOf('const dbStub='),old.indexOf('let check
 const {dbStub,authStub,injected}=scope.parts;
 const extra=String.raw`
 const refineBluff=await import('/anim/bluff-ui.mjs');
+const refineReactions=await import('/anim/bluff-reactions.mjs');
 window.__refine={
+ bluffPose:()=>{const el=document.querySelector('[data-mascot-id=bluffrefined]');return refineReactions.bluffReaction(el.dataset.mascotMood,el.dataset.mascotVariant).pose;},
  reduce:v=>{localStorage.setItem('mg_motion',v?'reduce':'full');document.documentElement.dataset.motion=v?'reduce':'full';},
  monthly:value=>{ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));monthlyScreenEl.classList.add('active');const q={unitId:'donut',targetId:'watermelon',answer:10,prompt:'Review question'};mo={key:'2026-12',level:1,phase:'reveal',guesses:[value],questions:[q]};monthlyContentEl.innerHTML='<div id="mo-stage"></div><div id="refine-result"></div><button id="mo-skip">Skip</button>';monthlyShowGuess(mo,document.getElementById('refine-result'));},
  bluff:async(mood,delay=0)=>{ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));document.getElementById('bluff-screen').classList.add('active');const el=document.getElementById('bluff-content');el.innerHTML='<div class="dc-card" style="margin-top:100px"><div class="bl-raccoon-outcome"><span class="bl-raccoon-outcome-after">'+refineBluff.bluffRaccoonResultArt(mood,{key:'refine:'+mood,delay,still:false})+'</span></div></div>';},
@@ -32,11 +34,11 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
  }
  for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
   await evaluate(`__refine.bluff('${mood}')`);await wait(650);
-  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=bluffrefined]').dataset.pose)"),end);
+  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=bluffrefined]').dataset.pose)"),await evaluate('__refine.bluffPose()'));
   assert(await evaluate("document.querySelectorAll('.bl-raccoon-outcome .mp-sprite').length===1&&!document.querySelector('.bl-raccoon-result-sheet')"));
   if(width===390)await screenshot('bluff-'+mood+'.png');
   await evaluate(`__refine.bluff('${mood}',-2000)`);await wait(80);
-  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=bluffrefined]').dataset.pose)"),end,'Re-render does not restart outcome');
+  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=bluffrefined]').dataset.pose)"),await evaluate('__refine.bluffPose()'),'Re-render does not restart outcome');
  }
  await evaluate('__refine.reduce(true);__refine.monthly(7)');await wait(100);
  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),3,'Reduced motion holds empty-handed outcome');
@@ -49,7 +51,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
   await evaluate('__robotObserver.disconnect();__refineRobot.hide();document.getElementById("refine-robot").remove()');
   for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
    await evaluate(`__refine.gameBluff('${mood}')`);await wait(4500);
-   assert([end,end+10].includes(await evaluate("Number(document.querySelector('#bluff-content [data-mascot-id=bluffrefined]').dataset.pose)")),'Actual Bluff reveal reaches '+mood+' with a matching blink');
+   assert.equal(await evaluate("Number(document.querySelector('#bluff-content [data-mascot-id=bluffrefined]').dataset.pose)"),await evaluate('__refine.bluffPose()'),'Actual Bluff reveal reaches '+mood+' with a matching living pose');
    await screenshot('bluff-game-'+mood+'.png');
   }
  }
