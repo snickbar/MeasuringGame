@@ -1,0 +1,6 @@
+{
+  "prompt": "Edit the attached registered cartoon pig sprite sheet. Keep the exact THREE columns and TWO rows, every character position and size, and the empty transparent bottom-right cell. There are FIVE pigs wearing black top hats and gold monocles. Make ONLY a gentle closed-eye blink in each currently visible eye, matching the existing mood. Preserve the entire gold monocle rim and chain, the top hat, all pink body shapes, snouts, mouths, hands, feet, tails, every red/white poker chip and sparkles. Already winking eyes stay closed. Very important: the bottom-middle pig remains EMPTY HANDED, no chips appear. Do not redraw the body or change the pose. Eye locations must align exactly with reference; use curved dark eyelids with the surrounding pink skin. Real transparent background, no text, no new objects. This is a registered eye animation variant, not new full character art.",
+  "reference": "reference.png",
+  "generated": "blink-original.png",
+  "use": "Only registered eye regions are composited; original gold monocle pixels and all other body/prop pixels are preserved."
+}
