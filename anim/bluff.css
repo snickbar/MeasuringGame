@@ -3,6 +3,8 @@
 /* An entrance transform would make the fixed scale dock move with the screen. */
 @keyframes bl-screen-fade{from{opacity:0}to{opacity:1}}
 #bluff-content{position:relative}
+/* Keep the results' scroll owner stable while points and avatars trigger fit checks. */
+#bluff-screen[data-play-layout] .play-middle:has(>.bl-summary){overflow:auto}
 #bluff-content .avatar .avatar-icon{display:block;width:100%;height:100%;object-fit:contain}
 .bl-reveal-overlay{position:absolute;inset:48px 0 auto;min-height:calc(100dvh - 210px);z-index:12;display:flex;align-items:flex-start;justify-content:center;padding:0;background:#3b27183b;border-radius:18px}
 .bl-reveal-sheet{box-sizing:border-box;width:100%;max-width:390px;padding:10px;background:#fff9e9;border:3px solid #a58b61;border-radius:20px;box-shadow:0 8px 24px #3b27184d}
@@ -358,8 +360,8 @@ html[data-motion=reduced] .bl-win-dance,html[data-motion=reduced] .bl-maker-laug
 .bl-raccoon-write.moving .bl-raccoon-ink path{animation:bl-raccoon-scribble .8s linear var(--raccoon-delay) both}
 @keyframes bl-raccoon-scribble{0%,12%{stroke-dasharray:1;stroke-dashoffset:1}48%{stroke-dasharray:1;stroke-dashoffset:.52}60%{stroke-dasharray:1;stroke-dashoffset:.52}100%{stroke-dasharray:1;stroke-dashoffset:0}}
 
-.bl-summary-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
-.bl-summary-head h2{grid-column:2;margin:0}
+.bl-summary-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.bl-summary-head h2{grid-column:1;margin:0}
 .bl-raccoon-reveal{justify-self:end;width:min(100%,70px)}
 .bl-raccoon-pad{position:absolute;left:22%;top:52%;width:23%;aspect-ratio:4/5;transform:rotate(-8deg);transform-style:preserve-3d}
 .bl-pad-cover,.bl-pad-page{position:absolute;inset:0;border:1px solid #61422e;border-radius:18%;backface-visibility:hidden}
@@ -400,7 +402,7 @@ html[data-motion=reduced] .bl-win-dance,html[data-motion=reduced] .bl-maker-laug
 @keyframes blPencil { 0%,58%,74%,100%{opacity:0} 49%,65%{opacity:1} }
 @keyframes blPencilTap { 0%,65%,100%{opacity:0} 58%{opacity:1} }
 
-.bl-raccoon-outcome { position:relative; display:grid; justify-self:end; width:min(100%,70px); aspect-ratio:192 / 220; }
+.bl-raccoon-outcome { position:relative; display:grid; justify-self:end; width:clamp(74px,23vw,90px); aspect-ratio:1; }
 .bl-raccoon-outcome-before,.bl-raccoon-outcome-after { grid-area:1 / 1; align-self:end; }
 .bl-raccoon-outcome .bl-raccoon-reveal,.bl-raccoon-outcome img { display:block; width:100%; height:auto; }
 .bl-raccoon-outcome-after.moving { animation:blRaccoonReact .28s ease-out var(--raccoon-react-at) both; }

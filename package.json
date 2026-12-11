@@ -41,6 +41,7 @@
     "test:team-spacing": "node scripts/verify-team-spacing-v18-browser.cjs",
     "test:menu-scroll": "node scripts/verify-menu-scroll-v19-browser.cjs",
     "test:team-exit-labels": "node scripts/verify-team-exit-labels-v20-browser.cjs",
+    "test:bluff-reveal": "node scripts/verify-bluff-reveal-v21-browser.cjs",
     "test:monthly-ring": "node scripts/verify-monthly-ring.mjs && node scripts/verify-monthly-ring-browser.cjs",
     "test:lazy-pictures": "node scripts/verify-lazy-pictures.mjs && node scripts/verify-lazy-pictures-browser.cjs",
     "test:bottom-bar": "node scripts/verify-bottom-actions.mjs && node scripts/verify-bottom-actions-browser.cjs",

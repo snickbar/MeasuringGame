@@ -13,7 +13,7 @@ export function familiarIdleMotion(id,frame,age,key=''){
  const blinkPeriod=3.7+seed('blink')*2,bt=(t+blinkPeriod-1.4-seed('blink-first')*.8)%blinkPeriod;
  const blink=bt<.09?smooth(0,.09,bt):bt<.14?1:bt<.27?1-smooth(.14,.27,bt):0;
  if(id==='monthlyrefined')return{head:ramp*(breath*.014+sigh*([4,6].includes(frame)?.022:.014)),tail:ramp*Math.sin(t*1.2+seed('tail'))*.018,blink:ramp*blink};
- if(id==='bluffrefined')return{head:ramp*(breath*.014+sigh*(frame===3?.012:.02)),friend:ramp*Math.sin(t*1.9+seed('ears'))*.023,tail:ramp*Math.sin(t*1.15+seed('tail'))*.025,blink:ramp*blink};
+ if(id==='bluffrefined')return{head:ramp*(breath*.032+sigh*(frame===3?.028:.045)),friend:ramp*Math.sin(t*1.9+seed('ears'))*.05,tail:ramp*Math.sin(t*1.15+seed('tail'))*.06,blink:ramp*blink};
  if(id==='teamworlds'){
   const otherPeriod=4.3+seed('friend-blink')*1.7,otherTime=(t+otherPeriod-2.2-seed('friend-first')*.7)%otherPeriod,otherBlink=otherTime<.09?smooth(0,.09,otherTime):otherTime<.14?1:otherTime<.28?1-smooth(.14,.28,otherTime):0;
   return{head:ramp*(breath*.015+sigh*.012),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.013-sigh*.008),tail:ramp*Math.sin(t*1.3+seed('tail'))*.025,otherTail:ramp*Math.sin(t*1.05+seed('other-tail'))*.025,blink:ramp*blink,friendBlink:ramp*otherBlink,...(frame===0?{float:ramp*Math.sin(t*Math.PI*2/(4.1+seed('float')))*1.4,friendFloat:ramp*Math.sin(t*Math.PI*2/(5.1+seed('friend-float'))+.8)*1.6}:{})};
