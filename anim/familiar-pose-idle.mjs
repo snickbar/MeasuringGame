@@ -1,6 +1,6 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 
-const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25]};
+const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[1,2,3,4,5,6]};
 export const hasFamiliarIdle=(id,frame)=>poses[id]?.includes(frame)??false;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
@@ -12,6 +12,10 @@ export function familiarIdleMotion(id,frame,age,key=''){
  const sigh=beat<1.7?Math.sin(beat/1.7*Math.PI)**2:0;
  const blinkPeriod=3.7+seed('blink')*2,bt=(t+blinkPeriod-1.4-seed('blink-first')*.8)%blinkPeriod;
  const blink=bt<.09?smooth(0,.09,bt):bt<.14?1:bt<.27?1-smooth(.14,.27,bt):0;
+ if(id==='teamworlds'){
+  const otherPeriod=4.3+seed('friend-blink')*1.7,otherTime=(t+otherPeriod-2.2-seed('friend-first')*.7)%otherPeriod,otherBlink=otherTime<.09?smooth(0,.09,otherTime):otherTime<.14?1:otherTime<.28?1-smooth(.14,.28,otherTime):0;
+  return{head:ramp*(breath*.015+sigh*.012),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.013-sigh*.008),tail:ramp*Math.sin(t*1.3+seed('tail'))*.025,otherTail:ramp*Math.sin(t*1.05+seed('other-tail'))*.025,blink:ramp*blink,friendBlink:ramp*otherBlink};
+ }
  if(id==='hlbird')return {head:ramp*(breath*.018+sigh*.022),friend:ramp*Math.sin(t*Math.PI*2/(2.9+seed('wing')))*.044,tail:ramp*Math.sin(t*1.5+seed('tail'))*.03,blink:ramp*blink,float:0};
  if(id==='hlshark')return {head:0,friend:ramp*Math.sin(t*Math.PI*2/(4.1+seed('fin')))*.04,tail:ramp*Math.sin(t*Math.PI*2/(4.7+seed('tail')))*.055,blink:ramp*blink,float:ramp*Math.sin(t*Math.PI*2/(5.2+seed('float')))*1.2};
  if(id==='pig'){
@@ -30,6 +34,14 @@ const joints={
 };
 export function familiarIdlePoint(id,frame,x,y,p){
  let dx=0,dy=0;
+ if(id==='teamworlds'){
+  const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
+  turn(75,147,p.head,(1-smooth(126,130,x))*(1-smooth(139,157,y)));
+  turn(178,147,p.friend,smooth(126,130,x)*(1-smooth(139,157,y)));
+  turn(53,178,p.tail,(1-smooth(48,65,x))*smooth(152,168,y)*(1-smooth(199,213,y)));
+  turn(205,178,p.otherTail,smooth(201,217,x)*smooth(152,168,y)*(1-smooth(199,213,y)));
+  return{x:x+dx,y:y+dy};
+ }
  if(id==='pig'){
   const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
   turn(132,169,p.head,1-smooth(frame===5?174:169,frame===5?202:195,y));
@@ -77,8 +89,8 @@ function renderer(canvas,base,eyes,id,frame){
    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
     const gx=x>>3,gy=y>>3,fx=(x%8)/8,fy=(y%8)/8,n=(gy*33+gx)*2,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
     const sx=x-grid[n]*w0-grid[n+2]*w1-grid[n+66]*w2-grid[n+68]*w3,sy=y-grid[n+1]*w0-grid[n+3]*w1-grid[n+67]*w2-grid[n+69]*w3,ix=Math.floor(sx),iy=Math.floor(sy),tx=sx-ix,ty=sy-iy,k=(y*256+x)*4;
-    let alpha=0,red=0,green=0,blue=0;
-    for(let i=0;i<4;i++){const xx=ix+(i&1),yy=iy+(i>>1);if(xx<0||yy<0||xx>255||yy>255)continue;const weight=(i&1?tx:1-tx)*(i&2?ty:1-ty),z=(yy*256+xx)*4,aa=(a.data[z+3]+(b.data[z+3]-a.data[z+3])*p.blink)*weight;alpha+=aa;red+=(a.data[z]+(b.data[z]-a.data[z])*p.blink)*aa;green+=(a.data[z+1]+(b.data[z+1]-a.data[z+1])*p.blink)*aa;blue+=(a.data[z+2]+(b.data[z+2]-a.data[z+2])*p.blink)*aa;}
+    let alpha=0,red=0,green=0,blue=0;const blend=id==='teamworlds'?p.blink+(p.friendBlink-p.blink)*smooth(124,132,sx):p.blink;
+    for(let i=0;i<4;i++){const xx=ix+(i&1),yy=iy+(i>>1);if(xx<0||yy<0||xx>255||yy>255)continue;const weight=(i&1?tx:1-tx)*(i&2?ty:1-ty),z=(yy*256+xx)*4,aa=(a.data[z+3]+(b.data[z+3]-a.data[z+3])*blend)*weight;alpha+=aa;red+=(a.data[z]+(b.data[z]-a.data[z])*blend)*aa;green+=(a.data[z+1]+(b.data[z+1]-a.data[z+1])*blend)*aa;blue+=(a.data[z+2]+(b.data[z+2]-a.data[z+2])*blend)*aa;}
     out.data[k+3]=alpha;out.data[k]=alpha?red/alpha:0;out.data[k+1]=alpha?green/alpha:0;out.data[k+2]=alpha?blue/alpha:0;
    }
    ctx.putImageData(out,0,0);
@@ -87,7 +99,7 @@ function renderer(canvas,base,eyes,id,frame){
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Idle shader');return s;};
  const program=gl.createProgram();
  gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 pos;attribute vec2 uv;varying vec2 tex;void main(){tex=uv;gl_Position=vec4(pos/256.*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);}'));
- gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D base;uniform sampler2D eyes;uniform float blink;varying vec2 tex;void main(){gl_FragColor=mix(texture2D(base,tex),texture2D(eyes,tex),blink);}'));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D base;uniform sampler2D eyes;uniform float blink;uniform float blinkRight;uniform float split;varying vec2 tex;void main(){float amount=mix(blink,mix(blink,blinkRight,smoothstep(.484375,.515625,tex.x)),split);gl_FragColor=mix(texture2D(base,tex),texture2D(eyes,tex),amount);}'));
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Idle shader link');gl.useProgram(program);
  const coords=[];for(let y=0;y<256;y+=8)for(let x=0;x<256;x+=8)coords.push([x,y],[x+8,y],[x,y+8],[x+8,y+8],[x,y+8],[x+8,y]);
  const vertices=new Float32Array(coords.length*4);coords.forEach(([x,y],i)=>{vertices[i*4+2]=x/256;vertices[i*4+3]=y/256;});
@@ -95,14 +107,14 @@ function renderer(canvas,base,eyes,id,frame){
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
  for(const [name,offset]of [['pos',0],['uv',8]]){const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,offset);}
  const textures=[base,eyes].map((source,i)=>{const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.uniform1i(gl.getUniformLocation(program,i?'eyes':'base'),i);return tex;});
- const blink=gl.getUniformLocation(program,'blink');gl.clearColor(0,0,0,0);gl.viewport(0,0,256,256);
- return {draw:p=>{let k=0;for(let y=0;y<=256;y+=8)for(let x=0;x<=256;x+=8){const d=familiarIdlePoint(id,frame,x,y,p);grid[k++]=d.x;grid[k++]=d.y;}indices.forEach((source,i)=>{vertices[i*4]=grid[source];vertices[i*4+1]=grid[source+1];});gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);gl.uniform1f(blink,p.blink);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,coords.length);},destroy(){textures.forEach(tex=>gl.deleteTexture(tex));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
+ const blink=gl.getUniformLocation(program,'blink'),blinkRight=gl.getUniformLocation(program,'blinkRight');gl.uniform1f(gl.getUniformLocation(program,'split'),id==='teamworlds'?1:0);gl.clearColor(0,0,0,0);gl.viewport(0,0,256,256);
+ return {draw:p=>{let k=0;for(let y=0;y<=256;y+=8)for(let x=0;x<=256;x+=8){const d=familiarIdlePoint(id,frame,x,y,p);grid[k++]=d.x;grid[k++]=d.y;}indices.forEach((source,i)=>{vertices[i*4]=grid[source];vertices[i*4+1]=grid[source+1];});gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);gl.uniform1f(blink,p.blink);gl.uniform1f(blinkRight,p.friendBlink??p.blink);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,coords.length);},destroy(){textures.forEach(tex=>gl.deleteTexture(tex));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
 }
 
 export function createFamiliarIdle(el,id,frame,key,src){
  const doc=el.ownerDocument,canvas=doc.createElement('canvas');canvas.width=canvas.height=256;canvas.className='mp-pose-idle';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
- const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
+ const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='teamworlds'?'v14':id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
  Promise.all([load(src),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
   const base=cell(doc,image,frame),blink=eye?cell(doc,eye,poses[id].indexOf(frame)):base;

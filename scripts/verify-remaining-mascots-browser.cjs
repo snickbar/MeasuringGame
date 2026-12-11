@@ -50,7 +50,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/remaining-mascots-v
   if(boxes.length!==moods.length||!boxes.every(([w,h])=>w>35&&h>35))await screenshot('slots-'+mode+'-'+scenario+'-'+width+'.png');
   assert(boxes.length===moods.length&&boxes.every(([w,h])=>w>35&&h>35),'Visible mascot slots '+mode+'/'+scenario+': '+JSON.stringify(boxes));
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>e.dataset.mascotMood)"),moods,'Correct teammate reaction for '+scenario);
-  await wait(mode==='hlsurvival'?3300:1800);
+  await wait(mode==='hlsurvival'?3300:3000);
   const frames=await evaluate('window.__remainingFrames');
   for(const id of mode==='teamworlds'?['teamworlds']:['hlbird','hlshark'])assert(frames.some(r=>r.id===id&&r.frame>=7&&r.frame<31),'Drawn transition used for '+id);
   if(mode==='hlsurvival'&&scenario==='safe'){
@@ -66,6 +66,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/remaining-mascots-v
    const before=await evaluate("[...document.querySelectorAll('#summary-list canvas.mp-pose-idle')].map(c=>c.toDataURL())");await wait(500);
    const after=await evaluate("[...document.querySelectorAll('#summary-list canvas.mp-pose-idle')].map(c=>c.toDataURL())");assert(after.every((v,i)=>v!==before[i]),'Both expressions stay alive while waiting');
   }
+  else{const detail=await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>({...e.dataset}))");assert.equal(await evaluate("document.querySelectorAll('#summary-list canvas.mp-pose-idle').length"),1,'Monkey pair keeps a local idle: '+JSON.stringify(detail));const before=await evaluate("document.querySelector('#summary-list canvas.mp-pose-idle').toDataURL()");await wait(450);assert.notEqual(await evaluate("document.querySelector('#summary-list canvas.mp-pose-idle').toDataURL()"),before,'Monkey pair stays alive in its result pose');}
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'Phone width fits');
   if(width===390)await screenshot(mode+'-'+scenario+'.png');
  }
