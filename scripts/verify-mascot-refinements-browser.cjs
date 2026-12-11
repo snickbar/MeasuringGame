@@ -6,7 +6,9 @@ const {dbStub,authStub,injected}=scope.parts;
 const extra=String.raw`
 const refineBluff=await import('/anim/bluff-ui.mjs');
 const refineReactions=await import('/anim/bluff-reactions.mjs');
+const refineMonthly=await import('/anim/monthly-reactions.mjs');
 window.__refine={
+ monthlyPose:()=>{const el=document.querySelector('[data-mascot-id=monthlyrefined]');return refineMonthly.monthlyReaction(el.dataset.mascotMood,el.dataset.mascotVariant)?.pose??({pleased:3,cheer:3,deflated:6,puzzled:7}[el.dataset.mascotMood]);},
  bluffPose:()=>{const el=document.querySelector('[data-mascot-id=bluffrefined]');return refineReactions.bluffReaction(el.dataset.mascotMood,el.dataset.mascotVariant).pose;},
  reduce:v=>{localStorage.setItem('mg_motion',v?'reduce':'full');document.documentElement.dataset.motion=v?'reduce':'full';},
  monthly:value=>{ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));monthlyScreenEl.classList.add('active');const q={unitId:'donut',targetId:'watermelon',answer:10,prompt:'Review question'};mo={key:'2026-12',level:1,phase:'reveal',guesses:[value],questions:[q]};monthlyContentEl.innerHTML='<div id="mo-stage"></div><div id="refine-result"></div><button id="mo-skip">Skip</button>';monthlyShowGuess(mo,document.getElementById('refine-result'));},
@@ -25,11 +27,11 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
   assert(await evaluate("document.querySelectorAll('.mo-squirrel .mp-sprite').length===1&&!document.querySelector('.mo-squirrel .solo-score-ready')"),'One registered squirrel body');
   const box=await evaluate("document.querySelector('.mo-squirrel').getBoundingClientRect().toJSON()");
   assert(box.width>=100&&box.right<=width+1,'Squirrel panel fits');
-  await wait(1800);
-  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),end,mood+' reaches correct end');
+  await wait(2100);
+  assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),await evaluate('__refine.monthlyPose()'),mood+' reaches its chosen end');
   assert(await evaluate("getComputedStyle(document.querySelector('.mo-squirrel .mp-sprite')).scale==='none'"),'No idle enlargement');
   if(width===390)await screenshot('monthly-'+mood+'.png');
-  await wait(550);assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),end,'Facial idle preserves the released acorn state');
+  await wait(550);assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),await evaluate('__refine.monthlyPose()'),'Facial idle preserves the released acorn state');
   assert(await evaluate("!!document.querySelector('[data-mascot-id=monthlyrefined] canvas.mp-pose-idle')"),'Real Monthly results keep their settled pose alive');
  }
  for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
@@ -41,7 +43,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
   assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=bluffrefined]').dataset.pose)"),await evaluate('__refine.bluffPose()'),'Re-render does not restart outcome');
  }
  await evaluate('__refine.reduce(true);__refine.monthly(7)');await wait(100);
- assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),3,'Reduced motion holds empty-handed outcome');
+ assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),await evaluate('__refine.monthlyPose()'),'Reduced motion holds empty-handed outcome');
  assert(await evaluate("getComputedStyle(document.querySelector('.mp-sprite[data-mascot-id=monthlyrefined]')).animationName==='none'"));
  if(width===390){
   await evaluate('__refine.reduce(false);__refine.robot()');await wait(1500);

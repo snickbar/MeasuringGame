@@ -1,8 +1,9 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 import {bluffExtraIdle,bluffExtraFrame} from './bluff-reactions.mjs';
+import {monthlyExtraIdle,monthlyExtraFrame} from './monthly-reactions.mjs';
 
 const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[0,1,2,3,4,5,6],bluffrefined:[0,1,2,3],monthlyrefined:[0,1,3,4,6,7]};
-export const hasFamiliarIdle=(id,frame)=>!!(id==='bluffrefined'&&bluffExtraIdle(frame))||(poses[id]?.includes(frame)??false);
+export const hasFamiliarIdle=(id,frame)=>!!(id==='bluffrefined'?bluffExtraIdle(frame):id==='monthlyrefined'?monthlyExtraIdle(frame):false)||(poses[id]?.includes(frame)??false);
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
 // Rotations only: no pose fitting, scaling, body bob or moving planted feet.
@@ -134,18 +135,18 @@ export function createFamiliarIdle(el,id,frame,key,src){
  const doc=el.ownerDocument,canvas=doc.createElement('canvas');canvas.width=canvas.height=256;canvas.className='mp-pose-idle';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
  const bank=name=>new URL(`../icons/mascot-poses/${name}.webp`,import.meta.url).href,monthly=id==='monthlyrefined',happy=monthly&&(frame===1||frame===3);
- const extra=id==='bluffrefined'&&bluffExtraIdle(frame),extraArt=extra&&bluffExtraFrame(frame);
+ const extra=id==='bluffrefined'?bluffExtraIdle(frame):monthly?monthlyExtraIdle(frame):null,extraArt=extra&&(monthly?monthlyExtraFrame(frame):bluffExtraFrame(frame));
  const baseSrc=extraArt?extraArt.src:happy?bank('monthlyrefined-eyes-v9'):src,baseFrame=extraArt?extraArt.frame:happy?(frame===1?0:1):frame;
  const eyeSrc=extraArt?extraArt.src:monthly?(happy?src:bank(frame===0||frame===4?'monthlyrefined-idle-eyes-v16':'monthlyrefined-eyes-v9')):id==='bluffrefined'?bank(`bluffrefined-${frame===0?'idle-eyes-v15':'eyes-v9'}`):bank(`${id}-idle-eyes-${id==='teamworlds'?(frame===0?'v17':'v14'):id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}`);
- const eyeFrame=extraArt?bluffExtraFrame(extra.blink).frame:monthly?(happy?frame:frame===0?0:frame===4?1:frame===6?2:3):id==='bluffrefined'||id==='teamworlds'?Math.max(0,frame-1):poses[id].indexOf(frame);
+ const eyeFrame=extraArt?(monthly?monthlyExtraFrame(extra.blink):bluffExtraFrame(extra.blink)).frame:monthly?(happy?frame:frame===0?0:frame===4?1:frame===6?2:3):id==='bluffrefined'||id==='teamworlds'?Math.max(0,frame-1):poses[id].indexOf(frame);
  Promise.all([load(baseSrc),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
   const base=cell(doc,image,baseFrame),blink=eye?cell(doc,eye,eyeFrame):base;
   if(extraArt&&eye){
    // WebP can decode repeated torso pixels a shade apart. Reuse the decoded
    // endpoint everywhere outside the eyelids, not another compressed body.
-   const ctx=blink.getContext('2d'),eyes=ctx.getImageData(65,68,120,64);
-   ctx.clearRect(0,0,256,256);ctx.drawImage(base,0,0);ctx.putImageData(eyes,65,68);
+   const rect=monthly?[120,65,110,67]:[65,68,120,64],ctx=blink.getContext('2d'),eyes=ctx.getImageData(...rect);
+   ctx.clearRect(0,0,256,256);ctx.drawImage(base,0,0);ctx.putImageData(eyes,rect[0],rect[1]);
   }
   try{draw=renderer(canvas,base,blink,id,frame);}catch{canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext();return;}
   draw.draw(familiarIdleMotion(id,frame,age,key));el.style.backgroundImage='none';el.append(canvas);el.dataset.familiarIdle='true';
