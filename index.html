@@ -6178,6 +6178,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { HL_MESSAGE_BOTTLE, HL_EMPTY_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
+  import {monthlyReactionKey,pickMonthlyReaction,preloadMonthlyReaction} from './anim/monthly-reactions.mjs';
   import { captureWaitMascot, slideWaitMascot } from "./anim/wait-mascot-exit.mjs";
   import { createCoinPouch } from "./anim/coin-pouch.mjs";
   import { createQuickRobot, robotSaying } from "./anim/quick-robot.mjs";
@@ -14528,12 +14529,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const worldFoxSaying = (stars) => { const l = WORLD_FOX_SAYINGS[Math.max(0, Math.min(3, stars | 0))]; return l[Math.floor(Math.random() * l.length)]; };
   const soloSaying = (mascot, acc) => { const l = SOLO_SAYINGS[mascot][soloScoreReaction(acc)]; return l[Math.floor(Math.random() * l.length)]; };
   const soloScoreReaction = (acc) => acc >= 90 ? "cheer" : acc >= 60 ? "pleased" : acc >= 40 ? "puzzled" : "deflated";
-  function soloScoreMascotHtml(art, reaction, { animate = true, sunriseStep = null, foreground = "", gesture = null } = {}) {
+  function soloScoreMascotHtml(art, reaction, { animate = true, sunriseStep = null, foreground = "", gesture = null, roundKey = null } = {}) {
     const sunrise = sunriseStep !== null;
     if (!sunrise) {
-      const key = [mo?.key, mo?.level, mo?.guesses?.length, reaction, gesture ? 'toss' : 'final'].join(':');
+      const key = [mo?.key, mo?.level, mo?.guesses?.length, reaction, roundKey??'summary', gesture ? 'toss' : 'final'].join(':');
+      const variant=roundKey===null?'':pickMonthlyReaction(reaction,roundKey);
+      void preloadMonthlyReaction(reaction,variant);
       return `<div class="solo-score-mascot mo-squirrel solo-score-${reaction}${animate ? ' solo-score-animate' : ''}${gesture ? ' mo-acorn-gesture' : ''}" aria-hidden="true">
-        <span class="solo-score-pose">${mascotMarkup('monthlyrefined',reaction,{key,still:!animate||prefersReducedMotion()})}</span>${foreground}
+        <span class="solo-score-pose">${mascotMarkup('monthlyrefined',reaction,{key,variant,still:!animate||prefersReducedMotion()})}</span>${foreground}
       </div>`;
     }
     const id = 'rooster', mood = reaction === 'cheer' || reaction === 'pleased' ? 'win' : reaction === 'deflated' ? 'lose' : 'soso';
@@ -17314,7 +17317,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.getElementById("mo-stage").hidden = true;
     const objCard = (o) => `<div class="wb-card"><img src="${o.image}" alt="" draggable="false"><span class="wb-n">${escapeHtml(o.name)}</span></div>`;
     host.innerHTML = `<div class="wb-cards sv-rcards mo-rcards">${objCard(OBJECT_BY_ID.get(q.unitId))}${objCard(OBJECT_BY_ID.get(q.targetId))}</div>${soloFactsHtml(q)}<div class="dc-card dc-hot dc-res mo-round-result">
-      <div class="mo-score-grid">${soloScoreMascotHtml(MONTHLY_SQUIRREL_ART, reaction, { gesture, foreground: monthlyAcornPile(i + 1, arrival) })}
+      <div class="mo-score-grid">${soloScoreMascotHtml(MONTHLY_SQUIRREL_ART, reaction, { gesture, roundKey:monthlyReactionKey(run,i), foreground: monthlyAcornPile(i + 1, arrival) })}
         <div class="mo-verdict"><div class="dc-res-head">${markSvg(acc)}<span>${label}</span></div><div class="solo-bubble solo-bubble-mo">${escapeHtml(soloSaying("squirrel", acc))}</div></div>
       </div>
       <div class="sv-answer sv-arr" style="--a:.4s"><div class="sv-answer-row">
