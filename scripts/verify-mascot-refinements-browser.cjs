@@ -27,7 +27,8 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
   assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),end,mood+' reaches correct end');
   assert(await evaluate("getComputedStyle(document.querySelector('.mo-squirrel .mp-sprite')).scale==='none'"),'No idle enlargement');
   if(width===390)await screenshot('monthly-'+mood+'.png');
-  await wait(350);assert([end,end===3?26:end===6?27:28].includes(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)")),'Facial idle preserves the released acorn state');
+  await wait(550);assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),end,'Facial idle preserves the released acorn state');
+  assert(await evaluate("!!document.querySelector('[data-mascot-id=monthlyrefined] canvas.mp-pose-idle')"),'Real Monthly results keep their settled pose alive');
  }
  for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
   await evaluate(`__refine.bluff('${mood}')`);await wait(650);

@@ -31,6 +31,7 @@
 .mp-sprite[data-mascot-id=pig]:not([data-mascot-mood=idle]){animation:none!important}
 .mp-sprite[data-mascot-id=teamworlds]:not([data-mascot-mood=idle]){animation:none!important}
 .mp-sprite[data-mascot-id=bluffrefined]{animation:none!important} /* Keep the notebook anchored. */
+.mp-sprite[data-mascot-id=monthlyrefined]{animation:none!important} /* Keep the acorn and planted feet anchored. */
 @media (prefers-reduced-motion:reduce){.mp-sprite{animation:none!important}}
 html[data-motion=reduce] .mp-sprite{animation:none!important}
 .screen:not(.active) .mp-sprite{animation-play-state:paused}
