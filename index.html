@@ -15312,7 +15312,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const avail = roomOptsAvail(like), st = { tour: avail.tour && tourWanted(like), anim: true, mb: true, solo2x: true };
     host.innerHTML = `<h2 class="dc-title">${title}</h2>${roomOptsHtml(avail, st)}${extrasHtml}
       <div class="pin-bottom"><button type="button" class="menu-action-art art-pick-avatar dc-btn" id="ro-create" data-fit-single-line="true">Pick Avatar</button></div>`;
-    roomOptsBack = back;
+    roomOptsBack = back ? () => { back(); scrollScreenToTop(host.closest('.screen') || host); } : null;
     host.querySelectorAll(".lobby-opt").forEach((b) => b.addEventListener("click", () => { st[b.dataset.opt] = !st[b.dataset.opt]; setLobbySwitch(b, st[b.dataset.opt]); }));
     bindExtras?.();
     host.querySelector("#ro-create").addEventListener("click", (e) => activateButton(e.currentTarget, () => {
@@ -15320,7 +15320,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       roomOptsBack = null;
       return onCreate();
     }));
-    window.scrollTo({ top: 0, behavior: "instant" });
+    scrollScreenToTop(host.closest('.screen') || host);
   }
   // Create screen (Classic Party, Quick Game, Team vs Team): the same three switches live in its settings list.
   function syncCreateRoomOpts() {
@@ -16837,7 +16837,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(b.dataset.worldReward){openHomePreview(homeScreenOf(b.dataset.worldReward));return;}
     if(b.dataset.claimWorld){await claimAchievement('world-beat-'+b.dataset.claimWorld);renderWorlds();return;}
     if(b.dataset.equipWorld){await equipHomeScreen(b.dataset.equipWorld);renderWorlds();return;}
-    if (b.id.startsWith("wl-world-")) { wl.wi = Number(b.id.slice(9)); wl.phase = "world"; renderWorlds(); return; }
+    if (b.id.startsWith("wl-world-")) { wl.wi = Number(b.id.slice(9)); wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
     if (b.id.startsWith("wl-level-")) { worldStartLevel(Number(b.id.slice(9))); return; }
     if (b.classList.contains("dc-key")) {
       const k = b.dataset.k;
@@ -16862,7 +16862,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (b.id === "wl-next") { wlResultSig = null; wl.phase = wl.guesses.length >= WORLD_Q ? "done" : "question"; renderWorlds(); return; }
     if (b.id === "wl-again") { worldStartLevel(wl.level); return; }
-    if (b.id === "wl-finish") { wl.phase = "world"; renderWorlds(); return; }
+    if (b.id === "wl-finish") { wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
     if (b.id === "wl-finish-ad") {
       const o = wlAdOffer; if (!o) return;
       b.disabled = true;
@@ -16872,13 +16872,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         b.querySelector("span").textContent = res === "paid" ? "Doubled!" : "Already doubled";
         await new Promise((r) => setTimeout(r, 900));
       } catch (err) { b.disabled = false; return; }
-      wl.phase = "world"; renderWorlds(); return;
+      wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return;
     }
   });
   document.getElementById("worlds-close-btn").addEventListener("click", guardGameBack(() => {
     worldStop();
-    if (wl.phase === "world") { wl.phase = "list"; renderWorlds(); return; }
-    if (wl.phase !== "list") { wl.phase = "world"; renderWorlds(); return; }
+    if (wl.phase === "world") { wl.phase = "list"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
+    if (wl.phase !== "list") { wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
     closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub();
   }));
 
@@ -16952,6 +16952,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (b.id.startsWith("tw-world-")) {
       twWorldId = WORLDS[Number(b.id.slice(9))].id;
       renderTeamWorldsScreen();
+      scrollScreenToTop(teamworldsScreenEl);
       return;
     }
     if (b.id === "tw-start") {
@@ -16989,7 +16990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   document.getElementById("teamworlds-close-btn").addEventListener("click", () => {
     if (roomOptsBack && document.getElementById("ro-create")) { const f = roomOptsBack; roomOptsBack = null; f(); return; }
-    if (twWorldId) { twWorldId = null; renderTeamWorldsScreen(); return; }
+    if (twWorldId) { twWorldId = null; renderTeamWorldsScreen(); scrollScreenToTop(teamworldsScreenEl); return; }
     closeOverlay();
   });
 
@@ -17402,7 +17403,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!n) return false;
     const l = Number(n.dataset.moLevel);
     if (monthlyLevelStates({ levels: mo.prog })[l] === "lock") return true;
-    monthlyOpenLevel(l); renderMonthly(); return true;
+    monthlyOpenLevel(l); renderMonthly(); scrollScreenToTop(monthlyScreenEl); return true;
   };
   monthlyContentEl.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && monthlyLevelTap(e)) e.preventDefault(); });
   monthlyContentEl.addEventListener("click", async (e) => {
@@ -17415,7 +17416,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else showCareerTab("awards");
       return;
     }
-    if (b.id === "mo-levels" || b.id === "mo-finish") { monthlyStop(); mo.phase = "hub"; mo.level = 0; mo.questions = []; mo.guesses = []; mo.justFinished = false; renderMonthly(); return; }
+    if (b.id === "mo-levels" || b.id === "mo-finish") { monthlyStop(); mo.phase = "hub"; mo.level = 0; mo.questions = []; mo.guesses = []; mo.justFinished = false; renderMonthly(); scrollScreenToTop(monthlyScreenEl); return; }
     if (b.id === "mo-start") { mo.phase = "question"; renderMonthly(); return; }
     if (b.id === "mo-replay") { monthlyStartReplay(); return; }
     if (b.id === "mo-main") { if (moMain) { mo = moMain; moMain = null; renderMonthly(); } return; }
@@ -17463,7 +17464,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       monthlyStop();
       if (mo.practice && moMain) { mo = moMain; moMain = null; }
       mo.phase = "hub"; mo.level = 0; mo.questions = []; mo.guesses = []; mo.input = ""; mo.justFinished = false;
-      renderMonthly(); return;
+      renderMonthly(); scrollScreenToTop(monthlyScreenEl); return;
     }
     monthlyStop(); closeOverlay(); if (soloScreenEl.classList.contains("active")) renderSoloHub(); }));
 
