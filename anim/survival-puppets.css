@@ -19,30 +19,29 @@
 
 /* Idle */
 .pz-char .k-torso { animation:pzBreathe 2.6s ease-in-out infinite alternate; }
-.pz-char .d-torso { animation:pzBreatheScale 3s ease-in-out infinite alternate; }
+.pz-char .d-torso { animation:none; }
 .pz-char .d-tail { animation:pzSway 3.2s ease-in-out infinite alternate; }
 .pz-char .d-wing,.pz-char .d-farwing { animation:pzFlap 3.2s ease-in-out infinite alternate; }
 .pz-char .k-plume { animation:pzSway 2.2s ease-in-out infinite alternate; }
 @keyframes pzBreathe { to { translate:0 .5%; } }
-@keyframes pzBreatheScale { to { scale:1.006 1.012; } }
 @keyframes pzSway { from { rotate:-2.5deg; } to { rotate:2.5deg; } }
 @keyframes pzFlap { from { rotate:-1.5deg; } to { rotate:1.5deg; } }
 
 /* Safe: wind-up, lunge, slash into a thrust, dragon recoils */
 .sv-battle.playing[data-scene="safe"] .pz-knight { animation:pzKnightMove 4s both; }
 .sv-battle.playing[data-scene="safe"] .k-body { animation:pzKBody 4s both; }
-.sv-battle.playing[data-scene="safe"] .k-sarm { animation:pzSarm 4s both; }
+.sv-battle.playing[data-scene="safe"] .k-sarm { animation:pzSarm 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="safe"] .k-fore { animation:pzFore 4s both; }
 .sv-battle.playing[data-scene="safe"] .k-wrist { animation:pzWrist 4s both; }
-.sv-battle.playing[data-scene="safe"] .k-head { animation:pzKHead 4s both; }
-.sv-battle.playing[data-scene="safe"] :is(.k-shield,.k-shieldarm) { animation:pzKShield 4s both; }
+.sv-battle.playing[data-scene="safe"] .k-head { animation:pzKHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="safe"] :is(.k-shield,.k-shieldarm) { animation:pzKShield 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="safe"] .k-nearleg { animation:pzNearLeg 4s both; }
 .sv-battle.playing[data-scene="safe"] .k-farleg { animation:pzFarLeg 4s both; }
 .sv-battle.playing[data-scene="safe"] .pz-dragon { animation:pzDragonMove 4s both; }
 .sv-battle.playing[data-scene="safe"] .d-body { animation:pzDBody 4s both; }
-.sv-battle.playing[data-scene="safe"] .d-head { animation:pzDHead 4s both; }
-.sv-battle.playing[data-scene="safe"] .d-wing { animation:pzDWing 4s both; }
-.sv-battle.playing[data-scene="safe"] .d-farwing { animation:pzDWing 4s .05s both; }
+.sv-battle.playing[data-scene="safe"] .d-head { animation:pzDHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="safe"] .d-wing { animation:pzDWing 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="safe"] .d-farwing { animation:pzDWing 4s .05s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="safe"] .d-tail { animation:pzDTail 4s both; }
 .sv-battle.playing[data-scene="safe"] .pz-face-0 { animation:pzFace0 4s steps(1,end) both; }
 .sv-battle.playing[data-scene="safe"] .pz-face-1 { animation:pzFace1 4s steps(1,end) both; }
@@ -96,18 +95,18 @@
 .pz-flame { position:absolute; z-index:4; right:44.6%; top:44.5%; width:34%; max-width:none; translate:0 -55%; transform-origin:100% 55%; opacity:0; pointer-events:none; }
 .sv-battle.playing[data-scene="miss"] .pz-knight { animation:pzMKnightMove 4s both; }
 .sv-battle.playing[data-scene="miss"] .k-body { animation:pzMKBody 4s both; }
-.sv-battle.playing[data-scene="miss"] .k-sarm { animation:pzMSarm 4s both; }
+.sv-battle.playing[data-scene="miss"] .k-sarm { animation:pzMSarm 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="miss"] .k-fore { animation:pzMFore 4s both; }
 .sv-battle.playing[data-scene="miss"] .k-wrist { animation:pzMWrist 4s both; }
-.sv-battle.playing[data-scene="miss"] .k-head { animation:pzMKHead 4s both; }
-.sv-battle.playing[data-scene="miss"] :is(.k-shield,.k-shieldarm) { animation:pzMKShield 4s both; }
+.sv-battle.playing[data-scene="miss"] .k-head { animation:pzMKHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="miss"] :is(.k-shield,.k-shieldarm) { animation:pzMKShield 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="miss"] .k-nearleg { animation:pzMNearLeg 4s both; }
 .sv-battle.playing[data-scene="miss"] .k-farleg { animation:pzMFarLeg 4s both; }
 .sv-battle.playing[data-scene="miss"] .pz-dragon { animation:pzMDragonMove 4s both; }
 .sv-battle.playing[data-scene="miss"] .d-body { animation:pzMDBody 4s both; }
-.sv-battle.playing[data-scene="miss"] .d-head { animation:pzMDHead 4s both; }
-.sv-battle.playing[data-scene="miss"] .d-wing { animation:pzMDWing 4s both; }
-.sv-battle.playing[data-scene="miss"] .d-farwing { animation:pzMDWing 4s .05s both; }
+.sv-battle.playing[data-scene="miss"] .d-head { animation:pzMDHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="miss"] .d-wing { animation:pzMDWing 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="miss"] .d-farwing { animation:pzMDWing 4s .05s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="miss"] .d-tail { animation:pzMDTail 4s both; }
 .sv-battle.playing[data-scene="miss"] .pz-face-0 { animation:pzMFace0 4s steps(1,end) both; }
 .sv-battle.playing[data-scene="miss"] .pz-face-4 { animation:pzMFace4 4s steps(1,end) both; }
@@ -165,18 +164,18 @@
 .sv-battle[data-scene="saved"] .pz-burst { left:22%; top:36%; width:15%; z-index:5; }
 .sv-battle.playing[data-scene="saved"] .pz-knight { animation:pzSKnightMove 4s both; }
 .sv-battle.playing[data-scene="saved"] .k-body { animation:pzSKBody 4s both; }
-.sv-battle.playing[data-scene="saved"] .k-sarm { animation:pzSSarm 4s both; }
+.sv-battle.playing[data-scene="saved"] .k-sarm { animation:pzSSarm 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="saved"] .k-fore { animation:pzSFore 4s both; }
 .sv-battle.playing[data-scene="saved"] .k-wrist { animation:pzSWrist 4s both; }
-.sv-battle.playing[data-scene="saved"] .k-head { animation:pzSKHead 4s both; }
-.sv-battle.playing[data-scene="saved"] :is(.k-shield,.k-shieldarm) { animation:pzSKShield 4s both; }
+.sv-battle.playing[data-scene="saved"] .k-head { animation:pzSKHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="saved"] :is(.k-shield,.k-shieldarm) { animation:pzSKShield 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="saved"] .k-nearleg { animation:pzSNearLeg 4s both; }
 .sv-battle.playing[data-scene="saved"] .k-farleg { animation:pzSFarLeg 4s both; }
 .sv-battle.playing[data-scene="saved"] .pz-dragon { animation:pzSDragonMove 4s both; }
 .sv-battle.playing[data-scene="saved"] .d-body { animation:pzSDBody 4s both; }
-.sv-battle.playing[data-scene="saved"] .d-head { animation:pzSDHead 4s both; }
-.sv-battle.playing[data-scene="saved"] .d-wing { animation:pzSDWing 4s both; }
-.sv-battle.playing[data-scene="saved"] .d-farwing { animation:pzSDWing 4s .05s both; }
+.sv-battle.playing[data-scene="saved"] .d-head { animation:pzSDHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="saved"] .d-wing { animation:pzSDWing 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="saved"] .d-farwing { animation:pzSDWing 4s .05s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="saved"] .d-tail { animation:pzSDTail 4s both; }
 .sv-battle.playing[data-scene="saved"] .pz-face-0 { animation:pzSFace0 4s steps(1,end) both; }
 .sv-battle.playing[data-scene="saved"] .pz-face-5 { animation:pzSFace5 4s steps(1,end) both; }
@@ -236,18 +235,18 @@
 .sv-battle.playing[data-scene="record"] .sv-battle-stars i { animation:svBattleStar 1.5s calc(1.5s + var(--delay,0s)) ease-out both; }
 .sv-battle.playing[data-scene="record"] .pz-knight { animation:pzRKnightMove 4s both; }
 .sv-battle.playing[data-scene="record"] .k-body { animation:pzRKBody 4s both; }
-.sv-battle.playing[data-scene="record"] .k-sarm { animation:pzRSarm 4s both; }
+.sv-battle.playing[data-scene="record"] .k-sarm { animation:pzRSarm 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="record"] .k-fore { animation:pzRFore 4s both; }
 .sv-battle.playing[data-scene="record"] .k-wrist { animation:pzRWrist 4s both; }
-.sv-battle.playing[data-scene="record"] .k-head { animation:pzRKHead 4s both; }
-.sv-battle.playing[data-scene="record"] :is(.k-shield,.k-shieldarm) { animation:pzRKShield 4s both; }
+.sv-battle.playing[data-scene="record"] .k-head { animation:pzRKHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="record"] :is(.k-shield,.k-shieldarm) { animation:pzRKShield 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="record"] .k-nearleg { animation:pzRNearLeg 4s both; }
 .sv-battle.playing[data-scene="record"] .k-farleg { animation:pzRFarLeg 4s both; }
 .sv-battle.playing[data-scene="record"] .pz-dragon { animation:pzRDragonMove 4s both; }
 .sv-battle.playing[data-scene="record"] .d-body { animation:pzRDBody 4s both; }
-.sv-battle.playing[data-scene="record"] .d-head { animation:pzRDHead 4s both; }
-.sv-battle.playing[data-scene="record"] .d-wing { animation:pzRDWing 4s both; }
-.sv-battle.playing[data-scene="record"] .d-farwing { animation:pzRDWing 4s .05s both; }
+.sv-battle.playing[data-scene="record"] .d-head { animation:pzRDHead 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="record"] .d-wing { animation:pzRDWing 4s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
+.sv-battle.playing[data-scene="record"] .d-farwing { animation:pzRDWing 4s .05s both, var(--pz-rig-idle,none) var(--pz-rig-idle-time,4.9s) ease-in-out 4s infinite, var(--pz-rig-alt,none) 4s ease-in-out 0s backwards; }
 .sv-battle.playing[data-scene="record"] .d-tail { animation:pzRDTail 4s both; }
 .sv-battle.playing[data-scene="record"] .pz-face-0 { animation:pzRFace0 4s steps(1,end) both; }
 .sv-battle.playing[data-scene="record"] .pz-face-1 { animation:pzRFace1 4s steps(1,end) both; }
@@ -279,3 +278,30 @@
 @media (prefers-reduced-motion:reduce) {
   .pz-char .pg { animation:none !important; }
 }
+
+/* Reuse the same joints after the impact. Variant gestures never retime fire,
+   sword contact, shield damage or the four-second scene clock. */
+.pz-char .k-head{--pz-rig-idle:pzHelmetLook}
+.pz-char .d-head{--pz-rig-idle:pzDragonLook;--pz-rig-idle-time:5.7s}
+.pz-char .d-wing{--pz-rig-idle:pzQuietWing;--pz-rig-idle-time:3.7s}
+.pz-char .d-farwing{--pz-rig-idle:pzQuietFarWing;--pz-rig-idle-time:4.3s}
+.sv-battle[data-rig-variant="1"][data-scene="safe"] :is(.k-shield,.k-shieldarm){--pz-rig-alt:pzSalute}
+.sv-battle[data-rig-variant="1"][data-scene="safe"] .d-head{--pz-rig-alt:pzSheepishNod}
+.sv-battle[data-rig-variant="1"][data-scene="saved"] .k-head{--pz-rig-alt:pzRelievedNod}
+.sv-battle[data-rig-variant="1"][data-scene="saved"] :is(.k-shield,.k-shieldarm){--pz-rig-alt:pzShieldWiggle}
+.sv-battle[data-rig-variant="1"][data-scene="miss"] .k-head{--pz-rig-alt:pzHelmetShake}
+.sv-battle[data-rig-variant="1"][data-scene="miss"] .d-head{--pz-rig-alt:pzDragonChuckle}
+.sv-battle[data-rig-variant="1"][data-scene="record"] .k-sarm{--pz-rig-alt:pzSwordPump}
+.sv-battle[data-rig-variant="1"][data-scene="record"] .d-head{--pz-rig-alt:pzRespectfulBow}
+@keyframes pzHelmetLook{0%,100%{rotate:0deg}32%{rotate:.65deg}68%{rotate:-.5deg}}
+@keyframes pzDragonLook{0%,100%{rotate:0deg}38%{rotate:-.75deg}72%{rotate:.5deg}}
+@keyframes pzQuietWing{0%,100%{rotate:0deg}45%{rotate:1.2deg}}
+@keyframes pzQuietFarWing{0%,100%{rotate:0deg}61%{rotate:-1deg}}
+@keyframes pzSalute{0%,62%,100%{rotate:0deg}72%,80%{rotate:-15deg}90%{rotate:-3deg}}
+@keyframes pzSheepishNod{0%,62%,100%{rotate:0deg}72%{rotate:7deg}81%{rotate:-3deg}89%{rotate:3deg}}
+@keyframes pzRelievedNod{0%,62%,100%{rotate:0deg}73%{rotate:5deg}82%{rotate:-2deg}90%{rotate:2deg}}
+@keyframes pzShieldWiggle{0%,62%,100%{rotate:0deg}72%{rotate:-7deg}79%{rotate:3deg}86%{rotate:-4deg}93%{rotate:0deg}}
+@keyframes pzHelmetShake{0%,62%,100%{rotate:0deg}70%{rotate:-6deg}77%{rotate:5deg}84%{rotate:-4deg}91%{rotate:2deg}}
+@keyframes pzDragonChuckle{0%,62%,100%{rotate:0deg}70%{rotate:-5deg}77%{rotate:3deg}84%{rotate:-4deg}91%{rotate:1deg}}
+@keyframes pzSwordPump{0%,62%,100%{rotate:0deg}70%{rotate:-13deg}77%{rotate:2deg}84%{rotate:-12deg}92%{rotate:0deg}}
+@keyframes pzRespectfulBow{0%,62%,100%{rotate:0deg}73%,83%{rotate:9deg}92%{rotate:2deg}}

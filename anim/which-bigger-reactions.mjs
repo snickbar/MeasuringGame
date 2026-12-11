@@ -12,11 +12,12 @@ export const wbPoseArt = [...new Set(Object.values(poses).flatMap(pair => Object
 export const wbBlinkSrc = (animal, pose) => `icons/mascot-${animal}${pose ? '-' + pose : ''}-blink.webp`;
 
 export function createWbReactionPicker(random = Math.random) {
-  const last = new Map();
+  const last = new Map(),bags=new Map();
   return (key, choices) => {
-    const options = choices.filter(choice => choice !== last.get(key));
-    const pool = options.length ? options : choices;
-    const choice = pool[Math.floor(random() * pool.length)];
+    const channel=key+':'+JSON.stringify(choices);let bag=bags.get(channel);if(!bag?.length){bag=[...new Set(choices)];bags.set(channel,bag);}
+    const options = bag.filter(choice => choice !== last.get(key));
+    const pool = options.length ? options : bag;
+    const choice = pool[Math.min(pool.length-1,Math.floor(random() * pool.length))];bag.splice(bag.indexOf(choice),1);
     last.set(key, choice);
     return choice;
   };

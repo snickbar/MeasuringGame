@@ -3,6 +3,7 @@
 // surprise (the answer is in), then cheer or wince (the reveal). The pictures are icons/rabbit/rabbit-head-<frame>.webp.
 // The full-body frames (intro, ad offer, end screen) are icons/rabbit/rabbit-body-<frame>.webp for the 9 frames in RF_BODY_FRAMES.
 // The simple drawn stand-ins stay as the fallback: set RF_RABBIT_ART / RF_RABBIT_BODY_ART to false to use them (the tests draw them too).
+import {chooseRigReaction} from './rig-reaction-variety.mjs';
 import {attachRabbitRig,preloadRabbitRig} from './rapid-rabbit-rig.mjs';
 export const RF_RABBIT_ART = true;
 export const RF_RABBIT_BODY_ART = true;
@@ -39,7 +40,7 @@ export function rfRabbitStandIn(frame) {
 // reduced(): true when Animation: Reduced is on (no blinking; the frames still change because the face is information).
 export function createRabbit(el, { reduced = () => false, art = RF_RABBIT_ART, rng = Math.random } = {}) {
   let frame = '', timers = [], idling = false;
-  const rig=art?attachRabbitRig(el,{head:true,reduced}):null;
+  const rig=art?attachRabbitRig(el,{head:true,reduced,variant:chooseRigReaction('rabbit','intro')}):null;
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const html = (f) => art ? `<img src="icons/rabbit/rabbit-head-${f}.webp" alt="" draggable="false">` : rfRabbitStandIn(f);
   function set(next) {
@@ -108,10 +109,10 @@ export function rfEndMood(score, averageBefore = 0) {
   return score >= Math.max(3, Math.round(averageBefore * 0.8)) ? 'cheer' : 'sad';
 }
 
-export function createBodyRabbit(el, { mode = 'intro', reduced = () => false, art = RF_RABBIT_BODY_ART } = {}) {
+export function createBodyRabbit(el, { mode = 'intro', reduced = () => false, art = RF_RABBIT_BODY_ART, key = '', variant = chooseRigReaction('rabbit',mode,key) } = {}) {
   const play = RF_BODY_PLAYS[mode] || RF_BODY_PLAYS.intro;
   let frame = '', timers = [], dead = false;
-  const rig=art?attachRabbitRig(el,{mode,reduced}):null;
+  const rig=art?attachRabbitRig(el,{mode,reduced,variant}):null;
   const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
   const show = (f) => { if (f === frame || dead) return; frame = f; el.dataset.f = f;if(!rig)el.innerHTML = art ? `<img src="icons/rabbit/rabbit-body-${f}.webp" alt="" draggable="false">` : rfRabbitBodyStandIn(f); };
   function run() {

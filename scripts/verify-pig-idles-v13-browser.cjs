@@ -25,7 +25,7 @@ runFixture({html,widths:[360,390,412],height:780,out:'output/pig-idles-v13',limi
   const a=await evaluate('__pigV13.snapshot()');assert.equal(a.frame,expected);assert(a.canvas,'Actual table uses local idle');await wait(650);const b=await evaluate('__pigV13.snapshot()');assert.notEqual(a.image,b.image,'Pig remains alive after settling');assert.equal(b.width,a.width);assert.equal(b.height,a.height);
   assert.equal(await evaluate('__pigV13.redraw()'),expected,'First frame after redraw preserves the settled pose');await wait(80);assert.equal((await evaluate('__pigV13.snapshot()')).frame,expected);
   if(width===390)await screenshot('table-'+expected+'.png');
-  if(expected===25){await evaluate('__pigV13.reduce(true)');await wait(100);const still=await evaluate('__pigV13.snapshot()');assert.equal(still.frame,25,'Reduced motion never restores chips');assert(!still.canvas);await evaluate('__pigV13.reduce(false)');}
+  if(expected===25){await evaluate('__pigV13.reduce(true)');await wait(100);const still=await evaluate('__pigV13.snapshot()');assert.equal(still.frame,25,'Reduced motion never restores chips');assert(still.canvas,'Reduced motion keeps the same fixed-body renderer');await wait(180);assert.equal((await evaluate('__pigV13.snapshot()')).image,still.image,'Reduced motion does not move or swap to another body');await evaluate('__pigV13.reduce(false)');}
  }
  assert.deepEqual([...seen].sort((a,b)=>a-b),[0,1,2,5,25]);
  const f1=await evaluate("__pigV13.open('win',true)");await wait(2300);assert((await evaluate('__pigV13.snapshot()')).canvas,'Finale also stays alive');if(width===390)await screenshot('finale.png');const f2=await evaluate("__pigV13.open('win',true)");assert.notEqual(f1.key,f2.key,'A new game gets a fresh finale animation');
