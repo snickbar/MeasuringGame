@@ -2,6 +2,7 @@ import {BLUFF_LABELS,bluffVoteDeadline,dealBluff,chooseBluff,revealBluff,bluffSt
 import {setText} from './set-text.mjs';
 import {playerFrameArt} from './player-frames.mjs';
 import {mascotMarkup} from './mascot-poses.mjs';
+import {pickBluffReaction,preloadBluffReaction} from './bluff-reactions.mjs';
 import {nameHtml} from './name-look.mjs';
 
 // Counts a number up from 0 (presentation only; skipped when motion is reduced).
@@ -51,7 +52,9 @@ export function bluffRaccoonMood(result) {
 }
 // One matching notebook gesture per mood, with drawn steps into its held outcome.
 export function bluffRaccoonResultArt(mood,options={}) {
-  return mascotMarkup('bluffrefined',mood,{...options,cls:'bl-raccoon-refined'});
+  const variant=options.variant||pickBluffReaction(mood,options.key);
+  void preloadBluffReaction(mood,variant);
+  return mascotMarkup('bluffrefined',mood,{...options,variant,cls:'bl-raccoon-refined'});
 }
 export const BLUFF_RACCOON_SAYINGS = {
   win: ["Fooled you all. Delicious.", "Every last one of you. Easy.", "Nobody saw that coming.", "Trust me? Big mistake.", "Not a single doubt. Lovely."],
