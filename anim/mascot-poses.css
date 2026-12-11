@@ -24,7 +24,7 @@
 .bl-raccoon-outcome-after>.mp-sprite{opacity:1!important;position:absolute;inset:0}
 /* A small rotation preserves body size and the sprite's existing flips/offsets. */
 @keyframes mpBreathe{0%,100%{rotate:-.35deg}50%{rotate:.35deg}}
-.mp-sprite[data-mascot-still="false"]{transform-origin:50% 100%;animation:mpBreathe 3.4s ease-in-out infinite}
+.mp-sprite[data-mascot-still="false"]{transform-origin:50% 100%;animation:mpBreathe var(--mp-breath-ms,3400ms) ease-in-out var(--mp-breath-phase,0ms) infinite}
 @media (prefers-reduced-motion:reduce){.mp-sprite{animation:none!important}}
 html[data-motion=reduce] .mp-sprite{animation:none!important}
 .screen:not(.active) .mp-sprite{animation-play-state:paused}

@@ -1,3 +1,4 @@
+import {mascotNoise} from './mascot-natural-timing.mjs';
 // Timelines describe drawn actions, never scale or distort the character.
 export function timelineFrame(steps, age) {
   let elapsed = 0;
@@ -36,7 +37,7 @@ export function antReturn(frame) {
 
 // Existing cats, dogs and rooster art already includes takeoff and landing
 // drawings. Airborne drawings get a brief apex, rather than a 1.3-second freeze.
-export function familiarActionFrame(id, spec, selected, mood, age) {
+export function familiarActionFrame(id, spec, selected, mood, age,key='') {
   if (!['cats', 'dogs', 'rooster', 'pig'].includes(id)) return null;
   if (age < 0) return spec.idle[0];
   const rest = spec.idle[0], a = spec.count + selected * 2, b = a + 1;
@@ -44,8 +45,20 @@ export function familiarActionFrame(id, spec, selected, mood, age) {
     // A single forward toss ends empty-handed. Chips never rewind into his hand.
     return timelineFrame([[rest, 240], ...Array.from({length: 8}, (_, i) => [18 + i, i === 7 ? Infinity : 95])], age);
   }
+  if(id==='pig')return timelineFrame([[rest,350],[a,90],[b,90],[selected,650],[b,90],[a,90],[rest,1700]],age%3060);
+  const period=4400+mascotNoise(id+key+'period')*1700,cycle=Math.floor(age/period),t=age%period;
+  const random=part=>mascotNoise(`${id}:${key}:${mood}:${cycle}:${part}`),pace=65+random('pace')*25;
+  if(mood==='lose'&&cycle>0)return timelineFrame([[selected,1800+random('rest')*1400],[b,80],[selected,Infinity]],t);
   const airborne = (['cats', 'dogs'].includes(id) && selected === 3) || (id === 'rooster' && selected === 4);
-  const steps = [[rest, 350], [a, 90], [b, 90], [selected, airborne ? 110 : mood === 'idle' ? 300 : 650],
-    [b, 90], [a, 90], [rest, 1700]];
-  return timelineFrame(steps, age % steps.reduce((n, [, ms]) => n + ms, 0));
+  const hold=airborne?110:mood==='idle'?250+random('hold')*220:450+random('hold')*400;
+  const steps=[[rest,(mood==='idle'?1000:240)+random('start')*500],[a,pace],[b,pace],[selected,mood==='lose'?Infinity:hold],
+    [b,pace],[a,pace],[rest,Infinity]];
+  return timelineFrame(steps,t);
+}
+
+export function familiarReturn(id,spec,frame){
+ if(!['cats','dogs','rooster'].includes(id)||frame===spec.idle[0]||frame<0)return [];
+ if(frame<spec.count)return [spec.count+frame*2+1,spec.count+frame*2,spec.idle[0]];
+ const first=spec.count+Math.floor((frame-spec.count)/2)*2;
+ return frame===first?[first,spec.idle[0]]:[frame,first,spec.idle[0]];
 }

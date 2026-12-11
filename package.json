@@ -4,7 +4,7 @@
   "description": "",
   "main": "sw.js",
   "scripts": {
-    "test:mascots": "node scripts/verify-mascot-actions.mjs && node scripts/verify-robot-rig-browser.cjs && node scripts/verify-mascot-actions-browser.cjs && node scripts/verify-remaining-mascots.mjs && node scripts/verify-remaining-mascots-browser.cjs && node scripts/verify-mascot-motion.mjs && node scripts/verify-mascot-refinements.mjs",
+    "test:mascots": "node scripts/verify-mascot-actions.mjs && node scripts/verify-robot-rig-browser.cjs && node scripts/verify-mascot-actions-browser.cjs && node scripts/verify-remaining-mascots.mjs && node scripts/verify-remaining-mascots-browser.cjs && node scripts/verify-mascot-motion.mjs && node scripts/verify-mascot-refinements.mjs && node scripts/verify-mascot-polish-v9.mjs && node scripts/verify-mascot-polish-v9-browser.cjs",
     "test:mayhem": "node scripts/verify-mayhem.mjs && node scripts/verify-mayhem-feedback.mjs && node scripts/verify-mayhem-browser.cjs",
     "test:style": "node scripts/verify-style-selection.mjs && node scripts/verify-style-selection-browser.cjs",
     "test:monthly-rewards": "node scripts/verify-monthly-art.mjs && node scripts/verify-monthly-art-browser.cjs && node scripts/verify-monthly-rewards.mjs && node scripts/verify-question-clock.mjs && node scripts/verify-monthly-rewards-browser.cjs",

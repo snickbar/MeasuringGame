@@ -3,6 +3,7 @@
 // surprise (the answer is in), then cheer or wince (the reveal). The pictures are icons/rabbit/rabbit-head-<frame>.webp.
 // The full-body frames (intro, ad offer, end screen) are icons/rabbit/rabbit-body-<frame>.webp for the 9 frames in RF_BODY_FRAMES.
 // The simple drawn stand-ins stay as the fallback: set RF_RABBIT_ART / RF_RABBIT_BODY_ART to false to use them (the tests draw them too).
+import {attachRabbitRig,preloadRabbitRig} from './rapid-rabbit-rig.mjs';
 export const RF_RABBIT_ART = true;
 export const RF_RABBIT_BODY_ART = true;
 export const RF_RABBIT_FRAMES = ['calm', 'blink', 'worried', 'panic', 'surprise', 'cheer', 'wince'];
@@ -38,11 +39,12 @@ export function rfRabbitStandIn(frame) {
 // reduced(): true when Animation: Reduced is on (no blinking; the frames still change because the face is information).
 export function createRabbit(el, { reduced = () => false, art = RF_RABBIT_ART, rng = Math.random } = {}) {
   let frame = '', timers = [], idling = false;
+  const rig=art?attachRabbitRig(el,{head:true,reduced}):null;
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const html = (f) => art ? `<img src="icons/rabbit/rabbit-head-${f}.webp" alt="" draggable="false">` : rfRabbitStandIn(f);
   function set(next) {
     if (next === frame) return;
-    frame = next; el.dataset.f = next; el.innerHTML = html(next);
+    frame = next; el.dataset.f = next;if(rig)rig.set(next);else el.innerHTML = html(next);
   }
   function scheduleBlink() {
     if (!idling || reduced()) return;
@@ -62,7 +64,7 @@ export function createRabbit(el, { reduced = () => false, art = RF_RABBIT_ART, r
       clear(); idling = false; set(want);
     },
     get frame() { return frame; },
-    destroy() { clear(); idling = false; },
+    destroy() { clear(); idling = false;rig?.destroy(); },
   };
 }
 
@@ -109,15 +111,16 @@ export function rfEndMood(score, averageBefore = 0) {
 export function createBodyRabbit(el, { mode = 'intro', reduced = () => false, art = RF_RABBIT_BODY_ART } = {}) {
   const play = RF_BODY_PLAYS[mode] || RF_BODY_PLAYS.intro;
   let frame = '', timers = [], dead = false;
+  const rig=art?attachRabbitRig(el,{mode,reduced}):null;
   const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
-  const show = (f) => { if (f === frame || dead) return; frame = f; el.dataset.f = f; el.innerHTML = art ? `<img src="icons/rabbit/rabbit-body-${f}.webp" alt="" draggable="false">` : rfRabbitBodyStandIn(f); };
+  const show = (f) => { if (f === frame || dead) return; frame = f; el.dataset.f = f;if(!rig)el.innerHTML = art ? `<img src="icons/rabbit/rabbit-body-${f}.webp" alt="" draggable="false">` : rfRabbitBodyStandIn(f); };
   function run() {
     let t = 0;
     for (const [f, ms] of play.steps) { later(() => show(f), t); t += ms; }
     later(() => { show(play.hold); if (play.loop) later(run, play.pause); }, t);
   }
   if (reduced()) show(play.still); else { show(play.steps[0][0]); run(); }
-  return { get frame() { return frame; }, destroy() { dead = true; timers.forEach(clearTimeout); timers = []; } };
+  return { get frame() { return frame; }, destroy() { dead = true; timers.forEach(clearTimeout); timers = [];rig?.destroy(); } };
 }
 
 // Load every picture ahead of time so a frame swap never flashes empty.
@@ -125,6 +128,7 @@ let preloaded = false;
 export function rfPreloadRabbit() {
   if (preloaded || typeof Image === 'undefined') return;
   preloaded = true;
+  void preloadRabbitRig().catch(()=>{});
   const load = (name) => { const i = new Image(); i.src = `icons/rabbit/${name}.webp`; if (i.decode) i.decode().catch(() => {}); };
   if (RF_RABBIT_ART) RF_RABBIT_FRAMES.forEach((f) => load('rabbit-head-' + f));
   if (RF_RABBIT_BODY_ART) RF_BODY_FRAMES.forEach((f) => load('rabbit-body-' + f));

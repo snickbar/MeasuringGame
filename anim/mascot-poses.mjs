@@ -1,10 +1,12 @@
 // Hand-drawn poses from the approved mascot expansion. No wallet/gameplay writes.
 import {refinedMascotFrame} from './refined-mascot-timing.mjs';
-import {antFrame, antReturn, familiarActionFrame, timelineFrame} from './mascot-action-timing.mjs';
+import {antFrame, antReturn, familiarActionFrame, familiarReturn, timelineFrame} from './mascot-action-timing.mjs';
+import {mascotBreathStyle} from './mascot-natural-timing.mjs';
+import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mascot-art.mjs';
 import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
-  bluffrefined:{count:11,idle:[0],win:[1],soso:[2],lose:[3]},
-  monthlyrefined:{count:25,idle:[0],pleased:[3],deflated:[6],puzzled:[7],cheer:[8],win:[8],soso:[7],lose:[6]},
+  bluffrefined:{count:14,idle:[0],win:[1],soso:[2],lose:[3]},
+  monthlyrefined:{count:29,idle:[0],pleased:[3],deflated:[6],puzzled:[7],cheer:[8],win:[8],soso:[7],lose:[6]},
   ant: {count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   cats:{count:12,idle:[0,1,2],win:[3,4,5],soso:[6,7,8],lose:[9,10,11]},
   dogs:{count:12,idle:[0,1,2],win:[3,4,5],soso:[6,7,8],lose:[9,10,11]},
@@ -23,8 +25,10 @@ export const MASCOT_POSES = {
 // v4/v5 banks have explicit frame counts and four connecting drawings.
 // Older Survival/Which Is Bigger rigs are intentionally outside this atlas.
 const MOTION_MASCOTS = new Set(['ant','cats','dogs','rooster','squirrel','raccoon','worlds','teamworlds','pig','hlbird','hlshark']);
-const stripCount = id => REMAINING_MASCOTS.has(id)?REMAINING_FRAME_COUNT:id==='ant'?32:id==='pig'?26:MASCOT_POSES[id].count * (MOTION_MASCOTS.has(id) ? 3 : 1);
+const stripCount = id => refinedBaseCount(id)??(REMAINING_MASCOTS.has(id)?REMAINING_FRAME_COUNT:id==='ant'?32:id==='pig'?26:MASCOT_POSES[id].count * (MOTION_MASCOTS.has(id) ? 3 : 1));
 const asset = id => new URL(`../icons/mascot-poses/${id}${REMAINING_MASCOTS.has(id)?'-motion-v5':['ant','pig'].includes(id)?'-motion-v4':MOTION_MASCOTS.has(id)?'-motion':''}.webp`, import.meta.url).href;
+function spriteFrame(id,frame){const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
+function paintSprite(el,id,frame){const art=spriteFrame(id,frame);el.style.backgroundImage=`url("${art.src}")`;el.style.backgroundSize=`${art.count*100}% 100%`;el.style.backgroundPosition=`${art.count>1?art.frame/(art.count-1)*100:0}% 0`;el.dataset.pose=String(frame);}
 let podiumArtReady;
 export function preloadPodiumMascots(){
   if(typeof Image==='undefined')return Promise.resolve();
@@ -58,7 +62,7 @@ export function mascotFrame(id,mood,age,key='',still=false) {
   // The fox's balloon never deflates and refills: a lost round shows his worried face with the balloon still full (frame 16, then a half sag, frame 17, that stays).
   const sad=id==='worlds'&&selected===5?17:null;
   if(still)return mood==='idle'?spec.idle[0]:sad??selected;
-  const familiar=familiarActionFrame(id,spec,selected,mood,age);
+  const familiar=familiarActionFrame(id,spec,selected,mood,age,key);
   if(familiar!==null)return familiar;
   if(MOTION_MASCOTS.has(id)) {
     if(age<0)return spec.idle[0];
@@ -90,23 +94,26 @@ export function configureMascot(el,id,mood='idle',{key='',delay=0,still=false}={
   el.dataset.mascotDelay=String(delay);el.dataset.mascotStill=String(still);
   el.style.backgroundImage=`url("${asset(id)}")`;
   el.style.backgroundSize=`${stripCount(id)*100}% 100%`;
-  if(!same||still)el.style.backgroundPosition=`${mascotFrame(id,mood,0,key,still)/(stripCount(id)-1)*100}% 0`;
+  for(const setting of mascotBreathStyle(id,key).split(';').filter(Boolean)){const [name,value]=setting.split(':');el.style.setProperty(name,value);}
+  paintSprite(el,id,!same||still?mascotFrame(id,mood,0,key,still):Number(el.dataset.pose)||0);
 }
 export function mascotMarkup(id,mood='idle',{key='',delay=0,still=false,cls=''}={}) {
   const spec=MASCOT_POSES[id];if(!spec)throw Error('Unknown mascot '+id);
   const frame=mascotFrame(id,mood,0,key,still);
-  return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-delay="${delay}" data-mascot-still="${still}" aria-hidden="true" style="background-image:url('${asset(id)}');background-size:${stripCount(id)*100}% 100%;background-position:${frame/(stripCount(id)-1)*100}% 0"></span>`;
+  const art=spriteFrame(id,frame);
+  return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-delay="${delay}" data-mascot-still="${still}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${art.count*100}% 100%;background-position:${art.frame/(art.count-1)*100}% 0"></span>`;
 }
 export function installMascotPoses({root=document,reducedMotion=()=>false,paused=()=>false}={}) {
   void preloadPodiumMascots();
   const doc=root.ownerDocument||root,states=new Map(),starts=new Map();let timer=0;
+  void preloadRefinedEyes().then(()=>{for(const state of states.values())if(refinedBaseCount(state.id))state.frame=-1;});
   const scan=()=>{
     const live=new Set(root.querySelectorAll('[data-mascot-id]'));
     for(const el of states.keys())if(!live.has(el))states.delete(el);
     for(const el of live){const signature=[el.dataset.mascotId,el.dataset.mascotMood,el.dataset.mascotKey].join(':');if(states.get(el)?.signature===signature)continue;
       if(!starts.has(signature)){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
-      const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):[];
+      const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);
       states.set(el,{signature,id,start:starts.get(signature)+(returning.length*65),frame:previous?.frame??-1,returning,returnStart:performance.now()});
     }
     if(!timer&&states.size)tick();
@@ -117,7 +124,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     if((doc.hidden||paused())&&!still)continue;
     const returning=!still&&state.returning.length&&now-state.returnStart<state.returning.length*65;
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,el.dataset.mascotMood,now-state.start-(id==='bluffrefined'?0:Number(el.dataset.mascotDelay||0)),el.dataset.mascotKey,still);
-    if(frame!==state.frame){el.style.backgroundPosition=`${frame/(stripCount(id)-1)*100}% 0`;el.dataset.pose=String(frame);state.frame=frame;}
+    if(frame!==state.frame){paintSprite(el,id,frame);state.frame=frame;}
   }if(states.size)timer=setTimeout(tick,40);}
   const observer=new MutationObserver(scan);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-mascot-id','data-mascot-mood','data-mascot-key','data-mascot-still']});scan();
   return {refresh:scan,destroy(){clearTimeout(timer);observer.disconnect();states.clear();starts.clear();}};

@@ -198,9 +198,19 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   }
   function tint(s){
     clearTimeout(tintTimer);let canvas=element.querySelector('canvas.mm-chameleon');if(!canvas)return;
+    const spinAge=Math.max(0,now()-s.startedAt),twins=s.rules?.length===2;
+    const landed=s.stage==='spin'?(spinAge>=MAYHEM_SPIN_MS?1:0)+(twins&&spinAge>=MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS?1:0):s.rules?.length||0;
+    const watching=s.stage==='spin'&&(spinAge<MAYHEM_SPIN_MS||(twins&&spinAge>=MAYHEM_SPIN_PERIOD_MS&&spinAge<MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS));
+    paintChameleon.scene(watching?'watch':['intro','make'].includes(s.stage)?'think':'idle');
+    const cueKey=context().room?.gameId+':'+s.round+':'+s.stage;
+    if(s.stage==='rule'||(s.stage==='spin'&&!watching&&landed))paintChameleon.react('land',context().room?.gameId+':'+s.round+':land:'+landed);
+    if(s.stage==='summary'){
+      const mine=s.result?.entries?.find(e=>e.id===context().me);
+      paintChameleon.react(!mine?'land':mine.closest||mine.points>0?'win':'lose',cueKey);
+    }
     if(canvas.dataset.renderer){const fresh=canvas.cloneNode(false);fresh.removeAttribute('data-renderer');canvas.replaceWith(fresh);canvas=fresh;}   // a painted canvas has given up its drawing context
     void paintChameleon(canvas,tintColors(s),reduced(),()=>visible()&&!context().room?.paused&&canvas.getBoundingClientRect().width>0);
-    if(s.stage==='spin'&&s.rules?.length){const age=Math.max(0,now()-s.startedAt),marks=[MAYHEM_SPIN_MS,MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS].slice(0,s.rules.length).filter(m=>m>age);
+    if(s.stage==='spin'&&s.rules?.length){const age=Math.max(0,now()-s.startedAt),marks=(twins?[MAYHEM_SPIN_MS,MAYHEM_SPIN_PERIOD_MS,MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS]:[MAYHEM_SPIN_MS]).filter(m=>m>age);
       if(marks.length)tintTimer=setTimeout(()=>{const cur=context().room?.mayhem;if(cur&&cur.stage==='spin'&&cur.startedAt===s.startedAt)tint(cur);},marks[0]-age+30);}
   }
   function hash(str){let h=0;for(const c of str)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h;}

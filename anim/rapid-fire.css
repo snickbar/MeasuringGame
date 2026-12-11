@@ -12,7 +12,7 @@ body:has(#rf-screen.active){overflow:hidden}
 /* timer row: the rabbit (Hurry, see rapid-fire-rabbit.mjs), a thick draining bar with the round, and a big seconds circle */
 .rf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-right:42px}
 .rf-rab{width:clamp(64px,21vw,84px);height:clamp(64px,21vw,84px);display:grid;place-items:center;filter:drop-shadow(0 2px 1px rgba(60,30,0,.3))}   /* no circle: the rabbit stands on the row by himself, looking toward the middle */
-.rf-rab svg,.rf-rab img{width:100%;height:100%;display:block;object-fit:contain;transform:scaleX(-1)}   /* mirrored: the drawings face left, he stands at the left and must look toward the middle */
+.rf-rab svg,.rf-rab img,.rf-rab canvas{width:100%;height:100%;display:block;object-fit:contain;transform:scaleX(-1)}   /* mirrored: the drawings face left, he stands at the left and must look toward the middle */
 .rf-low .rf-rab{filter:drop-shadow(0 0 7px rgba(214,73,61,.85)) drop-shadow(0 2px 1px rgba(60,30,0,.3))}
 @media (max-height:700px){.rf-rab{width:clamp(56px,18vw,68px);height:clamp(56px,18vw,68px)}}
 .rf-bar{position:relative;height:38px;border-radius:19px;background:#e2d3b3;border:3px solid var(--line,#d9c8a6);overflow:hidden;box-sizing:border-box}
@@ -193,6 +193,7 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-rank .sv-rank-n{font-size:40px}
 .rf-body{align-self:center;width:100px;height:167px;margin:0 auto 4px;flex:none}
 .rf-body svg,.rf-body img{width:100%;height:100%;display:block;object-fit:contain;overflow:visible}
+.rf-body canvas{width:100%;height:100%;display:block;object-fit:contain}
 .rf-hero-row{display:flex;align-items:center;justify-content:center;gap:4px}   /* the rabbit on the left, the score on the right */
 .rf-hero-score{flex:1 1 0;min-width:0;text-align:center}
 .rf-hero .rf-body{width:118px;height:197px;margin:0;flex:none}

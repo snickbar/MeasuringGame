@@ -2,12 +2,19 @@
 let basePromise;
 function baseArt(){return basePromise||=new Promise(resolve=>{const image=new Image();image.onload=()=>{const canvas=document.createElement('canvas');canvas.width=350;canvas.height=410;const ctx=canvas.getContext('2d'),scale=Math.min(350/image.width,410/image.height),w=image.width*scale,h=image.height*scale;ctx.drawImage(image,(350-w)/2,410-h,w,h);const data=ctx.getImageData(0,0,350,410),indices=[];for(let i=0;i<data.data.length;i+=4)if(data.data[i+3]&&data.data[i+1]>data.data[i]*1.1&&data.data[i+1]>data.data[i+2]*1.05)indices.push(i);resolve({data,indices});};image.onerror=()=>resolve(null);image.src='icons/mayhem/chameleon.webp';});}
 const smooth=(a,b,x)=>{const p=Math.max(0,Math.min(1,(x-a)/(b-a)));return p*p*(3-2*p);};
-export function mayhemChameleonPose(t,reactionAge=Infinity){
+export function mayhemChameleonPose(t,reactionAge=Infinity,kind='tap',scene='idle'){
  const r=Number.isFinite(reactionAge)?reactionAge:0,beat=t%9,play=beat>4&&beat<5.6?Math.sin((beat-4)/1.6*Math.PI):0,tap=reactionAge>=0&&reactionAge<1.6?Math.sin(reactionAge/1.6*Math.PI):0;
- return {head:Math.sin(t*1.5)*.025+play*.05+tap*Math.sin(r*7)*.065,
-   arm:play*Math.sin(t*12)*.15+tap*Math.sin(r*16)*.24,tail:Math.sin(t*2)*.035+tap*Math.sin(r*9)*.09,
-   hop:-play*Math.abs(Math.sin(t*7))*5-tap*Math.abs(Math.sin(r*7))*8,
+ const pose={head:Math.sin(t*1.5)*.025+play*.05,
+   arm:play*Math.sin(t*12)*.15,tail:Math.sin(t*2)*.035,
+   hop:-play*Math.abs(Math.sin(t*7))*5,
    blink:Math.max(0,1-Math.abs((t%4.7)-4.35)/.13),wink:tap>.2?Math.max(0,1-Math.abs(reactionAge-.85)/.3):0};
+ if(scene==='watch'){pose.head=-.055+Math.sin(t*3)*.012;pose.arm=Math.sin(t*5)*.035;pose.tail=Math.sin(t*2.7)*.05;}
+ if(scene==='think'){pose.head+=Math.sin(t*1.1)*.035;pose.arm+=Math.max(0,Math.sin(t*.8))*.055;}
+ if(tap>0&&kind==='tap'){pose.head+=tap*Math.sin(r*7)*.065;pose.arm+=tap*Math.sin(r*16)*.24;pose.tail+=tap*Math.sin(r*9)*.09;pose.hop-=tap*Math.abs(Math.sin(r*7))*8;}
+ if(tap>0&&kind==='land'){pose.arm=tap*Math.sin(r*14)*.21;pose.hop=-Math.abs(Math.sin(r*8))*tap*7;pose.wink=Math.max(0,1-Math.abs(r-.9)/.3);}
+ if(tap>0&&kind==='win'){pose.arm=tap*(.16+Math.sin(r*13)*.14);pose.hop=-Math.abs(Math.sin(r*7))*tap*10;pose.tail+=tap*Math.sin(r*11)*.1;pose.head=tap*Math.sin(r*8)*.045;}
+ if(tap>0&&kind==='lose'){pose.head=tap*.08;pose.arm=-tap*.09;pose.hop=0;pose.blink=Math.max(pose.blink,tap*.65);pose.wink=0;}
+ return pose;
 }
 function point(x,y,p){
  let dx=0,dy=0;
@@ -16,8 +23,8 @@ function point(x,y,p){
  turn(141,240,p.head,head);
  turn(119,252,p.arm,(1-smooth(90,123,x))*smooth(195,214,y)*(1-smooth(259,282,y)));
  turn(197,333,p.tail,smooth(192,231,x)*smooth(217,241,y)*(1-smooth(359,382,y)));
- const floor=1-smooth(355,392,y);
- return {x:x+dx,y:y+dy+p.hop*floor};
+ // A hop translates the whole drawing, including feet; it never stretches legs.
+ return {x:x+dx,y:y+dy+p.hop};
 }
 function meshRenderer(canvas){
  const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
@@ -45,7 +52,7 @@ export const MAYHEM_CHAMELEON_FADE_MS=650;
 const hexRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 // The chameleon remembers the colour it is wearing, so a repaint on a new canvas carries on from it and a new colour fades in over the old one.
 export function createMayhemChameleon(){
- let generation=0,raf=0,reactionAt=-Infinity,release=null,from=null,to=[hexRgb('#9fc959')],fadeAt=-Infinity;
+ let generation=0,raf=0,reactionAt=-Infinity,reactionKind='tap',scene='idle',reactionKey=null,release=null,from=null,to=[hexRgb('#9fc959')],fadeAt=-Infinity;
  const stop=()=>{generation++;cancelAnimationFrame(raf);release?.();release=null;};
  const pair=list=>[list[0],list[1]||list[0]];
  const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
@@ -60,12 +67,13 @@ export function createMayhemChameleon(){
   function draw(at){
    if(token!==generation||!canvas.isConnected)return;
    if(at-last<1000/24){raf=requestAnimationFrame(draw);return;}last=at;
-   const on=active(),p=reduced||!on?{head:0,arm:0,tail:0,hop:0,blink:0,wink:0}:mayhemChameleonPose(at/1000,(at-reactionAt)/1000),pal=palette(performance.now());
+   const on=active(),p=reduced||!on?{head:0,arm:0,tail:0,hop:0,blink:0,wink:0}:mayhemChameleonPose(at/1000,(at-reactionAt)/1000,reactionKind,scene),pal=palette(performance.now());
    if(!settled){recolor(pal.rgbs);settled=pal.k>=1||reduced;}
    tx.putImageData(frame,0,0);eyelid(tx,96,146,19,25,.36,p.blink,pal.rgbs[0]);eyelid(tx,169,162,30,29,.2,Math.max(p.blink,p.wink),pal.rgbs[0]);render(texture,p);
    if(!reduced&&(on||!settled))raf=requestAnimationFrame(draw);
   }
   draw(performance.now());
  }
- paint.react=()=>{reactionAt=performance.now();};paint.stop=stop;return paint;
+ paint.react=(kind='tap',key=null)=>{if(key&&reactionKey===key)return;if(key)reactionKey=key;reactionKind=kind;reactionAt=performance.now();};
+ paint.scene=value=>{scene=value;};paint.stop=stop;return paint;
 }
