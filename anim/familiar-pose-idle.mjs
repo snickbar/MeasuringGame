@@ -1,9 +1,10 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 import {bluffExtraIdle,bluffExtraFrame} from './bluff-reactions.mjs';
 import {monthlyExtraIdle,monthlyExtraFrame} from './monthly-reactions.mjs';
+import {extraMascotIdle,extraMascotFrame} from './extra-mascot-reactions.mjs';
 
 const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[0,1,2,3,4,5,6],bluffrefined:[0,1,2,3],monthlyrefined:[0,1,3,4,6,7]};
-export const hasFamiliarIdle=(id,frame)=>!!(id==='bluffrefined'?bluffExtraIdle(frame):id==='monthlyrefined'?monthlyExtraIdle(frame):false)||(poses[id]?.includes(frame)??false);
+export const hasFamiliarIdle=(id,frame)=>!!extraMascotIdle(id,frame)||!!(id==='bluffrefined'?bluffExtraIdle(frame):id==='monthlyrefined'?monthlyExtraIdle(frame):false)||(poses[id]?.includes(frame)??false);
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
 // Rotations only: no pose fitting, scaling, body bob or moving planted feet.
@@ -14,6 +15,7 @@ export function familiarIdleMotion(id,frame,age,key=''){
  const sigh=beat<1.7?Math.sin(beat/1.7*Math.PI)**2:0;
  const blinkPeriod=3.7+seed('blink')*2,bt=(t+blinkPeriod-1.4-seed('blink-first')*.8)%blinkPeriod;
  const blink=bt<.09?smooth(0,.09,bt):bt<.14?1:bt<.27?1-smooth(.14,.27,bt):0;
+ if(id==='worlds')return{head:ramp*(breath*.016+sigh*.018),friend:0,tail:0,blink:ramp*blink};
  if(id==='monthlyrefined')return{head:ramp*(breath*.014+sigh*([4,6].includes(frame)?.022:.014)),tail:ramp*Math.sin(t*1.2+seed('tail'))*.018,blink:ramp*blink};
  if(id==='bluffrefined')return{head:ramp*(breath*.032+sigh*(frame===3?.028:.045)),friend:ramp*Math.sin(t*1.9+seed('ears'))*.05,tail:ramp*Math.sin(t*1.15+seed('tail'))*.06,blink:ramp*blink};
  if(id==='teamworlds'){
@@ -38,11 +40,16 @@ const joints={
 };
 export function familiarIdlePoint(id,frame,x,y,p){
  let dx=0,dy=0;
+ if(id==='worlds'){
+  // Confine motion to the fox's face. Balloon, ropes, rim and basket remain rigid.
+  const weight=smooth(108,116,x)*(1-smooth(140,148,x))*smooth(149,157,y)*(1-smooth(177,185,y)),a=p.head*weight,c=Math.cos(a),s=Math.sin(a),xx=x-126,yy=y-190;
+  return{x:126+xx*c-yy*s,y:190+xx*s+yy*c};
+ }
  if(id==='monthlyrefined'){
   const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
   const sad=frame===4||frame===6,top=sad?147:frame===7?124:116,bottom=sad?164:frame===7?140:132;
   turn(174,bottom,p.head,smooth(110,132,x)*(1-smooth(top,bottom,y)));
-  turn(109,175,p.tail,(1-smooth(94,119,x))*(1-smooth(202,220,y)));
+  turn(106,207,p.tail,(1-smooth(96,114,x))*(1-smooth(182,207,y))); // Tail hinges behind the hip; legs below remain fixed.
   return{x:x+dx,y:y+dy};
  }
  if(id==='bluffrefined'){
@@ -135,17 +142,17 @@ export function createFamiliarIdle(el,id,frame,key,src){
  const doc=el.ownerDocument,canvas=doc.createElement('canvas');canvas.width=canvas.height=256;canvas.className='mp-pose-idle';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
  const bank=name=>new URL(`../icons/mascot-poses/${name}.webp`,import.meta.url).href,monthly=id==='monthlyrefined',happy=monthly&&(frame===1||frame===3);
- const extra=id==='bluffrefined'?bluffExtraIdle(frame):monthly?monthlyExtraIdle(frame):null,extraArt=extra&&(monthly?monthlyExtraFrame(frame):bluffExtraFrame(frame));
+ const extra=extraMascotIdle(id,frame)||(id==='bluffrefined'?bluffExtraIdle(frame):monthly?monthlyExtraIdle(frame):null),frameArt=f=>extraMascotFrame(id,f)||(monthly?monthlyExtraFrame(f):id==='bluffrefined'?bluffExtraFrame(f):null),extraArt=extra&&frameArt(frame),eyeArt=extra&&frameArt(extra.blink);
  const baseSrc=extraArt?extraArt.src:happy?bank('monthlyrefined-eyes-v9'):src,baseFrame=extraArt?extraArt.frame:happy?(frame===1?0:1):frame;
- const eyeSrc=extraArt?extraArt.src:monthly?(happy?src:bank(frame===0||frame===4?'monthlyrefined-idle-eyes-v16':'monthlyrefined-eyes-v9')):id==='bluffrefined'?bank(`bluffrefined-${frame===0?'idle-eyes-v15':'eyes-v9'}`):bank(`${id}-idle-eyes-${id==='teamworlds'?(frame===0?'v17':'v14'):id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}`);
- const eyeFrame=extraArt?(monthly?monthlyExtraFrame(extra.blink):bluffExtraFrame(extra.blink)).frame:monthly?(happy?frame:frame===0?0:frame===4?1:frame===6?2:3):id==='bluffrefined'||id==='teamworlds'?Math.max(0,frame-1):poses[id].indexOf(frame);
+ const eyeSrc=eyeArt?eyeArt.src:monthly?([4,6].includes(frame)?bank('monthly-grounded-eyes-v24'):happy?src:bank(frame===0?'monthlyrefined-idle-eyes-v16':'monthlyrefined-eyes-v9')):id==='bluffrefined'?bank(`bluffrefined-${frame===0?'idle-eyes-v15':'eyes-v9'}`):bank(`${id}-idle-eyes-${id==='teamworlds'?(frame===0?'v17':'v14'):id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}`);
+ const eyeFrame=eyeArt?eyeArt.frame:monthly?([4,6].includes(frame)?(frame===4?0:1):happy?frame:frame===0?0:3):id==='bluffrefined'||id==='teamworlds'?Math.max(0,frame-1):poses[id].indexOf(frame);
  Promise.all([load(baseSrc),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
   const base=cell(doc,image,baseFrame),blink=eye?cell(doc,eye,eyeFrame):base;
-  if(extraArt&&eye){
+  if((extra||monthly)&&eye){
    // WebP can decode repeated torso pixels a shade apart. Reuse the decoded
    // endpoint everywhere outside the eyelids, not another compressed body.
-   const rect=monthly?[120,65,110,67]:[65,68,120,64],ctx=blink.getContext('2d'),eyes=ctx.getImageData(...rect);
+   const rect=extra?.rect||(monthly?[120,65,110,100]:[65,68,120,64]),ctx=blink.getContext('2d'),eyes=ctx.getImageData(...rect);
    ctx.clearRect(0,0,256,256);ctx.drawImage(base,0,0);ctx.putImageData(eyes,rect[0],rect[1]);
   }
   try{draw=renderer(canvas,base,blink,id,frame);}catch{canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext();return;}

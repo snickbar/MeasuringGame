@@ -17259,7 +17259,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       el.innerHTML = `<div class="pin-top"><h2 class="dc-title">Question ${i + 1} of ${mo.questions.length}</h2>${scoredRoundDots(monthlyAccs(), i)}</div>
         <div class="dq-board" id="dq-board"></div>
         <div class="dc-pics"><div class="dc-pic"><img src="${u.image}" alt="" draggable="false"><span>${escapeHtml(u.name)}</span></div><div class="dc-pic"><img src="${t.image}" alt="" draggable="false"><span>${escapeHtml(t.name)}</span></div></div>
-        <div class="dc-padrow dq-padrow"><div class="dq-pad"><div class="dc-display" id="mo-display">${mo.input || "0"}</div>${kpKeysHtml()}</div><div class="dq-mascot" aria-hidden="true">${mascotMarkup('squirrel','idle',{key:mo?.key+':'+mo?.level+':'+mo?.guesses?.length})}</div></div>
+        <div class="dc-padrow dq-padrow"><div class="dq-pad"><div class="dc-display" id="mo-display">${mo.input || "0"}</div>${kpKeysHtml()}</div><div class="dq-mascot" aria-hidden="true">${mascotMarkup('monthlyrefined','idle',{key:mo?.key+':'+mo?.level+':'+mo?.guesses?.length})}</div></div>
         <div class="pin-bottom"><button type="button" class="dc-btn" id="mo-submit" disabled>Lock it in</button></div>`;
       if (monthlyScreenEl.classList.contains("active")) { qBoardMount(el.querySelector("#dq-board"), q.prompt, undefined, monthlyOwnBoard()); startQuestionReel(q, el, ".dc-pic", true); } // always this month's own board, not the equipped one
       return;

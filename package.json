@@ -43,6 +43,7 @@
     "test:team-exit-labels": "node scripts/verify-team-exit-labels-v20-browser.cjs",
     "test:bluff-reveal": "node scripts/verify-bluff-reveal-v21-browser.cjs",
     "test:bluff-variety": "node scripts/verify-bluff-variety-v22.mjs && node scripts/verify-bluff-variety-v22-browser.cjs",
+    "test:remaining-variety": "node scripts/verify-remaining-variety-v24.mjs && node scripts/verify-remaining-variety-v24-browser.cjs",
     "test:monthly-variety": "node scripts/verify-monthly-variety-v23.mjs && node scripts/verify-monthly-variety-v23-browser.cjs",
     "test:monthly-ring": "node scripts/verify-monthly-ring.mjs && node scripts/verify-monthly-ring-browser.cjs",
     "test:lazy-pictures": "node scripts/verify-lazy-pictures.mjs && node scripts/verify-lazy-pictures-browser.cjs",

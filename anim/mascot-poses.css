@@ -35,5 +35,6 @@
 @media (prefers-reduced-motion:reduce){.mp-sprite{animation:none!important}}
 html[data-motion=reduce] .mp-sprite{animation:none!important}
 .screen:not(.active) .mp-sprite{animation-play-state:paused}
+.mp-sprite[data-mascot-id=worlds][data-mascot-mood=lose]{animation:none!important}
 /* One registered notepad/body scale for all Bluff outcome moods. */
 .bl-raccoon-outcome-after>.bl-raccoon-refined.mp-sprite{position:absolute;inset:auto;left:-16%;bottom:0;width:132%;height:auto;aspect-ratio:1}
