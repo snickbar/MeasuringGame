@@ -5,6 +5,7 @@ import {mascotBreathStyle} from './mascot-natural-timing.mjs';
 import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mascot-art.mjs';
 import {createFamiliarIdle,hasFamiliarIdle} from './familiar-pose-idle.mjs';
 import {bluffExtraFrame} from './bluff-reactions.mjs';
+import {extraMascotFrame,extraMascotTimeline,preloadExtraMascot} from './extra-mascot-reactions.mjs';
 import {monthlyExtraFrame,monthlySettledAt} from './monthly-reactions.mjs';
 import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt,remainingSettledAt} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
@@ -18,11 +19,11 @@ export const MASCOT_POSES = {
   raccoon:{count:12,idle:[0,1,2],win:[3,4,5],soso:[6,7,8],lose:[9,10,11]},
   survival:{count:13,idle:[0,1,2,3,4],win:[5,6,7],soso:[8,9],lose:[10,11,12]},
   bigger:{count:8,idle:[0,1],win:[2,3,4],soso:[0,1],lose:[5,6,7]},
-  worlds:{count:6,idle:[0,1],win:[2,3],soso:[4,1],lose:[5]},
+  worlds:{count:6,idle:[0,1],win:[2,3],soso:[4,1],lose:[5,20]},
   teamworlds:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   hlbird:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   hlshark:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
-  pig:{count:6,idle:[1,2],win:[0,3],soso:[1,2],lose:[5]}, // drawing 4 (upside-down slip) is not used
+  pig:{count:6,idle:[1,2],win:[0,3],soso:[1,2],lose:[5,28]}, // drawing 4 (upside-down slip) is not used
 };
 // Legacy banks have two drawn connecting frames per target; the registered
 // v4/v5 banks have explicit frame counts and four connecting drawings.
@@ -30,7 +31,7 @@ export const MASCOT_POSES = {
 const MOTION_MASCOTS = new Set(['ant','cats','dogs','rooster','squirrel','raccoon','worlds','teamworlds','pig','hlbird','hlshark']);
 const stripCount = id => refinedBaseCount(id)??(REMAINING_MASCOTS.has(id)?REMAINING_FRAME_COUNT:id==='ant'?32:id==='pig'?26:MASCOT_POSES[id].count * (MOTION_MASCOTS.has(id) ? 3 : 1));
 const asset = id => new URL(`../icons/mascot-poses/${id}${REMAINING_MASCOTS.has(id)?'-motion-v5':['ant','pig'].includes(id)?'-motion-v4':MOTION_MASCOTS.has(id)?'-motion':''}.webp`, import.meta.url).href;
-function spriteFrame(id,frame){const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
+function spriteFrame(id,frame){const added=extraMascotFrame(id,frame);if(added)return added;const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
 function paintSprite(el,id,frame){const art=spriteFrame(id,frame);el.style.backgroundImage=el.dataset.familiarIdle==='true'?'none':`url("${art.src}")`;el.style.backgroundSize=`${art.count*100}% 100%`;el.style.backgroundPosition=`${art.count>1?art.frame/(art.count-1)*100:0}% 0`;el.dataset.pose=String(frame);}
 let podiumArtReady;
 export function preloadPodiumMascots(){
@@ -42,13 +43,15 @@ export function preloadPodiumMascots(){
   ].map(src=>{const image=new Image();image.src=src;return image.decode().catch(()=>{});}));
 }
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const reactionChoices=new Map(),lastChoices=new Map();
+const reactionChoices=new Map(),lastChoices=new Map(),reactionBags=new Map();
 export function pickMascotReaction(id,mood,key='',random=Math.random){
   const spec=MASCOT_POSES[id];if(!spec)throw Error('Unknown mascot '+id);
   const signature=id+':'+mood+':'+key;
   if(reactionChoices.has(signature))return reactionChoices.get(signature);
-  const pool=mood==='idle'&&MOTION_MASCOTS.has(id)&&spec.idle.length>1?spec.idle.slice(1):spec[mood]||spec.idle,last=lastChoices.get(id+':'+mood),fresh=pool.filter(pose=>pose!==last),options=fresh.length?fresh:pool;
-  const choice=options[Math.min(options.length-1,Math.floor(random()*options.length))];
+  const pool=mood==='idle'&&MOTION_MASCOTS.has(id)&&spec.idle.length>1?spec.idle.slice(1):spec[mood]||spec.idle,bagKey=id+':'+mood,last=lastChoices.get(bagKey);
+  let bag=reactionBags.get(bagKey);if(!bag?.length){bag=[...new Set(pool)];reactionBags.set(bagKey,bag);}
+  const fresh=bag.filter(pose=>pose!==last),options=fresh.length?fresh:bag;
+  const choice=options[Math.min(options.length-1,Math.floor(random()*options.length))];bag.splice(bag.indexOf(choice),1);
   reactionChoices.set(signature,choice);lastChoices.set(id+':'+mood,choice);
   if(reactionChoices.size>1000)reactionChoices.delete(reactionChoices.keys().next().value);
   return choice;
@@ -59,6 +62,7 @@ export function mascotFrame(id,mood,age,key='',still=false,variant='') {
   const refined=refinedMascotFrame(id,mood,age,key,still,variant);
   if(refined!==null)return refined;
   const selected=pickMascotReaction(id,mood,key);
+  const extra=extraMascotTimeline(id,selected,age,still);if(extra!==null)return extra;
   if(id==='ant')return antFrame(selected,mood,age,still);
   const remaining=remainingMascotFrame(id,selected,mood,age,still,key);
   if(remaining!==null)return remaining;
@@ -103,6 +107,7 @@ export function configureMascot(el,id,mood='idle',{key='',delay=0,still=false,va
 }
 export function mascotMarkup(id,mood='idle',{key='',delay=0,still=false,cls='',variant=''}={}) {
   const spec=MASCOT_POSES[id];if(!spec)throw Error('Unknown mascot '+id);
+  if(mood==='lose')void preloadExtraMascot(id);
   const frame=mascotFrame(id,mood,0,key,still,variant);
   const art=spriteFrame(id,frame);
   return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-variant="${esc(variant)}" data-mascot-delay="${delay}" data-mascot-still="${still}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${art.count*100}% 100%;background-position:${art.frame/(art.count-1)*100}% 0"></span>`;
@@ -134,9 +139,9 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const age=now-state.start-(id==='bluffrefined'?0:Number(el.dataset.mascotDelay||0));
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,el.dataset.mascotMood,age,el.dataset.mascotKey,still,el.dataset.mascotVariant);
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
-    const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig',team=id==='teamworlds',bluff=id==='bluffrefined',monthly=id==='monthlyrefined';
+    const highLow=id==='hlbird'||id==='hlshark',mood=el.dataset.mascotMood,pig=id==='pig',team=id==='teamworlds',bluff=id==='bluffrefined',monthly=id==='monthlyrefined',fox=id==='worlds'&&mood==='lose';
     const idleAt=monthly?monthlySettledAt(el.dataset.mascotVariant):pig?1400:team&&mood==='idle'?0:team&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
-    if(!still&&!returning&&(bluff||monthly||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
+    if(!still&&!returning&&(bluff||monthly||fox||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
       state.idle??=createFamiliarIdle(el,id,frame,el.dataset.mascotKey,asset(id));state.idle.paint(age-idleAt);
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}

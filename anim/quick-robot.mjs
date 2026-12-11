@@ -34,7 +34,7 @@ export function robotTierByPlace(index, count, accuracy = 0) {
   return pos < 0.34 ? "lose" : pos < 0.67 ? "soso" : "win";
 }
 
-// Random one of the tier's three, never repeating `last` (the id he played most recently).
+// Random one of the tier's two complete gestures, never repeating `last` (the id he played most recently).
 export function pickRobotReaction(tier, last, random = Math.random) {
   const pool = REACTIONS[tier].filter(([id]) => id !== last);
   return pool[Math.floor(random() * pool.length)];
