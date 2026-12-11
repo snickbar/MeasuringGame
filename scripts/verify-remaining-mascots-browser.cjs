@@ -50,17 +50,22 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/remaining-mascots-v
   if(boxes.length!==moods.length||!boxes.every(([w,h])=>w>35&&h>35))await screenshot('slots-'+mode+'-'+scenario+'-'+width+'.png');
   assert(boxes.length===moods.length&&boxes.every(([w,h])=>w>35&&h>35),'Visible mascot slots '+mode+'/'+scenario+': '+JSON.stringify(boxes));
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>e.dataset.mascotMood)"),moods,'Correct teammate reaction for '+scenario);
-  await wait(scenario==='safe'?3300:1800);
+  await wait(mode==='hlsurvival'?3300:1800);
   const frames=await evaluate('window.__remainingFrames');
   for(const id of mode==='teamworlds'?['teamworlds']:['hlbird','hlshark'])assert(frames.some(r=>r.id===id&&r.frame>=7&&r.frame<31),'Drawn transition used for '+id);
   if(mode==='hlsurvival'&&scenario==='safe'){
-   const movement=id=>{const rows=frames.filter(r=>r.id===id),first=rows.findIndex(r=>r.frame>=7&&r.frame<31),start=rows[first]?.at,end=rows.slice(first+1).find(r=>r.frame===0)?.at;return {start,duration:end-start};};
+   const movement=id=>{const rows=frames.filter(r=>r.id===id),first=rows.findIndex(r=>r.frame>=7&&r.frame<31),start=rows[first]?.at,end=rows.slice(first+1).find(r=>r.frame>0&&r.frame<7)?.at;return {start,duration:end-start,end};};
    const bird=movement('hlbird'),shark=movement('hlshark');
    assert(shark.start-bird.start>160,'Bird and shark start their actual drawn gestures separately');
-   assert(shark.duration-bird.duration>100,'Actual bird and shark gestures have different lengths');
+   assert(shark.end-bird.end>200,'Shark completes its entrance after the bird');
   }
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>[e.offsetWidth,e.offsetHeight])"),boxes,'Pose changes do not resize the layout');
-  assert(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(Math.hypot(m.a,m.b)-1)<.001&&Math.abs(Math.hypot(m.c,m.d)-1)<.001&&e.style.backgroundImage.includes('-motion-v5.webp')})"),'No runtime body zoom or old bank');
+  assert(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(Math.hypot(m.a,m.b)-1)<.001&&Math.abs(Math.hypot(m.c,m.d)-1)<.001&&(e.style.backgroundImage.includes('-motion-v5.webp')||!!e.querySelector('canvas.mp-pose-idle'))})"),'No runtime body zoom or old bank');
+  if(mode==='hlsurvival'){
+   assert.equal(await evaluate("document.querySelectorAll('#summary-list canvas.mp-pose-idle').length"),2,'Both settled mascots keep local animation');
+   const before=await evaluate("[...document.querySelectorAll('#summary-list canvas.mp-pose-idle')].map(c=>c.toDataURL())");await wait(500);
+   const after=await evaluate("[...document.querySelectorAll('#summary-list canvas.mp-pose-idle')].map(c=>c.toDataURL())");assert(after.every((v,i)=>v!==before[i]),'Both expressions stay alive while waiting');
+  }
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'Phone width fits');
   if(width===390)await screenshot(mode+'-'+scenario+'.png');
  }
