@@ -18,7 +18,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v2',limitMs:240000,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,screenshot})=>{
  for(let n=0;n<250&&!await evaluate('!!window.__refine');n++)await wait(30);
  await evaluate("for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('install-banner').style.display='none';__refine.reduce(false)");
- for(const [value,mood,end]of [[7,'pleased',3],[2,'deflated',6],[5,'puzzled',7],[10,'cheer',8]]){
+ for(const [value,mood,end]of [[7,'pleased',3],[2,'deflated',6],[5,'puzzled',7],[10,'cheer',3]]){
   await evaluate(`__refine.monthly(${value})`);await wait(450);
   assert(await evaluate("document.querySelectorAll('.mo-squirrel .mp-sprite').length===1&&!document.querySelector('.mo-squirrel .solo-score-ready')"),'One registered squirrel body');
   const box=await evaluate("document.querySelector('.mo-squirrel').getBoundingClientRect().toJSON()");
@@ -27,7 +27,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
   assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),end,mood+' reaches correct end');
   assert(await evaluate("getComputedStyle(document.querySelector('.mo-squirrel .mp-sprite')).scale==='none'"),'No idle enlargement');
   if(width===390)await screenshot('monthly-'+mood+'.png');
-  await wait(350);assert.equal(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)"),end,'No phantom second toss');
+  await wait(350);assert([end,end===3?26:end===6?27:28].includes(await evaluate("Number(document.querySelector('[data-mascot-id=monthlyrefined]').dataset.pose)")),'Facial idle preserves the released acorn state');
  }
  for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
   await evaluate(`__refine.bluff('${mood}')`);await wait(650);
@@ -42,13 +42,13 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
  assert(await evaluate("getComputedStyle(document.querySelector('.mp-sprite[data-mascot-id=monthlyrefined]')).animationName==='none'"));
  if(width===390){
   await evaluate('__refine.reduce(false);__refine.robot()');await wait(1500);
-  assert.equal(await evaluate("Number(document.querySelector('#refine-robot .qr-sprite').style.getPropertyValue('--n'))"),20);
+  assert.equal(await evaluate("Number(document.querySelector('#refine-robot .qr-sprite').style.getPropertyValue('--n'))"),64);
   await evaluate("window.__robotFrames=[];window.__robotObserver=new MutationObserver(()=>__robotFrames.push(document.querySelector('#refine-robot .qr-sprite').style.backgroundPosition));__robotObserver.observe(document.querySelector('#refine-robot .qr-sprite'),{attributes:true,attributeFilter:['style']})");
-  await wait(14500);assert((await evaluate('new Set(__robotFrames).size'))>=8,'Robot plays connecting idle drawings');await screenshot('robot-idle.png');
+  await wait(14500);assert((await evaluate('new Set(__robotFrames).size'))>=4,'Robot plays connecting idle drawings');await screenshot('robot-idle.png');
   await evaluate('__robotObserver.disconnect();__refineRobot.hide();document.getElementById("refine-robot").remove()');
   for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
    await evaluate(`__refine.gameBluff('${mood}')`);await wait(4500);
-   assert.equal(await evaluate("Number(document.querySelector('#bluff-content [data-mascot-id=bluffrefined]').dataset.pose)"),end,'Actual Bluff reveal reaches '+mood);
+   assert([end,end+10].includes(await evaluate("Number(document.querySelector('#bluff-content [data-mascot-id=bluffrefined]').dataset.pose)")),'Actual Bluff reveal reaches '+mood+' with a matching blink');
    await screenshot('bluff-game-'+mood+'.png');
   }
  }

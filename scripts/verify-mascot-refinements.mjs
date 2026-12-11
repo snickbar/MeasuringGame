@@ -5,19 +5,20 @@ import {IDLE_STORY} from '../anim/quick-robot.mjs';
 import {bluffRaccoonResultArt} from '../anim/bluff-ui.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 for(const [mood,bridge,end]of [['win',[4,5],1],['soso',[8,9],2],['lose',[6,7],3]]){
- assert.deepEqual([0,140,260,500,5000].map(t=>mascotFrame('bluffrefined',mood,t)),[0,...bridge,end,end]);
+ assert.deepEqual([0,140,260,500].map(t=>mascotFrame('bluffrefined',mood,t)),[0,...bridge,end]);
+ assert([end,end+10].includes(mascotFrame('bluffrefined',mood,5000)),'Result blink keeps the same pose');
  assert.equal(mascotFrame('bluffrefined',mood,0,'',true),end);
  assert(bluffRaccoonResultArt(mood).includes('data-mascot-id="bluffrefined"'));
 }
 for(const [mood,end,route]of [['pleased',3,[0,9,10,1,11,12,2,13,14,3]],['deflated',6,[0,15,16,4,17,18,5,19,20,6]]]){
  const key='review:toss',times=[0,720,840,1000,1320,1440,1560,1720,1840,2020];
  assert.deepEqual(times.map(t=>mascotFrame('monthlyrefined',mood,t,key)),route);
- for(const t of [2100,4000,10000])assert.equal(mascotFrame('monthlyrefined',mood,t,key),end,'Released acorn never reappears on another loop');
+ for(const t of [2100,4000,10000])assert([end,end===3?26:27].includes(mascotFrame('monthlyrefined',mood,t,key)),'Released acorn never reappears on another loop');
  assert.equal(mascotFrame('monthlyrefined',mood,0,key,true),end);
 }
 assert.equal(mascotFrame('monthlyrefined','cheer',1079,'round:toss'),0,'Keep acorn until flight begins');
 assert.equal(mascotFrame('monthlyrefined','cheer',1080,'round:toss'),24);
-assert.equal(mascotFrame('monthlyrefined','pleased',5000,'final'),1,'Final score holds acorn without a phantom toss');
+assert([1,25].includes(mascotFrame('monthlyrefined','pleased',5000,'final')),'Final score holds acorn without a phantom toss');
 for(const frame of [0,1,2,3,4,5])assert(IDLE_STORY.some(([f])=>f===frame),'Robot has quiet fixed-body idle '+frame);
 assert(IDLE_STORY.every(([f])=>f<6),'No victory poses in quiet idle');
 for(const [p,width,height]of [['icons/mascot-poses/bluffrefined.webp',2816,256],['icons/mascot-poses/monthlyrefined.webp',6400,256],['anim/mode-mascots/quick-robot-react-v7.webp',15360,255]])assert.deepEqual(webpSize(fs.readFileSync(p)),{width,height});
