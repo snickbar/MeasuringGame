@@ -1,6 +1,6 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 
-const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[1,2,3,4,5,6]};
+const poses={rooster:[8,9,10],cats:[9,10,11],dogs:[9,10,11],hlbird:[1,2,3,4,5,6],hlshark:[1,2,3,4,5,6],pig:[0,1,2,5,25],teamworlds:[1,2,3,4,5,6],bluffrefined:[0,1,2,3]};
 export const hasFamiliarIdle=(id,frame)=>poses[id]?.includes(frame)??false;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
@@ -12,6 +12,7 @@ export function familiarIdleMotion(id,frame,age,key=''){
  const sigh=beat<1.7?Math.sin(beat/1.7*Math.PI)**2:0;
  const blinkPeriod=3.7+seed('blink')*2,bt=(t+blinkPeriod-1.4-seed('blink-first')*.8)%blinkPeriod;
  const blink=bt<.09?smooth(0,.09,bt):bt<.14?1:bt<.27?1-smooth(.14,.27,bt):0;
+ if(id==='bluffrefined')return{head:ramp*(breath*.014+sigh*(frame===3?.012:.02)),friend:ramp*Math.sin(t*1.9+seed('ears'))*.023,tail:ramp*Math.sin(t*1.15+seed('tail'))*.025,blink:ramp*blink};
  if(id==='teamworlds'){
   const otherPeriod=4.3+seed('friend-blink')*1.7,otherTime=(t+otherPeriod-2.2-seed('friend-first')*.7)%otherPeriod,otherBlink=otherTime<.09?smooth(0,.09,otherTime):otherTime<.14?1:otherTime<.28?1-smooth(.14,.28,otherTime):0;
   return{head:ramp*(breath*.015+sigh*.012),friend:ramp*(Math.sin(t*Math.PI*2/(4.6+seed('friend'))+.7)*.013-sigh*.008),tail:ramp*Math.sin(t*1.3+seed('tail'))*.025,otherTail:ramp*Math.sin(t*1.05+seed('other-tail'))*.025,blink:ramp*blink,friendBlink:ramp*otherBlink};
@@ -34,6 +35,14 @@ const joints={
 };
 export function familiarIdlePoint(id,frame,x,y,p){
  let dx=0,dy=0;
+ if(id==='bluffrefined'){
+  const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
+  turn(120,124,p.head,1-smooth(114,126,y));
+  turn(73,65,p.friend,(1-smooth(76,91,x))*(1-smooth(66,81,y)));
+  turn(164,65,-p.friend*.8,smooth(153,167,x)*(1-smooth(185,194,x))*(1-smooth(66,81,y)));
+  turn(190,205,p.tail,smooth(204,216,x)*smooth(165,180,y)*(1-smooth(220,234,y)));
+  return{x:x+dx,y:y+dy};
+ }
  if(id==='teamworlds'){
   const turn=(cx,cy,angle,weight)=>{const a=angle*weight,c=Math.cos(a),s=Math.sin(a),xx=x-cx,yy=y-cy;dx+=xx*c-yy*s-xx;dy+=xx*s+yy*c-yy;};
   turn(75,147,p.head,(1-smooth(126,130,x))*(1-smooth(139,157,y)));
@@ -114,10 +123,11 @@ function renderer(canvas,base,eyes,id,frame){
 export function createFamiliarIdle(el,id,frame,key,src){
  const doc=el.ownerDocument,canvas=doc.createElement('canvas');canvas.width=canvas.height=256;canvas.className='mp-pose-idle';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
  const background=el.style.backgroundImage;let dead=false,draw=null,age=0;
- const eyeSrc=new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='teamworlds'?'v14':id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
+ const eyeSrc=id==='bluffrefined'?new URL(`../icons/mascot-poses/bluffrefined-${frame===0?'idle-eyes-v15':'eyes-v9'}.webp`,import.meta.url).href:new URL(`../icons/mascot-poses/${id}-idle-eyes-${id==='teamworlds'?'v14':id==='pig'?'v13':id==='hlbird'||id==='hlshark'?'v12':'v11'}.webp`,import.meta.url).href;
  Promise.all([load(src),load(eyeSrc).catch(()=>null)]).then(([image,eye])=>{
   if(dead||!el.isConnected)return;
-  const base=cell(doc,image,frame),blink=eye?cell(doc,eye,poses[id].indexOf(frame)):base;
+  const eyeFrame=id==='bluffrefined'?Math.max(0,frame-1):poses[id].indexOf(frame);
+  const base=cell(doc,image,frame),blink=eye?cell(doc,eye,eyeFrame):base;
   try{draw=renderer(canvas,base,blink,id,frame);}catch{canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext();return;}
   draw.draw(familiarIdleMotion(id,frame,age,key));el.style.backgroundImage='none';el.append(canvas);el.dataset.familiarIdle='true';
  }).catch(()=>{});

@@ -20,7 +20,7 @@ for(const id of ['cats','dogs','rooster']){
 for(const [mood,allowed]of [['pleased',[3,26]],['deflated',[6,27]],['cheer',[3,26]]])for(let t=2500;t<22000;t+=29)assert(allowed.includes(mascotFrame('monthlyrefined',mood,t,'round:toss')),'A released acorn stays released during '+mood+' idles');
 for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
  const seen=new Set();for(let t=2000;t<14000;t+=23)seen.add(mascotFrame('bluffrefined',mood,t,'result'));
- assert.deepEqual([...seen].sort((a,b)=>a-b),[end,end+10],'Raccoon has a matching blink without switching posture');
+ assert.deepEqual([...seen],[end],'Raccoon keeps its pose while the local renderer owns its blink');
 }
 for(const scene of ['idle','watch','think'])for(const kind of ['tap','land','win','lose'])for(let t=0;t<2;t+=.03)assert(Object.values(mayhemChameleonPose(3,t,kind,scene)).every(Number.isFinite));
 assert.notDeepEqual(mayhemChameleonPose(3,.8,'win'),mayhemChameleonPose(3,.8,'lose'));

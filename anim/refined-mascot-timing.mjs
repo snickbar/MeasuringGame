@@ -4,7 +4,7 @@ export const REFINED_MASCOTS=new Set(['bluffrefined','monthlyrefined']);
 const at=(age,steps)=>{let frame=steps[0][1];for(const [time,next]of steps){if(age<time)break;frame=next;}return frame;};
 function settled(id,end,age,key){
  const period=3600+mascotNoise(id+key+'blink')*1900,t=(age+period-1600-mascotNoise(id+key+'first')*700)%period,blink=t>period-160;
- if(id==='bluffrefined')return blink?(end===0?10:end+10):end;
+ if(id==='bluffrefined')return end; // continuous renderer owns pose-preserving blinks
  if(end===1||end===3)return blink?end:end===1?25:26;
  if(end===6)return blink?27:6;
  if(end===7)return blink?28:t>period-900&&t<period-790?22:7;
