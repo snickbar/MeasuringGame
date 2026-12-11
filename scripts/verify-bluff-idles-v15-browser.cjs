@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),{runFixture}=require('./browser-fixture.cjs');
+const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/anim/mascot-poses.css"><style>body{margin:0;background:#fff3de}#all{display:grid;grid-template-columns:1fr 1fr}.mp-sprite{width:100%;height:auto;aspect-ratio:1}</style><div id="all"></div><script type="module">
+import{createFamiliarIdle}from'/anim/familiar-pose-idle.mjs';const rows=[],handles=[];
+for(let frame=0;frame<4;frame++){const el=document.createElement('span');el.className='mp-sprite';el.dataset.mascotId='bluffrefined';all.append(el);rows.push(el);handles.push(createFamiliarIdle(el,'bluffrefined',frame,'review'+frame,'/icons/mascot-poses/bluffrefined.webp'));}
+const pix=c=>{const a=document.createElement('canvas');a.width=a.height=256;const x=a.getContext('2d');x.drawImage(c,0,0);return x.getImageData(0,0,256,256).data;};
+window.audit={ready:()=>document.querySelectorAll('canvas.mp-pose-idle').length===4,set:t=>handles.forEach(h=>h.paint(t)),snapshot:()=>rows.map(el=>{const p=pix(el.querySelector('canvas')),prop=[];for(let y=132;y<250;y++)for(let x=55;x<200;x++)for(let k=0;k<4;k++)prop.push(p[(y*256+x)*4+k]);let edge=0;for(let n=0;n<256;n++)for(const k of [n*4,(255*256+n)*4,n*256*4,(n*256+255)*4])edge+=Number(p[k+3]>32);return{prop,head:[...p.slice(40*256*4,120*256*4)],edge,width:el.getBoundingClientRect().width,animation:getComputedStyle(el).animationName};}),destroy:()=>handles.forEach(h=>h.destroy())};
+</script>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));runFixture({html,widths:[360,390,412],height:780,out:'output/bluff-idles-v15',check:async({width,evaluate,screenshot})=>{
+ for(let i=0;i<250&&!await evaluate('window.audit?.ready()');i++)await wait(30);assert(await evaluate('audit.ready()'));await evaluate('audit.set(0)');const a=await evaluate('audit.snapshot()');
+ for(const t of [900,1700,2900,4300,6100,7900]){await evaluate('audit.set('+t+')');const b=await evaluate('audit.snapshot()');for(let i=0;i<4;i++){assert.deepEqual(b[i].prop,a[i].prop,'Notebook, pencil, hands and feet retain identical pixels');assert.equal(b[i].edge,0);assert.equal(b[i].width,a[i].width);assert.equal(b[i].animation,'none');if(t===4300)assert.notDeepEqual(b[i].head,a[i].head);}}
+ await screenshot('all-poses-'+width+'.png');await evaluate('audit.destroy()');console.log('Bluff v15 '+width+'px: all four living poses, fixed notebook/pencil and size, no cropped features.');
+}}).catch(e=>{console.error(e);process.exitCode=1});
