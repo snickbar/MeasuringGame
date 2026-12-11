@@ -48,7 +48,8 @@ export function familiarActionFrame(id, spec, selected, mood, age,key='') {
   if(id==='pig')return timelineFrame([[rest,350],[a,90],[b,90],[selected,650],[b,90],[a,90],[rest,1700]],age%3060);
   // These are complete disappointed gestures, not idle loops. Replaying a
   // connecting drawing after settling makes the feather rise again or the
-  // covered face twitch. Keep the final drawing until the next response.
+  // covered face twitch. Keep that pose; the local idle renderer adds sighs,
+  // head/ear/tail motion and blinking without replaying transition drawings.
   if(mood==='lose'){
     const start=240+mascotNoise(id+key+'sad-start')*350;
     if(id==='rooster'){

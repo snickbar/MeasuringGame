@@ -1,0 +1,6 @@
+{
+  "prompt": "Edit the attached 3 by 3 character sprite reference sheet. Preserve the EXACT grid positions, character size, silhouette, poses, colors, outline, lighting and every accessory. Make just ONE change: close each currently OPEN visible eye in a natural gentle blink, using a simple curved dark eyelid in the exact existing eye location with matching fur/feather color around it. Already closed eyes stay closed, covered faces stay covered, do not move the wings, heads, limbs, feather or pairs. Top row: three disappointed red/yellow rooster poses. Middle row: three poses of a gray cat and orange cat together. Bottom row: three poses of a yellow dog and brown/white dog together. Every cell remains a square; same three equal columns and three equal rows, exactly matching reference layout. No labels, no extra art, real transparent background. This is a registered animation eye variant sheet; preserve all body proportions. Remove stray horizontal colored artifact lines from the transparent spaces if present.",
+  "reference": "reference.png",
+  "generated": "blink-original.png",
+  "use": "Only registered eye patches enter the runtime banks; all other source pixels and alpha remain unchanged."
+}
