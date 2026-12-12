@@ -16198,7 +16198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).join('');
     let html = `<div class="pin-top"><h2 class="hs-finale-banner"><img src="icons/poker-chip-stack.webp" alt="">High Stakes</h2><p class="hs-finale-tag">✦ FINAL RESULTS ✦</p></div>
       <section class="hs-end-hero" aria-labelledby="hs-finale-title"><h2 id="hs-finale-title" class="game-outcome-title">${title}</h2><p class="dc-sub">${sub}</p>
-        <div class="hs-finale-stage"><div class="hs-finale-pig" aria-hidden="true">${mascotMarkup("pig",!winners.length?"soso":iWon?"win":"lose",{key:roomState.gameId+":final",delay:600})}</div>
+        <div class="hs-finale-stage"><div class="hs-finale-pig" aria-hidden="true">${mascotMarkup("pig",!winners.length?"soso":iWon?"win":"lose",{key:roomState.gameId+":final",delay:600,variant:iWon?"finale":""})}</div>
           ${winners.length ? `<div class="hs-finale-winners${tied ? ' split' : ''}">${stacks}</div>` : '<p class="hs-finale-empty">No winning stack</p>'}</div></section>
       <section class="hs-finale-standings${order.length > 6 ? ' dense' : ''}" aria-labelledby="hs-finale-standings-title"><h3 id="hs-finale-standings-title">Final standings</h3>${standings}</section>`;
     if (rw) {
