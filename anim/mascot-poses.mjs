@@ -104,12 +104,12 @@ export function configureMascot(el,id,mood='idle',{key='',delay=0,still=false,va
   el.style.backgroundImage=`url("${asset(id)}")`;
   el.style.backgroundSize=`${stripCount(id)*100}% 100%`;
   for(const setting of mascotBreathStyle(id,key).split(';').filter(Boolean)){const [name,value]=setting.split(':');el.style.setProperty(name,value);}
-  paintSprite(el,id,!same||still?mascotFrame(id,mood,0,key,still,variant):Number(el.dataset.pose)||0);
+  paintSprite(el,id,id==='pig'?(mood==='win'?0:mood==='lose'?5:1):!same||still?mascotFrame(id,mood,0,key,still,variant):Number(el.dataset.pose)||0);
 }
 export function mascotMarkup(id,mood='idle',{key='',delay=0,still=false,cls='',variant=''}={}) {
   const spec=MASCOT_POSES[id];if(!spec)throw Error('Unknown mascot '+id);
   if(mood==='lose')void preloadExtraMascot(id);
-  const frame=mascotFrame(id,mood,0,key,still,variant);
+  const frame=id==='pig'?(mood==='win'?0:mood==='lose'?5:1):mascotFrame(id,mood,0,key,still,variant);
   const art=spriteFrame(id,frame);
   return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-variant="${esc(variant)}" data-mascot-delay="${delay}" data-mascot-still="${still}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${art.count*100}% 100%;background-position:${art.frame/(art.count-1)*100}% 0"></span>`;
 }

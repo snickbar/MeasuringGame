@@ -15843,11 +15843,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function hsTablePig(hs, me, result) {
     const own=!result?'idle':HS.hsPayout(hs,me)>0?'win':!result.winners?.length?'soso':'lose';
-    // While he looks at each player in turn (and for the moment before that) he HOLDS a pose; his full gesture plays only once he settles on yours.
+    // A pot winner sees a happy pig immediately, including while other players are highlighted.
+    // The smaller walkthrough gesture leads into the full celebration on your result.
     const started=hsPigSeq.key===roomState.gameId+':'+hs.round, seatedN=(hs.seats||[]).filter((id)=>roomState.players?.[id]).length;
     const pending=!!result&&(started?!hsPigSeq.done:seatedN>=2);
-    const on=result&&hsPigSeqOn(hs), mood=on?hsPigSeq.mood:pending?'idle':own;
-    return '<span class="hs-table-pig" data-mood="'+mood+'" aria-hidden="true">'+mascotMarkup('pig',mood,{key:roomState.gameId+':'+hs.round+':'+mood+(on?':'+hsPigSeq.step:''),delay:on||pending?0:result?500:0,still:false,variant:on?'walk':''})+'</span>';
+    const on=result&&hsPigSeqOn(hs), mood=own==='win'?'win':on?hsPigSeq.mood:pending?'idle':own;
+    return '<span class="hs-table-pig" data-mood="'+mood+'" aria-hidden="true">'+mascotMarkup('pig',mood,{key:roomState.gameId+':'+hs.round+':'+mood+(on?':'+hsPigSeq.step:''),delay:0,still:false,variant:on||pending?'walk':''})+'</span>';
   }
   function hsPigApplyLook() {
     hsContentEl.querySelectorAll(".hs-pl.hs-pig-look").forEach((el) => el.classList.remove("hs-pig-look"));
@@ -15861,7 +15862,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const net = (id) => HS.hsPayout(hs, id) - (hs.bet?.put?.[id] || 0);
     const order = (hs.seats || []).filter((id) => data.players?.[id]).sort((a, b) => net(a) - net(b));
     const n = order.length; if (n < 2) { hsPigSeq.done = true; return; }
-    const moodAt = (i) => n < 3 ? (net(order[i]) > 0 ? "win" : net(order[i]) < 0 ? "lose" : "soso") : i < n / 3 ? "lose" : i >= n * 2 / 3 ? "win" : "soso";
+    const moodAt = (i) => hsPigOwnMood(hs, currentPlayerId) === "win" ? "win" : n < 3 ? (net(order[i]) > 0 ? "win" : net(order[i]) < 0 ? "lose" : "soso") : i < n / 3 ? "lose" : i >= n * 2 / 3 ? "win" : "soso";
     const apply = () => {
       const pig = hsContentEl.querySelector(".hs-table-pig"), sprite = pig && pig.querySelector("[data-mascot-id]");
       if (pig) pig.dataset.mood = hsPigSeq.mood || pig.dataset.mood;
