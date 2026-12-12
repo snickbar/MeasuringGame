@@ -9,7 +9,7 @@ const DEV_DIRS=['anim/sound-options/','anim/sound-suspense/','anim/artwork-candi
 const UNUSED_SCENERY=new Set(['anim/scenery/indoor-wall.png','anim/scenery/kitchen.png','anim/scenery/wall-picture.png']);
 // Retired versions stay available to artists in the repository, but never enter installs or updates.
 const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
-const RETIRED_MASCOT_ART=new Set(['anim/mode-mascots/quick-robot-idle-sheet.webp',...['elephant','mouse'].map(a=>`icons/mascot-poses/wb-${a}-choice-v2.webp`),
+const RETIRED_MASCOT_ART=new Set([...['body','arm-left','arm-right','chips','faces','gold'].map(n=>`icons/mascot-poses/pig-rig-v25/${n}.webp`),'anim/mode-mascots/quick-robot-idle-sheet.webp',...['elephant','mouse'].map(a=>`icons/mascot-poses/wb-${a}-choice-v2.webp`),
  'icons/mascot-poses/ant-motion.webp','icons/mascot-poses/pig-motion.webp',
  'anim/mode-mascots/quick-robot-idle-v2.webp','anim/mode-mascots/quick-robot-react-idle.webp','anim/mode-mascots/quick-robot-react-v4.webp',
  'anim/mode-mascots/quick-robot-react-v6.webp',
