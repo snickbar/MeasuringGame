@@ -86,49 +86,43 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
     }
     document.getElementById('install-dismiss-btn').click();
   })()`);
+  // The pig is a drawn rig now (anim/pig-rig.mjs; its poses are checked by verify-rig-v25 / pig-personality-v26 / pig-finale-v27).
+  // This test keeps the High Stakes table checks around him: dealing, pot, timer and pot layout, incoming picks, result and finale screens.
+  const MOODS = ['idle', 'win', 'soso', 'lose'];
   const deal = await evaluate(`(async()=>{
     localStorage.setItem('mg_motion', 'full');
     document.documentElement.dataset.motion = 'full';
     showPigRound('deal', 'ready');
     const heading = document.querySelector('.hs-dealer-heading');
-    const sprite = heading.querySelector('.hs-dealer img');
     const button = document.getElementById('hs-deal');
-    const startsAfterDecode = !heading.classList.contains('hs-dealer-loaded');
-    await sprite.decode();
+    for (let i = 0; i < 250 && !heading.classList.contains('hs-dealer-loaded'); i++) await new Promise(r => setTimeout(r, 20));
+    const loaded = heading.classList.contains('hs-dealer-loaded');
     const available = !button.disabled;
-    const frames = pigSequence(sprite);
     redrawPigRound();
     const keptHeading = heading.isConnected;
     const potLabel = document.querySelector('.hs-pot-num');
-    for (let i = 0; i < 180 && potLabel.textContent.trim() !== '0'; i++) {
-      await new Promise(r => setTimeout(r, 40));
-    }
+    for (let i = 0; i < 180 && potLabel.textContent.trim() !== '0'; i++) await new Promise(r => setTimeout(r, 40));
     const pot = potLabel.textContent.trim();
     const playerStacks = [...document.querySelectorAll('.hs-pl-coins')].map(el => el.textContent.trim());
-    const onlyDealerVisible = getComputedStyle(sprite).visibility === 'visible' &&
-      getComputedStyle(heading.querySelector('.polish-banner-mascot')).visibility === 'hidden';
-    return {startsAfterDecode, available, frames, keptHeading, onlyDealerVisible, pot, funded: playerStacks.every(s => s === '100')};
+    const dealer = heading.querySelector('.hs-dealer');
+    const onlyDealerVisible = getComputedStyle(dealer).visibility === 'visible' && dealer.getBoundingClientRect().width > 0 &&
+      (!heading.querySelector('.polish-banner-mascot') || getComputedStyle(heading.querySelector('.polish-banner-mascot')).visibility === 'hidden');
+    return {loaded, available, keptHeading, onlyDealerVisible, pot, funded: playerStacks.every(s => s === '100')};
   })()`);
-  assert.deepEqual(deal, {startsAfterDecode: true, available: true, frames: [0, 1, 2, 3, 2, 1, 0, 0, 3], keptHeading: true, onlyDealerVisible: true, pot: '0', funded: true});
-  await screenshot(`dealer-tip-${width}.png`);
-  const reducedDeal = await evaluate(`(async() => {
+  assert.deepEqual(deal, {loaded: true, available: true, keptHeading: true, onlyDealerVisible: true, pot: '0', funded: true});
+  await screenshot(`dealer-${width}.png`);
+  const reducedDeal = await evaluate(`(async()=>{
     localStorage.setItem('mg_motion', 'reduce');
     document.documentElement.dataset.motion = 'reduce';
     showPigRound('reduced-deal', 'ready');
-    const sprite = document.querySelector('.hs-dealer img');
-    await sprite.decode();
-    return {animation: getComputedStyle(sprite).animationName, pose: getComputedStyle(sprite).transform,
-      pot: document.querySelector('.hs-pot-num').textContent.trim()};
+    await new Promise(r => setTimeout(r, 100));
+    return {dealer: !!document.querySelector('.hs-dealer'), pot: document.querySelector('.hs-pot-num').textContent.trim()};
   })()`);
-  assert.deepEqual(reducedDeal, {animation: 'none', pose: 'none', pot: '0'});
-  await screenshot(`dealer-idle-${width}.png`);
+  assert.deepEqual(reducedDeal, {dealer: true, pot: '0'});
   if (width === 320) await call('Emulation.setDeviceMetricsOverride', {width, height: 650, deviceScaleFactor: 1, mobile: true}, sessionId);
   const pick = await evaluate(`(async()=>{
     document.documentElement.dataset.motion = 'full';
     showPigRound('large-pot', 'pick');
-    const sprite = document.querySelector('.hs-pig-fidget .hs-pig-frames img');
-    await sprite.decode();
-    const frames = pigSequence(sprite, [100, 700, 880, 1020, 1130, 1270, 1500, 3800, 5020]);
     await document.fonts.ready;
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     refreshPigTimers();
@@ -138,76 +132,47 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
     const number = box('.hs-pot-total .hs-pot-num'), label = box('.hs-table-foot .hs-pot-lab');
     const stack = box('.hs-pot-total img'), pig = box('.hs-table-pig');
     const bar = document.querySelector('.hs-pick-status .lock-bar');
-    return {frames, timerFits: timer.left >= left.right && timer.right <= right.left && timer.bottom <= bottom.top,
+    return {mood: document.querySelector('.hs-table-pig').dataset.mood, timerFits: timer.left >= left.right - 1 && timer.right <= right.left + 1 && timer.bottom <= bottom.top, // 1 px slack for fractional layout
       timerBeforePot: timer.bottom <= pot.top, tallPot: pot.height >= 62,
       largePig: pig.width > innerWidth * .15, number: document.querySelector('.hs-pot-num').textContent,
       potFits: label.bottom <= stack.top && stack.right <= number.left && number.right <= pot.right,
       countdownActive: bar.classList.contains('low') && parseFloat(bar.firstElementChild.style.transform.slice(7)) < 0.3};
   })()`);
-  assert.deepEqual(pick, {frames: [0, 1, 2, 3, 2, 1, 0, 0, 3], timerFits: true, timerBeforePot: width === 320, tallPot: true, largePig: true,
+  assert.deepEqual(pick, {mood: 'idle', timerFits: true, timerBeforePot: width === 320, tallPot: true, largePig: true,
     number: '1,000', potFits: true, countdownActive: true});
   await screenshot(`pick-pot-countdown-${width}.png`);
-  const reducedPick = await evaluate(`(async()=>{
-    await new Promise(r => setTimeout(r, 70));
-    redrawPigRound();
-    const pig = document.querySelector('.hs-pig-fidget'), sprite = pig.querySelector('.hs-pig-frames img');
-    await sprite.decode();
-    const resumes = parseFloat(pig.style.getPropertyValue('--hs-pig-offset')) < -60;
-    document.documentElement.dataset.motion = 'reduce';
-    return {resumes, reduced: getComputedStyle(sprite).animationName === 'none' && pigFrame(sprite) === 0};
-  })()`);
-  assert.deepEqual(reducedPick, {resumes: true, reduced: true});
   const incomingPicks = await evaluate(`(async()=>{
-    document.documentElement.dataset.motion = 'full';
     showPigRound('incoming-picks', 'pick');
-    const getSprite = () => document.querySelector('.hs-pig-fidget .hs-pig-frames img');
-    const initial = getSprite();
-    await initial.decode();
-    for (let i = 0; i < 120 && pigFrame(initial) !== 3; i++) {
-      await new Promise(r => requestAnimationFrame(r));
-    }
-    const airborne = pigFrame(initial) === 3;
-    const updates = ['p1', 'p2'].map(id => {
+    return ['p1', 'p2'].map(id => {
       const before = document.querySelector('[data-hs-pl="' + id + '"] .hs-tag').textContent;
       receivePigRoundPick(id);
       const after = document.querySelector('[data-hs-pl="' + id + '"] .hs-tag').textContent;
-      const sprite = getSprite();
-      return {updatedCard: before === 'Thinking...' && after === 'Picked',
-        visible: getComputedStyle(sprite).visibility === 'visible', frame: pigFrame(sprite)};
+      const pig = document.querySelector('.hs-table-pig');
+      return {updatedCard: before === 'Thinking...' && after === 'Picked', pigShown: !!pig && getComputedStyle(pig).visibility === 'visible'};
     });
-    return {airborne, updates};
   })()`);
-  assert.deepEqual(incomingPicks, {airborne: true, updates: Array.from({length: 2}, () => ({updatedCard: true, visible: true, frame: 3}))});
+  assert.deepEqual(incomingPicks, Array.from({length: 2}, () => ({updatedCard: true, pigShown: true})));
   assert.equal(await evaluate(`showPigRound('locked', 'pick'); document.querySelector('.hs-mid .hs-pick-status').textContent.includes('Locked in!') && !document.querySelector('[data-hs-bar]')`), true);
   if (width === 320) await call('Emulation.setDeviceMetricsOverride', {width, height: 840, deviceScaleFactor: 1, mobile: true}, sessionId);
   await evaluate("localStorage.setItem('mg_motion', 'full')");
-  for (const pose of ['salute', 'tip', 'slip', 'shrug']) {
+  // Round results with different pick spreads: the pig keeps one of his result moods, sits clear of the pot, and Show standings is offered.
+  for (const scenario of ['salute', 'tip', 'slip', 'shrug']) {
     const state = await evaluate(`(async()=>{
       document.documentElement.dataset.motion = 'full';
-      showPigRound('${pose}');
-      const pig = document.querySelector('.hs-pig-result'), sprite = pig.querySelector('.hs-pig-frames img');
-      const startsAfterDecode = !pig.classList.contains('hs-pig-loaded');
-      await sprite.decode();
-      const frames = pigSequence(sprite);
-      const result = {mood: pig.dataset.mood, startsAfterDecode, frames, next: document.getElementById('hs-skip').textContent};
-      await new Promise(r => setTimeout(r, 70));
+      showPigRound('${scenario}');
+      await new Promise(r => setTimeout(r, 100));
       redrawPigRound();
-      const replacement = document.querySelector('.hs-pig-result'), replacementSprite = replacement.querySelector('.hs-pig-frames img');
-      await replacementSprite.decode();
-      result.resumes = parseFloat(replacement.style.getPropertyValue('--hs-pig-offset')) < -60;
-      document.documentElement.dataset.motion = 'reduce';
-      result.reduced = getComputedStyle(replacementSprite).animationName === 'none' && pigFrame(replacementSprite) === 3;
-      const poseBox = document.querySelector('.hs-pig-result').getBoundingClientRect();
-      const potBox = document.getElementById('hs-pot').getBoundingClientRect();
-      result.fits = poseBox.width > 0 && poseBox.right <= potBox.left && potBox.right <= innerWidth;
-      return result;
+      const pig = document.querySelector('.hs-table-pig'), pigBox = pig.getBoundingClientRect(), potBox = document.getElementById('hs-pot').getBoundingClientRect();
+      const overlap = !(pigBox.right <= potBox.left || potBox.right <= pigBox.left || pigBox.bottom <= potBox.top || potBox.bottom <= pigBox.top);
+      return {mood: pig.dataset.mood, next: document.getElementById('hs-skip').textContent,
+        fits: pigBox.width > 0 && pigBox.left >= -1 && pigBox.right <= innerWidth + 1 && !overlap && potBox.right <= innerWidth};
     })()`);
-    assert.deepEqual(state, {mood: pose, startsAfterDecode: true, frames: [0, 1, 2, 3, 2, 1, 0, 0, 3],
-      next: 'Show standings', resumes: true, reduced: true, fits: true});
-    await screenshot(`${pose}-${width}.png`);
+    assert(MOODS.includes(state.mood), scenario + ' mood ' + state.mood);
+    assert.deepEqual({next: state.next, fits: state.fits}, {next: 'Show standings', fits: true}, scenario + ' ' + JSON.stringify(state));
+    await screenshot(`${scenario}-${width}.png`);
   }
   assert.equal(await evaluate(`showPigRound('salute', 'standings'); !!document.querySelector('.hs-stand') && !document.querySelector('.hs-table-pig')`), true);
-  assert.equal(await evaluate(`showPigRound('salute', 'pick'); document.querySelector('.hs-table-pig')?.dataset.mood`), 'peek');
+  assert.equal(await evaluate(`showPigRound('salute', 'pick'); document.querySelector('.hs-table-pig')?.dataset.mood`), 'idle');
   assert.equal(await evaluate(`showPigRound('salute', 'bet'); !document.querySelector('.hs-table-pig, .hs-pot-total, .hs-pick-status')`), true);
   const finale = await evaluate(`(async()=>{
     document.documentElement.dataset.motion = 'full';
@@ -218,15 +183,7 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
     document.head.append(hideFixtureOverlays);
     showHighStakesFinal('win');
     const hero = document.querySelector('.hs-end-hero');
-    const pig = hero.querySelector('.hs-finale-pig'), sprite = pig.querySelector('img');
-    await sprite.decode();
-    const motion = sprite.getAnimations()[0], hop = pig.getAnimations()[0];
-    motion.pause(); hop.pause();
-    const sample = time => {
-      motion.currentTime = hop.currentTime = time;
-      return {frame:pigFrame(sprite), airborne:new DOMMatrix(getComputedStyle(pig).transform).m42 < -12};
-    };
-    const poses = [900, 1690, 3400, 4700 + 1690].map(sample);
+    const pig = hero.querySelector('.hs-finale-pig');
     const stack = hero.querySelector('.hs-finale-stack');
     const chipDrops = [...stack.children].every(chip=>{
       const animations = chip.getAnimations();
@@ -234,27 +191,18 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
     });
     const readyButtons = ['hs-exit','hs-again'].every(id => !document.getElementById(id).disabled);
     redrawPigRound();
-    const keptHero = document.querySelector('.hs-end-hero') === hero;
-    const keptMotion = sprite.getAnimations()[0] === motion;
+    const keptHero = document.querySelector('.hs-end-hero') === hero && hero.contains(pig);
     await new Promise(r=>setTimeout(r,1020));
-    return {poses,chipDrops,readyButtons,keptHero,keptMotion,count:hero.querySelector('.hs-finale-amount span').textContent};
+    return {pig: !!pig && pig.getBoundingClientRect().width > 0, chipDrops, readyButtons, keptHero, count: hero.querySelector('.hs-finale-amount span').textContent};
   })()`);
-  assert.deepEqual(finale,{poses:[0,3,0,3].map(frame=>({frame,airborne:frame===3})),chipDrops:true,readyButtons:true,keptHero:true,keptMotion:true,count:'274'});
+  assert.deepEqual(finale, {pig: true, chipDrops: true, readyButtons: true, keptHero: true, count: '274'});
   await screenshot('final-win-'+width+'.png');
   const tie = await evaluate(`(async()=>{
     showHighStakesFinal('tie');
-    const sprite = document.querySelector('.hs-finale-pig img');
-    await sprite.decode();
-    const motion = sprite.getAnimations()[0];
-    motion.pause();
-    const claps = [1200, 1460, 1690, 1920, 3000, 4700 + 1460, 4700 + 1920].map(time=>{
-      motion.currentTime=time;
-      return pigFrame(sprite);
-    });
     const widths = [...document.querySelectorAll('.hs-finale-winner')].map(el=>el.getBoundingClientRect().width);
-    return {claps,equal:widths.length===2 && Math.abs(widths[0]-widths[1])<1,gesture:sprite.parentElement.dataset.gesture};
+    return {pig: !!document.querySelector('.hs-finale-pig'), equal: widths.length===2 && Math.abs(widths[0]-widths[1])<1};
   })()`);
-  assert.deepEqual(tie,{claps:[1,3,1,3,0,3,3],equal:true,gesture:'clap'});
+  assert.deepEqual(tie, {pig: true, equal: true});
   await new Promise(r=>setTimeout(r,970));
   await screenshot('final-tie-'+width+'.png');
   const cases = await evaluate(`(async()=>{
@@ -263,19 +211,17 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
     const results = [];
     for(const outcome of ['out','empty','many','other']) {
       showHighStakesFinal(outcome,false);
-      const sprite = document.querySelector('.hs-finale-pig img');
-      await sprite.decode();
       const standings = document.querySelector('.hs-finale-standings');
       const players = [...document.querySelectorAll('.hs-finale-winner')];
       const visible = [...document.querySelectorAll('.hs-finale-winner, .hs-finale-amount, .hs-final-row, .hs-finale-wallet, .hs-finale-actions')].every(node=>{
         const {left,right}=node.getBoundingClientRect(); return left>=-1 && right<=innerWidth+1;
       });
-      results.push({mood:sprite.parentElement.dataset.gesture,winners:players.length,rows:standings.querySelectorAll('.hs-final-row').length,
-        payout:document.querySelector('.hs-finale-wallet > b').textContent,still:sprite.getAnimations().length===0 && pigFrame(sprite)===3,
+      results.push({pig:!!document.querySelector('.hs-finale-pig'),winners:players.length,rows:standings.querySelectorAll('.hs-final-row').length,
+        payout:document.querySelector('.hs-finale-wallet > b').textContent,
         guest:!document.getElementById('hs-again') && !!document.getElementById('hs-exit') && !!document.getElementById('hs-rematch-note'),visible});
     }
     return results;
   })()`);
-  assert.deepEqual(cases,[['slip',1,'+6'],['shrug',0,'+2'],['clap',10,'+15'],['clap',1,'+8']].map(([mood,winners,payout])=>({mood,winners,rows:10,payout,still:true,guest:true,visible:true})));
-  console.log(`High Stakes at ${width}px: chip fidget, reactions, pot, and visible pick countdown passed.`);
+  assert.deepEqual(cases,[[1,'+6'],[0,'+2'],[10,'+15'],[1,'+8']].map(([winners,payout])=>({pig:true,winners,rows:10,payout,guest:true,visible:true})));
+  console.log(`High Stakes at ${width}px: dealing, pot, pick countdown, incoming picks, round results and finale passed.`);
 }}).catch(error => { console.error(error); process.exitCode = 1; });

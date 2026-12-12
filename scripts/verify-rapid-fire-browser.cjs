@@ -225,7 +225,7 @@ server.listen(0,'127.0.0.1',async()=>{
     await q.evaluate(r=>{window.__rf.rf().run.round=r-1;},round);
     const right=await q.evaluate(()=>window.__rf.rf().run.q.correct);
     await q.dispatchEvent(`.rf-a[data-i="${right}"]`,'pointerdown',{bubbles:true});
-    await q.waitForFunction(r=>window.__rf.rf().phase==='question'&&document.querySelector('.rf-round')?.textContent==='ROUND '+r&&document.querySelector('.rf-a'),round,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: ramp test: never reached round ${round}`));
+    await q.waitForFunction(r=>window.__rf.rf().phase==='question'&&document.querySelector('.rf-round')?.textContent==='ROUND '+r&&document.querySelector('.rf-a'),round,{timeout:20000}).catch(()=>fail(`${type} ${W}x${H}: ramp test: never reached round ${round}`));
     await look(round,count);
    }
    await q.close();

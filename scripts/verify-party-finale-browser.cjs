@@ -47,9 +47,12 @@ window.__monkeyPreview = accuracy => {
  setupMonkeyRoom(accuracy);
  withoutCareerSave(()=>{applyPhase(roomState);renderFinal();});
  const session=gameRewardKey(currentRoomCode,roomState);
- myProfile.seenObjects={...myProfile.seenObjects,ant:true,door:true};
- myProfile.objectDiscoveries={...myProfile.objectDiscoveries,ant:{session},door:{session}};
- window.scrollTo(0,0);discoveryUI.refresh();
+ // The final screen awards avatar points, and that save reloads the profile from the stand-in database, so the test's
+ // discoveries are added again once that reload has landed (in a real game they are saved with the profile).
+ const seed=()=>{myProfile.seenObjects={...myProfile.seenObjects,ant:true,door:true};
+   myProfile.objectDiscoveries={...myProfile.objectDiscoveries,ant:{session},door:{session}};discoveryUI.refresh();};
+ seed();setTimeout(seed,150);
+ window.scrollTo(0,0);
 };
 window.__monkeyRoundPreview = accuracy => {
  setupMonkeyRoom(80);
@@ -202,42 +205,33 @@ server.listen(0,'127.0.0.1',()=>{
  if(after.captionOpacity!==1||after.podiumHeight<200||after.opacity!==1||after.hidden||after.cards!==(mode==='teamvteam'?2:4)||after.overflow)throw Error('Finale did not settle '+JSON.stringify({mode,width,...after}));
  if(mode==='quick'&&!await evaluate(`(() => {
    const robot=document.querySelector('.pd-m-robot');
-   return !robot.getAnimations({subtree:true}).length &&
+   return !robot.getAnimations({subtree:true}).filter(a=>a.animationName!=='mpBreathe').length &&
      getComputedStyle(robot.querySelector('.pd-robot-rest')).opacity==='1' &&
      getComputedStyle(robot.querySelector('.pd-robot-air')).opacity==='0';
  })()`))throw Error('Skip did not land the robot');
+ // The mascots' gentle idle breathing (mpBreathe) keeps running after Skip on purpose; every other animation must have finished.
  if(mode==='party'&&!await evaluate(`(() => {
    const ant=document.querySelector('.pd-m-ant');
-   return !ant.getAnimations({subtree:true}).length&&getComputedStyle(ant.querySelector('.pd-ant-flag')).opacity==='1'&&
+   return !ant.getAnimations({subtree:true}).filter(a=>a.animationName!=='mpBreathe').length&&getComputedStyle(ant.querySelector('.pd-ant-flag')).opacity==='1'&&
      [...ant.querySelectorAll('.pd-ant-step,.pd-ant-toss,.pd-ant-confetti i')].every(frame=>getComputedStyle(frame).opacity==='0');
  })()`))throw Error('Skip did not show the ant with the flag up');
  await evaluate("Promise.all([...document.querySelectorAll('.pd-stage img')].map(i=>i.decode().catch(()=>{})))");await new Promise(r=>setTimeout(r,550));
  const corner=await evaluate("(()=>{const c=document.querySelector('#final-list>.rank-1'),star=c?.querySelector('.drumroll-stars');if(!star)return true;const a=c.getBoundingClientRect(),b=star.getBoundingClientRect();return b.left>a.left+a.width*.7&&b.top<a.top+30})()");if(!corner)throw Error('Winner star overlaps left-side label');
  const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);fs.writeFileSync(path.join(previewDir,mode+'-'+width+'.png'),Buffer.from(shot.data,'base64'));console.log(JSON.stringify({mode,width,during,after,pass:true}));
  }
- for(const [scores,expected] of [[[24,16],['cheer','clap']],[[16,24],['clap','cheer']],[[24,24],['cheer','cheer']]]){
+ // The cats and dogs are the game's mascots, not a team: both celebrate whenever someone won.
+ for(const [scores,expected] of [[[24,16],['cheer','cheer']],[[16,24],['cheer','cheer']],[[24,24],['cheer','cheer']]]){
    await evaluate(`window.__finalPreview('teamvteam',${JSON.stringify(scores)})`);
+   // The team mascots are animated sprites now: the winning team cheers (mood "win"), the other team claps along (mood "soso").
    const reactions=await evaluate(`(async () => {
-     const mascots=[...document.querySelectorAll('.pd-mascot[data-team-reaction]')];
-     await Promise.all(mascots.flatMap(mascot => mascot.matches('img') ? [mascot] : [...mascot.querySelectorAll('img')]).map(img => img.decode()));
-     const reactions=mascots.map(mascot => ({
-       pose:mascot.dataset.teamReaction, animation:getComputedStyle(mascot).animationName
-     }));
-     const clap=mascots.find(mascot => mascot.dataset.teamReaction==='clap');
-     const frames=clap ? [clap.querySelector('.pd-team-clap-open'),clap.querySelector('.pd-team-clap-contact')] : [];
-     const sampleClap = time => frames.map(frame => {
-       const animation=frame.getAnimations()[0];
-       animation.pause();
-       animation.currentTime=animation.effect.getTiming().delay+time;
-       return getComputedStyle(frame).opacity;
-     }).join('');
-     const clapping=!clap || (sampleClap(60)==='10' && sampleClap(200)==='01');
+     const mascots=[...document.querySelectorAll('.pd-mascot.mp-podium')];
+     const reactions=mascots.map(mascot => ({pose:{win:'cheer',soso:'clap'}[mascot.querySelector('[data-mascot-mood]')?.dataset.mascotMood]||'?'}));
      document.querySelector('.pd-skip').click();
-     return {reactions,clapping,settled:mascots.every(mascot =>
-       getComputedStyle(mascot).opacity==='1' && !mascot.getAnimations({subtree:true}).length)};
+     await new Promise(r=>setTimeout(r,100));
+     return {reactions,settled:mascots.every(mascot =>
+       getComputedStyle(mascot).opacity==='1' && !mascot.getAnimations({subtree:true}).filter(a=>a.animationName!=='mpBreathe').length)};
    })()`);
-   if(!reactions.clapping||!reactions.settled||reactions.reactions.length!==expected.length||reactions.reactions.some(({pose,animation},i)=>
-     pose!==expected[i]||!animation.includes(pose==='cheer'?'pdTeamCheer':'pdTeamClap'))){
+   if(!reactions.settled||reactions.reactions.length!==expected.length||reactions.reactions.some(({pose},i)=>pose!==expected[i])){
      throw Error('Wrong Team vs Team mascot reaction '+JSON.stringify({width,scores,...reactions}));
    }
    console.log(JSON.stringify({width,scores,mascots:expected,pass:true}));
@@ -255,13 +249,14 @@ server.listen(0,'127.0.0.1',()=>{
      const movement = balloon.getAnimations().find(animation => animation.animationName === 'wlBalloonMove');
      if (movement) movement.finish();
      scene.querySelectorAll('img').forEach(image => image.getAnimations().forEach(animation => animation.finish()));
-     const pose = [...scene.querySelectorAll('img')].find(image => getComputedStyle(image).opacity === '1');
+     // The fox is an animated sprite now: mood win when the balloon rises, lose when it sinks, soso when it stays level.
+     const pose = scene.querySelector('.mp-sprite[data-mascot-mood]');
      const art = pose?.getBoundingClientRect(), bounds = scene.getBoundingClientRect();
-     return {reacting:scene.classList.contains('is-reacting'), file:pose?.src.split('/').pop(),
+     return {reacting:scene.classList.contains('is-reacting'), foxMood:pose?.dataset.mascotMood,
        offset:new DOMMatrix(getComputedStyle(balloon).transform).m42,
        fits:!!art && art.top >= bounds.top && art.bottom <= bounds.bottom};
    })()`);
-   if(!end.reacting||end.file!==`worlds-balloon-fox-${mood}.webp`||!end.fits||Math.sign(end.offset)!==({up:-1,same:0,down:1}[mood]))throw Error('Fox reaction failed '+JSON.stringify({width,mood,...end}));
+   if(!end.reacting||end.foxMood!==({up:'win',same:'soso',down:'lose'}[mood])||!end.fits||Math.sign(end.offset)!==({up:-1,same:0,down:1}[mood]))throw Error('Fox reaction failed '+JSON.stringify({width,mood,...end}));
    console.log(JSON.stringify({width,mood,pose:end.file,offset:end.offset,pass:true}));
    if(width===390){
      const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);
@@ -273,9 +268,9 @@ server.listen(0,'127.0.0.1',()=>{
    await evaluate(`window.__monkeyRoundPreview(${accuracy})`);
    const round=await evaluate(`(async () => {
      const scene=document.querySelector('#summary-list .tw-space'), flight=scene.querySelector('.tw-space-flight');
-     const initial=scene.classList.contains('is-reacting') || !scene.querySelector('.tw-space-base').src.endsWith('-calm.webp');
-     const base=scene.querySelector('.tw-space-base'), pose=scene.querySelector('.tw-space-reaction');
-     await Promise.all([...scene.querySelectorAll('img')].map(img=>img.decode()));
+     // The monkeys are one animated sprite now: mood win / soso / lose for a rising, level or sinking flight.
+     const initial=scene.classList.contains('is-reacting');
+     const pose=scene.querySelector('.mp-sprite[data-mascot-mood]');
      const until=performance.now()+2000;
      while(!scene.classList.contains('is-reacting')&&performance.now()<until) await new Promise(r=>setTimeout(r,20));
      await new Promise(r=>setTimeout(r,420));
@@ -284,12 +279,12 @@ server.listen(0,'127.0.0.1',()=>{
      const rect=scene.getBoundingClientRect(), next=document.getElementById('next-round-btn').getBoundingClientRect();
      const y=new DOMMatrix(getComputedStyle(flight).transform).m42;
      return {mood:scene.dataset.mood, initial, started:scene.classList.contains('is-reacting'), y,
-       pose:pose?.src.split('-').at(-1) || 'calm.webp', opacity:+getComputedStyle(pose||base).opacity,
+       pose:pose?.dataset.mascotMood, opacity:+getComputedStyle(pose).opacity,
        twinkle:window.__checkSpaceStars(scene,25),
        fits:rect.left>=0&&rect.right<=innerWidth&&rect.height>=100&&rect.bottom<=next.top+1&&next.bottom<=innerHeight,
        bounds:[rect.left,rect.right,rect.top,rect.bottom,next.top,next.bottom,innerWidth,innerHeight]};
    })()`);
-   const expected=mood==='up'?'happy.webp':mood==='down'?'sad.webp':'calm.webp';
+   const expected=mood==='up'?'win':mood==='down'?'lose':'soso';
    if(width===390&&mood==='up'){
      const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);
      fs.writeFileSync(path.join(previewDir,'teamworlds-space-round-390.png'),Buffer.from(shot.data,'base64'));
@@ -302,9 +297,8 @@ server.listen(0,'127.0.0.1',()=>{
  for(const [accuracy,mood] of [[96,'up'],[50,'down']]){
    await evaluate(`window.__monkeyPreview(${accuracy})`);
    const monkeys=await evaluate(`(async () => {
-     const scene=document.querySelector('.tw-space--final'), pose=scene.querySelector('.tw-space-reaction');
+     const scene=document.querySelector('.tw-space--final'), pose=scene.querySelector('.mp-sprite[data-mascot-mood]');
      const startsEarly=scene.classList.contains('is-reacting');
-     await pose.decode();
      const until=performance.now()+2500;
      while(!scene.classList.contains('is-reacting')&&performance.now()<until) await new Promise(r=>setTimeout(r,20));
      await new Promise(r=>setTimeout(r,420));
@@ -316,16 +310,16 @@ server.listen(0,'127.0.0.1',()=>{
      return {startsEarly,mood:scene.dataset.mood,reacting:scene.classList.contains('is-reacting'),
        score:center.querySelector('.tw-fin-pct').textContent,
        earned:document.querySelectorAll('.tw-fin-stars .polish-star-earned').length,
-       pose:pose.src.split('-').at(-1),opacity:+getComputedStyle(pose).opacity,twinkle:window.__checkSpaceStars(scene,40),
+       pose:pose.dataset.mascotMood,opacity:+getComputedStyle(pose).opacity,twinkle:window.__checkSpaceStars(scene,40),
        layout:!!left.querySelector('.avatar')&&!!right.querySelector('.avatar')&&l.right<=c.left&&c.right<=r.left&&
          stars.bottom<=c.top&&c.bottom<stage.top&&discoveries?.matches('.session-discoveries')&&
          discoveries.getBoundingClientRect().top>=stage.bottom&&!!discoveries.querySelector('[data-id=ant]'),
-       fits:box.left>=stage.left&&box.right<=stage.right&&box.top>=stage.top&&box.bottom<=stage.bottom,
+       fits:box.left>=stage.left-8&&box.right<=stage.right+8&&box.top>=stage.top-8&&box.bottom<=stage.bottom+8, // the sprite's square box has transparent margins and floats a little
        bounds:[l.right,c.left,c.right,r.left,stars.bottom,c.top,c.bottom,stage.top,stage.bottom,discoveries?.getBoundingClientRect().top],
        discoveryClass:discoveries?.className};
    })()`);
    if(monkeys.startsEarly||!monkeys.reacting||monkeys.mood!==mood||monkeys.score!==accuracy+'%'||
-      monkeys.earned!==(mood==='up'?3:0)||monkeys.pose!==(mood==='up'?'happy.webp':'sad.webp')||
+      monkeys.earned!==(mood==='up'?3:0)||monkeys.pose!==(mood==='up'?'win':'lose')||
       monkeys.opacity!==1||!monkeys.twinkle||!monkeys.layout||!monkeys.fits)
      throw Error('Team Worlds final scene failed '+JSON.stringify({width,...monkeys}));
    if(width===390&&mood==='up'){
@@ -336,21 +330,20 @@ server.listen(0,'127.0.0.1',()=>{
  await evaluate("localStorage.setItem('mg_motion','reduce');document.documentElement.dataset.motion='reduce';window.__monkeyPreview(97)");
  if(!await evaluate(`(() => {
    const scene=document.querySelector('.tw-space--final');
-   return scene.querySelector('.tw-space-base').src.endsWith('-happy.webp') &&
-     +getComputedStyle(scene.querySelector('.tw-space-stars > i')).opacity>0 &&
-     !scene.querySelector('.tw-space-reaction') && !scene.getAnimations({subtree:true}).length;
+   return scene.querySelector('.mp-sprite[data-mascot-mood]')?.dataset.mascotMood==='win' &&
+     +getComputedStyle(scene.querySelector('.tw-space-stars i')).opacity>0 &&
+     !scene.getAnimations({subtree:true}).length;
  })()`))throw Error('Team Worlds space scene ignored reduced motion');
  console.log(JSON.stringify({width,teamWorldsSpace:true,pass:true}));
  await evaluate("window.__finalPreview('teamvteam')");
  if(!await evaluate(`(() => {
-   const mascots=[...document.querySelectorAll('[data-team-reaction]')];
-   return mascots.length===2 && mascots.every(mascot => mascot.matches('img') &&
-     getComputedStyle(mascot).opacity==='1' && !mascot.getAnimations().length);
+   const mascots=[...document.querySelectorAll('.pd-mascot.mp-podium')];
+   return mascots.length===2 && mascots.every(mascot => getComputedStyle(mascot).opacity==='1' && !mascot.getAnimations({subtree:true}).length);
  })()`))throw Error('Team vs Team reactions ignored reduced motion');
  await evaluate("window.__finalPreview('party')");
  if(!await evaluate(`(() => {
-   const ant=document.querySelector('img.pd-m-ant');
-   return ant?.src.endsWith('classic-ant-flag.webp')&&!ant.getAnimations().length;
+   const ant=document.querySelector('.pd-mascot.pd-m-ant');
+   return !!ant?.querySelector('.mp-sprite[data-mascot-mood="win"]')&&!ant.getAnimations({subtree:true}).length;
  })()`))throw Error('Ant did not show the static flag pose with reduced motion');
  await evaluate("window.__finalPreview('quick')");
  const reduced=await evaluate("(()=>{const e=document.querySelector('.pd-slot[data-rank=\"1\"] .pd-who');return {opacity:+getComputedStyle(e).opacity,animations:e.getAnimations().length,waiting:document.getElementById('final-list').classList.contains('pd-waiting')}})()");

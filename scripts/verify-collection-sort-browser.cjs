@@ -39,7 +39,7 @@ const script=String.raw`(async()=>{
  q('[data-avatar-sort="level"]').click();await wait(200);
  out.levelAsc=srcs(1).slice(0,3);out.levelAscFav=srcs(0);
  q('[data-avatar-sort="newest"]').click();await wait(200);
- out.newest={title:state().groups[state().groups.length-1],ids:srcs(state().groups.length-1).slice(0,3)};
+ out.newest={title:state().groups[state().groups.length-1],ids:srcs(state().groups.length-1).slice(0,3),tiles:[...qa('#collection-content .collection-tier-group').at(-1).querySelectorAll('.collection-tile')].map(t=>({id:(t.querySelector('img.avatar-icon')?.getAttribute('src')||t.querySelector('img.avatar-icon')?.getAttribute('data-src')||'').replace(/.*\/(av\d+)\..*/,'$1'),locked:t.classList.contains('locked')}))};
  q('[data-avatar-sort="newest"]').click();await wait(200);out.oldestTitle=state().groups.at(-1);
  q('#collection-hide-switch').click();await wait(200);
  out.hidden=state().tiles;
@@ -49,7 +49,7 @@ runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializ
  await evaluate("new Promise(r=>{const t=()=>document.getElementById('home-screen')?.classList.contains('active')?r(true):setTimeout(t,50);t()})");
  await evaluate('new Promise(r=>setTimeout(r,800))');
  const out=JSON.parse(await evaluate(script));
- assert(out.start.chips.length===3&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips.slice(1).join()==='Level,Newest','Rarity starts on: '+JSON.stringify(out.start.chips));
+ assert(out.start.chips.length===4&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips.slice(1).join()==='Level,Newest,Most played','Rarity starts on: '+JSON.stringify(out.start.chips)); // Most played added as the 4th button December 9
  assert(!out.start.chips.some(c=>/Owned|Locked/.test(c)),'Owned and Locked chips are gone');
  assert(/Favorites/.test(out.start.groups[0]),'Favorites on top: '+JSON.stringify(out.start.groups));
  assert(/Default/.test(out.start.groups[1])&&/Ultra/.test(out.start.groups.at(-1)),'Rarity starts common to ultra-rare: '+JSON.stringify(out.start.groups));
@@ -62,7 +62,9 @@ runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializ
  assert(out.level.tags.length>=3&&out.level.tags[0]==='Lv 5','highest level first, tagged: '+JSON.stringify(out.level.tags.slice(0,5)));
  assert(out.levelAsc.length===3&&out.levelAsc[0]!==out.levelAll[0],'second tap on Level flips to lowest first');
  const keys=[...source.slice(source.indexOf('const AVATAR_TIERS'),source.indexOf('};',source.indexOf('const AVATAR_TIERS'))).matchAll(/^\s+(av\d+): "/gm)].map(m=>m[1]);
- assert(out.newest.title.startsWith('Newest first')&&out.newest.ids[0]===keys.at(-1)&&out.newest.ids[1]===keys.at(-2),'Newest puts the last added first, locked ones included: '+JSON.stringify(out.newest));
+ // Avatars you don't own go last in every sort, Newest included (decided December 10): owned ones first, newest added to oldest, then the locked ones.
+{const t=out.newest.tiles,firstLocked=t.findIndex(x=>x.locked),owned=t.filter(x=>!x.locked).map(x=>keys.indexOf(x.id));
+ assert(out.newest.title.startsWith('Newest first')&&owned.length>1&&(firstLocked<0||t.slice(firstLocked).every(x=>x.locked))&&owned.every((v,i)=>i===0||owned[i-1]>v),'Newest puts the last added owned avatars first, then the locked ones: '+JSON.stringify(out.newest.ids));}
  assert(out.oldestTitle.startsWith('Oldest first'),'second tap on Newest flips it: '+out.oldestTitle);
  assert(out.hidden>0&&out.hidden<out.level.tiles,'Hide undiscovered still hides locked avatars: '+out.hidden+' of '+out.level.tiles);
  // favorites appear on top AND in their normal place

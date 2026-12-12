@@ -78,7 +78,7 @@ export const FLOOR_DATA = {
     "color": "#e1a468"
   },
   "space-n-floor": {
-    "surface": 0.537,
+    "surface": 0.558,
     "color": "#9eaac5"
   },
   "jungle-n-floor": {

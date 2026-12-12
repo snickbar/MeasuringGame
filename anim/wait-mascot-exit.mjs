@@ -3,7 +3,8 @@
 export function captureWaitMascot(host){
  const r=host.getBoundingClientRect(),view=host.ownerDocument.defaultView;
  if(r.width<20||r.height<20||view.getComputedStyle(host).opacity==='0')return null;
- const children=[...host.children].filter(e=>e.matches('img,.mp-sprite')).map(source=>{
+ // Only art that is actually showing: a sprite hidden for lack of room (the short Team Worlds box) must not pop up in the exit copy.
+ const children=[...host.children].filter(e=>e.matches('img,.mp-sprite')&&view.getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(source=>{
   const copy=source.cloneNode(true),s=view.getComputedStyle(source);
   for(const [name,value]of Object.entries({width:s.width,height:s.height,maxWidth:'none',maxHeight:'none',flex:'none',animation:'none',transform:s.transform,transformOrigin:s.transformOrigin,rotate:s.rotate,translate:s.translate,scale:s.scale,objectFit:s.objectFit}))copy.style.setProperty(name.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value,'important');
   // Exit copies are frozen pictures, not new mascot instances or blank canvases.

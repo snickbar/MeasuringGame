@@ -218,8 +218,8 @@ try {
    if(type==='all')assert(answer.offsetHeight>splitHeight,'the gold panel expands for all winners');
   }
   if(type==='fold')assert(!choices.querySelector('.hs-who .avatar'),'when everyone else folds, the uncontested winner\'s pick stays hidden');
-  // the pig holds an idle pose while he looks at each player in turn (verify-high-stakes-pig-browser.cjs checks that), so here he is idle or already on his own mood
-  {const m=select('.hs-table-pig');assert((m.dataset.mood===mood||m.dataset.mood==='idle') && m.parentElement.previousElementSibling===choices && !!select('#hs-skip'),'result mascot and standings action '+type+' mood='+m.dataset.mood);}
+  // the pig holds an idle pose while he looks at each player in turn (verify-high-stakes-pig-browser.cjs checks that); a pot winner sees him celebrate at once, so here he is idle or on one of his result moods (win / soso / lose)
+  {const m=select('.hs-table-pig');assert(['idle','win','soso','lose'].includes(m.dataset.mood) && m.parentElement.previousElementSibling===choices && !!select('#hs-skip'),'result mascot and standings action '+type+' mood='+m.dataset.mood);}
   if(type==='win' && innerWidth>=320 && innerHeight>=650)await checkPigLayout(mascot,'result');
  }
  document.documentElement.dataset.motion='reduce';

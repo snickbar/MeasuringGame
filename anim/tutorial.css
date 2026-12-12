@@ -33,6 +33,8 @@
 #game-tutorial .tutorial-mode-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:6px;padding:10px;background:#fff4ce;border:2px solid #d2b15d;border-radius:18px}
 #game-tutorial .tutorial-mode-grid .tutorial-mode-btn{display:flex;align-items:center;gap:7px;width:100%;min-height:40px;padding:3px 8px;text-align:left;font:600 14px/1.1 Fredoka,sans-serif;white-space:normal;color:#4a2c12;background:#fffdf6;border:2px solid #e3cfa0;border-radius:12px;box-shadow:none}
 #game-tutorial .tutorial-mode-grid .tutorial-mode-btn img{width:36px;height:36px;flex:0 0 auto;object-fit:contain;pointer-events:none}
+/* Small phones (320 px): the two columns of mode buttons are narrow, so long words ("Challenge", "Survival") need a smaller icon, tighter padding and slightly smaller text to stay inside their buttons */
+@media (max-width:360px){#game-tutorial{padding:14px}#game-tutorial .tutorial-mode-grid{padding:6px;gap:4px}#game-tutorial .tutorial-mode-grid .tutorial-mode-btn{gap:5px;padding:3px 5px;font-size:13px}#game-tutorial .tutorial-mode-grid .tutorial-mode-btn img{width:28px;height:28px}}
 #game-tutorial .tutorial-ready{display:block;width:120px;height:120px;margin:0 auto 6px;object-fit:contain}
 #game-tutorial .tutorial-mode-info{scroll-margin-bottom:90px;margin:10px 0 0;padding:10px 14px;background:#fffdf7;border:2px solid #e1d5b9;border-radius:14px}
 #game-tutorial .tutorial-mode-info h3{margin:0 0 4px;font:700 18px Fredoka,sans-serif}

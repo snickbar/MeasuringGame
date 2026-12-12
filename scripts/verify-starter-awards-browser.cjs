@@ -12,6 +12,8 @@ function achDone(a){return a.progress()>=a.target}
 function achClaimable(a){return !a.auto&&achDone(a)&&!myProfile.achClaimed?.[a.id]}
 function achChainOpen(){return true}
 function updateCareerDot(){}
+// Badge art and the claim burst are not part of what this test checks (starter award rows), so plain stand-ins are enough.
+const badgePinArt=()=>null;function achBurstHtml(){return ''}
 ${extract('updateAwardClaimDot')}
 ${extract('renderAchievementsScreen')}
 try{
@@ -19,7 +21,8 @@ try{
  for(const connected of [false,true]){
   myProfile=starterAwardProfile({coins:0,achClaimed:{}},{connected});renderAchievementsScreen();
   assert(document.querySelectorAll('.ach-row').length===2,'two separate starter achievements');
-  assert(!document.querySelector('.ach-claim'),'starter awards have no Claim button');
+  assert(!document.querySelector('.ach-row .ach-claim'),'starter awards have no Claim button'); // the top "Claim all" button is separate (and disabled with nothing waiting)
+  assert(!document.getElementById('ach-claim-all')||document.getElementById('ach-claim-all').disabled,'Claim all has nothing to claim');
   assert(document.getElementById('achievements-content').textContent.includes('Welcome to Size Em Up!'),'welcome named');
   assert(document.getElementById('achievements-content').textContent.includes('Account Connected'),'connection named');
   assert(document.documentElement.scrollWidth<=innerWidth,'no mobile horizontal overflow');
