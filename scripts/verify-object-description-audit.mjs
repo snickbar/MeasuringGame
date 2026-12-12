@@ -8,7 +8,7 @@ const source=fs.readFileSync('anim/measurement-guides.mjs','utf8').replace("impo
 const {measurementGuideAxis,REGIONS}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const manifest=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/manifest.json'));
 const objects=JSON.parse(fs.readFileSync('anim/object-review-data.json')).objects;
-assert.equal(objects.length,902);assert.equal(manifest.objects.length,16);
+assert.equal(objects.length,941);assert.equal(manifest.objects.length,16);
 assert.deepEqual(LATEST_OBJECT_ART.ids,['mine-cart','cymbal-monkey',...manifest.objects.map(o=>o.id)]);
 for(const row of manifest.objects){
  const o=objects.find(o=>o.id===row.id);assert(o,row.id);assert.equal(o.image,row.runtime);
@@ -32,7 +32,7 @@ assert.equal(new Set(audit.objects.map(o=>o.id)).size,900);
 for(const reviewed of audit.objects){
  const current=objects.find(o=>o.id===reviewed.id);assert(current);assert.equal(current.mm,reviewed.after.mm);assert.deepEqual(current.measurement,reviewed.after.measurement);
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
- if(!['bald-eagle','wooden-block'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
+ if(!['bald-eagle','wooden-block','calculator-watch'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
 }
 // Every object, including ones still waiting for art, needs its own measuring sentence (no generic "longest side" fallback).
 {

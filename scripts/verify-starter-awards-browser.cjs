@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
  try{res.setHeader('Content-Type',({'.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file))}catch{res.writeHead(404);res.end()}
 });
 server.listen(0,'127.0.0.1',()=>{
- const child=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+path.join(os.tmpdir(),'starter-awards-tests-'+process.pid),'about:blank'],{windowsHide:true});
+ const child=spawn(require('./chrome-path.cjs').path,[...require('./chrome-path.cjs').args,'--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+path.join(os.tmpdir(),'starter-awards-tests-'+process.pid),'about:blank'],{windowsHide:true});
  let stderr='',started=false,socket;const timer=setTimeout(()=>{child.kill();server.close();process.exitCode=1},45000);
  child.stderr.on('data',async chunk=>{
   stderr+=chunk;const match=stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);if(started||!match)return;started=true;

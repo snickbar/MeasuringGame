@@ -3795,6 +3795,35 @@
       "alternateImage": null
     },
     {
+      "id": "beach-lounge-chair",
+      "name": "beach lounge chair",
+      "plural": "beach lounge chairs",
+      "mm": 1750,
+      "image": "items/beach-lounge-chair.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "beach",
+      "questionAsBig": "How many pennies across is the length of a beach lounge chair?",
+      "questionAsSmall": "How many beach lounge chairs long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "beach-towel",
       "name": "beach towel",
       "plural": "beach towels",
@@ -4347,6 +4376,35 @@
       "alternateImage": null
     },
     {
+      "id": "black-widow-spider",
+      "name": "black widow spider",
+      "plural": "black widow spiders",
+      "mm": 13,
+      "image": "items/black-widow-spider.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skitter",
+      "motionBig": "skitter",
+      "effect": "auto",
+      "scenery": "forest",
+      "questionAsBig": "How many pennies across is the length of a black widow spider?",
+      "questionAsSmall": "How many black widow spiders long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "blade-of-grass",
       "name": "blade of grass",
       "plural": "blades of grass",
@@ -4840,6 +4898,35 @@
       "alternateImage": null
     },
     {
+      "id": "bowling-lane",
+      "name": "bowling lane",
+      "plural": "bowling lanes",
+      "mm": 18288,
+      "image": "items/bowling-lane.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
+      "effect": "auto",
+      "scenery": "stadium",
+      "questionAsBig": "How many pennies across is the length of a bowling lane?",
+      "questionAsSmall": "How many bowling lanes long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "bowling-pin",
       "name": "bowling pin",
       "plural": "bowling pins",
@@ -5130,6 +5217,35 @@
       "alternateImage": null
     },
     {
+      "id": "bumper-sticker",
+      "name": "bumper sticker",
+      "plural": "bumper stickers",
+      "mm": 300,
+      "image": "items/bumper-sticker.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "town",
+      "questionAsBig": "How many pennies across is the length of a bumper sticker?",
+      "questionAsSmall": "How many bumper stickers long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "bunny-ears",
       "name": "bunny ears headband",
       "plural": "bunny ears headbands",
@@ -5394,7 +5510,7 @@
       "id": "calculator-watch",
       "name": "calculator watch",
       "plural": "calculator watches",
-      "mm": 38,
+      "mm": 44,
       "image": "items/calculator-watch.webp",
       "group": "Standard",
       "collection": "",
@@ -5402,7 +5518,7 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "width"
+        "dimension": "height"
       },
       "orientation": {
         "rot": 0,
@@ -5415,8 +5531,37 @@
       "motionBig": "tumble",
       "effect": "auto",
       "scenery": "retro",
-      "questionAsBig": "How many pennies across is the width of a calculator watch?",
-      "questionAsSmall": "How many calculator watches wide is the height of the Eiffel Tower?",
+      "questionAsBig": "How many pennies across is the height of a calculator watch?",
+      "questionAsSmall": "How many calculator watches tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "calico-munchkin-cat",
+      "name": "calico munchkin cat",
+      "plural": "calico munchkin cats",
+      "mm": 180,
+      "image": "items/calico-munchkin-cat.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "waddle",
+      "motionBig": "waddle",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the height of a calico munchkin cat?",
+      "questionAsSmall": "How many calico munchkin cats tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -5831,10 +5976,10 @@
       "plural": "casserole dishes",
       "mm": 330,
       "image": "items/casserole-dish.webp",
-      "group": "Seasonal",
+      "group": "Standard",
       "collection": "",
       "monthlyExpansion": false,
-      "pack": "thanksgiving",
+      "pack": "",
       "properNoun": false,
       "measurement": {
         "dimension": "length"
@@ -6026,6 +6171,35 @@
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the length of a chainsaw?",
       "questionAsSmall": "How many chainsaws long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "chameleon",
+      "name": "chameleon",
+      "plural": "chameleons",
+      "mm": 400,
+      "image": "items/chameleon.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "walk",
+      "motionBig": "walk",
+      "effect": "auto",
+      "scenery": "jungle",
+      "questionAsBig": "How many pennies across is the length of a chameleon?",
+      "questionAsSmall": "How many chameleons long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -6726,6 +6900,35 @@
       "alternateImage": null
     },
     {
+      "id": "cinder-block",
+      "name": "cinder block",
+      "plural": "cinder blocks",
+      "mm": 400,
+      "image": "items/cinder-block.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skid",
+      "motionBig": "skid",
+      "effect": "auto",
+      "scenery": "workshop",
+      "questionAsBig": "How many pennies across is the length of a cinder block?",
+      "questionAsSmall": "How many cinder blocks long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "clapperboard",
       "name": "clapperboard",
       "plural": "clapperboards",
@@ -6752,6 +6955,35 @@
       "scenery": "grass",
       "questionAsBig": "How many pennies across is the width of a clapperboard?",
       "questionAsSmall": "How many clapperboards wide is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "classic-1950s-car",
+      "name": "classic 1950s car",
+      "plural": "classic 1950s cars",
+      "mm": 5000,
+      "image": "items/classic-1950s-car.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "drive",
+      "motionBig": "drive",
+      "effect": "auto",
+      "scenery": "town",
+      "questionAsBig": "How many pennies across is the length of a classic 1950s car?",
+      "questionAsSmall": "How many classic 1950s cars long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -6868,35 +7100,6 @@
       "scenery": "boardwalk",
       "questionAsBig": "How many pennies across is the height of a claw machine?",
       "questionAsSmall": "How many claw machines tall is the height of the Eiffel Tower?",
-      "alternateImage": null
-    },
-    {
-      "id": "clock",
-      "name": "clock",
-      "plural": "clocks",
-      "mm": 300,
-      "image": "items/clock.webp",
-      "group": "Seasonal",
-      "collection": "",
-      "monthlyExpansion": false,
-      "pack": "newyear",
-      "properNoun": false,
-      "measurement": {
-        "dimension": "diameter"
-      },
-      "orientation": {
-        "rot": 0,
-        "flip": false,
-        "leanL": "none",
-        "leanR": "none",
-        "mirR": false
-      },
-      "motionSmall": "waddle",
-      "motionBig": "waddle",
-      "effect": "auto",
-      "scenery": "living",
-      "questionAsBig": "How many pennies across is the diameter of a clock?",
-      "questionAsSmall": "How many clocks across is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -7746,10 +7949,10 @@
       "plural": "corn stalks",
       "mm": 2400,
       "image": "items/corn-stalk.webp",
-      "group": "Standard",
+      "group": "Seasonal",
       "collection": "",
       "monthlyExpansion": false,
-      "pack": "",
+      "pack": "thanksgiving",
       "properNoun": false,
       "measurement": {
         "dimension": "height"
@@ -8466,6 +8669,35 @@
       "alternateImage": null
     },
     {
+      "id": "desktop-phone",
+      "name": "desktop phone",
+      "plural": "desktop phones",
+      "mm": 260,
+      "image": "items/desktop-phone.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "width"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "tabletop",
+      "questionAsBig": "How many pennies across is the width of a desktop phone?",
+      "questionAsSmall": "How many desktop phones wide is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "die",
       "name": "die",
       "plural": "dice",
@@ -8492,6 +8724,35 @@
       "scenery": "tabletop",
       "questionAsBig": "How many pennies across is the length of a die?",
       "questionAsSmall": "How many dice long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "napkin",
+      "name": "dinner napkin",
+      "plural": "dinner napkins",
+      "mm": 400,
+      "image": "items/napkin.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": true
+      },
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
+      "effect": "auto",
+      "scenery": "diner",
+      "questionAsBig": "How many pennies across is the length of a dinner napkin?",
+      "questionAsSmall": "How many dinner napkins long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -8637,6 +8898,35 @@
       "scenery": "kitchen",
       "questionAsBig": "How many pennies across is the diameter of a dog bowl?",
       "questionAsSmall": "How many dog bowls across is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "dollar-bill",
+      "name": "dollar bill",
+      "plural": "dollar bills",
+      "mm": 156,
+      "image": "items/dollar-bill.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "tabletop",
+      "questionAsBig": "How many pennies across is the length of a dollar bill?",
+      "questionAsSmall": "How many dollar bills long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -8812,6 +9102,35 @@
       "scenery": "living",
       "questionAsBig": "How many pennies across is the height of a door?",
       "questionAsSmall": "How many doors tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "doormat",
+      "name": "doormat",
+      "plural": "doormats",
+      "mm": 760,
+      "image": "items/doormat.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "width"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the width of a doormat?",
+      "questionAsSmall": "How many doormats wide is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -11252,6 +11571,35 @@
       "alternateImage": null
     },
     {
+      "id": "german-shepherd",
+      "name": "German shepherd",
+      "plural": "German shepherds",
+      "mm": 1100,
+      "image": "items/german-shepherd.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "walk",
+      "motionBig": "walk",
+      "effect": "auto",
+      "scenery": "grass",
+      "questionAsBig": "How many pennies across is the length of a German shepherd?",
+      "questionAsSmall": "How many German shepherds long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "the-gherkin",
       "name": "Gherkin",
       "plural": "Gherkin skyscrapers",
@@ -12209,6 +12557,35 @@
       "alternateImage": null
     },
     {
+      "id": "grasshopper",
+      "name": "grasshopper",
+      "plural": "grasshoppers",
+      "mm": 40,
+      "image": "items/grasshopper.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skitter",
+      "motionBig": "skitter",
+      "effect": "auto",
+      "scenery": "blossom",
+      "questionAsBig": "How many pennies across is the length of a grasshopper?",
+      "questionAsSmall": "How many grasshoppers long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "gravy-boat",
       "name": "gravy boat",
       "plural": "gravy boats",
@@ -12499,6 +12876,35 @@
       "alternateImage": null
     },
     {
+      "id": "groundhog",
+      "name": "groundhog",
+      "plural": "groundhogs",
+      "mm": 600,
+      "image": "items/groundhog.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "waddle",
+      "motionBig": "waddle",
+      "effect": "auto",
+      "scenery": "grass",
+      "questionAsBig": "How many pennies across is the length of a groundhog?",
+      "questionAsSmall": "How many groundhogs long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "guinea-pig",
       "name": "guinea pig",
       "plural": "guinea pigs",
@@ -12757,6 +13163,35 @@
       "scenery": "grass",
       "questionAsBig": "How many pennies across is the length of a hamster?",
       "questionAsSmall": "How many hamsters long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "hamster-wheel",
+      "name": "hamster wheel",
+      "plural": "hamster wheels",
+      "mm": 200,
+      "image": "items/hamster-wheel.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "diameter"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "roll",
+      "motionBig": "roll",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the diameter of a hamster wheel?",
+      "questionAsSmall": "How many hamster wheels across is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -13456,6 +13891,35 @@
       "alternateImage": null
     },
     {
+      "id": "hopscotch-grid",
+      "name": "hopscotch grid",
+      "plural": "hopscotch grids",
+      "mm": 3500,
+      "image": "items/hopscotch-grid.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
+      "effect": "auto",
+      "scenery": "town",
+      "questionAsBig": "How many pennies across is the length of a hopscotch grid?",
+      "questionAsSmall": "How many hopscotch grids long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "horse",
       "name": "horse",
       "plural": "horses",
@@ -13775,6 +14239,35 @@
       "alternateImage": null
     },
     {
+      "id": "human-brain",
+      "name": "human brain",
+      "plural": "human brains",
+      "mm": 167,
+      "image": "items/human-brain.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "library",
+      "questionAsBig": "How many pennies across is the length of a human brain?",
+      "questionAsSmall": "How many human brains long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "human-eyelash",
       "name": "human eyelash",
       "plural": "human eyelashes",
@@ -13801,6 +14294,64 @@
       "scenery": "tabletop",
       "questionAsBig": "How many pennies across is the length of a human eyelash?",
       "questionAsSmall": "How many human eyelashes long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "human-heart",
+      "name": "human heart",
+      "plural": "human hearts",
+      "mm": 120,
+      "image": "items/human-heart.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "bounce",
+      "motionBig": "bounce",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the length of a human heart?",
+      "questionAsSmall": "How many human hearts long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "husky-puppy",
+      "name": "husky puppy",
+      "plural": "husky puppies",
+      "mm": 450,
+      "image": "items/husky-puppy.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "bounce",
+      "motionBig": "bounce",
+      "effect": "auto",
+      "scenery": "snow",
+      "questionAsBig": "How many pennies across is the length of a husky puppy?",
+      "questionAsSmall": "How many husky puppies long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -14062,6 +14613,35 @@
       "scenery": "library",
       "questionAsBig": "How many pennies across is the length of an index card?",
       "questionAsSmall": "How many index cards long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "inflatable-lawn-snowman",
+      "name": "inflatable lawn snowman",
+      "plural": "inflatable lawn snowmen",
+      "mm": 1800,
+      "image": "items/inflatable-lawn-snowman.webp",
+      "group": "Seasonal",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "christmas",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "waddle",
+      "motionBig": "waddle",
+      "effect": "auto",
+      "scenery": "snow",
+      "questionAsBig": "How many pennies across is the height of an inflatable lawn snowman?",
+      "questionAsSmall": "How many inflatable lawn snowmen tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -14439,6 +15019,35 @@
       "scenery": "beach",
       "questionAsBig": "How many pennies across is the length of a kayak?",
       "questionAsSmall": "How many kayaks long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "keg",
+      "name": "keg",
+      "plural": "kegs",
+      "mm": 590,
+      "image": "items/keg.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "roll",
+      "motionBig": "roll",
+      "effect": "auto",
+      "scenery": "restaurant",
+      "questionAsBig": "How many pennies across is the height of a keg?",
+      "questionAsSmall": "How many kegs tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -15318,10 +15927,10 @@
       "plural": "lit candles",
       "mm": 150,
       "image": "items/candle.webp",
-      "group": "Seasonal",
+      "group": "Standard",
       "collection": "",
       "monthlyExpansion": false,
-      "pack": "valentine",
+      "pack": "",
       "properNoun": false,
       "measurement": {
         "dimension": "height"
@@ -15521,10 +16130,10 @@
       "plural": "long-stem roses",
       "mm": 600,
       "image": "items/long-stem-rose.webp",
-      "group": "Standard",
+      "group": "Seasonal",
       "collection": "",
       "monthlyExpansion": false,
-      "pack": "",
+      "pack": "valentine",
       "properNoun": false,
       "measurement": {
         "dimension": "height"
@@ -16068,6 +16677,35 @@
       "alternateImage": null
     },
     {
+      "id": "matchbox",
+      "name": "matchbox",
+      "plural": "matchboxes",
+      "mm": 53,
+      "image": "items/matchbox.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the length of a matchbox?",
+      "questionAsSmall": "How many matchboxes long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "meat-kabob",
       "name": "meat kabob",
       "plural": "meat kabobs",
@@ -16532,6 +17170,35 @@
       "alternateImage": null
     },
     {
+      "id": "monarch-butterfly",
+      "name": "monarch butterfly",
+      "plural": "monarch butterflies",
+      "mm": 95,
+      "image": "items/monarch-butterfly.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "width"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "flap",
+      "motionBig": "flap",
+      "effect": "auto",
+      "scenery": "blossom",
+      "questionAsBig": "How many pennies across is the width of a monarch butterfly?",
+      "questionAsSmall": "How many monarch butterflies wide is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "monkey",
       "name": "monkey",
       "plural": "monkeys",
@@ -16587,6 +17254,35 @@
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the length of a monster truck?",
       "questionAsSmall": "How many monster trucks long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "monster-truck-tire",
+      "name": "monster truck tire",
+      "plural": "monster truck tires",
+      "mm": 1680,
+      "image": "items/monster-truck-tire.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "diameter"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "roll",
+      "motionBig": "roll",
+      "effect": "auto",
+      "scenery": "fair",
+      "questionAsBig": "How many pennies across is the diameter of a monster truck tire?",
+      "questionAsSmall": "How many monster truck tires across is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -17051,35 +17747,6 @@
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the length of a nail?",
       "questionAsSmall": "How many nails long is the height of the Eiffel Tower?",
-      "alternateImage": null
-    },
-    {
-      "id": "napkin",
-      "name": "napkin",
-      "plural": "napkins",
-      "mm": 400,
-      "image": "items/napkin.webp",
-      "group": "Seasonal",
-      "collection": "",
-      "monthlyExpansion": false,
-      "pack": "thanksgiving",
-      "properNoun": false,
-      "measurement": {
-        "dimension": "length"
-      },
-      "orientation": {
-        "rot": 0,
-        "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": true
-      },
-      "motionSmall": "drive",
-      "motionBig": "drive",
-      "effect": "auto",
-      "scenery": "diner",
-      "questionAsBig": "How many pennies across is the length of a napkin?",
-      "questionAsSmall": "How many napkins long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -17605,6 +18272,35 @@
       "alternateImage": null
     },
     {
+      "id": "paint-bucket",
+      "name": "paint bucket",
+      "plural": "paint buckets",
+      "mm": 190,
+      "image": "items/paint-bucket.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "tumble",
+      "motionBig": "tumble",
+      "effect": "auto",
+      "scenery": "workshop",
+      "questionAsBig": "How many pennies across is the height of a paint bucket?",
+      "questionAsSmall": "How many paint buckets tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "paint-palette",
       "name": "paint palette",
       "plural": "paint palettes",
@@ -17718,6 +18414,35 @@
       "scenery": "grass",
       "questionAsBig": "How many pennies across is the length of a pair of barbecue tongs?",
       "questionAsSmall": "How many pairs of barbecue tongs long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "fuzzy-dice",
+      "name": "pair of fuzzy dice",
+      "plural": "pairs of fuzzy dice",
+      "mm": 200,
+      "image": "items/fuzzy-dice.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "bounce",
+      "motionBig": "bounce",
+      "effect": "auto",
+      "scenery": "town",
+      "questionAsBig": "How many pennies across is the height of a pair of fuzzy dice?",
+      "questionAsSmall": "How many pairs of fuzzy dice tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -18446,6 +19171,35 @@
       "alternateImage": null
     },
     {
+      "id": "pet-bed",
+      "name": "pet bed",
+      "plural": "pet beds",
+      "mm": 800,
+      "image": "items/pet-bed.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the length of a pet bed?",
+      "questionAsSmall": "How many pet beds long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "pet-rock",
       "name": "pet rock",
       "plural": "pet rocks",
@@ -18617,6 +19371,35 @@
       "scenery": "drivein",
       "questionAsBig": "How many pennies across is the length of a photo booth strip?",
       "questionAsSmall": "How many photo booth strips long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "pickaxe",
+      "name": "pickaxe",
+      "plural": "pickaxes",
+      "mm": 900,
+      "image": "items/pickaxe.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "tumble",
+      "motionBig": "tumble",
+      "effect": "auto",
+      "scenery": "cave",
+      "questionAsBig": "How many pennies across is the length of a pickaxe?",
+      "questionAsSmall": "How many pickaxes long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -19142,6 +19925,35 @@
       "alternateImage": null
     },
     {
+      "id": "pipe-organ",
+      "name": "pipe organ",
+      "plural": "pipe organs",
+      "mm": 8000,
+      "image": "items/pipe-organ.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "city",
+      "questionAsBig": "How many pennies across is the height of a pipe organ?",
+      "questionAsSmall": "How many pipe organs tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "pirate-treasure-chest",
       "name": "pirate treasure chest",
       "plural": "pirate treasure chests",
@@ -19371,6 +20183,35 @@
       "scenery": "retro",
       "questionAsBig": "How many pennies across is the height of a plastic potato toy?",
       "questionAsSmall": "How many plastic potato toys tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "playground-slide",
+      "name": "playground slide",
+      "plural": "playground slides",
+      "mm": 3000,
+      "image": "items/playground-slide.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "walk",
+      "motionBig": "walk",
+      "effect": "auto",
+      "scenery": "grass",
+      "questionAsBig": "How many pennies across is the length of a playground slide?",
+      "questionAsSmall": "How many playground slides long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -19777,6 +20618,35 @@
       "scenery": "foodtrucks",
       "questionAsBig": "How many pennies across is the height of a potato chip tube?",
       "questionAsSmall": "How many potato chip tubes tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "potted-houseplant",
+      "name": "potted houseplant",
+      "plural": "potted houseplants",
+      "mm": 700,
+      "image": "items/potted-houseplant.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "bounce",
+      "motionBig": "bounce",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the height of a potted houseplant?",
+      "questionAsSmall": "How many potted houseplants tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -21579,6 +22449,35 @@
       "alternateImage": null
     },
     {
+      "id": "scarf",
+      "name": "scarf",
+      "plural": "scarves",
+      "mm": 1500,
+      "image": "items/scarf.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the length of a scarf?",
+      "questionAsSmall": "How many scarves long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "school-bell",
       "name": "school bell",
       "plural": "school bells",
@@ -21750,6 +22649,35 @@
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the length of a scissors?",
       "questionAsSmall": "How many scissors long is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "scorpion",
+      "name": "scorpion",
+      "plural": "scorpions",
+      "mm": 70,
+      "image": "items/scorpion.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skitter",
+      "motionBig": "skitter",
+      "effect": "auto",
+      "scenery": "cave",
+      "questionAsBig": "How many pennies across is the length of a scorpion?",
+      "questionAsSmall": "How many scorpions long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -22860,10 +23788,10 @@
       "plural": "snow globes",
       "mm": 150,
       "image": "items/snow-globe.webp",
-      "group": "Seasonal",
+      "group": "Standard",
       "collection": "",
       "monthlyExpansion": false,
-      "pack": "christmas",
+      "pack": "",
       "properNoun": false,
       "measurement": {
         "dimension": "diameter"
@@ -23548,6 +24476,35 @@
       "scenery": "diner",
       "questionAsBig": "How many pennies across is the diameter of a stack of pancakes?",
       "questionAsSmall": "How many stacks of pancakes across is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "stag-beetle",
+      "name": "stag beetle",
+      "plural": "stag beetles",
+      "mm": 50,
+      "image": "items/stag-beetle.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skitter",
+      "motionBig": "skitter",
+      "effect": "auto",
+      "scenery": "forest",
+      "questionAsBig": "How many pennies across is the length of a stag beetle?",
+      "questionAsSmall": "How many stag beetles long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -24481,6 +25438,35 @@
       "alternateImage": null
     },
     {
+      "id": "swing-set",
+      "name": "swing set",
+      "plural": "swing sets",
+      "mm": 2400,
+      "image": "items/swing-set.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "walk",
+      "motionBig": "walk",
+      "effect": "auto",
+      "scenery": "grass",
+      "questionAsBig": "How many pennies across is the height of a swing set?",
+      "questionAsSmall": "How many swing sets tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
       "id": "sword",
       "name": "sword",
       "plural": "swords",
@@ -24826,6 +25812,35 @@
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the width of a tape measure?",
       "questionAsSmall": "How many tape measures wide is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "tarantula",
+      "name": "tarantula",
+      "plural": "tarantulas",
+      "mm": 130,
+      "image": "items/tarantula.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "width"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skitter",
+      "motionBig": "skitter",
+      "effect": "auto",
+      "scenery": "forest",
+      "questionAsBig": "How many pennies across is the width of a tarantula?",
+      "questionAsSmall": "How many tarantulas wide is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -25203,6 +26218,35 @@
       "scenery": "retro",
       "questionAsBig": "How many pennies across is the height of a three-ring school binder?",
       "questionAsSmall": "How many three-ring school binders tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "thumbtack",
+      "name": "thumbtack",
+      "plural": "thumbtacks",
+      "mm": 12,
+      "image": "items/thumbtack.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "height"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "tumble",
+      "motionBig": "tumble",
+      "effect": "auto",
+      "scenery": "tabletop",
+      "questionAsBig": "How many pennies across is the height of a thumbtack?",
+      "questionAsSmall": "How many thumbtacks tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -25813,6 +26857,35 @@
       "scenery": "tabletop",
       "questionAsBig": "How many pennies across is the width of a toy jack?",
       "questionAsSmall": "How many toy jacks wide is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "toy-yorkie",
+      "name": "toy Yorkie",
+      "plural": "toy Yorkies",
+      "mm": 350,
+      "image": "items/toy-yorkie.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "skitter",
+      "motionBig": "skitter",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the length of a toy Yorkie?",
+      "questionAsSmall": "How many toy Yorkies long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -26536,7 +27609,7 @@
       "motionBig": "walk",
       "effect": "auto",
       "scenery": "enchanted",
-      "questionAsBig": "How many pennies across is the height of an unicorn?",
+      "questionAsBig": "How many pennies across is the height of a unicorn?",
       "questionAsSmall": "How many unicorns tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -26565,8 +27638,37 @@
       "motionBig": "waddle",
       "effect": "auto",
       "scenery": "workshop",
-      "questionAsBig": "How many pennies across is the height of an unicycle?",
+      "questionAsBig": "How many pennies across is the height of a unicycle?",
       "questionAsSmall": "How many unicycles tall is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "usb-drive",
+      "name": "USB drive",
+      "plural": "USB drives",
+      "mm": 60,
+      "image": "items/usb-drive.webp",
+      "group": "Standard",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "length"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      },
+      "motionSmall": "scoot",
+      "motionBig": "scoot",
+      "effect": "auto",
+      "scenery": "library",
+      "questionAsBig": "How many pennies across is the length of a USB drive?",
+      "questionAsSmall": "How many USB drives long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -26973,6 +28075,35 @@
       "scenery": "grass",
       "questionAsBig": "How many pennies across is the width of a walk of Fame star?",
       "questionAsSmall": "How many Walk of Fame stars wide is the height of the Eiffel Tower?",
+      "alternateImage": null
+    },
+    {
+      "id": "clock",
+      "name": "wall clock",
+      "plural": "wall clocks",
+      "mm": 300,
+      "image": "items/clock.webp",
+      "group": "Seasonal",
+      "collection": "",
+      "monthlyExpansion": false,
+      "pack": "newyear",
+      "properNoun": false,
+      "measurement": {
+        "dimension": "diameter"
+      },
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": false
+      },
+      "motionSmall": "roll",
+      "motionBig": "roll",
+      "effect": "auto",
+      "scenery": "living",
+      "questionAsBig": "How many pennies across is the diameter of a wall clock?",
+      "questionAsSmall": "How many wall clocks across is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -27619,10 +28750,10 @@
       "plural": "wild turkeys",
       "mm": 1000,
       "image": "items/wild-turkey.webp",
-      "group": "Standard",
+      "group": "Seasonal",
       "collection": "new-2026-11-06-batch2",
       "monthlyExpansion": false,
-      "pack": "",
+      "pack": "thanksgiving",
       "properNoun": false,
       "measurement": {
         "dimension": "length"

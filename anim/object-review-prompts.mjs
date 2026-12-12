@@ -7,16 +7,28 @@ const MEASUREMENT_TYPES = {"length":{"noun":"length","adjective":"long"},"height
     return /^[aeiou]/i.test(obj.name) && !/^(uni|usb|use|usu)/i.test(obj.name) ? "an" : "a";
   }
 
-  function measurementQuestionPrompt(unit, target) {
+  // Normal questions pass one target. Mayhem twists pass a list of targets and {scale, mystery}: "…is the combined length of A and B, each at half size?"
+  function measurementQuestionPrompt(unit, target, opts = {}) {
+    const targets = Array.isArray(target) ? target : [target];
     const unitMeasure = unit.measurement || { dimension: "length" };
-    const targetMeasure = target.measurement || { dimension: "length" };
+    const targetMeasure = targets[0].measurement || { dimension: "length" };
     const unitType = MEASUREMENT_TYPES[unitMeasure.dimension];
     const targetType = MEASUREMENT_TYPES[targetMeasure.dimension];
     const unitNote = unitMeasure.qualifier ? ` (${unitMeasure.qualifier})` : "";
-    const targetNote = targetMeasure.qualifier ? ` (${targetMeasure.qualifier})` : "";
-    const targetArticle = MEASUREMENT_DEFINITE_IDS.has(target.id) ? "the" : articleFor(target);
-    const targetSubject = targetMeasure.subject || [targetArticle, target.name].filter(Boolean).join(" ");
-    return `How many ${unit.plural}${unitNote} ${unitType.adjective} is the ${targetType.noun} of ${targetSubject}${targetNote}?`;
+    const subjectOf = (obj) => {
+      const measure = obj.measurement || { dimension: "length" };
+      const note = measure.qualifier ? ` (${measure.qualifier})` : "";
+      const article = MEASUREMENT_DEFINITE_IDS.has(obj.id) ? "the" : articleFor(obj);
+      return (measure.subject || [article, obj.name].filter(Boolean).join(" ")) + note;
+    };
+    const scale = opts.scale || 1, many = targets.length > 1;
+    const size = scale === 1 ? "" : ` at ${scale}× size`;
+    const unitScale = opts.unitScale || 1, unitSize = unitScale === 1 ? "" : unitScale === .5 ? "half-size " : "quarter-size ";
+    const names = targets.map(subjectOf), list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    const lead = `How many ${unitSize}${unit.plural}${unitNote} ${unitType.adjective}`;
+    if (opts.mystery) return `${lead} is the mystery object${size}?`;
+    if (many) return `${lead} is the combined ${targetType.noun} of ${list}${size ? "," + size.replace(" at", " each at") : ""}?`;
+    return `${lead} is the ${targetType.noun} of ${list}${size}?`;
   }
 
 

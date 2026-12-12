@@ -19,7 +19,9 @@ assert.equal(boardId('Xy3kQ9uidFromGoogleSignIn12'), 'Xy3kQ9uidFromGoogleSignIn1
 const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert(!/'(?:daily|monthly|survival)\/'[^;\n]*\+\s*deviceId\b/.test(page), 'no leaderboard path is built from deviceId');
 assert(!/r\.id === deviceId/.test(page), 'leaderboard rows compare with boardKey(), not deviceId');
-assert(/path:'daily\/'\+daily\.date\+'\/'\+boardKey\(\)/.test(page) && /'survival\/'\+boardKey\(\)/.test(page), 'Daily and Survival post under boardKey()');
+// Survival and Rapid Fire post to per-day boards (the "past 7 days" lists) through dayBoardPath(), which ends in boardKey().
+assert(/path:'daily\/'\+daily\.date\+'\/'\+boardKey\(\)/.test(page) && /dayBoardPath = \(base\) => `\$\{base\}Days\/[^`]*\/\$\{boardKey\(\)\}`/.test(page)
+  && /path:\s*dayBoardPath\('survival'\)/.test(page) && /path:\s*dayBoardPath\("rapidfire"\)/.test(page), 'Daily, Survival and Rapid Fire post under boardKey()');
 // The migration moves old entries to hashed keys, keeps the better Survival score, leaves uid / already-hashed entries alone.
 const { planBoard, planAll } = await import('./migrate-board-ids.mjs');
 const other = 'fedcba9876543210fedcba9876543210';

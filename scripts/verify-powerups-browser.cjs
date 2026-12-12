@@ -196,8 +196,8 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,'127.0.0.1',()=>{
  const outDir=path.join(root,'output','powerup-tests');fs.mkdirSync(outDir,{recursive:true});
- const chrome=process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
- const args=['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--hide-scrollbars','--remote-debugging-port=0','--user-data-dir='+path.join(os.tmpdir(),'size-em-up-powerups-'+process.pid),'about:blank'];
+ const chrome=require('./chrome-path.cjs').path;
+ const args=[...require('./chrome-path.cjs').args,'--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--hide-scrollbars','--remote-debugging-port=0','--user-data-dir='+path.join(os.tmpdir(),'size-em-up-powerups-'+process.pid),'about:blank'];
  const child=spawn(chrome,args,{windowsHide:true});let stderr='',started=false,socket;
  const timer=setTimeout(()=>{child.kill();server.close();console.error('Browser timed out. '+stderr.slice(-800));process.exitCode=1},45000);
  child.on('error',e=>{clearTimeout(timer);server.close();throw e});
