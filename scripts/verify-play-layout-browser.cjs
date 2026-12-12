@@ -385,7 +385,8 @@ for(const m of ['quick:many','teamvteam:many','party']){await evaluate('window._
        if(!hiddenForRoom&&tw.sprite.b-tw.sprite.t>(tw.box.b-tw.box.t)*0.9)throw Error('teamworlds '+width+'x'+height+': the monkeys fill their whole space, so the float would touch the boxes around them '+JSON.stringify(tw));
        if(!hiddenForRoom&&tw.sprite.r>tw.stats.l+1)throw Error('teamworlds '+width+'x'+height+': monkeys and player cards overlap '+JSON.stringify(tw));
        // the objects and fact boxes live in the left column, so the player cards start beside them (not below) and keep their size, and never run onto the answer / stopwatch row
-       if(tw.cards.length<2||tw.cards.some(c=>c.b-c.t<80)||tw.cards[tw.cards.length-1].b>tw.answer.t+2||tw.cards[0].t>tw.facts.t)throw Error('teamworlds '+width+'x'+height+': the player cards are squeezed or overflow their column '+JSON.stringify(tw));
+       // (with a long question and the monkeys hidden, the last card may sit beside the answer box while no stopwatch is showing: nothing to collide with)
+       if(tw.cards.length<2||tw.cards.some(c=>c.b-c.t<80)||(tw.cards[tw.cards.length-1].b>tw.answer.t+2&&(tw.timerShown||!hiddenForRoom))||tw.cards[0].t>tw.facts.t)throw Error('teamworlds '+width+'x'+height+': the player cards are squeezed or overflow their column '+JSON.stringify(tw));
        if(tw.timerShown)throw Error('teamworlds '+width+'x'+height+': the grace stopwatch must stay hidden until the countdown starts');
       }
       console.log(JSON.stringify({waitScreen:mode,width,height,pass:true}));
