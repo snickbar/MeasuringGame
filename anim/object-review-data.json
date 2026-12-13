@@ -2711,7 +2711,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "waddle",
       "motionBig": "waddle",
@@ -3813,7 +3813,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "scoot",
       "motionBig": "scoot",
@@ -4132,7 +4132,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "waddle",
       "motionBig": "waddle",
@@ -4392,9 +4392,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "skitter",
       "motionBig": "skitter",
@@ -4916,7 +4916,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "only-slide",
       "motionBig": "only-slide",
@@ -5032,7 +5032,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -5235,7 +5235,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "scoot",
       "motionBig": "scoot",
@@ -5552,12 +5552,12 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
-      "motionSmall": "waddle",
-      "motionBig": "waddle",
+      "motionSmall": "walk",
+      "motionBig": "walk",
       "effect": "auto",
       "scenery": "living",
       "questionAsBig": "How many pennies across is the height of a calico munchkin cat?",
@@ -6192,7 +6192,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -6918,10 +6918,10 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
-      "motionSmall": "skid",
-      "motionBig": "skid",
+      "motionSmall": "drive",
+      "motionBig": "drive",
       "effect": "auto",
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the length of a cinder block?",
@@ -6973,10 +6973,10 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
+        "flip": true,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "drive",
       "motionBig": "drive",
@@ -8685,12 +8685,12 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       },
-      "motionSmall": "scoot",
-      "motionBig": "scoot",
+      "motionSmall": "drive",
+      "motionBig": "drive",
       "effect": "auto",
       "scenery": "tabletop",
       "questionAsBig": "How many pennies across is the width of a desktop phone?",
@@ -8861,10 +8861,10 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
-      "motionSmall": "tumble",
-      "motionBig": "tumble",
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "drivein",
       "questionAsBig": "How many pennies across is the width of a disposable camera?",
@@ -9123,7 +9123,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "scoot",
       "motionBig": "scoot",
@@ -11589,7 +11589,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -12572,13 +12572,13 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
+        "flip": true,
         "leanL": "ccw",
         "leanR": "cw",
         "mirR": false
       },
-      "motionSmall": "skitter",
-      "motionBig": "skitter",
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "blossom",
       "questionAsBig": "How many pennies across is the length of a grasshopper?",
@@ -12894,7 +12894,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "waddle",
       "motionBig": "waddle",
@@ -13182,9 +13182,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "roll",
       "motionBig": "roll",
@@ -13905,10 +13905,10 @@
         "dimension": "length"
       },
       "orientation": {
-        "rot": 0,
+        "rot": 90,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       },
       "motionSmall": "only-slide",
@@ -14254,10 +14254,10 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "scoot",
       "motionBig": "scoot",
@@ -14312,10 +14312,10 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "bounce",
       "motionBig": "bounce",
@@ -14344,10 +14344,10 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
-      "motionSmall": "bounce",
-      "motionBig": "bounce",
+      "motionSmall": "walk",
+      "motionBig": "walk",
       "effect": "auto",
       "scenery": "snow",
       "questionAsBig": "How many pennies across is the length of a husky puppy?",
@@ -14632,9 +14632,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "waddle",
       "motionBig": "waddle",
@@ -15037,13 +15037,13 @@
       },
       "orientation": {
         "rot": 0,
-        "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "flip": true,
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
-      "motionSmall": "roll",
-      "motionBig": "roll",
+      "motionSmall": "tumble",
+      "motionBig": "tumble",
       "effect": "auto",
       "scenery": "restaurant",
       "questionAsBig": "How many pennies across is the height of a keg?",
@@ -15272,7 +15272,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "fly",
       "motionBig": "fly",
@@ -16695,7 +16695,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "scoot",
       "motionBig": "scoot",
@@ -17188,7 +17188,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "flap",
       "motionBig": "flap",
@@ -17273,9 +17273,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "roll",
       "motionBig": "roll",
@@ -18288,12 +18288,12 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
-      "motionSmall": "tumble",
-      "motionBig": "tumble",
+      "motionSmall": "sail",
+      "motionBig": "sail",
       "effect": "auto",
       "scenery": "workshop",
       "questionAsBig": "How many pennies across is the height of a paint bucket?",
@@ -18433,9 +18433,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "bounce",
       "motionBig": "bounce",
@@ -19189,10 +19189,10 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
-      "motionSmall": "scoot",
-      "motionBig": "scoot",
+      "motionSmall": "sail",
+      "motionBig": "sail",
       "effect": "auto",
       "scenery": "living",
       "questionAsBig": "How many pennies across is the length of a pet bed?",
@@ -19390,12 +19390,12 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
-      "motionSmall": "tumble",
-      "motionBig": "tumble",
+      "motionSmall": "waddle",
+      "motionBig": "waddle",
       "effect": "auto",
       "scenery": "cave",
       "questionAsBig": "How many pennies across is the length of a pickaxe?",
@@ -19941,12 +19941,12 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
-      "motionSmall": "scoot",
-      "motionBig": "scoot",
+      "motionSmall": "walk",
+      "motionBig": "walk",
       "effect": "auto",
       "scenery": "city",
       "questionAsBig": "How many pennies across is the height of a pipe organ?",
@@ -20204,7 +20204,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -20637,9 +20637,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "bounce",
       "motionBig": "bounce",
@@ -21654,7 +21654,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -22089,7 +22089,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -22666,11 +22666,11 @@
         "dimension": "length"
       },
       "orientation": {
-        "rot": 0,
+        "rot": 270,
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "skitter",
       "motionBig": "skitter",
@@ -24493,11 +24493,11 @@
         "dimension": "length"
       },
       "orientation": {
-        "rot": 0,
+        "rot": 90,
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "skitter",
       "motionBig": "skitter",
@@ -25021,7 +25021,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "only-slide",
       "motionBig": "only-slide",
@@ -25454,9 +25454,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",
@@ -25831,8 +25831,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       },
       "motionSmall": "skitter",
@@ -26237,9 +26237,9 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
-        "mirR": false
+        "leanL": "none",
+        "leanR": "none",
+        "mirR": true
       },
       "motionSmall": "tumble",
       "motionBig": "tumble",
@@ -26878,10 +26878,10 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
-      "motionSmall": "skitter",
-      "motionBig": "skitter",
+      "motionSmall": "only-slide",
+      "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "living",
       "questionAsBig": "How many pennies across is the length of a toy Yorkie?",
@@ -27661,10 +27661,10 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
-      "motionSmall": "scoot",
-      "motionBig": "scoot",
+      "motionSmall": "sail",
+      "motionBig": "sail",
       "effect": "auto",
       "scenery": "library",
       "questionAsBig": "How many pennies across is the length of a USB drive?",
@@ -27806,7 +27806,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "walk",
       "motionBig": "walk",

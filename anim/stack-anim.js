@@ -261,41 +261,41 @@ const MOTION = {
   "black-widow-spider": "skitter",
   "tarantula": "skitter",
   "scorpion": "skitter",
-  "grasshopper": "skitter",
+  "grasshopper": "only-slide",
   "monarch-butterfly": "flap",
   "stag-beetle": "skitter",
-  "pickaxe": "tumble",
-  "paint-bucket": "tumble",
+  "pickaxe": "waddle",
+  "paint-bucket": "sail",
   "bumper-sticker": "scoot",
   "dollar-bill": "scoot",
   "monster-truck-tire": "roll",
   "beach-lounge-chair": "scoot",
-  "keg": "roll",
+  "keg": "tumble",
   "fuzzy-dice": "bounce",
   "classic-1950s-car": "drive",
   "hamster-wheel": "roll",
-  "pet-bed": "scoot",
+  "pet-bed": "sail",
   "doormat": "scoot",
-  "pipe-organ": "scoot",
+  "pipe-organ": "walk",
   "human-heart": "bounce",
   "human-brain": "scoot",
   "inflatable-lawn-snowman": "waddle",
   "matchbox": "scoot",
   "bowling-lane": "only-slide",
   "thumbtack": "tumble",
-  "usb-drive": "scoot",
-  "cinder-block": "skid",
+  "usb-drive": "sail",
+  "cinder-block": "drive",
   "groundhog": "waddle",
-  "desktop-phone": "scoot",
+  "desktop-phone": "drive",
   "scarf": "only-slide",
   "potted-houseplant": "bounce",
   "swing-set": "walk",
   "playground-slide": "walk",
   "hopscotch-grid": "only-slide",
   "german-shepherd": "walk",
-  "toy-yorkie": "skitter",
-  "husky-puppy": "bounce",
-  "calico-munchkin-cat": "waddle",
+  "toy-yorkie": "only-slide",
+  "husky-puppy": "walk",
+  "calico-munchkin-cat": "walk",
   "chameleon": "walk",
   "caterpillar": "skitter",
   "stilt-walker": "waddle",
@@ -1031,7 +1031,7 @@ const MOTION = {
   "classic-bug-car": "drive",
   "coil-spring-toy": "skitter",
   "comic-book": "tumble",
-  "disposable-camera": "tumble",
+  "disposable-camera": "only-slide",
   "double-cheeseburger": "scoot",
   "egg-digital-pet": "roll",
   "fashion-doll": "waddle",
@@ -1518,6 +1518,7 @@ export function createStackAnimation(container, options = {}) {
     const bigSprite = spriteFor(target, !flipFacing);
     const bigLanding = landingStyleFor(target), smallLanding = landingStyleFor(unit);
     const scenery = kit.id;
+    const busyStackBackground = ["diner", "foodtrucks", "stadium"].includes(scenery);
     const bigLean = leanFor(target, !flipFacing);
     const smLean = leanFor(unit, flipFacing);
     const bigLying = bigLean ? lyingSprite(target, !flipFacing, bigLean) : null;
@@ -1921,6 +1922,28 @@ export function createStackAnimation(container, options = {}) {
       if (kit.config.floor && !kit.config.floorBehind) drawSceneryFloor(ctx, kit, FLOOR_DATA[kit.config.floor], {
         width: W, height: stageH, floorY: sceneryFloorY, shiftY: sy0 - floorY, shiftX: colCenterX - cam.sx0, groundScale, anchorX: colCenterX, dark, time: sceneryClock ?? t, reduced: reduceMotion,
       });
+
+      // Separate the stack from busy scenery with a feathered local tint.
+      // Draw this behind both objects and the guide, so it cannot change their colors.
+      if (busyStackBackground && count > 0) {
+        const visibleTop = Math.max(0, stackBase - count * pitch);
+        const visibleBottom = Math.min(stageH, stackBase);
+        if (visibleBottom > visibleTop) {
+          const radius = clamp(stackWidth * .65 + 28, 36, 100);
+          const middle = (visibleTop + visibleBottom) / 2;
+          ctx.save();
+          ctx.translate(sx0, middle);
+          ctx.scale(radius, Math.max(radius, (visibleBottom - visibleTop) * .65 + 25));
+          const tint = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          tint.addColorStop(0, 'rgba(25,26,45,.32)');
+          tint.addColorStop(.52, 'rgba(25,26,45,.23)');
+          tint.addColorStop(1, 'rgba(25,26,45,0)');
+          ctx.globalAlpha = Math.min(1, count);
+          ctx.fillStyle = tint;
+          ctx.fillRect(-1, -1, 2, 2);
+          ctx.restore();
+        }
+      }
 
       // The dashed line at the big object's height.
       const topLineY = sy0 - Hw * c * objectZoom;

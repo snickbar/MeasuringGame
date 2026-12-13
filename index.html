@@ -5934,6 +5934,7 @@ if (location.protocol === "file:") {
     <button id="scan-room-qr-btn" type="button"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2h7v7H2zM15 2h7v7h-7zM2 15h7v7H2z"/><path d="M15 13v4h-3v5h5v-3h5v-6h-3M19 22h3M12 2v8M2 12h8"/></g></svg><span>Scan QR</span></button>
   </div>
   <div id="code-keyboard" class="custom-kbd"></div>
+  <button id="join-online-link" type="button" class="dc-btn dc-alt">Find an online game</button>
 
   <div id="recent-rooms-section" style="display:none;">
     <h3>My games</h3>
@@ -7855,13 +7856,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const cfg0 = AD_BAR_MODES[mode], o0 = adOffers[mode];
       const live0 = o0 && cfg0 && adSan(cfg0.key()) === adSan(o0.key) && Date.now() - o0.t < 30 * 60 * 1000;
       if (!live0) return `<button type="button" class="dc-btn" id="${finishId}">${primaryLabel}</button>`;
-      return `<div class="wl-done-split"><button type="button" class="dc-btn" id="${finishId}">${primaryLabel}</button><button type="button" class="dc-btn wl-ad-btn" data-ad-finish="${mode}"><span>${isSupporter() ? "Double coins · Free" : "Watch ad to double"}</span><small>+${o0.coins} bonus coins</small></button></div>`;
+      return adFinishActionsHtml(mode, finishId, primaryLabel, o0.coins);
     }
     const cfg = AD_BAR_MODES[mode], o = adOffers[mode];
     const live = o && cfg && adSan(cfg.key()) === adSan(o.key) && Date.now() - o.t < 30 * 60 * 1000;
     if (!live) return `<button type="button" class="dc-btn" id="${finishId}">Finish</button>`;
-    const adLabel = isSupporter() ? (["daily", "monthly", "practice"].includes(mode) ? "Double coins · Free" : "Double coins &amp; finish · Free") : ["daily", "monthly", "practice"].includes(mode) ? "Watch ad to double" : "Watch ad: double coins &amp; finish";
-    return `<div class="wl-done-split"><button type="button" class="dc-btn" id="${finishId}">Finish &amp; collect coins</button><button type="button" class="dc-btn wl-ad-btn" data-ad-finish="${mode}"><span>${adLabel}</span><small>+${o.coins} bonus coins</small></button></div>`;
+    return adFinishActionsHtml(mode, finishId, "Finish", o.coins);
+  }
+  function adFinishActionsHtml(mode, finishId, label, bonus) {
+    const supporter = isSupporter();
+    return `<p class="ad-bonus-note">${supporter ? "Free for supporters" : "Optional ad"} · +${bonus} bonus coins</p>
+      <div class="wl-done-split"><button type="button" class="dc-btn" id="${finishId}">${label}</button><button type="button" class="dc-btn wl-ad-btn" data-ad-finish="${mode}"><span>${supporter ? "Double coins" : "Watch ad"}</span></button></div>`;
   }
   const adBarSlot = (mode, finishId, primaryLabel) => `<div class="pin-bottom" id="ad-done-bar" data-mode="${mode}" data-finish="${finishId}"${primaryLabel ? ` data-primary="${primaryLabel}"` : ""}>${adBarHtml(mode, finishId, primaryLabel)}</div>`;
   function adBarRefresh(mode) {
@@ -14610,7 +14615,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       dailyStop();
       const i = daily.guesses.length, q = daily.questions[i];
       const u = OBJECT_BY_ID.get(q.unitId), t = OBJECT_BY_ID.get(q.targetId);
-      el.innerHTML = `<div class="pin-top"><h2 class="dc-title">${roundTitle} ${i + 1} of 3</h2>${scoredRoundDots(dailyAccuracies(), i)}</div>
+      el.innerHTML = `<div class="pin-top dq-question-top"><h2 class="dc-title">${roundTitle} ${i + 1} of 3</h2>${scoredRoundDots(dailyAccuracies(), i)}</div>
         <div class="dq-board" id="dq-board"></div>
         <div class="dc-pics"><div class="dc-pic"><img src="${u.image}" alt="" draggable="false"><span>${escapeHtml(u.name)}</span></div><div class="dc-pic"><img src="${t.image}" alt="" draggable="false"><span>${escapeHtml(t.name)}</span></div></div>
         <div class="dc-padrow dq-padrow"><div class="dq-pad"><div class="dc-display" id="dc-display">${daily.input || "0"}</div>${kpKeysHtml()}</div><div class="dq-mascot" aria-hidden="true">${mascotMarkup('rooster','idle',{key:daily?.date+':'+daily?.guesses?.length})}</div></div>
@@ -15053,7 +15058,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="rf-offer-dots" aria-hidden="true">${dots}</div>
         <div class="rf-offer-note"><b>Third miss in ten.</b> The glowing dot is the one that gets forgiven. Once per run.</div>
       </div>
-      <div class="pin-bottom"><div class="wl-done-split"><button type="button" class="dc-btn" data-act="finish">See my score</button><button type="button" class="dc-btn wl-ad-btn" data-act="continue"><span>${isSupporter() ? "Keep going · Free" : "Watch ad: keep going"}</span><small>forgives that miss, once per run</small></button></div></div>`;
+      <div class="pin-bottom"><div class="wl-done-split"><button type="button" class="dc-btn" data-act="finish">See my score</button><button type="button" class="dc-btn wl-ad-btn" data-act="continue"><span>${isSupporter() ? "Keep going free" : "Watch ad"}</span></button></div></div>`;
   }
   // The coins tick up one at a time with a rising ding. Runs once per run over.
   let rfCoinTimer = 0;
@@ -15222,12 +15227,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return `<button type="button" class="sh-card sh-banner" id="${id}"><img class="sh-bimg" src="${banner}" alt="" draggable="false">${mm ? `<img class="sh-bic sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style}">` : `<img class="sh-bic" src="${img}" alt="" draggable="false">`}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span>${players}</button>`;
     };
     partyContentEl.innerHTML = `<div class="setup-header solo-mode-header"><h2 class="dc-title polish-banner party-mode-heading">Party Mode</h2></div>
-      ${card("pm-classic", "icons/shop-host-crown.webp", "Classic Party", "Everyone for themselves &mdash; closest guess wins the round", "classic", "icons/banner-blank-orange.webp")}
-      ${card("pm-teamvteam", "items/soccer-ball.webp", "Team vs Team", "2v2 &mdash; round points go to your whole team", "teamvteam", "icons/banner-blank-green.webp")}
-      ${card("pm-teamworlds", "icons/mode-team-worlds.webp", "Team Worlds", "Your guesses, averaged together", "teamworlds", "icons/banner-blank-blue.webp")}${HL_PREVIEW ? card("pm-hlsurvival", "icons/mode-high-low.webp", "High/Low Survival", "One of you picks a ceiling, one a floor &mdash; stay in sync to survive", "hlsurvival", "icons/banner-blank-red.webp") : ""}
-      ${card("pm-highstakes", "items/poker-chip.webp", "High Stakes", "Bet your chips on the real answer &mdash; bluff, raise, outlast", "highstakes", "icons/banner-blank-purple.webp")}`;
-    partyContentEl.insertAdjacentHTML('beforeend',card('pm-bluff','icons/reactions/giggle.webp','Bluff the Room','One claim. Tell the truth or fool your friends.','bluff',"icons/banner-blank-pink.webp"));
-    partyContentEl.insertAdjacentHTML('beforeend',card('pm-mayhem','icons/mayhem/chameleon.webp','Maker Mayhem','Pick the objects. Spin the wheel. Unleash the mayhem!','mayhem',"icons/banner-blank-teal.webp"));
+      ${card("pm-classic", "icons/shop-host-crown.webp", "Classic Party", "Closest guess wins the round", "classic", "icons/banner-blank-orange.webp")}
+      ${card("pm-teamvteam", "items/soccer-ball.webp", "Team vs Team", "Guess closest to score for your team", "teamvteam", "icons/banner-blank-green.webp")}
+      ${card("pm-teamworlds", "icons/mode-team-worlds.webp", "Team Worlds", "Average your guesses to earn stars", "teamworlds", "icons/banner-blank-blue.webp")}${HL_PREVIEW ? card("pm-hlsurvival", "icons/mode-high-low.webp", "High/Low Survival", "Survive by guessing high and low", "hlsurvival", "icons/banner-blank-red.webp") : ""}
+      ${card("pm-highstakes", "items/poker-chip.webp", "High Stakes", "Bet chips on the real answer", "highstakes", "icons/banner-blank-purple.webp")}`;
+    partyContentEl.insertAdjacentHTML('beforeend',card('pm-bluff','icons/reactions/giggle.webp','Bluff the Room','Make a claim and fool your friends','bluff',"icons/banner-blank-pink.webp"));
+    partyContentEl.insertAdjacentHTML('beforeend',card('pm-mayhem','icons/mayhem/chameleon.webp','Maker Mayhem','Pick the objects and spin the wheel','mayhem',"icons/banner-blank-teal.webp"));
     applyMenuBanner(partyContentEl.querySelector(".party-mode-heading"), "party");
   }
   // Opening a mode's info page from its own settings page (Back) must not toggle the overlay shut, which is what openOverlay does
@@ -17276,7 +17281,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (mo.phase === "question") {
       monthlyStop();
       const i = mo.guesses.length, q = mo.questions[i], u = OBJECT_BY_ID.get(q.unitId), t = OBJECT_BY_ID.get(q.targetId);
-      el.innerHTML = `<div class="pin-top"><h2 class="dc-title">Question ${i + 1} of ${mo.questions.length}</h2>${scoredRoundDots(monthlyAccs(), i)}</div>
+      el.innerHTML = `<div class="pin-top dq-question-top"><h2 class="dc-title">Question ${i + 1} of ${mo.questions.length}</h2>${scoredRoundDots(monthlyAccs(), i)}</div>
         <div class="dq-board" id="dq-board"></div>
         <div class="dc-pics"><div class="dc-pic"><img src="${u.image}" alt="" draggable="false"><span>${escapeHtml(u.name)}</span></div><div class="dc-pic"><img src="${t.image}" alt="" draggable="false"><span>${escapeHtml(t.name)}</span></div></div>
         <div class="dc-padrow dq-padrow"><div class="dq-pad"><div class="dc-display" id="mo-display">${mo.input || "0"}</div>${kpKeysHtml()}</div><div class="dq-mascot" aria-hidden="true">${mascotMarkup('monthlyrefined','idle',{key:mo?.key+':'+mo?.level+':'+mo?.guesses?.length})}</div></div>
@@ -18765,7 +18770,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const shownBest=Math.max(scoped.bestAccuracy||0,dmRows?Math.max(0,...dmRows.map(r=>r.s||0)):0);
     const shownSpot=Math.max(statsMode==='all'?st.spotOns||0:scoped.spotOns||0,histSpot);
     const shownPerfect=Math.max(statsMode==='all'?st.perfects||0:scoped.perfects||0,histPerfect,dmRows?dmRows.filter(r=>r.p).length:0);
-    if(statsMode!=='badges')html+=`<div class="cosm-tabs stats-views" role="group" aria-label="Stats view">${[['all','All'],...Object.entries(MODE_NAMES)].map(([id,name])=>`<button type="button" class="cosm-tab-btn${statsMode===id?' active':''}" data-stats-view="${id}" aria-label="${name}" title="${name}" aria-pressed="${statsMode===id}">${({hlsurvival:"High/Low"})[id]||name}</button>`).join('')}</div>`;
+    if(statsMode!=='badges')html+=`<div class="stats-views" role="group" aria-label="Stats view">
+      <button type="button" class="cosm-tab-btn${statsMode==='all'?' active':''}" data-stats-view="all" aria-pressed="${statsMode==='all'}">All</button>
+      <select id="stats-mode-picker" aria-label="Filter stats by game mode">
+        <option value="" disabled ${statsMode==='all'?'selected':''}>Choose a mode</option>
+        ${Object.entries(MODE_NAMES).map(([id,name])=>`<option value="${id}" ${statsMode===id?'selected':''}>${escapeHtml(name)}</option>`).join('')}
+      </select>
+    </div>`;
     if(statsMode==='badges'){el.innerHTML=badgesTabHtml(lv);badgesMarkSeen();return;}
     html+=`<div class="cs-tiles stats-hero">${wbView?wbHeroTiles():roomMode?statTile(wins,'Games won')+statTile(games,'Games finished')+statTile(games?Math.round(wins/games*100)+'%':'—','Win rate'):statTile(shownAttempts,'Attempts finished')+statTile(shownRounds,'Rounds completed')+statTile(shownBest?formatAccuracy(shownBest)+'%':'—','Best accuracy')}${wbView?'':bluffView?statTile(scoped.judged?Math.round((scoped.correctVotes||0)/scoped.judged*100)+'%':'—','Vote accuracy'):hsView?statTile((myProfile.modeStats?.highstakes?.podiums)||0,'Podium finishes'):statTile(average===null?'—':formatAccuracy(average)+'%','Average accuracy')}</div>`;
     if(hsView){const h=myProfile.hsStats||{};html+=`<p class="cs-note">Finished High Stakes games. The biggest stack of coins wins; ties share the win.</p><h3 class="cs-h">High Stakes</h3><div class="cozy-panel cs-tiles">${statTile(h.roundsWon||0,'Rounds won')}${statTile(h.roundsPlayed?Math.round((h.roundsWon||0)/h.roundsPlayed*100)+'%':'—','Round win rate')}${statTile(h.biggestWin||0,'Biggest single win')}${statTile(h.peakStack||0,'Highest stack')}${statTile(h.bluffs||0,'Bluffs that worked')}${statTile(h.knockedOut||0,'Times knocked out')}${statTile(h.ghostCoins||0,'Ghost bounty coins')}</div>`;}
@@ -18843,6 +18854,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const histBtn=e.target.closest('[data-stats-history]');
     if(histBtn){statsHistoryMode=histBtn.dataset.statsHistory;renderCareerStats();return;}
     const button=e.target.closest('[data-stats-view]');if(!button)return;statsMode=button.dataset.statsView;renderCareerStats();document.querySelector(`[data-stats-view="${statsMode}"]`)?.focus({preventScroll:true});
+  });
+  document.getElementById('career-content').addEventListener('change',e=>{
+    if(e.target.id!=='stats-mode-picker'||!Object.hasOwn(MODE_NAMES,e.target.value))return;
+    statsMode=e.target.value;
+    renderCareerStats();
+    document.getElementById('stats-mode-picker')?.focus({preventScroll:true});
   });
   // Per-award art lives in icons/ach/<id>.png; the trophy stays until a file exists.
   document.getElementById("achievements-content").addEventListener("load", (e) => {
@@ -22047,6 +22064,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     scrollScreenToTop(joinScreen);
   }
   homeJoinBtn.addEventListener("click", () => activateButton(homeJoinBtn, showJoinScreen));
+  document.getElementById("join-online-link").addEventListener("click", (e) => {
+    activateButton(e.currentTarget, () => {
+      openClassicInfo();
+      overlayReturnScreen = joinScreen;
+      syncOverlayReturnFlag();
+    });
+  });
   // Back on the home screen = the game is over: the next game starts from your default avatar again, even where there is no avatar screen.
   new MutationObserver(() => { if (homeScreen.classList.contains("active")) { gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } if (homeScreen.classList.contains("active") && currentAvatar !== defaultAvatarId()) { currentAvatar = defaultAvatarId(); renderSettingsAvatarGrid(); } }).observe(homeScreen, { attributes: true, attributeFilter: ["class"] });
   joinBackBtn.addEventListener("click", () => {
@@ -24347,6 +24371,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "inflatable-lawn-snowman": "Lawn snowman", "stand-up-electric-scooter": "Electric scooter",
     "christmas-lights": "Christmas lights", "portable-cassette-player": "Cassette player",
     "video-rental-card": "Video rental card", "earbuds-case": "Earbuds case",
+    "mashed-potatoes": "Mashed potatoes", "floor-jukebox": "Jukebox",
+    "sparkling-lemonade": "Sparkling lemonade", "chocolate-box": "Chocolate box",
+    "heart": "Heart lollipop", "leaning-tower-of-pisa": "Tower of Pisa",
+    "cymbal-monkey": "Cymbal monkey", "olympic-pool": "Olympic pool",
+    "barbecue-tongs": "Barbecue tongs", "winter-gloves": "Winter gloves",
+    "pirate-treasure-chest": "Treasure chest", "quarter-gumball-machine": "Gumball machine",
+    "paper-towel-roll": "Paper towel roll", "sweet-potato-casserole": "Sweet potato dish",
+    "three-ring-binder": "Three-ring binder", "transforming-robot-toy": "Robot toy",
+    "combo-video-player": "VHS / DVD player", "wall-payphone": "Wall payphone",
   };
   function renderQuestionPreview(q) {
     const pair = questionObjects(q);

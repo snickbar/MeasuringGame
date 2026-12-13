@@ -7,6 +7,7 @@ import { ORIENT } from "./orient-data.js";
 import { ENTRY_KINDS, entryKindFor } from "./entry-styles.mjs";
 import { RECENCY } from "./object-recency.js";
 import { LATEST_OBJECT_ART } from "./latest-object-art.mjs";
+import { measureArtGuide, measureSentence, drawMeasurementArrow } from "./measure-popup.mjs";
 
 const KEY = "object-picker-drafts-v1";
 const DEFAULT = { rot: 0, flip: false, leanL: "ccw", leanR: "cw", mirR: false };
@@ -98,11 +99,39 @@ export function buildObjectPicker({ loadAnim, objects }) {
   [...(latest.size ? ["latest"] : []), "review", "all", "new", "changed", "unsent"].forEach((v) => { const o = el("option", "", v); o.value = v; filterSel.appendChild(o); });
 
   // ---- preview and controls ----
-  const thumbBox = el("div"); thumbBox.style.cssText = "display:flex;gap:10px;align-items:flex-end;justify-content:center;background:#fff8ec;border-radius:10px;padding:10px;min-height:120px";
-  const thumbBefore = el("img"), thumbAfter = el("img");
-  [thumbBefore, thumbAfter].forEach((i) => { i.style.cssText = "max-width:42%;max-height:140px;object-fit:contain"; i.alt = ""; i.draggable = false; });
-  const cap = (img, text) => { const f = el("div"); f.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0"; f.append(img, el("span", "dbg-note", text)); return f; };
-  thumbBox.append(cap(thumbBefore, "As drawn (art file)"), cap(thumbAfter, "As it stands in the game"));
+  const thumbBox = el("div");
+  thumbBox.style.cssText = "display:flex;gap:10px;justify-content:center;background:#fff8ec;border-radius:10px;padding:10px";
+  function thumb(text) {
+    const card = el("div");
+    card.style.cssText = "flex:1;min-width:0;max-width:178px;text-align:center";
+    const stage = el("div");
+    stage.style.cssText = "position:relative;aspect-ratio:1";
+    const img = el("img");
+    img.style.cssText = "position:absolute;display:block;inset:9%;width:82%;height:82%;object-fit:contain";
+    img.alt = ""; img.draggable = false;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("picker-measuring-arrow");
+    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    stage.append(img, svg);
+    card.append(stage, el("span", "dbg-note", text));
+    thumbBox.append(card);
+    return { img, svg };
+  }
+  const originalThumb = thumb("As drawn");
+  const turnedThumb = thumb("With your settings");
+  const measurementNote = el("p", "dbg-note");
+  let arrowRevision = 0;
+  function renderThumb(thumb, object, pose, revision) {
+    thumb.img.src = object.image;
+    thumb.img.style.transform = `${pose.mirrored ? "scaleX(-1) " : ""}rotate(${pose.rotation}deg)`;
+    thumb.svg.textContent = "";
+    void measureArtGuide(object, pose).then(guide => {
+      if (revision !== arrowRevision) return;
+      drawMeasurementArrow(thumb.svg, guide);
+    });
+  }
 
   const rotRow = el("div", "dbg-row"), rotBtns = ROTS.map((r) => { const b = btn(r + "°", () => set((s) => { s.rot = r; })); rotRow.appendChild(b); return [r, b]; });
   const flipBtn = btn("Flip", () => set((s) => { s.flip = !s.flip; }));
@@ -145,8 +174,10 @@ export function buildObjectPicker({ loadAnim, objects }) {
     const s = orientNow(cur), m = motionNow(cur);
     reviewNote.textContent = SAVED_ORIENTATION_REVIEW.get(o.id) ||
       (priorityReviewOrder.has(o.id) ? "Vertical guide. Watch whether this object turns as both the small and big object." : "Uses the default pose. Check how it enters and stacks in both roles.");
-    thumbBefore.src = o.image; thumbAfter.src = o.image;
-    thumbAfter.style.transform = `${s.flip ? "scaleX(-1) " : ""}rotate(${s.rot}deg)`;
+    const revision = ++arrowRevision;
+    renderThumb(originalThumb, o, { rotation: 0, mirrored: false }, revision);
+    renderThumb(turnedThumb, o, { rotation: s.rot, mirrored: s.flip }, revision);
+    measurementNote.textContent = measureSentence(o).text;
     rotBtns.forEach(([r, b]) => b.classList.toggle("dbg-on", s.rot === r));
     flipBtn.classList.toggle("dbg-on", !!s.flip); mirBtn.classList.toggle("dbg-on", !!s.mirR);
     leanL.value = s.leanL; leanR.value = s.leanR; entry.value = m;
@@ -261,7 +292,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
     search, field("Show", filterSel), field("Object", select), summary, reviewNote,
     row(btn("◀ Prev", () => step(-1)), btn("Next ▶", () => step(1))),
     row(btn("Next unset ▶▶", nextUnset)),
-    thumbBox,
+    thumbBox, measurementNote,
     field("Turn the picture", rotRow), row(flipBtn, mirBtn),
     field("Small: swings up", leanL), field("Big: swings up", leanR),
     field("How it enters", entry), leanNote, row(btn("▶ Watch it enter", test)),

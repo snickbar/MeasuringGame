@@ -126,6 +126,20 @@ body:has(.screen.active[data-play-layout=solo]),body:has(#hs-screen.active[data-
 [data-play-layout=solo] .play-status .dc-dots i{width:18px;height:18px}
 [data-play-layout=solo] .play-status .sv-hud{margin:2px 0}
 [data-play-layout=solo] .play-status .sv-heart{width:27px}
+:is(#daily-content,#monthly-content):has(>.dq-question-top) .play-middle{display:flex;flex-direction:column}
+:is(#daily-content,#monthly-content):has(>.dq-question-top) .play-middle>*{flex:none}
+:is(#daily-content,#monthly-content):has(>.dq-question-top) .dq-padrow{margin-top:auto;padding-top:8px;padding-bottom:12px}
+@media(max-height:700px){
+  :is(#daily-content,#monthly-content):has(>.dq-question-top) .dq-padrow{padding-block:4px}
+  :is(#daily-content,#monthly-content):has(>.dq-question-top) .dc-pic img{height:74px}
+  #monthly-content:has(>.dq-question-top) .dq-board>.question-prompt[data-scene]{min-height:136px}
+}
+@media(min-height:800px){
+  :is(#daily-content,#monthly-content):has(>.dq-question-top) .dc-pic{max-width:170px}
+  :is(#daily-content,#monthly-content):has(>.dq-question-top) .dc-pic img{height:clamp(112px,17dvh,154px)}
+  :is(#daily-content,#monthly-content):has(>.dq-question-top) .dq-mascot{max-width:150px}
+  :is(#daily-content,#monthly-content):has(>.dq-question-top) .dc-pics{margin-top:12px}
+}
 /* Preserve the decorated board + right player column in Quick/Classic/Teams. */
 #hud.active[data-play-layout=party]{top:var(--play-top,102px);bottom:var(--play-bottom,58px);padding:5px 12px 0;box-sizing:border-box}
 #hud[data-play-layout=party] .game-body{gap:12px}
@@ -404,6 +418,14 @@ body:has(#final-screen.active) #bottom-toolbar #reaction-strip::before{content:"
    This space belongs to the board, above the object cards and fixed keypad. */
 #hud #question-view.tw-mode.active:not(.q-waiting){grid-template-rows:auto minmax(clamp(108px,18vh,168px),1fr) minmax(auto,.7fr) auto auto auto auto auto}
 @media(max-height:740px){#hud #question-view.tw-mode.active:not(.q-waiting){grid-template-rows:auto minmax(100px,1fr) minmax(auto,.7fr) auto auto auto auto auto}}
+@media (min-height:620px) and (max-height:700px){
+  #hud[data-play-layout=teamworlds] #question-view.tw-mode.active:not(.q-waiting){grid-template-rows:auto minmax(96px,1fr) auto auto auto auto auto auto}
+  #hud[data-play-layout=teamworlds] #tw-question-progress .wl-sky .wl-progress-scale{margin-top:18px}
+  #hud[data-play-layout=teamworlds] #tw-question-progress .wl-rocket{top:-16px}
+  #hud[data-play-layout=teamworlds] #tw-question-progress .wl-rocket img{width:26px;height:26px;top:-13px;left:-13px}
+  #hud[data-play-layout=teamworlds] #tw-question-progress .wl-rocket::after{top:8px;height:7px}
+  #hud[data-play-layout=teamworlds] #question-view.tw-mode:not(.q-waiting) #numpad :is(.num-btn,#backspace-btn){height:34px;min-height:34px}
+}
 #hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt{align-self:stretch;min-height:0;margin:4px 0;padding:0}
 #hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt>.question-prompt{height:100%;min-height:0;box-sizing:border-box}
 #hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt>.question-prompt:not([data-scene]){padding-block:16px 20px}

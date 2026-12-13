@@ -22,7 +22,7 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  await evaluate("window.choose=(label,value)=>{const s=document.querySelector('select[aria-label=\"'+label+'\"]');s.value=value;s.dispatchEvent(new Event('change',{bubbles:true}))};true");
  await evaluate("choose('Show','review')");
  const reviewIds=await evaluate("[...document.querySelector('select[aria-label=Object]').options].map(o=>o.value)");
- assert.deepEqual(reviewIds.slice(0,3),['black-widow-spider','calico-munchkin-cat','human-heart']);
+ assert(!reviewIds.includes('black-widow-spider'),'An applied pose clears an unset object from the review filter');
  assert(reviewIds.includes('tanning-booth')&&reviewIds.includes('chicken-nugget')&&!reviewIds.includes('convenient-receipt'));
  assert.equal(reviewIds.length,objects.filter(o=>!savedOrientations[o.id]||['tanning-booth','scooter','stand-up-electric-scooter','chicken-nugget'].includes(o.id)).length);
  await evaluate("choose('Object','tanning-booth')");
@@ -31,6 +31,14 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').options.length"),0);
  await evaluate("{const input=document.querySelector('input[type=search]');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}true");
  await evaluate("choose('Show','all')");assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').options.length"),objects.length);
+ await evaluate("choose('Object','calico-munchkin-cat')");
+ const arrowAxes=()=>evaluate("[...document.querySelectorAll('.picker-measuring-arrow')].map(e=>e.firstChild?e.dataset.axis:null)");
+ await new Promise(r=>setTimeout(r,250));
+ assert.deepEqual(await arrowAxes(),['vertical','vertical']);
+ await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='90°').click()");
+ for(let i=0;i<100&&(await arrowAxes())[1]!=='horizontal';i++)await new Promise(r=>setTimeout(r,25));
+ assert.deepEqual(await arrowAxes(),['vertical','horizontal'],'Only the edited guide follows the 90 degree turn');
+ await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Reset this object').click()");
  assert.deepEqual(await evaluate("[...document.querySelector('select[aria-label=Object]').options].slice(0,"+ids.length+").map(o=>o.value)"),ids);
  await evaluate("choose('Show','all');{const s=document.querySelector('input[type=search]');s.value='Lucy';s.dispatchEvent(new Event('input',{bubbles:true}));}true");
  assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').options.length"),1);

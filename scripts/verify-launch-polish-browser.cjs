@@ -75,8 +75,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,screenshot})=>{
  let ready=false;for(let i=0;i<300;i++){if(await evaluate('!!window.__launch&&!!window.__polish.profile()?.stats?.gamesPlayed')){ready=true;break}await wait(20)}assert(ready,'app bootstrap');
  await evaluate('window.__launch.stats()');await wait(300);
- const stats=await evaluate(`(()=>{const buttons=[...document.querySelectorAll('.stats-views button')];return buttons.map(b=>({border:getComputedStyle(b).borderImageSource,height:b.getBoundingClientRect().height,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right,labelFits:b.scrollWidth<=b.clientWidth+1,pressed:b.getAttribute('aria-pressed')}))})()`);
- assert(stats.length>=12);assert(stats.every(b=>b.height>=44&&b.left>=0&&b.right<=width&&b.labelFits),'readable Stats filters fit (nine-slice button art, so it never stretches)');assert.equal(stats.filter(b=>b.pressed==='true').length,1);
+ const stats=await evaluate(`[...document.querySelectorAll('.stats-views button,.stats-views select')].map(b=>({height:b.getBoundingClientRect().height,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right}))`);
+ assert.equal(stats.length,2);assert(stats.every(b=>b.height>=44&&b.left>=0&&b.right<=width),'Both Stats controls fit');
+ assert(await evaluate(`document.querySelector('#stats-mode-picker').options.length>=12&&document.querySelector('[data-stats-view="all"]').getAttribute('aria-pressed')==='true'`));
  await evaluate("document.getElementById('ach-toast')?.remove()");await screenshot('stats-'+width+'.png');
  await evaluate('window.__launch.objects()');await wait(100);
  const collection=await evaluate(`({mysteries:document.querySelectorAll('.items-row.locked[aria-label="Undiscovered object"]').length,old:[...document.querySelectorAll('#items-content .items-row.locked .items-name')].some(n=>n.textContent.trim()==='????'),overflow:document.documentElement.scrollWidth>innerWidth})`);

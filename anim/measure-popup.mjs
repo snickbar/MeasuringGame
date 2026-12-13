@@ -8,8 +8,8 @@ const CSS = `
 #measure-popup .mp-dim{position:absolute;inset:0;background:rgba(20,30,50,.45);pointer-events:none}
 #measure-popup .mp-card{position:relative;background:#fffaf0;border:3px solid #6b4a2a;border-radius:18px;box-shadow:0 8px 0 rgba(0,0,0,.25);padding:14px 16px 16px;width:min(88vw,340px);text-align:center;animation:popIn 260ms ease}
 #measure-popup .mp-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
-#measure-popup .mp-tab{flex:1;max-width:150px;margin:0;padding:6px 8px;border-radius:12px;border:2px solid #d9c3a3;background:#fff3d6;color:#6b4a2a;font:700 14px 'Fredoka',sans-serif;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
-#measure-popup .mp-tab.on{background:#ffe3b4;border-color:#d99a3c}
+#measure-popup .mp-tab{flex:1;min-width:0;max-width:150px;min-height:44px;margin:0;padding:5px 7px;border-radius:12px;border:2px solid #dcc8a7;background:#fffaf0;color:#624c39;font:700 14px/1.1 'Fredoka',sans-serif;text-transform:capitalize;overflow-wrap:anywhere;touch-action:manipulation}
+#measure-popup .mp-tab.on{background:#fff0cf;border-color:#a97837;color:#402619;box-shadow:inset 0 -3px 0 #cfa56a}
 #measure-popup .mp-type{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:#ffe3b4;border:2px solid #d99a3c;color:#6b4a2a;font:700 12px 'Fredoka',sans-serif;letter-spacing:1px;text-transform:uppercase}
 #measure-popup .mp-stage{position:relative;width:${S + 34}px;height:${S + 30}px;margin:0 auto}
 #measure-popup .mp-pic{position:absolute;left:0;top:0;width:${S}px;height:${S}px}
@@ -25,7 +25,8 @@ const CSS = `
 #measure-popup .mp-chip{font:700 13px 'Fredoka',sans-serif;padding:3px 10px;border-radius:999px;border:2px solid}
 #measure-popup .mp-chip.yes{background:#e3f6dc;border-color:#58a83c;color:#2d6a1a}
 #measure-popup .mp-chip.no{background:#fde2de;border-color:#d4574a;color:#8c2518}
-#measure-popup .mp-ok{margin:12px auto 0;display:block;padding:8px 26px;border-radius:14px;border:0;background:#4caf50;box-shadow:0 4px 0 #2e7d32;color:#fff;font:700 17px 'Fredoka',sans-serif;touch-action:manipulation}
+#measure-popup .mp-ok{margin:12px auto 0;display:block;min-height:44px;padding:8px 26px;border-radius:14px;border:0;background:#247047;box-shadow:0 4px 0 #144f32;color:#fff;font:700 17px 'Fredoka',sans-serif;touch-action:manipulation}
+#measure-popup :is(.mp-ok,.mp-tab):focus-visible{outline:2px solid #17365d;outline-offset:2px}
 #measure-popup .mp-ok:active,#measure-popup .mp-tab:active{filter:brightness(1.15)}
 @media (prefers-reduced-motion:reduce){#measure-popup .dl{animation:none}#measure-popup .hd{animation:none;stroke-dashoffset:0}}
 `;
@@ -52,6 +53,37 @@ async function measureArt(object, pose) {
     ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih); ctx.restore(); out.posed = alphaBox(ctx);
   } catch { /* unreadable canvas: arrows span the whole picture */ }
   boundsCache.set(key, out); return out;
+}
+// Shared by Measuring and the picker. Keep the measured portion attached to the
+// art while the picker tries a different turn or flip.
+export async function measureArtGuide(object, pose) {
+  const standing = objectEntrancePose(object.id, false);
+  const { orig, posed } = await measureArt(object, pose);
+  const axis = measurementGuideAxis(object, { width: orig.r - orig.l, height: orig.b - orig.t });
+  const vertical = (axis === "vertical") !== (Math.abs(pose.rotation) % 180 === 90);
+  let [left, top, right, bottom] = REGIONS[object.id] || [0, 0, 1, 1];
+  const turns = ((pose.rotation - standing.rotation) % 360 + 360) % 360;
+  if (standing.mirrored) [left, right] = [1 - right, 1 - left];
+  if (turns === 90) [left, top, right, bottom] = [1 - bottom, left, 1 - top, right];
+  if (turns === 180) [left, top, right, bottom] = [1 - right, 1 - bottom, 1 - left, 1 - top];
+  if (turns === 270) [left, top, right, bottom] = [top, 1 - right, bottom, 1 - left];
+  if (pose.mirrored) [left, right] = [1 - right, 1 - left];
+  const width = posed.r - posed.l, height = posed.b - posed.t;
+  return { vertical, region: {
+    l: posed.l + width * left, t: posed.t + height * top,
+    r: posed.l + width * right, b: posed.t + height * bottom,
+  } };
+}
+export function drawMeasurementArrow(svg, { vertical, region }, inset = 9) {
+  const size = 100 - inset * 2;
+  const x = inset + size * region.l, right = inset + size * region.r;
+  const y = inset + size * region.t, bottom = inset + size * region.b;
+  const line = vertical ? `M${right + 5} ${y}V${bottom}` : `M${x} ${bottom + 5}H${right}`;
+  const heads = vertical
+    ? `M${right + 2} ${y + 4}l3 -4 3 4M${right + 2} ${bottom - 4}l3 4 3 -4`
+    : `M${x + 4} ${bottom + 2}l-4 3 4 3M${right - 4} ${bottom + 2}l4 3 -4 3`;
+  svg.dataset.axis = vertical ? "vertical" : "horizontal";
+  svg.innerHTML = `<g fill="none" stroke="#a62f1d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${line}" stroke-dasharray="3 2"/><path d="${heads}"/></g>`;
 }
 function arrowHtml(vertical, r) {
   const L = r.l * S, T = r.t * S, W = (r.r - r.l) * S, H = (r.b - r.t) * S;
@@ -97,14 +129,8 @@ export function openMeasurePopup({ ids, startId, getObject, onClose, sound, brig
     ov.querySelector(".mp-chips").innerHTML = chips.map((c) => { const no = /^[✗✕✘×]/.test(c); return `<span class="mp-chip ${no ? "no" : "yes"}">${esc(c)}</span>`; }).join("");
     stage.querySelectorAll(".mp-arrow").forEach((a) => a.remove());
     pic.innerHTML = `<img alt="" draggable="false" src="${esc(o.image)}" style="${pose.mirrored || pose.rotation ? `transform:${pose.mirrored ? "scaleX(-1) " : ""}${pose.rotation ? `rotate(${pose.rotation}deg)` : ""}` : ""}">`;
-    const art = await measureArt(o, pose); if (my !== token || closed) return;
-    const quarter = Math.abs(pose.rotation) % 180 === 90;
-    const ow = art.orig.r - art.orig.l, oh = art.orig.b - art.orig.t;
-    const axis = measurementGuideAxis(o, { width: ow, height: oh });
-    const vertical = (axis === "vertical") !== quarter;
-    const reg = REGIONS[o.id] || [0, 0, 1, 1], p = art.posed, pw = p.r - p.l, ph = p.b - p.t;
-    const r = { l: p.l + pw * reg[0], t: p.t + ph * reg[1], r: p.l + pw * reg[2], b: p.t + ph * reg[3] };
-    stage.insertAdjacentHTML("beforeend", arrowHtml(vertical, r));
+    const guide = await measureArtGuide(o, pose); if (my !== token || closed) return;
+    stage.insertAdjacentHTML("beforeend", arrowHtml(guide.vertical, guide.region));
   }
   objs.forEach((o, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "mp-tab"; b.textContent = o.name; b.addEventListener("pointerdown", (e) => { e.stopPropagation(); }); b.addEventListener("click", (e) => { e.stopPropagation(); show(i); }); tabs.append(b); });
   const close = () => { if (closed) return; closed = true; ov.remove(); onClose?.(); };

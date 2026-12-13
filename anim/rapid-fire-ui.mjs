@@ -106,7 +106,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     // Order Up: the three objects are the tappable boxes (the game's own object card, so the measuring arrow shows).
     ans.innerHTML = q.type === 'orderup'
       ? q.objects.map((o, i) => `<button type="button" class="wb-card rf-a rf-oa" data-i="${i}"><img src="${esc(o.image)}" alt="" draggable="false"><span class="wb-n">${esc(o.name)}</span></button>`).join('')
-      : q.answers.map((a, i) => `<button type="button" class="rf-a" data-i="${i}">${esc(a.label)}</button>`).join('');
+      : q.answers.map((a, i) => `<button type="button" class="rf-a${/^\d[\d.,\s–-]{0,9}$/.test(a.label)?' rf-number':''}" data-i="${i}">${esc(a.label)}</button>`).join('');
     total = rfSeconds(run.round) * 1000; deadline = now() + total; lastTick = 0;
     rabbit.idle();
     setClock(total);
@@ -118,7 +118,9 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     root.querySelector('.rf-fill')?.style.setProperty('--f', f.toFixed(3));
     const sec = root.querySelector('.rf-sec');
     if (sec && sec.textContent !== String(s)) sec.textContent = String(s);
-    root.querySelector('.rf-play')?.classList.toggle('rf-low', s <= 3);
+    const play = root.querySelector('.rf-play');
+    play?.classList.toggle('rf-urgent', s <= 5);
+    play?.classList.toggle('rf-low', s <= 3);
     if (rabbit && phase === 'question') rabbit.follow(s);
   }
 
