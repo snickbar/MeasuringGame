@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
+import {antIdleBeat,ANT_FLUTTER} from '../anim/ant-flag-idle.mjs';
 import {ROBOT_REACTIONS,robotAction} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
@@ -34,7 +35,9 @@ assert.equal(antFrame(2,'win',100,false,'','podium'),32);
 assert.equal(antFrame(2,'win',410,false,'','podium'),33);
 assert.equal(antFrame(2,'win',ANT_MARCH_MS+575,false,'','podium'),2);
 assert(!Array.from({length:50},(_,i)=>antFrame(2,'win',i*40,false,'','near')).includes(2),'Runner-up gets a grounded nod and flag raise');
-assert.equal(mascotFrame('ant','idle',1510),31,'Drawn waiting blink');
+assert.equal(mascotFrame('ant','idle',1400),31,'Local eyelid blink');
+assert.equal(mascotFrame('ant','idle',2450),ANT_FLUTTER,'Idle flutter only moves the flag cloth');
+assert.notEqual(antIdleBeat(2500).flutter,antIdleBeat(2800).flutter,'Flutter eases and changes direction');
 assert.equal(mascotFrame('ant','idle',2450,'',true),0);
 for(const [id,selected]of [['cats',3],['dogs',3],['rooster',4]]){
  let apex=0;for(let t=0;t<3000;t+=10)if(familiarActionFrame(id,MASCOT_POSES[id],selected,'win',t)===selected)apex+=10;

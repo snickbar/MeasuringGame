@@ -6,9 +6,32 @@ import {createQuickRobot} from '/anim/quick-robot.mjs';
 let reduce=false;
 const rows=[['ant','win'],['cats','win'],['dogs','win'],['rooster','win'],['pig','win']];
 for(const [id,mood]of rows){const p=document.createElement('div');p.className='sample';p.dataset.sample=id;pickMascotReaction(id,mood,'browser:'+id,()=>id==='ant'||id==='rooster'||id==='pig'?.99:0);p.innerHTML=mascotMarkup(id,mood,{key:'browser:'+id});document.getElementById('sprites').append(p);}
-installMascotPoses({reducedMotion:()=>reduce});
+ installMascotPoses({reducedMotion:()=>reduce});
 const robot=createQuickRobot({hud:document.getElementById('hud'),cardFor:()=>document.getElementById('card'),reduceMotion:()=>reduce});
-window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySelector('[data-mascot-id=ant]');configureMascot(el,'ant','lose',{key:'interrupt'});},decode:async()=>{
+window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySelector('[data-mascot-id=ant]');configureMascot(el,'ant','lose',{key:'interrupt'});},checkAntIdle:async()=>{
+ const el=document.querySelector('[data-mascot-id=ant]'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ configureMascot(el,'ant','idle',{key:'verify fixed flag'});
+ const atlas=new Image();atlas.src='/icons/mascot-poses/ant-motion-v4.webp';await atlas.decode();
+ const base=document.createElement('canvas');base.width=base.height=256;const ctx=base.getContext('2d');ctx.drawImage(atlas,0,0,256,256,0,0,256,256);
+ const a=ctx.getImageData(0,0,256,256).data,seen=new Set();
+ for(let i=0;i<90;i++){
+  await wait(42);
+  const pose=Number(el.dataset.pose),art=el.querySelector('canvas');
+  if(!art)continue;
+  if(el.style.backgroundImage!=='none')throw Error('Undrawn ant still visible behind idle art');
+  const b=art.getContext('2d').getImageData(0,0,256,256).data;
+  let changed=0;
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+   const k=4*(y*256+x);
+   if(![0,1,2,3].some(c=>a[k+c]!==b[k+c]))continue;
+   changed++;
+   const inside=pose===31?x>=90&&x<156&&y>=94&&y<124:x>=175&&x<213&&y>=84&&y<127;
+   if(!inside)throw Error('Ant idle moved a registered body or grip pixel at '+x+','+y);
+  }
+  if(changed>18)seen.add(pose);
+ }
+ return [...seen].sort();
+},decode:async()=>{
  const all=[];
  for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/quick-robot-react-v7.webp',64,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
   const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*n||img.naturalHeight!==h)throw Error('Wrong atlas canvas');
@@ -28,6 +51,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
  await evaluate('audit.interrupt()');await wait(85);
  const interrupted=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
  assert(Number.isInteger(before)&&Number.isInteger(interrupted));
+ if(width===390)assert.deepEqual(await evaluate('audit.checkAntIdle()'),[31,34],'Idle moves only the eyelids or cloth, with a fixed grip and body');
  await evaluate("audit.robot.stand('queue');audit.watch();audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],1)");
  await wait(550);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],2)");
  await wait(180);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],3)");

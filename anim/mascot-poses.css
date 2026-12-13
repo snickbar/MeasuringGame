@@ -28,6 +28,7 @@
 .mp-sprite:not([data-mascot-mood=idle]):is([data-mascot-id=hlbird],[data-mascot-id=hlshark]){animation:none!important}
 .mp-sprite[data-mascot-id=pig]{animation:none!important}
 .mp-sprite[data-mascot-id=ant]{animation:none!important}
+.mp-ant-idle{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mp-sprite[data-mascot-id=teamworlds]{animation:none!important}
 .mp-sprite[data-mascot-id=bluffrefined]{animation:none!important} /* Keep the notebook anchored. */
 .mp-sprite[data-mascot-id=monthlyrefined]{animation:none!important} /* Keep the acorn and planted feet anchored. */
