@@ -8,8 +8,6 @@
 .mp-podium{animation:none!important;aspect-ratio:1}
 /* Resting mascots are present from the podium's first frame; only their celebrations wait. */
 .pd-stage .pd-mascot:not(.pd-m-ant, .pd-m-robot){opacity:1;visibility:visible;animation:none!important}
-.pd-m-ant>.pd-ant-party{position:absolute;inset:0;opacity:0}
-.pd-m-ant>.pd-ant-party>.mp-sprite{position:absolute;inset:0}
 .mp-podium>.mp-sprite{position:absolute;inset:0}
 .hs-table-pig:has(.mp-sprite){animation:none!important}
 .hs-table-pig>.mp-sprite{position:absolute;bottom:0;left:-17.5%;width:135%;height:auto;aspect-ratio:1;transform:scaleX(-1)}
@@ -29,6 +27,7 @@
 .mp-sprite[data-mascot-mood=lose]:is([data-mascot-id=rooster],[data-mascot-id=cats],[data-mascot-id=dogs]){animation:none!important}
 .mp-sprite:not([data-mascot-mood=idle]):is([data-mascot-id=hlbird],[data-mascot-id=hlshark]){animation:none!important}
 .mp-sprite[data-mascot-id=pig]{animation:none!important}
+.mp-sprite[data-mascot-id=ant]{animation:none!important}
 .mp-sprite[data-mascot-id=teamworlds]{animation:none!important}
 .mp-sprite[data-mascot-id=bluffrefined]{animation:none!important} /* Keep the notebook anchored. */
 .mp-sprite[data-mascot-id=monthlyrefined]{animation:none!important} /* Keep the acorn and planted feet anchored. */

@@ -25,7 +25,7 @@ runFixture({html,widths:[360,390,412],height:844,out:'output/graphics-polish-v1'
   if(name==='shop')assert(await evaluate("(()=>{const row=document.getElementById('coin-pack-row').getBoundingClientRect(),c=document.querySelector('#coin-pack-row>.best-value').getBoundingClientRect();return Math.abs(row.width-c.width)<2})()"),'Featured pack fills row');
   if(name==='lobby')assert(await evaluate("getComputedStyle(document.getElementById('solo-add-bot-btn')).borderImageSource.includes('btn-cream')"));
   if(name==='podium')assert(await evaluate("[...document.querySelectorAll('.pd-rank-correction')].every(e=>{const r=e.getBoundingClientRect(),p=e.closest('.pd-pod').getBoundingClientRect();return r.width<p.width*.19&&getComputedStyle(e).backgroundImage.includes('party-results-podium')&&!e.querySelector('.medal')})"));
-  if(name==='podium')assert(await evaluate("(async()=>{const images=[...document.querySelectorAll('.pd-m-ant img')];await Promise.all(images.map(i=>i.decode()));return images.length===3&&images.every(i=>i.naturalWidth===256&&i.naturalHeight===256)&&getComputedStyle(document.querySelector('.pd-ant-flag')).opacity==='1'&&document.querySelector('.pd-ant-party .mp-sprite').style.backgroundImage.includes('ant-motion-v4.webp')})()"),'Podium entrance and celebration use matching registered ant art');
+  if(name==='podium')assert(await evaluate("document.querySelectorAll('.pd-m-ant .mp-sprite').length===1&&document.querySelector('.pd-m-ant .mp-sprite').style.backgroundImage.includes('ant-motion-v4.webp')"),'Podium entrance and celebration share a registered ant sprite');
   if(width===390)await screenshot(name+'-'+width+'.png');
  }
  await evaluate('__graphics.wb()');

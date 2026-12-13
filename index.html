@@ -26928,15 +26928,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const badges = seats.map((e,seat) => e && e.rank !== [3,1,2][seat] ? '<div class="pd-rank-correction pd-badge-'+seat+'" data-podium-rank="'+e.rank+'" role="img" aria-label="Shared place '+e.rank+'"></div>' : '').join('');
     const mascotDelay = reduce ? 0 : impactAt + 250;
     const mascotHtml = mascots.map(([src, variant, reaction, openPose], mi) => {
-      const id=variant==='pd-m-ant'?(reduce?'ant':null):src.includes('team-cats')?'cats':src.includes('team-dogs')?'dogs':null;
-      if(id)return '<span class="pd-mascot mp-podium '+variant+'" aria-hidden="true">'+mascotMarkup(id,reaction==='clap'?'soso':'win',{key:roomState.gameId+':final:'+id,delay:mascotDelay+mi*1300,still:reduce})+'</span>';
-      if (variant === "pd-m-ant" && !reduce) return `<span class="pd-mascot pd-m-ant" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
-        <img class="pd-ant-flag" src="${src}" alt="" draggable="false">
-        <img class="pd-ant-step pd-ant-step-one" src="anim/mode-mascots/classic-ant-step-one.webp" alt="" draggable="false">
-        <img class="pd-ant-step pd-ant-step-two" src="anim/mode-mascots/classic-ant-step-two.webp" alt="" draggable="false">
-        <span class="pd-ant-party">${mascotMarkup('ant','win',{key:roomState.gameId+':final:ant',delay:mascotDelay+720})}</span>
-        <span class="pd-ant-confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      if (variant === "pd-m-ant") return `<span class="pd-mascot pd-m-ant" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
+        ${mascotMarkup('ant','win',{key:roomState.gameId+':final:ant',delay:mascotDelay,still:reduce,variant:'podium'})}
+        ${reduce?'':'<span class="pd-ant-confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>'}
       </span>`;
+      const id=src.includes('team-cats')?'cats':src.includes('team-dogs')?'dogs':null;
+      if(id)return '<span class="pd-mascot mp-podium '+variant+'" aria-hidden="true">'+mascotMarkup(id,reaction==='clap'?'soso':'win',{key:roomState.gameId+':final:'+id,delay:mascotDelay+mi*1300,still:reduce})+'</span>';
       if (reaction === "cheer" && openPose && !reduce) return `<span class="pd-mascot ${variant}" data-team-reaction="cheer" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
         <img class="pd-team-cheer-rest" src="${openPose}" alt="" draggable="false">
         <img class="pd-team-cheer-air" src="${src}" alt="" draggable="false">
@@ -26957,15 +26954,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     li.querySelectorAll('.pd-team-clap-open, .pd-team-cheer-air').forEach(img => {
       img.decode().then(() => img.parentElement.classList.add('pose-ready'), () => {});
     });
-    const ant = li.querySelector('span.pd-m-ant');
-    if (ant) Promise.all([...ant.querySelectorAll('img')].map(img => img.decode()))
-      .then(() => ant.classList.add('pose-ready'), () => {});
     const tok=++partyFinaleToken, animations=[], soundStops=[];
     const alive=()=>tok===partyFinaleToken&&finalScreenEl.classList.contains('active');
     const reveal=()=>{finalListEl.classList.remove('pd-waiting');document.getElementById('final-session-recap')?.classList.remove('pd-hold');};
     const counts=[]; // scores that roll up as each place arrives; Skip puts the real numbers straight back
     const finish=()=>{soundStops.forEach(stop=>stop());counts.forEach(n=>{n._countStop=true;if(n.nodeType===3)n.nodeValue=n._final;else n.textContent=n._final;});li.classList.add('skip');animations.forEach(a=>a.cancel());li.querySelectorAll('.pd-who').forEach(e=>{e.style.opacity='1';e.style.transform='none';});reveal();};
-    li.querySelector('.pd-skip').onclick=()=>{li.classList.add('pd-skip-motion');finish();};
+    li.querySelector('.pd-skip').onclick=()=>{
+      li.classList.add('pd-skip-motion');
+      const ant = li.querySelector('.pd-m-ant .mp-sprite');
+      if(ant)ant.dataset.mascotStill='true';
+      finish();
+    };
     // Start on attached nodes. Resting state is VISIBLE, so interruption or a missing
     // animation never leaves the winner stranded at opacity zero.
     if(!reduce) requestAnimationFrame(()=>{

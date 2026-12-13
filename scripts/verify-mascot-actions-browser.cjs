@@ -10,7 +10,7 @@ installMascotPoses({reducedMotion:()=>reduce});
 const robot=createQuickRobot({hud:document.getElementById('hud'),cardFor:()=>document.getElementById('card'),reduceMotion:()=>reduce});
 window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySelector('[data-mascot-id=ant]');configureMascot(el,'ant','lose',{key:'interrupt'});},decode:async()=>{
  const all=[];
- for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/quick-robot-react-v7.webp',64,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
+ for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/quick-robot-react-v7.webp',64,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
   const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*n||img.naturalHeight!==h)throw Error('Wrong atlas canvas');
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
   for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,i*w,0,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,opaque=0,edge=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40)flag++;}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);all.push({src,frame:i,flag});}
@@ -21,7 +21,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',limitMs:120000,check:async({width,evaluate,screenshot})=>{
  for(let i=0;i<150&&!await evaluate('!!window.audit');i++)await wait(30);
- const frames=await evaluate('audit.decode()');assert.equal(frames.length,122,'Every active atlas cell decodes');
+ const frames=await evaluate('audit.decode()');assert.equal(frames.length,124,'Every active atlas cell and both ant march poses decode');
  await evaluate("audit.robot.stand('idle-check')");
  const waitingArt=await evaluate("document.querySelector('.qr-sprite').style.backgroundImage");
  const before=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
@@ -57,5 +57,5 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
  await evaluate("audit.reduce(true);audit.robot.hide();audit.robot.react('still',10)");await wait(450);
  const still=await evaluate("document.querySelector('.qr-sprite').dataset.pose");assert([22,27].includes(Number(still)));await wait(250);assert.equal(await evaluate("document.querySelector('.qr-sprite').dataset.pose"),still,'Reduced motion holds outcome');
  await evaluate('audit.robot.hide()');
- console.log('Mascot actions at '+width+'px: all 122 cells visible, ant flag in all 32 frames, fixed robot idle/outcomes, full winning dance, queued gestures, fitting placement and reduced motion passed');
+ console.log('Mascot actions at '+width+'px: all 124 cells visible, flag in every ant pose, fixed robot idle/outcomes, full winning dance, queued gestures, fitting placement and reduced motion passed');
 }}).catch(e=>{console.error(e);process.exitCode=1});

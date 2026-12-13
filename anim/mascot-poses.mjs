@@ -32,13 +32,15 @@ export const MASCOT_POSES = {
 const MOTION_MASCOTS = new Set(['ant','cats','dogs','rooster','squirrel','raccoon','worlds','teamworlds','pig','hlbird','hlshark']);
 const stripCount = id => refinedBaseCount(id)??(REMAINING_MASCOTS.has(id)?REMAINING_FRAME_COUNT:id==='ant'?32:id==='pig'?26:MASCOT_POSES[id].count * (MOTION_MASCOTS.has(id) ? 3 : 1));
 const asset = id => new URL(`../icons/mascot-poses/${id}${REMAINING_MASCOTS.has(id)?'-motion-v5':['ant','pig'].includes(id)?'-motion-v4':MOTION_MASCOTS.has(id)?'-motion':''}.webp`, import.meta.url).href;
-function spriteFrame(id,frame){const added=extraMascotFrame(id,frame);if(added)return added;const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
+const antSteps = ['one','two'].map(step=>new URL(`./mode-mascots/classic-ant-step-${step}.webp`,import.meta.url).href);
+function spriteFrame(id,frame){if(id==='ant'&&antSteps[frame-32])return {src:antSteps[frame-32],frame:0,count:1};const added=extraMascotFrame(id,frame);if(added)return added;const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
 function paintSprite(el,id,frame){const art=spriteFrame(id,frame);el.style.backgroundImage=el.dataset.familiarIdle==='true'?'none':`url("${art.src}")`;el.style.backgroundSize=`${art.count*100}% 100%`;el.style.backgroundPosition=`${art.count>1?art.frame/(art.count-1)*100:0}% 0`;el.dataset.pose=String(frame);}
 let podiumArtReady;
 export function preloadPodiumMascots(){
   if(typeof Image==='undefined')return Promise.resolve();
   return podiumArtReady ||= Promise.all([
     ...['ant','cats','dogs','bluffrefined','monthlyrefined'].map(asset),
+    ...antSteps,
     new URL('./mode-mascots/quick-robot-landing.webp',import.meta.url).href,
     new URL('./mode-mascots/quick-robot-airborne.webp',import.meta.url).href,
   ].map(src=>{const image=new Image();image.src=src;return image.decode().catch(()=>{});}));
@@ -64,7 +66,7 @@ export function mascotFrame(id,mood,age,key='',still=false,variant='') {
   if(refined!==null)return refined;
   const selected=pickMascotReaction(id,mood,key);
   const extra=extraMascotTimeline(id,selected,age,still);if(extra!==null)return extra;
-  if(id==='ant')return antFrame(selected,mood,age,still);
+  if(id==='ant')return antFrame(selected,mood,age,still,key,variant);
   const remaining=remainingMascotFrame(id,selected,mood,age,still,key);
   if(remaining!==null)return remaining;
   // The fox's balloon never deflates and refills: a lost round shows his worried face with the balloon still full (frame 16, then a half sag, frame 17, that stays).
@@ -111,7 +113,7 @@ export function mascotMarkup(id,mood='idle',{key='',delay=0,still=false,cls='',v
   if(mood==='lose')void preloadExtraMascot(id);
   const frame=id==='pig'?(mood==='win'?0:mood==='lose'?5:1):mascotFrame(id,mood,0,key,still,variant);
   const art=spriteFrame(id,frame);
-  return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-variant="${esc(variant)}" data-mascot-delay="${delay}" data-mascot-still="${still}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${art.count*100}% 100%;background-position:${art.frame/(art.count-1)*100}% 0"></span>`;
+  return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-variant="${esc(variant)}" data-mascot-delay="${delay}" data-mascot-still="${still}" data-pose="${frame}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${art.count*100}% 100%;background-position:${art.count>1?art.frame/(art.count-1)*100:0}% 0"></span>`;
 }
 export function installMascotPoses({root=document,reducedMotion=()=>false,paused=()=>false}={}) {
   void preloadPodiumMascots();void preloadPigRig().catch(()=>{});
@@ -121,7 +123,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const live=new Set(root.querySelectorAll('[data-mascot-id]'));
     for(const el of states.keys())if(!live.has(el)){states.get(el).idle?.destroy();states.get(el).pig?.destroy();states.delete(el);changed=true;}
     for(const el of live){const signature=[el.dataset.mascotId,el.dataset.mascotMood,el.dataset.mascotKey,el.dataset.mascotVariant||''].join(':');if(states.get(el)?.signature===signature)continue;
-      if(!starts.has(signature)){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
+      if(!starts.has(signature)||el.dataset.mascotId==='ant'&&el.dataset.mascotVariant==='podium'){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
       changed=true;
       const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);

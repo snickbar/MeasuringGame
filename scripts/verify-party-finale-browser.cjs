@@ -115,9 +115,8 @@ server.listen(0,'127.0.0.1',()=>{
  await call('Emulation.setDeviceMetricsOverride',{width,height:width===320?650:780,deviceScaleFactor:1,mobile:true},sessionId);
  await evaluate("window.__finalPreview('party',undefined,10)");
  const dense=await evaluate(`(async () => {
-   const ant=document.querySelector('.pd-m-ant'),flag=ant.querySelector('.pd-ant-flag');
-   await flag.decode();
-   const early=getComputedStyle(ant).opacity==='1'&&getComputedStyle(flag).opacity==='1';
+   const ant=document.querySelector('.pd-m-ant'),sprite=ant.querySelector('.mp-sprite');
+   const early=getComputedStyle(ant).opacity==='1'&&getComputedStyle(sprite).backgroundImage.includes('ant-motion-v4');
    const podium=document.querySelector('.pd-pod'),rankings=document.querySelector('.pd-list');
    const finish=document.getElementById('final-home-btn');
    document.querySelector('.pd-skip').click();
@@ -164,8 +163,7 @@ server.listen(0,'127.0.0.1',()=>{
  if(mode==='party'){
    const march=await evaluate(`(async () => {
      const ant=document.querySelector('.pd-m-ant');
-     const imgs=[...ant.querySelectorAll('img')],frames=[...imgs,ant.querySelector('.pd-ant-party')]; // flag, two steps, then the drawn celebration pose
-     await Promise.all(imgs.map(img=>img.decode()));
+     const sprite=ant.querySelector('.mp-sprite');
      const stage=ant.closest('.pd-stage');
      stage.classList.add('skip');
      const animations=ant.getAnimations({subtree:true});
@@ -177,7 +175,8 @@ server.listen(0,'127.0.0.1',()=>{
          animation.currentTime=start+time;
        }
        const box=ant.getBoundingClientRect();
-       return {pose:frames.map(frame=>getComputedStyle(frame).opacity).join(''),left:box.left,
+       const matrix=new DOMMatrix(getComputedStyle(ant).transform);
+       return {width:box.width,height:box.height,scale:[matrix.a,matrix.d],left:box.left,
          fits:box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight,
          confetti:[...ant.querySelectorAll('.pd-ant-confetti i')].some(piece=>+getComputedStyle(piece).opacity>0)};
      };
@@ -186,11 +185,13 @@ server.listen(0,'127.0.0.1',()=>{
      const winnerLeft=stage.querySelector('.pd-seat-1').getBoundingClientRect().left;
      const antCenter=ant.getBoundingClientRect().left+ant.getBoundingClientRect().width/2;
      const nearFirst=Math.abs(antCenter-winnerLeft)<podium.width*.05;
-     return {waiting,first,second,toss,settled,nearFirst,once:march.effect.getTiming().iterations===1};
+     const stableSize=[waiting,first,second,toss,settled].every(frame=>frame.scale.every(n=>n===1)&&
+       Math.abs(frame.width-waiting.width)<.1&&Math.abs(frame.height-waiting.height)<.1);
+     return {waiting,first,second,toss,settled,nearFirst,stableSize,
+       oneSprite:!!sprite&&ant.querySelectorAll('.mp-sprite').length===1,once:march.effect.getTiming().iterations===1};
    })()`);
-   if(!march.once||!march.nearFirst||march.waiting.pose!=='1000'||march.first.pose!=='0100'||march.second.pose!=='0010'||
-     march.toss.pose!=='0001'||march.settled.pose!=='0001'||!march.toss.confetti||
-     [march.waiting,march.first,march.second,march.settled].some(frame=>frame.confetti)||
+   if(!march.once||!march.nearFirst||!march.oneSprite||!march.stableSize||
+     [march.waiting,march.first,march.second].some(frame=>frame.confetti)||
      ![march.first,march.second,march.toss].every(frame=>frame.fits)||
      !(march.first.left<march.second.left&&march.second.left<march.toss.left)){
      throw Error('Ant did not march and toss confetti '+JSON.stringify({width,...march}));
@@ -212,8 +213,8 @@ server.listen(0,'127.0.0.1',()=>{
  // The mascots' gentle idle breathing (mpBreathe) keeps running after Skip on purpose; every other animation must have finished.
  if(mode==='party'&&!await evaluate(`(() => {
    const ant=document.querySelector('.pd-m-ant');
-   return !ant.getAnimations({subtree:true}).filter(a=>a.animationName!=='mpBreathe').length&&getComputedStyle(ant.querySelector('.pd-ant-flag')).opacity==='1'&&
-     [...ant.querySelectorAll('.pd-ant-step,.pd-ant-toss,.pd-ant-confetti i')].every(frame=>getComputedStyle(frame).opacity==='0');
+   return !ant.getAnimations({subtree:true}).length&&ant.querySelector('.mp-sprite').dataset.mascotStill==='true'&&
+     [...ant.querySelectorAll('.pd-ant-confetti i')].every(frame=>getComputedStyle(frame).opacity==='0');
  })()`))throw Error('Skip did not show the ant with the flag up');
  await evaluate("Promise.all([...document.querySelectorAll('.pd-stage img')].map(i=>i.decode().catch(()=>{})))");await new Promise(r=>setTimeout(r,550));
  const corner=await evaluate("(()=>{const c=document.querySelector('#final-list>.rank-1'),star=c?.querySelector('.drumroll-stars');if(!star)return true;const a=c.getBoundingClientRect(),b=star.getBoundingClientRect();return b.left>a.left+a.width*.7&&b.top<a.top+30})()");if(!corner)throw Error('Winner star overlaps left-side label');

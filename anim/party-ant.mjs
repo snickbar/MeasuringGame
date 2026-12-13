@@ -51,7 +51,7 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
   function setPose(name) {
     const mood = name === 'win' || name === 'close' ? 'win' : name === 'lose' ? 'lose' : name === 'soso' ? 'soso' : 'idle';
     img.dataset.wobble='none';
-    configureMascot(img,setName,mood,{key:standKey+':'+seen,still:reduceMotion()});
+    configureMascot(img,setName,mood,{key:standKey+':'+seen,still:reduceMotion(),variant:name==='close'&&setName==='ant'?'near':''});
     el.dataset.reaction=name;el.dataset.set=setName;
   }
   function replay(name) { // restart the wobble even when the same reaction plays twice in a row
@@ -132,7 +132,6 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
     calmTimer = setTimeout(() => {
       if (standKey !== key) return;
       replay(name);
-      // Keep this answer’s chosen reaction looping until the next answer is revealed.
     }, 300); // `revealIndex` only counts papers that are completely revealed, flair included; a short beat, then he reacts
   }
 

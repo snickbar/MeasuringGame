@@ -10,26 +10,45 @@ export function timelineFrame(steps, age) {
 }
 
 export function antAction(selected) {
+  if (selected <= 2) {
+    // Crouch, launch, land through a lower fist pose, then relax.
+    // The anchored recovery is its own path, so the jump never rewinds.
+    return [[0,180],[11,90],[12,90],[13,75],[14,85],[2,selected===2?112:96],
+      [14,65],[10,80],[9,95],[8,130],[7,100],[0,Infinity]];
+  }
   const bridges = Array.from({length: 4}, (_, i) => 7 + (selected - 1) * 4 + i);
-  const hop = selected === 2;
-  return [[0, 240], ...bridges.map(f => [f, 65]), [selected, hop ? 100 : 650],
-    ...bridges.slice().reverse().map(f => [f, 65]), [0, hop ? 1900 : 1500]];
+  return [[0, 240], ...bridges.map(f => [f, 65]), [selected, 650],
+    ...bridges.slice().reverse().map(f => [f, 65]), [0, 1500]];
 }
 
-export function antFrame(selected, mood, age, still = false) {
-  if (still) return mood === 'idle' ? 0 : selected;
+export const ANT_MARCH_MS = 760;
+function antIdle(age, key) {
+  const period = 4100 + mascotNoise(key+'idle') * 1600;
+  const beat = age % period;
+  return timelineFrame([[0,1450],[31,135],[0,780],[7,135],[8,170],[7,135],[0,Infinity]],beat);
+}
+export function antFrame(selected, mood, age, still = false, key = '', variant = '') {
+  if (still) return mood === 'idle' ? 0 : mood === 'win' ? 1 : selected;
   if (age < 0) return 0;
-  if (mood === 'idle') {
-    const beat = age % 4400;
-    return beat >= 2400 && beat < 2560 ? 31 : 0;
+  if (variant === 'podium') {
+    if (age < ANT_MARCH_MS) return timelineFrame([[32,190],[0,115],[33,210],[0,Infinity]],age);
+    age -= ANT_MARCH_MS;
   }
+  if (mood === 'idle') return antIdle(age,key);
+  if (mood === 'win' && variant === 'near') return timelineFrame([[0,150],[7,85],[8,85],[9,95],[10,95],[1,230],[9,100],[8,100],[7,100],[0,Infinity]],age);
   const steps = antAction(selected);
+  if (mood === 'win') {
+    const restAt = steps.slice(0,-1).reduce((n,[,ms])=>n+ms,0);
+    return age >= restAt ? antIdle(age-restAt,key) : timelineFrame(steps,age);
+  }
   return timelineFrame(steps, age % steps.reduce((n, [, ms]) => n + ms, 0));
 }
 
 // Recover along the current gesture before starting a new emotional response.
 export function antReturn(frame) {
-  if (frame <= 0 || frame === 31) return [];
+  if (frame <= 0 || frame >= 31) return [];
+  if (frame === 2 || frame === 14) return [frame,10,9,8,7,0];
+  if (frame === 13) return [13,9,8,7,0];
   if (frame < 7) return Array.from({length: 4}, (_, i) => 10 + (frame - 1) * 4 - i).concat(0);
   const first = 7 + Math.floor((frame - 7) / 4) * 4;
   return Array.from({length: frame - first + 1}, (_, i) => frame - i).concat(0);

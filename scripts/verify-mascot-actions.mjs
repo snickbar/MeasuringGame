@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
-import {antAction,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
+import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
 import {ROBOT_REACTIONS,robotAction} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 
-for(const mood of ['win','soso','lose'])for(const random of [0,.99]){
+for(const mood of ['soso','lose'])for(const random of [0,.99]){
  const key=`v4:${mood}:${random}`,selected=pickMascotReaction('ant',mood,key,()=>random);
  const steps=antAction(selected),duration=steps.reduce((n,[,ms])=>n+ms,0);
  assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],0);
@@ -16,13 +16,25 @@ for(const mood of ['win','soso','lose'])for(const random of [0,.99]){
  assert.equal(mascotFrame('ant',mood,duration+50,key),0,'Quiet rest between gestures');
  for(let t=0;t<duration;t+=20)assert.equal(mascotFrame('ant',mood,t,key),timelineFrame(steps,t));
  assert.deepEqual(antReturn(selected).at(-1),0,'Every interrupt can settle back to neutral');
- if(selected===2)assert(steps.find(([f])=>f===2)[1]<=120,'No frozen airborne ant');
 }
 for(let frame=7;frame<=30;frame++){
  const route=antReturn(frame);assert.equal(route[0],frame);assert.equal(route.at(-1),0);
- assert(route.every((f,i)=>i===0||f===0||f===route[i-1]-1),'Interrupt cannot skip through unrelated poses');
+ assert(route.every((f,i)=>i===0||f===0||f<route[i-1]),'Interrupt heads back to neutral');
 }
-assert.equal(mascotFrame('ant','idle',2450),31,'Drawn waiting blink');
+for(const selected of [1,2]){
+ const trace=Array.from({length:200},(_,i)=>antFrame(selected,'win',i*35));
+ const hop=trace.indexOf(2);
+ assert(hop>trace.indexOf(12)&&trace.indexOf(12)>0,'Ant crouches before takeoff');
+ assert(trace.indexOf(10)>hop&&trace.indexOf(9)>trace.indexOf(10),'Dedicated grounded recovery after the apex');
+ assert(trace.filter(f=>f===2).length<=4,'Ant leaves the peak after one short beat');
+ assert(trace.slice(trace.indexOf(10)).includes(31),'After landing the ant settles into an active idle');
+ assert.equal(antFrame(selected,'win',400,true),1,'Reduced motion keeps the flag raised and feet planted');
+}
+assert.equal(antFrame(2,'win',100,false,'','podium'),32);
+assert.equal(antFrame(2,'win',410,false,'','podium'),33);
+assert.equal(antFrame(2,'win',ANT_MARCH_MS+575,false,'','podium'),2);
+assert(!Array.from({length:50},(_,i)=>antFrame(2,'win',i*40,false,'','near')).includes(2),'Runner-up gets a grounded nod and flag raise');
+assert.equal(mascotFrame('ant','idle',1510),31,'Drawn waiting blink');
 assert.equal(mascotFrame('ant','idle',2450,'',true),0);
 for(const [id,selected]of [['cats',3],['dogs',3],['rooster',4]]){
  let apex=0;for(let t=0;t<3000;t+=10)if(familiarActionFrame(id,MASCOT_POSES[id],selected,'win',t)===selected)apex+=10;
