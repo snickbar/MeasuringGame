@@ -1,10 +1,18 @@
 import {HL_ANSWER_BOTTLE, highLowBottlePieces} from './high-low-bottles.mjs';
 
+const pick = (role, arrow) => `<div class="rs-player rs-${role}" data-revealed="false">
+  <div class="rs-player-content">
+    <span class="rs-avatar" aria-hidden="true"></span>
+    <span class="rs-name"><small class="rs-role ${role}-role">${arrow} ${role.toUpperCase()}</small></span>
+    <span class="rs-pick"><b data-${role}-pick></b><span class="rs-check" data-${role}-check></span><small data-${role}-off></small></span>
+  </div>
+  <span class="rs-wait">${arrow} ${role.toUpperCase()} pick hidden</span>
+</div>`;
+
 // Approved bottle artwork; runtime values are supplied by the room.
 export const oceanTemplate = `  <main class="rs-main">
    <div class="rs-question"></div>
-   <div class="rs-player rs-high" data-revealed="false"><div class="rs-player-content"><span class="rs-avatar" aria-hidden="true"></span><span class="rs-name"><small class="rs-role high-role">▲ HIGH</small></span><span class="rs-pick">said <b data-high-pick>2.84</b><small data-high-off>60% higher</small></span><span class="rs-check" data-high-check>✓</span></div><span class="rs-wait">HIGH pick · not revealed yet</span></div>
-   <div class="rs-player rs-low" data-revealed="false"><div class="rs-player-content"><span class="rs-avatar" aria-hidden="true"></span><span class="rs-name"><small class="rs-role low-role">▼ LOW</small></span><span class="rs-pick">said <b data-low-pick>1</b><small data-low-off>44% lower</small></span><span class="rs-check" data-low-check>✓</span></div><span class="rs-wait">LOW pick · not revealed yet</span></div>
+   <div class="rs-picks" role="group" aria-label="Player guesses">${pick('low', '▼')}${pick('high', '▲')}</div>
    <div class="rs-middle">
      <div class="oc-stage" role="img" aria-label="The message bottle marks the correct answer at sea level">
   <div class="oc-cloud one"></div><div class="oc-cloud two"></div>
@@ -30,5 +38,5 @@ export const oceanTemplate = `  <main class="rs-main">
 
 </div>
    </div>
-   <div class="rs-verdict" aria-live="polite" data-verdict>The message bottle brings the correct answer.</div>
+   <div class="rs-verdict" aria-live="polite" data-verdict data-pending aria-hidden="true"></div>
   </main>`;

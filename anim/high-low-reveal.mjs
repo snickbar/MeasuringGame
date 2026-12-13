@@ -27,6 +27,9 @@ export function mountHighLowReveal(container, data, options={}) {
  let model=highLowRevealModel(data),answer=model.answer>0?model.answer:1,limit=model.limit;
  const root=document.createElement('li');root.className='hl-ocean-reveal';root.dataset.meter='waterline';root.dataset.numberPlacement='meter';root.dataset.answerObject='bottle';root.innerHTML=oceanTemplate;
  const stage=root.querySelector('.oc-stage'),boat=root.querySelector('.oc-boat'),bird=root.querySelector('.oc-bird'),shark=root.querySelector('.oc-shark'),gap=root.querySelector('.rs-gap'),verdict=root.querySelector('[data-verdict]');
+ const column=container.closest('.main-col');
+ const toolbar=document.getElementById('bottom-toolbar');
+ const actions=document.getElementById('bottom-actions');
  const prompt=document.createElement('span'),exactAnswer=document.createElement('small');exactAnswer.className='hl-exact-answer';exactAnswer.hidden=true;root.querySelector('.rs-question').replaceChildren(prompt,exactAnswer);
  const fmt=formatOceanNumber,reduced=()=>!!options.reducedMotion?.()||matchMedia('(prefers-reduced-motion: reduce)').matches;
  let step=0,busy=true,animations=[],timers=[],raf=0,token=0,p=null,destroyed=false,ready=false,requested=data.revealIndex||0,paused=!!data.paused,previous=-1,settledResult=false;
@@ -45,6 +48,16 @@ export function mountHighLowReveal(container, data, options={}) {
 // a win overflows both ends equally, a miss is shorter than the stretch between the guesses.
  // Screen distances are divided by this so they stay right when a parent scales the scene (a transform makes rects bigger or smaller than the CSS pixels used for top/height).
  function scaleK(){const h=stage.offsetHeight,r=stage.getBoundingClientRect().height;return h>0&&r>0?r/h:1;}
+ function fitStage(){
+  if(!column||!root.isConnected)return;
+  const bounds=stage.getBoundingClientRect(), bottom=root.getBoundingClientRect().bottom;
+  if(!bounds.height)return;
+  const bars=[toolbar,actions].filter(el=>el?.getBoundingClientRect().height>0);
+  const edge=Math.min(window.innerHeight,...bars.map(el=>el.getBoundingClientRect().top));
+  const available=(edge-bounds.top-column.scrollTop-(bottom-bounds.bottom)-6)/scaleK();
+  const height=Math.max(150,Math.min(380,Math.floor(available)))+'px';
+  if(stage.style.getPropertyValue('--hl-ocean-height')!==height)stage.style.setProperty('--hl-ocean-height',height);
+ }
  function placeGreen(){
   const c=model,green=gap.querySelector('.cw-green');if(!p)return;
   if(!(c.hi>0&&c.lo>0)){green.style.height='0px';return;}
@@ -71,7 +84,11 @@ export function mountHighLowReveal(container, data, options={}) {
   gap.querySelector('.cw-meter').setAttribute('aria-label','HIGH '+fmt(c.hi)+', LOW '+fmt(c.lo)+'. Correct answer '+fmt(answer)+'. Maximum gap '+fmt(limit)+' times.');
   formatBottleNumbers();
  }
- function resetGap(){gap.dataset.ready='false';gap.classList.remove('bad','crossed');gap.querySelector('.cw-meter').dataset.result='waiting';root.querySelector('[data-ratio]').textContent='—';root.querySelector('[data-gap-status]').textContent='Both picks needed';{const o=root.querySelector('[data-off-combined]');o.hidden=true;o.textContent='';}verdict.replaceChildren();verdict.className='rs-verdict';delete boat.dataset.broken;boat.querySelector('.oc-bottle-pieces').classList.remove('hl-bottle-splitting');}
+ function resetGap(){gap.dataset.ready='false';gap.classList.remove('bad','crossed');gap.querySelector('.cw-meter').dataset.result='waiting';root.querySelector('[data-ratio]').textContent='—';root.querySelector('[data-gap-status]').textContent='Both picks needed';{const o=root.querySelector('[data-off-combined]');o.hidden=true;o.textContent='';}verdict.toggleAttribute('data-pending',true);verdict.setAttribute('aria-hidden','true');delete boat.dataset.broken;boat.querySelector('.oc-bottle-pieces').classList.remove('hl-bottle-splitting');}
+ function prepareVerdict(){
+  verdict.className='rs-verdict final'+(model.passed||model.saved?'':' bad');
+  if(options.verdictHtml)verdict.innerHTML=options.verdictHtml(data);else verdict.textContent=model.passed?'Survived!':model.saved?'Empty bottle saved you!':'Lost a bottle';
+ }
  function revealGap(animateBreak){
   const c=model,missing=c.hi==null||c.lo==null,crossed=!missing&&c.lo>c.hi,ratio=!missing&&c.lo>0?c.hi/c.lo:Infinity,wide=ratio>limit;
   gap.dataset.ready='true';gap.classList.toggle('bad',!c.passed);gap.classList.toggle('crossed',crossed);gap.querySelector('.cw-meter').dataset.result=c.passed?'won':'lost';
@@ -80,8 +97,7 @@ export function mountHighLowReveal(container, data, options={}) {
   root.querySelector('[data-gap-status]').textContent=missing?'Both picks required':crossed?'Picks crossed':wide?'Gap too wide':'Gap fits';
   {const o=root.querySelector('[data-off-combined]'),show=!missing&&!crossed&&answer>0;o.hidden=!show;o.textContent=show?Math.round((c.hi-c.lo)/answer*100)+'% off combined':'';}
   const meter=gap.querySelector('.cw-meter');meter.setAttribute('aria-valuenow',String(Math.max(1,Math.min(4,ratio))));
-  verdict.className='rs-verdict final'+(c.passed||c.saved?'':' bad');
-  if(options.verdictHtml)verdict.innerHTML=options.verdictHtml(data);else verdict.textContent=c.passed?'Survived!':c.saved?'Empty bottle saved you!':'Lost a bottle';
+  verdict.removeAttribute('data-pending');verdict.removeAttribute('aria-hidden');
   if(!c.passed){
    boat.dataset.broken='true';
    if(animateBreak){
@@ -106,7 +122,7 @@ function syncMeterMarks(){
   else{const innerHigh=positions[0].cy-diameter-2,innerLow=positions[1].cy+2;if(innerHigh>=innerLow+diameter+separation){ht=innerHigh;lt=innerLow;}else ht=Math.min(ht,lt-diameter-separation);}
  }
  ht=Math.max(4,Math.min(stage.offsetHeight-diameter-4,ht));lt=Math.max(4,Math.min(stage.offsetHeight-diameter-4,lt));
- for(const [circle,pos,top]of [[high,positions[0],ht],[low,positions[1],lt]]){circle.style.top=top+'px';const fits=circle===high?pos.cy>=diameter+6:pos.cy<=stage.offsetHeight-diameter-6;circle.style.opacity=pos.visible&&fits?'1':'0';}
+  for(const [circle,pos,top]of [[high,positions[0],ht],[low,positions[1],lt]]){circle.style.top=top+'px';circle.style.opacity=pos.visible?'1':'0';}
  for(const [selector,cy,top,naturalTop]of [['.cw-link-high',positions[0].cy,ht,positions[0].cy-diameter-pad],['.cw-link-low',positions[1].cy,lt,positions[1].cy+pad]]){
   const link=gap.querySelector(selector),edge=top+diameter/2;link.style.top=Math.min(edge,cy)+'px';link.style.height=Math.max(1,Math.abs(edge-cy))+'px';link.style.opacity=Math.abs(top-naturalTop)>2&&positions[0].visible&&positions[1].visible?'1':'0';
  }
@@ -170,9 +186,9 @@ function playResultBeat(){
   ],{duration:800,easing:'ease-in-out'}));
  }
 }
-function fitValue(el,maximum,minimum=11){
+function fitValue(el,maximum,minimum=11,available=el.parentElement.clientWidth){
  el.style.transform='none';el.style.fontSize=maximum+'px';
- const available=el.parentElement.clientWidth,measure=document.createElement('canvas').getContext('2d');
+ const measure=document.createElement('canvas').getContext('2d');
  let size=maximum;const style=getComputedStyle(el);measure.font=style.fontWeight+' '+maximum+'px '+style.fontFamily;
  const measured=measure.measureText(el.textContent).width;
  if(measured>available)size=Math.max(minimum,Math.floor(maximum*available/measured));
@@ -191,7 +207,8 @@ function formatBottleNumbers(){
   circle.textContent=value==null?'—':value>=10000?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(value):fmt(value);
   circle.parentElement.setAttribute('aria-label',role.toUpperCase()+' pick '+fmt(value));
   const pick=root.querySelector('[data-'+role+'-pick]');pick.setAttribute('aria-label',fmt(value));
-  if(!fitValue(pick,22,12)){pick.textContent=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(value);fitValue(pick,22,12);}
+  const available=Math.max(40,pick.parentElement.clientWidth-66);
+  if(!fitValue(pick,19,12,available)){pick.textContent=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(value);fitValue(pick,19,12,available);}
  }
 }
 
@@ -204,7 +221,7 @@ function formatBottleNumbers(){
   options.onBusyChange?.(busy);
  }
  function showStep(n,animate=true){
-  cancel();step=n;busy=animate&&!reduced();layout();resetGap();ui();if(n===1&&animate&&!document.hidden)roll(root.querySelector('.oc-sail-answer b'),900,200);const c=model,el=n===1?boat:n===2?bird:shark,current=token;
+  cancel();step=n;busy=animate&&!reduced();resetGap();prepareVerdict();fitStage();layout();ui();if(n===1&&animate&&!document.hidden)roll(root.querySelector('.oc-sail-answer b'),900,200);const c=model,el=n===1?boat:n===2?bird:shark,current=token;
   let splashed=false,previousWaterSide=null;
   function crossing(){
    if(n===1||splashed||document.hidden||paused)return;
@@ -265,11 +282,15 @@ function formatBottleNumbers(){
  container.replaceChildren(root);update(data);
  let width=stage.clientWidth,height=stage.clientHeight;
  const resize=new ResizeObserver(()=>{
+  fitStage();
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h||(w===width&&h===height))return;
   width=w;height=h;
   if(ready&&step){layout();syncMeterMarks();}
  });resize.observe(stage);
+ for(const el of [column,toolbar,actions,prompt.parentElement,root.querySelector('.rs-picks'),verdict]){
+  if(el)resize.observe(el);
+ }
  const visibility=()=>pause(document.hidden||!!data.paused);document.addEventListener('visibilitychange',visibility);
  Promise.all([...root.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))).then(()=>{if(destroyed)return;ready=true;update(data,{animate:requested===0});});
  return {root,get busy(){return busy;},update,pause,destroy(){destroyed=true;cancel();resize.disconnect();document.removeEventListener('visibilitychange',visibility);root.remove();}};

@@ -68,20 +68,24 @@
 .hl-ocean-reveal .rs-steps span.current{background:#fff1b9;color:#533b16;box-shadow:0 2px #9a7e51}
 .hl-ocean-reveal .rs-steps span.done{background:#def0c8;color:#3d6328}
 .hl-ocean-reveal .rs-question{background:#fffdf4;border:2px solid #d3c4a5;border-radius:20px;padding:11px 12px;text-align:center;font-weight:900;font-size:14px;line-height:1.25;min-height:60px;display:grid;place-items:center;margin-bottom:8px}
-.hl-ocean-reveal .rs-player{position:relative;min-height:62px;border:2px solid #c9c5a7;border-radius:20px;background:linear-gradient(#fff6d4,#ffe7a2);margin:8px 0;overflow:hidden}
-.hl-ocean-reveal .rs-player-content{display:flex;align-items:center;gap:8px;padding:7px 9px;min-height:58px}
-.hl-ocean-reveal .rs-avatar{font-size:32px;flex:none;width:36px;text-align:center}
-.hl-ocean-reveal .rs-name{font-size:13px;font-weight:900;min-width:0;flex:1}
+.hl-ocean-reveal .rs-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid #d3c4a5;border-radius:18px;background:#fff9e7}
+.hl-ocean-reveal .rs-player{position:relative;min-width:0;border:2px solid transparent;border-radius:15px}
+.hl-ocean-reveal .rs-player+.rs-player{box-shadow:-1px 0 #d3c4a5}
+.hl-ocean-reveal .rs-player-content{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:2px 6px;padding:4px 7px}
+.hl-ocean-reveal .rs-avatar{width:28px;height:28px;text-align:center}
+.hl-ocean-reveal .rs-name{font-size:clamp(11px,3vw,13px);font-weight:800;min-width:0;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hl-ocean-reveal .rs-role{display:block;width:max-content;max-width:100%;font-size:9px;letter-spacing:.5px;color:#fff;padding:2px 9px;border-radius:20px;margin-top:3px;background:#bd4b36;box-shadow:0 1px #5f3925}
 .hl-ocean-reveal .low-role{background:#398ab9}
-.hl-ocean-reveal .rs-pick{text-align:right;font-size:11px;flex:none}.hl-ocean-reveal .rs-pick b{font-size:20px;font-weight:900}.hl-ocean-reveal .rs-pick small{display:block;font-size:10px;font-weight:800;margin-top:2px}
-.hl-ocean-reveal .rs-check{font-weight:900;color:#378642;font-size:26px;flex:none;width:23px;text-align:center}
+.hl-ocean-reveal .rs-pick{grid-column:1/-1;display:flex;align-items:center;gap:4px;min-width:0;line-height:1.1}
+.hl-ocean-reveal .rs-pick b{font-size:18px;font-weight:900}
+.hl-ocean-reveal .rs-pick small{font-size:10px;font-weight:700;margin-left:auto;text-align:right}
+.hl-ocean-reveal .rs-check{font-weight:900;color:#378642;font-size:16px;flex:none}
 .hl-ocean-reveal .rs-check.bad{color:#b83b34}
 .hl-ocean-reveal .rs-wait{display:none}
-.hl-ocean-reveal .rs-player[data-revealed=false]{background:#e2e3de8c;border-color:#d9d8c88c}
-.hl-ocean-reveal .rs-player[data-revealed=false] .rs-player-content{visibility:hidden}
-.hl-ocean-reveal .rs-player[data-revealed=false] .rs-wait{display:grid;place-items:center;position:absolute;inset:0;color:#4d4e4d;font-size:12px;font-weight:700}
+.hl-ocean-reveal .rs-player[data-revealed=false] .rs-pick{visibility:hidden}
+.hl-ocean-reveal .rs-player[data-revealed=false] .rs-wait{display:block;position:absolute;bottom:4px;left:7px;right:7px;color:#6b5c4c;font-size:11px;font-weight:700}
 .hl-ocean-reveal .rs-player.player-frame-host{--player-frame-edge:10px;border-color:transparent}
+.hl-ocean-reveal .rs-player>.player-frame-art{z-index:1}
 .hl-ocean-reveal .rs-middle{overflow:hidden;border:2px solid #d1c5a1;border-radius:22px;background:#fff5d5}
 .hl-ocean-reveal .oc-stage{height:340px}
 .hl-ocean-reveal .oc-boat{width:132px;height:132px;margin-left:-66px;top:calc(51% - 123px)}
@@ -103,14 +107,14 @@
 .hl-ocean-reveal .rs-gap-math{text-align:center;font-size:11px;font-weight:700;color:#745937;margin-top:7px}
 .hl-ocean-reveal .rs-gap.bad .rs-gap-heading strong,.hl-ocean-reveal .rs-gap.bad .rs-gap-status{color:#b3332d}
 .hl-ocean-reveal .rs-gap[data-ready=false] .rs-gap-heading strong{font-size:22px;color:#826f53}
-.hl-ocean-reveal .rs-verdict{min-height:43px;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:800;line-height:1.3;padding:5px 8px;color:#fffdf0}
+.hl-ocean-reveal .rs-verdict{display:grid;text-align:center;font-size:12px;font-weight:800;line-height:1.15;padding:0;color:#fffdf0}
+.hl-ocean-reveal .rs-verdict[data-pending]{visibility:hidden}
 .hl-ocean-reveal .rs-verdict.final{border-radius:12px;background:#fff8de;color:#365c2e}.hl-ocean-reveal .rs-verdict.final.bad{color:#a62f2a;background:#fff1da}
 .hl-ocean-reveal .rs-footer{display:flex;gap:8px;padding:9px 10px 12px;background:#fffaf0}
 .hl-ocean-reveal .rs-footer>button:first-child{flex:1}.hl-ocean-reveal .rs-footer .rs-next{flex:1.5;background:linear-gradient(#a6d868,#7cb94c);border-color:#5c743a;box-shadow:0 3px #567c36}
-@media(max-width:360px){.hl-ocean-reveal{--oc-animal:62px}.hl-ocean-reveal .rs-main{padding-left:8px;padding-right:8px}.hl-ocean-reveal .rs-player-content{gap:5px;padding-left:7px;padding-right:7px}.hl-ocean-reveal .rs-name{font-size:11px}.hl-ocean-reveal .rs-pick b{font-size:18px}.hl-ocean-reveal .rs-avatar{width:30px;font-size:28px}.hl-ocean-reveal .rs-check{font-size:23px;width:18px}}
 @media(prefers-reduced-motion:reduce){.hl-ocean-reveal .rs-gap-fill,.hl-ocean-reveal .rs-gap-over,.hl-ocean-reveal .rs-gap-pin{transition:none}}
 .hl-ocean-reveal[data-meter=waterline]{--oc-animal:56px}
-.hl-ocean-reveal[data-meter=waterline] .oc-stage{height:380px}
+.hl-ocean-reveal[data-meter=waterline] .oc-stage{height:var(--hl-ocean-height,380px)}
 .hl-ocean-reveal[data-meter=waterline] .oc-zone{display:none}
 .hl-ocean-reveal[data-meter=waterline] .oc-boat{left:45%;width:116px;height:116px;margin-left:-58px;top:calc(51% - 108px)}
 .hl-ocean-reveal[data-meter=waterline] .oc-sail-answer b{font-size:23px}
@@ -182,7 +186,6 @@
 .hl-ocean-reveal .is-defeated.is-reacting .oc-art .reaction{visibility:visible}
 .hl-ocean-reveal .oc-sail-answer{white-space:nowrap}
 .hl-ocean-reveal .oc-sail-answer b{display:inline-block;min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
-.hl-ocean-reveal .rs-pick{min-width:0;max-width:48%}
 .hl-ocean-reveal .rs-pick b{display:inline-block;max-width:100%;white-space:nowrap}
 @media(min-width:400px){.hl-ocean-reveal[data-meter=waterline] .oc-shark{width:80px;height:80px}}
 
@@ -251,13 +254,25 @@
    card (question, picks, animation, verdict) came out a different width every round. One fixed full-width track. */
 .hl-ocean-reveal{grid-template-columns:minmax(0,1fr);justify-items:stretch}
 .hl-ocean-reveal .rs-main{width:auto;max-width:none;min-width:0;justify-self:stretch}
-@media(max-height:780px){
-  #reveal-list>.hl-ocean-reveal .rs-main{gap:5px}
-  #reveal-list>.hl-ocean-reveal .rs-question{padding-block:7px;margin-bottom:0}
-  #reveal-list>.hl-ocean-reveal .rs-player{min-height:48px;margin-block:0}
-  #reveal-list>.hl-ocean-reveal .rs-player-content{min-height:44px;padding-block:4px}
-  #reveal-list>.hl-ocean-reveal .rs-avatar{width:30px}
-  #reveal-list>.hl-ocean-reveal .oc-stage{height:clamp(220px,calc(100dvh - 395px),360px)}
+#reveal-list>.hl-ocean-reveal .rs-main{display:grid;gap:5px}
+#reveal-list>.hl-ocean-reveal .rs-question{padding:7px 9px;margin:0}
+#reveal-list>.hl-ocean-reveal .hl-verdict{gap:3px;padding:5px 7px;border-radius:15px}
+#reveal-list>.hl-ocean-reveal .hl-verdict-title{font-size:17px}
+#reveal-list>.hl-ocean-reveal :is(.hl-verdict-sub,.hl-milestone){font-size:11px;line-height:1.15}
+#reveal-list>.hl-ocean-reveal .hl-panel{padding:3px 6px;margin:0;width:100%;border-radius:12px}
+#reveal-list>.hl-ocean-reveal .hl-verdict-bottles{width:min(100%,320px)}
+#reveal-list>.hl-ocean-reveal .hl-panel :is(.hl-bottle-icon,.hl-bottle-pieces,.hl-reserve-icon){width:20px}
+#reveal-list>.hl-ocean-reveal .hl-survived{padding:2px 6px}
+#reveal-list>.hl-ocean-reveal .hl-survived-n{font-size:23px}
+#reveal-list>.hl-ocean-reveal .hl-reserve-name{font-size:10px}
+@media(max-height:690px){
+  #reveal-list>.hl-ocean-reveal .hl-verdict{gap:2px;padding-block:3px}
+  #reveal-list>.hl-ocean-reveal .hl-panel{padding-block:2px}
+  #reveal-list>.hl-ocean-reveal .hl-panel :is(.hl-bottle-icon,.hl-bottle-pieces,.hl-reserve-icon){width:17px}
+  #reveal-list>.hl-ocean-reveal .hl-survived-n{font-size:20px}
+  #reveal-list>.hl-ocean-reveal .vg-caption{top:7px;gap:1px}
+  #reveal-list>.hl-ocean-reveal .vg-caption [data-ratio]{font-size:20px}
+  #reveal-list>.hl-ocean-reveal .vg-caption [data-off-combined]{display:none}
 }
 .hl-ocean-reveal .oc-water::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(177deg,transparent 0 26px,#ffffff16 27px 29px,transparent 30px 62px);animation:ocean-current 6s ease-in-out infinite alternate}
 @keyframes ocean-current{to{transform:translateX(8px)}}

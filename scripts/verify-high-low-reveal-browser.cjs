@@ -12,11 +12,12 @@ window.__hl={
  busy:()=>hlOceanReveal?.busy,root:()=>hlOceanReveal?.root,
  show:async(scenario='safe',index=0,guest=false,reduced=false)=>{
   cancelRevealEffects();document.documentElement.dataset.motion=reduced?'reduce':'full';localStorage.setItem('mg_motion',reduced?'reduce':'full');
-  const examples={safe:{high:2.15,low:1.3,passed:true},wide:{high:2.84,low:1,tooWide:true},under:{high:1.6,low:1.2},over:{high:2.5,low:2},crossed:{high:1.5,low:2.1,crossed:true},missing:{high:null,low:1},zero:{high:2,low:0,tooWide:true},saved:{high:2.84,low:1,saved:true,tooWide:true},million:{high:1500000,low:1000000,passed:true,answer:1234567.89},trillion:{high:11000000000000,low:9000000000000,passed:true,answer:9876543210123.45},close:{high:1.83,low:1.72,passed:true}};
+  const examples={safe:{high:2.15,low:1.3,passed:true},earned:{high:60,low:44.17,answer:50,passed:true,earned:true,milestone:3},wide:{high:2.84,low:1,tooWide:true},under:{high:1.6,low:1.2},over:{high:2.5,low:2},crossed:{high:1.5,low:2.1,crossed:true},missing:{high:null,low:1},zero:{high:2,low:0,tooWide:true},saved:{high:2.84,low:1,saved:true,tooWide:true},million:{high:1500000,low:1000000,passed:true,answer:1234567.89},trillion:{high:11000000000000,low:9000000000000,passed:true,answer:9876543210123.45},close:{high:1.83,low:1.72,passed:true}};
   const e=examples[scenario];currentRoomCode='HLTEST';currentPlayerId='hi';isHost=!guest;currentName='High player';
   currentPlayers={hi:{name:'High player',avatar:'av07',playerFrame:24,isHost:true,joinedAt:1},lo:{name:'Low player',avatar:'av19',playerFrame:10,joinedAt:2}};
   roomState={phase:'reveal',gameId:crypto.randomUUID(),round:1,settings:{mode:'teamworlds',variant:'hl',autoAdvanceEnabled:false,autoAdvanceSeconds:1,lives:3},players:currentPlayers,hlRoles:{hi:'high',lo:'low'},hlLives:e.passed||e.saved?3:2,hlSurvived:e.passed?1:0,hlLast:{...e,limit:2.5,inSync:e.low!=null&&e.high!=null&&e.low<=(e.answer||1.78)&&e.high>=(e.answer||1.78)},currentQuestion:{answer:e.answer||1.78,prompt:'How many rubber chickens long is the height of a traffic cone?'},revealIndex:index,revealOrder:[e.high==null?null:{role:'high',playerId:'hi',name:'High player',guess:e.high,accuracyPercent:80},{role:'low',playerId:'lo',name:'Low player',guess:e.low,accuracyPercent:70}].filter(Boolean)};
-  await set(ref(db,'rooms/HLTEST'),roomState);ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));applyPhase(roomState);renderHudTop(roomState);renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);window.scrollTo(0,0);
+  if(scenario==='earned'){roomState.hlShield=true;roomState.hlSurvived=3;roomState.hlSyncStreak=3;roomState.currentQuestion.prompt='How many marbles across is the height of a folding chair?';}
+  await set(ref(db,'rooms/HLTEST'),roomState);ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));applyPhase(roomState);renderHudTop(roomState);renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);document.querySelector('.main-col').scrollTop=0;window.scrollTo(0,0);
  },
  pump:async()=>{roomState=(await get(ref(db,'rooms/HLTEST'))).val();renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);},
  refresh:()=>{renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);},
@@ -70,7 +71,7 @@ try{
   api.refresh();
   assert(document.querySelectorAll('.hl-bottle-popup').length===1,'Room refresh does not replay the crack');
  }
- for(const scenario of ['safe','wide','under','over','crossed','missing','zero','saved','million','trillion','close']){
+ for(const scenario of ['safe','earned','wide','under','over','crossed','missing','zero','saved','million','trillion','close']){
   await api.show(scenario,2);await until(()=>api.root()?.dataset.busy==='false','Reconnect complete '+scenario);const r=api.root(),d=api.data(),m=d.hlLast;
   assert(r.querySelector('.cw-meter').dataset.result===(m.passed?'won':'lost'),'Authoritative round result '+scenario);
   for(const el of r.querySelectorAll('.oc-animal')){assert(el.classList.contains('is-happy')===!!m.passed,'Happy only for round win '+scenario);assert(el.classList.contains('is-defeated')===!m.passed,'Defeated after team loss '+scenario);}
@@ -83,6 +84,11 @@ try{
   assert(Math.abs(cy(r.querySelector('.oc-shark'))-cy(r.querySelector('.cw-low')))<1,'Shark aligned at final mark');
   const lowPick=r.querySelector('.rs-low .rs-pick').getBoundingClientRect(),controls=$('bottom-actions').getBoundingClientRect(),stage=r.querySelector('.oc-stage').getBoundingClientRect();
   assert(lowPick.height>0&&lowPick.bottom<stage.top&&lowPick.bottom<controls.top,'LOW pick remains above the animated scene and pinned controls '+scenario);
+  const highPick=r.querySelector('.rs-high .rs-pick').getBoundingClientRect();
+  assert(lowPick.right<highPick.left&&Math.abs(lowPick.top-highPick.top)<4,'Shared card with LOW on the left and HIGH on the right');
+  const verdict=r.querySelector('.rs-verdict'),bottles=verdict.querySelector('.hl-panel');
+  assert(bottles.getBoundingClientRect().bottom+3<=controls.top,'All bottle info fits above the controls '+scenario+' '+JSON.stringify({bottles:bottles.getBoundingClientRect().bottom,edge:controls.top,viewport:innerHeight}));
+  if(scenario==='earned')assert(verdict.querySelector('.hl-ready').textContent.includes('Ready')&&verdict.textContent.includes('Empty bottle earned!'),'Earned bottle and ready state are visible together');
   const h=r.querySelector('.cw-number-high').getBoundingClientRect(),l=r.querySelector('.cw-number-low').getBoundingClientRect();if(m.high!=null)assert(Math.min(h.bottom,l.bottom)<=Math.max(h.top,l.top)-3,'Number circles separate '+scenario);
   assert(document.documentElement.scrollWidth<=innerWidth+1,'Phone width fits '+scenario);
   if(scenario==='million'){const b=r.querySelector('.oc-sail-answer b'),paper=b.parentElement.getBoundingClientRect();assert(b.textContent==='1,234,567.89','Full large answer');assert(b.getBoundingClientRect().width<=paper.width+1,'Answer fits paper');}
@@ -103,5 +109,5 @@ try{
 </script>`;
 runner=runner.replace('const injected=String.raw`','let injected=String.raw`');const start=runner.indexOf('let checks=String.raw`'),end=runner.indexOf('let fixture=',start);runner=runner.slice(0,start)+'injected+='+JSON.stringify(api)+';\nlet checks='+JSON.stringify(check)+';\n'+runner.slice(end);
 const shotStart=runner.indexOf(' for(const page of '),shotEnd=runner.indexOf(" if(errors.length)",shotStart);
-runner=runner.slice(0,shotStart)+`for(const scenario of ['safe','wide','under','over','million','trillion']){await call('Runtime.evaluate',{expression:'window.__hlShot('+JSON.stringify(scenario)+')',awaitPromise:true},sessionId);const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true},sessionId);fs.writeFileSync(path.join(root,'output','game-polish-tests','hl-runtime-'+scenario+'-'+width+'.png'),Buffer.from(shot.data,'base64'));}\n`+runner.slice(shotEnd);
+runner=runner.slice(0,shotStart)+`for(const scenario of ['safe','earned','wide','under','over','million','trillion']){await call('Runtime.evaluate',{expression:'window.__hlShot('+JSON.stringify(scenario)+')',awaitPromise:true},sessionId);const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true},sessionId);fs.writeFileSync(path.join(root,'output','game-polish-tests','hl-runtime-'+scenario+'-'+width+'.png'),Buffer.from(shot.data,'base64'));}\n`+runner.slice(shotEnd);
 runner=runner.replace('},90000);','},150000);').replace('n<800','n<1800');new Function('require','__dirname',runner)(require,__dirname);
