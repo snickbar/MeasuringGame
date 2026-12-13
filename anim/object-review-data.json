@@ -2883,8 +2883,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "scoot",
@@ -4014,8 +4014,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       },
       "motionSmall": "only-slide",
@@ -4334,8 +4334,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -4566,8 +4566,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "tumble",
@@ -4856,8 +4856,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "walk",
@@ -5929,8 +5929,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "sail",
@@ -6074,8 +6074,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "bounce",
@@ -6364,8 +6364,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -6625,8 +6625,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "slide",
@@ -7641,8 +7641,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "tumble",
@@ -7815,8 +7815,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "tumble",
@@ -8221,8 +8221,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -8685,8 +8685,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "drive",
@@ -9527,8 +9527,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "bounce",
@@ -10687,8 +10687,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -11558,8 +11558,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "walk",
@@ -11790,8 +11790,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -11877,8 +11877,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -12486,8 +12486,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -12834,8 +12834,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "waddle",
@@ -13240,8 +13240,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       },
       "motionSmall": "only-slide",
@@ -13385,8 +13385,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -13501,8 +13501,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -13791,8 +13791,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "tumble",
@@ -14081,8 +14081,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -14255,8 +14255,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "scoot",
@@ -15531,8 +15531,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -15618,8 +15618,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -16228,8 +16228,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       },
       "motionSmall": "only-slide",
@@ -16286,8 +16286,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "skitter",
@@ -16954,8 +16954,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -17215,8 +17215,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -17476,8 +17476,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "skid",
@@ -18230,8 +18230,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -18317,8 +18317,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "roll",
@@ -19216,8 +19216,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "waddle",
@@ -19448,8 +19448,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -19970,8 +19970,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "waddle",
@@ -20086,8 +20086,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -20550,8 +20550,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -20753,8 +20753,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "tumble",
@@ -20782,8 +20782,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "only-slide",
@@ -21159,8 +21159,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "waddle",
@@ -21217,8 +21217,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "fly",
@@ -21333,8 +21333,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "sail",
@@ -21712,7 +21712,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       },
       "motionSmall": "drive",
       "motionBig": "drive",
@@ -21913,8 +21913,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "flap",
@@ -23074,8 +23074,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -23393,8 +23393,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "fly",
@@ -23828,8 +23828,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "sail",
@@ -24118,8 +24118,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -24292,8 +24292,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -24408,8 +24408,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -24524,8 +24524,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       },
       "motionSmall": "skid",
@@ -25193,8 +25193,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -25831,8 +25831,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "skitter",
@@ -26034,8 +26034,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -26644,8 +26644,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -26760,8 +26760,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "drive",
@@ -26847,8 +26847,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -28065,8 +28065,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "tumble",
@@ -28326,8 +28326,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       },
       "motionSmall": "only-slide",
@@ -28442,8 +28442,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "roll",
@@ -28906,8 +28906,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "tumble",
@@ -29110,8 +29110,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       },
       "motionSmall": "walk",
@@ -29197,8 +29197,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       },
       "motionSmall": "sail",
@@ -29284,8 +29284,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": false
       },
       "motionSmall": "walk",

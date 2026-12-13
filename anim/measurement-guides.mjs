@@ -2,6 +2,17 @@ import {ORIENT} from './orient-data.js';
 
 const VERTICAL_LENGTH = new Set('bagpipes dragonfly butterfly soup-ladle acorn tooth shark-tooth baseball-glove winter-gloves kids-meal-toy octopus mistletoe sock cheer-pom-pom black-widow-spider chocolate-drop whiskey-glass jack-in-the-box pigeon owl teddy-bear candy-corn easter-egg plastic-egg mothers-day-card valentines-card tie-dye-shirt serape vampire-cape school-desk sunflower-bouquet fall-leaf horseshoe confetti pizza-slice seashell stingray textbook'.split(' '));
 const HORIZONTAL_LENGTH = new Set(['ice-skates','roller-skate']);
+// Round faces and equivalent cube edges can be measured upright without tipping the art.
+const UPRIGHT_SPAN = new Set(`
+  apple asteroid bagel baseball basketball beach-ball blueberry boulder bowling-ball button
+  car-tire checkers-piece cheerio chocolate-chip-cookie clock clover-cookie clown-nose cranberry
+  crystal-ball dartboard die disco-ball donut dreamcatcher dvd fireworks fortune-ball frisbee globe
+  gold-coin golf-ball grain-of-sand hamster-wheel hoop-earring ice-cube letter-block life-ring
+  manhole-cover marble mashed-potatoes meatball monster-truck-tire mood-ring ornament pancakes
+  penny ping-pong-ball pizza-pie poker-chip poppy-seed pumpkin-pie quarter rubiks-cube sand-dollar
+  scrunchie smiley-pin snow-globe snowflake soccer-ball starfish sugar-cube tennis-ball tumbleweed
+  vinyl-record volleyball waffle world-s-largest-ball-of-twine
+`.trim().split(/\s+/));
 // Regions are measured in the same standing view used by the Measuring dialog.
 export const REGIONS = {
   'globe':[0,0,1,.78],'snow-globe':[0,0,1,.78],'cauldron':[.15,.2,.85,.76],'black-cat':[0,.22,.83,1],
@@ -15,11 +26,16 @@ export const REGIONS = {
 };
 export function measurementGuideAxis(object,bounds){
   const dimension=object.measurement?.dimension||'length';
-  if(dimension==='height')return Math.abs(ORIENT[object.id]?.rot||0)%180===90?'horizontal':'vertical';
+  if(UPRIGHT_SPAN.has(object.id)||dimension==='height')return 'vertical';
   if(dimension==='depth')return 'vertical';
   if(dimension==='length'&&HORIZONTAL_LENGTH.has(object.id))return 'horizontal';
   if(dimension==='length')return VERTICAL_LENGTH.has(object.id)||bounds.height>bounds.width*1.2?'vertical':'horizontal';
   return 'horizontal';
+}
+// Angles follow the source art so changing an entrance or adding a lean moves the same measured span.
+export function measurementGuideAngle(object,bounds,{rotation,mirrored}){
+  const source=object.id==='chicken-nugget'?-45:measurementGuideAxis(object,bounds)==='vertical'?90:0;
+  return ((rotation+source)*(mirrored?-1:1)%180+180)%180;
 }
 // The reveal's entrance pose uses rot and flip, plus mirR on the right.
 // leanL and leanR belong to the subsequent stack animation.
@@ -32,7 +48,7 @@ export function objectEntrancePose(id, onRight) {
 export function installMeasurementGuides({objects,document:doc=document}) {
   const byImage=new Map(objects.filter(o=>o.image).map(o=>[new URL(o.image,doc.baseURI).pathname,o]));
   const painted=new WeakMap(),observed=new Set(),boundsCache=new Map();let frame=0;
-  const selectors='.dc-pic,.wb-card,.qp,.bl-objects figure';
+  const selectors='.dc-pic,.wb-card,.qp,.bl-objects figure,.mm-measured';
   function artBounds(img){
     const key=img.currentSrc||img.src;if(boundsCache.has(key))return boundsCache.get(key);
     let bounds={left:0,top:0,right:1,bottom:1};
@@ -65,17 +81,13 @@ export function installMeasurementGuides({objects,document:doc=document}) {
     if(!scale)return;
     const b=card.getBoundingClientRect();
     if(getComputedStyle(card).position==='static')card.style.position='relative';
-    const original=artBounds(img),region=REGIONS[object.id]||[0,0,1,1];
-    const left=(w-iw)/2+(original.left+(original.right-original.left)*region[0])*iw;
-    const top=(h-ih)/2+(original.top+(original.bottom-original.top)*region[1])*ih;
-    const right=(w-iw)/2+(original.left+(original.right-original.left)*region[2])*iw;
-    const bottom=(h-ih)/2+(original.top+(original.bottom-original.top)*region[3])*ih;
-    const vertical=(measurementGuideAxis(object,{width:right-left,height:bottom-top})==='vertical')!==quarterTurn;
+    const original=artBounds(img);
+    const vertical=measurementGuideAngle(object,{width:(original.right-original.left)*iw,height:(original.bottom-original.top)*ih},{rotation,mirrored})===90;
     // One uniform guide per card, spanning the box rather than tracing the artwork: a left-hand card puts a vertical guide on
     // its right edge, a right-hand card on its left edge; a horizontal guide always runs along the bottom, above the caption.
     const sy=b.height/card.offsetHeight||1;
     // Both cards share one baseline: a two-line name starts higher, and must not lift its guide above the other card's.
-    const yOf=c=>{const cb=c.getBoundingClientRect(),csy=cb.height/c.offsetHeight||1,cap=c.querySelector('span:not(.wb-tag),figcaption')?.getBoundingClientRect();return Math.min(c.clientHeight-3,cap?(cap.top-cb.top)/csy-c.clientTop-3:c.clientHeight-3);};
+    const yOf=c=>{const cb=c.getBoundingClientRect(),csy=cb.height/c.offsetHeight||1,cap=c.querySelector('span:not(.wb-tag),figcaption,.mm-measured > b')?.getBoundingClientRect();return Math.min(c.clientHeight-3,cap?.height?(cap.top-cb.top)/csy-c.clientTop-3:c.clientHeight-3);};
     const yMax=Math.min(...cards.map(yOf));
     const pad=6,W=card.clientWidth,H=card.clientHeight;
     const mapped=vertical?[[onRight?pad:W-pad,pad],[onRight?pad:W-pad,yMax]]:[[pad,yMax],[W-pad,yMax]];

@@ -26,7 +26,9 @@ runFixture({html,widths:[320,390,430],height:1000,out:'output/latest-object-pick
  assert(reviewIds.includes('tanning-booth')&&reviewIds.includes('chicken-nugget')&&!reviewIds.includes('convenient-receipt'));
  assert.equal(reviewIds.length,objects.filter(o=>!savedOrientations[o.id]||['tanning-booth','scooter','stand-up-electric-scooter','chicken-nugget'].includes(o.id)).length);
  await evaluate("choose('Object','tanning-booth')");
- assert(await evaluate("[...document.querySelectorAll('.dbg-note')].some(el=>!el.hidden&&el.textContent.includes('enter upright'))"));
+ assert(await evaluate("[...document.querySelectorAll('.dbg-note')].some(el=>!el.hidden&&el.textContent.includes('arrives sideways'))"));
+ for (let i=0;i<80&&!await evaluate("document.querySelector('.object-picker').textContent.includes('Small upright · Big upright')");i++) await new Promise(r=>setTimeout(r,25));
+ assert(await evaluate("document.querySelector('.object-picker').textContent.includes('Small upright · Big upright')"));
  await evaluate("{const input=document.querySelector('input[type=search]');input.value='receipt';input.dispatchEvent(new Event('input',{bubbles:true}));}true");
  assert.equal(await evaluate("document.querySelector('select[aria-label=Object]').options.length"),0);
  await evaluate("{const input=document.querySelector('input[type=search]');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}true");

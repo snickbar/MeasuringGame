@@ -20,12 +20,13 @@
 .pd-portraits{display:flex;align-items:flex-end;justify-content:center;width:100%}
 #final-screen .pd-who .avatar-icon{width:clamp(46px,15vw,64px);height:clamp(46px,15vw,64px);object-fit:contain;background:none;border:0;border-radius:0;box-shadow:none}
 #final-screen .pd-who .pd-portraits:has(>:nth-child(2)) .avatar-icon{width:45%;height:auto;max-height:61px}
-.pd-caption{position:absolute;bottom:calc(100% + 28px);width:142%;left:-21%;text-align:center;font-family:Fredoka,sans-serif;color:#304b5a;opacity:0;transition:opacity 180ms ease-out;text-shadow:0 1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff}
+.pd-caption{position:absolute;bottom:calc(100% + 28px);width:116%;left:-8%;text-align:center;font-family:Fredoka,sans-serif;color:#304b5a;opacity:0;transition:opacity 180ms ease-out;text-shadow:0 1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff}
 .pd-settled .pd-caption,.pd-stage.skip .pd-caption{opacity:1}
 .pd-stage.skip .pd-caption{transition:none}
 .pd-n{font-size:15px;font-weight:700;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pd-sc{font-size:21px;font-weight:700;line-height:1.15;margin-top:3px;color:#245f72}
 .pd-sc small{font-size:11px;font-weight:500}
+.pd-verdict{margin:3px auto 0;width:fit-content;max-width:100%;padding:2px 5px;border:1px solid #c99843;border-radius:8px;background:#fff1c1;color:#684016;font:600 10px/1.2 Fredoka,sans-serif;text-shadow:none}
 .pd-crown{position:absolute;width:29px;height:25px;object-fit:contain;top:-26px;left:calc(50% - 14px)}
 .pd-rank-correction{position:absolute;aspect-ratio:1;z-index:3;border-radius:50%;background-image:url('../icons/party-results-podium.webp');background-repeat:no-repeat;pointer-events:none}
 /* Reuse the podium's painted faces, registered to each original inset. */

@@ -261,7 +261,7 @@ body:has(#hud[data-phase="question"].active,.screen.active .dq-question-top,#rf-
 /* High Stakes / Bluff player cards: neon light-tube ring in each player's colour; status shows in the fill.
    Turn and win keep their own animated gold glow. */
 .hs-pl[style*="--pc"]:not(.turn):not(.win) { border: 3px solid var(--pc); border-radius: 15px;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 0 7px var(--pc), 0 0 0 1px rgba(255,255,255,.55), 0 0 8px 1px var(--pc), 0 0 16px 3px color-mix(in srgb, var(--pc) 45%, transparent); }
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), 0 0 5px color-mix(in srgb, var(--pc) 36%, transparent); }
 .hs-pl[style*="--pc"].st-y:not(.turn):not(.win) { border-color: var(--pc); }
 .hs-pl[style*="--pc"].st-g:not(.turn):not(.win) { border-color: var(--pc); }
 .hs-pl[style*="--pc"].st-r:not(.turn):not(.win) { border-color: var(--pc); }

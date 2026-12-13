@@ -3420,6 +3420,10 @@ if (location.protocol === "file:") {
   #hud-sub-toolbar #pause-btn { height: 28px; font-size: 12px; min-width: 66px; border-width: 0 13.5px 0 28.2px; }
   #hud-sub-toolbar #exit-btn, #hud-sub-toolbar #exit-btn-guest { height: 28px; font-size: 12px; min-width: 62px; border-width: 0 15.6px; }
   #hud-sub-toolbar #hud-round-label { flex: 1 1 auto; min-width: 0; }
+  @media (max-width: 390px), (max-height: 700px) {
+    #hud-round-label .round-text.mayhem-round { white-space: nowrap; }
+    #hud-round-label .mayhem-round + .round-tracker { display: none; }
+  }
   .hud-btn-row button {
     font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 13px; line-height: 1; padding: 8px 12px; width: auto; margin: 0; color: var(--text);
     border-width: 8px; border-style: solid; border-image-source: var(--btn); border-image-slice: 55 fill; flex: none;
@@ -4152,6 +4156,8 @@ if (location.protocol === "file:") {
   .doubledown-mark { display: inline-flex; vertical-align: middle; margin-left: 4px; }
   .doubledown-mark .avatar-icon { width: 18px; height: 18px; }
   .answer-slot:disabled { cursor: default; }
+  button.answer-slot:focus-visible, button.dc-key:focus-visible { outline: 2px solid #174372; outline-offset: 2px; }
+  button.answer-slot.picked .paper-bg { filter: brightness(1.06) drop-shadow(0 0 2px #397443); }
   #double-down-btn.pop { animation: popIn 300ms ease; }
   /* The question paper (.question-prompt) got a fixed min-height so it stops
      shifting as the timer/skip button area changes - that left blank space
@@ -4592,6 +4598,16 @@ if (location.protocol === "file:") {
   .tw-sumrow .res-mark { width: 30px; height: 30px; }
   .tw-sum .tw-qtop-a b { font-size: 26px; }
   .tw-sum .tw-avg { padding: 8px 12px 6px; }
+  .tw-sum.hl-summary .hl-sumplayer { grid-template-columns: auto minmax(0,1fr) auto; }
+  @media (max-height: 740px) {
+    .hl-summary .hl-sumplayer { padding-block: 6px; }
+    .hl-summary .hl-sum-mascot { width: 60px; height: 60px; }
+    .hl-summary .hl-say { right: 55px; max-width: calc(100% - 125px); }
+    .hl-summary .hl-sum-card { padding: 4px 8px; margin-block: 2px; }
+    .hl-summary .hl-sum-stats { margin-top: 4px; }
+    .hl-summary .hl-sum-stats b { font-size: 22px; }
+    .hl-summary .hl-sum-stats .hl-sum-avg b { font-size: 32px; }
+  }
   .tw-sum .tw-avg-num { font-size: 34px; }
   .tw-sum .wl-progress { margin: 6px 0 4px; background: rgba(255,250,237,.9); }
   .tw-sum .wl-progress-fill { transition: clip-path 1.3s cubic-bezier(.25,.8,.25,1); }
@@ -25360,6 +25376,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       btn.innerHTML = `<span class="paper-bg"></span>` + handNumberHtml(entry.value, entry.playerId, animate)
         + (isMyPick ? `<span class="pick-stamp">${avatarHtml(currentAvatar)}</span>` : "");
       btn.setAttribute("aria-label", `Answer ${entry.value}`);
+      btn.setAttribute("aria-pressed", String(isMyPick));
       btn.className = "answer-slot frame-" + frameIndex + " pp-" + PAPER_STYLES[frameIndex % PAPER_STYLES.length] + (isMyPick ? " picked" : "");
       btn.disabled = !!roomState.paused || nowMs() < answersPhaseInputLockedUntil;
       btn.addEventListener("click", () => choosePick("pick", entry.playerId, isMyPick));
@@ -25377,6 +25394,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + `<span class="dd-pill">Double down +2</span>`
       + (isMyDoubleDown ? `<span class="pick-stamp">${avatarHtml(currentAvatar)}</span>` : "");
     doubleDownBtn.setAttribute("aria-label", "Double down on my answer");
+    doubleDownBtn.setAttribute("aria-pressed", String(isMyDoubleDown));
     powerups?.render();
     fitAnswerPapers();
   }
@@ -26309,7 +26327,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const shownSyncStreak = holdingHlResult ? (data.hlLast?.previousSyncStreak ?? 0) : (data.hlSyncStreak || 0);
     hudRoundLabelEl.innerHTML = isHlSettings(data.settings)
       ? `<span class="round-text hl-round">Round <b>${round}</b>${shownSyncStreak >= 3 ? `<span class="hl-flame" title="${shownSyncStreak} in a row">${FIRE_IC}</span>` : ""}</span>`
-      : `<span class="round-text">Round ${round} of ${totalRounds}</span><span class="round-tracker${trackerCls}" style="--cols:${trackerCols}">${slots}</span>`;
+      : `<span class="round-text${mayhemTurns ? " mayhem-round" : ""}">Round ${round} of ${totalRounds}</span><span class="round-tracker${trackerCls}" style="--cols:${trackerCols}">${slots}</span>`;
     const showRoundControls = data.phase !== "final";
     hudHostControlsEl.style.display = (isHost && showRoundControls) ? "flex" : "none";
     hudGuestControlsEl.style.display = (!isHost && showRoundControls) ? "flex" : "none";
@@ -26679,7 +26697,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       summaryListEl.innerHTML = "";
       const over = hlGameOver();
       const sLi = document.createElement("li");
-      sLi.className = "summary-row tw-sum";
+      sLi.className = "summary-row tw-sum hl-summary";
       const hlAvg = data.hlOffRounds ? data.hlOffSum / data.hlOffRounds : null;
       // Each mascot reacts to ITS player's pick: the High pick must not be under the answer, the Low pick must not be over it.
       // Survived: both happy. Gap too big (or crossed) or both picks on the wrong side: both sad. Only one pick on the wrong side: that one sad, the other neutral ("soso") - never one happy and one sad.
@@ -26703,7 +26721,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (highOk === lowOk) return "lose";
         return (role === "high" ? highOk : lowOk) ? "soso" : "lose";
       };
-      const hlPlayer = (e) => e ? `<div class="dc-card dc-hot tw-sumrow hl-sumplayer"><span class="avatar">${avatarHtml((currentPlayers[e.playerId] || {}).avatar)}</span><span class="name hl-has-chip"><span class="hl-nm">${nameHtml({ ...currentPlayers[e.playerId], name: e.name || "" })}</span>${e.role ? hlChipHtml(e.role) : ""}</span>${e.role ? `<span class="solo-bubble solo-bubble-down hl-say">${escapeHtml(hlMascotSaying(data, e.role, hlMascotMood(data, e.role)))}</span>` : ""}${e.role ? `<span class="hl-sum-mascot hl-sum-${e.role === "high" ? "bird" : "shark"}">${mascotMarkup(e.role === "high" ? "hlbird" : "hlshark", hlMascotMood(data, e.role), { key: data.gameId + ":" + data.round + ":" + e.role, delay: 500, still: prefersReducedMotion() })}</span>` : ""}</div>` : "";
+      const hlPlayer = (e) => {
+        if (!e) return "";
+        const player = currentPlayers[e.playerId] || {};
+        const bird = e.role === "high";
+        const mood = hlMascotMood(data, e.role);
+        return `<div class="dc-card dc-hot tw-sumrow hl-sumplayer${hsFrameCls(player)}"><span class="avatar">${avatarHtml(player.avatar)}</span><span class="name hl-has-chip"><span class="hl-nm">${nameHtml({ ...player, name: e.name || "" })}</span>${e.role ? hlChipHtml(e.role) : ""}</span>${e.role ? `<span class="solo-bubble solo-bubble-down hl-say">${escapeHtml(hlMascotSaying(data, e.role, mood))}</span><span class="hl-sum-mascot hl-sum-${bird ? "bird" : "shark"}">${mascotMarkup(bird ? "hlbird" : "hlshark", mood, { key: data.gameId + ":" + data.round + ":" + e.role, delay: bird ? 500 : 850, still: prefersReducedMotion() })}</span>` : ""}${hsFrameArt(player)}</div>`;
+      };
       const bottlesNow = data.hlLives ?? (data.settings?.lives || HL_LIVES);
       const lostOne = (data.hlLast?.previousLives ?? bottlesNow) > bottlesNow;
       sLi.innerHTML = hlPlayer(entries[0])
@@ -26715,7 +26739,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // The bottle row arrives before the lost bottle cracks.
       if (!prefersReducedMotion()) {
         const card = sLi.querySelector(".hl-sum-card");
-        const parts = [sLi.querySelector(".hl-sumplayer"), card.querySelector(".tw-avg-label"), card.querySelector(".hl-bottle-row"), card.querySelector(".hl-sub-row"), ...card.querySelectorAll(".hl-sum-stats"), sLi.querySelectorAll(".hl-sumplayer")[1]].filter(Boolean);
+        const players = sLi.querySelectorAll(".hl-sumplayer");
+        const parts = [players[0], card.querySelector(".tw-avg-label"), card.querySelector(".hl-bottle-row"), players[1], card.querySelector(".hl-sub-row"), ...card.querySelectorAll(".hl-sum-stats")].filter(Boolean);
         parts.forEach((el, i) => { el.classList.add("hl-pop"); el.style.animationDelay = (150 + i * 260) + "ms"; });
         if (lostOne) {
           const cracked = card.querySelector(".hl-bottle-spent");
@@ -26866,8 +26891,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const seats = [top[2], top[0], top[1]];
     const slots = seats.map((e, seat) => {
       if (!e) return '';
-      const p = contestants[e.id];
-      return '<div class="pd-slot pd-seat-'+seat+' r'+Math.min(e.rank,3)+'" data-id="'+escapeHtml(e.id)+'" data-rank="'+e.rank+'"><div class="pd-who">'+(e.rank===1&&e.score>0?'<img class="pd-crown" src="icons/reactions/crown.webp" alt="">':'')+'<div class="pd-portraits">'+e.members.map(m=>portrait(contestants[m.id])).join('')+'</div></div><div class="pd-caption"><div class="pd-n">'+e.members.map(m=>escapeHtml(contestants[m.id].name)).join(' & ')+'</div><div class="pd-sc">'+e.score+'<small> points</small></div></div></div>';
+      const verdict = e.members.length > 1 ? (e.rank === 1 ? "Shared first" : "Shared place")
+        : e.rank === 1 && e.tiebreakUsed && e.avg != null ? "Won on accuracy · " + formatAccuracy(e.avg) + "%" : "";
+      const names = escapeHtml(e.members.map(m=>contestants[m.id].name).join(' & '));
+      return '<div class="pd-slot pd-seat-'+seat+' r'+Math.min(e.rank,3)+'" data-id="'+escapeHtml(e.id)+'" data-rank="'+e.rank+'"><div class="pd-who">'+(e.rank===1&&e.score>0?'<img class="pd-crown" src="icons/reactions/crown.webp" alt="">':'')+'<div class="pd-portraits">'+e.members.map(m=>portrait(contestants[m.id])).join('')+'</div></div><div class="pd-caption"><div class="pd-n" title="'+names+'">'+names+'</div><div class="pd-sc">'+e.score+'<small> '+(e.score===1?'point':'points')+'</small></div>'+(verdict?'<div class="pd-verdict">'+verdict+'</div>':'')+'</div></div>';
     }).join('');
     // Artwork has fixed numbered seats. Correct its badge when places are shared.
     const badges = seats.map((e,seat) => e && e.rank !== [3,1,2][seat] ? '<div class="pd-rank-correction pd-badge-'+seat+'" data-podium-rank="'+e.rank+'" role="img" aria-label="Shared place '+e.rank+'"></div>' : '').join('');

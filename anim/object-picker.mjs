@@ -21,9 +21,9 @@ const PRIORITY_ORIENTATION_REVIEW = [
   "scorpion", "stag-beetle", "swing-set", "thumbtack",
 ];
 const SAVED_ORIENTATION_REVIEW = new Map([
-  ["tanning-booth", "Check whether the booth should enter upright."],
+  ["tanning-booth", "The booth arrives sideways and stands up for the final comparison. Check the entrance."],
   ["scooter", "Check the turn as both the small and big object."],
-  ["stand-up-electric-scooter", "Check the turn as both the small and big object."],
+  ["stand-up-electric-scooter", "The scooter now keeps its measured height upright. Check it in both roles."],
   ["chicken-nugget", "Check whether the long side reads correctly after the turn."],
 ]);
 
@@ -121,6 +121,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
   }
   const originalThumb = thumb("As drawn");
   const turnedThumb = thumb("With your settings");
+  const stackNote = el("p", "dbg-note");
   const measurementNote = el("p", "dbg-note");
   let arrowRevision = 0;
   function renderThumb(thumb, object, pose, revision) {
@@ -177,6 +178,18 @@ export function buildObjectPicker({ loadAnim, objects }) {
     const revision = ++arrowRevision;
     renderThumb(originalThumb, o, { rotation: 0, mirrored: false }, revision);
     renderThumb(turnedThumb, o, { rotation: s.rot, mirrored: s.flip }, revision);
+    stackNote.textContent = "";
+    const finalPoses = [false, true].map(onRight => {
+      const mirrored = !!s.flip !== !!(onRight && s.mirR);
+      const lean = onRight ? s.leanR : s.leanL;
+      const turn = lean === "cw" ? 90 : lean === "ccw" ? -90 : 0;
+      return { rotation: s.rot + (mirrored ? -turn : turn), mirrored };
+    });
+    void Promise.all(finalPoses.map(pose => measureArtGuide(o, pose))).then(([small, big]) => {
+      if (revision !== arrowRevision) return;
+      const direction = guide => guide.vertical ? "upright" : guide.angle ? "diagonal" : "sideways";
+      stackNote.textContent = `Final measurement · Small ${direction(small)} · Big ${direction(big)}`;
+    });
     measurementNote.textContent = measureSentence(o).text;
     rotBtns.forEach(([r, b]) => b.classList.toggle("dbg-on", s.rot === r));
     flipBtn.classList.toggle("dbg-on", !!s.flip); mirBtn.classList.toggle("dbg-on", !!s.mirR);
@@ -292,7 +305,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
     search, field("Show", filterSel), field("Object", select), summary, reviewNote,
     row(btn("◀ Prev", () => step(-1)), btn("Next ▶", () => step(1))),
     row(btn("Next unset ▶▶", nextUnset)),
-    thumbBox, measurementNote,
+    thumbBox, measurementNote, stackNote,
     field("Turn the picture", rotRow), row(flipBtn, mirBtn),
     field("Small: swings up", leanL), field("Big: swings up", leanR),
     field("How it enters", entry), leanNote, row(btn("▶ Watch it enter", test)),

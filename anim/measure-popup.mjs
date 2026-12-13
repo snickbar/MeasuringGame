@@ -1,5 +1,5 @@
 import { MEASURE_DETAILS } from "./measure-details.mjs";
-import { measurementGuideAxis, objectEntrancePose, REGIONS } from "./measurement-guides.mjs";
+import { measurementGuideAngle, objectEntrancePose, REGIONS } from "./measurement-guides.mjs";
 
 // "How is this measured?" popup: the object upright, bold marching arrows along the measured edge, one sentence, optional chips.
 const S = 200, PX = 128;
@@ -59,8 +59,7 @@ async function measureArt(object, pose) {
 export async function measureArtGuide(object, pose) {
   const standing = objectEntrancePose(object.id, false);
   const { orig, posed } = await measureArt(object, pose);
-  const axis = measurementGuideAxis(object, { width: orig.r - orig.l, height: orig.b - orig.t });
-  const vertical = (axis === "vertical") !== (Math.abs(pose.rotation) % 180 === 90);
+  const angle = measurementGuideAngle(object, { width: orig.r - orig.l, height: orig.b - orig.t }, pose);
   let [left, top, right, bottom] = REGIONS[object.id] || [0, 0, 1, 1];
   const turns = ((pose.rotation - standing.rotation) % 360 + 360) % 360;
   if (standing.mirrored) [left, right] = [1 - right, 1 - left];
@@ -69,15 +68,21 @@ export async function measureArtGuide(object, pose) {
   if (turns === 270) [left, top, right, bottom] = [top, 1 - right, bottom, 1 - left];
   if (pose.mirrored) [left, right] = [1 - right, 1 - left];
   const width = posed.r - posed.l, height = posed.b - posed.t;
-  return { vertical, region: {
+  return { angle, vertical: angle === 90, region: {
     l: posed.l + width * left, t: posed.t + height * top,
     r: posed.l + width * right, b: posed.t + height * bottom,
   } };
 }
-export function drawMeasurementArrow(svg, { vertical, region }, inset = 9) {
+export function drawMeasurementArrow(svg, { angle, vertical, region }, inset = 9) {
   const size = 100 - inset * 2;
   const x = inset + size * region.l, right = inset + size * region.r;
   const y = inset + size * region.t, bottom = inset + size * region.b;
+  if (angle !== 0 && angle !== 90) {
+    const span = Math.min(right - x, bottom - y) * .87;
+    svg.dataset.axis = "diagonal";
+    svg.innerHTML = `<g transform="translate(${(x + right) / 2} ${(y + bottom) / 2}) rotate(${angle})" fill="none" stroke="#a62f1d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M${-span} 0H${span}" stroke-dasharray="3 2"/><path d="M${4 - span} -3l-4 3 4 3M${span - 4} -3l4 3 -4 3"/></g>`;
+    return;
+  }
   const line = vertical ? `M${right + 5} ${y}V${bottom}` : `M${x} ${bottom + 5}H${right}`;
   const heads = vertical
     ? `M${right + 2} ${y + 4}l3 -4 3 4M${right + 2} ${bottom - 4}l3 4 3 -4`

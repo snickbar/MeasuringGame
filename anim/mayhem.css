@@ -381,8 +381,16 @@
 .mm-player.player-frame-host,.mm-mini.player-frame-host{background:none;box-shadow:none}
 .mm-player.player-frame-host::before,.mm-mini.player-frame-host::before{content:"";position:absolute;inset:calc(var(--player-frame-edge) * .35);z-index:-1;border-radius:9px;background:var(--mm-card-bg);pointer-events:none}
 
-/* Continue stays pinned above the reaction bar while the long result list scrolls behind it */
-.mm-content:is([data-mm-stage=reveal],[data-mm-stage=summary])>.mm-confirm{position:sticky;bottom:calc(var(--bottom-bar-h,58px) + 8px);z-index:6;filter:drop-shadow(0 4px 6px #3b1f5a30)}
+/* Keep Continue below the standings so every rank can scroll past the action. */
+.mm-content[data-mm-stage=reveal]>.mm-confirm{position:sticky;bottom:calc(var(--bottom-bar-h,58px) + 8px);z-index:6;filter:drop-shadow(0 4px 6px #3b1f5a30)}
+@media(max-height:700px){
+  .mm-spinning-paper .mm-wheel-scene.large{--wheel:clamp(145px,28dvh,184px);min-height:0}
+  .mm-spinning-paper .mm-wheel-scene.mm-double-wheel{--wheel:clamp(145px,28dvh,184px)!important}
+  .mm-round-celebration{gap:5px;padding:9px 10px}
+  .mm-round-celebration h3{font-size:21px;margin:0}
+  .mm-round-celebration p{font-size:14px;margin:0}
+  .mm-standings{gap:6px}
+}
 /* Rank movement under each player's points */
 .mm-score .mm-move{font:700 14px/1 Fredoka,sans-serif;font-style:normal;margin-top:1px}
 .mm-score .mm-move.up{color:#2f8f3a}

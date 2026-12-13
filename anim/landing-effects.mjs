@@ -23,10 +23,12 @@ export function drawLandingEffect(ctx, {surface, x, y, age, width, objectMm = 1,
   ctx.save(); ctx.globalAlpha = fade * .8; ctx.lineWidth = 1.2 * size;
   if (stacked || surface === 'hard') {
     // A short contact accent, rather than outdoor dust on a table or another object.
-    ctx.strokeStyle = '#f7e9ca'; ctx.lineCap = 'round';
+    ctx.lineCap = 'round';
     for (const dir of [-1, 1]) {
       ctx.beginPath(); ctx.moveTo(x + dir * (edge + p * 9 * size), y - size);
-      ctx.lineTo(x + dir * (edge + (4 + p * 15) * size), y - (2 + p * 3) * size); ctx.stroke();
+      ctx.lineTo(x + dir * (edge + (6 + p * 15) * size), y - (3 + p * 3) * size);
+      ctx.lineWidth = 2.6 * size; ctx.strokeStyle = '#533b3459'; ctx.stroke();
+      ctx.lineWidth = 1.5 * size; ctx.strokeStyle = '#f7e9ca'; ctx.stroke();
     }
   } else if (surface === 'water' || surface === 'bubbles') {
     ctx.strokeStyle = '#e1fbff'; ctx.fillStyle = '#c5f3ff';

@@ -3,12 +3,16 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const orient=fs.readFileSync('anim/orient-data.js','utf8').match(/export const ORIENT = ([^;]+);/)[1];
 const guideSource=fs.readFileSync('anim/measurement-guides.mjs','utf8').replace("import {ORIENT} from './orient-data.js';",'const ORIENT = '+orient+';');
-const {measurementGuideAxis,objectEntrancePose}=await import('data:text/javascript;base64,'+Buffer.from(guideSource).toString('base64'));
+const {measurementGuideAxis,measurementGuideAngle,objectEntrancePose}=await import('data:text/javascript;base64,'+Buffer.from(guideSource).toString('base64'));
 assert.deepEqual(objectEntrancePose('tow-truck',false),{rotation:0,mirrored:true},'Left truck uses its entrance flip without the stack turn');
 assert.deepEqual(objectEntrancePose('songbird',true),{rotation:0,mirrored:true},'Right songbird uses the saved right-side mirror');
 assert.deepEqual(objectEntrancePose('nail',true),{rotation:270,mirrored:false},'A right mirror cancels the base flip, preserving rotation');
 assert.deepEqual(objectEntrancePose('unknown',true),{rotation:0,mirrored:false},'Missing orientation uses the original artwork');
 const object=(id,dimension='length')=>({id,measurement:{dimension}});
+assert.equal(objectEntrancePose('riding-lawn-mower',true).mirrored,true);
+assert.equal(measurementGuideAngle(object('chicken-nugget'),{width:100,height:100},objectEntrancePose('chicken-nugget',false)),90);
+assert.equal(measurementGuideAngle(object('tanning-booth','height'),{width:60,height:100},objectEntrancePose('tanning-booth',false)),0);
+assert.equal(measurementGuideAxis(object('volleyball','diameter'),{width:100,height:100}),'vertical');
 assert.equal(measurementGuideAxis(object('key'),{width:25,height:80}),'vertical','stored key is tall; its thumbnail rotation then turns this arrow horizontal');
 assert.equal(measurementGuideAxis(object('key'),{width:80,height:25}),'horizontal');
 // Big Ben and the broom are now saved upright, so their height arrows run up and down.
