@@ -12939,7 +12939,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // one-at-a-time animation, a late joiner catching up, and the "snap to
   // final state" fast-forward).
   // The answer as the board writes it: the same text the animation's count ends on, so the line is not redrawn between phases.
-  const boardAnswerText = (q) => (animModuleResolved ? animModuleResolved.formatCount(q.answer, (animScene && animSceneRound === roomState?.round && animScene.R != null) ? animScene.R : q.answer) : q.answer.toFixed(2));
+  const boardAnswerText = (q) => {
+    const ratio = animSceneKey === animationSceneKey(roomState) ? animScene?.R ?? q.answer : q.answer;
+    return animModuleResolved ? animModuleResolved.formatCount(q.answer, ratio) : q.answer.toFixed(2);
+  };
   function showAnswerReveal() {
     revealListEl.classList.add("answer-revealed");
     setAnswerLineValue(boardAnswerText(roomState.currentQuestion));
@@ -13971,6 +13974,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // marked the seat you had just left as "here" again.
   function detachRoom() {
     onlineParty?.stop();
+    stopAnimation();
+    animScene = null;
+    animSceneKey = null;
+    animDoneKey = null;
+    animPreloadKey = null;
     if (hudTickHandle) { clearInterval(hudTickHandle); hudTickHandle = null; }
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     if (reactionsUnsub) { reactionsUnsub(); reactionsUnsub = null; }
@@ -22884,10 +22892,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let animModulePromise = null;
   let animModuleAttempts = 0;
   let animCtl = null;
-  let animCtlHideTally = null; // which mode animCtl was built for - see getAnimCtl()
+  let animCtlHidesUnit = null;
   let animModuleResolved = null; // settled copy of loadAnimModule()'s promise, for the synchronous formatCount use in applyPhase()
   let animScene = null;
-  let animSceneRound = null;
+  let animSceneKey = null;
   let animPlayKey = null;
   let animDoneKey = null;
   let animToken = 0;
@@ -23052,9 +23060,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       src.stop(ctx.currentTime + 1);   // the click files carry a long silent tail; don't keep them alive
     } catch (e) { /* sound is never worth breaking the round */ }
   }
-  async function getAnimCtl() {
+  async function getAnimCtl(isCurrent) {
     const mod = await loadAnimModule();
-    if (!mod) return null;
+    if (!mod || !isCurrent()) return null;
     animModuleResolved = mod;
     // Party mirrors the running count onto the question paper instead (see runAnimation's
     // onFrame) - Team Worlds shows nothing there at all, so it needs the animation engine's own
@@ -23062,14 +23070,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // one persistent instance reused every round - rebuilt only if the mode actually changed
     // since it was created (e.g. leaving a Team Worlds room for a Party one in the same session).
     const isTw = roomState.settings?.mode === "teamworlds";
-    const hideTally = false; // every mode shows the scene's own count-up under the floor (the party question board that used to mirror it is a plain pill during the animation)
-    if (!animCtl || animCtlHideTally !== hideTally) {
+    if (!animCtl || animCtlHidesUnit !== isTw) {
       if (animCtl) try { animCtl.destroy(); } catch (e) { /* rebuilding anyway */ }
       // hideUnit: Team Worlds already names the unit once, right above (one of the two compared
       // objects' own labels) - repeating "3 pieces of confetti" beside the count read as
       // redundant, so just the bare number there, same spot Solo Worlds uses.
-      animCtl = mod.createStackAnimation(animStageEl, { theme: mod.LIGHT_THEME, imageUrl: (o) => o.image, hideTally, hideUnit: isTw });
-      animCtlHideTally = hideTally;
+      animCtl = mod.createStackAnimation(animStageEl, { theme: mod.LIGHT_THEME, imageUrl: (o) => o.image, hideUnit: isTw });
+      animCtlHidesUnit = isTw;
+      animScene = null;
+      animSceneKey = null;
     }
     return animCtl;
   }
@@ -23078,18 +23087,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (roomState.settings?.animationReveal === false) return;
     const pair = questionObjects(q);
     if (!pair) return;
-    const key = pair[0].image + "/" + pair[1].image;
+    const code = currentRoomCode;
+    const key = JSON.stringify([code, roomState.gameId, pair[0].image, pair[1].image]);
+    const isCurrent = () => !leavingGame && currentRoomCode === code && animPreloadKey === key;
     if (key === animPreloadKey) return;
     animPreloadKey = key;
     try {
       // Let the question, pictures and input render before preparing its reveal.
       await new Promise(resolve => setTimeout(resolve, 180));
-      if (animPreloadKey !== key) return;
-      if (leavingGame || document.hidden || !["question", "answers"].includes(roomState.phase)) {
+      if (!isCurrent()) return;
+      if (document.hidden || !["question", "answers"].includes(roomState.phase)) {
         animPreloadKey = null;
         return;
       }
-      const ctl = await getAnimCtl();
+      const ctl = await getAnimCtl(isCurrent);
       if (ctl) await ctl.preload(pair[0], pair[1]);
     } catch (err) {
       if (animPreloadKey === key) animPreloadKey = null;
@@ -23105,37 +23116,42 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (animCtl) animCtl.stop();
     animPlayKey = null;
   }
+  function animationSceneKey(data) {
+    const q = data.currentQuestion;
+    return JSON.stringify([currentRoomCode, data.gameId, data.round, data.settings?.mode,
+      data.settings?.variant, q?.unitId, q?.targetId, q?.unitArt, q?.targetArt, q?.answer]);
+  }
+  const animationPlayKey = (data, sceneKey = animationSceneKey(data)) => JSON.stringify([sceneKey, data.animStartAt]);
   // Starts (or re-aligns) the animation for this round. Safe to call on every room update: it only
   // acts when the round or the start time changed. A screen that arrives or reloads partway
   // through simply starts from the right moment, because every frame is drawn from the time alone.
   async function runAnimation(data) {
-    const key = `${data.round}:${data.animStartAt}`;
+    const sceneKey = animationSceneKey(data);
+    const key = animationPlayKey(data, sceneKey);
     if (animPlayKey === key) return;
     animPlayKey = key;
     clearReactionBubbles();
     const token = ++animToken;
+    const code = currentRoomCode;
+    const isCurrent = () => token === animToken && !leavingGame && currentRoomCode === code && roomState.phase === "animation";
     const pair = questionObjects(data.currentQuestion);
     const fail = (why) => {
       console.warn("[measuring-game] animation skipped:", why);
-      if (isHost && token === animToken) goToReveal(currentRoomCode);
+      if (isHost && isCurrent()) goToReveal(code);
     };
     if (!pair) { fail("no pictures for this question"); return; }
     try {
-      const ctl = await getAnimCtl();
+      // Clear the old room's final frame before waiting on the next room's assets.
+      if (animCtl) {
+        animCtl.stop();
+        animCtl.canvas.getContext("2d").clearRect(0, 0, animCtl.canvas.width, animCtl.canvas.height);
+      }
+      const ctl = await getAnimCtl(isCurrent);
+      if (!isCurrent()) return;
       if (!ctl) { fail("engine not loaded"); return; }
-      // The canvas is one persistent element reused every round - its pixels are
-      // whatever the previous round's final frame left behind until start()'s own
-      // render() first runs. That first render can be delayed by real async work
-      // below (loading this round's pair of pictures if preload hadn't finished
-      // yet), so clear it immediately here rather than let the stale frame show
-      // for however long that takes - a blank stage reads better than a flash of
-      // last round's animation.
-      const stageCtx = ctl.canvas.getContext("2d");
-      stageCtx.clearRect(0, 0, ctl.canvas.width, ctl.canvas.height);
-      const mod = await loadAnimModule();
-      const isTw = roomState.settings?.mode === "teamworlds";
-      if (animSceneRound !== data.round || !animScene) {
-        animScene = null;
+      const mod = animModuleResolved;
+      const isTw = data.settings?.mode === "teamworlds";
+      if (animSceneKey !== sceneKey || !animScene) {
         // The answer line appears under the question when the animation ends and pushes the stage
         // down, so measure with it showing to leave room for it now. Team Worlds never shows this
         // line at all (its count lives in the animation engine's own built-in tally instead, same
@@ -23143,16 +23159,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!isTw) setAnswerLineValue(mod.formatCount(0, data.currentQuestion.answer));
         qbFitParty();
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        if (token !== animToken) return;
+        if (!isCurrent()) return;
         const sizing = fitRevealStage(animStageEl);
         let skip = document.getElementById('party-animation-skip');
         if (!skip) {skip=document.createElement('button');skip.id='party-animation-skip';skip.type='button';skip.className='stack-skip';skip.textContent='Skip';skip.onclick=()=>{if(isHost&&!roomState.paused&&roomState.phase==='animation')goToReveal(currentRoomCode);};animStageEl.append(skip);}
         skip.hidden=!isHost;
         // Reserve the measured pinned controls, then fill the remaining reveal area.
-        animScene = await ctl.prepare(pair[0], pair[1], { ...sizing, guess: data.guesses?.[currentPlayerId] });
-        animSceneRound = data.round;
+        const scene = await ctl.prepare(pair[0], pair[1], { ...sizing, guess: data.guesses?.[currentPlayerId], isCurrent });
+        if (!isCurrent()) return;
+        animScene = scene;
+        animSceneKey = sceneKey;
       }
-      if (token !== animToken) return;   // the phase moved on while the pictures loaded
+      const scene = animScene;
       animAudioInit();
       // Party mirrors the running count onto the question paper, ticking up through to
       // completion so the final "Answer:" line is just where the ticking stops. Team Worlds
@@ -23160,33 +23178,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // for this mode, see getAnimCtl) already draws the count under the floor, same as Solo
       // Worlds, so there's nothing left to mirror.
       if (!isTw) {
-        setAnswerLineValue(mod.formatCount(0, animScene.R));
+        setAnswerLineValue(mod.formatCount(0, scene.R));
       }
-      ctl.start(animScene, {
+      ctl.start(scene, {
         startAt: data.animStartAt,
         now: animClock,
-        onCue: audioLifecycle.guard(playAnimCue),
+        onCue: audioLifecycle.guard(cue => { if (isCurrent()) playAnimCue(cue); }),
         onFrame: isTw ? undefined : (t, shown) => {
-          if (token !== animToken) return;
-          questionAnswerLineEl.innerHTML = answerLineHtml(mod.formatCount(shown, animScene.R));
+          if (!isCurrent()) return;
+          questionAnswerLineEl.innerHTML = answerLineHtml(mod.formatCount(shown, scene.R));
         },
         onDone: () => {
-          if (token !== animToken || !roomState || roomState.phase !== "animation") return;
+          if (!isCurrent()) return;
           animDoneKey = key;
           if (isTw) return;
           const q = roomState.currentQuestion;
-          if (q) setAnswerLineValue(mod.formatCount(q.answer, animScene.R));
+          if (q) setAnswerLineValue(mod.formatCount(q.answer, scene.R));
         },
       });
     } catch (err) {
+      if (!isCurrent()) return;
       console.warn("[measuring-game] animation failed", err);
       animPlayKey = null;
-      if (isHost && token === animToken) goToReveal(currentRoomCode);
+      if (isHost) goToReveal(code);
     }
   }
 
   async function goToReveal(roomCode) {
-    if (!isHost || transitionBusy()) return;
+    if (leavingGame || roomCode !== currentRoomCode || !isHost || transitionBusy()) return;
     if (roomState.phase !== "animation") return;
     transitionFlag = Date.now();
     try {
@@ -23194,13 +23213,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelay, HL_REVEAL_STEP_MS + 850) : baseDelay;
       const revealAdvanceAt = nowMs() + delayMs;
       await update(ref(db, `rooms/${roomCode}`), { phase: "reveal", revealIndex: 0, revealAdvanceAt });
-      scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
+      if (roomCode === currentRoomCode) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
     } finally {
       transitionFlag = 0;
     }
   }
   function checkAnimationAdvance(roomCode) {
-    if (!isHost || transitionBusy()) return;
+    if (leavingGame || roomCode !== currentRoomCode || !isHost || transitionBusy()) return;
     if (roomState.phase !== "animation") return;
     if (roomState.paused) return;
     if (nowMs() < (roomState.animEndsAt || Infinity)) return;
@@ -23213,7 +23232,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // it fires. It uses the plain timer: the wrapped one (see the audio lifecycle) would silence that callback if the screen changed since it was set,
   // which is the case for the first countdown (set in the lobby) and, with the real database answering a local write at once, muted the "go" chime.
   function scheduleHostDeadline(deadlineMs, fn) {
-    return window.setTimeout(fn, Math.max(0, deadlineMs - nowMs()));
+    const code = currentRoomCode;
+    return window.setTimeout(() => {
+      if (currentRoomCode === code && !leavingGame) fn();
+    }, Math.max(0, deadlineMs - nowMs()));
   }
   function questionReadingLeft() {
     if (qReduceMotion) return 0;
@@ -25769,6 +25791,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         onCue: name => {if(!document.hidden && !leavingGame && roomState.phase === "reveal")playSound(name);},
         avatarHtml: id => avatarHtml((currentPlayers[id] || {}).avatar),
         nameHtml: (id, fallback) => nameHtml(currentPlayers[id], fallback),
+        renderFrame: (card, id) => {
+          const player = currentPlayers[id];
+          const equipped = card.querySelector(".player-frame-art")?.dataset.pf;
+          const next = playerFrameArt(player?.playerFrame) ? player.playerFrame + "|" + (Number(player.frameIndex) || 0) : undefined;
+          if (equipped !== next) showPlayerFrame(card, player?.playerFrame, player?.frameIndex);
+        },
         offInfo: hlOffInfo,
         verdictHtml: current => hlVerdictHtml(current, true),
         onBusyChange: () => { hlRevealBusy(); if (hlOceanKey === key) { controls();renderHudTop(roomState); } },
@@ -28518,7 +28546,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // so it must not fight that by hiding or overwriting it mid-count. Only
       // takes over once done (animDoneKey), and only as a fallback for a
       // client where runAnimation() never ran locally at all.
-      const animKey = `${data.round}:${data.animStartAt}`;
+      const animKey = animationPlayKey(data);
       if (q && animDoneKey === animKey) {
         setAnswerLineValue(animModuleResolved ? animModuleResolved.formatCount(q.answer, q.answer) : q.answer.toFixed(2));
       } else if (animPlayKey === animKey) {
@@ -28641,7 +28669,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     everSeenSelfInPlayers = false;
     wasRemoved = false;
     roomUnsub = onValue(ref(db, `rooms/${roomCode}`), (snapshot) => {
-      if (leavingGame) return; // see the comment on its declaration
+      if (leavingGame || roomCode !== currentRoomCode) return;
       const data = snapshot.val() || {};
       // Player ids are room keys that anyone can write, and they are put into HTML attributes (data-id, data-drag-pid ...) all
       // over the game. Real ones are "p_..." / "bot_..."; a key with any other character (a quote, < or >) is dropped here, once.

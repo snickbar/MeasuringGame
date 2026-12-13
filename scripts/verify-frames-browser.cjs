@@ -73,6 +73,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
       ['High Stakes card, your turn', '<div class="hs-pl turn player-frame-host">X' + art + '</div>', hud],
       ['High/Low player card', '<div class="tw-qs-half player-frame-host hl-mine hl-mine-high">X' + art + '</div>', qv],
       ['High/Low summary card', '<div class="tw-sum hl-summary"><div class="dc-card dc-hot tw-sumrow hl-sumplayer player-frame-host">X' + art + '</div></div>', hud],
+      ['High/Low reveal card', '<div class="hl-ocean-reveal"><div class="rs-player player-frame-host">X' + art + '</div></div>', hud],
       ['Score card', '<div class="score-card player-frame-host">X' + art + '</div>', hud],
       ['High Stakes final row', '<div class="hs-final-row player-frame-host">X' + art + '</div>', hud],
       ['Lobby card', '<li class="lobby-player-card player-frame-host">X' + art + '</li>', lobbyList],

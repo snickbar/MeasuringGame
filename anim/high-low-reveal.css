@@ -81,6 +81,7 @@
 .hl-ocean-reveal .rs-player[data-revealed=false]{background:#e2e3de8c;border-color:#d9d8c88c}
 .hl-ocean-reveal .rs-player[data-revealed=false] .rs-player-content{visibility:hidden}
 .hl-ocean-reveal .rs-player[data-revealed=false] .rs-wait{display:grid;place-items:center;position:absolute;inset:0;color:#4d4e4d;font-size:12px;font-weight:700}
+.hl-ocean-reveal .rs-player.player-frame-host{--player-frame-edge:10px;border-color:transparent}
 .hl-ocean-reveal .rs-middle{overflow:hidden;border:2px solid #d1c5a1;border-radius:22px;background:#fff5d5}
 .hl-ocean-reveal .oc-stage{height:340px}
 .hl-ocean-reveal .oc-boat{width:132px;height:132px;margin-left:-66px;top:calc(51% - 123px)}
@@ -250,6 +251,14 @@
    card (question, picks, animation, verdict) came out a different width every round. One fixed full-width track. */
 .hl-ocean-reveal{grid-template-columns:minmax(0,1fr);justify-items:stretch}
 .hl-ocean-reveal .rs-main{width:auto;max-width:none;min-width:0;justify-self:stretch}
+@media(max-height:780px){
+  #reveal-list>.hl-ocean-reveal .rs-main{gap:5px}
+  #reveal-list>.hl-ocean-reveal .rs-question{padding-block:7px;margin-bottom:0}
+  #reveal-list>.hl-ocean-reveal .rs-player{min-height:48px;margin-block:0}
+  #reveal-list>.hl-ocean-reveal .rs-player-content{min-height:44px;padding-block:4px}
+  #reveal-list>.hl-ocean-reveal .rs-avatar{width:30px}
+  #reveal-list>.hl-ocean-reveal .oc-stage{height:clamp(220px,calc(100dvh - 395px),360px)}
+}
 .hl-ocean-reveal .oc-water::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(177deg,transparent 0 26px,#ffffff16 27px 29px,transparent 30px 62px);animation:ocean-current 6s ease-in-out infinite alternate}
 @keyframes ocean-current{to{transform:translateX(8px)}}
 .hl-ocean-reveal .oc-art .stroke{visibility:hidden}

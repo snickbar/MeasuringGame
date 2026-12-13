@@ -14,7 +14,7 @@ window.__hl={
   cancelRevealEffects();document.documentElement.dataset.motion=reduced?'reduce':'full';localStorage.setItem('mg_motion',reduced?'reduce':'full');
   const examples={safe:{high:2.15,low:1.3,passed:true},wide:{high:2.84,low:1,tooWide:true},under:{high:1.6,low:1.2},over:{high:2.5,low:2},crossed:{high:1.5,low:2.1,crossed:true},missing:{high:null,low:1},zero:{high:2,low:0,tooWide:true},saved:{high:2.84,low:1,saved:true,tooWide:true},million:{high:1500000,low:1000000,passed:true,answer:1234567.89},trillion:{high:11000000000000,low:9000000000000,passed:true,answer:9876543210123.45},close:{high:1.83,low:1.72,passed:true}};
   const e=examples[scenario];currentRoomCode='HLTEST';currentPlayerId='hi';isHost=!guest;currentName='High player';
-  currentPlayers={hi:{name:'High player',avatar:'av07',isHost:true,joinedAt:1},lo:{name:'Low player',avatar:'av19',joinedAt:2}};
+  currentPlayers={hi:{name:'High player',avatar:'av07',playerFrame:24,isHost:true,joinedAt:1},lo:{name:'Low player',avatar:'av19',playerFrame:10,joinedAt:2}};
   roomState={phase:'reveal',gameId:crypto.randomUUID(),round:1,settings:{mode:'teamworlds',variant:'hl',autoAdvanceEnabled:false,autoAdvanceSeconds:1,lives:3},players:currentPlayers,hlRoles:{hi:'high',lo:'low'},hlLives:e.passed||e.saved?3:2,hlSurvived:e.passed?1:0,hlLast:{...e,limit:2.5,inSync:e.low!=null&&e.high!=null&&e.low<=(e.answer||1.78)&&e.high>=(e.answer||1.78)},currentQuestion:{answer:e.answer||1.78,prompt:'How many rubber chickens long is the height of a traffic cone?'},revealIndex:index,revealOrder:[e.high==null?null:{role:'high',playerId:'hi',name:'High player',guess:e.high,accuracyPercent:80},{role:'low',playerId:'lo',name:'Low player',guess:e.low,accuracyPercent:70}].filter(Boolean)};
   await set(ref(db,'rooms/HLTEST'),roomState);ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));applyPhase(roomState);renderHudTop(roomState);renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);window.scrollTo(0,0);
  },
@@ -33,6 +33,7 @@ try{
  await until(()=>window.__hl?.ready(),'Game boot');const api=window.__hl,$=id=>document.getElementById(id);
  await api.show();await until(()=>api.root()?.dataset.step==='1','Bottle starts');assert(api.busy()&&$('reveal-next-btn').disabled,'Host cannot skip incoming bottle');
  const root=api.root();api.data().hlSyncStreak=3;api.data().hlLast.previousSyncStreak=2;window.__fakeDB.put('rooms/HLTEST',api.data());api.refresh();assert(api.root()===root,'Unrelated room update keeps same scene');
+ assert(root.querySelectorAll('.rs-player.player-frame-host>.player-frame-art').length===2,'Both reveal cards wear equipped frames');
  await until(()=>!api.busy(),'Bottle settles');assert($('reveal-next-btn').textContent==='Reveal HIGH','HIGH next');
  $('reveal-next-btn').click();await api.pump();await wait(70);assert(api.root()===root,'Advance keeps existing scene');
  const bird=root.querySelector('.oc-bird'),hm=root.querySelector('.cw-high');
@@ -80,6 +81,8 @@ try{
   if(scenario==='under')assert(r.querySelector('.oc-bird').classList.contains('is-reacting'),'Wet pose retained');if(scenario==='over')assert(r.querySelector('.oc-shark').classList.contains('is-reacting'),'Shocked pose retained');
   assert(r.querySelector('.oc-shark').offsetWidth>=r.querySelector('.oc-bird').offsetWidth*1.25,'Larger shark');
   assert(Math.abs(cy(r.querySelector('.oc-shark'))-cy(r.querySelector('.cw-low')))<1,'Shark aligned at final mark');
+  const lowPick=r.querySelector('.rs-low .rs-pick').getBoundingClientRect(),controls=$('bottom-actions').getBoundingClientRect(),stage=r.querySelector('.oc-stage').getBoundingClientRect();
+  assert(lowPick.height>0&&lowPick.bottom<stage.top&&lowPick.bottom<controls.top,'LOW pick remains above the animated scene and pinned controls '+scenario);
   const h=r.querySelector('.cw-number-high').getBoundingClientRect(),l=r.querySelector('.cw-number-low').getBoundingClientRect();if(m.high!=null)assert(Math.min(h.bottom,l.bottom)<=Math.max(h.top,l.top)-3,'Number circles separate '+scenario);
   assert(document.documentElement.scrollWidth<=innerWidth+1,'Phone width fits '+scenario);
   if(scenario==='million'){const b=r.querySelector('.oc-sail-answer b'),paper=b.parentElement.getBoundingClientRect();assert(b.textContent==='1,234,567.89','Full large answer');assert(b.getBoundingClientRect().width<=paper.width+1,'Answer fits paper');}

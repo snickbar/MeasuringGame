@@ -1504,6 +1504,7 @@ export function createStackAnimation(container, options = {}) {
     let target = targetIn;
     if (unit.mm > target.mm) { [unit, target] = [target, unit]; }
     const [kit] = await Promise.all([loadScenery(target, sceneryBase + 'scenery/'), loadPicture(unit), loadPicture(target), originalSceneryReady]);
+    if (destroyed || sizing.isCurrent?.() === false) return null;
     return buildScene(unit, target, sizing.hMax || H_MAX, sizing.minStageH || 0, kit, sizing.guess, sizing.cameraMotion);
   }
 

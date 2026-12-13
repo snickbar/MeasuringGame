@@ -12,6 +12,24 @@ window.__onlineTest={join:async()=>{currentName='Sam';currentAvatar='av01';await
   navState:()=>({phase:roomState.phase,active:ALL_SCREEN_ELS.filter(el=>el.classList.contains('active')).map(el=>el.id),rewardActive:gameRewards.active,rewardPending:gameRewards.pending,qrGuard:Date.now()<qrScanGuardUntil}),
   state:()=>roomState,seat:()=>currentPlayerId,classic:()=>openClassicInfo(),leave:()=>leaveOnlineParty(),
   savedRows:()=>{window.__fakeDB.put('rooms/ABCD',{phase:'waiting',settings:{mode:'classic'},players:{p_friend:{name:'Private friend',avatar:'av02'}}});addRecentRoom('ABCD','p_friend');renderRecentRooms();},
+  revealNow:()=>{
+    onlineParty.stop();
+    const scene=roomState;
+    window.__publicSeed('publicViews/rooms/'+currentRoomCode,{...scene,phase:'animation',animStartAt:Date.now(),animEndsAt:Date.now()+120000,
+      currentQuestion:{...scene.currentQuestion,answer:400}});
+  },
+  saveHighLow:()=>{
+    const code='HILO', id='p_low', host='p_high', start=Date.now(), currentQuestion=dailyQuestionFor({unitId:'nail',targetId:'hammer'});
+    window.__fakeDB.put('rooms/'+code,{phase:'animation',gameId:'high-low-fixture',round:1,animStartAt:start,animEndsAt:start+120000,
+      settings:{mode:'teamworlds',variant:'hl',autoAdvanceEnabled:false,lives:3},
+      players:{[id]:{name:currentName,avatar:'av01',connected:false,frameIndex:1},[host]:{name:'High player',avatar:'av02',connected:true,isHost:true,frameIndex:2}},
+      hlRoles:{[id]:'low',[host]:'high'},hlLives:3,currentQuestion});
+    addRecentRoom(code,id);
+    showJoinScreen();
+  },
+  comparison:()=>({code:currentRoomCode,round:roomState.round,mode:roomState.settings?.mode,
+    variant:roomState.settings?.variant,prompt:questionPromptTextEl.textContent,expected:roomState.currentQuestion?.answer,ratio:animScene?.R,
+    canvases:animStageEl.querySelectorAll('canvas').length}),
   submit:()=>{currentGuessStr='7';hasSubmittedThisRound=false;document.getElementById('lock-in-btn')?.click();},
   api:onlineParty,code:()=>currentRoomCode,ref:path=>ref(db,path),write:(path,value)=>set(ref(db,path),value)};
 `;
@@ -144,5 +162,29 @@ runFixture({html,modules,widths:[360,412],height:780,out:'output/public-party',c
  if(rewardOpen) { await evaluate('document.querySelector("#coin-reward-screen [data-continue]").click()');await wait(500); }
  else { await evaluate('window.__onlineTest.leave()');await wait(300); }
  assert(await evaluate('document.getElementById("home-screen").classList.contains("active")'),'Leave returns home');
+ // Both rooms are in round 1. Rejoin the private High/Low game through the same
+ // saved-room control players use after leaving a live public reveal.
+ await evaluate('window.__onlineTest.join()');await wait(350);
+ await evaluate('document.querySelector("[data-online=ready]").click()');await wait(180);
+ await evaluate('window.__onlineServer.advance(3100)');await wait(300);
+ assert.equal(await evaluate('__onlineTest.state().phase'),'question');
+ await evaluate('__onlineTest.revealNow()');
+ for(let i=0;i<100&&!await evaluate('__onlineTest.comparison().ratio>100');i++)await wait(60);
+ const publicReveal=await evaluate('__onlineTest.comparison()');
+ assert.equal(publicReveal.round,1);
+ assert(publicReveal.ratio>100,'Public comparison actually prepared before leaving');
+ await evaluate('document.getElementById("toolbar-home-btn").click()');await wait(100);
+ await evaluate('document.getElementById("exit-confirm-yes-btn").click()');await wait(400);
+ assert(await evaluate('document.getElementById("home-screen").classList.contains("active")'));
+ await evaluate('__onlineTest.saveHighLow()');await wait(360);
+ assert(await evaluate('[...document.querySelectorAll("#recent-rooms-list .recent-room-row")].some(e=>e.textContent.includes("HILO"))'),'High/Low is in the saved room list');
+ await evaluate('[...document.querySelectorAll("#recent-rooms-list .recent-room-row")].find(e=>e.textContent.includes("HILO")).querySelector("button").click()');
+ for(let i=0;i<100&&!await evaluate('__onlineTest.comparison().code==="HILO"&&!!__onlineTest.comparison().ratio');i++)await wait(60);
+ const highLow=await evaluate('__onlineTest.comparison()');
+ assert.equal(highLow.code,'HILO');assert.equal(highLow.round,publicReveal.round);assert.equal(highLow.variant,'hl');
+ assert.notEqual(highLow.ratio,publicReveal.ratio,'High/Low must prepare its own scene at the same round number');
+ assert(Math.abs(highLow.ratio-highLow.expected)<.02,'Animation tally matches the new question');
+ assert.match(highLow.prompt,/nails?.*hammer/i);
+ assert.equal(highLow.canvases,1,'Only the current scene owns a canvas');
  console.log('Public Party browser passed at '+width+'px');
 }}).catch(e=>{console.error(e);process.exitCode=1;});

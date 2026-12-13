@@ -79,7 +79,7 @@ window.__layoutSm=async n=>{
  const b=document.getElementById('bottom-actions');b.removeAttribute('data-bar-empty');getPlayLayout().measure();
  return n;
 };
-window.__layoutSummaryPhase=async mode=>{await window.__layoutAudit(mode);stopAnimation();animScene=null;animSceneRound=null;roomState.phase='summary';applyPhase(roomState);};
+window.__layoutSummaryPhase=async mode=>{await window.__layoutAudit(mode);stopAnimation();animScene=null;animSceneKey=null;roomState.phase='summary';applyPhase(roomState);};
 window.__layoutHsRefresh=()=>{roomState.players.me.layoutTick=(roomState.players.me.layoutTick||0)+1;renderHighStakes(roomState);};
 window.__layoutBluffRefresh=()=>{roomState.players.me.layoutTick=(roomState.players.me.layoutTick||0)+1;bluffUI.refresh();};
 window.__layoutBoard=id=>{roomState.board=id;applyBoard(id);getPlayLayout().measure();};
@@ -146,7 +146,7 @@ window.__layoutWorldsDone=st=>{const q={unitId:'donut',targetId:'watermelon',ans
 window.__layoutWorldsResult=acc=>{const q={unitId:'donut',targetId:'watermelon',answer:3,prompt:'x'};wl.questions=[q,q,q,q,q];wl.guesses=[3*acc,3];wl.runId='audit';wl.phase='result';renderWorlds();return 1;};
 window.__layoutNotSolo=()=>{roomState.settings.solo=false;roomState.lastRoundPoints={me:5,friend:5,third:3,fourth:3};return 1;};
 window.__layoutHlSummary=(high,low,passed,tooWide)=>{const ans=roomState.currentQuestion.answer;roomState.hlLast={passed:!!passed,tooWide:!!tooWide,crossed:false,inSync:low<=ans&&ans<=high,high,low,ratio:high/low,limit:2.5,previousLives:3};roomState.hlLives=passed?3:2;roomState.revealOrder=[{playerId:'friend',name:'Daddiooo',role:'high'},{playerId:'me',name:'BuzzyBea',role:'low'}];roomState.phase='summary';applyPhase(roomState);twSummarySig=null;renderTeamWorldsSummary(roomState);return roomState.currentQuestion.answer;};
-window.__layoutSummaryKeep=()=>{stopAnimation();animScene=null;animSceneRound=null;roomState.phase='summary';applyPhase(roomState);return 1;};
+window.__layoutSummaryKeep=()=>{stopAnimation();animScene=null;animSceneKey=null;roomState.phase='summary';applyPhase(roomState);return 1;};
 window.__layoutExitConfirm=async()=>{await window.__layoutAudit('daily');openExitConfirm('quickResume','Resume your Quick Game?','Round 2 of 5 is saved. Pick up where you left off, or start a new game (this drops the saved one).','Resume','Start new');};
 window.__layoutMenuShot=async kind=>{exitConfirmOverlayEl.classList.remove('show');await window.__layoutAudit(kind==='survival'?'survival':kind==='wb'?'whichbigger':'worlds');
  const L=(m,o)=>localStorage.setItem('mg_resume_'+deviceId+'_'+m,JSON.stringify(o));
@@ -167,7 +167,7 @@ window.__layoutReveal=async mode=>{
  else if(mode==='worlds'){wl.phase='reveal';wl.guesses=[3];renderWorlds();}
  else if(mode==='daily'){daily.phase='reveal';daily.guesses=[3];renderDaily();}
  else if(mode==='monthly'){mo.phase='reveal';mo.guesses=[3];renderMonthly();}
- else{stopAnimation();animScene=null;animSceneRound=null;roomState.phase='animation';roomState.animStartAt=Date.now()+10000;applyPhase(roomState);await runAnimation(roomState);}
+ else{stopAnimation();animScene=null;animSceneKey=null;roomState.phase='animation';roomState.animStartAt=Date.now()+10000;applyPhase(roomState);await runAnimation(roomState);}
 };
 window.__layoutAccuracyAfter=()=>summaryListEl.querySelector('.tw-avg .wl-progress-heading strong').textContent;
 const originalLayoutSubmit=submitGuessBtn,originalLayoutPad=numpadEl;

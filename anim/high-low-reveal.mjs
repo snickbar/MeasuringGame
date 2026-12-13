@@ -251,13 +251,25 @@ function formatBottleNumbers(){
  function update(next,{animate=true}={}){
   if(destroyed)return;data=next;model=highLowRevealModel(data);answer=model.answer>0?model.answer:1;limit=model.limit;
   const index=Math.max(0,Math.min(2,data.revealIndex||0));requested=index;pause(!!data.paused||document.hidden);
-  for(const role of ['high','low']){const card=root.querySelector('.rs-'+role),entry=model[role];{const nm=card.querySelector('.rs-name'),role_=card.querySelector('.rs-role'),html=options.nameHtml?.(entry?.playerId,entry?.name||'Player');if(html){nm.innerHTML=html;nm.appendChild(role_);}else nm.replaceChildren(document.createTextNode(entry?.name||'Player'),role_);}card.querySelector('.rs-avatar').innerHTML=options.avatarHtml?.(entry?.playerId)||'';}
+  for(const role of ['high','low']){
+   const card=root.querySelector('.rs-'+role),entry=model[role],name=card.querySelector('.rs-name'),tag=card.querySelector('.rs-role');
+   const html=options.nameHtml?.(entry?.playerId,entry?.name||'Player');
+   if(html){name.innerHTML=html;name.appendChild(tag);}else name.replaceChildren(document.createTextNode(entry?.name||'Player'),tag);
+   card.querySelector('.rs-avatar').innerHTML=options.avatarHtml?.(entry?.playerId)||'';
+   options.renderFrame?.(card,entry?.playerId);
+  }
   prompt.textContent=model.prompt;
   if(!ready||index===previous)return;
   const fresh=animate&&(previous===index-1||previous===-1&&index===0);previous=index;showStep(index+1,fresh);
  }
  container.replaceChildren(root);update(data);
- let width=stage.clientWidth;const resize=new ResizeObserver(()=>{const next=stage.clientWidth;if(next===width||next===0)return;width=next;if(ready&&step){layout();syncMeterMarks();}});resize.observe(stage);
+ let width=stage.clientWidth,height=stage.clientHeight;
+ const resize=new ResizeObserver(()=>{
+  const w=stage.clientWidth,h=stage.clientHeight;
+  if(!w||!h||(w===width&&h===height))return;
+  width=w;height=h;
+  if(ready&&step){layout();syncMeterMarks();}
+ });resize.observe(stage);
  const visibility=()=>pause(document.hidden||!!data.paused);document.addEventListener('visibilitychange',visibility);
  Promise.all([...root.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))).then(()=>{if(destroyed)return;ready=true;update(data,{animate:requested===0});});
  return {root,get busy(){return busy;},update,pause,destroy(){destroyed=true;cancel();resize.disconnect();document.removeEventListener('visibilitychange',visibility);root.remove();}};
