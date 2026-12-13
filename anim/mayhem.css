@@ -384,6 +384,7 @@
 /* Keep Continue below the standings so every rank can scroll past the action. */
 .mm-content[data-mm-stage=reveal]>.mm-confirm{position:sticky;bottom:calc(var(--bottom-bar-h,58px) + 8px);z-index:6;filter:drop-shadow(0 4px 6px #3b1f5a30)}
 @media(max-height:700px){
+  .mm-paper.mm-spinning-paper{min-height:0;padding-block:12px}
   .mm-spinning-paper .mm-wheel-scene.large{--wheel:clamp(145px,28dvh,184px);min-height:0}
   .mm-spinning-paper .mm-wheel-scene.mm-double-wheel{--wheel:clamp(145px,28dvh,184px)!important}
   .mm-round-celebration{gap:5px;padding:9px 10px}

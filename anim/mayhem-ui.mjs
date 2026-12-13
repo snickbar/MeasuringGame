@@ -60,7 +60,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     return `${wheel(s)}<div class="mm-history-label"><span>From the last question</span><span data-mm-position></span></div><div class="mm-paper mm-fact" aria-live="polite"></div>`;
   }
   function make(s,room,me){
-    if(s.stage==='spin')return `<div class="mm-paper mm-opening mm-spinning-paper">${wheel(s,true)}<h3>${mayhemLap(s)===3?'Two spins. One grand finale.':'Give the wheel a whirl!'}</h3></div>`;
+    if(s.stage==='spin')return `<div class="mm-paper mm-opening mm-spinning-paper">${wheel(s,true)}</div>`;
     if(me!==s.maker)return waiting(s,room);
     const r=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id));
     // The category (and any twist) hangs over the bottom edge of the Maker's card; the plain family rule needs no sentence of its own.
