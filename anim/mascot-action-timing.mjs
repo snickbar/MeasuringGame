@@ -1,5 +1,5 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
-import {antIdleBeat} from './ant-flag-idle.mjs';
+import {ANT_CHEER, antCheerBeat, antIdleBeat} from './ant-flag-idle.mjs';
 // Timelines describe drawn actions, never scale or distort the character.
 export function timelineFrame(steps, age) {
   let elapsed = 0;
@@ -12,10 +12,9 @@ export function timelineFrame(steps, age) {
 
 export function antAction(selected) {
   if (selected <= 2) {
-    // Crouch, launch, land through a lower fist pose, then relax.
-    // The anchored recovery is its own path, so the jump never rewinds.
-    return [[0,180],[11,90],[12,90],[13,75],[14,85],[2,selected===2?112:96],
-      [14,65],[10,95],[1,300],[9,105],[8,110],[7,100],[0,Infinity]];
+    // Crouch, hop and lift the flag from a planted landing.
+    return [[0,110],[11,90],[12,105],[13,65],[14,65],[2,selected===2?112:96],
+      [14,65],[10,100],[1,Infinity]];
   }
   const bridges = Array.from({length: 4}, (_, i) => 7 + (selected - 1) * 4 + i);
   return [[0, 240], ...bridges.map(f => [f, 65]), [selected, 650],
@@ -36,7 +35,7 @@ export function antBeat(selected, mood, age, still = false, key = '', variant = 
   const steps = antAction(selected);
   if (mood === 'win') {
     const restAt = steps.slice(0,-1).reduce((n,[,ms])=>n+ms,0);
-    return age >= restAt ? antIdleBeat(age-restAt,key) : pose(timelineFrame(steps,age));
+    return age >= restAt ? antCheerBeat(age-restAt,key) : pose(timelineFrame(steps,age));
   }
   return pose(timelineFrame(steps, age % steps.reduce((n, [, ms]) => n + ms, 0)));
 }
@@ -44,6 +43,7 @@ export function antFrame(...args) { return antBeat(...args).frame; }
 
 // Recover along the current gesture before starting a new emotional response.
 export function antReturn(frame) {
+  if (frame === ANT_CHEER) frame = 1;
   if (frame <= 0 || frame >= 31) return [];
   if (frame === 2 || frame === 14) return [frame,10,9,8,7,0];
   if (frame === 13) return [13,9,8,7,0];
