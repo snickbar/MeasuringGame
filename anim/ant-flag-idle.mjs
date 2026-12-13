@@ -4,6 +4,7 @@ const SIZE = 256;
 export const ANT_BLINK = 31;
 export const ANT_FLUTTER = 34;
 export const ANT_CHEER = 35;
+export const ANT_VICTORY_BLINK = 36;
 const FLUTTER_MS = 930;
 const CHEER_MS = 1080;
 const CHEER_SPARKS = [[218, 72, .02, 8], [230, 96, .18, 6], [205, 54, .41, 7]];
@@ -24,11 +25,14 @@ export function antCheerBeat(age, key = '') {
     const wave = Math.sin(progress * Math.PI * 4) * Math.sin(progress * Math.PI) ** .7;
     return {frame: ANT_CHEER, flutter: 17 * wave, sparks: progress};
   }
-  const rest = antIdleBeat(age - CHEER_MS, key);
-  return rest.frame === ANT_FLUTTER ? {frame: ANT_CHEER, flutter: rest.flutter} : {frame: 1, flutter: 0};
+  const rest = antIdleBeat(age - CHEER_MS + 900, key);
+  if (rest.frame === ANT_BLINK) return {frame: ANT_VICTORY_BLINK, flutter: 0};
+  if (rest.frame === ANT_FLUTTER) return {frame: ANT_CHEER, flutter: rest.flutter};
+  return {frame: 1, flutter: 0};
 }
 
 let atlas;
+let victoryEyes;
 function loadAtlas(src) {
   return atlas ||= (async () => {
     const image = new Image();
@@ -36,6 +40,35 @@ function loadAtlas(src) {
     await image.decode();
     return image;
   })().catch(() => { atlas = null; });
+}
+
+function raisedBlink(doc, image) {
+  if (victoryEyes) return victoryEyes;
+  const patch = doc.createElement('canvas');
+  patch.width = patch.height = SIZE;
+  const ctx = patch.getContext('2d');
+  // Align the closed-eye drawing to each eye in the raised pose. Feather the
+  // orange skin at the joins so the outline, smile and antennae stay intact.
+  for (const [cx, cy, rx, ry, dx, dy, left, right] of [
+    [105, 108, 17, 16, -2, -3, 88, 119],
+    [139, 101, 13, 14, -3, -4, 126, 152],
+  ]) {
+    ctx.drawImage(image, ANT_BLINK * SIZE + left - dx, cy - ry - dy, right - left, 2 * ry, left, cy - ry, right - left, 2 * ry);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, cy - ry, right - left, 2 * ry);
+    ctx.clip();
+    ctx.translate(cx, cy);
+    ctx.scale(rx, ry);
+    const mask = ctx.createRadialGradient(0, 0, .78, 0, 0, 1);
+    mask.addColorStop(0, '#000');
+    mask.addColorStop(1, '#0000');
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.fillStyle = mask;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+  return victoryEyes = patch;
 }
 
 // Draw the standing or raised sprite on its original grid. Animating the eyelids
@@ -72,11 +105,16 @@ export function createAntIdleArt(el, src) {
   }
   function draw() {
     if (!image || !el.isConnected) return;
-    const cheering = frame === ANT_CHEER;
+    const cheering = frame === ANT_CHEER || frame === ANT_VICTORY_BLINK;
     const base = cheering ? SIZE : 0;
     ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(image, base, 0, SIZE, SIZE, 0, 0, SIZE, SIZE);
-    if (frame === ANT_BLINK) {
+    if (frame === ANT_VICTORY_BLINK) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.drawImage(raisedBlink(el.ownerDocument, image), 0, 0);
+      ctx.restore();
+    } else if (frame === ANT_BLINK) {
       const x = 90, y = 94, width = 66, height = 30;
       ctx.drawImage(image, ANT_BLINK * SIZE + x, y, width, height, x, y, width, height);
     } else {

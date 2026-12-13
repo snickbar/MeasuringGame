@@ -39,23 +39,27 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
  const ctx=base.getContext('2d');ctx.drawImage(atlas,256,0,256,256,0,0,256,256);
  const a=ctx.getImageData(0,0,256,256).data;
  const box=el.getBoundingClientRect();
- let waved=false,sparkled=false;
- for(let i=0;i<58;i++){
+ let waved=false,sparkled=false,blinked=false;
+ for(let i=0;i<57;i++){
   await wait(42);
   const art=el.querySelector('.mp-ant-idle');
-  if(Number(el.dataset.pose)!==35||!art)continue;
+  const pose=Number(el.dataset.pose);
+  if(![35,36].includes(pose)||!art)continue;
   const bounds=art.getBoundingClientRect();
   if(['x','y','width','height'].some(field=>Math.abs(bounds[field]-box[field])>.5))throw Error('Flag wave shifted the mascot art');
   const b=art.getContext('2d').getImageData(0,0,256,256).data;
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
    const k=4*(y*256+x);
    if(![0,1,2,3].some(c=>a[k+c]!==b[k+c]))continue;
-   if(x>=174&&x<214&&y>=57&&y<109)waved=true;
+   if(pose===36){
+    if(x<88||x>=152||y<87||y>=124||a[k+3]!==b[k+3])throw Error('Victory blink changed the raised body or flag at '+x+','+y);
+    blinked=true;
+   }else if(x>=174&&x<214&&y>=57&&y<109)waved=true;
    else if(x>195&&x<246&&y>36&&y<112)sparkled=true;
    else throw Error('Celebration changed a registered pixel at '+x+','+y);
   }
  }
- return {waved,sparkled,settled:Number(el.dataset.pose)};
+ return {waved,sparkled,blinked};
 },decode:async()=>{
  const all=[];
  for(const [src,n,w,h]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/quick-robot-react-v7.webp',64,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
@@ -78,7 +82,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
  assert(Number.isInteger(before)&&Number.isInteger(interrupted));
  if(width===390){
   assert.deepEqual(await evaluate('audit.checkAntIdle()'),[31,34],'Idle moves only the eyelids or cloth, with a fixed grip and body');
-  assert.deepEqual(await evaluate('audit.checkAntCheer()'),{waved:true,sparkled:true,settled:1},'Ant waves and sparkles, then stays in the raised pose');
+  assert.deepEqual(await evaluate('audit.checkAntCheer()'),{waved:true,sparkled:true,blinked:true},'Ant waves and sparkles, then blinks in the raised pose');
  }
  await evaluate("audit.robot.stand('queue');audit.watch();audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],1)");
  await wait(550);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],2)");

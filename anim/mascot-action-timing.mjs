@@ -1,5 +1,5 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
-import {ANT_CHEER, antCheerBeat, antIdleBeat} from './ant-flag-idle.mjs';
+import {ANT_CHEER, ANT_VICTORY_BLINK, antCheerBeat, antIdleBeat} from './ant-flag-idle.mjs';
 // Timelines describe drawn actions, never scale or distort the character.
 export function timelineFrame(steps, age) {
   let elapsed = 0;
@@ -43,7 +43,7 @@ export function antFrame(...args) { return antBeat(...args).frame; }
 
 // Recover along the current gesture before starting a new emotional response.
 export function antReturn(frame) {
-  if (frame === ANT_CHEER) frame = 1;
+  if (frame === ANT_CHEER || frame === ANT_VICTORY_BLINK) frame = 1;
   if (frame <= 0 || frame >= 31) return [];
   if (frame === 2 || frame === 14) return [frame,10,9,8,7,0];
   if (frame === 13) return [13,9,8,7,0];

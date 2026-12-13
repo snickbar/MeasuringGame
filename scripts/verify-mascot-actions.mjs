@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
-import {antCheerBeat,antIdleBeat,ANT_CHEER,ANT_FLUTTER} from '../anim/ant-flag-idle.mjs';
+import {antCheerBeat,antIdleBeat,ANT_CHEER,ANT_FLUTTER,ANT_VICTORY_BLINK} from '../anim/ant-flag-idle.mjs';
 import {ROBOT_REACTIONS,robotAction} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
@@ -29,7 +29,8 @@ for(const selected of [1,2]){
  assert(trace.indexOf(10)>hop&&trace.indexOf(ANT_CHEER)>trace.indexOf(10),'Dedicated grounded landing precedes the flag wave');
  assert(trace.filter(f=>f===2).length<=4,'Ant leaves the peak after one short beat');
  const afterLanding=trace.slice(trace.indexOf(ANT_CHEER));
- assert(afterLanding.every(f=>f===1||f===ANT_CHEER),'Flag stays raised through the results');
+ assert(afterLanding.every(f=>f===1||f===ANT_CHEER||f===ANT_VICTORY_BLINK),'Flag stays raised through the results');
+ assert(afterLanding.includes(ANT_VICTORY_BLINK),'Victory blink happens with the flag still raised');
  assert(afterLanding.includes(1)&&afterLanding.lastIndexOf(ANT_CHEER)-afterLanding.indexOf(1)>30,'The raised flag flutters again after the cheer');
  assert.equal(antFrame(selected,'win',400,true),1,'Reduced motion keeps the flag raised and feet planted');
 }
