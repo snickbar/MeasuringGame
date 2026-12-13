@@ -42,8 +42,6 @@ export function preloadPodiumMascots(){
   return podiumArtReady ||= Promise.all([
     ...['ant','cats','dogs','bluffrefined','monthlyrefined'].map(asset),
     ...antSteps,
-    new URL('./mode-mascots/quick-robot-landing.webp',import.meta.url).href,
-    new URL('./mode-mascots/quick-robot-airborne.webp',import.meta.url).href,
   ].map(src=>{const image=new Image();image.src=src;return image.decode().catch(()=>{});}));
 }
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import {pickRobotReaction,robotStillFrame} from '../anim/quick-robot.mjs';
 import {wbPoseArt,wbBlinkSrc} from '../anim/which-bigger-reactions.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
-import {ROBOT_TARGETS} from '../anim/robot-action-timing.mjs';
+import {ROBOT_FRAME_COUNT,ROBOT_TARGETS} from '../anim/robot-action-timing.mjs';
 const choices=[];
 for(const tier of ['win','soso','lose'])for(const random of [0,.49,.99]){
- const [name,count]=pickRobotReaction(tier,'',()=>random);assert.equal(count,64);
- const size=webpSize(fs.readFileSync('anim/mode-mascots/quick-robot-react-v7.webp'));
- assert.equal(size.width,240*count);assert.equal(size.height,255);assert.equal(robotStillFrame(name),ROBOT_TARGETS[name]);choices.push(name);
+ const [name,count]=pickRobotReaction(tier,'',()=>random);assert.equal(count,ROBOT_FRAME_COUNT);
+ const size=webpSize(fs.readFileSync('anim/mode-mascots/quick-robot-acting.webp'));
+ assert.equal(size.width,1600);assert.equal(size.height,1360);assert.equal(robotStillFrame(name),ROBOT_TARGETS[name]);choices.push(name);
 }
 assert.equal(new Set(choices).size,6,'Six coherent reactions with full connecting drawings');
 for(const animal of ['mouse','elephant'])for(const pose of wbPoseArt){

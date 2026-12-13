@@ -10,9 +10,9 @@ window.__finalPreview=async (mode,teamScores=[24,16],count=4)=>{
  gameRewards.prepare=async()=>{};
  currentRoomCode='FINALE';currentPlayerId='me';isHost=true;currentName='Player';finalRendered=false;
  const names=['DADDIOOO','PixiePenny','PollyParrot','PawPatch'],avatars=['av19','av07','av06','av20'];
- currentPlayers=Object.fromEntries(['me','p2','p3','p4'].map((id,i)=>[id,{name:names[i],avatar:avatars[i],score:mode==='tie'?25:mode==='zero'?0:mode==='teamvteam'?teamScores[i<2?0:1]:[25,18,12,8][i],roundsCounted:3,accuracySum:mode==='tie'||mode==='zero'?0:[252,225,183,156][i],accuracyBonus:i===0?10:0,individualPoints:[15,9,10,6][i],team:i<2?'red':'blue',bestGuess:{guess:352,prompt:'How many playing cards long is a moon rocket?',percent:84}}]));
+ currentPlayers=Object.fromEntries(['me','p2','p3','p4'].map((id,i)=>[id,{name:names[i],avatar:avatars[i],score:mode==='tie'?25:mode==='zero'?0:mode==='teamvteam'?teamScores[i<2?0:1]:mode==='quick-miss'?[8,25,18,12][i]:[25,18,12,8][i],roundsCounted:3,accuracySum:mode==='tie'||mode==='zero'?0:[252,225,183,156][i],accuracyBonus:i===0?10:0,individualPoints:[15,9,10,6][i],team:i<2?'red':'blue',bestGuess:{guess:352,prompt:'How many playing cards long is a moon rocket?',percent:84}}]));
  for(let i=5;i<=count;i++)currentPlayers['bot'+i]={name:'Guest '+i,avatar:'av05',score:10-i,isBot:true};
- roomState={phase:'final',gameId:'preview-'+mode+'-'+teamScores.join('-'),round:3,settings:{mode:mode==='teamvteam'?'teamvteam':'party',solo:mode==='quick',totalRounds:3},players:currentPlayers};
+ roomState={phase:'final',gameId:'preview-'+mode+'-'+teamScores.join('-'),round:3,settings:{mode:mode==='teamvteam'?'teamvteam':'party',solo:mode.startsWith('quick'),totalRounds:3},players:currentPlayers};
  ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));hudSubToolbarEl.classList.remove('active');bottomToolbarEl.classList.add('active');finalScreenEl.classList.add('active');renderFinal();finalHomeBtn.style.display='flex';window.scrollTo(0,0);
  await new Promise(r=>setTimeout(r,120));document.getElementById('ach-toast')?.remove();
 };
@@ -132,25 +132,24 @@ server.listen(0,'127.0.0.1',()=>{
    fs.writeFileSync(path.join(previewDir,'classic-party-ten-390.png'),Buffer.from(shot.data,'base64'));
  }
  await call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:true},sessionId);
- for(const mode of ['quick','party','teamvteam','tie','zero']){
+ for(const mode of ['quick','quick-miss','party','teamvteam','tie','zero']){
  await evaluate('window.__finalPreview('+JSON.stringify(mode)+')');
  const during=await evaluate("(()=>{const e=document.querySelector('.pd-slot[data-rank=\"1\"] .pd-who'),a=e.getAnimations()[0];if(!a)throw Error('Winner animation absent');a.pause();a.currentTime=a.effect.getTiming().delay+650;const s=getComputedStyle(e),m=new DOMMatrix(s.transform),r=e.getBoundingClientRect();return {visibleInViewport:r.bottom>62&&r.top<innerHeight,opacity:+s.opacity,y:m.m42,captionHidden:+getComputedStyle(e.parentElement.querySelector('.pd-caption')).opacity===0,captionMoves:!!e.querySelector('.pd-caption'),feet:document.querySelectorAll('.pd-stage .feet').length,border:getComputedStyle(e.querySelector('img.avatar-icon')).borderWidth}})()");
  if(!during.visibleInViewport||during.opacity<.9||during.y> -20||!during.captionHidden||during.captionMoves||during.feet||during.border!=='0px')throw Error('Winner not visibly dropping '+JSON.stringify({mode,width,...during}));
  if(mode==='quick'){
    const jump = await evaluate(`(async () => {
      const robot = document.querySelector('.pd-m-robot'), stage = robot.closest('.pd-stage');
-     const air = robot.querySelector('.pd-robot-air'), rest = robot.querySelector('.pd-robot-rest');
-     await Promise.all([air.decode(), rest.decode()]);
+     const sprite=robot.querySelector('.pd-robot-sprite');
+     const atlas=new Image();atlas.src=sprite.style.backgroundImage.slice(5,-2);await atlas.decode();
      stage.classList.add('skip');
      const animations = robot.getAnimations({subtree:true});
-     const jump = animations.find(animation => animation.animationName === 'pdRobotJump');
-     for (const animation of animations) {
-       animation.pause();
-       animation.currentTime = animation.effect.getTiming().delay + 500;
-     }
-     const height = new DOMMatrix(getComputedStyle(robot.querySelector('.pd-robot-body')).transform).m42;
-     const result = {oneJump:!!jump, height,
-       airborne:getComputedStyle(air).opacity === '1' && getComputedStyle(rest).opacity === '0'};
+     const jump = animations.find(animation => animation.id === 'robot-podium-hop');
+     const body=robot.querySelector('.pd-robot-body');
+     jump.pause();jump.currentTime=0;
+     const base=body.getBoundingClientRect();
+     jump.currentTime=jump.effect.getTiming().delay+360;
+     const air=body.getBoundingClientRect();
+     const result={oneJump:!!jump,height:air.top-base.top,airborne:Math.abs(air.width-base.width)<.1&&Math.abs(air.height-base.height)<.1&&jump.effect.getTiming().iterations===1};
      stage.classList.remove('skip');
      return result;
    })()`);
@@ -206,10 +205,13 @@ server.listen(0,'127.0.0.1',()=>{
  if(after.captionOpacity!==1||after.podiumHeight<200||after.opacity!==1||after.hidden||after.cards!==(mode==='teamvteam'?2:4)||after.overflow)throw Error('Finale did not settle '+JSON.stringify({mode,width,...after}));
  if(mode==='quick'&&!await evaluate(`(() => {
    const robot=document.querySelector('.pd-m-robot');
-   return !robot.getAnimations({subtree:true}).filter(a=>a.animationName!=='mpBreathe').length &&
-     getComputedStyle(robot.querySelector('.pd-robot-rest')).opacity==='1' &&
-     getComputedStyle(robot.querySelector('.pd-robot-air')).opacity==='0';
+   return !robot.getAnimations({subtree:true}).length&&robot.querySelector('.pd-robot-sprite').dataset.pose==='59';
  })()`))throw Error('Skip did not land the robot');
+ if(mode==='quick-miss'&&!await evaluate(`(() => {
+   const robot=document.querySelector('.pd-m-robot');
+   return robot.dataset.robotVictory==='false'&&!robot.querySelector('.pd-robot-confetti')&&
+     !robot.getAnimations({subtree:true}).length&&robot.querySelector('.pd-robot-sprite').dataset.pose==='2';
+ })()`))throw Error('A losing Quick player got the victory animation');
  // The mascots' gentle idle breathing (mpBreathe) keeps running after Skip on purpose; every other animation must have finished.
  if(mode==='party'&&!await evaluate(`(() => {
    const ant=document.querySelector('.pd-m-ant');

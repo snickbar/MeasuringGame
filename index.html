@@ -6206,6 +6206,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { captureWaitMascot, slideWaitMascot } from "./anim/wait-mascot-exit.mjs";
   import { createCoinPouch } from "./anim/coin-pouch.mjs";
   import { createQuickRobot, robotSaying } from "./anim/quick-robot.mjs";
+  import { animatePodiumRobot, preloadQuickRobot } from "./anim/quick-robot-art.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
   import { bufferedGuess, quickEligible } from "./anim/powerups.mjs";
@@ -25922,7 +25923,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (mine < 0) { quickRobot.hide(); return; }
     const key = `${roomState.gameId}:${roomState.round}`;
     quickRobot.stand(key); // he slides in and waits on your card while the papers are revealed...
-    quickRobot.sync(key, order, revealIndex); // ...and reacts to EVERY paper as it is revealed (worst first): upset, so-so, happy by place
+    quickRobot.sync(key, order, revealIndex, currentPlayerId); // earlier papers get a reaction by place; the last beat is for the local player's result
   }
 
   // Classic Party: the ant stands on the TOP score card (not yours) and reacts to every paper as it is revealed.
@@ -25948,6 +25949,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (quick && currentPlayers[currentPlayerId]) { quickRobot.stand(key, held); quickRobot.hold(held); } else quickRobot.hide();
     // Round summary (Quick is single-player): the robot comments on YOUR guess.
     if (quick && phase === "summary" && currentPlayers[currentPlayerId]) {
+      quickRobot.finish(key, roomState.revealOrder || [], currentPlayerId);
       const mine = (roomState.revealOrder || []).find((e) => e.playerId === currentPlayerId);
       const acc = Number(mine?.accuracyPercent);
       if (Number.isFinite(acc)) { if (quickSayKey !== key) { quickSayKey = key; quickSayText = robotSaying(acc); } quickRobot.say(key, quickSayText); } else quickRobot.say(null); // same words all summary long
@@ -26927,6 +26929,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Artwork has fixed numbered seats. Correct its badge when places are shared.
     const badges = seats.map((e,seat) => e && e.rank !== [3,1,2][seat] ? '<div class="pd-rank-correction pd-badge-'+seat+'" data-podium-rank="'+e.rank+'" role="img" aria-label="Shared place '+e.rank+'"></div>' : '').join('');
     const mascotDelay = reduce ? 0 : impactAt + 250;
+    const robotVictory = ranked.some(p=>p.id===currentPlayerId&&p.rank===1&&p.score>0);
     const mascotHtml = mascots.map(([src, variant, reaction, openPose], mi) => {
       if (variant === "pd-m-ant") return `<span class="pd-mascot pd-m-ant" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
         ${mascotMarkup('ant','win',{key:roomState.gameId+':final:ant',delay:mascotDelay,still:reduce,variant:'podium'})}
@@ -26943,10 +26946,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <img class="pd-team-clap-open" src="${openPose}" alt="" draggable="false">
       </span>`;
       if (variant !== "pd-m-robot") return `<img class="pd-mascot ${variant}"${reaction ? ` data-team-reaction="${reaction}"` : ""} src="${src}" alt="" draggable="false" style="--pd-at:${mascotDelay}ms">`;
-      return `<span class="pd-mascot pd-m-robot" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
+      return `<span class="pd-mascot pd-m-robot" style="--pd-at:${mascotDelay}ms" data-robot-victory="${robotVictory}" aria-hidden="true">
         <span class="pd-robot-shadow"></span>
-        <span class="pd-robot-body"><img class="pd-robot-rest" src="anim/mode-mascots/quick-robot-landing.webp" alt="" draggable="false"><img class="pd-robot-air" src="${src}" alt="" draggable="false"></span>
-        <span class="pd-robot-confetti"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="pd-robot-body"><i class="pd-robot-sprite"></i></span>
+        ${reduce||!robotVictory?'':'<span class="pd-robot-confetti"><i></i><i></i><i></i><i></i><i></i></span>'}
       </span>`;
     }).join("");
     const li = document.createElement('li'); li.className='pd-stage'+(reduce?' skip pd-skip-motion':'');
@@ -26956,11 +26959,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     const tok=++partyFinaleToken, animations=[], soundStops=[];
     const alive=()=>tok===partyFinaleToken&&finalScreenEl.classList.contains('active');
+    let stopRobot;
+    if(li.querySelector('.pd-robot-sprite')) {
+      void preloadQuickRobot();
+      requestAnimationFrame(()=>{
+        if(alive()&&li.isConnected)stopRobot=animatePodiumRobot(li,mascotDelay,()=>reduce||prefersReducedMotion()||li.classList.contains('pd-skip-motion'),robotVictory,alive);
+      });
+    }
     const reveal=()=>{finalListEl.classList.remove('pd-waiting');document.getElementById('final-session-recap')?.classList.remove('pd-hold');};
     const counts=[]; // scores that roll up as each place arrives; Skip puts the real numbers straight back
     const finish=()=>{soundStops.forEach(stop=>stop());counts.forEach(n=>{n._countStop=true;if(n.nodeType===3)n.nodeValue=n._final;else n.textContent=n._final;});li.classList.add('skip');animations.forEach(a=>a.cancel());li.querySelectorAll('.pd-who').forEach(e=>{e.style.opacity='1';e.style.transform='none';});reveal();};
     li.querySelector('.pd-skip').onclick=()=>{
       li.classList.add('pd-skip-motion');
+      stopRobot?.();
       const ant = li.querySelector('.pd-m-ant .mp-sprite');
       if(ant)ant.dataset.mascotStill='true';
       finish();
@@ -27129,7 +27140,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return p.roundsCounted ? p.accuracySum / p.roundsCounted : null;
     };
     const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, true);
-    if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["anim/mode-mascots/quick-robot-airborne.webp", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
+    if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
     ranked.forEach((entry, idx) => {
       const { id, score, rank, medal: medalType, tiebreakUsed } = entry;
       const p = currentPlayers[id];

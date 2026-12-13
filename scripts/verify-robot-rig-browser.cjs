@@ -1,30 +1,37 @@
-// Compare decoded shipped pixels, not CSS box dimensions or only one pose bank.
-const fs=require('fs'),assert=require('node:assert/strict');
+// Verify the production atlas in the browser, including the visible feet.
+const assert=require('node:assert/strict');
 const {runFixture}=require('./browser-fixture.cjs');
-const report=JSON.parse(fs.readFileSync('art-source/robot-dance-v6/registration.json'));
-const html=`<!doctype html><script>
+const html=`<!doctype html><script type="module">
+import {ROBOT_ART,installRobotArt,robotFrame} from '/anim/quick-robot-art.mjs';
+import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_FRAME_COUNT} from '/anim/robot-action-timing.mjs';
 window.checkRobot=async()=>{
- const atlas=new Image();atlas.src='/anim/mode-mascots/quick-robot-react-v7.webp';await atlas.decode();
- const canvas=document.createElement('canvas');canvas.width=240;canvas.height=255;const ctx=canvas.getContext('2d',{willReadFrequently:true});
- const regions=${JSON.stringify(report.regions)},baseline=[];
- for(let i=0;i<64;i++){
-  ctx.clearRect(0,0,240,255);ctx.drawImage(atlas,i*240,0,240,255,0,0,240,255);
-  for(let j=0;j<regions.length;j++){
-   const [x,y,r,b]=regions[j],p=ctx.getImageData(x,y,r-x,b-y).data;
-   if(i===0)baseline.push([...p]);else if(p.some((v,k)=>v!==baseline[j][k]))throw Error('Helmet/torso/feet resized in shipped frame '+i);
-  }
+ const atlas=new Image();atlas.src=ROBOT_ART;await atlas.decode();
+ const canvas=document.createElement('canvas');canvas.width=160;canvas.height=170;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true}),sprite=document.createElement('span');
+ installRobotArt(sprite);
+ const frames=[];
+ for(let i=0;i<ROBOT_FRAME_COUNT;i++){
+  ctx.clearRect(0,0,160,170);ctx.drawImage(atlas,(i%ROBOT_COLUMNS)*160,Math.floor(i/ROBOT_COLUMNS)*170,160,170,0,0,160,170);
+  robotFrame(sprite,i);
+  const sole=ctx.getImageData(40,155,80,5).data;
+  const head=ctx.getImageData(33,20,94,70).data;
+  let silhouette=0;for(let k=3;k<sole.length;k+=4)if(sole[k]>=128)silhouette++;
+  frames.push({sole:[...sole],head:[...head],silhouette,pos:sprite.style.backgroundPosition});
  }
- for(const [name,frame]of [['landing',0],['airborne',7]]){
-  ctx.clearRect(0,0,240,255);ctx.drawImage(atlas,frame*240,0,240,255,0,0,240,255);const expected=[...ctx.getImageData(0,0,240,255).data];
-  const im=new Image();im.src='/anim/mode-mascots/quick-robot-'+name+'.webp';await im.decode();ctx.clearRect(0,0,240,255);ctx.drawImage(im,0,0);
-  if(ctx.getImageData(0,0,240,255).data.some((v,k)=>v!==expected[k]))throw Error('Podium uses differently sized robot '+name);
- }
- return true;
+ const changed=(a,b,threshold)=>a.reduce((n,v,i)=>n+(Math.abs(v-b[i])>threshold),0);
+ return {
+  cells:new Set(frames.map(f=>f.pos)).size,
+  feetDrift:Math.max(...frames.map(f=>Math.abs(f.silhouette-frames[0].silhouette))),
+  headTurn:changed(frames[0].head,frames[2].head,30),
+  blink:changed(frames[59].head,frames[60].head,30),
+  miss:changed(frames[22].head,frames[65].head,30),
+ };
 };</script>`;
-runFixture({html,widths:[390],out:'output/robot-rig-v6',check:async({evaluate})=>{
- for(let i=0;i<100&&!await evaluate('!!window.checkRobot');i++)await new Promise(r=>setTimeout(r,30));
- assert(await evaluate('checkRobot()'));
- const css=fs.readFileSync('anim/party-finale.css','utf8');
- assert(!/@keyframes pdRobotJump\s*\{[\s\S]*?(?=@keyframes)/.exec(css)[0].includes('scale('),'Rigid podium body cannot squash');
- console.log('Robot v7: decoded helmet/torso/feet identical in all 64 frames; podium assets match atlas; no podium body scaling.');
+runFixture({html,widths:[390],out:'output/robot-acting',check:async({evaluate})=>{
+ for(let i=0;i<150&&!await evaluate('!!window.checkRobot');i++)await new Promise(r=>setTimeout(r,30));
+ const r=await evaluate('checkRobot()');
+ assert.equal(r.cells,80,'All artwork is individually addressable');
+ assert(r.feetDrift<4,'Feet keep their original ground contact '+JSON.stringify(r));
+ assert(r.headTurn>600&&r.blink>140&&r.miss>300,'Glance, blink and malfunction read at sprite size '+JSON.stringify(r));
+ console.log('Robot art: '+JSON.stringify(r));
 }}).catch(e=>{console.error(e);process.exitCode=1});

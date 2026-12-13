@@ -99,7 +99,7 @@ window.__layoutRv=async n=>{
 // Quick robot (anim/quick-robot.mjs): he waits on your card, then reacts (looping) to one accuracy. Reports where he stands.
 const robotSnap=()=>{const el=document.querySelector('.qr-robot'),card=scoreColEl.querySelector('.score-card'),hud=document.getElementById('hud').getBoundingClientRect();
  if(!el)return null;const r=el.getBoundingClientRect(),c=card?card.getBoundingClientRect():null,sp=el.querySelector('.qr-sprite'),board=document.querySelector('.question-prompt').getBoundingClientRect(),cs=getComputedStyle(el);
- return {reaction:el.dataset.reaction,visible:cs.visibility==='visible'&&cs.opacity!=='0',on:el.classList.contains('on'),off:el.classList.contains('off'),reacting:el.classList.contains('reacting'),image:getComputedStyle(sp).backgroundImage.includes('quick-robot-react-'),frames:getComputedStyle(sp).getPropertyValue('--n').trim(),pos:sp.style.backgroundPosition,
+ return {reaction:el.dataset.reaction,visible:cs.visibility==='visible'&&cs.opacity!=='0',on:el.classList.contains('on'),off:el.classList.contains('off'),reacting:el.classList.contains('reacting'),image:getComputedStyle(sp).backgroundImage.includes('quick-robot-acting.webp'),pos:sp.style.backgroundPosition,
   rect:{l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom)},card:c&&{l:Math.round(c.left),t:Math.round(c.top),r:Math.round(c.right)},hud:{l:Math.round(hud.left),r:Math.round(hud.right)},boardTop:Math.round(board.top),boardBottom:Math.round(board.bottom)};};
 const robotWait=ms=>new Promise(r=>setTimeout(r,ms));
 window.__layoutRobotHide=()=>{quickRobot.hide();partyAnt.hide();};
@@ -131,8 +131,9 @@ window.__layoutRobotIdle=async()=>{quickRobot.hide();quickRobot.stand('idle:'+Ma
 window.__layoutRobot=async acc=>{quickRobot.hide();const key='test:'+Math.random();quickRobot.stand(key);await robotWait(700);
  const idle=robotSnap();quickRobot.react(key,acc);await robotWait(1500);
  const out=robotSnap(),seen=new Set();for(let i=0;i<5;i++){seen.add(robotSnap().pos);await robotWait(FRAME_PROBE_MS);}
- await robotWait(1000); // The winner's longer robot dance includes a deliberate final lock and return.
- return {...out,idle,positionsSeen:seen.size,settled:Number(document.querySelector('.qr-sprite').dataset.pose)===0};};
+ await robotWait(1000); // The winner's dance settles into a small held celebration.
+ const held=Number(document.querySelector('.qr-sprite').dataset.pose);
+ return {...out,idle,positionsSeen:seen.size,settled:acc>=60?held>=59&&held<=63:acc<25?held===22||held===67:held===0||held===1};};
 // With many players the score column scrolls: he must keep standing on his card (not vanish) while it scrolls up under the board.
 window.__layoutRobotScroll=async()=>{quickRobot.hide();quickRobot.stand('scroll:'+Math.random());await robotWait(500);
  const col=scoreColEl;if(col.scrollHeight<=col.clientHeight+20)return {scrollable:false};

@@ -19,9 +19,9 @@ for(const [mood,end,route]of [['pleased',3,[0,9,10,1,11,12,2,13,14,3]],['deflate
 assert.equal(mascotFrame('monthlyrefined','cheer',1079,'round:toss'),0,'Keep acorn until flight begins');
 assert.equal(mascotFrame('monthlyrefined','cheer',1080,'round:toss'),24);
 assert([1,25].includes(mascotFrame('monthlyrefined','pleased',5000,'final')),'Final score holds acorn without a phantom toss');
-for(const frame of [0,1,2,3,4,5])assert(IDLE_STORY.some(([f])=>f===frame),'Robot has quiet fixed-body idle '+frame);
-assert(IDLE_STORY.every(([f])=>f<6),'No victory poses in quiet idle');
-for(const [p,width,height]of [['icons/mascot-poses/bluffrefined.webp',2816,256],['icons/mascot-poses/monthlyrefined.webp',6400,256],['anim/mode-mascots/quick-robot-react-v7.webp',15360,255]])assert.deepEqual(webpSize(fs.readFileSync(p)),{width,height});
+for(const frame of [0,1,2,3,4,5,6,68,69,70,71])assert(IDLE_STORY.some(([f])=>f===frame),'Robot has a quiet waiting action '+frame);
+assert(IDLE_STORY.every(([f])=>f<7||f>=68&&f<=71),'No outcome poses in quiet idle');
+for(const [p,width,height]of [['icons/mascot-poses/bluffrefined.webp',2816,256],['icons/mascot-poses/monthlyrefined.webp',6400,256],['anim/mode-mascots/quick-robot-acting.webp',1600,1360]])assert.deepEqual(webpSize(fs.readFileSync(p)),{width,height});
 const report=JSON.parse(fs.readFileSync('art-source/mascot-refinement-v2-2026-12-04/registration.json'));
 for(const r of report){const sizes=r.registration.map(f=>f.drawnHead);assert(Math.max(...sizes)-Math.min(...sizes)<.01,r.animal+' head size consistent through all drawings');assert(r.bytes<600*1024);}
 const css=fs.readFileSync('anim/mascot-poses.css','utf8');assert(!css.match(/@keyframes mpBreathe\{[^\n]*scale/));assert(css.includes('html[data-motion=reduce] .mp-sprite'));
