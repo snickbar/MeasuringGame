@@ -106,7 +106,7 @@ body:has(#wb-screen.active.wb-playing){overflow:hidden}
 .wb-cards.sv-rcards .wb-card{padding:8px 6px}
 .sv-diff{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px}
 .sv-diff .wb-diff-l{font-size:11px}
-.wb-diff-stamp.sv-stamp.in{font-size:clamp(14px,min(5vw,2.6vh),19px);padding:2px 12px 1px;border-width:3px;outline-width:2px;outline-offset:2px;animation-delay:.2s}
+.wb-diff-stamp.sv-stamp.in{font-size:13px;letter-spacing:.5px;padding:2px 8px;border-width:1px;outline:none;border-radius:8px;transform:none;animation:none}
 :is(#survival-content,#daily-content) .wb-verdict .sv-gauge{margin:10px 2px 2px}
 .sv-callout{display:inline-block;margin:8px 0 0;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800}
 .sv-callout.ok{background:#fff3c4;color:#8a5a00;border:2px solid #e8b83a}

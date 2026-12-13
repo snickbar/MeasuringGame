@@ -236,18 +236,19 @@ def('r7', 'r', 5400, (s) => { const D = 5400;
 
 /* ================= BOARDS (330 x 248, 4:3): the board art stays; a living layer and the question play on top ================= */
 const BH2 = 248, QS = 'How many bananas tall is a giraffe?';
+const SKY_BOARD_INK = '#17365D';
 /* board facts for the game: art, where the question text sits (fractions of the picture: left, top, right, bottom), its colour and glow, and when the question has finished writing in and settled (settle ms for a 43-letter question, plus per ms for each letter more or fewer): the answer waits for that */
 const BOARD_META = [
   { img: '03-midnight-sky-board', rect: [.08, .3, .92, .82], color: '#ffeaa8', css: 'text-shadow:0 0 8px rgba(255,200,80,.85),0 0 18px rgba(255,160,40,.5);' , settle: 3200, per: 0 },
   { img: '08-love-letter-board', rect: [.14, .2, .86, .78], color: '#a8174a', css: 'text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.9);' , settle: 2900, per: 45 },
-  { img: '11-green-hills-board', rect: [.08, .12, .92, .7], color: '#fff', css: '-webkit-text-stroke:3.5px #fff;paint-order:stroke fill;text-shadow:0 2px 5px rgba(0,70,130,.35);' , settle: 2500, per: 0 },
+  { img: '11-green-hills-board', rect: [.08, .12, .92, .7], color: SKY_BOARD_INK, css: '', settle: 2500, per: 0 },
   { img: '17-spring-meadow-board', rect: [.1, .12, .9, .7], color: '#5a2d8c', css: '-webkit-text-stroke:3px #fff7c9;paint-order:stroke fill;text-shadow:0 2px 4px rgba(60,20,110,.25);' , settle: 3400, per: 40 },
   { img: '25-papel-picado-board', rect: [.12, .24, .88, .8], color: '#7a1030', css: '-webkit-text-stroke:2.5px #fff6cf;paint-order:stroke fill;' , settle: 2900, per: 45 },
-  { img: '31-pool-deck-board', rect: [.06, .16, .8, .76], color: '#fff', css: 'font-weight:600;letter-spacing:.4px;-webkit-text-stroke:1.8px #fff;paint-order:stroke fill;text-shadow:0 2px 0 #dcebfa,0 5px 7px rgba(90,150,215,.45),0 0 10px rgba(255,255,255,.9);' , settle: 3600, per: 0 },
+  { img: '31-pool-deck-board', rect: [.06, .16, .8, .76], color: SKY_BOARD_INK, css: '', settle: 3600, per: 0 },
   { img: '34-backyard-dusk-board', rect: [.1, .22, .9, .8], color: '#fff3d6', css: 'text-transform:uppercase;font-weight:700;letter-spacing:1.4px;text-shadow:1px 0 0 #7a3510,-1px 0 0 #7a3510,0 1px 0 #7a3510,0 -1px 0 #7a3510,0 2px 0 #7a3510,0 3px 2px rgba(60,25,5,.45);' , settle: 5500, per: 105 },
   { img: '39-underwater-board', rect: [.14, .18, .86, .8], color: '#fff', css: 'text-shadow:0 2px 6px rgba(0,70,140,.65),0 0 12px rgba(180,235,255,.7);' , settle: 4400, per: 0 },
   { img: '74-clean-notebook-board', rect: [.14, .1, .92, .88], color: '#2f3b55', css: 'filter:url(#penc);' , settle: 6200, per: 120 },
-  { img: '49-haunted-window-board', rect: [.19, .33, .81, .83], color: '#efeaff', css: 'text-shadow:0 0 6px #b9a6ff,0 0 15px rgba(160,130,255,.85);' , settle: 2100, per: 0 },
+  { img: '49-haunted-window-board', rect: [.16, .31, .84, .83], color: '#efeaff', css: 'text-shadow:0 0 3px rgba(185,166,255,.65);' , settle: 2100, per: 0 },
   { img: '54-harvest-table-board', rect: [.15, .2, .85, .72], color: '#6b3410', css: 'text-shadow:0 1px 0 rgba(255,246,222,.9),0 0 6px rgba(255,246,222,.7);' , settle: 3300, per: 40 },
   { img: '59-fireplace-board', rect: [.1, .35, .9, .72], color: '#7a1c1c', css: 'text-shadow:0 1px 0 rgba(255,255,255,.75),0 0 6px rgba(255,255,255,.6);' , settle: 2900, per: 45 },
 ];
@@ -294,10 +295,9 @@ def('b2', 'b', 6400, (s) => { const D = 6400; baseBoard(s, '08-love-letter-board
   sparkle(g, 165, 20, 22, D, 600, 700, 7); sparkle(g, 40, 40, 14, D, 1900, 600, 7); sparkle(g, 292, 42, 14, D, 3000, 600, 7);
 });
 def('b3', 'b', 7000, (s) => { const D = 7000; baseBoard(s, '11-green-hills-board'); const g = grp(s, D);
-  const q = qtext(g, [.1, .16, .9, .62], { color: '#fff', size: 27, css: '-webkit-text-stroke:3.5px #fff;paint-order:stroke fill;text-shadow:0 2px 5px rgba(0,70,130,.35);' });
-  const cols = [[255, 59, 48], [255, 149, 0], [255, 214, 10], [52, 199, 89], [10, 132, 255], [191, 90, 242]], eb = q.el.getBoundingClientRect(), st = s.getBoundingClientRect(), kk = kOf(s);
+  const q = qtext(g, [.1, .16, .9, .62], { color: SKY_BOARD_INK, size: 27 });
+  const eb = q.el.getBoundingClientRect(), st = s.getBoundingClientRect(), kk = kOf(s);
   const x0 = q.letters.reduce((m, l) => Math.min(m, l.getBoundingClientRect().left), 1e9), x1 = q.letters.reduce((m, l) => Math.max(m, l.getBoundingClientRect().right), 0);
-  q.letters.forEach((l) => { const r = l.getBoundingClientRect(), f = Math.max(0, Math.min(1, ((r.left + r.width / 2) - x0) / (x1 - x0))) * 5, i = Math.min(4, Math.floor(f)), u = f - i, c = cols[i].map((v, k) => Math.round(v + (cols[i + 1][k] - v) * u)); l.style.color = `rgb(${c})`; });
   const TS = 400, TE = 2100, ex0 = (x0 - st.left) / kk - 6, ex1 = (x1 - st.left) / kk + 6;
   q.t.animate([{ clipPath: 'inset(-10px 100% -10px 0)' }, { clipPath: 'inset(-10px 100% -10px 0)', offset: TS / D, easing: 'ease-in-out' }, { clipPath: 'inset(-10px -6px -10px 0)', offset: TE / D }, { clipPath: 'inset(-10px -6px -10px 0)' }], { duration: D, fill: 'both' });
   const bar = box(penHost(g), `left:0;top:${(eb.top - st.top) / kk}px;width:3px;height:${eb.height / kk}px;background:linear-gradient(to bottom,transparent,#fff,transparent);box-shadow:0 0 10px #fff,0 0 20px #ffe27a;`, 8);
@@ -331,7 +331,7 @@ def('b6', 'b', 7000, (s) => { const D = 7000; baseBoard(s, '31-pool-deck-board')
   const ball = mk(bg, 'beach-ball', 22, 20, 40, { z: 1 }); ball.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 9000, iterations: 1, easing: 'linear' });
   box(g, 'left:262px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,245,160,.9),rgba(255,230,90,0) 70%);', 1).animate([{ opacity: .3, transform: 'scale(.9)' }, { opacity: .8, transform: 'scale(1.15)' }, { opacity: .3, transform: 'scale(.9)' }], { duration: 1800, iterations: 4, easing: 'ease-in-out' });
   for (let i = 0; i < 12; i++) sparkle(g, 10 + rnd() * 310, 216 + rnd() * 24, 9 + rnd() * 6, D, 200 + i * 430, 500, 3);
-  const q = qtext(g, [.08, .16, .8, .66], { color: '#fff', size: 27, css: 'font-weight:600;letter-spacing:.4px;-webkit-text-stroke:1.8px #fff;paint-order:stroke fill;text-shadow:0 2px 0 #dcebfa,0 5px 7px rgba(90,150,215,.45),0 0 10px rgba(255,255,255,.9);' }); hideLetters(q.letters);
+  const q = qtext(g, [.08, .16, .8, .66], { color: SKY_BOARD_INK, size: 27 }); hideLetters(q.letters);
   q.letters.forEach((l, i) => l.animate([{ opacity: 0, transform: 'translateY(10px) scale(.55)' }, { opacity: 1, transform: 'translateY(-2px) scale(1.1)', offset: .6 }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 700, delay: 500 + i * 55, fill: 'both', easing: 'ease-out' }));
   q.letters.forEach((l, i) => l.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-2px)' }, { transform: 'translateY(0)' }], { duration: 2200, delay: 2600 + (i % 7) * 160, iterations: 2, easing: 'ease-in-out' }));
 });
@@ -386,7 +386,7 @@ def('b9', 'b', 7600, (s) => { const D = 7600; baseBoard(s, '74-clean-notebook-bo
 });
 def('b10', 'b', 7800, (s) => { const D = 7800; baseBoard(s, '49-haunted-window-board'); const g = grp(s, D);
   const WD = !!(HOOK && HOOK.wide), BWX = WD ? 496 : BW, W0 = (WD ? .12 : .17) * BWX, W1 = (WD ? .88 : .83) * BWX, T0 = (WD ? .14 : .3) * BH2, T1 = (WD ? .86 : .85) * BH2; /* WD: the game's 2:1 board (496 x 248 units) */
-  const q = qtext(g, [.19, .33, .81, .8], { color: '#efeaff', size: 26, css: 'text-shadow:0 0 6px #b9a6ff,0 0 15px rgba(160,130,255,.85);', z: 6 });
+  const q = qtext(g, [.16, .31, .84, .83], { color: '#efeaff', size: 26, css: BOARD_META[9].css, z: 6 });
   const kk = kOf(s), x0 = (q.letters.reduce((m, l) => Math.min(m, l.getBoundingClientRect().left), 1e9) - s.getBoundingClientRect().left) / kk - 4, x1 = (q.letters.reduce((m, l) => Math.max(m, l.getBoundingClientRect().right), 0) - s.getBoundingClientRect().left) / kk + 4;
   const TS = 1000, TE = 1700; q.t.animate([{ clipPath: 'inset(-10px 100% -10px 0)' }, { clipPath: 'inset(-10px 100% -10px 0)', offset: TS / D, easing: 'cubic-bezier(.6,0,.9,.5)' }, { clipPath: 'inset(-10px -6px -10px 0)', offset: TE / D }, { clipPath: 'inset(-10px -6px -10px 0)' }], { duration: D, fill: 'both' });
   const bar = box(g, `left:0;top:${T0 + 6}px;width:4px;height:${T1 - T0 - 6}px;background:linear-gradient(to bottom,transparent,#fff 20%,#fff 80%,transparent);box-shadow:0 0 10px #fff,0 0 22px #b9a6ff,0 0 40px #8b6cff;transform-origin:50% 50%;`, 8);

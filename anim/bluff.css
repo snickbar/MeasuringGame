@@ -474,5 +474,11 @@ html[data-motion=reduce] .bl-raccoon-outcome-after .bl-raccoon-frame { animation
 .bl-raccoon-outcome .bl-say { bottom:calc(100% + 2px); max-width:200px; }
 /* The voting raccoon's pictures have more empty margin than the claim-stage one, so draw him wider to keep the same size when the vote opens. */
 .bl-scale-dock .bl-raccoon-voting{width:calc(clamp(40px,14vw,58px)*1.21)}
-@media(max-height:700px){.bl-scale-dock .bl-raccoon-voting{width:39px}}
+#bluff-content .bl-compact-portrait{display:none}
+@media(max-height:760px){
+  #bluff-content .bl-scale-dock :is(.bl-scale,.bl-raccoon){display:none}
+  #bluff-content .bl-meta:has(.bl-compact-portrait){grid-template-columns:minmax(0,1fr) 33px 42px}
+  #bluff-content .bl-meta:has(.bl-compact-portrait) .bl-clock{grid-column:3}
+  #bluff-content .bl-compact-portrait{display:block;grid-column:2;width:33px}
+}
 .bl-raccoon-outcome .bl-raccoon-outcome-after>img.bl-raccoon-result-caught { position:absolute; left:-16%; bottom:0; width:132%; max-width:none; height:auto; }

@@ -549,7 +549,7 @@ export const MEASURE_DETAILS = {"dreamcatcher":["Measured straight across the ci
 "praying-mantis":["Measured from the head to the end of the body."],
 "black-widow-spider":["Measured from the front of the head to the tip of the abdomen.",["✗ Not the legs"]],
 "tarantula":["Measured across the full leg span, from the tip of one leg to the tip of the opposite leg."],
-"scorpion":["Measured from the front of the body to the stinger tip with the tail curled up straight in a line.",["✗ Not curled up"]],
+"scorpion":["Measured from the front of the body to the tip of the stinger with the tail straightened.",["✓ Includes the extended tail","✗ Not the pincers"]],
 "grasshopper":["Measured from the head to the end of the body.",["✗ Not the antennae or the long back legs"]],
 "monarch-butterfly":["Measured across the open wings, from one wing tip to the other."],
 "stag-beetle":["Measured from the front of the jaws to the end of the body.",["✗ Not the legs"]],

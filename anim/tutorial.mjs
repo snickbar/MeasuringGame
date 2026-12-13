@@ -45,7 +45,7 @@ export function createTutorial({profile, save, sample, canOffer, location, stora
     if(opener?.isConnected&&opener.getClientRects().length)opener.focus({preventScroll:true});
   }
   const art=(file,alt='')=>`<img src="${escape(file)}" alt="${escape(alt)}" draggable="false">`;
-  // The old banner pictures had no words on them, so the banner is the blank pill plus real text.
+  // A small preview of the mode rather than a second primary action.
   const banner=(text,icon)=>`<div class="tutorial-banner"><img src="${escape(icon)}" alt="" draggable="false"><span>${escape(text)}</span></div>`;
   function render() {
     const {unit,target,prompt,answer}=sample(), guess=Number(input), accuracy=roundAccuracy(guess/answer);

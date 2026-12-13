@@ -12,6 +12,19 @@ const KEY = "object-picker-drafts-v1";
 const DEFAULT = { rot: 0, flip: false, leanL: "ccw", leanR: "cw", mirR: false };
 const ROTS = [0, 90, 180, 270];
 const LEANS = [["ccw", "Turns counter-clockwise"], ["cw", "Turns clockwise"], ["none", "Stays as it is"]];
+// The launch audit flagged these poses for a two-role preview in the picker.
+// Unset poses also appear in the review filter and are checked in this order first.
+const PRIORITY_ORIENTATION_REVIEW = [
+  "black-widow-spider", "calico-munchkin-cat", "human-heart", "inflatable-lawn-snowman",
+  "keg", "paint-bucket", "fuzzy-dice", "pickaxe", "pipe-organ", "potted-houseplant",
+  "scorpion", "stag-beetle", "swing-set", "thumbtack",
+];
+const SAVED_ORIENTATION_REVIEW = new Map([
+  ["tanning-booth", "Check whether the booth should enter upright."],
+  ["scooter", "Check the turn as both the small and big object."],
+  ["stand-up-electric-scooter", "Check the turn as both the small and big object."],
+  ["chicken-nugget", "Check whether the long side reads correctly after the turn."],
+]);
 
 export function buildObjectPicker({ loadAnim, objects }) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -43,6 +56,11 @@ export function buildObjectPicker({ loadAnim, objects }) {
   const tag = (id) => (isChanged(id) ? (isSent(id) ? "✓ " : "● ") : latest.has(id) ? "NEW ART · " : isNew(id) ? "NEW " : "");
 
   let cur = sorted[0] && sorted[0].id, filter = latest.size ? "latest" : "all", query = "";
+  const priorityReviewOrder = new Map(PRIORITY_ORIENTATION_REVIEW.map((id, i) => [id, i]));
+  const review = sorted.filter(o => isNew(o.id) || SAVED_ORIENTATION_REVIEW.has(o.id)).sort((a, b) =>
+    (priorityReviewOrder.get(a.id) ?? PRIORITY_ORIENTATION_REVIEW.length + Number(!SAVED_ORIENTATION_REVIEW.has(a.id))) -
+    (priorityReviewOrder.get(b.id) ?? PRIORITY_ORIENTATION_REVIEW.length + Number(!SAVED_ORIENTATION_REVIEW.has(b.id)))
+  );
   const last = (() => { try { return localStorage.getItem(KEY + "-last"); } catch (e) { return null; } })();
   if (last && byId.has(last) && filter !== "latest") cur = last;
 
@@ -50,6 +68,8 @@ export function buildObjectPicker({ loadAnim, objects }) {
   const search = el("input", "dbg-input"); search.type = "search"; search.placeholder = "Search objects"; search.style.width = "100%"; search.setAttribute("aria-label", "Search objects");
   const filterSel = el("select", "dbg-input"); filterSel.style.width = "100%"; filterSel.setAttribute("aria-label", "Show");
   const summary = el("p", "dbg-note");
+  const reviewNote = el("p", "dbg-note");
+  reviewNote.hidden = true;
   const status = el("p", "dbg-note");
   const row = (...kids) => { const r = el("div", "dbg-row"); kids.forEach((k) => r.appendChild(k)); return r; };
   const btn = (label, fn) => { const b = el("button", "dbg-btn", label); b.type = "button"; b.addEventListener("click", fn); return b; };
@@ -57,7 +77,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
 
   function visibleObjects() {
     const q = query.trim().toLowerCase();
-    return sorted.filter((o) => {
+    return (filter === "review" ? review : sorted).filter((o) => {
       if (filter === "latest" && !latest.has(o.id)) return false;
       if (filter === "new" && !isNew(o.id)) return false;
       if (filter === "changed" && !isChanged(o.id)) return false;
@@ -71,10 +91,11 @@ export function buildObjectPicker({ loadAnim, objects }) {
     if (!list.some((o) => o.id === cur)) cur = list[0] ? list[0].id : null;
     if (cur) select.value = cur;
     const nNew = objects.filter((o) => isNew(o.id)).length, nChg = Object.keys(drafts).length;
-    [...filterSel.options].forEach((o) => { o.textContent = ({ latest: `${LATEST_OBJECT_ART.label} (${latest.size})`, all: `All objects (${objects.length})`, new: `New, never set (${nNew})`, changed: `My changes (${nChg})`, unsent: `Changed, not sent yet (${Object.keys(drafts).filter((id) => !isSent(id)).length})` })[o.value]; });
+    [...filterSel.options].forEach((o) => { o.textContent = ({ latest: `${LATEST_OBJECT_ART.label} (${latest.size})`, all: `All objects (${objects.length})`, review: `Needs orientation review (${review.length})`, new: `New, never set (${nNew})`, changed: `My changes (${nChg})`, unsent: `Changed, not sent yet (${Object.keys(drafts).filter((id) => !isSent(id)).length})` })[o.value]; });
     summary.textContent = `${list.length} shown · ${nChg} changed · ${nNew} new`;
+    reviewNote.hidden = filter !== "review" || !cur;
   }
-  [...(latest.size ? ["latest"] : []), "all", "new", "changed", "unsent"].forEach((v) => { const o = el("option", "", v); o.value = v; filterSel.appendChild(o); });
+  [...(latest.size ? ["latest"] : []), "review", "all", "new", "changed", "unsent"].forEach((v) => { const o = el("option", "", v); o.value = v; filterSel.appendChild(o); });
 
   // ---- preview and controls ----
   const thumbBox = el("div"); thumbBox.style.cssText = "display:flex;gap:10px;align-items:flex-end;justify-content:center;background:#fff8ec;border-radius:10px;padding:10px;min-height:120px";
@@ -122,6 +143,8 @@ export function buildObjectPicker({ loadAnim, objects }) {
   function render() {
     const o = byId.get(cur); if (!o) return;
     const s = orientNow(cur), m = motionNow(cur);
+    reviewNote.textContent = SAVED_ORIENTATION_REVIEW.get(o.id) ||
+      (priorityReviewOrder.has(o.id) ? "Vertical guide. Watch whether this object turns as both the small and big object." : "Uses the default pose. Check how it enters and stacks in both roles.");
     thumbBefore.src = o.image; thumbAfter.src = o.image;
     thumbAfter.style.transform = `${s.flip ? "scaleX(-1) " : ""}rotate(${s.rot}deg)`;
     rotBtns.forEach(([r, b]) => b.classList.toggle("dbg-on", s.rot === r));
@@ -235,7 +258,7 @@ export function buildObjectPicker({ loadAnim, objects }) {
 
   wrap.append(
     el("p", "dbg-note", "The latest artwork items are grouped together first. Choose All objects to review the rest. Stand each one the way you want it, pick how it enters, and press Test."),
-    search, field("Show", filterSel), field("Object", select), summary,
+    search, field("Show", filterSel), field("Object", select), summary, reviewNote,
     row(btn("◀ Prev", () => step(-1)), btn("Next ▶", () => step(1))),
     row(btn("Next unset ▶▶", nextUnset)),
     thumbBox,

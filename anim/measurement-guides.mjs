@@ -1,8 +1,18 @@
 import {ORIENT} from './orient-data.js';
 
-const VERTICAL_LENGTH = new Set('dragonfly butterfly soup-ladle acorn tooth shark-tooth baseball-glove winter-gloves kids-meal-toy octopus mistletoe sock cheer-pom-pom black-widow-spider chocolate-drop whiskey-glass jack-in-the-box pigeon owl teddy-bear candy-corn easter-egg plastic-egg mothers-day-card valentines-card tie-dye-shirt serape vampire-cape school-desk sunflower-bouquet fall-leaf horseshoe confetti pizza-slice seashell stingray textbook'.split(' '));
+const VERTICAL_LENGTH = new Set('bagpipes dragonfly butterfly soup-ladle acorn tooth shark-tooth baseball-glove winter-gloves kids-meal-toy octopus mistletoe sock cheer-pom-pom black-widow-spider chocolate-drop whiskey-glass jack-in-the-box pigeon owl teddy-bear candy-corn easter-egg plastic-egg mothers-day-card valentines-card tie-dye-shirt serape vampire-cape school-desk sunflower-bouquet fall-leaf horseshoe confetti pizza-slice seashell stingray textbook'.split(' '));
 const HORIZONTAL_LENGTH = new Set(['ice-skates','roller-skate']);
-export const REGIONS = {'globe':[0,0,1,.78],'snow-globe':[0,0,1,.78],'clock':[.12,.17,.9,.87],'cauldron':[.15,.2,.85,.76],'black-cat':[0,.22,.83,1],'rabbit':[0,.38,.91,.93],'countdown-sign':[0,0,1,.63],'dreamcatcher':[.04,.125,.97,.57],'crystal-ball':[.02,0,.98,.59],'insulated-tumbler':[0,.17,1,1],'mona-lisa-painting':[.17,.17,.83,.84]};
+// Regions are measured in the same standing view used by the Measuring dialog.
+export const REGIONS = {
+  'globe':[0,0,1,.78],'snow-globe':[0,0,1,.78],'cauldron':[.15,.2,.85,.76],'black-cat':[0,.22,.83,1],
+  'rabbit':[0,.38,.91,.93],'countdown-sign':[0,0,1,.63],'dreamcatcher':[.04,.125,.97,.57],
+  'crystal-ball':[.02,0,.98,.59],'insulated-tumbler':[0,.17,1,1],'mona-lisa-painting':[.17,.17,.83,.84],
+  "tape-measure": [0, 0, .78, .83],
+  suitcase: [0, .25, 1, 1],
+  candle: [0, .16, 1, 1],
+  balloon: [0, 0, 1, .72],
+  "heart-balloon": [0, 0, 1, .7],
+};
 export function measurementGuideAxis(object,bounds){
   const dimension=object.measurement?.dimension||'length';
   if(dimension==='height')return Math.abs(ORIENT[object.id]?.rot||0)%180===90?'horizontal':'vertical';

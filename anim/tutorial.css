@@ -57,8 +57,8 @@
  #game-tutorial[data-step="0"] .tutorial-note{font-size:12px}
 }
 
-#game-tutorial .tutorial-banner{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,300px);height:84px;margin:auto;padding:0 28px;background:url(../icons/banner-blank-blue.webp) center/100% 100% no-repeat;font:700 24px/1.1 'Fredoka',sans-serif;color:#fff;text-shadow:-1.5px -1.5px #5b3a26,1.5px -1.5px #5b3a26,-1.5px 1.5px #5b3a26,1.5px 1.5px #5b3a26}
-#game-tutorial .tutorial-banner img{width:46px;height:46px;object-fit:contain}
+#game-tutorial .tutorial-banner{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;margin:auto;padding:5px 12px;background:#f6e9cf;border-radius:12px;font:600 15px/1.1 'Fredoka',sans-serif;color:#624c39}
+#game-tutorial .tutorial-banner img{width:30px;height:30px;object-fit:contain}
 
 .tutorial-modes{margin:0 0 16px;padding:10px;background:#fff4ce;border:2px solid #d2b15d;border-radius:18px}
 .tutorial-modes h2{margin:0 0 8px;font:700 17px Fredoka,sans-serif;color:#fff;text-align:center;letter-spacing:.3px;background:linear-gradient(#ffb84d,#f58a1f);border-radius:12px;padding:4px 10px;text-shadow:0 2px 0 #9a4f0c}

@@ -1474,6 +1474,13 @@ if (location.protocol === "file:") {
   :is(#teamvteam-content,#teamworlds-content) > .pin-bottom { margin-top: auto; }
   .pin-top > .dc-title { margin-top: 0; }
   .pin-bottom > .hs-hint { margin: 0 0 6px; }
+  .hs-compact-turn { display:none; }
+  @media(max-height:680px) {
+    #hs-content .hs-think.hs-mine { display:none; }
+    #hs-content .hs-compact-turn { display:inline; margin-right:6px; color:#724200; }
+    #hs-content:has(.hs-compact-turn) .hs-opts { gap:3px; }
+    #hs-content:has(.hs-compact-turn) .hs-opts > .hs-opt.stat { min-height:36px; padding:2px 4px; }
+  }
   /* Party: Lock it in stays at the bottom of the scrolling column. */
   #question-view #submit-guess-btn { position: sticky; bottom: 0; z-index: 4; }
   /* game-show question screen: VS badge, cards bounce in, backdrop heats up as the gap closes */
@@ -3895,9 +3902,9 @@ if (location.protocol === "file:") {
   .bot-acc-label { display: block; flex: 0 0 100%; text-align: center; font-weight: 700; font-size: 12px; color: #000; margin-bottom: 2px; }
   .tw-qs-half .tw-qs-acc { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14px; color: var(--brand); }
   #q-preview { display: flex; gap: 6px; justify-content: center; margin: 4px 0; }
-  #q-preview .qp { position: relative; flex: 1; min-width: 0; height: 72px; padding: 2px 1px 0; box-sizing: border-box; background: #fffdf6; border: 2px solid #ecdcc0; border-radius: 12px; text-align: center; overflow: hidden; }
-  #q-preview .qp img { display: block; margin: 0 auto; width: 62px; height: 62px; object-fit: contain; }
-  #q-preview .qp span { position: absolute; left: 1px; right: 1px; bottom: 1px; font-family:'Fredoka',sans-serif;font-size: 8.5px; font-weight: 600; text-align:center;line-height: 1.05; text-transform: uppercase; letter-spacing: 0; color: #6b3a05; text-shadow: 0 0 3px #fffdf6, 0 0 3px #fffdf6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #q-preview .qp { position: relative; display:grid; grid-template-rows:minmax(0,1fr) 16px; gap:5px; flex: 1; min-width: 0; height: 72px; padding: 2px 10px 1px; box-sizing: border-box; background: #fffdf6; border: 2px solid #ecdcc0; border-radius: 12px; text-align: center; overflow: hidden; }
+  #q-preview .qp > img { display:block; margin:0 auto; width:62px; max-width:100%; height:100%!important; object-fit:contain; }
+  #q-preview .qp > span { align-self:center; font-family:'Fredoka',sans-serif; font-size:9px; font-weight:600; text-align:center; line-height:1; color:#624014; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 
   /* After Lock it in (Classic, Party, Team vs Team): the answer slides to the bottom, a fact box pops in under each object, and the mascot waits in between. */
   #question-view.q-waiting .play-input-body { display: flex; flex-direction: column; }
@@ -4879,7 +4886,7 @@ if (location.protocol === "file:") {
   #online-lobby .online-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
   #online-lobby .online-actions button {--menu-action-height:40px;--menu-action-font-size:15px;margin:0;font:700 var(--menu-action-font-size)/1 Fredoka,sans-serif;}
   #online-lobby .online-actions [data-online=ready] {grid-column:1/-1;--menu-action-height:48px;--menu-action-font-size:22px;}
-  #online-lobby .online-actions:has([data-online=extend][hidden]) [data-online=leave] {grid-column:1/-1;}
+  #online-lobby .online-actions [data-online=leave] {grid-area:2 / 2;}
   #online-lobby [hidden] {display:none!important;}
   #online-countdown {font-size:22px;font-weight:800;margin:5px 0;text-align:center;}
 </style>
@@ -4972,7 +4979,7 @@ if (location.protocol === "file:") {
       <button id="exit-confirm-yes-btn" type="button" data-fit-single-line="true">Yes</button>
       <button id="exit-confirm-alt-btn" type="button" class="menu-action-art art-confirm-ack" data-fit-single-line="true" style="display:none">Leave for now</button>
       <button id="exit-confirm-no-btn" type="button" data-fit-single-line="true">No, go back</button>
-      <button id="exit-confirm-cancel-btn" type="button" class="menu-action-art art-confirm-red" data-fit-single-line="true" style="display:none">Cancel</button>
+      <button id="exit-confirm-cancel-btn" type="button" class="menu-action-art art-confirm-ack" data-fit-single-line="true" style="display:none">Cancel</button>
     </div>
   </div>
 </div>
@@ -12183,7 +12190,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // layer: how the animated decorations sit on it. "ends" = drawn at both ends of the wide board, "wide" = laid out for the whole wide board (haunted window, fireplace), "full" = the original 4:3 layout.
     const box = [r[0] * 100, r[1] * 100, (1 - r[2]) * 100, (1 - r[3]) * 100], common = { box, fmax: 23, noStretch: true, monthly: b.monthly };
     // The wide fireplace sits on the left. The space to its right stays clear down to the mantel.
-    const wideBox = b.monthly === 12 ? [23, 33, 5, 19] : box;
+    const wideBox = b.monthly === 12 ? [23, 33, 5, 19] : b.monthly === 10 ? [11, 25, 11, 16] : box;
     const wide = { ...common, box: wideBox, img: b.img, ar: 2, layer: b.monthly === 10 || b.monthly === 12 ? "wide" : "ends" };
     const narrow = { ...common, img: `monthly/art/${MM.boards[i].img}.webp`, ar: 640 / 480, layer: "full" };
     SB_DEFS[b.id] = { ...wide, variants: { wide, narrow } };
@@ -13830,20 +13837,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const join = action === "joinContinueConfirmed";
     const roomNotFound = action === "roomNotFound";
     const resume = action === "quickResume";
+    const restart = action === "quickRestart";
     const slotNotice = action === "reactionSlotNotice";
     const unlock = action.startsWith("unlockSlot");
     const deleteAcct = action === "deleteAccount";
-    const illustrated = soloSave || start || exit || join || roomNotFound || resume || slotNotice || unlock || deleteAcct;
+    const illustrated = soloSave || start || exit || join || roomNotFound || resume || restart || slotNotice || unlock || deleteAcct;
     exitConfirmTitleEl.parentElement.classList.toggle("exit-card", illustrated);
     exitConfirmYesBtn.classList.toggle("menu-action-art", illustrated);
-    exitConfirmYesBtn.classList.toggle("art-confirm-red", soloSave || exit || deleteAcct);
+    exitConfirmYesBtn.classList.toggle("art-confirm-red", soloSave || exit || restart || deleteAcct);
     exitConfirmYesBtn.classList.toggle("art-confirm-ack", roomNotFound || slotNotice);
-    exitConfirmYesBtn.classList.toggle("art-confirm-green", unlock);
-    exitConfirmYesBtn.classList.toggle("art-start-game", start || resume || join);
+    exitConfirmYesBtn.classList.toggle("art-confirm-green", unlock || resume);
+    exitConfirmYesBtn.classList.toggle("art-start-game", start || join);
     const keepPlaying = illustrated && noLabel === "Keep playing";
-    exitConfirmNoBtn.classList.toggle("menu-action-art", start || resume || keepPlaying || deleteAcct);
+    exitConfirmNoBtn.classList.toggle("menu-action-art", start || resume || restart || keepPlaying || deleteAcct);
     exitConfirmNoBtn.classList.toggle("art-confirm-red", start);
-    exitConfirmNoBtn.classList.toggle("art-confirm-green", keepPlaying || resume || deleteAcct); // "Start new" is green; the red button on that prompt is Cancel
+    exitConfirmNoBtn.classList.toggle("art-confirm-green", keepPlaying || deleteAcct);
+    exitConfirmNoBtn.classList.toggle("art-confirm-ack", resume || restart);
     exitConfirmCancelBtn.style.display = resume ? "" : "none";
     exitConfirmAltBtn.style.display = altLabel ? "" : "none"; // an extra choice between Yes and No (the host's "Leave for now")
     if (altLabel) exitConfirmAltBtn.textContent = altLabel;
@@ -13863,7 +13872,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     exitConfirmYesBtn.disabled = deleteAcct;   // deleting needs the word typed first (see exitConfirmTypeEl)
     exitConfirmOverlayEl.setAttribute("role","dialog");exitConfirmOverlayEl.setAttribute("aria-modal","true");exitConfirmOverlayEl.setAttribute("aria-labelledby","exit-confirm-title");
     exitConfirmOverlayEl.classList.add("show");
-    (noLabel === null ? exitConfirmYesBtn : exitConfirmNoBtn).focus({ preventScroll: true });
+    (noLabel === null || resume ? exitConfirmYesBtn : exitConfirmNoBtn).focus({ preventScroll: true });
   }
   // The top toolbar (Home/Items/Shop/Help/Settings/Exit) is visible on every
   // screen, including mid-game - clicking one used to just barrel through its
@@ -14184,7 +14193,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   exitConfirmNoBtn.addEventListener("click", () => {
     exitAppAfterLeave = false;
     exitConfirmOverlayEl.classList.remove("show");
-    if (pendingExitAction === "quickResume") { quickDiscard(); soloFromHub = true; closeOverlay(true); showCreateScreen("solo"); } // "Start new" drops the saved game
+    if (pendingExitAction === "quickResume") {
+      openExitConfirm("quickRestart", "Start over?", "Your saved Quick Game will be discarded.", "Start over", "Keep saved game");
+      return;
+    }
     pendingExitAction = null;
     pendingNavAction = null;
   });
@@ -14198,6 +14210,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   exitConfirmYesBtn.addEventListener("click", () => {
     if (pendingExitAction === "deleteAccount" && !deleteWordTyped()) return;   // never without the typed word
+    if (pendingExitAction === "quickRestart") {
+      pendingExitAction = null;
+      exitConfirmOverlayEl.classList.remove("show");
+      quickDiscard(); soloFromHub = true; closeOverlay(true); showCreateScreen("solo");
+      return;
+    }
     const action = pendingExitAction;
     const nav = pendingNavAction;
     const thenExit = exitAppAfterLeave; exitAppAfterLeave = false;
@@ -15171,7 +15189,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (b.id === "sh-rf") openRapidFire();
     else if (b.id === "sh-quick") {
       const q = readQuickSaved();
-      if (q) { openExitConfirm("quickResume", "Resume your Quick Game?", `Round ${q.round} of ${q.total} is saved. Pick up where you left off, or start a new game (this drops the saved one).`, "Resume", "Start new"); return; } // no first-time tutorial for a game already underway
+      if (q) { openExitConfirm("quickResume", "Resume your Quick Game?", `Round ${q.round} of ${q.total} is saved.`, "Resume", "Start over"); return; } // no first-time tutorial for a game already underway
       else { soloFromHub = true; closeOverlay(true); showCreateScreen("solo"); }
     }
     if (tourMode) modeTutorialUI?.auto(tourMode);
@@ -16395,7 +16413,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // Your turn: the same box that says who is thinking, now showing you, big and glowing.
         turnHtml = `<div class="hs-think hs-mine"><span class="avatar">${avatarHtml(data.players?.[me]?.avatar)}</span><span class="hs-turn-txt">YOUR TURN</span></div>`;
         const callHint = legal.toCall === hs.chips[me] ? " to go all in" : " to call";
-        html += `<div class="pin-bottom"><p class="hs-hint">${legal.toCall ? hsChipsFmt(legal.toCall) + callHint : "Nothing to call"}</p>
+        html += `<div class="pin-bottom"><p class="hs-hint"><strong class="hs-compact-turn">Your turn</strong>${legal.toCall ? hsChipsFmt(legal.toCall) + callHint : "Nothing to call"}</p>
           <div class="hs-acts hs-acts-mine"><button type="button" class="dc-btn hs-fold" data-hs-act="fold">Fold</button>
           ${legal.canCheck ? `<button type="button" class="dc-btn hs-call" data-hs-act="check">Check</button>` : `<button type="button" class="dc-btn hs-call" data-hs-act="call">Call ${hsChipsFmt(legal.toCall)}</button>`}
           ${legal.canRaise ? `<button type="button" class="dc-btn hs-raise" data-hs-act="raise">${b.cur ? "Raise to" : "Bet"} ${hsChipsFmt(legal.raiseTo)}</button>` : ""}</div></div>`;
@@ -17798,7 +17816,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ${r.near ? `<div class="sv-callout near sv-arr" style="--a:.85s">So close! ${SURVIVAL_SHIELD_ACC}%+ earns a shield dot</div>` : ""}
         ${r.earned ? `<div class="sv-callout earn sv-arr" style="--a:.85s"><span class="sv-earn-shield"><img src="icons/survival-shield-full.webp" alt="" draggable="false"></span>Shield earned! It will save you from one lost life.</div>` : ""}
       </div>
-      <div class="wb-diff wb-diff-res">${svStampHtml(q.answer)}</div>
       <div class="pin-bottom">${over && !sv.revived ? `<div class="wl-done-split"><button type="button" class="dc-btn" id="sv-next">See my score</button><button type="button" class="dc-btn wl-ad-btn" id="sv-revive"><span>Watch ad: revive</span><small>+1 life, once per run</small></button></div>` : `<button type="button" class="dc-btn" id="sv-next">${over ? "See my score" : "Next round"}</button>`}</div>`;
   }
   function openSurvival() {
@@ -17852,8 +17869,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       el.innerHTML = `<div class="pin-top">${svHudHtml(sv.lives, sv.asked + 1, svRunAcc(sv.accs.length))}${sv.q.theme ? svThemeStripHtml(sv.q.theme) : ""}</div>
         <div class="dq-board" id="dq-board"></div>
         <div class="dc-pics"><div class="dc-pic"><img src="${u.image}" alt="" draggable="false"><span>${escapeHtml(u.name)}</span></div><div class="dc-pic"><img src="${t.image}" alt="" draggable="false"><span>${escapeHtml(t.name)}</span></div></div>
-        <div class="dc-display" id="sv-display">${sv.input || "0"}</div>
         <div class="sv-diff"><span class="wb-diff-l">DIFFICULTY</span>${svStampHtml(q.answer, "in")}</div>
+        <div class="dc-display" id="sv-display">${sv.input || "0"}</div>
         <div class="dc-padrow">${kpKeysHtml()}${powerups?.html(powerupContext()) || ""}</div>
         <div class="pin-bottom"><button type="button" class="dc-btn" id="sv-submit" ${parseFloat(sv.input) > 0 ? "" : "disabled"}>Lock it in</button></div>`;
       svApplyThemeVars(sv.q.theme);
@@ -20081,7 +20098,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     t.id = "ach-toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");
     t.textContent = text;
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 3300);
+    setTimeout(() => {
+      t.remove();
+      tutorialUI?.refresh();
+    }, 3300);
   }
   // Announces awards that just became claimable. The first run on a device marks
   // everything already done as announced, so nobody gets a wall of toasts.
@@ -24317,9 +24337,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     questionMarkup.set(el, html);
   }
   // The two objects of this round, shown where the answer strip used to be.
+  const HUD_OBJECT_NAMES = {
+    "chattering-teeth": "Wind-up teeth", "football-tv": "Football TV",
+    "novelty-glasses": "Novelty glasses", "radio-telescope": "Radio dish",
+    "cup-of-instant-noodles": "Noodle cup", "parade-puppy-balloon": "Puppy balloon",
+    "diving-helmet": "Diving helmet", "coconut-drink-with-umbrella": "Coconut drink",
+    "satellite": "Satellite", "football-championship-trophy": "Football trophy",
+    "golden-film-award-statuette": "Film award", "world-s-largest-ball-of-twine": "Giant twine ball",
+    "inflatable-lawn-snowman": "Lawn snowman", "stand-up-electric-scooter": "Electric scooter",
+    "christmas-lights": "Christmas lights", "portable-cassette-player": "Cassette player",
+    "video-rental-card": "Video rental card", "earbuds-case": "Earbuds case",
+  };
   function renderQuestionPreview(q) {
     const pair = questionObjects(q);
-    renderQuestionMarkup(qPreviewEl, pair ? pair.map(o => `<div class="qp"><img src="${o.image}" alt="" draggable="false"><span>${escapeHtml(o.name)}</span></div>`).join("") : "");
+    renderQuestionMarkup(qPreviewEl, pair ? pair.map(o => `<div class="qp"><img src="${o.image}" alt="" draggable="false"><span aria-label="${escapeHtml(o.name)}">${escapeHtml(HUD_OBJECT_NAMES[o.id] || o.name)}</span></div>`).join("") : "");
   }
   // Slot-machine reel for the two helper pictures: both spin when the question starts, then the smaller object
   // (named first in the question) lands as its word is written, and the larger one lands as its word is written.
@@ -28525,17 +28556,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.getElementById("player-list").before(panel); panel.querySelector("#online-disclosure").textContent=ONLINE_DISCLOSURE;
       panel.addEventListener("click",async e=>{
         const button=e.target.closest("[data-online]"); if(!button||button.disabled)return;
+        button.dataset.pending="true";
         button.disabled=true;
         try { if(button.dataset.online==="leave") await leaveOnlineParty(); else await onlineParty.request(button.dataset.online); }
-        catch(error){showAchToast(error.message);} finally{button.disabled=button.dataset.online==='ready'&&!!roomState.onlineReady?.[currentPlayerId];}
+        catch(error){showAchToast(error.message);} finally{
+          delete button.dataset.pending;
+          button.disabled=button.dataset.online==='ready'&&!!roomState.onlineReady?.[currentPlayerId];
+        }
       });
     }
     panel.hidden=!isOnline||data.phase!=="waiting";
     if(panel.hidden){clearInterval(panel._ticker);panel._ticker=null;return;}
     panel.querySelector('[data-online="extend"]').hidden=data.humanCount!==1;
     const readyButton=panel.querySelector('[data-online="ready"]'), ready=!!data.onlineReady?.[currentPlayerId];
-    readyButton.disabled=ready;readyButton.textContent=ready?"You're ready":'Ready to play';
-    panel.querySelector("#online-ready-status").textContent=Object.values(data.onlineReady||{}).filter(Boolean).length+' / '+(data.humanCount||1)+' ready · '+(data.humanCount===1?'Ready starts now, or wait for more players.':'Starts early when everyone is ready.');
+    readyButton.disabled=ready||readyButton.dataset.pending==="true";readyButton.textContent=ready?"You're ready":'Ready to play';
+    panel.querySelector("#online-ready-status").textContent='Starts early when everyone is ready.';
     const drawTime=()=>{if(!panel.hidden&&roomState.phase==='waiting'&&roomState.settings?.publicMatch) panel.querySelector("#online-countdown").textContent='Starting in '+Math.max(0,Math.ceil((roomState.lobbyEndsAt-nowMs())/1000))+' seconds';};
     drawTime(); if(!panel._ticker)panel._ticker=setInterval(drawTime,500);
   }
@@ -28830,7 +28865,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     save:(owner,value)=>update(ref(db,'profiles/'+owner),{tutorial:value}),
     sample:()=>{const unit=OBJECT_BY_ID.get('pencil'),target=OBJECT_BY_ID.get('door');return {unit,target,prompt:measurementQuestionPrompt(unit,target),answer:target.mm/unit.mm};},
     location:()=>ALL_SCREEN_ELS.find(el=>el.classList.contains('active'))?.id || (hudEl.classList.contains('active')?'hud':null),
-    canOffer:()=>!menuTourUI?.blocksPractice&&walletProfileOwner===deviceId&&walletAuthReady&&homeScreen.classList.contains('active')&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('collecting-game-reward')&&!gameRewards?.pending,
+    canOffer:()=>!menuTourUI?.blocksPractice&&walletProfileOwner===deviceId&&walletAuthReady&&homeScreen.classList.contains('active')&&!document.hidden&&!document.querySelector('dialog[open], #ach-toast')&&!document.body.classList.contains('collecting-game-reward')&&!gameRewards?.pending,
   });
   document.getElementById('play-tutorial-btn').addEventListener('click',()=>tutorialUI.open());
   createLearningTutorials({location:()=>ALL_SCREEN_ELS.find(el=>el.classList.contains('active'))?.id||''});
