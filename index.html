@@ -11988,8 +11988,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   const settingTimerInput = document.getElementById("setting-timer");
   const settingRoundsInput = document.getElementById("setting-rounds");
-  // A free host's Classic Party / Team vs Team game is always 5 rounds (hostRoomNow forces it), so the Rounds stepper is locked then instead of looking changeable.
-  let roundsLockedFree = false;
+  // A free host's Classic Party / Team vs Team game is at most 5 rounds (hostRoomNow caps it), so the Rounds stepper stops at 5 then.
+  let roundsCapFree = false;
   const settingItemAnythingInput = document.getElementById("setting-item-anything");
   const settingItemRelativeInput = document.getElementById("setting-item-relative");
   const settingAutoAdvanceAutoInput = document.getElementById("setting-auto-advance-auto");
@@ -17686,7 +17686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return dailyQuestionFor({ unitId: p.u, targetId: p.t });
   }
   const survivalBest = () => (myProfile.survival && myProfile.survival.best) || 0;
-  function survivalSub() { const b = survivalBest(); return b ? `Your best: ${b} rounds` : "How far can you get?"; }
+  function survivalSub() { const b = survivalBest(); return b ? `Your best: ${b} ${b === 1 ? "round" : "rounds"}` : "How far can you get?"; }
   // Heart picture (drawn here until the real heart art is added): a full red one or an empty cream one.
   const svHeartSvg = (full) => `<img class="sv-heart" src="icons/life-heart-${full ? "full" : "empty"}.webp" alt="" draggable="false">`;
   // Running accuracy for the run: every guess so far averaged together (n = how many guesses to count).
@@ -21643,7 +21643,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // hardcoded at room creation) - this summary line would otherwise keep showing them anyway,
     // same misleading-settings-panel issue the hidden #settings-panel above was just fixed for.
     document.getElementById("create-settings-summary").textContent = createMode === "teamworlds" ? ""
-      : `${s.totalRounds} rounds · ${s.timerSeconds} sec · ${s.itemSelectionMode === "relative" ? "Keep it relative" : "Anything goes"}`;
+      : `${s.totalRounds} ${s.totalRounds === 1 ? "round" : "rounds"} · ${s.timerSeconds} sec · ${s.itemSelectionMode === "relative" ? "Keep it relative" : "Anything goes"}`;
     renderCreateGameTime();
     if (document.activeElement !== settingTimerInput) settingTimerInput.value = s.timerSeconds;
     if (document.activeElement !== settingRoundsInput) settingRoundsInput.value = s.totalRounds;
@@ -21654,10 +21654,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (document.activeElement !== settingAutoAdvanceSecondsInput) settingAutoAdvanceSecondsInput.value = s.autoAdvanceSeconds || 5;
     settingAutoAdvanceSecondsInput.disabled = !s.autoAdvanceEnabled;
     document.querySelectorAll("#settings-panel .stepper-btn").forEach((btn) => {
-      btn.disabled = (btn.dataset.for === "setting-auto-advance-seconds" && !s.autoAdvanceEnabled) || (btn.dataset.for === "setting-rounds" && roundsLockedFree);
+      btn.disabled = (btn.dataset.for === "setting-auto-advance-seconds" && !s.autoAdvanceEnabled) || (btn.dataset.for === "setting-rounds" && roundsCapFree && btn.classList.contains("plus") && s.totalRounds >= 5);
     });
     const roundsNote = settingRoundsInput.closest(".setup-row")?.querySelector(".lobby-opt-tx small");
-    if (roundsNote) roundsNote.textContent = roundsLockedFree ? "Free game: always 5 rounds" : "Questions in the game";
+    if (roundsNote) roundsNote.textContent = roundsCapFree ? "Free game: up to 5 rounds" : "Questions in the game";
+    settingRoundsInput.max = roundsCapFree ? 5 : 20;
   }
 
   // Steppers are the only way to change these (readonly in the markup already
@@ -21685,7 +21686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderLocalSettingsPanel();
   });
   settingRoundsInput.addEventListener("change", () => {
-    currentSettings.totalRounds = Math.max(1, Math.min(20, parseInt(settingRoundsInput.value, 10) || 5));
+    currentSettings.totalRounds = Math.max(1, Math.min(roundsCapFree ? 5 : 20, parseInt(settingRoundsInput.value, 10) || 5));
     renderLocalSettingsPanel();
   });
   [settingItemAnythingInput, settingItemRelativeInput].forEach((btn) => {
@@ -21815,7 +21816,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const preset = myProfile.presets && myProfile.presets[btn.dataset.slot];
     if (!preset) return;
     currentSettings = { ...DEFAULT_SETTINGS(), ...preset.settings };
-    if (roundsLockedFree) currentSettings.totalRounds = 5; // a free game stays at 5 rounds whatever the preset says
+    if (roundsCapFree) currentSettings.totalRounds = Math.min(5, currentSettings.totalRounds || 5); // a free game stays at 5 rounds or fewer whatever the preset says
     hostTransferModeChoice = preset.settings.hostTransferMode || "reassign";
     hostModeControlsEl.querySelectorAll(".hostmode-btn").forEach((b) => {
       b.classList.toggle("selected", b.dataset.mode === hostTransferModeChoice);
@@ -22052,7 +22053,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     currentSettings = DEFAULT_SETTINGS();
     if (createMode === "solo") currentSettings.autoAdvanceEnabled = true; // solo has no host to tap Next
     if (pendingFreeGame) currentSettings.totalRounds = 5; // today's free game: fixed 5 rounds
-    roundsLockedFree = pendingFreeGame && (createMode === "classic" || createMode === "teamvteam");
+    roundsCapFree = pendingFreeGame && (createMode === "classic" || createMode === "teamvteam");
     hostTransferModeChoice = "reassign";
     hostModeControlsEl.querySelectorAll(".hostmode-btn").forEach((b) => {
       b.classList.toggle("selected", b.dataset.mode === "reassign");
@@ -22341,7 +22342,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       settings.totalRounds = 5; // always exactly 5 - no level/round-count choice in this mode
       teamWorldQuestionsOut = teamWorldQuestions(WORLDS.find((w) => w.id === pendingWorldId), settings);
     }
-    if (pendingFreeGame) settings.totalRounds = 5;
+    if (pendingFreeGame) settings.totalRounds = Math.min(5, settings.totalRounds || 5); // a free game is at most 5 rounds (fewer is fine)
     pendingFreeGame = false;
     // Claim a code atomically (transaction only commits if the path is still
     // empty) and retry on the rare collision, rather than blindly set()-ing a
@@ -28327,11 +28328,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let lrKey, lrTitle, lrChips;
     if (mayhemMode) { lrKey="mayhem"; lrTitle="Maker Mayhem"; lrChips=[chip("🔁","2 Maker laps"),chip("🎡","9 Mayhem rules"),chip("🏁","Double-points finale"),chip("⏱","30 seconds to pick")]; }
     else if (bluffMode) { lrKey='bluff'; lrTitle='Bluff the Room'; lrChips=[chip('🔁', data.settings.bluffTurns===1?'1 turn each':data.settings.bluffTurns===2?'2 turns each':'Auto turns'), chip('✅','+2 correct vote'), chip('🎭','+1 per player fooled'), chip('🚫','No Second Chance')]; }
-    else if (teamMode) { lrKey='teamvteam'; lrTitle='Team vs Team'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} rounds`), ...(data.settings?.soloTeamDouble !== false ? [chip('2️⃣','Solo team: 2× second chance')] : [])]; }
+    else if (teamMode) { lrKey='teamvteam'; lrTitle='Team vs Team'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} ${(data.settings?.totalRounds||5)===1?'round':'rounds'}`), ...(data.settings?.soloTeamDouble !== false ? [chip('2️⃣','Solo team: 2× second chance')] : [])]; }
     else if (hsMode) { lrKey='highstakes'; lrTitle='High Stakes'; lrChips=[chip(img('icons/coin.webp'), `${data.settings?.startCoins || HS.HS_START_COINS} coins each`), chip('🏁', `Up to ${HS.HS_MAX_ROUNDS} rounds`)]; }
     else if (hlMode) { lrKey='hlsurvival'; lrTitle='High/Low Survival'; lrChips=[chip(img(HL_MESSAGE_BOTTLE), `${data.settings?.lives || HL_LIVES} bottles`), chip(data.settings?.cap ? '🏁' : '♾️', data.settings?.cap ? `Up to ${data.settings.cap} rounds` : 'Endless')]; }
     else if (worldsMode) { lrKey='teamworlds'; lrTitle='Team Worlds'; lrChips=[chip('🌍', escapeHtml(WORLDS.find((w) => w.id === data.settings?.worldId)?.name || 'World')), chip('❓','5 questions')]; }
-    else { lrKey = solo ? 'quick' : 'classic'; lrTitle = solo ? 'Quick Game' : 'Classic Party'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} rounds`), chip(img('icons/ui-stopwatch.webp'), `${data.settings?.timerSeconds || DEFAULT_ROUND_SECONDS} seconds`), chip('🎯', data.settings?.itemSelectionMode==='relative'?'Keep it relative':'Anything goes'), chip(img('icons/flair/bolt.webp'), `Power-ups ${solo?'on':'off'}`)]; }
+    else { lrKey = solo ? 'quick' : 'classic'; lrTitle = solo ? 'Quick Game' : 'Classic Party'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} ${(data.settings?.totalRounds||5)===1?'round':'rounds'}`), chip(img('icons/ui-stopwatch.webp'), `${data.settings?.timerSeconds || DEFAULT_ROUND_SECONDS} seconds`), chip('🎯', data.settings?.itemSelectionMode==='relative'?'Keep it relative':'Anything goes'), chip(img('icons/flair/bolt.webp'), `Power-ups ${solo?'on':'off'}`)]; }
     if (data.settings?.publicMatch) {
       lrTitle='Classic Party · Online';
       lrChips.push(chip('⏭️','Automatic rounds'),chip('📦','Standard + monthly'));
