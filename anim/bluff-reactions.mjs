@@ -2,17 +2,17 @@ import {mascotNoise} from './mascot-natural-timing.mjs';
 
 export const BLUFF_REACTIONS = {
   win:[
-    {name:'grin',pose:1,bridge:[4,5],blink:11,idle:31},
+    {name:'grin',pose:1,bridge:[4,5],blink:11,idle:31,between:40},
     {name:'fist',pose:23,bridge:[22,25],blink:24,idle:35,between:39},
   ],
   soso:[
     {name:'shrug',pose:2,bridge:[8,9],blink:12,idle:32,between:38},
-    {name:'scratch',pose:15,bridge:[17,14],blink:16,idle:36},
-    {name:'study',pose:19,bridge:[21,18],blink:20,idle:37},
+    {name:'scratch',pose:15,bridge:[17,14],blink:16,idle:36,between:42},
+    {name:'study',pose:19,bridge:[21,18],blink:20,idle:37,between:44},
   ],
   lose:[
-    {name:'caught',pose:3,bridge:[6,7],blink:13,idle:33},
-    {name:'facepalm',pose:27,bridge:[29,26],blink:28,idle:34},
+    {name:'caught',pose:3,bridge:[6,7],blink:13,idle:33,between:41},
+    {name:'facepalm',pose:27,bridge:[29,26],blink:28,idle:34,between:43},
   ],
 };
 const all=Object.values(BLUFF_REACTIONS).flat(),choices=new Map(),last=new Map(),bags=new Map();
@@ -47,21 +47,20 @@ export function bluffDrawnFrame(mood,variant,age,key,still){
   if(age<240)return bridge[0];
   if(age<360)return bridge[1];
 
-  // After the first gesture, hold the same emotion and alternate its drawn
-  // follow-through with a blink. Each round starts with a readable pose.
+  // A small follow-through and a blink are enough to keep the tableau alive.
+  // Spend a little longer on the return cel so the gesture eases into rest.
   const pace=3300+Math.round(mascotNoise(key+reaction.name)*720);
   const beat=(age-360)%pace;
   if(beat>=1760&&beat<1880)return blink;
-  const gesture=beat>=2540?beat-2540:beat-630;
-  if(gesture>=0&&gesture<390){
-    if(between!==undefined&&(gesture<100||gesture>=290))return between;
-    return idle;
-  }
+  const gesture=beat-630;
+  if(gesture>=0&&gesture<100)return between;
+  if(gesture>=100&&gesture<300)return idle;
+  if(gesture>=300&&gesture<460)return between;
   return pose;
 }
 
 const drawnArt=new URL('../icons/mascot-poses/bluff-drawn-reactions.webp',import.meta.url).href;
-export const bluffDrawnArt=frame=>({src:drawnArt,frame,count:8,rows:5});
+export const bluffDrawnArt=frame=>({src:drawnArt,frame,count:8,rows:6});
 let preloaded;
 export function preloadBluffReaction(){
   if(typeof Image==='undefined')return;

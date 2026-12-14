@@ -16,7 +16,10 @@ for(const [mood,count]of [['win',2],['soso',3],['lose',2]]){
   assert.equal(mascotFrame('bluffrefined',mood,-20,'q',false,r.name),0);
   assert.equal(mascotFrame('bluffrefined',mood,-1380,'q',false,r.name),30,'A neutral blink gives no hint of the result');
   assert.deepEqual([0,140,260,500].map(t=>mascotFrame('bluffrefined',mood,t,'q',false,r.name)),[0,...r.bridge,r.pose]);
-  const active=new Set([r.pose,r.blink,r.idle,r.between].filter(Number.isInteger)),seen=new Set();
+  assert.deepEqual([960,1040,1160,1330,1490,2150,2400].map(t=>mascotFrame('bluffrefined',mood,t,'q',false,r.name)),[
+   r.pose,r.between,r.idle,r.between,r.pose,r.blink,r.pose,
+  ],'The follow-through uses a drawn midpoint on the way in and on the way back');
+  const active=new Set([r.pose,r.blink,r.idle,r.between]),seen=new Set();
   for(let t=1800;t<30000;t+=40){
    const frame=mascotFrame('bluffrefined',mood,t,'q',false,r.name);
    assert(active.has(frame),'The settled loop keeps the same emotion');
