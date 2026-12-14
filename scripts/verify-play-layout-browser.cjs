@@ -11,6 +11,7 @@ const WALL_ALLOW=[
  '#final-screen',    // overflow-x:clip only trims the final title bounce
  '.qp-win',          // helper-picture slot reel: a short spin inside a picture-sized window
  '.wl-bar',          // accuracy bar fill reveal (clip-path animates the fill)
+ '.od-zoom',         // bordered big-picture card: a pinched-in picture stays inside its visible frame
 ];
 const WALLS=`(()=>{const ALLOW=${JSON.stringify(WALL_ALLOW)};const out=[];
 const roots=[...document.querySelectorAll('.screen.active,#hud.active,#worlds-screen.active,#daily-screen.active,#monthly-screen.active,#survival-screen.active,#wb-screen.active,#hs-screen.active,#bluff-screen.active')];

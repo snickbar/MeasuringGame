@@ -1,6 +1,7 @@
 import {objectEntrancePose} from './measurement-guides.mjs';
 import {measureArtGuide,measureSentence,drawMeasurementArrow} from './measure-popup.mjs';
 import {loadObjectFacts,factMask} from './object-facts.mjs';
+import {attachZoomGestures} from './zoom-view.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function openObjectDetails({object,stats,profile,sound=()=>{}}){
   document.getElementById('item-popup')?.remove();
@@ -20,16 +21,16 @@ export function openObjectDetails({object,stats,profile,sound=()=>{}}){
     }
     const mask=factMask(profile().objectFacts?.[object.id]);panel.innerHTML=`<ol class="od-facts">${[0,1,2].map(i=>`<li class="${mask&(1<<i)?'':'locked'}"><b>${mask&(1<<i)?i+1:'🔒'}</b><span>${mask&(1<<i)?esc(facts?.[object.id]?.[i]||(facts?'A new fact is on its way.':'Loading…')):'Fact '+(i+1)+' is still hidden'}</span></li>`).join('')}</ol>`;
   }
-  // The big picture: fills most of the screen; Back (or Escape, or a tap outside the picture) returns to the popup.
+  // The big picture: fills most of the screen and can be pinched, twisted and dragged; Back (or Escape, or a tap outside the card) returns to the popup.
   let zoom=null;
   function openZoom(){if(zoom)return;sound('popup-open');card.hidden=true;
     zoom=document.createElement('div');zoom.className='od-zoom';zoom.setAttribute('role','dialog');zoom.setAttribute('aria-modal','true');zoom.setAttribute('aria-label',object.name);
-    zoom.innerHTML=`<div class="od-zoom-top"><button type="button" class="od-back">‹ Back</button><h2>${esc(object.name)}</h2></div><div class="od-zoom-art"><img src="${esc(object.image)}" alt="${esc(object.name)}"></div>`;
-    ov.append(zoom);zoom.querySelector('.od-back').focus();}
+    zoom.innerHTML=`<div class="od-zoom-top"><button type="button" class="od-back">‹ Back</button><h2>${esc(object.name)}</h2></div><div class="od-zoom-art"><img src="${esc(object.image)}" alt="${esc(object.name)}" draggable="false"></div><p class="od-zoom-hint">Pinch to zoom · Twist to turn · Double-tap to reset</p>`;
+    ov.append(zoom);zoom.gestures=attachZoomGestures(zoom.querySelector('.od-zoom-art'),zoom.querySelector('.od-zoom-art img'),{onGesture:()=>zoom?.querySelector('.od-zoom-hint')?.classList.add('used')});zoom.querySelector('.od-back').focus();}
   function closeZoom(){if(!zoom)return;sound('tap');zoom.remove();zoom=null;card.hidden=false;card.querySelector('[data-od-zoom]')?.focus?.({preventScroll:true});}
   function close(){if(closed)return;closed=true;sound('popup-close');document.removeEventListener('keydown',key);ov.remove();previous?.focus?.();}
   function key(e){if(e.key==='Escape'){e.preventDefault();zoom?closeZoom():close();return;}if(zoom&&e.key==='Tab'){e.preventDefault();zoom.querySelector('.od-back').focus();return;}if(e.key==='Tab'){const buttons=[...card.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}
-  ov.addEventListener('click',e=>{if(zoom){if(!e.target.closest('.od-zoom-art img'))closeZoom();return;}if(e.target.closest('[data-od-zoom]')){openZoom();return;}if(e.target===ov||e.target.closest('.od-close,.od-x'))close();const b=e.target.closest('[data-od-tab]');if(b){sound('tap');tab=b.dataset.odTab;draw();b.focus({preventScroll:true});}});
+  ov.addEventListener('click',e=>{if(zoom){if(e.target===ov||e.target.closest('.od-back'))closeZoom();return;}if(e.target.closest('[data-od-zoom]')){openZoom();return;}if(e.target===ov||e.target.closest('.od-close,.od-x'))close();const b=e.target.closest('[data-od-tab]');if(b){sound('tap');tab=b.dataset.odTab;draw();b.focus({preventScroll:true});}});
   document.addEventListener('keydown',key);document.body.append(ov);draw();card.querySelector('[data-od-tab=stats]').focus();
   void loadObjectFacts().then(v=>{facts=v;if(!closed&&tab==='facts')draw();});
   return {close};
