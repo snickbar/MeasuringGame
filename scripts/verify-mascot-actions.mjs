@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
-import {antFlagWave,antIdleBeat,ANT_FLUTTER,ANT_VICTORY_FLUTTER} from '../anim/ant-flag-idle.mjs';
 import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_WAIT,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotLocalOutcome,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
@@ -32,7 +31,9 @@ for(const selected of [1,2]){
  assert(trace.indexOf(53)>trace.indexOf(37)&&trace.indexOf(53)<hop,'The launch has a drawn in-between');
  assert(trace.indexOf(54)>hop&&trace.indexOf(54)<trace.indexOf(39),'The descent has a drawn in-between');
  assert(trace.indexOf(39)>hop&&trace.indexOf(40)>trace.indexOf(39),'Dedicated grounded landing precedes the salute');
- assert(trace.slice(trace.indexOf(40)).every(f=>[40,41,ANT_VICTORY_FLUTTER].includes(f)),'Flag stays raised through the results');
+ const follow=trace.slice(trace.indexOf(40)).filter((f,i,frames)=>i===0||f!==frames[i-1]);
+ assert(follow.join(',').includes('40,61,62,63,64,40'),'Drawn flag flourish follows the jump');
+ assert(follow.every(f=>[40,41,61,62,63,64].includes(f)),'The ant stays in the celebration after landing');
  assert(trace.filter(f=>f===41).length>5,'The held ant winks more than once');
  assert.equal(antFrame(selected,'win',400,true),40,'Reduced motion keeps the flag raised and feet planted');
 }
@@ -40,14 +41,12 @@ assert.equal(antFrame(2,'win',100,false,'','podium'),32);
 assert.equal(antFrame(2,'win',410,false,'','podium'),33);
 assert.equal(antFrame(2,'win',ANT_MARCH_MS+410,false,'','podium'),38);
 assert.equal(antFrame(2,'win',ANT_MARCH_MS+850,false,'','podium'),40);
-assert.equal(antReturn(ANT_VICTORY_FLUTTER).at(-1),0,'An interrupted cheer settles back to neutral');
-const swings=[.125,.375,.625,.875].map(t=>Math.sign(antFlagWave(t)));
-assert.deepEqual(swings,[1,-1,1,-1],'The grounded pennant waves twice during the cheer');
+assert.deepEqual(antReturn(63),[63,40,10,8,0],'An interrupted flag flourish eases back to neutral');
 assert.equal(antFrame(2,'win',340,false,'','near'),43,'Runner-up gets the near-miss gesture');
-assert.equal(mascotFrame('ant','idle',1400),31,'Local eyelid blink');
-assert.equal(mascotFrame('ant','idle',2450),ANT_FLUTTER,'Idle flutter only moves the flag cloth');
-assert.notEqual(antIdleBeat(2500).flutter,antIdleBeat(2800).flutter,'Flutter eases and changes direction');
-assert.equal(mascotFrame('ant','idle',2450,'',true),0);
+const idle=Array.from({length:110},(_,i)=>mascotFrame('ant','idle',i*35));
+assert.deepEqual(new Set(idle),new Set([55,56,57,58,60,59]),'Idle uses six full-body drawings');
+assert.deepEqual(antReturn(57),[57,56,55,0],'An interrupted peek eases back through the idle drawings');
+assert.equal(mascotFrame('ant','idle',2450,'',true),55);
 for(const [id,selected]of [['cats',3],['dogs',3],['rooster',4]]){
  let apex=0;for(let t=0;t<3000;t+=10)if(familiarActionFrame(id,MASCOT_POSES[id],selected,'win',t)===selected)apex+=10;
  assert(apex<=120,id+' lands without hanging in midair');

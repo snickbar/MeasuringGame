@@ -1,5 +1,4 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
-import {ANT_VICTORY_FLUTTER, antFlagWave, antIdleBeat} from './ant-flag-idle.mjs';
 // Timelines describe drawn actions, never scale or distort the character.
 export function timelineFrame(steps, age) {
   let elapsed = 0;
@@ -21,40 +20,49 @@ export const ANT_DRAWN_FIRST = 37;
 export const ANT_DRAWN_COUNT = 5;
 export const ANT_REACTION_FIRST = 43;
 export const ANT_REACTION_COUNT = 12;
+export const ANT_IDLE_FIRST = ANT_REACTION_FIRST + ANT_REACTION_COUNT;
+export const ANT_IDLE_COUNT = 10;
 const ANT_CLOSE_BRIDGE = 51, ANT_MISS_BRIDGE = 52, ANT_TAKEOFF = 53, ANT_DESCENT = 54;
+const ANT_WAIT = 55, ANT_NOTICE = 56, ANT_PEEK = 57, ANT_RETURN = 58, ANT_IDLE_BLINK = 59, ANT_RELAX = 60;
+const ANT_FLAG_DIP = 61, ANT_FLAG_LIFT = 62, ANT_FLAG_PEAK = 63, ANT_FLAG_EASE = 64;
+const ANT_DRAWN_IDLE = [
+  [ANT_WAIT,580],[ANT_NOTICE,130],[ANT_PEEK,435],[ANT_NOTICE,120],[ANT_RETURN,125],
+  [ANT_RELAX,500],[ANT_IDLE_BLINK,130],[ANT_RELAX,295],[ANT_WAIT,520],
+];
 const ANT_DRAWN_WIN = [[0,90],[11,75],[37,115],[ANT_TAKEOFF,80],[38,135],[ANT_DESCENT,80],[39,130],[40,460],[41,155]];
-const ANT_DRAWN_REST = [[40,520],[ANT_VICTORY_FLUTTER,930],[40,480],[41,155],[40,1050]];
+const ANT_DRAWN_REST = [
+  [40,530],[ANT_FLAG_DIP,125],[ANT_FLAG_LIFT,95],[ANT_FLAG_PEAK,210],[ANT_FLAG_EASE,135],[40,400],
+  [41,155],[40,540],[ANT_FLAG_DIP,110],[ANT_FLAG_LIFT,90],[ANT_FLAG_PEAK,170],[ANT_FLAG_EASE,135],[40,580],
+];
 const ANT_DRAWN_CLOSE = [[0,75],[44,85],[ANT_CLOSE_BRIDGE,90],[43,350],[ANT_CLOSE_BRIDGE,90],[44,170]];
 const ANT_DRAWN_MISS = [[0,85],[48,95],[ANT_MISS_BRIDGE,95],[47,370],[ANT_MISS_BRIDGE,100],[48,145]];
 const ANT_CLOSE_IDLE = [[44,450],[45,135],[44,620],[46,270],[44,1020]];
 const ANT_MISS_IDLE = [[48,620],[49,150],[48,660],[50,280],[48,980]];
 const span = steps => steps.reduce((time,[,ms])=>time+ms,0);
-export function antBeat(selected, mood, age, still = false, key = '', variant = '') {
+export function antFrame(selected, mood, age, still = false, key = '', variant = '') {
   const close = mood === 'soso' || variant === 'near';
-  const pose = frame => ({frame, flutter: 0});
-  if (still) return pose(mood==='idle'?0:close?44:mood==='win'?40:48);
-  if (age < 0) return pose(0);
+  if (still) return mood==='idle'?ANT_WAIT:close?44:mood==='win'?40:48;
+  if (age < 0) return mood==='idle'?ANT_WAIT:0;
   if (variant === 'podium') {
-    if (age < ANT_MARCH_MS) return pose(timelineFrame([[32,190],[0,115],[33,210],[0,Infinity]],age));
+    if (age < ANT_MARCH_MS) return timelineFrame([[32,190],[0,115],[33,210],[0,Infinity]],age);
     age -= ANT_MARCH_MS;
   }
-  if (mood === 'idle') return antIdleBeat(age,key);
+  if (mood === 'idle') return timelineFrame(ANT_DRAWN_IDLE,age%(span(ANT_DRAWN_IDLE)+mascotNoise(key+'ant-idle')*410));
   if (mood === 'win' && !close) {
     const restAt = span(ANT_DRAWN_WIN);
-    if(age<restAt) return pose(timelineFrame(antAction(selected),age));
-    const restAge=(age-restAt)%span(ANT_DRAWN_REST);
-    const frame=timelineFrame(ANT_DRAWN_REST,restAge);
-    return frame===ANT_VICTORY_FLUTTER?{frame,flutter:antFlagWave((restAge-520)/930)}:pose(frame);
+    if(age<restAt) return timelineFrame(ANT_DRAWN_WIN,age);
+    return timelineFrame(ANT_DRAWN_REST,(age-restAt)%span(ANT_DRAWN_REST));
   }
   const steps = close ? ANT_DRAWN_CLOSE : ANT_DRAWN_MISS;
   const rest = close ? ANT_CLOSE_IDLE : ANT_MISS_IDLE;
   const elapsed = age-span(steps);
-  return pose(elapsed<0?timelineFrame(steps,age):timelineFrame(rest,elapsed%span(rest)));
+  return elapsed<0?timelineFrame(steps,age):timelineFrame(rest,elapsed%span(rest));
 }
-export function antFrame(...args) { return antBeat(...args).frame; }
 
 // Recover along the current gesture before starting a new emotional response.
 export function antReturn(frame) {
+  if(frame>=ANT_FLAG_DIP)return [frame,40,10,8,0];
+  if(frame>=ANT_IDLE_FIRST)return frame===ANT_PEEK?[frame,ANT_NOTICE,ANT_WAIT,0]:[frame,ANT_WAIT,0];
   if(frame===ANT_TAKEOFF)return [frame,37,11,0];
   if(frame===ANT_DESCENT)return [frame,39,40,10,8,0];
   if (frame===ANT_CLOSE_BRIDGE||frame===ANT_MISS_BRIDGE||frame>=43&&frame<=50) {
@@ -64,7 +72,7 @@ export function antReturn(frame) {
     if(frame===43||frame===47)return [frame,bridge,settled,0];
     return frame===settled?[frame,0]:[frame,settled,0];
   }
-  if ((frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT)||frame===ANT_VICTORY_FLUTTER) return [frame,10,8,0];
+  if (frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT) return [frame,10,8,0];
   if (frame <= 0 || frame >= 31) return [];
   if (frame === 2 || frame === 14) return [frame,10,9,8,7,0];
   if (frame === 13) return [13,9,8,7,0];

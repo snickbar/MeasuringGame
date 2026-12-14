@@ -3,38 +3,22 @@ const root=path.resolve(__dirname,'..'),old=fs.readFileSync(path.join(__dirname,
 const layout=fs.readFileSync(path.join(__dirname,'verify-play-layout-browser.cjs'),'utf8'),ls={process};vm.runInNewContext(layout.slice(layout.indexOf('const injected=String.raw`'),layout.indexOf('\n`;')+3)+';globalThis.extra=injected;',ls);
 const extra=String.raw`
 const v20pixels=c=>{const b=document.createElement('canvas');b.width=c.width;b.height=c.height;b.getContext('2d').drawImage(c,0,0);return b.getContext('2d').getImageData(0,0,b.width,b.height).data;};
-window.v20={open:async(mode='teamworlds',board='letterboard')=>{stopAnimation();animScene=null;animSceneKey=null;await __layoutAudit(mode==='party'?'party:'+board:mode);qWaitExited='';if(mode==='teamworlds'||mode==='highlow'){const q={unitId:'cobra',targetId:'komodo-dragon',answer:3,prompt:'How many cobras tall is the length of a Komodo dragon?'};roomState.currentQuestion=q;roomState.board=board;renderTeamWorldsQuestionStats(q);}await new Promise(r=>setTimeout(r,400));document.querySelector('#numpad [data-val="3"]').click();document.getElementById('submit-guess-btn').click();},labels:()=>[...document.querySelectorAll('#tw-question-pics .dc-pic>span,#q-preview .qp>span')].filter(e=>e.getClientRects().length).map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return{text:e.textContent,font:s.fontFamily,weight:s.fontWeight,align:s.textAlign,offset:(r.left+r.right-p.left-p.right)/2};}),leave:phase=>{const e=document.querySelector('.qw-mascot>.mp-sprite,.qw-mascot>img,.qw-mascot>.qw-robot-pointing'),before=e.getBoundingClientRect(),style=getComputedStyle(e),cel=e.matches('.qw-robot-pointing')&&[style.backgroundImage,style.backgroundSize,style.backgroundPosition],canvas=e.querySelector('canvas'),pixels=canvas&&v20pixels(canvas);roomState={...roomState,phase,animEndsAt:Date.now()+60000,answersEndsAt:Date.now()+60000};applyPhase(roomState);const host=document.querySelector('[data-wait-mascot-exit]'),copy=host?.querySelector('.mp-sprite,img,.qw-robot-pointing'),after=copy?.getBoundingClientRect();if(cel&&copy){const paint=getComputedStyle(copy);if(cel.join('|')!==[paint.backgroundImage,paint.backgroundSize,paint.backgroundPosition].join('|'))throw Error('The slide must keep the exact illustrated robot cel');}let lost=0;if(pixels&&copy){const p=v20pixels(copy.querySelector('canvas'));for(let i=0;i<p.length;i+=4)if(pixels[i+3]>240&&[0,1,2,3].some(j=>Math.abs(p[i+j]-pixels[i+j])>2))lost++;}if(host){v20.slide=host.getAnimations()[0];v20.slide.pause();v20.slide.currentTime=0;}return{before:{w:before.width,h:before.height,top:before.top},after:after&&{w:after.width,h:after.height,top:after.top},lost};}};
+window.v20={open:async(mode='teamworlds',board='letterboard')=>{stopAnimation();animScene=null;animSceneKey=null;await __layoutAudit(mode==='party'?'party:'+board:mode);qWaitExited='';if(mode==='teamworlds'||mode==='highlow'){const q={unitId:'cobra',targetId:'komodo-dragon',answer:3,prompt:'How many cobras tall is the length of a Komodo dragon?'};roomState.currentQuestion=q;roomState.board=board;renderTeamWorldsQuestionStats(q);}await new Promise(r=>setTimeout(r,400));document.querySelector('#numpad [data-val="3"]').click();document.getElementById('submit-guess-btn').click();},labels:()=>[...document.querySelectorAll('#tw-question-pics .dc-pic>span,#q-preview .qp>span')].filter(e=>e.getClientRects().length).map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return{text:e.textContent,font:s.fontFamily,weight:s.fontWeight,align:s.textAlign,offset:(r.left+r.right-p.left-p.right)/2};}),leave:phase=>{const e=document.querySelector('.qw-mascot>.mp-sprite,.qw-mascot>img,.qw-mascot>.qw-robot-pointing'),before=e.getBoundingClientRect(),style=getComputedStyle(e),cel=e.matches('.qw-robot-pointing,[data-mascot-id=ant]')&&[style.backgroundImage,style.backgroundSize,style.backgroundPosition],canvas=e.querySelector('canvas'),pixels=canvas&&v20pixels(canvas);roomState={...roomState,phase,animEndsAt:Date.now()+60000,answersEndsAt:Date.now()+60000};applyPhase(roomState);const host=document.querySelector('[data-wait-mascot-exit]'),copy=host?.querySelector('.mp-sprite,img,.qw-robot-pointing'),after=copy?.getBoundingClientRect();if(cel&&copy){const paint=getComputedStyle(copy);if(cel.join('|')!==[paint.backgroundImage,paint.backgroundSize,paint.backgroundPosition].join('|'))throw Error('The slide must keep the exact illustrated mascot cel');}let lost=0;if(pixels&&copy){const p=v20pixels(copy.querySelector('canvas'));for(let i=0;i<p.length;i+=4)if(pixels[i+3]>240&&[0,1,2,3].some(j=>Math.abs(p[i+j]-pixels[i+j])>2))lost++;}if(host){v20.slide=host.getAnimations()[0];v20.slide.pause();v20.slide.currentTime=0;}return{before:{w:before.width,h:before.height,top:before.top},after:after&&{w:after.width,h:after.height,top:after.top},lost};}};
 v20.captionMode=async mode=>{stopAnimation();animScene=null;animSceneKey=null;await __layoutAudit(mode);stopQuestionReels();await document.fonts.ready;return [...document.querySelectorAll('.dc-pic>span,#q-preview .qp>span,.bl-objects figcaption')].filter(e=>e.getClientRects().length).map(e=>{const range=document.createRange();range.selectNodeContents(e);const r=range.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect(),s=getComputedStyle(e);return{text:e.textContent,font:s.fontFamily,weight:s.fontWeight,align:s.textAlign,offset:(r.left+r.right-p.left-p.right)/2};});};
 v20.watchWaitingAnt=async()=>{
  const ant=document.querySelector('.qw-mascot > [data-mascot-id=ant]');
  if(!ant)throw Error('Classic Party waiting ant is missing');
- const start=performance.now(),poses=new Set(),fields=['x','y','width','height'];
- let flutterStart;
- return new Promise((resolve,reject)=>{
-  function sample(now){
-   const canvas=ant.querySelector('.mp-ant-idle');
-   if(canvas){
-    const art=canvas.getBoundingClientRect(),box=ant.getBoundingClientRect(),pose=Number(ant.dataset.pose);
-    if(!box.width||fields.some(field=>Math.abs(art[field]-box[field])>.5)){
-     reject(Error('Waiting ant pose '+pose+' escaped its sprite: '+JSON.stringify({art,box})));return;
-    }
-    poses.add(pose);
-    if(pose===34){
-     flutterStart??=now;
-     if(poses.has(31)&&now-flutterStart>=300){
-      const exit=v20.leave('answers'),exitArt=document.querySelector('[data-wait-mascot-exit] .mp-ant-idle')?.getBoundingClientRect();
-      if(!exitArt||fields.some(field=>Math.abs(exitArt[field]-art[field])>.5)){
-       reject(Error('Ant idle artwork changed size or position at the start of its exit'));return;
-      }
-      resolve(exit);return;
-     }
-    }else flutterStart=undefined;
-   }
-   if(now-start>7500){reject(Error('Did not see both waiting ant gestures: '+[...poses]));return;}
-   requestAnimationFrame(sample);
-  }
-  requestAnimationFrame(sample);
- });
+ const box=ant.getBoundingClientRect(),poses=new Set();
+ for(let i=0;i<145;i++){
+  await new Promise(resolve=>setTimeout(resolve,37));
+  const pose=Number(ant.dataset.pose);
+  if(pose<55||pose>60)continue;
+  const current=ant.getBoundingClientRect();
+  if(!box.width||['width','height'].some(field=>Math.abs(current[field]-box[field])>.5))throw Error('Waiting ant resized');
+  poses.add(pose);
+  if(poses.size===6&&pose===57)return v20.leave('answers');
+ }
+ throw Error('Did not see the full drawn waiting animation: '+[...poses]);
 };
 v20.watchPointingRobot=async()=>{
  const sprite=document.querySelector('.qw-robot-pointing');if(!sprite)throw Error('Missing pointing robot');
@@ -54,7 +38,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));runFixture({html,widths:process.
  for(let n=0;n<250&&!await evaluate('!!window.v20');n++)await wait(30);await evaluate("for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('install-banner').style.display='none';true");
  await evaluate("v20.open('party','tv')");await wait(1100);
  const antExit=await evaluate('v20.watchWaitingAnt()');
- assert(antExit.after,'The waiting ant still slides out during its pennant flutter');
+ assert(antExit.after,'The waiting ant still slides out during the drawn idle');
  assert(Math.abs(antExit.before.w-antExit.after.w)<.5&&Math.abs(antExit.before.h-antExit.after.h)<.5,'Ant slide-out preserves its size');
  assert.equal(antExit.lost,0,'Ant slide-out preserves the current idle art');
  await evaluate('v20.slide.finish();true');

@@ -11,24 +11,15 @@ const robot=createQuickRobot({hud:document.getElementById('hud'),cardFor:()=>doc
 window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySelector('[data-mascot-id=ant]');configureMascot(el,'ant','lose',{key:'interrupt'});},checkAntIdle:async()=>{
  const el=document.querySelector('[data-mascot-id=ant]'),wait=ms=>new Promise(r=>setTimeout(r,ms));
  configureMascot(el,'ant','idle',{key:'verify fixed flag'});
- const atlas=new Image();atlas.src='/icons/mascot-poses/ant-motion-v4.webp';await atlas.decode();
- const base=document.createElement('canvas');base.width=base.height=256;const ctx=base.getContext('2d');ctx.drawImage(atlas,0,0,256,256,0,0,256,256);
- const a=ctx.getImageData(0,0,256,256).data,seen=new Set();
+ const box=el.getBoundingClientRect(),seen=new Set();
  for(let i=0;i<90;i++){
   await wait(42);
-  const pose=Number(el.dataset.pose),art=el.querySelector('canvas');
-  if(!art)continue;
-  if(el.style.backgroundImage!=='none')throw Error('Undrawn ant still visible behind idle art');
-  const b=art.getContext('2d').getImageData(0,0,256,256).data;
-  let changed=0;
-  for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-   const k=4*(y*256+x);
-   if(![0,1,2,3].some(c=>a[k+c]!==b[k+c]))continue;
-   changed++;
-   const inside=pose===31?x>=90&&x<156&&y>=94&&y<124:x>=175&&x<213&&y>=84&&y<127;
-   if(!inside)throw Error('Ant idle moved a registered body or grip pixel at '+x+','+y);
-  }
-  if(changed>18)seen.add(pose);
+  const pose=Number(el.dataset.pose);
+  if(pose<55||pose>60)continue;
+  if(!el.style.backgroundImage.includes('classic-ant-drawn-idles.webp'))throw Error('Idle failed to use the full-body drawing');
+  const bounds=el.getBoundingClientRect();
+  if(['x','y','width','height'].some(field=>Math.abs(bounds[field]-box[field])>.5))throw Error('Drawn idle shifted the sprite box');
+  seen.add(pose);
  }
  return [...seen].sort();
 },checkAntCheer:async()=>{
@@ -36,14 +27,16 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
  configureMascot(el,'ant','win',{key:'flag up'});
  const box=el.getBoundingClientRect();
  const poses=new Set();
- for(let i=0;i<57;i++){
+ let cheering=false;
+ for(let i=0;i<83;i++){
   await wait(42);
   const pose=Number(el.dataset.pose);
-  if(pose<37)continue;
+  if(pose===37)cheering=true;
+  if(!cheering||pose<37)continue;
   const bounds=el.getBoundingClientRect();
   if(['x','y','width','height'].some(field=>Math.abs(bounds[field]-box[field])>.5))throw Error('Drawn cheer shifted the sprite box');
-  const strip=pose>=53?'classic-ant-drawn-reactions.webp':'classic-ant-drawn-cheer.webp';
-  if(pose!==42&&!el.style.backgroundImage.includes(strip))throw Error('Drawn pose selected the wrong strip');
+  const strip=pose>=61?'classic-ant-drawn-idles.webp':pose>=53?'classic-ant-drawn-reactions.webp':'classic-ant-drawn-cheer.webp';
+  if(!el.style.backgroundImage.includes(strip))throw Error('Drawn pose selected the wrong strip');
   poses.add(pose);
  }
  return [...poses];
@@ -61,10 +54,10 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
  return poses;
 },decode:async()=>{
  const all=[];
- for(const [src,n,w,h,cols=n]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/classic-ant-drawn-cheer.webp',5,256,256],['/anim/mode-mascots/classic-ant-drawn-reactions.webp',12,256,256],['/anim/mode-mascots/quick-robot-expressions.webp',100,144,153,10],['/anim/mode-mascots/quick-robot-drawn-dance.webp',5,240,255],['/anim/mode-mascots/quick-robot-drawn-reactions.webp',12,240,255],['/anim/mode-mascots/quick-robot-drawn-idles.webp',10,240,255],['/anim/mode-mascots/quick-robot-drawn-pointing.webp',6,352,420],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
+ for(const [src,n,w,h,cols=n]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/classic-ant-drawn-cheer.webp',5,256,256],['/anim/mode-mascots/classic-ant-drawn-reactions.webp',12,256,256],['/anim/mode-mascots/classic-ant-drawn-idles.webp',10,256,256],['/anim/mode-mascots/quick-robot-expressions.webp',100,144,153,10],['/anim/mode-mascots/quick-robot-drawn-dance.webp',5,240,255],['/anim/mode-mascots/quick-robot-drawn-reactions.webp',12,240,255],['/anim/mode-mascots/quick-robot-drawn-idles.webp',10,240,255],['/anim/mode-mascots/quick-robot-drawn-pointing.webp',6,352,420],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
   const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*cols||img.naturalHeight!==h*Math.ceil(n/cols))throw Error('Wrong atlas canvas');
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
-  for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,opaque=0,edge=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40)flag++;}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);all.push({src,frame:i,flag});}
+  for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,flagLeft=0,opaque=0,edge=0,sole=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;sole=Math.max(sole,y);if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40){flag++;if(x<w*.63)flagLeft++;}}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);if(src.includes('classic-ant-drawn-idles')&&(flagLeft>4||sole<242||sole>248))throw Error('Flag switched sides or feet drifted in ant cel '+i);all.push({src,frame:i,flag});}
  }
  return all;
 },watch:()=>{window.traceObserver?.disconnect();window.trace=[];const sp=document.querySelector('.qr-sprite'),el=document.querySelector('.qr-robot');const observer=new MutationObserver(()=>trace.push({at:performance.now(),reaction:el.dataset.reaction,pose:Number(sp.dataset.pose)}));observer.observe(el,{subtree:true,attributes:true,attributeFilter:['data-reaction','data-pose']});window.traceObserver=observer;return true;}};
@@ -72,7 +65,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',limitMs:120000,check:async({width,evaluate,screenshot})=>{
  for(let i=0;i<150&&!await evaluate('!!window.audit');i++)await wait(30);
- const frames=await evaluate('audit.decode()');assert.equal(frames.length,210,'Every active atlas cell and both ant march poses decode');
+ const frames=await evaluate('audit.decode()');assert.equal(frames.length,220,'Every active atlas cell and both ant march poses decode');
  await evaluate("audit.robot.stand('idle-check')");
  const waitingArt=await evaluate("document.querySelector('.qr-sprite').style.backgroundImage");
  const before=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
@@ -80,8 +73,8 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
  const interrupted=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
  assert(Number.isInteger(before)&&Number.isInteger(interrupted));
  if(width===390){
-  assert.deepEqual(await evaluate('audit.checkAntIdle()'),[31,34],'Idle moves only the eyelids or cloth, with a fixed grip and body');
-  assert.deepEqual(await evaluate('audit.checkAntCheer()'),[37,53,38,54,39,40,41,42],'Ant winds up, pushes off, leaps, descends, lands, winks and flutters his flag');
+  assert.deepEqual(await evaluate('audit.checkAntIdle()'),[55,56,57,58,59,60],'Waiting animation shows all six drawings');
+  assert.deepEqual(await evaluate('audit.checkAntCheer()'),[37,53,38,54,39,40,41,61,62,63,64],'Ant lands and follows up with all four flag flourish drawings');
   for(const [mood,action,hold,blink,nod,bridge] of [['soso',43,44,45,46,51],['lose',47,48,49,50,52]]){
    const frames=await evaluate("audit.checkAntResult("+JSON.stringify(mood)+")");
    assert.equal(frames.filter(f=>f===action).length,1,'The ant gesture plays once');

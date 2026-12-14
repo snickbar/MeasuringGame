@@ -202,6 +202,24 @@ server.listen(0,'127.0.0.1',()=>{
      fs.writeFileSync(path.join(previewDir,'classic-ant-confetti-390.png'),Buffer.from(shot.data,'base64'));
    }
    await evaluate("document.querySelector('.pd-stage').classList.remove('skip')");
+   if(width===390){
+     const flourish=await evaluate(`(async () => {
+       const sprite=document.querySelector('.pd-m-ant .mp-sprite');
+       const box=sprite.getBoundingClientRect(),seen=new Set();
+       const end=performance.now()+Number(sprite.dataset.mascotDelay)+3900;
+       while(performance.now()<end&&seen.size<4){
+         await new Promise(resolve=>setTimeout(resolve,35));
+         const pose=Number(sprite.dataset.pose);
+         if(pose<61||pose>64)continue;
+         const current=sprite.getBoundingClientRect();
+         if(Math.abs(current.width-box.width)>.5||Math.abs(current.height-box.height)>.5)throw Error('Ant size changed during his podium flourish');
+         if(!sprite.style.backgroundImage.includes('classic-ant-drawn-idles.webp'))throw Error('Podium flourish used the wrong art');
+         seen.add(pose);
+       }
+       return [...seen].sort();
+     })()`);
+     if(flourish.join(',')!=='61,62,63,64')throw Error('Ant did not complete the drawn podium flourish '+JSON.stringify(flourish));
+   }
  }
  const after=await evaluate("(()=>{document.querySelectorAll('.pd-who').forEach(e=>e.getAnimations().forEach(a=>a.finish()));document.querySelector('.pd-skip').click();return {opacity:+getComputedStyle(document.querySelector('.pd-slot[data-rank=\"1\"] .pd-who')).opacity,cards:document.querySelectorAll('#final-list>.final-row').length,hidden:[...document.querySelectorAll('#final-list>.final-row')].some(e=>getComputedStyle(e).display==='none'),captionOpacity:+getComputedStyle(document.querySelector('.pd-caption')).opacity,podiumHeight:document.querySelector('.pd-pod').getBoundingClientRect().height,overflow:document.documentElement.scrollWidth-innerWidth,tied:[...document.querySelectorAll('.pd-slot')].map(e=>e.dataset.rank)}})()");
  if(after.captionOpacity!==1||after.podiumHeight<200||after.opacity!==1||after.hidden||after.cards!==(mode==='teamvteam'?2:4)||after.overflow)throw Error('Finale did not settle '+JSON.stringify({mode,width,...after}));
