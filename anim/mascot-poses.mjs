@@ -1,6 +1,6 @@
 // Hand-drawn poses from the approved mascot expansion. No wallet/gameplay writes.
 import {refinedMascotFrame} from './refined-mascot-timing.mjs';
-import {ANT_DRAWN_FIRST, ANT_DRAWN_COUNT, antBeat, antFrame, antReturn, familiarActionFrame, familiarReturn, timelineFrame} from './mascot-action-timing.mjs';
+import {ANT_DRAWN_FIRST, ANT_DRAWN_COUNT, ANT_REACTION_FIRST, ANT_REACTION_COUNT, antBeat, antFrame, antReturn, familiarActionFrame, familiarReturn, timelineFrame} from './mascot-action-timing.mjs';
 import {ANT_BLINK, ANT_FLUTTER, ANT_VICTORY_FLUTTER, createAntIdleArt} from './ant-flag-idle.mjs';
 import {mascotBreathStyle} from './mascot-natural-timing.mjs';
 import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mascot-art.mjs';
@@ -35,7 +35,8 @@ const stripCount = id => refinedBaseCount(id)??(REMAINING_MASCOTS.has(id)?REMAIN
 const asset = id => new URL(`../icons/mascot-poses/${id}${REMAINING_MASCOTS.has(id)?'-motion-v5':['ant','pig'].includes(id)?'-motion-v4':MOTION_MASCOTS.has(id)?'-motion':''}.webp`, import.meta.url).href;
 const antSteps = ['one','two'].map(step=>new URL(`./mode-mascots/classic-ant-step-${step}.webp`,import.meta.url).href);
 const antDrawn = new URL('./mode-mascots/classic-ant-drawn-cheer.webp',import.meta.url).href;
-function spriteFrame(id,frame){if(id==='ant'&&antSteps[frame-32])return {src:antSteps[frame-32],frame:0,count:1};if(id==='ant'){if(frame===ANT_VICTORY_FLUTTER)frame=40;if(frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT)return {src:antDrawn,frame:frame-ANT_DRAWN_FIRST,count:ANT_DRAWN_COUNT};if(frame===ANT_BLINK||frame===ANT_FLUTTER)frame=0;}const added=extraMascotFrame(id,frame);if(added)return added;const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
+const antReactions = new URL('./mode-mascots/classic-ant-drawn-reactions.webp',import.meta.url).href;
+function spriteFrame(id,frame){if(id==='ant'&&antSteps[frame-32])return {src:antSteps[frame-32],frame:0,count:1};if(id==='ant'){if(frame>=ANT_REACTION_FIRST&&frame<ANT_REACTION_FIRST+ANT_REACTION_COUNT)return {src:antReactions,frame:frame-ANT_REACTION_FIRST,count:ANT_REACTION_COUNT};if(frame===ANT_VICTORY_FLUTTER)frame=40;if(frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT)return {src:antDrawn,frame:frame-ANT_DRAWN_FIRST,count:ANT_DRAWN_COUNT};if(frame===ANT_BLINK||frame===ANT_FLUTTER)frame=0;}const added=extraMascotFrame(id,frame);if(added)return added;const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};}
 function paintSprite(el,id,frame){const art=spriteFrame(id,frame);el.style.backgroundImage=el.dataset.familiarIdle==='true'?'none':`url("${art.src}")`;el.style.backgroundSize=`${art.count*100}% 100%`;el.style.backgroundPosition=`${art.count>1?art.frame/(art.count-1)*100:0}% 0`;el.dataset.pose=String(frame);}
 let podiumArtReady;
 export function preloadPodiumMascots(){
@@ -44,6 +45,7 @@ export function preloadPodiumMascots(){
     ...['ant','cats','dogs','bluffrefined','monthlyrefined'].map(asset),
     ...antSteps,
     antDrawn,
+    antReactions,
   ].map(src=>{const image=new Image();image.src=src;return image.decode().catch(()=>{});}));
 }
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

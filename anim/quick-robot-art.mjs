@@ -1,11 +1,12 @@
-import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DRAWN_FIRST,ROBOT_DRAWN_COUNT,ROBOT_DANCE_HOLD,ROBOT_PODIUM_INTRO} from './robot-action-timing.mjs';
+import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DRAWN_FIRST,ROBOT_DRAWN_COUNT,ROBOT_REACTION_FIRST,ROBOT_REACTION_COUNT,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,ROBOT_PODIUM_INTRO,robotAction} from './robot-action-timing.mjs';
 
 export const ROBOT_ART = new URL('./mode-mascots/quick-robot-expressions.webp',import.meta.url).href;
 export const ROBOT_DRAWN_ART = new URL('./mode-mascots/quick-robot-drawn-dance.webp',import.meta.url).href;
+const ROBOT_REACTION_ART = new URL('./mode-mascots/quick-robot-drawn-reactions.webp',import.meta.url).href;
 let ready;
 export function preloadQuickRobot() {
   return ready ||= (async()=>{
-    await Promise.all([ROBOT_ART,ROBOT_DRAWN_ART].map(src=>{
+    await Promise.all([ROBOT_ART,ROBOT_DRAWN_ART,ROBOT_REACTION_ART].map(src=>{
       const art=new Image();art.src=src;return art.decode();
     }));
   })().catch(()=>{ready=null;});
@@ -13,11 +14,12 @@ export function preloadQuickRobot() {
 
 export function robotFrame(el,frame) {
   const drawn=frame>=ROBOT_DRAWN_FIRST;
-  const columns=drawn?ROBOT_DRAWN_COUNT:ROBOT_COLUMNS;
-  const cell=drawn?frame-ROBOT_DRAWN_FIRST:frame;
+  const reaction=frame>=ROBOT_REACTION_FIRST;
+  const columns=reaction?ROBOT_REACTION_COUNT:drawn?ROBOT_DRAWN_COUNT:ROBOT_COLUMNS;
+  const cell=frame-(reaction?ROBOT_REACTION_FIRST:drawn?ROBOT_DRAWN_FIRST:0);
   const x=(cell%columns)/(columns-1)*100;
   const y=drawn?0:Math.floor(cell/columns)/(ROBOT_ROWS-1)*100;
-  el.style.backgroundImage=`url("${drawn?ROBOT_DRAWN_ART:ROBOT_ART}")`;
+  el.style.backgroundImage=`url("${reaction?ROBOT_REACTION_ART:drawn?ROBOT_DRAWN_ART:ROBOT_ART}")`;
   el.style.backgroundSize=`${columns*100}% ${drawn?100:ROBOT_ROWS*100}%`;
   el.style.backgroundPosition=`${x}% ${y}%`;
   el.dataset.pose=String(frame);
@@ -45,19 +47,25 @@ export function playRobotFrames({el,steps,delay=0,onEnd=()=>{},stopped=()=>false
   return ()=>clearTimeout(timer);
 }
 
-export function animatePodiumRobot(root,delay,reduceMotion,win,active) {
+export function animatePodiumRobot(root,delay,reduceMotion,win,active,close=false) {
   const el=root.querySelector('.pd-robot-sprite');
   if(!el) return ()=>{};
   const body=el.parentElement;
   installRobotArt(el);
-  const rest=win?103:2;
+  const rest=win?103:close?106:110;
   if (reduceMotion()) { robotFrame(el,rest);return ()=>{}; }
   const stopped=()=>reduceMotion()||!el.isConnected||!active();
   if (!win) {
-    const nod=[[6,110],[2,450],[68,135],[71,190],[6,110],[4,130],[5,370],[4,125],[0,460],[1,140],[0,740]];
+    const action=robotAction(close?'soso-scratch':'lose-sheepish');
+    const idle=close?ROBOT_THOUGHTFUL_HOLD:ROBOT_MISS_HOLD;
     let cancel;
-    const repeat=()=>{cancel=playRobotFrames({el,steps:nod,stopped,onEnd:repeat});};
-    cancel=playRobotFrames({el,steps:nod,delay,stopped,onEnd:repeat});
+    const stopWhenStill=()=>{
+      if(!stopped())return false;
+      if(el.isConnected)robotFrame(el,rest);
+      return true;
+    };
+    const repeat=()=>{cancel=playRobotFrames({el,steps:idle,stopped:stopWhenStill,onEnd:repeat});};
+    cancel=playRobotFrames({el,steps:action,delay,stopped:stopWhenStill,onEnd:repeat});
     return ()=>{cancel();robotFrame(el,rest);};
   }
   function hop(height,wait=0) {

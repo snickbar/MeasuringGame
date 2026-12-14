@@ -3,18 +3,24 @@ export const ROBOT_ROWS=10;
 export const ROBOT_FRAME_COUNT=ROBOT_COLUMNS*ROBOT_ROWS;
 export const ROBOT_DRAWN_FIRST=ROBOT_FRAME_COUNT;
 export const ROBOT_DRAWN_COUNT=5;
+export const ROBOT_REACTION_FIRST=ROBOT_DRAWN_FIRST+ROBOT_DRAWN_COUNT;
+export const ROBOT_REACTION_COUNT=8;
 export const ROBOT_REACTIONS = {
   win: [['win-cheer',ROBOT_FRAME_COUNT],['win-dance',ROBOT_FRAME_COUNT]],
   soso: [['soso-shrug',ROBOT_FRAME_COUNT],['soso-scratch',ROBOT_FRAME_COUNT]],
   lose: [['lose-slump',ROBOT_FRAME_COUNT],['lose-sheepish',ROBOT_FRAME_COUNT]],
 };
-export const ROBOT_TARGETS = {'win-cheer':7,'win-dance':103,'soso-shrug':12,'soso-scratch':17,'lose-slump':22,'lose-sheepish':27};
+export const ROBOT_TARGETS = {'win-cheer':7,'win-dance':103,'soso-shrug':106,'soso-scratch':106,'lose-slump':110,'lose-sheepish':110};
 export const ROBOT_DANCE_HOLD = [[103,540],[104,145],[103,885],[104,145],[103,840]];
 export const ROBOT_CHEER_HOLD = [[59,380],[60,135],[59,440],[62,90],[61,380],[62,85],[63,125],[59,970]];
-export const ROBOT_MISS_HOLD = [[22,720],[67,135],[94,110],[27,520],[97,140],[27,350],[94,115],[22,880]];
-export const ROBOT_THOUGHTFUL_HOLD = [[93,520],[84,135],[93,630],[96,330],[93,960]];
+export const ROBOT_MISS_HOLD = [[110,670],[111,145],[110,630],[112,310],[110,920]];
+export const ROBOT_THOUGHTFUL_HOLD = [[106,510],[107,135],[106,610],[108,310],[106,920]];
 
 export function robotOutcome(from) {
+  if(from>=ROBOT_REACTION_FIRST){
+    const settled=from<109?106:110;
+    return from===settled?[[from,75],[0,80]]:[[from,75],[settled,90],[0,80]];
+  }
   if (from === 22 || from === 67) return [[22,60],[26,65],[25,65],[24,65],[23,65],[0,60]];
   if ([27,94,97].includes(from)) return [[27,65],[31,65],[30,65],[29,65],[28,65],[0,60]];
   if ([84,93,96].includes(from)) return [[from,80],[0,65]];
@@ -31,13 +37,9 @@ export function robotAction(id) {
   const target=ROBOT_TARGETS[id];
   if(!target)throw Error('Unknown robot action '+id);
   if(id==='win-dance')return [[0,80],[6,85],[100,180],[101,235],[100,95],[102,235],[100,80],[101,170],[102,175],[103,330],[104,145],[103,230]];
-  const bridge=Array.from({length:4},(_,i)=>target+1+i);
-  const enter=[[0,100],...bridge.map(f=>[f,65]),[target,220]];
-  if(id==='soso-shrug')return [...enter,[80,90],[81,360],[82,85],[83,180],[85,125],[93,130]];
-  if(id==='soso-scratch')return [...enter,[86,85],[87,120],[88,150],[89,185],[90,100],[91,270],[92,135],[93,130]];
-  if(id==='win-cheer')return [...enter,[99,90],[59,280],[95,105],[74,180],[99,110],[59,200]];
-  if(id==='lose-slump')return [[0,90],...bridge.map(f=>[f,60]),[64,220],[65,190],[66,185],[22,350]];
-  return [...enter,[98,125],[27,420],[97,135],[94,115],[22,300]];
+  if(id==='win-cheer')return [[0,100],[8,65],[9,65],[10,65],[11,65],[7,220],[99,90],[59,280],[95,105],[74,180],[99,110],[59,200]];
+  if(target===106)return [[0,80],[106,120],[105,id==='soso-shrug'?440:555],[108,180],[106,290]];
+  return [[0,85],[110,150],[109,id==='lose-slump'?510:400],[112,210],[110,280]];
 }
 
 export const ROBOT_PODIUM_INTRO = [[100,115],[101,85],[103,280],[100,105],[103,165]];

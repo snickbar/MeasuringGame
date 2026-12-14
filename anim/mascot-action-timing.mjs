@@ -11,44 +11,54 @@ export function timelineFrame(steps, age) {
 }
 
 export function antAction(selected) {
-  if (selected <= 2) {
-    return ANT_DRAWN_WIN;
-  }
-  const bridges = Array.from({length: 4}, (_, i) => 7 + (selected - 1) * 4 + i);
-  return [[0, 240], ...bridges.map(f => [f, 65]), [selected, 650],
-    ...bridges.slice().reverse().map(f => [f, 65]), [0, 1500]];
+  if (selected <= 2) return ANT_DRAWN_WIN;
+  if (selected <= 4) return ANT_DRAWN_CLOSE;
+  return ANT_DRAWN_MISS;
 }
 
 export const ANT_MARCH_MS = 760;
 export const ANT_DRAWN_FIRST = 37;
 export const ANT_DRAWN_COUNT = 5;
+export const ANT_REACTION_FIRST = 43;
+export const ANT_REACTION_COUNT = 8;
 const ANT_DRAWN_WIN = [[0,105],[11,75],[37,150],[38,162],[39,145],[40,460],[41,155]];
 const ANT_DRAWN_REST = [[40,520],[ANT_VICTORY_FLUTTER,930],[40,480],[41,155],[40,1050]];
+const ANT_DRAWN_CLOSE = [[0,75],[44,105],[43,440],[44,170]];
+const ANT_DRAWN_MISS = [[0,85],[48,115],[47,510],[48,145]];
+const ANT_CLOSE_IDLE = [[44,450],[45,135],[44,620],[46,270],[44,1020]];
+const ANT_MISS_IDLE = [[48,620],[49,150],[48,660],[50,280],[48,980]];
 const span = steps => steps.reduce((time,[,ms])=>time+ms,0);
 export function antBeat(selected, mood, age, still = false, key = '', variant = '') {
+  const close = mood === 'soso' || variant === 'near';
   const pose = frame => ({frame, flutter: 0});
-  if (still) return pose(mood === 'idle' ? 0 : mood === 'win' ? variant==='near'?1:40 : selected);
+  if (still) return pose(mood==='idle'?0:close?44:mood==='win'?40:48);
   if (age < 0) return pose(0);
   if (variant === 'podium') {
     if (age < ANT_MARCH_MS) return pose(timelineFrame([[32,190],[0,115],[33,210],[0,Infinity]],age));
     age -= ANT_MARCH_MS;
   }
   if (mood === 'idle') return antIdleBeat(age,key);
-  if (mood === 'win' && variant === 'near') return pose(timelineFrame([[0,150],[7,85],[8,85],[9,95],[10,95],[1,230],[9,100],[8,100],[7,100],[0,Infinity]],age));
-  if (mood === 'win') {
+  if (mood === 'win' && !close) {
     const restAt = span(ANT_DRAWN_WIN);
     if(age<restAt) return pose(timelineFrame(antAction(selected),age));
     const restAge=(age-restAt)%span(ANT_DRAWN_REST);
     const frame=timelineFrame(ANT_DRAWN_REST,restAge);
     return frame===ANT_VICTORY_FLUTTER?{frame,flutter:antFlagWave((restAge-520)/930)}:pose(frame);
   }
-  const steps = antAction(selected);
-  return pose(timelineFrame(steps, age % steps.reduce((n, [, ms]) => n + ms, 0)));
+  const steps = close ? ANT_DRAWN_CLOSE : ANT_DRAWN_MISS;
+  const rest = close ? ANT_CLOSE_IDLE : ANT_MISS_IDLE;
+  const elapsed = age-span(steps);
+  return pose(elapsed<0?timelineFrame(steps,age):timelineFrame(rest,elapsed%span(rest)));
 }
 export function antFrame(...args) { return antBeat(...args).frame; }
 
 // Recover along the current gesture before starting a new emotional response.
 export function antReturn(frame) {
+  if (frame>=ANT_REACTION_FIRST&&frame<ANT_REACTION_FIRST+ANT_REACTION_COUNT) {
+    // Release the gesture through its own lowered hand pose before the next paper.
+    const settled = frame<47?44:48;
+    return frame===settled?[frame,0]:[frame,settled,0];
+  }
   if ((frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT)||frame===ANT_VICTORY_FLUTTER) return [frame,10,8,0];
   if (frame <= 0 || frame >= 31) return [];
   if (frame === 2 || frame === 14) return [frame,10,9,8,7,0];

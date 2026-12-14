@@ -10,13 +10,16 @@ import {webpSize} from './verify-home-art-sizes.mjs';
 for(const mood of ['soso','lose'])for(const random of [0,.99]){
  const key=`v4:${mood}:${random}`,selected=pickMascotReaction('ant',mood,key,()=>random);
  const steps=antAction(selected),duration=steps.reduce((n,[,ms])=>n+ms,0);
- assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],0);
- assert.equal(new Set(steps.map(([f])=>f)).size,6,'Neutral, four drawn bridges, target');
+ const [action,hold,blink,nod]=mood==='soso'?[43,44,45,46]:[47,48,49,50];
+ assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],hold);
+ assert(steps.some(([f])=>f===action),'The illustrated reaction plays');
  assert.equal(mascotFrame('ant',mood,-1,key),0);
- assert.equal(mascotFrame('ant',mood,0,key,true),selected);
- assert.equal(mascotFrame('ant',mood,duration+50,key),0,'Quiet rest between gestures');
+ assert.equal(mascotFrame('ant',mood,0,key,true),hold);
+ assert.equal(mascotFrame('ant',mood,duration+50,key),hold,'The expression survives the transition to idle');
  for(let t=0;t<duration;t+=20)assert.equal(mascotFrame('ant',mood,t,key),timelineFrame(steps,t));
- assert.deepEqual(antReturn(selected).at(-1),0,'Every interrupt can settle back to neutral');
+ const held=Array.from({length:100},(_,i)=>mascotFrame('ant',mood,duration+i*40,key));
+ assert.deepEqual(new Set(held),new Set([hold,blink,nod]),'Only subtle idle poses repeat');
+ assert.deepEqual(antReturn(blink),[blink,hold,0],'Interrupts leave from the matching expression');
 }
 for(let frame=7;frame<=30;frame++){
  const route=antReturn(frame);assert.equal(route[0],frame);assert.equal(route.at(-1),0);
@@ -38,7 +41,7 @@ assert.equal(antFrame(2,'win',ANT_MARCH_MS+850,false,'','podium'),40);
 assert.equal(antReturn(ANT_VICTORY_FLUTTER).at(-1),0,'An interrupted cheer settles back to neutral');
 const swings=[.125,.375,.625,.875].map(t=>Math.sign(antFlagWave(t)));
 assert.deepEqual(swings,[1,-1,1,-1],'The grounded pennant waves twice during the cheer');
-assert(!Array.from({length:50},(_,i)=>antFrame(2,'win',i*40,false,'','near')).includes(2),'Runner-up gets a grounded nod and flag raise');
+assert.equal(antFrame(2,'win',340,false,'','near'),43,'Runner-up gets the near-miss gesture');
 assert.equal(mascotFrame('ant','idle',1400),31,'Local eyelid blink');
 assert.equal(mascotFrame('ant','idle',2450),ANT_FLUTTER,'Idle flutter only moves the flag cloth');
 assert.notEqual(antIdleBeat(2500).flutter,antIdleBeat(2800).flutter,'Flutter eases and changes direction');
@@ -61,10 +64,10 @@ for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['ani
 assert(fs.statSync('anim/mode-mascots/quick-robot-expressions.webp').size<600*1024,'Registered robot art stays below 600 KB');
 assert.equal(robotAction('win-dance').at(-1)[0],ROBOT_DANCE_HOLD[0][0],'Dance lands in the live celebration');
 assert(ROBOT_DANCE_HOLD.some(([f])=>f===104),'Proud robot blinks');
-assert(robotAction('lose-slump').some(([f])=>f===65),'Big miss plays a visor malfunction');
+assert(robotAction('lose-slump').some(([f])=>f===109),'A miss gets the drawn chin dip');
 for(const id of ['soso-shrug','soso-scratch'])assert.equal(robotAction(id).at(-1)[0],ROBOT_THOUGHTFUL_HOLD[0][0]);
-assert(ROBOT_THOUGHTFUL_HOLD.every(([f])=>[84,93,96].includes(f)),'Held reaction is a blink and glance, without repeating the gesture');
-assert(ROBOT_MISS_HOLD.every(([f])=>[22,27,67,94,97].includes(f)),'Miss stays within its own acting poses');
+assert.deepEqual(new Set(ROBOT_THOUGHTFUL_HOLD.map(([f])=>f)),new Set([106,107,108]),'Thoughtful idle keeps the settled expression');
+assert.deepEqual(new Set(ROBOT_MISS_HOLD.map(([f])=>f)),new Set([110,111,112]),'Disappointed idle keeps its own expression');
 const robotOrder=[{playerId:'miss',accuracyPercent:4},{playerId:'near',accuracyPercent:58},{playerId:'winner',accuracyPercent:89,isClosest:true}];
 assert.deepEqual(robotLocalOutcome(robotOrder,'miss'),{tier:'lose',forced:'lose-slump'});
 assert.deepEqual(robotLocalOutcome(robotOrder,'near'),{tier:'soso',forced:null});
