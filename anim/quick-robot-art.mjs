@@ -88,7 +88,7 @@ export function animatePodiumRobot(root,delay,reduceMotion,win,active,close=fals
   const cheer=()=>{
     if(stopWhenStill())return;
     jump=hop(16);
-    stop=playRobotFrames({el,steps:[[100,115],[101,85],[103,280],[100,110],[103,160]],stopped:stopWhenStill,onEnd:hold});
+    stop=playRobotFrames({el,steps:ROBOT_PODIUM_INTRO,stopped:stopWhenStill,onEnd:hold});
   };
   const hold=()=>{stop=playRobotFrames({el,steps:ROBOT_DANCE_HOLD,stopped:stopWhenStill,onEnd:cheer});};
   stop=playRobotFrames({el,steps:ROBOT_PODIUM_INTRO,delay,stopped:stopWhenStill,onEnd:hold});

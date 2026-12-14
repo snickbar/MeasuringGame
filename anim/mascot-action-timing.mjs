@@ -20,11 +20,12 @@ export const ANT_MARCH_MS = 760;
 export const ANT_DRAWN_FIRST = 37;
 export const ANT_DRAWN_COUNT = 5;
 export const ANT_REACTION_FIRST = 43;
-export const ANT_REACTION_COUNT = 8;
-const ANT_DRAWN_WIN = [[0,105],[11,75],[37,150],[38,162],[39,145],[40,460],[41,155]];
+export const ANT_REACTION_COUNT = 12;
+const ANT_CLOSE_BRIDGE = 51, ANT_MISS_BRIDGE = 52, ANT_TAKEOFF = 53, ANT_DESCENT = 54;
+const ANT_DRAWN_WIN = [[0,90],[11,75],[37,115],[ANT_TAKEOFF,80],[38,135],[ANT_DESCENT,80],[39,130],[40,460],[41,155]];
 const ANT_DRAWN_REST = [[40,520],[ANT_VICTORY_FLUTTER,930],[40,480],[41,155],[40,1050]];
-const ANT_DRAWN_CLOSE = [[0,75],[44,105],[43,440],[44,170]];
-const ANT_DRAWN_MISS = [[0,85],[48,115],[47,510],[48,145]];
+const ANT_DRAWN_CLOSE = [[0,75],[44,85],[ANT_CLOSE_BRIDGE,90],[43,350],[ANT_CLOSE_BRIDGE,90],[44,170]];
+const ANT_DRAWN_MISS = [[0,85],[48,95],[ANT_MISS_BRIDGE,95],[47,370],[ANT_MISS_BRIDGE,100],[48,145]];
 const ANT_CLOSE_IDLE = [[44,450],[45,135],[44,620],[46,270],[44,1020]];
 const ANT_MISS_IDLE = [[48,620],[49,150],[48,660],[50,280],[48,980]];
 const span = steps => steps.reduce((time,[,ms])=>time+ms,0);
@@ -54,9 +55,13 @@ export function antFrame(...args) { return antBeat(...args).frame; }
 
 // Recover along the current gesture before starting a new emotional response.
 export function antReturn(frame) {
-  if (frame>=ANT_REACTION_FIRST&&frame<ANT_REACTION_FIRST+ANT_REACTION_COUNT) {
+  if(frame===ANT_TAKEOFF)return [frame,37,11,0];
+  if(frame===ANT_DESCENT)return [frame,39,40,10,8,0];
+  if (frame===ANT_CLOSE_BRIDGE||frame===ANT_MISS_BRIDGE||frame>=43&&frame<=50) {
     // Release the gesture through its own lowered hand pose before the next paper.
-    const settled = frame<47?44:48;
+    const close = frame===ANT_CLOSE_BRIDGE||frame<47;
+    const settled = close?44:48, bridge = close?ANT_CLOSE_BRIDGE:ANT_MISS_BRIDGE;
+    if(frame===43||frame===47)return [frame,bridge,settled,0];
     return frame===settled?[frame,0]:[frame,settled,0];
   }
   if ((frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT)||frame===ANT_VICTORY_FLUTTER) return [frame,10,8,0];
