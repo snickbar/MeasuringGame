@@ -840,11 +840,12 @@ if (location.protocol === "file:") {
                  0 -1.5px 0 #8a4b05, 0 1.5px 0 #8a4b05, -1.5px 0 0 #8a4b05, 1.5px 0 0 #8a4b05, 0 3px 0 #8a4b05;
   }
   #gacha-pull-btn.has-free #gacha-pull-btn-text::after {
-    content: ""; position: absolute; top: -10px; bottom: -10px; left: 0; width: 34%; pointer-events: none;
+    content: ""; position: absolute; top: -10px; bottom: -10px; left: -40%; width: 34%; pointer-events: none;
     background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7) 50%, rgba(255,255,255,0));
-    transform: translateX(-120%) skewX(-18deg); animation: gachaFreeShine 2.8s ease-in-out infinite;
+    transform: translateX(0) skewX(-18deg); animation: gachaFreeShine 2.8s linear infinite;
   }
-  @keyframes gachaFreeShine { 0%, 55% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(320%) skewX(-18deg); } }
+  /* It waits, then crosses at an even speed and leaves fully past the right end (the old ease slowed it to a crawl near the right edge). */
+  @keyframes gachaFreeShine { 0%, 50% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(460%) skewX(-18deg); } }
   @media (prefers-reduced-motion: reduce) {
     #gacha-pull-btn.has-free::before { animation: none; opacity: .8; }
     #gacha-pull-btn.has-free #gacha-pull-btn-text::after { display: none; }
