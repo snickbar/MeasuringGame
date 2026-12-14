@@ -822,8 +822,32 @@ if (location.protocol === "file:") {
     border: 3px solid #f2c75a; border-radius: 15px; background: linear-gradient(180deg, #8f2a24, #6c1d19);
     box-shadow: inset 0 3px 7px rgba(0,0,0,.45), 0 2px 0 #a8741f, 0 3px 6px rgba(0,0,0,.35);
   }
-  #gacha-pull-btn.has-free { animation: gachaFreeGlow 1.6s ease-in-out infinite; }
-  @keyframes gachaFreeGlow { 0%, 100% { box-shadow: inset 0 3px 7px rgba(0,0,0,.45), 0 2px 0 #a8741f, 0 0 6px rgba(255,214,102,.4); } 50% { box-shadow: inset 0 3px 7px rgba(0,0,0,.45), 0 2px 0 #a8741f, 0 0 16px rgba(255,214,102,.95); } }
+  /* A free pull waiting: the button turns gold, a gold glow pulses around it and a shine sweeps across (opacity and transform only). */
+  #gacha-pull-btn.has-free {
+    isolation: isolate; border-color: #fff3b0; background: linear-gradient(180deg, #ffe680 0%, #ffc928 48%, #eea412 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(160,90,0,.35), 0 2px 0 #a8741f, 0 3px 6px rgba(0,0,0,.3);
+  }
+  #gacha-pull-btn.has-free::before {
+    content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: 15px; pointer-events: none;
+    box-shadow: 0 0 10px 3px rgba(255,214,70,.95), 0 0 26px 8px rgba(255,190,40,.7);
+    animation: gachaFreeGlow 1.4s ease-in-out infinite;
+  }
+  @keyframes gachaFreeGlow { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  #gacha-pull-btn.has-free #gacha-pull-btn-text {
+    position: relative;
+    text-shadow: -1.5px -1.5px 0 #8a4b05, 1.5px -1.5px 0 #8a4b05, -1.5px 1.5px 0 #8a4b05, 1.5px 1.5px 0 #8a4b05,
+                 0 -1.5px 0 #8a4b05, 0 1.5px 0 #8a4b05, -1.5px 0 0 #8a4b05, 1.5px 0 0 #8a4b05, 0 3px 0 #8a4b05;
+  }
+  #gacha-pull-btn.has-free #gacha-pull-btn-text::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent);
+    transform: translateX(-120%) skewX(-18deg); animation: gachaFreeShine 2.8s ease-in-out infinite;
+  }
+  @keyframes gachaFreeShine { 0%, 55% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(320%) skewX(-18deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    #gacha-pull-btn.has-free::before { animation: none; opacity: .8; }
+    #gacha-pull-btn.has-free #gacha-pull-btn-text::after { display: none; }
+  }
   #gacha-pull-btn.shake { animation: gachaPullShake .4s ease-in-out; }
   #gacha-pull-btn:active { filter: brightness(.9); }
   #gacha-pull-btn-text {
