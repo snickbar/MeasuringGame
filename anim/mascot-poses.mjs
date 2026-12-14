@@ -5,6 +5,7 @@ import {mascotBreathStyle} from './mascot-natural-timing.mjs';
 import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mascot-art.mjs';
 import {createFamiliarIdle,hasFamiliarIdle} from './familiar-pose-idle.mjs';
 import {createPigRig,preloadPigRig} from './pig-rig.mjs';
+import {pigRoundArt,pigRoundFrame} from './pig-round-reactions.mjs';
 import {bluffExtraFrame} from './bluff-reactions.mjs';
 import {extraMascotFrame,extraMascotTimeline,preloadExtraMascot} from './extra-mascot-reactions.mjs';
 import {monthlyExtraFrame,monthlySettledAt} from './monthly-reactions.mjs';
@@ -25,6 +26,7 @@ export const MASCOT_POSES = {
   hlbird:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   hlshark:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   pig:{count:6,idle:[1,2],win:[0,3],soso:[1,2],lose:[5,28]}, // drawing 4 (upside-down slip) is not used
+  pigresult:{count:8,idle:[7],win:[0],soso:[7],lose:[4]},
 };
 // Legacy banks have two drawn connecting frames per target; the registered
 // v4/v5 banks have explicit frame counts and four connecting drawings.
@@ -36,6 +38,7 @@ const antArt = new URL('./mode-mascots/classic-ant-animation.webp',import.meta.u
 const antCels = [0,11,32,33,37,38,39,40,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64];
 function spriteFrame(id,frame){
   if(id==='ant')return {src:antArt,frame:Math.max(0,antCels.indexOf(frame)),count:8,rows:4};
+  if(id==='pigresult')return pigRoundArt(frame);
   const added=extraMascotFrame(id,frame);if(added)return added;
   const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;
   const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};
@@ -59,6 +62,7 @@ export function preloadPodiumMascots(){
   return podiumArtReady ||= Promise.all([
     ...['cats','dogs','bluffrefined','monthlyrefined'].map(asset),
     antArt,
+    pigRoundArt(0).src,
   ].map(src=>{const image=new Image();image.src=src;return image.decode().catch(()=>{});}));
 }
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -78,6 +82,7 @@ export function pickMascotReaction(id,mood,key='',random=Math.random){
 export const mascotMood = accuracy => accuracy>=60?'win':accuracy>=40?'soso':'lose';
 export function mascotFrame(id,mood,age,key='',still=false,variant='') {
   const spec=MASCOT_POSES[id];if(!spec)throw Error('Unknown mascot '+id);
+  if(id==='pigresult')return pigRoundFrame(mood,age,still);
   const refined=refinedMascotFrame(id,mood,age,key,still,variant);
   if(refined!==null)return refined;
   const selected=pickMascotReaction(id,mood,key);

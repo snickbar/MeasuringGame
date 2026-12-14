@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {pigRigPose,blendPigPose,PIG_RIG_GEOMETRY} from '../anim/pig-rig.mjs';
 import {mascotMarkup,configureMascot} from '../anim/mascot-poses.mjs';
+import {pigRoundArt,pigRoundFrame} from '../anim/pig-round-reactions.mjs';
 const fallback={classList:{add(){}},dataset:{},style:{setProperty(){}}};configureMascot(fallback,'pig','lose');configureMascot(fallback,'pig','win');assert.equal(fallback.dataset.pose,'0','Reused/podium fallback is smiling before the animated art loads');
 const geometry=JSON.stringify(PIG_RIG_GEOMETRY);
 assert(PIG_RIG_GEOMETRY.arm[1]/PIG_RIG_GEOMETRY.arm[0]<1.4,'Hooves retain short original proportions');
@@ -18,4 +19,11 @@ for(const age of [0,10,300,1500]){
 for(const mood of ['idle','win','soso','lose'])assert.deepEqual(pigRigPose(mood,1000,3,{still:true}),pigRigPose(mood,9000,3,{still:true}));
 assert.equal(JSON.stringify(PIG_RIG_GEOMETRY),geometry);
 assert(mascotMarkup('pig','win',{key:'positive-fallback'}).includes('data-mascot-mood="win"'));
+for(const [mood,still,frames] of [['win',0,[0,1,2,3]],['lose',4,[4,5]],['soso',7,[6,7]]]){
+ const live=Array.from({length:180},(_,i)=>pigRoundFrame(mood,i*35,false));
+ assert.deepEqual([...new Set(live)].sort(),frames,'The drawn pose stays in the matching outcome');
+ assert.equal(pigRoundFrame(mood,500,true),still);
+ assert.equal(pigRoundFrame(mood,5000,true),still);
+ assert.equal(pigRoundArt(still).src,pigRoundArt(live.at(-1)).src,'No change of artwork source during the reaction');
+}
 console.log('Pig v26: compact hooves, one continuous flipping/caught idle chip, immediate positive win face, fixed geometry, static reduced motion.');

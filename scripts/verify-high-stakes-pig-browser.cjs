@@ -88,7 +88,6 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
   })()`);
   // The pig is a drawn rig now (anim/pig-rig.mjs; its poses are checked by verify-rig-v25 / pig-personality-v26 / pig-finale-v27).
   // This test keeps the High Stakes table checks around him: dealing, pot, timer and pot layout, incoming picks, result and finale screens.
-  const MOODS = ['idle', 'win', 'soso', 'lose'];
   const deal = await evaluate(`(async()=>{
     localStorage.setItem('mg_motion', 'full');
     document.documentElement.dataset.motion = 'full';
@@ -105,11 +104,14 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
     const pot = potLabel.textContent.trim();
     const playerStacks = [...document.querySelectorAll('.hs-pl-coins')].map(el => el.textContent.trim());
     const dealer = heading.querySelector('.hs-dealer');
+    const sprite = dealer.querySelector('.mp-sprite').getBoundingClientRect();
+    const canvas = dealer.querySelector('canvas')?.getBoundingClientRect();
+    const square = !!canvas && Math.abs(sprite.width-sprite.height)<.5 && Math.abs(canvas.width-canvas.height)<.5;
     const onlyDealerVisible = getComputedStyle(dealer).visibility === 'visible' && dealer.getBoundingClientRect().width > 0 &&
       (!heading.querySelector('.polish-banner-mascot') || getComputedStyle(heading.querySelector('.polish-banner-mascot')).visibility === 'hidden');
-    return {loaded, available, keptHeading, onlyDealerVisible, pot, funded: playerStacks.every(s => s === '100')};
+    return {loaded, available, keptHeading, onlyDealerVisible, square, pot, funded: playerStacks.every(s => s === '100')};
   })()`);
-  assert.deepEqual(deal, {loaded: true, available: true, keptHeading: true, onlyDealerVisible: true, pot: '0', funded: true});
+  assert.deepEqual(deal, {loaded: true, available: true, keptHeading: true, onlyDealerVisible: true, square: true, pot: '0', funded: true});
   await screenshot(`dealer-${width}.png`);
   const reducedDeal = await evaluate(`(async()=>{
     localStorage.setItem('mg_motion', 'reduce');
@@ -164,10 +166,13 @@ runFixture({html, widths: [320, 390], out: 'output/high-stakes-pig', modules: {
       redrawPigRound();
       const pig = document.querySelector('.hs-table-pig'), pigBox = pig.getBoundingClientRect(), potBox = document.getElementById('hs-pot').getBoundingClientRect();
       const overlap = !(pigBox.right <= potBox.left || potBox.right <= pigBox.left || pigBox.bottom <= potBox.top || potBox.bottom <= pigBox.top);
-      return {mood: pig.dataset.mood, next: document.getElementById('hs-skip').textContent,
+      const sprite=pig.querySelector('[data-mascot-id=pigresult]');
+      return {mood: pig.dataset.mood, drawn: sprite?.style.backgroundImage.includes('highstakes-pig-round-reactions.webp'),
+        next: document.getElementById('hs-skip').textContent,
         fits: pigBox.width > 0 && pigBox.left >= -1 && pigBox.right <= innerWidth + 1 && !overlap && potBox.right <= innerWidth};
     })()`);
-    assert(MOODS.includes(state.mood), scenario + ' mood ' + state.mood);
+    assert.equal(state.mood,{salute:'win',tip:'lose',slip:'lose',shrug:'soso'}[scenario],scenario);
+    assert.equal(state.drawn,true,'Round result uses the drawn pig');
     assert.deepEqual({next: state.next, fits: state.fits}, {next: 'Show standings', fits: true}, scenario + ' ' + JSON.stringify(state));
     await screenshot(`${scenario}-${width}.png`);
   }

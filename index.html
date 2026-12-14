@@ -15903,10 +15903,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let hsPigRoundKey = null, hsPigStartedAt = 0;
   let hsAnteKey = null;
   const HS_PIG_IDLE = 'anim/mode-mascots/highstakes-pig-tutorial.webp';
-  // The pig reacts to EVERY player's result, worst first (lose / so-so / win by thirds of the table), then settles on yours.
-  // Local only: nothing is written to the database. hsPigSeq.mood overrides the pig's own-result mood while the walk-through runs.
-  const hsPigSeq = { key: null, mood: null, step: 0, look: null, timers: [] };
-  const hsPigSeqOn = (hs) => hsPigSeq.mood && hsPigSeq.key === `${roomState.gameId}:${hs.round}`;
+  // Keep the player's own outcome visible as the table highlights each seat.
+  const hsPigSeq = { key: null, look: null, timers: [] };
   // The pig's line once he has settled on YOUR result (same mood as his pose): you took the pot / nobody did / someone else did.
   const HS_PIG_SAYINGS = {
     win: ["Cha-ching! The pot is yours.", "You hog all the glory!", "Oink-credible bluff!", "That pot looks good on you.", "Ham-azing. Truly."],
@@ -15915,50 +15913,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   };
   const hsPigOwnMood = (hs, id) => HS.hsPayout(hs, id) > 0 ? "win" : !hs.result?.winners?.length ? "soso" : "lose";
   function hsPigSayHtml(hs, me, result) {
-    if (!result || hsPigSeqOn(hs)) return "";
-    // wait until he has looked at every player (the walkthrough only runs with 2+ seated players)
-    const started = hsPigSeq.key === `${roomState.gameId}:${hs.round}`, seated = (hs.seats || []).filter((id) => roomState.players?.[id]).length;
-    if (started ? !hsPigSeq.done : seated >= 2) return "";
+    if (!result) return "";
     if ((result.pots || []).length > 1) return ""; // side pots are listed under the pot, leave that readable
     const mood = hsPigOwnMood(hs, me), l = HS_PIG_SAYINGS[mood];
     let h = 0; for (const c of `${roomState.gameId}:${hs.round}:${mood}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return `<div class="hs-say-anchor"><div class="solo-bubble hs-say" aria-hidden="true">${escapeHtml(l[h % l.length])}</div></div>`;
   }
   function hsTablePig(hs, me, result) {
-    const own=!result?'idle':HS.hsPayout(hs,me)>0?'win':!result.winners?.length?'soso':'lose';
-    // A pot winner sees a happy pig immediately, including while other players are highlighted.
-    // The smaller walkthrough gesture leads into the full celebration on your result.
-    const started=hsPigSeq.key===roomState.gameId+':'+hs.round, seatedN=(hs.seats||[]).filter((id)=>roomState.players?.[id]).length;
-    const pending=!!result&&(started?!hsPigSeq.done:seatedN>=2);
-    const on=result&&hsPigSeqOn(hs), mood=own==='win'?'win':on?hsPigSeq.mood:pending?'idle':own;
-    return '<span class="hs-table-pig" data-mood="'+mood+'" aria-hidden="true">'+mascotMarkup('pig',mood,{key:roomState.gameId+':'+hs.round+':'+mood+(on?':'+hsPigSeq.step:''),delay:0,still:false,variant:on||pending?'walk':''})+'</span>';
+    const mood=result?hsPigOwnMood(hs,me):'idle';
+    return '<span class="hs-table-pig" data-mood="'+mood+'" aria-hidden="true">'+mascotMarkup(result?'pigresult':'pig',mood,{key:roomState.gameId+':'+hs.round+':'+mood})+'</span>';
   }
   function hsPigApplyLook() {
     hsContentEl.querySelectorAll(".hs-pl.hs-pig-look").forEach((el) => el.classList.remove("hs-pig-look"));
     if (hsPigSeq.look) hsContentEl.querySelector(`.hs-pl[data-hs-pl="${CSS.escape(hsPigSeq.look)}"]`)?.classList.add("hs-pig-look");
   }
-  function hsPigReactAll(hs, data) {
+  function hsHighlightResults(hs, data) {
     const key = `${data.gameId}:${hs.round}`;
     if (hsPigSeq.key === key) return;
     hsPigSeq.timers.forEach(clearTimeout); hsPigSeq.timers = [];
-    Object.assign(hsPigSeq, { key, mood: null, step: 0, look: null, done: false });
+    Object.assign(hsPigSeq, { key, look: null });
     const net = (id) => HS.hsPayout(hs, id) - (hs.bet?.put?.[id] || 0);
     const order = (hs.seats || []).filter((id) => data.players?.[id]).sort((a, b) => net(a) - net(b));
-    const n = order.length; if (n < 2) { hsPigSeq.done = true; return; }
-    const moodAt = (i) => hsPigOwnMood(hs, currentPlayerId) === "win" ? "win" : n < 3 ? (net(order[i]) > 0 ? "win" : net(order[i]) < 0 ? "lose" : "soso") : i < n / 3 ? "lose" : i >= n * 2 / 3 ? "win" : "soso";
-    const apply = () => {
-      const pig = hsContentEl.querySelector(".hs-table-pig"), sprite = pig && pig.querySelector("[data-mascot-id]");
-      if (pig) pig.dataset.mood = hsPigSeq.mood || pig.dataset.mood;
-      if (sprite && hsPigSeq.mood) { sprite.dataset.mascotStill = "false"; sprite.dataset.mascotVariant = "walk"; sprite.dataset.mascotDelay = "0"; sprite.dataset.mascotMood = hsPigSeq.mood; sprite.dataset.mascotKey = `${data.gameId}:${hs.round}:${hsPigSeq.mood}:${hsPigSeq.step}`; }
+    if (order.length < 2 || prefersReducedMotion()) return;
+    const alive = () => roomState?.gameId === data.gameId && hsPigSeq.key === key &&
+      roomState.hs?.round === hs.round && roomState.hs?.stage === "reveal" && !roomState.hs.showStand;
+    order.forEach((id, i) => hsPigSeq.timers.push(setTimeout(() => {
+      if (!alive()) return;
+      hsPigSeq.look = id;
       hsPigApplyLook();
-    };
-    const alive = () => hsPigSeq.key === key && roomState.hs?.round === hs.round && roomState.hs?.stage === "reveal";
-    order.forEach((id, i) => hsPigSeq.timers.push(setTimeout(() => { if (!alive()) return; Object.assign(hsPigSeq, { mood: moodAt(i), step: i + 1, look: id }); apply(); }, 1500 + i * 1200)));
-    hsPigSeq.timers.push(setTimeout(() => { if (hsPigSeq.key !== key) return; Object.assign(hsPigSeq, { mood: null, look: null, done: true }); hsPigApplyLook(); const foot = hsContentEl.querySelector(".hs-table-foot"); if (foot && !hsContentEl.querySelector(".hs-say-anchor")) foot.insertAdjacentHTML("afterend", hsPigSayHtml(hs, currentPlayerId, hs.result)); const pig = hsContentEl.querySelector(".hs-table-pig"); if (pig) { const own = hsPigOwnMood(hs, currentPlayerId); pig.dataset.mood = own; const sp = pig.querySelector("[data-mascot-id]"); if (sp) { sp.dataset.mascotStill = "false"; sp.dataset.mascotVariant = ""; sp.dataset.mascotDelay = "0"; sp.dataset.mascotMood = own; sp.dataset.mascotKey = `${data.gameId}:${hs.round}:${own}`; } } }, 1500 + n * 1200 + 300));
+    }, 1500 + i * 1200)));
+    hsPigSeq.timers.push(setTimeout(() => {
+      if (!alive()) return;
+      hsPigSeq.look = null;
+      hsPigApplyLook();
+    }, 1500 + order.length * 1200 + 300));
   }
   function hsStartTablePig(pig, gameId, round) {
     const expanded = pig.querySelector("[data-mascot-id]");
-    if (expanded) { if (!hsPigSeq.mood) expanded.dataset.mascotKey = gameId+":"+round+":"+pig.dataset.mood; return; }
+    if (expanded) return;
     const key = `${gameId}:${round}:${pig.dataset.mood}`;
     const show = () => {
       if (!pig.isConnected) return;
@@ -16354,7 +16346,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         hsContentEl.dataset.sig = sig;
       }
       const dealTotal = order.reduce((s, id) => s + (hs.chips[id] || 0), 0);
-      const dealer = hs.round ? "" : `<span class="hs-dealer hs-dealer-rig" style="${bannerMascot('highstakes').style}" aria-hidden="true">${mascotMarkup("pig","idle",{key:data.gameId+":dealer",variant:"dealer"})}</span>`;
+      const dealer = hs.round ? "" : `<span class="hs-dealer hs-dealer-rig" aria-hidden="true">${mascotMarkup("pig","idle",{key:data.gameId+":dealer",variant:"dealer"})}</span>`;
       html += `<h2 class="dc-title${dealer ? " hs-dealer-heading" : ""}">${hs.round ? "Round " + hs.round + " done" : "High Stakes"}${dealer}</h2><p class="dc-sub">${hs.round ? "Next up: round " + (hs.round + 1) + ", ante " + HS.hsAnteFor(hs.round + 1) + (hs.carry ? ` &middot; ${hs.carry} rolled over` : "") : "Everyone starts with " + hsFmt(Object.values(hs.chips)[0] || 0) + " chips"}</p>`;
       html += hs.round ? `<p class="hs-hint">Dealing...</p>` : `<div class="hs-players">${order.map((id) => hsPlayerChip(id, hs, {})).join("")}</div>
         <div class="hs-deal-pot" id="hs-pot"><img class="hs-deal-stack" src="icons/poker-chip-stack.webp" alt="" draggable="false">${HS_PILE.map(([x, y, r]) => `<img class="hs-pile-chip" src="icons/poker-chip-blue.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;--r:${r}deg">`).join("")}<div class="hs-deal-num"><div class="hs-pot-lab">POT</div><div class="hs-pot-num">${hsFmt(dealTotal)}</div></div></div>`;
@@ -16497,7 +16489,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (revealing && isHost && !animating) html += `<button type="button" class="dc-btn dc-alt" id="hs-skip">Show standings</button>`;
     html = html.replace("<!--HSTURN-->", turnHtml);
     hsRenderInto(html, hs, data, animating, animStarted);
-    if (result && !animating) { hsCountResult(hs, data); hsPigReactAll(hs, data); hsPigApplyLook(); }
+    if (result && !animating) { hsCountResult(hs, data); hsHighlightResults(hs, data); hsPigApplyLook(); }
     if (fooledNow) {
       const fk = `${data.gameId}:${hs.round}`;
       if (hsFooledKey !== fk) { hsFooledKey = fk; setTimeout(hsLaugh, 250); }

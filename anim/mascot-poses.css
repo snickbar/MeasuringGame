@@ -11,6 +11,7 @@
 .mp-podium>.mp-sprite{position:absolute;inset:0}
 .hs-table-pig:has(.mp-sprite){animation:none!important}
 .hs-table-pig>.mp-sprite{position:absolute;bottom:0;left:-17.5%;width:135%;height:auto;aspect-ratio:1;transform:scaleX(-1)}
+.hs-table-pig>.mp-sprite[data-mascot-id=pigresult]{left:-23%;width:146%}
 .hs-finale-pig:has(.mp-sprite){aspect-ratio:1;animation:none!important}
 .tw-space-float>.mp-sprite,.wl-rs-sway>.mp-sprite{position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:1}
 /* The balloon art includes its envelope: fill the tall balloon slot, not a tiny square at its foot. */
@@ -26,7 +27,7 @@
 .mp-sprite:has(>.mp-pose-idle){animation:none!important} /* Local joints move; planted feet stay still. */
 .mp-sprite[data-mascot-mood=lose]:is([data-mascot-id=rooster],[data-mascot-id=cats],[data-mascot-id=dogs]){animation:none!important}
 .mp-sprite:not([data-mascot-mood=idle]):is([data-mascot-id=hlbird],[data-mascot-id=hlshark]){animation:none!important}
-.mp-sprite[data-mascot-id=pig]{animation:none!important}
+.mp-sprite:is([data-mascot-id=pig],[data-mascot-id=pigresult]){animation:none!important}
 .mp-sprite[data-mascot-id=ant]{animation:none!important}
 .mp-sprite[data-mascot-id=teamworlds]{animation:none!important}
 .mp-sprite[data-mascot-id=bluffrefined]{animation:none!important} /* Keep the notebook anchored. */
@@ -39,4 +40,4 @@ html[data-motion=reduce] .mp-sprite{animation:none!important}
 .bl-raccoon-outcome-after>.bl-raccoon-refined.mp-sprite{position:absolute;inset:auto;left:-16%;bottom:0;width:132%;height:auto;aspect-ratio:1}
 
 .hs-dealer-rig>.mp-sprite{position:absolute;inset:0;width:100%;height:100%}
-.hs-dealer-rig{aspect-ratio:1}
+.hs-dealer-rig{left:2.5%;top:50%;width:26%;height:auto;aspect-ratio:1;translate:0 -50%}
