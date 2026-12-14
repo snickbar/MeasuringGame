@@ -804,22 +804,18 @@ if (location.protocol === "file:") {
   .coming-soon-sub { margin: 0; font-size: 13px; color: var(--text-muted); }
   #gacha-status { text-align: center; font-size: 14px; min-height: 1.4em; }
   #gacha-status.error { color: var(--red); font-weight: 700; }
-  /* The red panel under the machine: the "any item" title bar on top and one metal coin slot per category below it. */
+  /* The red panel under the machine: the pull button, the coin meter and the Ultra countdown. */
   #gacha-panel {
     position: relative; margin: 8px 0 0; padding: 6px 10px 6px; box-sizing: border-box; border-radius: 22px;
     border: 3px solid #6b3f0e; background: radial-gradient(circle at 50% 0, #d9574a, #b23a31 70%);
     box-shadow: inset 0 0 0 3px #f2c75a, inset 0 0 0 5px #a8741f, inset 0 10px 22px rgba(0,0,0,.22), 0 4px 10px rgba(0,0,0,.3);
   }
-  /* A star coin in each corner; the right-hand ones are mirrored so all four face inwards. */
+  /* A star coin on each top corner; the right one is mirrored so both face inwards. */
   .gacha-panel-coin { position: absolute; width: 62px; height: auto; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
   .gacha-panel-coin.tl { top: -18px; left: -4px; }
   .gacha-panel-coin.tr { top: -18px; right: -4px; transform: scaleX(-1); }
-  .gacha-panel-coin.bl { bottom: -18px; left: -4px; }
-  .gacha-panel-coin.br { bottom: -18px; right: -4px; transform: scaleX(-1); }
   .gacha-fly-coin { position: fixed; left: 0; top: 0; z-index: 900; width: 26px; height: 26px; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
   #gacha-pull-btn.coin-hit { filter: brightness(1.5); }
-  .gacha-cat.coin-hit .gacha-slot { animation: gachaSlotHit .35s ease-out; }
-  @keyframes gachaSlotHit { 0% { filter: brightness(1); } 35% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
   /* The title bar is the random pull: its own gold-framed button so it reads as the thing to tap. */
   #gacha-pull-btn {
     position: relative; display: block; width: calc(100% - 100px); min-height: 40px; margin: 0 auto 4px; padding: 0 6px; box-sizing: border-box;
@@ -837,21 +833,9 @@ if (location.protocol === "file:") {
                  0 -1.5px 0 #4b0d0c, 0 1.5px 0 #4b0d0c, -1.5px 0 0 #4b0d0c, 1.5px 0 0 #4b0d0c;
   }
   /* Mid-pull (.busy) everything is dimmed; .soldout is the one lasting state: nothing is left in any category. */
-  #gacha-pull-btn.busy, #gacha-panel.busy .gacha-cat { opacity: .55; filter: grayscale(.3); }
+  #gacha-pull-btn.busy { opacity: .55; filter: grayscale(.3); }
   #gacha-pull-btn.cant-afford { opacity: .6; filter: grayscale(.6); }
   #gacha-pull-btn.soldout #gacha-pull-btn-text { font-size: 17px; opacity: .85; }
-  #gacha-cat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
-  .gacha-cat {
-    flex: 0 0 33.333%; box-sizing: border-box; padding: 0 2px; border: 0; background: none;
-    display: flex; flex-direction: column; align-items: center; gap: 1px;
-    font-family: 'Fredoka', sans-serif; font-weight: 700; color: #fff;
-    text-shadow: -1px -1px 0 #4b0d0c, 1px -1px 0 #4b0d0c, -1px 1px 0 #4b0d0c, 1px 1px 0 #4b0d0c;
-  }
-  .gacha-cat:active { filter: brightness(.88); }
-  .gacha-cat-name { font-size: 15px; line-height: 1.1; }
-  .gacha-cat-left { font-size: 12px; font-weight: 600; line-height: 1.1; }
-  /* The coin slot: a picture (gold-rimmed). gacha-slot-metal.webp is the other option. */
-  .gacha-slot { position: relative; display: block; width: 21px; height: 42px; background: url(icons/gacha-slot-gold.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
   /* The price of a pull, big, at the bottom of the panel (the corner coins sit either side of it). */
   #gacha-cost { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px;
     font-family: 'Fredoka', sans-serif; font-weight: 700; line-height: 1; color: #fff;
@@ -867,8 +851,6 @@ if (location.protocol === "file:") {
   #gacha-pity:empty { display: none; }
   /* Only problems show under the panel ("Not enough coins!"); progress and success messages are gone, the reveal card says it all. */
   #gacha-status:not(.error) { display: none; }
-  .gacha-cat.done { opacity: .65; filter: grayscale(.6); }
-  .gacha-cat.shake { animation: gachaPullShake .4s ease-in-out; }
   @keyframes gachaPullShake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-6px); }
@@ -2063,6 +2045,44 @@ if (location.protocol === "file:") {
      or needs to scroll. */
   .gacha-scene-wrap { position: relative; width: 100%; max-width: 280px; height: 650px; margin: 4px auto 6px; overflow: hidden; }
   .gacha-scene { position: relative; width: 100%; max-width: 280px; height: 650px; transform-origin: top center; }
+  /* The machine and the "What's inside" card sit side by side. fitGachaScene() scales the 280x650 scene to the room left
+     beside the card (or the whole width when the card is hidden) and to the screen height. */
+  .gacha-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 4px 0 6px; }
+  .gacha-stage .gacha-scene-wrap { flex: none; margin: 0; }
+  .gacha-stage .gacha-scene { width: 280px; max-width: none; transform-origin: top left; }
+  .gacha-inside {
+    position: relative; flex: 0 0 auto; width: min(47%, 186px); box-sizing: border-box; align-self: center; margin-right: 10px;
+    padding: 8px 12px 6px 10px; border: 2px solid #e3cfa8; border-radius: 18px; background: #fffaf0; box-shadow: 0 2px 0 #d8c29a;
+    font-family: 'Fredoka', sans-serif; color: #402619;
+  }
+  .gacha-stage.inside-hidden .gacha-inside { display: none; }
+  .gacha-stage.inside-open .gacha-inside { animation: giSlideIn .28s ease-out; }
+  @keyframes giSlideIn { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .gi-title { font-weight: 700; font-size: 15px; line-height: 1.2; margin-bottom: 2px; }
+  .gi-row { display: flex; align-items: center; gap: 7px; padding: 5px 0; }
+  .gi-row + .gi-row { border-top: 1px solid #efe2c8; }
+  .gi-ic { flex: none; width: 34px; height: 34px; box-sizing: border-box; border: 2px solid #e3cfa8; border-radius: 10px; background: #fff; overflow: hidden; display: grid; place-items: center; }
+  .gi-ic img { width: 26px; height: 26px; object-fit: contain; }
+  .gi-ic.cover img { width: 100%; height: 100%; object-fit: cover; }
+  .gi-txt { flex: 1; min-width: 0; }
+  .gi-name, .gi-bar, .gi-left { display: block; }
+  .gi-name { font-weight: 700; font-size: 14px; line-height: 1.15; }
+  .gi-bar { height: 8px; margin-top: 3px; border-radius: 4px; background: #ecdcc0; overflow: hidden; }
+  .gi-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(#ffd84a, #f5b81c); }
+  .gi-left { margin-top: 2px; font-weight: 700; font-size: 11.5px; line-height: 1.15; color: #a6302b; }
+  .gi-row.done .gi-bar i { background: linear-gradient(#9be86a, #3fae2f); }
+  .gi-row.done .gi-left { color: #3a8a2a; }
+  /* The gold tab: on the card's right edge it hides the card; hidden, a cream tab on the screen edge brings it back with the total left. */
+  .gi-tab { border: 0; padding: 0; font-family: 'Fredoka', sans-serif; font-weight: 800; color: #5a3412; }
+  .gi-tab:active { filter: brightness(.9); }
+  .gi-hide { position: absolute; right: -12px; top: 50%; transform: translateY(-50%); width: 26px; height: 54px; border-radius: 12px 0 0 12px;
+    background: #e8b04a; border: 2px solid #c98f2c; border-right: 0; box-shadow: 0 2px 0 #b07a22; font-size: 24px; line-height: 1; }
+  .gi-show { display: none; position: absolute; right: 0; top: 30%; width: 48px; padding: 8px 0 10px; border-radius: 16px 0 0 16px;
+    background: #fffaf0; border: 2px solid #e3cfa8; border-right: 0; box-shadow: 0 2px 0 #d8c29a; text-align: center; }
+  .gacha-stage.inside-hidden .gi-show { display: block; }
+  .gi-show .gi-arrow { display: block; font-size: 24px; line-height: 1; }
+  .gi-show img { display: block; width: 30px; height: 30px; margin: 4px auto 0; object-fit: contain; }
+  .gi-total { display: block; margin-top: 2px; font-weight: 700; font-size: 12px; line-height: 1.1; color: #a6302b; }
   .gacha-flash { position: absolute; inset: -20px; background: #fff; opacity: 0; pointer-events: none; z-index: 20; }
   .gacha-flash.go { animation: gachaFlashPop .5s ease-out forwards; }
   @keyframes gachaFlashPop { 0% { opacity: 0; } 12% { opacity: .85; } 100% { opacity: 0; } }
@@ -5210,6 +5230,8 @@ if (location.protocol === "file:") {
       <button id="watch-ad-btn" type="button" class="fp fp-ad" aria-label="Watch 3 ads, get 1 random pull"><span class="fp-ic" aria-hidden="true"></span><span class="fp-t"><b id="am-title">Watch 3 ads</b><span class="am-pips" id="am-pips" aria-hidden="true"><i></i><i></i><i></i></span></span><em id="watch-ad-status" class="am-status"></em></button>
       <button id="pass-pull-btn" type="button" class="fp fp-sup locked" disabled><img src="icons/ach/supporter.webp" alt=""><span class="fp-t"><b>Supporter pull</b><small id="pp-status"></small></span></button>
     </div>
+    <!-- The machine and, beside it, the "What's inside" card (how many of each category are left). The tab on the card hides it; hidden, the machine gets the room. -->
+    <div class="gacha-stage" id="gacha-stage">
     <div class="gacha-scene-wrap" id="gacha-scene-wrap">
     <div class="gacha-scene" id="gacha-scene">
       <div class="gacha-flash" id="gacha-flash"></div>
@@ -5229,20 +5251,18 @@ if (location.protocol === "file:") {
       </div>
     </div>
     </div>
+    <div class="gacha-inside" id="gacha-inside">
+      <div class="gi-title">What's inside</div>
+      <div class="gi-rows" id="gi-rows"></div>
+      <button type="button" class="gi-tab gi-hide" id="gi-hide" aria-label="Hide what's inside"><span aria-hidden="true">&#8250;</span></button>
+    </div>
+    <button type="button" class="gi-tab gi-show" id="gi-show" aria-label="Show what's inside"><span class="gi-arrow" aria-hidden="true">&#8249;</span><img src="icons/gacha-capsule.webp" alt=""><span class="gi-total" id="gi-total"></span></button>
+    </div>
 
     <div id="gacha-panel">
       <img class="gacha-panel-coin tl" src="icons/gacha-star-coin.webp" alt="">
       <img class="gacha-panel-coin tr" src="icons/gacha-star-coin.webp" alt="">
-      <img class="gacha-panel-coin bl" src="icons/gacha-star-coin.webp" alt="">
-      <img class="gacha-panel-coin br" src="icons/gacha-star-coin.webp" alt="">
       <button id="gacha-pull-btn" type="button"><span id="gacha-pull-btn-text" class="fit-text"></span></button>
-      <div id="gacha-cat-row" role="group" aria-label="Insert a coin to pull from one category">
-        <button type="button" class="gacha-cat" data-cat="avatar"><span class="gacha-cat-name">Avatars</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
-        <button type="button" class="gacha-cat" data-cat="reaction"><span class="gacha-cat-name">Reactions</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
-        <button type="button" class="gacha-cat" data-cat="flair"><span class="gacha-cat-name">Flairs</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
-        <button type="button" class="gacha-cat" data-cat="board"><span class="gacha-cat-name">Boards</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
-        <button type="button" class="gacha-cat" data-cat="scene"><span class="gacha-cat-name">Scenes</span><span class="gacha-slot"></span><span class="gacha-cat-left"></span></button>
-      </div>
       <div id="gacha-cost">
         <div id="gacha-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Coins toward the next pull"><i id="gacha-meter-fill"></i><span id="gacha-meter-text"><img src="icons/coin-v2.webp" alt=""><span id="gacha-cost-text"></span></span></div>
         <div id="gacha-pity"></div>
@@ -5739,7 +5759,7 @@ if (location.protocol === "file:") {
   <details class="howto-section" data-hue="f"><summary><img class="hs-ico" src="icons/toolbar-shop.webp" alt=""><span>The Shop</span></summary><div class="howto-body">
     <p>Open <b>Shop</b> for coins, offers, and monthly packs. Open <b>Style</b> for avatars, reactions, flairs, boards, backgrounds, and home screens.</p>
     <p><b>Shop</b> lets you buy coin packs, watch 3 ads a day for a free random capsule pull, unlock unlimited <b>Party Mode</b> games for good, get the Supporter Pass, and pick up monthly object packs to keep seasonal objects in the mix year-round.</p>
-    <p><b>Capsules:</b> each pull costs <b>100 coins</b> and unlocks a random item you don't already have. After 10 pulls without an Ultra, the next pull is guaranteed to be one. Drop a coin in a category's slot to pull from just that category (avatars, reactions, flairs, boards or scenes), or tap the top bar to pull from anything. Free pulls from leveling up always pull from anything. Rarer items (Rare, Ultra-rare) show up less often.</p>
+    <p><b>Capsules:</b> each pull costs <b>100 coins</b> and unlocks a random item you don't already have. After 10 pulls without an Ultra, the next pull is guaranteed to be one. Every pull can be an avatar, reaction, flair, board or scene; the card beside the machine shows how many of each are still inside. Rarer items (Rare, Ultra-rare) show up less often.</p>
     <p><b>Style:</b> unlock and equip reactions, flairs, question boards and scenes with coins. See your avatars in <b>Style &gt; Avatars</b>.</p>
   </div></details>
 
@@ -7458,7 +7478,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // A glowing gold star on the SHOP button and the Capsules tab while there is a free capsule pull waiting.
   function renderFreePullStar() {
     // Banked pulls are kept, but the star only shows while there is still something left to pull.
-    const on = gachaFreePulls('any') > 0 && gachaAnyRemaining();
+    const on = gachaFreePulls() > 0 && gachaAnyRemaining();
     document.getElementById("toolbar-coin-balance")?.classList.toggle("has-free-pull", on);
     document.querySelectorAll('.cosm-tab-btn[data-tab="capsules"]').forEach((b) => b.classList.toggle("has-free-pull", on));
   }
@@ -8098,7 +8118,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       GACHA_CATEGORIES.forEach(cat=>{
         const pk=picks.get(cat);
         if(pk&&!gachaOwnedIn(next,pk.cat,pk.id)){next=gachaGrant(next,pk.cat,pk.id);granted.push(pk);}
-        else {next={...next,freeCategoryPulls:{...next.freeCategoryPulls,[cat]:(next.freeCategoryPulls?.[cat]||0)+1}};banked++;}
+        else {next={...next,freePulls:(next.freePulls|0)+1};banked++;}
       });
       return next;
     });
@@ -8897,24 +8917,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // </gacha-pools>
 
-  // One capsule pull from a category ("avatar", "reaction", "flair", "board", "scene" or "any"). Banked free pulls only work on "any"
-  // (they are random by design); aiming at a category always costs coins.
+  // One random capsule pull from everything still in the machine (there are no category pulls).
+  // Free pulls are spent first: ordinary ones, then any old per-category credits saved before category pulls were removed,
+  // which now count as ordinary free pulls. Otherwise it costs GACHA_COST coins.
   // Resolves to { cat, id } for the new item, or null when nothing was pulled (not enough coins, nothing left, or it was taken meanwhile).
-  async function pullGachaItem(cat = "avatar") {
-    if (myProfile.coins < GACHA_COST && !gachaFreePulls(cat)) return null;
-    if(cat==='any'&&!(myProfile.freePulls>0)){
-      const banked=GACHA_CATEGORIES.filter(c=>myProfile.freeCategoryPulls?.[c]>0&&gachaRemaining(c)>0);
-      if(banked.length)cat=banked[Math.floor(Math.random()*banked.length)];
-    }
-    const pick = gachaPick(cat, Math.random, (myProfile.pityPulls | 0) >= GACHA_PITY - 1);
+  const gachaOldCredit = (profile) => GACHA_CATEGORIES.find((c) => (profile.freeCategoryPulls?.[c] | 0) > 0) || null;
+  async function pullGachaItem() {
+    if (myProfile.coins < GACHA_COST && !gachaFreePulls()) return null;
+    const pick = gachaPick("any", Math.random, (myProfile.pityPulls | 0) >= GACHA_PITY - 1);
     if (!pick) return null;
     let granted = false;
     const txResult = await runTransaction(ref(db, `profiles/${deviceId}`), (current) => {
       granted = false;
       const profile = current || defaultProfile();
-      const useCategory = (profile.freeCategoryPulls?.[pick.cat] | 0)>0;
-      const useGeneral = cat === "any" && (profile.freePulls | 0) > 0; // general free pulls are random-only
-      const useFree = useCategory || useGeneral;
+      const useGeneral = (profile.freePulls | 0) > 0;
+      const oldCat = useGeneral ? null : gachaOldCredit(profile);
+      const useFree = useGeneral || !!oldCat;
       if (!useFree && (profile.coins || 0) < GACHA_COST) return profile; // abort: insufficient funds by the time this commits
       if (gachaOwnedIn(profile, pick.cat, pick.id)) return profile; // abort: already unlocked (race)
       granted = true;
@@ -8922,22 +8940,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ...gachaGrant(profile, pick.cat, pick.id),
         coins: useFree ? (profile.coins || 0) : (profile.coins || 0) - GACHA_COST,
         pityPulls: itemTier(pick.cat, pick.id) === "ultra" ? 0 : (profile.pityPulls | 0) + 1,
-        freePulls: useGeneral&&!useCategory ? (profile.freePulls | 0) - 1 : (profile.freePulls | 0),
-        ...(useCategory?{freeCategoryPulls:{...profile.freeCategoryPulls,[pick.cat]:profile.freeCategoryPulls[pick.cat]-1}}:{}),
+        freePulls: useGeneral ? (profile.freePulls | 0) - 1 : (profile.freePulls | 0),
+        ...(oldCat ? { freeCategoryPulls: { ...profile.freeCategoryPulls, [oldCat]: profile.freeCategoryPulls[oldCat] - 1 } } : {}),
       };
     });
     if (!txResult.committed || !granted) return null;
     bumpStats({ pulls: 1 });
     return pick;
   }
-  function gachaFreePulls(cat,profile=myProfile){
-    const categories=cat==='any'?GACHA_CATEGORIES.filter(c=>gachaRemaining(c)>0):[cat];
-    return (cat==='any'?Math.max(0,profile.freePulls|0):0)+categories.reduce((n,c)=>n+Math.max(0,profile.freeCategoryPulls?.[c]|0),0);
-  }
-  // The avatar machine as it works today: resolves to the avatar id.
-  async function pullGacha() {
-    const r = await pullGachaItem("avatar");
-    return r ? r.id : null;
+  // Free pulls waiting: ordinary ones plus any old per-category credits.
+  function gachaFreePulls(profile = myProfile) {
+    return Math.max(0, profile.freePulls | 0) + GACHA_CATEGORIES.reduce((n, c) => n + Math.max(0, profile.freeCategoryPulls?.[c] | 0), 0);
   }
   // What the reveal card shows for a pulled item: its name, picture and a label for the category.
   const GACHA_CAT_LABEL = { avatar: "Avatar", reaction: "Reaction", flair: "Flair", board: "Question board", scene: "Scene" };
@@ -11515,8 +11528,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const watchAdBtn = document.getElementById("watch-ad-btn");
   const watchAdStatusEl = document.getElementById("watch-ad-status");
   const coinPackBtns = document.querySelectorAll(".coin-pack-buy-btn");
-  const gachaCatRowEl = document.getElementById("gacha-cat-row");
-  const gachaPanelEl = document.getElementById("gacha-panel");
+    const gachaPanelEl = document.getElementById("gacha-panel");
   const collectionContentEl = document.getElementById("collection-content");
   const itemsScreen = document.getElementById("items-screen");
   const careerScreenEl = document.getElementById("career-screen");
@@ -19319,6 +19331,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     fitAllButtonText();
   }
   const GACHA_SCENE_NATURAL_HEIGHT = 650;
+  const GACHA_SCENE_NATURAL_WIDTH = 280;
   const GACHA_SCENE_MIN_HEIGHT = 300;
   // The machine graphic + its overlaid globe/capsule/knob are positioned
   // with pixel offsets calibrated to a 450px-tall scene, so on a short phone
@@ -19329,14 +19342,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function fitGachaScene() {
     const panel = document.getElementById("shop-tab-capsules");
     if (!panel.classList.contains("active") || !gachaScreen.classList.contains("active")) return;
-    gachaSceneWrapEl.style.height = `${GACHA_SCENE_NATURAL_HEIGHT}px`;
-    gachaSceneEl.style.transform = "none";
+    // First the width: the scene gets what the "What's inside" card leaves beside it (or the full width when the card is hidden).
+    const stage = document.getElementById("gacha-stage"), card = document.getElementById("gacha-inside");
+    const room = stage.clientWidth - (stage.classList.contains("inside-hidden") ? 2 * 52 : card.offsetWidth + 18);
+    const apply = (k) => {
+      gachaSceneWrapEl.style.width = `${GACHA_SCENE_NATURAL_WIDTH * k}px`;
+      gachaSceneWrapEl.style.height = `${GACHA_SCENE_NATURAL_HEIGHT * k}px`;
+      gachaSceneEl.style.transform = k === 1 ? "none" : `scale(${k})`;
+    };
+    const widthScale = Math.min(1, Math.max(.3, room / GACHA_SCENE_NATURAL_WIDTH));
+    apply(widthScale);
+    // Then the height: shrink further if the panel would still run past the bottom of the screen.
     const panelBottom = panel.getBoundingClientRect().top + window.scrollY + panel.offsetHeight;
     const overflow = panelBottom - window.innerHeight;
     if (overflow <= 0) return;
-    const targetHeight = Math.max(GACHA_SCENE_MIN_HEIGHT, GACHA_SCENE_NATURAL_HEIGHT - overflow);
-    gachaSceneWrapEl.style.height = `${targetHeight}px`;
-    gachaSceneEl.style.transform = `scale(${targetHeight / GACHA_SCENE_NATURAL_HEIGHT})`;
+    const targetHeight = Math.max(GACHA_SCENE_MIN_HEIGHT * widthScale, GACHA_SCENE_NATURAL_HEIGHT * widthScale - overflow);
+    apply(Math.min(widthScale, targetHeight / GACHA_SCENE_NATURAL_HEIGHT));
   }
   window.addEventListener("resize", () => {
     if (gachaScreen.classList.contains("active")) fitGachaScene();
@@ -19587,23 +19608,67 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // gives a "not enough" shake/error instead of silently doing nothing.
         gachaPullBtn.disabled = false;
         gachaPullBtn.classList.remove("soldout");
-        gachaPullBtn.classList.toggle("has-free", gachaFreePulls('any') > 0);
-        gachaPullBtn.classList.toggle("cant-afford", gachaFreePulls('any') <= 0 && (myProfile.coins | 0) < GACHA_COST); // dimmed when you are short on coins (still tappable)
-        gachaPullBtnTextEl.textContent = gachaFreePulls('any')>0 ? `Free pull (${gachaFreePulls('any')})` : `Any item for ${GACHA_COST}`;
+        gachaPullBtn.classList.toggle("has-free", gachaFreePulls() > 0);
+        gachaPullBtn.classList.toggle("cant-afford", gachaFreePulls() <= 0 && (myProfile.coins | 0) < GACHA_COST); // dimmed when you are short on coins (still tappable)
+        gachaPullBtnTextEl.textContent = gachaFreePulls()>0 ? `Free pull (${gachaFreePulls()})` : `Any item for ${GACHA_COST}`;
       }
     }
 
     renderGachaMeter();
-    // One pill per category, each saying how many are still in the machine.
-    gachaCatRowEl.querySelectorAll(".gacha-cat").forEach((b) => {
-      const left = gachaRemaining(b.dataset.cat);
-      b.classList.toggle("done", left === 0);
-      b.disabled = left === 0;
-      const banked=Math.max(0,myProfile.freeCategoryPulls?.[b.dataset.cat]|0);
-      b.querySelector(".gacha-cat-left").textContent = (left === 0 ? "\u2713 Complete" : `${left} left`)+(banked?` · ${banked} ${left?'free':'banked'}`:'');
-    });
+    renderGachaInside(anyLocked);
     renderCollectionIfShown();
   }
+  // "What's inside": one row per category with a bar and how many are still in the machine.
+  const GI_CATS = [
+    { cat: "avatar", name: "Avatars", img: "avatars/av12.webp" },
+    { cat: "reaction", name: "Reactions", img: "icons/reactions/cake.webp" },
+    { cat: "flair", name: "Flairs", img: "icons/flair/balloon-blue.webp" },
+    { cat: "board", name: "Boards", img: "icons/board-chalk.webp" },
+    { cat: "scene", name: "Scenes", img: "backgrounds/nature-meadow.webp", cover: true },
+  ];
+  function gachaTotal(cat) {
+    if (cat === "avatar") return AVATARS.filter((a) => AVATAR_TIERS[a] !== "default").length;
+    if (cat === "reaction") return EMOJI_PACK_CATALOG.flatMap((p) => p.emojis).length;
+    if (cat === "flair") return gachaFlairItems().length;
+    if (cat === "board") return BOARD_PACK_CATALOG.flatMap((p) => p.boards).length;
+    if (cat === "scene") return BACKGROUND_PACK_CATALOG.flatMap((p) => p.backgrounds).length;
+    return 0;
+  }
+  // Hidden or shown is remembered. Once everything is collected the card hides itself, unless it was opened again after that.
+  const GI_PREF_KEY = "mg_capsule_inside";
+  const giPref = () => { try { return localStorage.getItem(GI_PREF_KEY) || ""; } catch (e) { return ""; } };
+  const giSetPref = (v) => { try { localStorage.setItem(GI_PREF_KEY, v); } catch (e) {} };
+  function renderGachaInside(anyLeft = gachaAnyRemaining()) {
+    const rows = document.getElementById("gi-rows");
+    if (!rows.children.length) {
+      rows.innerHTML = GI_CATS.map((c) => `<div class="gi-row" data-cat="${c.cat}"><span class="gi-ic${c.cover ? " cover" : ""}"><img src="${c.img}" alt="" loading="lazy" decoding="async"></span><span class="gi-txt"><span class="gi-name">${c.name}</span><span class="gi-bar"><i></i></span><span class="gi-left"></span></span></div>`).join("");
+    }
+    let totalLeft = 0;
+    GI_CATS.forEach((c) => {
+      const row = rows.querySelector(`[data-cat="${c.cat}"]`), left = gachaRemaining(c.cat), total = Math.max(1, gachaTotal(c.cat));
+      totalLeft += left;
+      row.classList.toggle("done", left === 0);
+      row.querySelector(".gi-bar i").style.width = `${Math.round(((total - left) / total) * 100)}%`;
+      row.querySelector(".gi-left").textContent = left === 0 ? "\u2713 All collected" : `${left} left`;
+    });
+    document.getElementById("gi-total").innerHTML = anyLeft ? `${totalLeft}<br>left` : "All<br>\u2713";
+    const pref = giPref(), hidden = pref === "hidden" || (!anyLeft && pref !== "shown-done");
+    const stage = document.getElementById("gacha-stage");
+    if (stage.classList.contains("inside-hidden") !== hidden || !stage.classList.contains(hidden ? "inside-hidden" : "inside-shown")) {
+      stage.classList.toggle("inside-hidden", hidden);
+      stage.classList.toggle("inside-shown", !hidden);
+      fitGachaScene();
+    }
+  }
+  function setGachaInside(show) {
+    giSetPref(show ? (gachaAnyRemaining() ? "shown" : "shown-done") : "hidden");
+    const stage = document.getElementById("gacha-stage");
+    stage.classList.toggle("inside-open", show);
+    renderGachaInside();
+    if (show) setTimeout(() => stage.classList.remove("inside-open"), 320);
+  }
+  document.getElementById("gi-hide").addEventListener("click", () => { playSound("tap"); setGachaInside(false); });
+  document.getElementById("gi-show").addEventListener("click", () => { playSound("tap"); setGachaInside(true); });
   // The avatar collection lives in Style > Avatars; keep it current while that tab is on screen.
   function renderCollectionIfShown() {
     const panel = document.getElementById("shop-tab-avatars");
@@ -20648,13 +20713,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       await new Promise((res) => gachaResultCloseBtn.addEventListener("click", res, { once: true }));
     }
   }
-  // Coins fly from the coin bank in the toolbar down into the slot that was tapped (or the title bar for the random pull).
+  // Coins fly from the coin bank in the toolbar down into the pull button.
   // Resolves when the last coin lands; resolves straight away with reduced motion or when nothing is being paid in coins.
   function flyCoinsToSlot(btn) {
     return new Promise((resolve) => {
       try {
         if (prefersReducedMotion()) return resolve();
-        const from = document.getElementById("toolbar-coin-icon"), target = btn.querySelector(".gacha-slot") || btn;
+        const from = document.getElementById("toolbar-coin-icon"), target = btn;
         if (!from || !target) return resolve();
         const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
         const ox = a.left + a.width / 2 - 13, oy = a.top + a.height / 2 - 13, tx = b.left + b.width / 2 - 13, ty = b.top + b.height / 2 - 13;
@@ -20678,10 +20743,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } catch (e) { resolve(); }
     });
   }
-  // One pull from a category ("any" for the big button), played out as the machine animation and a reveal card.
-  async function runGachaPull(cat, btn) {
+  // One random pull, played out as the machine animation and a reveal card.
+  async function runGachaPull(btn) {
     if (gachaPullInProgress) return;
-    if (myProfile.coins < GACHA_COST && !gachaFreePulls(cat)) {
+    if (myProfile.coins < GACHA_COST && !gachaFreePulls()) {
       gachaStatusEl.textContent = "Not enough coins!";
       gachaStatusEl.classList.add("error");
       gachaRetrigger(btn, "shake");
@@ -20702,12 +20767,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.body.classList.add("gacha-pull-lock");
     gachaPullBtn.classList.add("busy");
     gachaPanelEl.classList.add("busy");
-    // Paid in coins (not a free pull or a banked category credit)? Then the coins fly in while the save goes through.
-    const paysCoins = !gachaFreePulls(cat);
+    // Paid in coins (not a free pull)? Then the coins fly in while the save goes through.
+    const paysCoins = !gachaFreePulls();
     const coinsLanded = paysCoins ? flyCoinsToSlot(btn) : Promise.resolve();
 
     let pulled;
-    try { pulled = await pullGachaItem(cat); }
+    try { pulled = await pullGachaItem(); }
     catch(error){
       gachaPullInProgress=false;
       resetGachaScene();renderGachaScreen();
@@ -20766,11 +20831,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     showGachaResultCard(pulled);
   }
-  gachaPullBtn.addEventListener("click", () => runGachaPull("any", gachaPullBtn));
-  gachaCatRowEl.addEventListener("click", (e) => {
-    const b = e.target.closest("button.gacha-cat");
-    if (b && !b.disabled) runGachaPull(b.dataset.cat, b);
-  });
+  gachaPullBtn.addEventListener("click", () => runGachaPull(gachaPullBtn));
 
   gachaResultEquipBtn.addEventListener("click", () => {
     const cat = gachaResultImgEl.dataset.cat, id = gachaResultImgEl.dataset.itemId;
