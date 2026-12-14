@@ -6,12 +6,12 @@ import {refinedBaseCount,refinedEyeFrame,preloadRefinedEyes} from './refined-mas
 import {createFamiliarIdle,hasFamiliarIdle} from './familiar-pose-idle.mjs';
 import {createPigRig,preloadPigRig} from './pig-rig.mjs';
 import {pigRoundArt,pigRoundFrame} from './pig-round-reactions.mjs';
-import {bluffExtraFrame} from './bluff-reactions.mjs';
+import {bluffDrawnArt} from './bluff-reactions.mjs';
 import {extraMascotFrame,extraMascotTimeline,preloadExtraMascot} from './extra-mascot-reactions.mjs';
 import {monthlyExtraFrame,monthlySettledAt} from './monthly-reactions.mjs';
 import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt,remainingSettledAt} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
-  bluffrefined:{count:30,idle:[0],win:[1],soso:[2],lose:[3]}, // original bank, eyes and optional v22 gestures
+  bluffrefined:{count:40,idle:[0],win:[1],soso:[2],lose:[3]},
   monthlyrefined:{count:49,idle:[0],pleased:[3],deflated:[6],puzzled:[7],cheer:[8],win:[8],soso:[7],lose:[6]},
   ant: {count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   cats:{count:12,idle:[0,1,2],win:[3,4,5],soso:[6,7,8],lose:[9,10,11]},
@@ -39,8 +39,9 @@ const antCels = [0,11,32,33,37,38,39,40,43,44,45,46,47,48,49,50,51,52,53,54,55,5
 function spriteFrame(id,frame){
   if(id==='ant')return {src:antArt,frame:Math.max(0,antCels.indexOf(frame)),count:8,rows:4};
   if(id==='pigresult')return pigRoundArt(frame);
+  if(id==='bluffrefined')return bluffDrawnArt(frame);
   const added=extraMascotFrame(id,frame);if(added)return added;
-  const extra=id==='bluffrefined'?bluffExtraFrame(frame):id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;
+  const extra=id==='monthlyrefined'?monthlyExtraFrame(frame):null;if(extra)return extra;
   const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};
 }
 function spritePlacement({frame,count,rows=1}){
@@ -60,7 +61,7 @@ let podiumArtReady;
 export function preloadPodiumMascots(){
   if(typeof Image==='undefined')return Promise.resolve();
   return podiumArtReady ||= Promise.all([
-    ...['cats','dogs','bluffrefined','monthlyrefined'].map(asset),
+    ...['cats','dogs','monthlyrefined'].map(asset),
     antArt,
     pigRoundArt(0).src,
   ].map(src=>{const image=new Image();image.src=src;return image.decode().catch(()=>{});}));
@@ -134,7 +135,7 @@ export function configureMascot(el,id,mood='idle',{key='',delay=0,still=false,va
 export function mascotMarkup(id,mood='idle',{key='',delay=0,still=false,cls='',variant=''}={}) {
   const spec=MASCOT_POSES[id];if(!spec)throw Error('Unknown mascot '+id);
   if(mood==='lose')void preloadExtraMascot(id);
-  const frame=id==='pig'?(mood==='win'?0:mood==='lose'?5:1):mascotFrame(id,mood,0,key,still,variant);
+  const frame=id==='pig'?(mood==='win'?0:mood==='lose'?5:1):mascotFrame(id,mood,id==='bluffrefined'?-delay:0,key,still,variant);
   const art=spriteFrame(id,frame),place=spritePlacement(art);
   return `<span class="mp-sprite ${esc(cls)}" data-mascot-id="${id}" data-mascot-mood="${esc(mood)}" data-mascot-key="${esc(key)}" data-mascot-variant="${esc(variant)}" data-mascot-delay="${delay}" data-mascot-still="${still}" data-pose="${frame}" aria-hidden="true" style="${mascotBreathStyle(id,key)}background-image:url('${art.src}');background-size:${place.size};background-position:${place.position}"></span>`;
 }
@@ -167,9 +168,10 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,mood,age,key,still,variant);
     if(id==='pig'){state.frame=frame;el.dataset.pose=String(frame);state.pig.paint(el.dataset.mascotMood,age,el.dataset.mascotKey,pickMascotReaction(id,el.dataset.mascotMood,el.dataset.mascotKey),still,el.dataset.mascotVariant);continue;}
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
-    const highLow=id==='hlbird'||id==='hlshark',pig=id==='pig',team=id==='teamworlds',bluff=id==='bluffrefined',monthly=id==='monthlyrefined',fox=id==='worlds'&&mood==='lose';
+    if(id==='bluffrefined')continue; // Its idle is drawn into the same atlas as the reaction.
+    const highLow=id==='hlbird'||id==='hlshark',pig=id==='pig',team=id==='teamworlds',monthly=id==='monthlyrefined',fox=id==='worlds'&&mood==='lose';
     const idleAt=monthly?monthlySettledAt(el.dataset.mascotVariant):pig?1400:team&&mood==='idle'?0:team&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
-    if(!still&&!returning&&(bluff||monthly||fox||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
+    if(!still&&!returning&&(monthly||fox||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
       state.idle??=createFamiliarIdle(el,id,frame,el.dataset.mascotKey,asset(id));state.idle.paint(age-idleAt);
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}

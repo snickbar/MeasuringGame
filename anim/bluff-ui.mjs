@@ -53,7 +53,7 @@ export function bluffRaccoonMood(result) {
 // One matching notebook gesture per mood, with drawn steps into its held outcome.
 export function bluffRaccoonResultArt(mood,options={}) {
   const variant=options.variant||pickBluffReaction(mood,options.key);
-  void preloadBluffReaction(mood,variant);
+  void preloadBluffReaction();
   return mascotMarkup('bluffrefined',mood,{...options,variant,cls:'bl-raccoon-refined'});
 }
 export const BLUFF_RACCOON_SAYINGS = {
@@ -144,6 +144,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
   const image=id=>{const o=object(id);return `<figure><img src="${esc(o?.image)}" alt="${esc(o?.name)}" draggable="false"><figcaption>${esc(o?.name)}</figcaption></figure>`;};
   function render(){
     const {room,me,host}=context(),s=room?.bluff;if(room?.phase!=='bluff'||!Array.isArray(s?.order)||!s.q)return;
+    if(s.stage==='make'||s.stage==='vote')void preloadBluffReaction();
     const key=room.gameId+':'+s.round+':'+s.stage+':'+(s.showStand?'rankings':'board')+':'+me;
     if(selectionKey!==key){selection=null;selectionKey=key;error='';}
     const sig=JSON.stringify([key,s,room.players,room.paused,host,visible(),selection,busy,error]);if(sig===signature)return;signature=sig;

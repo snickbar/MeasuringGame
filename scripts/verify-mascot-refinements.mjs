@@ -6,7 +6,7 @@ import {bluffRaccoonResultArt} from '../anim/bluff-ui.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 for(const [mood,bridge,end]of [['win',[4,5],1],['soso',[8,9],2],['lose',[6,7],3]]){
  assert.deepEqual([0,140,260,500].map(t=>mascotFrame('bluffrefined',mood,t)),[0,...bridge,end]);
- assert([end,end+10].includes(mascotFrame('bluffrefined',mood,5000)),'Result blink keeps the same pose');
+ assert.equal(mascotFrame('bluffrefined',mood,2150),end+10,'Result blink keeps the same expression');
  assert.equal(mascotFrame('bluffrefined',mood,0,'',true),end);
  assert(bluffRaccoonResultArt(mood).includes('data-mascot-id="bluffrefined"'));
 }

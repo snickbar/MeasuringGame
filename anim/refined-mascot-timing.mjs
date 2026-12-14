@@ -1,16 +1,10 @@
-import {bluffReaction} from './bluff-reactions.mjs';
+import {bluffDrawnFrame} from './bluff-reactions.mjs';
 import {monthlyVariantFrame} from './monthly-reactions.mjs';
 // One continuous action per answer. Acorns stay gone after release.
 export const REFINED_MASCOTS=new Set(['bluffrefined','monthlyrefined']);
 const at=(age,steps)=>{let frame=steps[0][1];for(const [time,next]of steps){if(age<time)break;frame=next;}return frame;};
 export function refinedMascotFrame(id,mood,age,key,still,variant=''){
-  if(id==='bluffrefined'){
-    const reaction=bluffReaction(mood,variant),end=reaction?.pose??({win:1,soso:2,lose:3}[mood]??0);
-    if(still)return end;
-    const bridge=reaction?.bridge??{win:[4,5],soso:[8,9],lose:[6,7]}[mood];
-    if(age>=1800)return end; // Local motion preserves the settled expression.
-    return bridge?at(age,[[0,0],[120,bridge[0]],[240,bridge[1]],[360,end]]):0;
-  }
+  if(id==='bluffrefined')return bluffDrawnFrame(mood,variant,age,key,still);
   if(id!=='monthlyrefined')return null;
   const varied=monthlyVariantFrame(mood,variant,age,still);if(varied!==null)return varied;
   const end={pleased:3,deflated:6,puzzled:7,cheer:8}[mood]??0;

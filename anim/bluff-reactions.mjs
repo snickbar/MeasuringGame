@@ -1,10 +1,19 @@
-// Only the four missing gestures need extra art. The original three keep their
-// registered bodies, connecting drawings and facial idles.
-const extra = (name, offset) => ({name, pose:15+offset, bridge:name==='fist'?[14+offset,17+offset]:[17+offset,14+offset], blink:16+offset});
+import {mascotNoise} from './mascot-natural-timing.mjs';
+
 export const BLUFF_REACTIONS = {
-  win:[{name:'grin',pose:1,bridge:[4,5]},extra('fist',8)],
-  soso:[{name:'shrug',pose:2,bridge:[8,9]},extra('scratch',0),extra('study',4)],
-  lose:[{name:'caught',pose:3,bridge:[6,7]},extra('facepalm',12)],
+  win:[
+    {name:'grin',pose:1,bridge:[4,5],blink:11,idle:31},
+    {name:'fist',pose:23,bridge:[22,25],blink:24,idle:35,between:39},
+  ],
+  soso:[
+    {name:'shrug',pose:2,bridge:[8,9],blink:12,idle:32,between:38},
+    {name:'scratch',pose:15,bridge:[17,14],blink:16,idle:36},
+    {name:'study',pose:19,bridge:[21,18],blink:20,idle:37},
+  ],
+  lose:[
+    {name:'caught',pose:3,bridge:[6,7],blink:13,idle:33},
+    {name:'facepalm',pose:27,bridge:[29,26],blink:28,idle:34},
+  ],
 };
 const all=Object.values(BLUFF_REACTIONS).flat(),choices=new Map(),last=new Map(),bags=new Map();
 export function pickBluffReaction(mood,key='',random=Math.random){
@@ -23,13 +32,40 @@ export function pickBluffReaction(mood,key='',random=Math.random){
   return pick;
 }
 export function bluffReaction(mood,variant){return (BLUFF_REACTIONS[mood]||[]).find(p=>p.name===variant);}
-export const bluffExtraIdle=frame=>all.find(p=>p.pose===frame&&p.blink!==undefined);
+export const bluffExtraIdle=frame=>all.find(p=>p.pose===frame&&frame>=14);
+
+export function bluffDrawnFrame(mood,variant,age,key,still){
+  const reaction=bluffReaction(mood,variant)??BLUFF_REACTIONS[mood]?.[0];
+  if(still)return reaction?.pose??0;
+  // The first blink is on the neutral drawing. The scale gives nothing away.
+  if(!reaction||age<0){
+    const waitingBeat=((age%2700)+2700)%2700;
+    return waitingBeat>=1260&&waitingBeat<1380?30:0;
+  }
+  const {pose,bridge,blink,idle,between}=reaction;
+  if(age<120)return 0;
+  if(age<240)return bridge[0];
+  if(age<360)return bridge[1];
+
+  // After the first gesture, hold the same emotion and alternate its drawn
+  // follow-through with a blink. Each round starts with a readable pose.
+  const pace=3300+Math.round(mascotNoise(key+reaction.name)*720);
+  const beat=(age-360)%pace;
+  if(beat>=1760&&beat<1880)return blink;
+  const gesture=beat>=2540?beat-2540:beat-630;
+  if(gesture>=0&&gesture<390){
+    if(between!==undefined&&(gesture<100||gesture>=290))return between;
+    return idle;
+  }
+  return pose;
+}
+
+const drawnArt=new URL('../icons/mascot-poses/bluff-drawn-reactions.webp',import.meta.url).href;
+export const bluffDrawnArt=frame=>({src:drawnArt,frame,count:8,rows:5});
 let preloaded;
-export function preloadBluffReaction(mood,variant){
-  if(typeof Image==='undefined'||bluffReaction(mood,variant)?.blink===undefined)return;
-  // Start the one small download while the scale plays, before a raised hand
-  // first needs it. The three original gestures do not fetch the extra bank.
-  return preloaded??=(()=>{const image=new Image();image.src=bluffExtraFrame(14).src;return image.decode().catch(()=>{preloaded=null;});})();
+export function preloadBluffReaction(){
+  if(typeof Image==='undefined')return;
+  return preloaded??=(()=>{const image=new Image();image.src=drawnArt;return image.decode().catch(()=>{preloaded=null;});})();
 }
 export function bluffExtraFrame(frame){
   return frame>=14&&frame<30?{src:new URL('../icons/mascot-poses/bluff-variants-v22.webp',import.meta.url).href,frame:frame-14,count:16}:null;

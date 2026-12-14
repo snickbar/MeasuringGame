@@ -3,6 +3,7 @@ import {rabbitRigPose,RABBIT_GEOMETRY} from '../anim/rapid-rabbit-rig.mjs';
 import {familiarActionFrame,familiarReturn} from '../anim/mascot-action-timing.mjs';
 import {mascotFrame,MASCOT_POSES} from '../anim/mascot-poses.mjs';
 import {mayhemChameleonPose} from '../anim/mayhem-chameleon.mjs';
+import {BLUFF_REACTIONS} from '../anim/bluff-reactions.mjs';
 const geometry=JSON.stringify(RABBIT_GEOMETRY);
 for(const mode of ['intro','cheer','offer','sad']){
  let previous;
@@ -18,9 +19,9 @@ for(const id of ['cats','dogs','rooster']){
  assert.notDeepEqual(a,b,'A new round varies '+id+' timing');
 }
 for(const [mood,allowed]of [['pleased',[3,26]],['deflated',[6,27]],['cheer',[3,26]]])for(let t=2500;t<22000;t+=29)assert(allowed.includes(mascotFrame('monthlyrefined',mood,t,'round:toss')),'A released acorn stays released during '+mood+' idles');
-for(const [mood,end]of [['win',1],['soso',2],['lose',3]]){
+for(const [mood,[{pose,blink,idle,between}]]of Object.entries(BLUFF_REACTIONS)){
  const seen=new Set();for(let t=2000;t<14000;t+=23)seen.add(mascotFrame('bluffrefined',mood,t,'result'));
- assert.deepEqual([...seen],[end],'Raccoon keeps its pose while the local renderer owns its blink');
+ assert.deepEqual(seen,new Set([pose,blink,idle,between].filter(Number.isInteger)),'Raccoon keeps its emotion while the drawn idle and blink play');
 }
 for(const scene of ['idle','watch','think'])for(const kind of ['tap','land','win','lose'])for(let t=0;t<2;t+=.03)assert(Object.values(mayhemChameleonPose(3,t,kind,scene)).every(Number.isFinite));
 assert.notDeepEqual(mayhemChameleonPose(3,.8,'win'),mayhemChameleonPose(3,.8,'lose'));
