@@ -11,6 +11,10 @@
 .qr-pop{width:100%;height:100%;transform-origin:50% 100%}
 .qr-robot.on .qr-pop{animation:qrSlide .75s cubic-bezier(.18,.8,.25,1) .35s both} /* slides in from the right edge of the screen */
 .qr-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;background-position:0 0;transform-origin:50% 100%}
+.qw-robot-pointing{display:block;flex:none;width:min(77cqh,100cqw);aspect-ratio:88 / 105;background-size:100% 100%;background-repeat:no-repeat;transform-origin:50% 96%}
+.qw-robot-pointing canvas{display:block;width:100%;height:100%;object-fit:contain}
+.qw-robot-pointing canvas[hidden]{display:none}
+@container(max-height:56px){.qw-robot-pointing{display:none}}
 /* waiting pose while the papers are revealed: the script plays his hand-drawn idle story (anim/quick-robot.mjs), so there is no code sway here */
 @keyframes qrSlide{from{transform:translateX(100vw)}to{transform:none}}
 .qr-robot.still .qr-pop{animation:none}

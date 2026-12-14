@@ -2,23 +2,27 @@ import {loadParts} from './rig.mjs';
 
 export {loadParts};
 export const SIZE = [240, 255];
-const rest = {l:[12,4,0], r:[-12,-4,0], face:0, head:0, lean:0, antenna:0, look:0, drop:0};
+const rest = {l:[33,106,130], r:[-28,-54,-72], face:0, head:0, lean:0, antenna:0, look:0, drop:0};
 const pose = p => ({...rest,...p});
 const angle = (a,b,t) => a + (((b-a+540)%360)-180)*t;
 const mix = (a,b,t) => ({
   l:a.l.map((v,i)=>angle(v,b.l[i],t)), r:a.r.map((v,i)=>angle(v,b.r[i],t)),
-  face:t<.58?a.face:b.face,
+  face:t<.58?a.face:b.face, grip:t<.48?a.grip:b.grip,
   ...Object.fromEntries(['head','lean','antenna','look','drop'].map(k=>[k,a[k]+(b[k]-a[k])*t])),
 });
 
 const curious = pose({head:-9, lean:-3, look:-6, antenna:9});
 const glanceDown = pose({head:6, look:4, antenna:-4});
-const proud = pose({head:-5, lean:3, antenna:3, face:2, l:[51,140,165], r:[-21,-6,-14]});
+const proud = pose({head:-5, lean:3, antenna:3, face:2, l:[49,146,157], r:[-43,-127,-146],grip:'fist'});
 const cheer = pose({head:5, lean:-3, antenna:-8, face:7, l:[110,160,175], r:[-97,-175,-150]});
-const almost = pose({head:-8, lean:-2, antenna:7, face:'almost', l:[42,119,121], r:[-11,-1,0]});
-const thinking = pose({head:8, lean:3, look:-3, face:'almost', r:[-53,-170,-138], l:[14,0,0]});
-const deflated = pose({head:10, lean:4, antenna:-10, drop:3, face:5, l:[19,6,-3], r:[-12,3,0]});
-const embarrassed = pose({head:-6, antenna:12, lean:-2, face:6, l:[50,153,146]});
+const almost = pose({head:-8, lean:-2, antenna:7, face:'almost', l:[73,251,91], r:[-75,-252,-86]});
+const thinking = pose({head:8, lean:3, look:-3, face:'calculating', l:[36,122,122],r:[-39,-229,-180],grip:'fist'});
+const deflated = pose({head:10, lean:4, antenna:-10, drop:3, face:5, l:[23,128,129], r:[-35,-132,-137]});
+const embarrassed = pose({head:-6, antenna:12, lean:-2, face:6, l:[49,132,155],r:[-65,-122,-100]});
+const spread = {...almost,head:10,lean:3,antenna:-10,l:[78,284,88],r:[-82,-282,-88]};
+const measure = {...almost,head:-5,lean:-1,l:[69,205,91],r:[-70,-200,-86]};
+const compute = {...thinking,head:-5,antenna:-7,l:[38,238,173],r:[-42,-235,-174]};
+const found = {...thinking,head:2,antenna:11,face:2,l:[41,117,115],r:[-65,-161,-164]};
 
 // Flat wrist locks read from across the card. The head leads the shoulder,
 // then the segmented arms catch up, followed by the antenna.
@@ -31,12 +35,12 @@ const dance = [
   pose({l:[71,93,8],r:[-94,-172,-91],head:9,lean:6,antenna:-12,face:2}),
 ];
 
-export const poses = Array.from({length:80},()=>rest);
+export const poses = Array.from({length:100},()=>rest);
 poses[1] = pose({face:1});
 poses[2] = curious;
 poses[3] = glanceDown;
-poses[4] = mix(rest,almost,.36);
-poses[5] = mix(rest,almost,.62);
+poses[4] = mix(rest,thinking,.35);
+poses[5] = mix(rest,thinking,.63);
 poses[6] = mix(rest,curious,.5);
 for (const [index,target] of [[7,cheer],[12,almost],[17,thinking],[22,deflated],[27,embarrassed]]) {
   poses[index] = target;
@@ -53,12 +57,12 @@ for (const [i,target] of dance.entries()) {
 }
 for (let i=0;i<4;i++) poses[56+i] = mix(dance.at(-1),proud,(i+1)/4);
 poses[60] = {...proud,face:'proudBlink',antenna:-2};
-poses[61] = {...proud,head:4,look:5,antenna:8};
-poses[62] = mix(proud,poses[61],.55);
-poses[63] = {...proud,head:-6,antenna:-6};
-poses[64] = {...deflated,face:'warning',head:-4,antenna:13};
-poses[65] = {...deflated,face:'error',head:3,antenna:-9};
-poses[66] = {...deflated,face:'error',head:6,antenna:8};
+poses[61] = {...proud,head:6,look:6,antenna:8,l:[45,118,113],r:[-55,-142,-148]};
+poses[62] = mix(proud,poses[61],.6);
+poses[63] = {...proud,head:-7,antenna:-8,l:[52,157,174],r:[-46,-154,-171]};
+poses[64] = {...embarrassed,face:'warning',head:-4,antenna:15};
+poses[65] = {...embarrassed,face:'error',head:3,antenna:-12};
+poses[66] = {...deflated,face:'warning',head:6,antenna:8};
 poses[67] = {...deflated,face:'sadBlink'};
 poses[68] = {...curious,face:'proudBlink',antenna:-5};
 poses[69] = mix(rest,glanceDown,.5);
@@ -69,6 +73,26 @@ poses[73] = mix(poses[72],cheer,.65);
 poses[74] = cheer;
 poses[75] = {...mix(cheer,proud,.54),drop:3,antenna:-11};
 for(let i=0;i<4;i++) poses[76+i] = mix(proud,rest,(i+1)/5);
+poses[80]=mix(almost,spread,.54);
+poses[81]=spread;
+poses[82]=mix(spread,measure,.46);
+poses[83]=measure;
+poses[84]={...measure,face:'proudBlink',head:3,antenna:13};
+poses[85]=mix(measure,almost,.48);
+poses[86]=mix(thinking,compute,.44);
+poses[87]=compute;
+poses[88]={...compute,face:'thinkingDot',head:-7,antenna:8};
+poses[89]={...compute,face:'thinkingTwo',head:1,antenna:-5};
+poses[90]=mix(compute,found,.52);
+poses[91]=found;
+poses[92]={...found,head:-4,face:'proudBlink',antenna:-10};
+poses[93]=mix(found,thinking,.44);
+poses[94]=mix(deflated,embarrassed,.52);
+poses[95]=mix(proud,cheer,.55);
+poses[96]={...measure,head:3,lean:-2,antenna:-7};
+poses[97]={...embarrassed,face:'proudBlink',head:6};
+poses[98]=mix(embarrassed,cheer,.45);
+poses[99]=mix(cheer,proud,.45);
 
 const radians = deg => deg*Math.PI/180;
 const pivot = (ctx,x,y,a,fn) => {
@@ -107,6 +131,11 @@ function face(ctx,parts,p) {
     ctx.moveTo(-20,-5);ctx.lineTo(-10,-7);
     ctx.moveTo(10,-7);ctx.quadraticCurveTo(15,-12,21,-7);
     ctx.moveTo(-11,7);ctx.quadraticCurveTo(1,14,12,6);
+  } else if (p.face==='calculating'||p.face.startsWith('thinking')) {
+    const count=p.face==='thinkingDot'?1:p.face==='thinkingTwo'?2:3;
+    for(let i=0;i<count;i++){ctx.moveTo(-12+12*i,1);ctx.lineTo(-12+12*i,2);}
+    ctx.moveTo(-21,-8);ctx.lineTo(21,-8);
+    ctx.moveTo(-15,11);ctx.lineTo(15,11);
   } else if (p.face==='warning') {
     ctx.moveTo(0,-13);ctx.lineTo(15,11);ctx.lineTo(-15,11);ctx.closePath();
     ctx.moveTo(0,-4);ctx.lineTo(0,1);ctx.moveTo(0,6);ctx.lineTo(0,6.3);
@@ -141,11 +170,15 @@ export function render(ctx,p,parts) {
       face(ctx,parts,p);
     });
     for(const q of arms){
-      const [ex,ey]=point(q.x,q.y,28,q.a[0]),[wx,wy]=point(ex,ey,25,q.a[1]);
-      segment('fore',ex,ey,20,25,q.a[1]);draw('elbow',ex-10,ey-10,20,20);
+      const [ex,ey]=point(q.x,q.y,26,q.a[0]),[wx,wy]=point(ex,ey,25,q.a[1]);
+      segment('fore',ex,ey,19,25,q.a[1]);
+      const hinge=ctx.createLinearGradient(ex-8,ey-7,ex+8,ey+7);
+      hinge.addColorStop(0,'#fef9ec');hinge.addColorStop(.48,'#a9bad4');hinge.addColorStop(1,'#637894');
+      ctx.beginPath();ctx.ellipse(ex,ey,8.1,6.3,radians(q.a[0]-80),0,Math.PI*2);
+      ctx.fillStyle=hinge;ctx.fill();ctx.lineWidth=2.1;ctx.strokeStyle='#35201c';ctx.stroke();
       ctx.save();ctx.translate(wx,wy);ctx.rotate(radians(q.a[2]));
       if(q.flip)ctx.scale(-1,1);
-      draw('palm',-12.5,-4,25,29);ctx.restore();
+      draw(p.grip??'palm',-13,-4,26,p.grip==='fist'?24:29);ctx.restore();
     }
   });
   ctx.restore();

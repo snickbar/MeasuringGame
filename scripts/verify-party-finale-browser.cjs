@@ -150,6 +150,7 @@ server.listen(0,'127.0.0.1',()=>{
      jump.currentTime=jump.effect.getTiming().delay+360;
      const air=body.getBoundingClientRect();
      const result={oneJump:!!jump,height:air.top-base.top,airborne:Math.abs(air.width-base.width)<.1&&Math.abs(air.height-base.height)<.1&&jump.effect.getTiming().iterations===1};
+     jump.play();
      stage.classList.remove('skip');
      return result;
    })()`);

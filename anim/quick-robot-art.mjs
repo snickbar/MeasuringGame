@@ -1,6 +1,6 @@
 import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DANCE_HOLD,ROBOT_PODIUM_INTRO} from './robot-action-timing.mjs';
 
-export const ROBOT_ART = new URL('./mode-mascots/quick-robot-acting.webp',import.meta.url).href;
+export const ROBOT_ART = new URL('./mode-mascots/quick-robot-expressions.webp',import.meta.url).href;
 let ready;
 export function preloadQuickRobot() {
   return ready ||= (async()=>{
@@ -47,27 +47,35 @@ export function animatePodiumRobot(root,delay,reduceMotion,win,active) {
   if (reduceMotion()) { robotFrame(el,rest);return ()=>{}; }
   const stopped=()=>reduceMotion()||!el.isConnected||!active();
   if (!win) {
-    const nod=[[6,110],[2,490],[68,135],[2,310],[6,110],[0,1100],[1,140],[0,1900]];
+    const nod=[[6,110],[2,450],[68,135],[71,190],[6,110],[4,130],[5,370],[4,125],[0,460],[1,140],[0,740]];
     let cancel;
     const repeat=()=>{cancel=playRobotFrames({el,steps:nod,stopped,onEnd:repeat});};
     cancel=playRobotFrames({el,steps:nod,delay,stopped,onEnd:repeat});
     return ()=>{cancel();robotFrame(el,rest);};
   }
-  const jump=body.animate([
-    {translate:'0 0',offset:0},
-    {translate:'0 0',offset:.15,easing:'cubic-bezier(.2,.65,.4,1)'},
-    {translate:'0 -28%',offset:.47,easing:'cubic-bezier(.5,0,.8,.35)'},
-    {translate:'0 0',offset:.64},
-    {translate:'0 0',offset:1},
-  ],{duration:750,delay,fill:'none'});
-  jump.id='robot-podium-hop';
-  let stop;
+  function hop(height,wait=0) {
+    const animation=body.animate([
+      {translate:'0 0',offset:0},
+      {translate:'0 0',offset:.15,easing:'cubic-bezier(.2,.65,.4,1)'},
+      {translate:`0 -${height}%`,offset:.47,easing:'cubic-bezier(.5,0,.8,.35)'},
+      {translate:'0 0',offset:.64},
+      {translate:'0 0',offset:1},
+    ],{duration:750,delay:wait,fill:'none'});
+    animation.id='robot-podium-hop';
+    return animation;
+  }
+  let jump=hop(28,delay),stop;
   const stopWhenStill=()=>{
     if(!stopped()) return false;
     if(el.isConnected){jump.cancel();robotFrame(el,59);}
     return true;
   };
-  const hold=()=>{stop=playRobotFrames({el,steps:ROBOT_DANCE_HOLD,stopped:stopWhenStill,onEnd:hold});};
+  const cheer=()=>{
+    if(stopWhenStill())return;
+    jump=hop(16);
+    stop=playRobotFrames({el,steps:[[63,115],[95,85],[74,280],[99,110],[59,160]],stopped:stopWhenStill,onEnd:hold});
+  };
+  const hold=()=>{stop=playRobotFrames({el,steps:ROBOT_DANCE_HOLD,stopped:stopWhenStill,onEnd:cheer});};
   stop=playRobotFrames({el,steps:ROBOT_PODIUM_INTRO,delay,stopped:stopWhenStill,onEnd:hold});
   return ()=>{jump.cancel();stop?.();robotFrame(el,59);};
 }

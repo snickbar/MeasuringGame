@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
 import {antCheerBeat,antIdleBeat,ANT_CHEER,ANT_FLUTTER,ANT_VICTORY_BLINK} from '../anim/ant-flag-idle.mjs';
-import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_DANCE_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
+import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_DANCE_HOLD,ROBOT_SMALL_SHRUG,ROBOT_THINK_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotLocalOutcome,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 
@@ -60,11 +60,12 @@ for(const [tier,choices]of Object.entries(ROBOT_REACTIONS))for(const [id,n]of ch
  assert.notEqual(pickRobotReaction(tier,id,()=>0)[0],id,'Do not repeat previous reaction');
  assert(!/spring|sink/.test(id),'No body stretching or shrinking reactions');
 }
-for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-acting.webp',1600,1360],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
-assert(fs.statSync('anim/mode-mascots/quick-robot-acting.webp').size<600*1024,'Registered robot art stays below 600 KB');
+for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-expressions.webp',1440,1530],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
+assert(fs.statSync('anim/mode-mascots/quick-robot-expressions.webp').size<600*1024,'Registered robot art stays below 600 KB');
 assert.equal(robotAction('win-dance').at(-1)[0],ROBOT_DANCE_HOLD[0][0],'Dance lands in the live celebration');
 assert(ROBOT_DANCE_HOLD.some(([f])=>f===60),'Proud robot blinks');
 assert(robotAction('lose-slump').some(([f])=>f===65),'Big miss plays a visor malfunction');
+assert(ROBOT_SMALL_SHRUG.some(([f])=>f===84)&&ROBOT_THINK_HOLD.some(([f])=>f===89),'Both middle outcomes have a distinct moving hold');
 const robotOrder=[{playerId:'miss',accuracyPercent:4},{playerId:'near',accuracyPercent:58},{playerId:'winner',accuracyPercent:89,isClosest:true}];
 assert.deepEqual(robotLocalOutcome(robotOrder,'miss'),{tier:'lose',forced:'lose-slump'});
 assert.deepEqual(robotLocalOutcome(robotOrder,'near'),{tier:'soso',forced:null});
