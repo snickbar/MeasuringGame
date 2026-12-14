@@ -16,12 +16,6 @@ export function antAction(selected) {
 }
 
 export const ANT_MARCH_MS = 760;
-export const ANT_DRAWN_FIRST = 37;
-export const ANT_DRAWN_COUNT = 5;
-export const ANT_REACTION_FIRST = 43;
-export const ANT_REACTION_COUNT = 12;
-export const ANT_IDLE_FIRST = ANT_REACTION_FIRST + ANT_REACTION_COUNT;
-export const ANT_IDLE_COUNT = 10;
 const ANT_CLOSE_BRIDGE = 51, ANT_MISS_BRIDGE = 52, ANT_TAKEOFF = 53, ANT_DESCENT = 54;
 const ANT_WAIT = 55, ANT_NOTICE = 56, ANT_PEEK = 57, ANT_RETURN = 58, ANT_IDLE_BLINK = 59, ANT_RELAX = 60;
 const ANT_FLAG_DIP = 61, ANT_FLAG_LIFT = 62, ANT_FLAG_PEAK = 63, ANT_FLAG_EASE = 64;
@@ -29,13 +23,13 @@ const ANT_DRAWN_IDLE = [
   [ANT_WAIT,580],[ANT_NOTICE,130],[ANT_PEEK,435],[ANT_NOTICE,120],[ANT_RETURN,125],
   [ANT_RELAX,500],[ANT_IDLE_BLINK,130],[ANT_RELAX,295],[ANT_WAIT,520],
 ];
-const ANT_DRAWN_WIN = [[0,90],[11,75],[37,115],[ANT_TAKEOFF,80],[38,135],[ANT_DESCENT,80],[39,130],[40,460],[41,155]];
+const ANT_DRAWN_WIN = [[11,95],[37,105],[ANT_TAKEOFF,80],[38,135],[ANT_DESCENT,80],[39,130],[40,345]];
 const ANT_DRAWN_REST = [
-  [40,530],[ANT_FLAG_DIP,125],[ANT_FLAG_LIFT,95],[ANT_FLAG_PEAK,210],[ANT_FLAG_EASE,135],[40,400],
-  [41,155],[40,540],[ANT_FLAG_DIP,110],[ANT_FLAG_LIFT,90],[ANT_FLAG_PEAK,170],[ANT_FLAG_EASE,135],[40,580],
+  [40,530],[ANT_FLAG_DIP,125],[ANT_FLAG_LIFT,95],[ANT_FLAG_PEAK,210],[ANT_FLAG_EASE,135],
+  [40,1095],[ANT_FLAG_DIP,110],[ANT_FLAG_LIFT,90],[ANT_FLAG_PEAK,170],[ANT_FLAG_EASE,135],[40,580],
 ];
-const ANT_DRAWN_CLOSE = [[0,75],[44,85],[ANT_CLOSE_BRIDGE,90],[43,350],[ANT_CLOSE_BRIDGE,90],[44,170]];
-const ANT_DRAWN_MISS = [[0,85],[48,95],[ANT_MISS_BRIDGE,95],[47,370],[ANT_MISS_BRIDGE,100],[48,145]];
+const ANT_DRAWN_CLOSE = [[44,160],[ANT_CLOSE_BRIDGE,90],[43,350],[ANT_CLOSE_BRIDGE,90],[44,170]];
+const ANT_DRAWN_MISS = [[48,180],[ANT_MISS_BRIDGE,95],[47,370],[ANT_MISS_BRIDGE,100],[48,145]];
 const ANT_CLOSE_IDLE = [[44,450],[45,135],[44,620],[46,270],[44,1020]];
 const ANT_MISS_IDLE = [[48,620],[49,150],[48,660],[50,280],[48,980]];
 const span = steps => steps.reduce((time,[,ms])=>time+ms,0);
@@ -59,26 +53,19 @@ export function antFrame(selected, mood, age, still = false, key = '', variant =
   return elapsed<0?timelineFrame(steps,age):timelineFrame(rest,elapsed%span(rest));
 }
 
-// Recover along the current gesture before starting a new emotional response.
+// Finish the movement in its own expression before moving into the next one.
 export function antReturn(frame) {
-  if(frame>=ANT_FLAG_DIP)return [frame,40,10,8,0];
-  if(frame>=ANT_IDLE_FIRST)return frame===ANT_PEEK?[frame,ANT_NOTICE,ANT_WAIT,0]:[frame,ANT_WAIT,0];
-  if(frame===ANT_TAKEOFF)return [frame,37,11,0];
-  if(frame===ANT_DESCENT)return [frame,39,40,10,8,0];
-  if (frame===ANT_CLOSE_BRIDGE||frame===ANT_MISS_BRIDGE||frame>=43&&frame<=50) {
-    // Release the gesture through its own lowered hand pose before the next paper.
-    const close = frame===ANT_CLOSE_BRIDGE||frame<47;
-    const settled = close?44:48, bridge = close?ANT_CLOSE_BRIDGE:ANT_MISS_BRIDGE;
-    if(frame===43||frame===47)return [frame,bridge,settled,0];
-    return frame===settled?[frame,0]:[frame,settled,0];
-  }
-  if (frame>=ANT_DRAWN_FIRST&&frame<ANT_DRAWN_FIRST+ANT_DRAWN_COUNT) return [frame,10,8,0];
-  if (frame <= 0 || frame >= 31) return [];
-  if (frame === 2 || frame === 14) return [frame,10,9,8,7,0];
-  if (frame === 13) return [13,9,8,7,0];
-  if (frame < 7) return Array.from({length: 4}, (_, i) => 10 + (frame - 1) * 4 - i).concat(0);
-  const first = 7 + Math.floor((frame - 7) / 4) * 4;
-  return Array.from({length: frame - first + 1}, (_, i) => frame - i).concat(0);
+  if(frame>=ANT_FLAG_DIP)return frame===ANT_FLAG_EASE?[frame,40]:[frame,ANT_FLAG_EASE,40];
+  if(frame===ANT_PEEK)return [frame,ANT_NOTICE,ANT_WAIT];
+  if(frame>ANT_WAIT)return [frame,ANT_WAIT];
+  if(frame===ANT_TAKEOFF||frame===38)return [frame,ANT_DESCENT,39,40];
+  if(frame===ANT_DESCENT)return [frame,39,40];
+  if(frame===39)return [frame,40];
+  if(frame===43)return [frame,ANT_CLOSE_BRIDGE,44];
+  if(frame===47)return [frame,ANT_MISS_BRIDGE,48];
+  if(frame>=45&&frame<=46||frame===ANT_CLOSE_BRIDGE)return [frame,44];
+  if(frame>=49&&frame<=50||frame===ANT_MISS_BRIDGE)return [frame,48];
+  return [];
 }
 
 // Existing cats, dogs and rooster art already includes takeoff and landing

@@ -38,7 +38,7 @@ export function teamSaying(set, totals, random = Math.random) {
 }
 
 export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
-  let el = null, img = null, sayEl = null, sayKey = null, raf = 0, standKey = null, seen = 0, stepTimer = 0, calmTimer = 0, held = false, setName = "ant";
+  let el = null, img = null, sayEl = null, sayKey = null, raf = 0, standKey = null, seen = 0, calmTimer = 0, held = false, setName = "ant";
 
   function build() {
     el = document.createElement("div");
@@ -49,14 +49,15 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
     hud.appendChild(el);
   }
   function setPose(name) {
-    const mood = name === 'win' || name === 'close' ? 'win' : name === 'lose' ? 'lose' : name === 'soso' ? 'soso' : 'idle';
-    img.dataset.wobble='none';
-    configureMascot(img,setName,mood,{key:standKey+':'+seen,still:reduceMotion(),variant:name==='close'&&setName==='ant'?'near':''});
+    const gesture = setName==='ant'&&name==='close'?'soso':name;
+    const mood = gesture==='close'?'win':gesture;
+    const still=reduceMotion();
+    // Several middle papers can have the same reaction. Let one play through
+    // as those papers flip so the arm and expression cannot keep resetting.
+    const alreadyPlaying=seen>0&&setName==='ant'&&img.dataset.mascotId==='ant'&&
+      img.dataset.mascotMood===mood&&img.dataset.mascotStill===String(still);
+    if(!alreadyPlaying)configureMascot(img,setName,mood,{key:standKey+':'+seen,still});
     el.dataset.reaction=name;el.dataset.set=setName;
-  }
-  function replay(name) { // restart the wobble even when the same reaction plays twice in a row
-    img.dataset.wobble = "none"; void img.offsetWidth;
-    setPose(name);
   }
 
   // Keep him on the top edge of the top card: it moves while the scores re-sort and the column scrolls, and he goes with it.
@@ -93,7 +94,7 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
 
   function hide() {
     say(null);
-    clearTimeout(calmTimer); clearInterval(stepTimer);
+    clearTimeout(calmTimer);
     standKey = null; seen = 0;
     cancelAnimationFrame(raf); raf = 0;
     held = false;
@@ -131,7 +132,7 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
     clearTimeout(calmTimer);
     calmTimer = setTimeout(() => {
       if (standKey !== key) return;
-      replay(name);
+      setPose(name);
     }, 300); // `revealIndex` only counts papers that are completely revealed, flair included; a short beat, then he reacts
   }
 

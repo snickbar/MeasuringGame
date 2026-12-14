@@ -3,6 +3,7 @@ const {runFixture}=require('./browser-fixture.cjs');
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/anim/mascot-poses.css"><link rel="stylesheet" href="/anim/quick-robot.css"><style>body{margin:0;background:#fff8ed;color:#402617;font:18px system-ui}#sprites{display:flex;flex-wrap:wrap;padding:10px;gap:8px}.sample{width:100px;height:100px;border:1px solid #d8c3a0;border-radius:15px}#hud{position:relative;height:250px}#card{position:absolute;top:160px;right:25px;width:150px;height:80px;border:2px solid #d8c3a0;border-radius:14px}</style><h3>Mascot reactions v4</h3><div id="sprites"></div><div id="hud"><div id="card">Player card</div></div><script type="module">
 import {mascotMarkup,configureMascot,installMascotPoses,pickMascotReaction} from '/anim/mascot-poses.mjs';
 import {createQuickRobot} from '/anim/quick-robot.mjs';
+import {createPartyAnt} from '/anim/party-ant.mjs';
 let reduce=false;
 const rows=[['ant','win'],['cats','win'],['dogs','win'],['rooster','win'],['pig','win']];
 for(const [id,mood]of rows){const p=document.createElement('div');p.className='sample';p.dataset.sample=id;pickMascotReaction(id,mood,'browser:'+id,()=>id==='ant'||id==='rooster'||id==='pig'?.99:0);p.innerHTML=mascotMarkup(id,mood,{key:'browser:'+id});document.getElementById('sprites').append(p);}
@@ -16,7 +17,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
   await wait(42);
   const pose=Number(el.dataset.pose);
   if(pose<55||pose>60)continue;
-  if(!el.style.backgroundImage.includes('classic-ant-drawn-idles.webp'))throw Error('Idle failed to use the full-body drawing');
+  if(!el.style.backgroundImage.includes('classic-ant-animation.webp'))throw Error('Idle failed to use the full-body drawing');
   const bounds=el.getBoundingClientRect();
   if(['x','y','width','height'].some(field=>Math.abs(bounds[field]-box[field])>.5))throw Error('Drawn idle shifted the sprite box');
   seen.add(pose);
@@ -35,7 +36,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
   if(!cheering||pose<37)continue;
   const bounds=el.getBoundingClientRect();
   if(['x','y','width','height'].some(field=>Math.abs(bounds[field]-box[field])>.5))throw Error('Drawn cheer shifted the sprite box');
-  const strip=pose>=61?'classic-ant-drawn-idles.webp':pose>=53?'classic-ant-drawn-reactions.webp':'classic-ant-drawn-cheer.webp';
+  const strip='classic-ant-animation.webp';
   if(!el.style.backgroundImage.includes(strip))throw Error('Drawn pose selected the wrong strip');
   poses.add(pose);
  }
@@ -52,12 +53,42 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
   if((pose===bridge||pose>=first&&pose<first+4)&&poses.at(-1)!==pose)poses.push(pose);
  }
  return poses;
+},checkAntReveal:async()=>{
+ const hud=document.getElementById('hud'),card=document.getElementById('card');
+ const ant=createPartyAnt({hud,cardFor:()=>card});
+ const key='consecutive papers',order=Array.from({length:6},(_,i)=>({playerId:'p'+i}));
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ ant.stand(key);
+ const sprite=hud.querySelector('.pa-ant .mp-sprite');
+ const image=sprite.style.backgroundImage,seen=[];
+ const observer=new MutationObserver(changes=>{
+   for(const change of changes){
+     seen.push(change.oldValue?.split(';').find(value=>value.trim().startsWith('background-image:')));
+   }
+ });
+ observer.observe(sprite,{attributes:true,attributeOldValue:true,attributeFilter:['style']});
+ try {
+   ant.sync(key,order,3);
+   await wait(670);
+   const firstKey=sprite.dataset.mascotKey;
+   ant.sync(key,order,4);
+   await wait(420);
+   const secondKey=sprite.dataset.mascotKey;
+   ant.sync(key,order,5);
+   await wait(420);
+   const nearKey=sprite.dataset.mascotKey;
+   ant.sync(key,order,6);
+   await wait(1850);
+   if(!image.includes('classic-ant-animation.webp')||new Set(seen).size!==1||!seen[0]?.includes('classic-ant-animation.webp'))throw Error('Ant flickered between sprite sources');
+   if(firstKey!==secondKey||secondKey!==nearKey||ant.reaction!=='win'||sprite.dataset.mascotMood!=='win')throw Error('Repeated near misses restarted an active gesture or skipped the win');
+   return true;
+ } finally {observer.disconnect();ant.hide();hud.querySelector('.pa-ant').remove();}
 },decode:async()=>{
  const all=[];
- for(const [src,n,w,h,cols=n]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/classic-ant-drawn-cheer.webp',5,256,256],['/anim/mode-mascots/classic-ant-drawn-reactions.webp',12,256,256],['/anim/mode-mascots/classic-ant-drawn-idles.webp',10,256,256],['/anim/mode-mascots/quick-robot-expressions.webp',100,144,153,10],['/anim/mode-mascots/quick-robot-drawn-dance.webp',5,240,255],['/anim/mode-mascots/quick-robot-drawn-reactions.webp',12,240,255],['/anim/mode-mascots/quick-robot-drawn-idles.webp',10,240,255],['/anim/mode-mascots/quick-robot-drawn-pointing.webp',6,352,420],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
+ for(const [src,n,w,h,cols=n]of [['/anim/mode-mascots/classic-ant-animation.webp',30,256,256,8],['/anim/mode-mascots/quick-robot-expressions.webp',100,144,153,10],['/anim/mode-mascots/quick-robot-drawn-dance.webp',5,240,255],['/anim/mode-mascots/quick-robot-drawn-reactions.webp',12,240,255],['/anim/mode-mascots/quick-robot-drawn-idles.webp',10,240,255],['/anim/mode-mascots/quick-robot-drawn-pointing.webp',6,352,420],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
   const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*cols||img.naturalHeight!==h*Math.ceil(n/cols))throw Error('Wrong atlas canvas');
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
-  for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,flagLeft=0,opaque=0,edge=0,sole=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;sole=Math.max(sole,y);if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40){flag++;if(x<w*.63)flagLeft++;}}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);if(src.includes('classic-ant-drawn-idles')&&(flagLeft>4||sole<242||sole>248))throw Error('Flag switched sides or feet drifted in ant cel '+i);all.push({src,frame:i,flag});}
+  for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,flagLeft=0,opaque=0,edge=0,sole=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;sole=Math.max(sole,y);if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40){flag++;if(x<w*.63)flagLeft++;}}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);if(src.includes('classic-ant-animation')&&i>=20&&(flagLeft>4||sole<242||sole>248))throw Error('Flag switched sides or feet drifted in ant cel '+i);all.push({src,frame:i,flag});}
  }
  return all;
 },watch:()=>{window.traceObserver?.disconnect();window.trace=[];const sp=document.querySelector('.qr-sprite'),el=document.querySelector('.qr-robot');const observer=new MutationObserver(()=>trace.push({at:performance.now(),reaction:el.dataset.reaction,pose:Number(sp.dataset.pose)}));observer.observe(el,{subtree:true,attributes:true,attributeFilter:['data-reaction','data-pose']});window.traceObserver=observer;return true;}};
@@ -65,7 +96,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',limitMs:120000,check:async({width,evaluate,screenshot})=>{
  for(let i=0;i<150&&!await evaluate('!!window.audit');i++)await wait(30);
- const frames=await evaluate('audit.decode()');assert.equal(frames.length,220,'Every active atlas cell and both ant march poses decode');
+ const frames=await evaluate('audit.decode()');assert.equal(frames.length,189,'Every active atlas cell and both ant march poses decode');
  await evaluate("audit.robot.stand('idle-check')");
  const waitingArt=await evaluate("document.querySelector('.qr-sprite').style.backgroundImage");
  const before=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
@@ -74,13 +105,14 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
  assert(Number.isInteger(before)&&Number.isInteger(interrupted));
  if(width===390){
   assert.deepEqual(await evaluate('audit.checkAntIdle()'),[55,56,57,58,59,60],'Waiting animation shows all six drawings');
-  assert.deepEqual(await evaluate('audit.checkAntCheer()'),[37,53,38,54,39,40,41,61,62,63,64],'Ant lands and follows up with all four flag flourish drawings');
+  assert.deepEqual(await evaluate('audit.checkAntCheer()'),[37,53,38,54,39,40,61,62,63,64],'Ant lands and follows up with all four flag flourish drawings');
   for(const [mood,action,hold,blink,nod,bridge] of [['soso',43,44,45,46,51],['lose',47,48,49,50,52]]){
    const frames=await evaluate("audit.checkAntResult("+JSON.stringify(mood)+")");
    assert.equal(frames.filter(f=>f===action).length,1,'The ant gesture plays once');
    assert.deepEqual(frames.slice(0,5),[hold,bridge,action,bridge,hold],'Ant plays both drawn transitions');
    assert.deepEqual(new Set(frames.slice(4)),new Set([hold,blink,nod]),'Ant idle stays in the same expression');
   }
+  assert(await evaluate('audit.checkAntReveal()'),'Rapid reveals keep one live sprite and finish with the winner reaction');
  }
  await evaluate("audit.robot.stand('queue');audit.watch();audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],1)");
  await wait(550);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],2)");

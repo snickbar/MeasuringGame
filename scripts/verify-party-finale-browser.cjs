@@ -117,7 +117,7 @@ server.listen(0,'127.0.0.1',()=>{
  await evaluate("window.__finalPreview('party',undefined,10)");
  const dense=await evaluate(`(async () => {
    const ant=document.querySelector('.pd-m-ant'),sprite=ant.querySelector('.mp-sprite');
-   const early=getComputedStyle(ant).opacity==='1'&&getComputedStyle(sprite).backgroundImage.includes('ant-motion-v4');
+   const early=getComputedStyle(ant).opacity==='1'&&getComputedStyle(sprite).backgroundImage.includes('classic-ant-animation');
    const podium=document.querySelector('.pd-pod'),rankings=document.querySelector('.pd-list');
    const finish=document.getElementById('final-home-btn');
    document.querySelector('.pd-skip').click();
@@ -213,7 +213,7 @@ server.listen(0,'127.0.0.1',()=>{
          if(pose<61||pose>64)continue;
          const current=sprite.getBoundingClientRect();
          if(Math.abs(current.width-box.width)>.5||Math.abs(current.height-box.height)>.5)throw Error('Ant size changed during his podium flourish');
-         if(!sprite.style.backgroundImage.includes('classic-ant-drawn-idles.webp'))throw Error('Podium flourish used the wrong art');
+         if(!sprite.style.backgroundImage.includes('classic-ant-animation.webp'))throw Error('Podium flourish used the wrong art');
          seen.add(pose);
        }
        return [...seen].sort();

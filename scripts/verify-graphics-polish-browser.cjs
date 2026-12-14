@@ -25,7 +25,7 @@ runFixture({html,widths:[360,390,412],height:844,out:'output/graphics-polish-v1'
   if(name==='shop')assert(await evaluate("(()=>{const row=document.getElementById('coin-pack-row').getBoundingClientRect(),c=document.querySelector('#coin-pack-row>.best-value').getBoundingClientRect();return Math.abs(row.width-c.width)<2})()"),'Featured pack fills row');
   if(name==='lobby')assert(await evaluate("getComputedStyle(document.getElementById('solo-add-bot-btn')).borderImageSource.includes('btn-cream')"));
   if(name==='podium')assert(await evaluate("[...document.querySelectorAll('.pd-rank-correction')].every(e=>{const r=e.getBoundingClientRect(),p=e.closest('.pd-pod').getBoundingClientRect();return r.width<p.width*.19&&getComputedStyle(e).backgroundImage.includes('party-results-podium')&&!e.querySelector('.medal')})"));
-  if(name==='podium')assert(await evaluate("document.querySelectorAll('.pd-m-ant .mp-sprite').length===1&&document.querySelector('.pd-m-ant .mp-sprite').style.backgroundImage.includes('ant-motion-v4.webp')"),'Podium entrance and celebration share a registered ant sprite');
+  if(name==='podium')assert(await evaluate("document.querySelectorAll('.pd-m-ant .mp-sprite').length===1&&document.querySelector('.pd-m-ant .mp-sprite').style.backgroundImage.includes('classic-ant-animation.webp')"),'Podium entrance and celebration share a registered ant sprite');
   if(width===390)await screenshot(name+'-'+width+'.png');
  }
  await evaluate('__graphics.wb()');
@@ -35,12 +35,10 @@ runFixture({html,widths:[360,390,412],height:844,out:'output/graphics-polish-v1'
  await new Promise(r=>setTimeout(r,700));
  const seen=await evaluate('window.__blinkSeen');assert(seen.some(n=>n>=7&&n<31),'Drawn connecting poses used (all six v3 gestures)');assert(seen.some(n=>n<7),'Settles into chosen pose');
  await evaluate('window.__blinkObserver.disconnect();__graphics.robot()');
- await new Promise(r=>setTimeout(r,450));
  // Sample through the drawn transition and its return, including the readable
  // held expression; the new one-shot action deliberately does not loop.
- const poses=[];for(let n=0;n<16;n++){poses.push(await evaluate("document.querySelector('#robot-review-hud .qr-sprite').style.backgroundPosition"));await new Promise(r=>setTimeout(r,65));}
- assert(new Set(poses).size>=4,'Robot uses drawn connecting frames');
- assert(await evaluate("Number(document.querySelector('#robot-review-hud .qr-sprite').style.getPropertyValue('--n'))>=5"));
+ const poses=[];for(let n=0;n<24;n++){poses.push(await evaluate("Number(document.querySelector('#robot-review-hud .qr-sprite').dataset.pose)"));await new Promise(r=>setTimeout(r,45));}
+ assert([105,106,113].every(frame=>poses.includes(frame)),'Robot uses the drawn rest, in-between, and chin gesture');
  await evaluate("window.__reviewRobot.hide();document.getElementById('robot-review-hud').remove()");
  console.log('Graphics polish at '+width+'px: menus, readable badges, featured pack, tied podium, drawn transitions and robot frames passed');
 }}).catch(e=>{console.error(e);process.exitCode=1});

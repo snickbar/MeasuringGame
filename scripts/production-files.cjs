@@ -11,6 +11,8 @@ const UNUSED_SCENERY=new Set(['anim/scenery/indoor-wall.png','anim/scenery/kitch
 const RETIRED_ART=new Set(require('./retired-runtime-art.json'));
 const RETIRED_MASCOT_ART=new Set([...['body','arm-left','arm-right','chips','faces','gold'].map(n=>`icons/mascot-poses/pig-rig-v25/${n}.webp`),'anim/mode-mascots/quick-robot-idle-sheet.webp',...['elephant','mouse'].map(a=>`icons/mascot-poses/wb-${a}-choice-v2.webp`),
  'icons/mascot-poses/ant-motion.webp','icons/mascot-poses/pig-motion.webp',
+ 'icons/mascot-poses/ant-motion-v4.webp',
+ ...['step-one','step-two','drawn-cheer','drawn-reactions','drawn-idles'].map(id=>`anim/mode-mascots/classic-ant-${id}.webp`),
  'anim/mode-mascots/quick-robot-idle-v2.webp','anim/mode-mascots/quick-robot-react-idle.webp','anim/mode-mascots/quick-robot-react-v4.webp',
  'anim/mode-mascots/quick-robot-react-v6.webp','anim/mode-mascots/quick-robot-react-v7.webp','anim/mode-mascots/quick-robot-acting.webp',
  'anim/mode-mascots/quick-robot-landing.webp','anim/mode-mascots/quick-robot-airborne.webp',

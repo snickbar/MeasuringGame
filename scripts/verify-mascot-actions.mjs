@@ -10,20 +10,18 @@ for(const mood of ['soso','lose'])for(const random of [0,.99]){
  const key=`v4:${mood}:${random}`,selected=pickMascotReaction('ant',mood,key,()=>random);
  const steps=antAction(selected),duration=steps.reduce((n,[,ms])=>n+ms,0);
  const [action,hold,blink,nod,bridge]=mood==='soso'?[43,44,45,46,51]:[47,48,49,50,52];
- assert.equal(steps[0][0],0);assert.equal(steps.at(-1)[0],hold);
- assert.deepEqual(steps.map(([f])=>f),[0,hold,bridge,action,bridge,hold],'An in-between drawing leads into and out of the gesture');
+ assert.equal(steps.at(-1)[0],hold);
+ assert.deepEqual(steps.map(([f])=>f),[hold,bridge,action,bridge,hold],'React directly with the right expression, then use a drawn in-between');
  assert.equal(mascotFrame('ant',mood,-1,key),0);
  assert.equal(mascotFrame('ant',mood,0,key,true),hold);
  assert.equal(mascotFrame('ant',mood,duration+50,key),hold,'The expression survives the transition to idle');
  for(let t=0;t<duration;t+=20)assert.equal(mascotFrame('ant',mood,t,key),timelineFrame(steps,t));
  const held=Array.from({length:100},(_,i)=>mascotFrame('ant',mood,duration+i*40,key));
  assert.deepEqual(new Set(held),new Set([hold,blink,nod]),'Only subtle idle poses repeat');
- assert.deepEqual(antReturn(blink),[blink,hold,0],'Interrupts leave from the matching expression');
+ assert.deepEqual(antReturn(blink),[blink,hold],'Interrupts leave from the matching expression');
 }
-for(let frame=7;frame<=30;frame++){
- const route=antReturn(frame);assert.equal(route[0],frame);assert.equal(route.at(-1),0);
- assert(route.every((f,i)=>i===0||f===0||f<route[i-1]),'Interrupt heads back to neutral');
-}
+assert.deepEqual(antReturn(38),[38,54,39,40],'Interrupted jump finishes landing');
+assert.deepEqual(antReturn(48),[],'A settled miss is ready for the next reaction');
 for(const selected of [1,2]){
  const trace=Array.from({length:200},(_,i)=>antFrame(selected,'win',i*35));
  const hop=trace.indexOf(38);
@@ -33,19 +31,18 @@ for(const selected of [1,2]){
  assert(trace.indexOf(39)>hop&&trace.indexOf(40)>trace.indexOf(39),'Dedicated grounded landing precedes the salute');
  const follow=trace.slice(trace.indexOf(40)).filter((f,i,frames)=>i===0||f!==frames[i-1]);
  assert(follow.join(',').includes('40,61,62,63,64,40'),'Drawn flag flourish follows the jump');
- assert(follow.every(f=>[40,41,61,62,63,64].includes(f)),'The ant stays in the celebration after landing');
- assert(trace.filter(f=>f===41).length>5,'The held ant winks more than once');
+ assert(follow.every(f=>[40,61,62,63,64].includes(f)),'The ant stays in the celebration after landing');
  assert.equal(antFrame(selected,'win',400,true),40,'Reduced motion keeps the flag raised and feet planted');
 }
 assert.equal(antFrame(2,'win',100,false,'','podium'),32);
 assert.equal(antFrame(2,'win',410,false,'','podium'),33);
-assert.equal(antFrame(2,'win',ANT_MARCH_MS+410,false,'','podium'),38);
+assert.equal(antFrame(2,'win',ANT_MARCH_MS+350,false,'','podium'),38);
 assert.equal(antFrame(2,'win',ANT_MARCH_MS+850,false,'','podium'),40);
-assert.deepEqual(antReturn(63),[63,40,10,8,0],'An interrupted flag flourish eases back to neutral');
+assert.deepEqual(antReturn(63),[63,64,40],'An interrupted flag flourish eases back through its own expression');
 assert.equal(antFrame(2,'win',340,false,'','near'),43,'Runner-up gets the near-miss gesture');
 const idle=Array.from({length:110},(_,i)=>mascotFrame('ant','idle',i*35));
 assert.deepEqual(new Set(idle),new Set([55,56,57,58,60,59]),'Idle uses six full-body drawings');
-assert.deepEqual(antReturn(57),[57,56,55,0],'An interrupted peek eases back through the idle drawings');
+assert.deepEqual(antReturn(57),[57,56,55],'An interrupted peek eases back through the idle drawings');
 assert.equal(mascotFrame('ant','idle',2450,'',true),55);
 for(const [id,selected]of [['cats',3],['dogs',3],['rooster',4]]){
  let apex=0;for(let t=0;t<3000;t+=10)if(familiarActionFrame(id,MASCOT_POSES[id],selected,'win',t)===selected)apex+=10;
@@ -88,6 +85,6 @@ for(const r of JSON.parse(fs.readFileSync('art-source/mascot-reactions-v4/regist
  assert.equal(new Set(planted.map(f=>f.baseline)).size,1,r.animal+' planted feet remain at one height');
  assert(r.bytes<600*1024,r.animal+' atlas stays compact');
 }
-assert(mascotMarkup('ant','win').includes('ant-motion-v4.webp'));
+assert(mascotMarkup('ant','win').includes('classic-ant-animation.webp'));
 assert(mascotMarkup('pig','win').includes('pig-motion-v4.webp'));
 console.log('Mascot actions v4: coherent paths, short jumps, stable scale/feet, interruptions, blinking, one-way chips, compact atlases and reduced motion passed.');
