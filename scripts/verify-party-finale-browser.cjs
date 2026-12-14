@@ -206,7 +206,7 @@ server.listen(0,'127.0.0.1',()=>{
  if(after.captionOpacity!==1||after.podiumHeight<200||after.opacity!==1||after.hidden||after.cards!==(mode==='teamvteam'?2:4)||after.overflow)throw Error('Finale did not settle '+JSON.stringify({mode,width,...after}));
  if(mode==='quick'&&!await evaluate(`(() => {
    const robot=document.querySelector('.pd-m-robot');
-   return !robot.getAnimations({subtree:true}).length&&robot.querySelector('.pd-robot-sprite').dataset.pose==='59';
+   return !robot.getAnimations({subtree:true}).length&&robot.querySelector('.pd-robot-sprite').dataset.pose==='103';
  })()`))throw Error('Skip did not land the robot');
  if(mode==='quick-miss'&&!await evaluate(`(() => {
    const robot=document.querySelector('.pd-m-robot');

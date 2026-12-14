@@ -1,22 +1,29 @@
-import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DANCE_HOLD,ROBOT_PODIUM_INTRO} from './robot-action-timing.mjs';
+import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DRAWN_FIRST,ROBOT_DRAWN_COUNT,ROBOT_DANCE_HOLD,ROBOT_PODIUM_INTRO} from './robot-action-timing.mjs';
 
 export const ROBOT_ART = new URL('./mode-mascots/quick-robot-expressions.webp',import.meta.url).href;
+export const ROBOT_DRAWN_ART = new URL('./mode-mascots/quick-robot-drawn-dance.webp',import.meta.url).href;
 let ready;
 export function preloadQuickRobot() {
   return ready ||= (async()=>{
-    const art=new Image();art.src=ROBOT_ART;
-    await art.decode();
+    await Promise.all([ROBOT_ART,ROBOT_DRAWN_ART].map(src=>{
+      const art=new Image();art.src=src;return art.decode();
+    }));
   })().catch(()=>{ready=null;});
 }
 
 export function robotFrame(el,frame) {
-  el.style.backgroundPosition=`${(frame%ROBOT_COLUMNS)/(ROBOT_COLUMNS-1)*100}% ${Math.floor(frame/ROBOT_COLUMNS)/(ROBOT_ROWS-1)*100}%`;
+  const drawn=frame>=ROBOT_DRAWN_FIRST;
+  const columns=drawn?ROBOT_DRAWN_COUNT:ROBOT_COLUMNS;
+  const cell=drawn?frame-ROBOT_DRAWN_FIRST:frame;
+  const x=(cell%columns)/(columns-1)*100;
+  const y=drawn?0:Math.floor(cell/columns)/(ROBOT_ROWS-1)*100;
+  el.style.backgroundImage=`url("${drawn?ROBOT_DRAWN_ART:ROBOT_ART}")`;
+  el.style.backgroundSize=`${columns*100}% ${drawn?100:ROBOT_ROWS*100}%`;
+  el.style.backgroundPosition=`${x}% ${y}%`;
   el.dataset.pose=String(frame);
 }
 
 export function installRobotArt(el) {
-  el.style.backgroundImage=`url("${ROBOT_ART}")`;
-  el.style.backgroundSize=`${ROBOT_COLUMNS*100}% ${ROBOT_ROWS*100}%`;
   robotFrame(el,0);
 }
 
@@ -43,7 +50,7 @@ export function animatePodiumRobot(root,delay,reduceMotion,win,active) {
   if(!el) return ()=>{};
   const body=el.parentElement;
   installRobotArt(el);
-  const rest=win?59:2;
+  const rest=win?103:2;
   if (reduceMotion()) { robotFrame(el,rest);return ()=>{}; }
   const stopped=()=>reduceMotion()||!el.isConnected||!active();
   if (!win) {
@@ -67,15 +74,15 @@ export function animatePodiumRobot(root,delay,reduceMotion,win,active) {
   let jump=hop(28,delay),stop;
   const stopWhenStill=()=>{
     if(!stopped()) return false;
-    if(el.isConnected){jump.cancel();robotFrame(el,59);}
+    if(el.isConnected){jump.cancel();robotFrame(el,rest);}
     return true;
   };
   const cheer=()=>{
     if(stopWhenStill())return;
     jump=hop(16);
-    stop=playRobotFrames({el,steps:[[63,115],[95,85],[74,280],[99,110],[59,160]],stopped:stopWhenStill,onEnd:hold});
+    stop=playRobotFrames({el,steps:[[100,115],[101,85],[103,280],[100,110],[103,160]],stopped:stopWhenStill,onEnd:hold});
   };
   const hold=()=>{stop=playRobotFrames({el,steps:ROBOT_DANCE_HOLD,stopped:stopWhenStill,onEnd:cheer});};
   stop=playRobotFrames({el,steps:ROBOT_PODIUM_INTRO,delay,stopped:stopWhenStill,onEnd:hold});
-  return ()=>{jump.cancel();stop?.();robotFrame(el,59);};
+  return ()=>{jump.cancel();stop?.();robotFrame(el,rest);};
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
-import {antCheerBeat,antIdleBeat,ANT_CHEER,ANT_FLUTTER,ANT_VICTORY_BLINK} from '../anim/ant-flag-idle.mjs';
+import {antFlagWave,antIdleBeat,ANT_FLUTTER,ANT_VICTORY_FLUTTER} from '../anim/ant-flag-idle.mjs';
 import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotLocalOutcome,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
@@ -24,22 +24,19 @@ for(let frame=7;frame<=30;frame++){
 }
 for(const selected of [1,2]){
  const trace=Array.from({length:200},(_,i)=>antFrame(selected,'win',i*35));
- const hop=trace.indexOf(2);
- assert(hop>trace.indexOf(12)&&trace.indexOf(12)>0,'Ant crouches before takeoff');
- assert(trace.indexOf(10)>hop&&trace.indexOf(ANT_CHEER)>trace.indexOf(10),'Dedicated grounded landing precedes the flag wave');
- assert(trace.filter(f=>f===2).length<=4,'Ant leaves the peak after one short beat');
- const afterLanding=trace.slice(trace.indexOf(ANT_CHEER));
- assert(afterLanding.every(f=>f===1||f===ANT_CHEER||f===ANT_VICTORY_BLINK),'Flag stays raised through the results');
- assert(afterLanding.includes(ANT_VICTORY_BLINK),'Victory blink happens with the flag still raised');
- assert(afterLanding.includes(1)&&afterLanding.lastIndexOf(ANT_CHEER)-afterLanding.indexOf(1)>30,'The raised flag flutters again after the cheer');
- assert.equal(antFrame(selected,'win',400,true),1,'Reduced motion keeps the flag raised and feet planted');
+ const hop=trace.indexOf(38);
+ assert(hop>trace.indexOf(37)&&trace.indexOf(37)>0,'Ant crouches before takeoff');
+ assert(trace.indexOf(39)>hop&&trace.indexOf(40)>trace.indexOf(39),'Dedicated grounded landing precedes the salute');
+ assert(trace.slice(trace.indexOf(40)).every(f=>[40,41,ANT_VICTORY_FLUTTER].includes(f)),'Flag stays raised through the results');
+ assert(trace.filter(f=>f===41).length>5,'The held ant winks more than once');
+ assert.equal(antFrame(selected,'win',400,true),40,'Reduced motion keeps the flag raised and feet planted');
 }
 assert.equal(antFrame(2,'win',100,false,'','podium'),32);
 assert.equal(antFrame(2,'win',410,false,'','podium'),33);
-assert.equal(antFrame(2,'win',ANT_MARCH_MS+500,false,'','podium'),2);
-assert.equal(antFrame(2,'win',ANT_MARCH_MS+850,false,'','podium'),ANT_CHEER);
-assert.deepEqual(antReturn(ANT_CHEER),antReturn(1),'An interrupted cheer exits from the raised flag pose');
-const swings=[135,405,675,945].map(t=>Math.sign(antCheerBeat(t).flutter));
+assert.equal(antFrame(2,'win',ANT_MARCH_MS+410,false,'','podium'),38);
+assert.equal(antFrame(2,'win',ANT_MARCH_MS+850,false,'','podium'),40);
+assert.equal(antReturn(ANT_VICTORY_FLUTTER).at(-1),0,'An interrupted cheer settles back to neutral');
+const swings=[.125,.375,.625,.875].map(t=>Math.sign(antFlagWave(t)));
 assert.deepEqual(swings,[1,-1,1,-1],'The grounded pennant waves twice during the cheer');
 assert(!Array.from({length:50},(_,i)=>antFrame(2,'win',i*40,false,'','near')).includes(2),'Runner-up gets a grounded nod and flag raise');
 assert.equal(mascotFrame('ant','idle',1400),31,'Local eyelid blink');
@@ -63,7 +60,7 @@ for(const [tier,choices]of Object.entries(ROBOT_REACTIONS))for(const [id,n]of ch
 for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['anim/mode-mascots/quick-robot-expressions.webp',1440,1530],['icons/mascot-poses/pig-motion-v4.webp',6656,256]])assert.deepEqual(webpSize(fs.readFileSync(path)),{width:w,height:h});
 assert(fs.statSync('anim/mode-mascots/quick-robot-expressions.webp').size<600*1024,'Registered robot art stays below 600 KB');
 assert.equal(robotAction('win-dance').at(-1)[0],ROBOT_DANCE_HOLD[0][0],'Dance lands in the live celebration');
-assert(ROBOT_DANCE_HOLD.some(([f])=>f===60),'Proud robot blinks');
+assert(ROBOT_DANCE_HOLD.some(([f])=>f===104),'Proud robot blinks');
 assert(robotAction('lose-slump').some(([f])=>f===65),'Big miss plays a visor malfunction');
 for(const id of ['soso-shrug','soso-scratch'])assert.equal(robotAction(id).at(-1)[0],ROBOT_THOUGHTFUL_HOLD[0][0]);
 assert(ROBOT_THOUGHTFUL_HOLD.every(([f])=>[84,93,96].includes(f)),'Held reaction is a blink and glance, without repeating the gesture');

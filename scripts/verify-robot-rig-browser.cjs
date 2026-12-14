@@ -38,7 +38,7 @@ window.checkEncore=async()=>{
   poses.add(Number(sprite.dataset.pose));
  }
  stop();
- return {hops:hops.size,blink:poses.has(60),bothArms:poses.has(74),landed:sprite.dataset.pose==='59',stopped:!body.getAnimations().length};
+ return {hops:hops.size,blink:poses.has(104),bothArms:poses.has(103),landed:sprite.dataset.pose==='103',stopped:!body.getAnimations().length};
 };</script>`;
 runFixture({html,widths:[390],out:'output/robot-acting',check:async({evaluate})=>{
  for(let i=0;i<150&&!await evaluate('!!window.checkRobot');i++)await new Promise(r=>setTimeout(r,30));
