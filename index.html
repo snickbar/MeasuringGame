@@ -2945,6 +2945,26 @@ if (location.protocol === "file:") {
   .bd-new { position: absolute; top: -5px; right: 0; z-index: 2; background: #e0482f; color: #fff; border-radius: 999px; font: 700 9px/1.3 'Fredoka', sans-serif; padding: 1px 5px; border: 2px solid #fff; }
   .bd-bar { height: 5px; border-radius: 3px; background: #e8dcc5; margin: 3px 6px 0; overflow: hidden; }
   .bd-bar i { display: block; height: 100%; background: #4caf50; }
+  /* Stats mode bar: < current mode > ; tapping the name opens the mode picker card below (game-styled, not the phone's list). */
+  .stats-views.stats-mode-bar { display: grid; grid-template-columns: 46px minmax(0,1fr) 46px; gap: 8px; align-items: center; margin: 12px 0; }
+  .stats-mode-bar .sm-arrow { width: 46px; height: 46px; margin: 0; padding: 0; border-radius: 14px; border: 2px solid #c1a477; background: #fffaf0; display: grid; place-items: center; box-shadow: 0 3px 0 #c9a26d; cursor: pointer; }
+  .stats-mode-bar .sm-arrow span { width: 12px; height: 12px; border-left: 4px solid #6a4423; border-bottom: 4px solid #6a4423; border-radius: 2px; transform: translateX(2px) rotate(45deg); }
+  .stats-mode-bar .sm-arrow.next span { transform: translateX(-2px) rotate(-135deg); }
+  .stats-mode-bar .sm-current { min-width: 0; width: 100%; height: 46px; margin: 0; padding: 0 12px 0 8px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 2px solid #d99a1e; background: linear-gradient(#ffd84a,#f5b81c); box-shadow: 0 3px 0 #b97f12; color: #402619; font: 700 16px/1.1 Fredoka, sans-serif; cursor: pointer; }
+  .stats-mode-bar .sm-current img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+  .stats-mode-bar .sm-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stats-mode-bar .sm-caret { flex: none; width: 8px; height: 8px; border-right: 3px solid #6a4423; border-bottom: 3px solid #6a4423; transform: translateY(-2px) rotate(45deg); margin-left: 2px; }
+  .stats-mode-bar button:active, .sm-pick-btn:active, .sm-pick-x:active { filter: brightness(.9); }
+  .sm-pick { width: min(360px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; background: #fffdf6; border: 3px solid #c9a26d; border-radius: 22px; padding: 12px 12px 14px; font-family: 'Fredoka', sans-serif; color: #5a3a1a; box-shadow: 0 10px 30px rgba(40,25,10,.35); }
+  .sm-pick-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 10px; }
+  .sm-pick-head b { font-size: 20px; color: #402619; }
+  .sm-pick-x { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #c1a477; background: #fffaf0; color: #6a4423; font: 700 16px/1 Fredoka, sans-serif; cursor: pointer; }
+  .sm-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; padding: 2px; }
+  .sm-pick-btn { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 52px; border-radius: 14px; border: 2px solid #e3cfa8; background: #fffaf0; color: #402619; font: 650 14px/1.15 Fredoka, sans-serif; text-align: left; cursor: pointer; }
+  .sm-pick-btn img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+  .sm-pick-btn span { min-width: 0; overflow-wrap: anywhere; }
+  .sm-pick-btn.all { grid-column: 1 / -1; justify-content: center; }
+  .sm-pick-btn.active { border-color: #d99a1e; background: linear-gradient(#ffe27a,#f8c53a); box-shadow: 0 2px 0 #b97f12; }
   .bd-pop-ov { position: fixed; inset: 0; z-index: 9000; background: rgba(40,25,10,.5); display: grid; place-items: center; padding: 20px; }
   .bd-pop { width: min(300px, 100%); background: #fffdf6; border: 3px solid #c9a26d; border-radius: 22px; padding: 18px 16px; text-align: center; font-family: 'Fredoka', sans-serif; color: #5a3a1a; }
   .bd-pop .bd-medal { width: 84px; height: 84px; margin: 0 auto 8px; } .bd-pop .bd-medal img { width: 44px; height: 44px; }
@@ -11968,6 +11988,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   const settingTimerInput = document.getElementById("setting-timer");
   const settingRoundsInput = document.getElementById("setting-rounds");
+  // A free host's Classic Party / Team vs Team game is always 5 rounds (hostRoomNow forces it), so the Rounds stepper is locked then instead of looking changeable.
+  let roundsLockedFree = false;
   const settingItemAnythingInput = document.getElementById("setting-item-anything");
   const settingItemRelativeInput = document.getElementById("setting-item-relative");
   const settingAutoAdvanceAutoInput = document.getElementById("setting-auto-advance-auto");
@@ -18796,12 +18818,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const shownBest=Math.max(scoped.bestAccuracy||0,dmRows?Math.max(0,...dmRows.map(r=>r.s||0)):0);
     const shownSpot=Math.max(statsMode==='all'?st.spotOns||0:scoped.spotOns||0,histSpot);
     const shownPerfect=Math.max(statsMode==='all'?st.perfects||0:scoped.perfects||0,histPerfect,dmRows?dmRows.filter(r=>r.p).length:0);
-    if(statsMode!=='badges')html+=`<div class="stats-views" role="group" aria-label="Stats view">
-      <button type="button" class="cosm-tab-btn${statsMode==='all'?' active':''}" data-stats-view="all" aria-pressed="${statsMode==='all'}">All</button>
-      <select id="stats-mode-picker" aria-label="Filter stats by game mode">
-        <option value="" disabled ${statsMode==='all'?'selected':''}>Choose a mode</option>
-        ${Object.entries(MODE_NAMES).map(([id,name])=>`<option value="${id}" ${statsMode===id?'selected':''}>${escapeHtml(name)}</option>`).join('')}
-      </select>
+    // Mode bar: arrows step through All and every mode; tapping the name opens the game-styled mode picker (openStatsModePicker).
+    if(statsMode!=='badges')html+=`<div class="stats-views stats-mode-bar" role="group" aria-label="Stats view">
+      <button type="button" class="sm-arrow" data-stats-step="-1" aria-label="Previous mode"><span aria-hidden="true"></span></button>
+      <button type="button" class="sm-current" data-stats-pick aria-haspopup="dialog" aria-label="Showing ${escapeHtml(statsModeName(statsMode))} stats. Choose a mode">
+        ${statsMode==='all'?'':`<img src="${statsModeIcon(statsMode)}" alt="" draggable="false">`}<span class="sm-name">${escapeHtml(statsModeName(statsMode))}</span><span class="sm-caret" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="sm-arrow next" data-stats-step="1" aria-label="Next mode"><span aria-hidden="true"></span></button>
     </div>`;
     if(statsMode==='badges'){el.innerHTML=badgesTabHtml(lv);badgesMarkSeen();return;}
     html+=`<div class="cs-tiles stats-hero">${wbView?wbHeroTiles():roomMode?statTile(wins,'Games won')+statTile(games,'Games finished')+statTile(games?Math.round(wins/games*100)+'%':'—','Win rate'):statTile(shownAttempts,'Attempts finished')+statTile(shownRounds,'Rounds completed')+statTile(shownBest?formatAccuracy(shownBest)+'%':'—','Best accuracy')}${wbView?'':bluffView?statTile(scoped.judged?Math.round((scoped.correctVotes||0)/scoped.judged*100)+'%':'—','Vote accuracy'):hsView?statTile((myProfile.modeStats?.highstakes?.podiums)||0,'Podium finishes'):statTile(average===null?'—':formatAccuracy(average)+'%','Average accuracy')}</div>`;
@@ -18879,14 +18902,42 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(badgeBtn){openBadgePopup(badgeBtn.dataset.badge,badgeBtn.dataset.badgeRank!=null?Number(badgeBtn.dataset.badgeRank):null);return;}
     const histBtn=e.target.closest('[data-stats-history]');
     if(histBtn){statsHistoryMode=histBtn.dataset.statsHistory;renderCareerStats();return;}
-    const button=e.target.closest('[data-stats-view]');if(!button)return;statsMode=button.dataset.statsView;renderCareerStats();document.querySelector(`[data-stats-view="${statsMode}"]`)?.focus({preventScroll:true});
+    const step=e.target.closest('[data-stats-step]');
+    if(step){const order=STATS_MODE_ORDER(),i=Math.max(0,order.indexOf(statsMode));setStatsMode(order[(i+Number(step.dataset.statsStep)+order.length)%order.length],`[data-stats-step="${step.dataset.statsStep}"]`);playSound("tap");return;}
+    if(e.target.closest('[data-stats-pick]')){openStatsModePicker();return;}
+    const button=e.target.closest('[data-stats-view]');if(!button)return;setStatsMode(button.dataset.statsView,`[data-stats-view="${button.dataset.statsView}"]`);
   });
-  document.getElementById('career-content').addEventListener('change',e=>{
-    if(e.target.id!=='stats-mode-picker'||!Object.hasOwn(MODE_NAMES,e.target.value))return;
-    statsMode=e.target.value;
-    renderCareerStats();
-    document.getElementById('stats-mode-picker')?.focus({preventScroll:true});
-  });
+  // ---- Stats mode bar and picker ----
+  // All first, then every mode in MODE_NAMES order. Each mode shows its own mascot (the same pictures as How to Play).
+  const STATS_MODE_ORDER=()=>['all',...Object.keys(MODE_NAMES)];
+  const STATS_MODE_ICONS={party:'party-ant',quick:'quick-robot',daily:'daily-rooster',worlds:'worlds-fox',monthly:'monthly-squirrel',survival:'survival-knight',
+    teamvteam:'team-dog',teamworlds:'teamworlds-boy',hlsurvival:'hl-shark',highstakes:'highstakes-pig',bluff:'bluff-raccoon',whichbigger:'wb-elephant',rapidfire:'rapidfire'};
+  function statsModeName(id){return id==='all'?'All modes':(MODE_NAMES[id]||id);}
+  function statsModeIcon(id){return id==='all'?'icons/toolbar-stats.webp':id==='mayhem'?'icons/mayhem/chameleon.webp':STATS_MODE_ICONS[id]?`anim/mode-mascots/${STATS_MODE_ICONS[id]}-tutorial.webp`:'icons/toolbar-stats.webp';}
+  function setStatsMode(id,focusSel){
+    if(id!=='all'&&!Object.hasOwn(MODE_NAMES,id))return;
+    statsMode=id;renderCareerStats();
+    if(focusSel)document.querySelector(`#career-content ${focusSel}`)?.focus({preventScroll:true});
+  }
+  function openStatsModePicker(){
+    document.querySelector('.sm-pick-ov')?.remove();
+    const ov=document.createElement('div');
+    ov.className='bd-pop-ov sm-pick-ov';
+    ov.innerHTML=`<div class="sm-pick" role="dialog" aria-modal="true" aria-label="Choose a mode">
+      <div class="sm-pick-head"><b>Choose a mode</b><button type="button" class="sm-pick-x" aria-label="Close">\u2715</button></div>
+      <div class="sm-pick-grid">${STATS_MODE_ORDER().map(id=>`<button type="button" class="sm-pick-btn${id===statsMode?' active':''}${id==='all'?' all':''}" data-pick-mode="${id}" aria-pressed="${id===statsMode}">${id==='all'?'':`<img src="${statsModeIcon(id)}" alt="" draggable="false">`}<span>${escapeHtml(statsModeName(id))}</span></button>`).join('')}</div>
+    </div>`;
+    const close=()=>{ov.remove();document.querySelector('#career-content [data-stats-pick]')?.focus({preventScroll:true});};
+    ov.addEventListener('click',e=>{
+      const pick=e.target.closest('[data-pick-mode]');
+      if(pick){ov.remove();setStatsMode(pick.dataset.pickMode,'[data-stats-pick]');playSound("tap");return;}
+      if(e.target.closest('.sm-pick-x')||e.target===ov)close();
+    });
+    ov.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+    document.body.appendChild(ov);
+    (ov.querySelector('.sm-pick-btn.active')||ov.querySelector('.sm-pick-btn'))?.focus({preventScroll:true});
+    ov.querySelector('.sm-pick-btn.active')?.scrollIntoView({block:'nearest'});
+  }
   // Per-award art lives in icons/ach/<id>.png; the trophy stays until a file exists.
   document.getElementById("achievements-content").addEventListener("load", (e) => {
     if (e.target.classList && e.target.classList.contains("ach-icon")) e.target.parentNode.classList.add("has-img");
@@ -21603,8 +21654,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (document.activeElement !== settingAutoAdvanceSecondsInput) settingAutoAdvanceSecondsInput.value = s.autoAdvanceSeconds || 5;
     settingAutoAdvanceSecondsInput.disabled = !s.autoAdvanceEnabled;
     document.querySelectorAll("#settings-panel .stepper-btn").forEach((btn) => {
-      btn.disabled = btn.dataset.for === "setting-auto-advance-seconds" && !s.autoAdvanceEnabled;
+      btn.disabled = (btn.dataset.for === "setting-auto-advance-seconds" && !s.autoAdvanceEnabled) || (btn.dataset.for === "setting-rounds" && roundsLockedFree);
     });
+    const roundsNote = settingRoundsInput.closest(".setup-row")?.querySelector(".lobby-opt-tx small");
+    if (roundsNote) roundsNote.textContent = roundsLockedFree ? "Free game: always 5 rounds" : "Questions in the game";
   }
 
   // Steppers are the only way to change these (readonly in the markup already
@@ -21762,6 +21815,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const preset = myProfile.presets && myProfile.presets[btn.dataset.slot];
     if (!preset) return;
     currentSettings = { ...DEFAULT_SETTINGS(), ...preset.settings };
+    if (roundsLockedFree) currentSettings.totalRounds = 5; // a free game stays at 5 rounds whatever the preset says
     hostTransferModeChoice = preset.settings.hostTransferMode || "reassign";
     hostModeControlsEl.querySelectorAll(".hostmode-btn").forEach((b) => {
       b.classList.toggle("selected", b.dataset.mode === hostTransferModeChoice);
@@ -21998,6 +22052,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     currentSettings = DEFAULT_SETTINGS();
     if (createMode === "solo") currentSettings.autoAdvanceEnabled = true; // solo has no host to tap Next
     if (pendingFreeGame) currentSettings.totalRounds = 5; // today's free game: fixed 5 rounds
+    roundsLockedFree = pendingFreeGame && (createMode === "classic" || createMode === "teamvteam");
     hostTransferModeChoice = "reassign";
     hostModeControlsEl.querySelectorAll(".hostmode-btn").forEach((b) => {
       b.classList.toggle("selected", b.dataset.mode === "reassign");

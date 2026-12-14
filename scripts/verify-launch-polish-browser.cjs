@@ -75,9 +75,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,screenshot})=>{
  let ready=false;for(let i=0;i<300;i++){if(await evaluate('!!window.__launch&&!!window.__polish.profile()?.stats?.gamesPlayed')){ready=true;break}await wait(20)}assert(ready,'app bootstrap');
  await evaluate('window.__launch.stats()');await wait(300);
- const stats=await evaluate(`[...document.querySelectorAll('.stats-views button,.stats-views select')].map(b=>({height:b.getBoundingClientRect().height,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right}))`);
- assert.equal(stats.length,2);assert(stats.every(b=>b.height>=44&&b.left>=0&&b.right<=width),'Both Stats controls fit');
- assert(await evaluate(`document.querySelector('#stats-mode-picker').options.length>=12&&document.querySelector('[data-stats-view="all"]').getAttribute('aria-pressed')==='true'`));
+ const stats=await evaluate(`[...document.querySelectorAll('.stats-mode-bar > button')].map(b=>({height:b.getBoundingClientRect().height,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right}))`);
+ assert.equal(stats.length,3);assert(stats.every(b=>b.height>=44&&b.left>=0&&b.right<=width),'Arrows and the mode name fit');
+ assert(await evaluate(`document.querySelector('.stats-mode-bar .sm-name').textContent==='All modes'`));
  await evaluate("document.getElementById('ach-toast')?.remove()");await screenshot('stats-'+width+'.png');
  await evaluate('window.__launch.objects()');await wait(100);
  const collection=await evaluate(`({mysteries:document.querySelectorAll('.items-row.locked[aria-label="Undiscovered object"]').length,old:[...document.querySelectorAll('#items-content .items-row.locked .items-name')].some(n=>n.textContent.trim()==='????'),overflow:document.documentElement.scrollWidth>innerWidth})`);
