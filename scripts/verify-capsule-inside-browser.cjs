@@ -19,6 +19,8 @@ runFixture({html,height:740,widths:[320,360,390,430],out:'output/capsule-inside'
  a.rows.forEach(r=>{assert(r.b<=a.card.b+1&&r.r<=a.card.r+1,'rows stay inside the card');assert(r.bar>=6,'each row has its bar');assert.match(r.left,/\d+ left|All collected/)});
  assert(a.wrap.r<=a.card.l+1,'the machine never runs under the card');
  assert(a.card.r<=a.vw&&a.hide.r<=a.vw+1,'the card and its tab stay on screen');
+ const sh=await evaluate("(()=>{const b=document.getElementById('gacha-pull-btn');b.classList.add('has-free');const r=b.getBoundingClientRect(),q=b.querySelector('.gacha-pull-shine').getBoundingClientRect(),cs=getComputedStyle(b),bw=parseFloat(cs.borderLeftWidth);return {l:q.left-(r.left+bw),r:(r.right-bw)-q.right,t:q.top-(r.top+bw),b:(r.bottom-bw)-q.bottom,w:q.width}})()");
+ assert(Math.max(Math.abs(sh.l),Math.abs(sh.r),Math.abs(sh.t),Math.abs(sh.b))<1&&sh.w>100,'the free pull shine covers the whole inside of the button '+JSON.stringify(sh));
  assert(a.pull.b<=a.vh&&(!a.pity||a.pity.b<=a.vh),'the pull button and meter stay on screen ('+a.pull.b+' / '+a.vh+')');
  await screenshot('open-'+width+'.png');
  await evaluate("document.getElementById('gi-hide').click()");await new Promise(r=>setTimeout(r,150));

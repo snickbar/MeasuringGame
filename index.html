@@ -833,22 +833,24 @@ if (location.protocol === "file:") {
     animation: gachaFreeGlow 1.4s ease-in-out infinite;
   }
   @keyframes gachaFreeGlow { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-  /* The text fills the button's inside edge to edge with the same rounded corners, so the shine is clipped to the button's shape. */
   #gacha-pull-btn.has-free #gacha-pull-btn-text {
-    position: relative; margin: 0 -6px; padding: 0 6px; border-radius: 12px;
+    position: relative;
     text-shadow: -1.5px -1.5px 0 #8a4b05, 1.5px -1.5px 0 #8a4b05, -1.5px 1.5px 0 #8a4b05, 1.5px 1.5px 0 #8a4b05,
                  0 -1.5px 0 #8a4b05, 0 1.5px 0 #8a4b05, -1.5px 0 0 #8a4b05, 1.5px 0 0 #8a4b05, 0 3px 0 #8a4b05;
   }
-  #gacha-pull-btn.has-free #gacha-pull-btn-text::after {
+  /* The shine has its own layer pinned to the button's inside edge with the same rounded corners
+     (the text box is resized by text fitting, so it can stop short of the edges). */
+  .gacha-pull-shine { display: none; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; pointer-events: none; }
+  #gacha-pull-btn.has-free .gacha-pull-shine { display: block; }
+  #gacha-pull-btn.has-free .gacha-pull-shine::after {
     content: ""; position: absolute; top: -10px; bottom: -10px; left: -40%; width: 34%; pointer-events: none;
     background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7) 50%, rgba(255,255,255,0));
-    transform: translateX(0) skewX(-18deg); animation: gachaFreeShine 2.8s linear infinite;
+    transform: translateX(0) skewX(-18deg); animation: gachaFreeShine 2.2s ease-in infinite;
   }
-  /* It waits, then crosses at an even speed and leaves fully past the right end (the old ease slowed it to a crawl near the right edge). */
-  @keyframes gachaFreeShine { 0%, 50% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(460%) skewX(-18deg); } }
+  @keyframes gachaFreeShine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(460%) skewX(-18deg); } }
   @media (prefers-reduced-motion: reduce) {
     #gacha-pull-btn.has-free::before { animation: none; opacity: .8; }
-    #gacha-pull-btn.has-free #gacha-pull-btn-text::after { display: none; }
+    #gacha-pull-btn.has-free .gacha-pull-shine { display: none; }
   }
   #gacha-pull-btn.shake { animation: gachaPullShake .4s ease-in-out; }
   #gacha-pull-btn:active { filter: brightness(.9); }
@@ -5288,7 +5290,7 @@ if (location.protocol === "file:") {
     <div id="gacha-panel">
       <img class="gacha-panel-coin tl" src="icons/gacha-star-coin.webp" alt="">
       <img class="gacha-panel-coin tr" src="icons/gacha-star-coin.webp" alt="">
-      <button id="gacha-pull-btn" type="button"><span id="gacha-pull-btn-text" class="fit-text"></span></button>
+      <button id="gacha-pull-btn" type="button"><span class="gacha-pull-shine" aria-hidden="true"></span><span id="gacha-pull-btn-text" class="fit-text"></span></button>
       <div id="gacha-cost">
         <div id="gacha-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Coins toward the next pull"><i id="gacha-meter-fill"></i><span id="gacha-meter-text"><img src="icons/coin-v2.webp" alt=""><span id="gacha-cost-text"></span></span></div>
         <div id="gacha-pity"></div>
