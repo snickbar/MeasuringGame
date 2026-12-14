@@ -2,8 +2,10 @@ import {loadParts} from './rig.mjs';
 
 export {loadParts};
 export const SIZE = [240, 255];
-const rest = {l:[33,106,130], r:[-28,-54,-72], face:0, head:0, lean:0, antenna:0, look:0, drop:0};
-const pose = p => ({...rest,...p});
+// Open the upper arms just enough to clear the shell, then let the forearms
+// and curled gloves follow the same line. Hold the palms for readable gestures.
+const rest = {l:[29,17,19], r:[-26,-14,-16], grip:'relaxed', face:0, head:0, lean:0, antenna:0, look:0, drop:0};
+const pose = p => ({...rest,grip:'palm',...p});
 const angle = (a,b,t) => a + (((b-a+540)%360)-180)*t;
 const mix = (a,b,t) => ({
   l:a.l.map((v,i)=>angle(v,b.l[i],t)), r:a.r.map((v,i)=>angle(v,b.r[i],t)),
@@ -11,8 +13,8 @@ const mix = (a,b,t) => ({
   ...Object.fromEntries(['head','lean','antenna','look','drop'].map(k=>[k,a[k]+(b[k]-a[k])*t])),
 });
 
-const curious = pose({head:-9, lean:-3, look:-6, antenna:9});
-const glanceDown = pose({head:6, look:4, antenna:-4});
+const curious = {...rest,head:-9,lean:-3,look:-6,antenna:9};
+const glanceDown = {...rest,head:6,look:4,antenna:-4};
 const proud = pose({head:-5, lean:3, antenna:3, face:2, l:[49,146,157], r:[-43,-127,-146],grip:'fist'});
 const cheer = pose({head:5, lean:-3, antenna:-8, face:7, l:[110,160,175], r:[-97,-175,-150]});
 const almost = pose({head:-8, lean:-2, antenna:7, face:'almost', l:[73,251,91], r:[-75,-252,-86]});
@@ -36,11 +38,12 @@ const dance = [
 ];
 
 export const poses = Array.from({length:100},()=>rest);
-poses[1] = pose({face:1});
+poses[1] = {...rest,face:1};
 poses[2] = curious;
 poses[3] = glanceDown;
-poses[4] = mix(rest,thinking,.35);
-poses[5] = mix(rest,thinking,.63);
+const idleCheck = {...glanceDown,r:[-39,-63,-58]};
+poses[4] = mix(rest,idleCheck,.46);
+poses[5] = idleCheck;
 poses[6] = mix(rest,curious,.5);
 for (const [index,target] of [[7,cheer],[12,almost],[17,thinking],[22,deflated],[27,embarrassed]]) {
   poses[index] = target;
@@ -178,7 +181,9 @@ export function render(ctx,p,parts) {
       ctx.fillStyle=hinge;ctx.fill();ctx.lineWidth=2.1;ctx.strokeStyle='#35201c';ctx.stroke();
       ctx.save();ctx.translate(wx,wy);ctx.rotate(radians(q.a[2]));
       if(q.flip)ctx.scale(-1,1);
-      draw(p.grip??'palm',-13,-4,26,p.grip==='fist'?24:29);ctx.restore();
+      if(p.grip==='relaxed')draw('fist',-11.5,-4,23,23);
+      else draw(p.grip??'palm',-13,-4,26,p.grip==='fist'?24:29);
+      ctx.restore();
     }
   });
   ctx.restore();
