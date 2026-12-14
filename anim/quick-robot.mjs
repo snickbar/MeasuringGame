@@ -1,6 +1,6 @@
 // The robot comments on each revealed paper. Finish each action, then make a
 // brief transition from its held pose if a newer reaction is queued.
-import {ROBOT_REACTIONS as REACTIONS, ROBOT_TARGETS, ROBOT_DANCE_HOLD, ROBOT_MISS_HOLD, ROBOT_SMALL_SHRUG, ROBOT_THINK_HOLD, robotAction, robotOutcome} from './robot-action-timing.mjs';
+import {ROBOT_REACTIONS as REACTIONS, ROBOT_TARGETS, ROBOT_DANCE_HOLD, ROBOT_MISS_HOLD, ROBOT_THOUGHTFUL_HOLD, robotAction, robotOutcome} from './robot-action-timing.mjs';
 import {installRobotArt,playRobotFrames,preloadQuickRobot,robotFrame} from './quick-robot-art.mjs';
 // Look toward the answer, check the card, then relax. [frame, hold in ms].
 export const IDLE_STORY = [
@@ -10,7 +10,7 @@ export const IDLE_STORY = [
 ];
 const OUTCOME_HOLDS={
   'win-cheer':ROBOT_DANCE_HOLD,'win-dance':ROBOT_DANCE_HOLD,
-  'soso-shrug':ROBOT_SMALL_SHRUG,'soso-scratch':ROBOT_THINK_HOLD,
+  'soso-shrug':ROBOT_THOUGHTFUL_HOLD,'soso-scratch':ROBOT_THOUGHTFUL_HOLD,
   'lose-slump':ROBOT_MISS_HOLD,'lose-sheepish':ROBOT_MISS_HOLD,
 };
 export const robotStillFrame = id => ROBOT_TARGETS[id] || 0;

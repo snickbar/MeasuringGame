@@ -17,14 +17,15 @@ const curious = {...rest,head:-9,lean:-3,look:-6,antenna:9};
 const glanceDown = {...rest,head:6,look:4,antenna:-4};
 const proud = pose({head:-5, lean:3, antenna:3, face:2, l:[49,146,157], r:[-43,-127,-146],grip:'fist'});
 const cheer = pose({head:5, lean:-3, antenna:-8, face:7, l:[110,160,175], r:[-97,-175,-150]});
-const almost = pose({head:-8, lean:-2, antenna:7, face:'almost', l:[73,251,91], r:[-75,-252,-86]});
-const thinking = pose({head:8, lean:3, look:-3, face:'calculating', l:[36,122,122],r:[-39,-229,-180],grip:'fist'});
-const deflated = pose({head:10, lean:4, antenna:-10, drop:3, face:5, l:[23,128,129], r:[-35,-132,-137]});
-const embarrassed = pose({head:-6, antenna:12, lean:-2, face:6, l:[49,132,155],r:[-65,-122,-100]});
-const spread = {...almost,head:10,lean:3,antenna:-10,l:[78,284,88],r:[-82,-282,-88]};
-const measure = {...almost,head:-5,lean:-1,l:[69,205,91],r:[-70,-200,-86]};
-const compute = {...thinking,head:-5,antenna:-7,l:[38,238,173],r:[-42,-235,-174]};
-const found = {...thinking,head:2,antenna:11,face:2,l:[41,117,115],r:[-65,-161,-164]};
+const almost = pose({head:-8,lean:-2,antenna:7,face:'almost',l:[37,92,113],r:[-45,-105,-117]});
+const thinking = pose({head:8,lean:3,look:-3,face:'calculating',l:[29,19,19],r:[-38,-221,-180],grip:'fist'});
+const deflated = {...rest,head:8,lean:3,antenna:-8,drop:2,face:5};
+const embarrassed = {...deflated,head:-4,antenna:8,lean:-2,l:[37,69,68]};
+const spread = {...almost,head:5,lean:2,antenna:-7,l:[47,115,123],r:[-52,-112,-119]};
+const measure = {...almost,head:-5,lean:-1,l:[36,73,90],r:[-41,-81,-94]};
+const compute = {...thinking,head:-5,antenna:-7,r:[-35,-220,-176]};
+const found = {...thinking,head:2,antenna:11,face:'almost',r:[-49,-121,-144]};
+const thoughtfulRest = {...rest,head:-3,look:-3,face:'almost'};
 
 // Flat wrist locks read from across the card. The head leads the shoulder,
 // then the segmented arms catch up, followed by the antenna.
@@ -80,21 +81,21 @@ poses[80]=mix(almost,spread,.54);
 poses[81]=spread;
 poses[82]=mix(spread,measure,.46);
 poses[83]=measure;
-poses[84]={...measure,face:'proudBlink',head:3,antenna:13};
-poses[85]=mix(measure,almost,.48);
+poses[84]={...thoughtfulRest,face:'proudBlink',antenna:4};
+poses[85]=mix(measure,thoughtfulRest,.55);
 poses[86]=mix(thinking,compute,.44);
 poses[87]=compute;
 poses[88]={...compute,face:'thinkingDot',head:-7,antenna:8};
 poses[89]={...compute,face:'thinkingTwo',head:1,antenna:-5};
 poses[90]=mix(compute,found,.52);
 poses[91]=found;
-poses[92]={...found,head:-4,face:'proudBlink',antenna:-10};
-poses[93]=mix(found,thinking,.44);
+poses[92]=mix(found,thoughtfulRest,.58);
+poses[93]=thoughtfulRest;
 poses[94]=mix(deflated,embarrassed,.52);
 poses[95]=mix(proud,cheer,.55);
-poses[96]={...measure,head:3,lean:-2,antenna:-7};
-poses[97]={...embarrassed,face:'proudBlink',head:6};
-poses[98]=mix(embarrassed,cheer,.45);
+poses[96]={...thoughtfulRest,head:4,lean:-2,antenna:-7};
+poses[97]={...embarrassed,face:'sadBlink',head:1};
+poses[98]=mix(deflated,embarrassed,.48);
 poses[99]=mix(cheer,proud,.45);
 
 const radians = deg => deg*Math.PI/180;
@@ -133,7 +134,7 @@ function face(ctx,parts,p) {
   } else if (p.face==='almost') {
     ctx.moveTo(-20,-5);ctx.lineTo(-10,-7);
     ctx.moveTo(10,-7);ctx.quadraticCurveTo(15,-12,21,-7);
-    ctx.moveTo(-11,7);ctx.quadraticCurveTo(1,14,12,6);
+    ctx.moveTo(-10,9);ctx.quadraticCurveTo(1,12,12,6);
   } else if (p.face==='calculating'||p.face.startsWith('thinking')) {
     const count=p.face==='thinkingDot'?1:p.face==='thinkingTwo'?2:3;
     for(let i=0;i<count;i++){ctx.moveTo(-12+12*i,1);ctx.lineTo(-12+12*i,2);}

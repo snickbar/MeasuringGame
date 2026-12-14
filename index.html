@@ -25925,8 +25925,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const mine = quick ? order.findIndex((e) => e.playerId === currentPlayerId) : -1;
     if (mine < 0) { quickRobot.hide(); return; }
     const key = `${roomState.gameId}:${roomState.round}`;
-    quickRobot.stand(key); // he slides in and waits on your card while the papers are revealed...
-    quickRobot.sync(key, order, revealIndex, currentPlayerId); // earlier papers get a reaction by place; the last beat is for the local player's result
+    quickRobot.stand(key); // wait for the last paper, then react to the local player's result
+    if (revealIndex >= order.length) quickRobot.finish(key, order, currentPlayerId);
   }
 
   // Classic Party: the ant stands on the TOP score card (not yours) and reacts to every paper as it is revealed.
