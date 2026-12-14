@@ -98,7 +98,8 @@
     "test:entry-sound": "node scripts/verify-entry-sound.mjs",
     "test:levelup-gate": "node scripts/verify-levelup-gate.cjs",
     "test:reel-sound": "node scripts/verify-reel-sound.cjs",
-    "test:capsules": "node scripts/verify-capsule-recovery.cjs && node scripts/verify-capsule-inside-browser.cjs && node scripts/verify-capsule-recovery-browser.cjs"
+    "test:capsules": "node scripts/verify-capsule-recovery.cjs && node scripts/verify-capsule-inside-browser.cjs && node scripts/verify-capsule-recovery-browser.cjs",
+    "test:object-zoom": "node scripts/verify-object-zoom-browser.cjs"
   },
   "repository": {
     "type": "git",

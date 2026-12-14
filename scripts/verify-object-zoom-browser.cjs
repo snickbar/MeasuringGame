@@ -1,0 +1,34 @@
+// Objects page popup: tapping the object's picture (or the Measuring picture) shows it filling most of the screen; Back returns to the popup.
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const {runFixture}=require('./browser-fixture.cjs');
+const source=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n'),fixture=fs.readFileSync('scripts/verify-game-polish-browser.cjs','utf8'),context={};
+vm.runInNewContext(fixture.slice(fixture.indexOf('const dbStub='),fixture.indexOf('let checks='))+';globalThis.parts={dbStub,authStub};',context);
+const api=`window.__zoomTest={ready:()=>!!myProfile.stats?.gamesPlayed,open:id=>{modeTutorialUI.close();openItemPopup(id)}};`;
+const html=source.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs').replace('\n</script>\n</body>',api+'\n</script>\n</body>');
+const state=`(()=>{const v=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width&&r.height?{t:r.top,b:r.bottom,l:r.left,r:r.right,w:r.width,h:r.height}:null};
+ return {card:v('#item-popup .object-details-card'),zoom:v('.od-zoom'),img:v('.od-zoom-art img'),back:v('.od-back'),pic:v('.od-pic'),popups:document.querySelectorAll('#item-popup').length,vw:innerWidth,vh:innerHeight,focus:document.activeElement?.className||''}})()`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+runFixture({html,height:740,widths:[320,390,430],out:'output/object-zoom',modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':context.parts.dbStub,'/__fake/auth.mjs':context.parts.authStub},check:async({width,evaluate,screenshot})=>{
+ for(let i=0;i<400&&!await evaluate('window.__zoomTest?.ready()');i++)await wait(20);
+ await wait(250);await evaluate("document.querySelectorAll('.ach-toast,.toast,#install-banner,.mt-ov,.menu-tour').forEach(e=>e.remove());__zoomTest.open('banana')");await wait(200);
+ let s=await evaluate(state);assert(s.card&&s.pic&&!s.zoom,'popup open with a tappable picture');
+ await screenshot('popup-'+width+'.png');
+ await evaluate("document.querySelector('.od-pic').click()");await wait(300);
+ s=await evaluate(state);assert(!s.card&&s.zoom&&s.back,'the picture view replaces the popup');
+ assert(s.zoom.h>=s.vh*.85&&s.zoom.w>=Math.min(s.vw-36,560)-2,'the picture view fills most of the screen');
+ assert(s.img.h>=s.vh*.6,'the picture itself is big ('+Math.round(s.img.h)+' of '+s.vh+')');
+ assert(s.zoom.r<=s.vw&&s.zoom.b<=s.vh,'nothing runs off screen');
+ await screenshot('zoom-'+width+'.png');
+ await evaluate("document.querySelector('.od-back').click()");await wait(100);
+ s=await evaluate(state);assert(s.card&&!s.zoom&&s.popups===1,'Back returns to the same popup');
+ await evaluate("document.querySelector('[data-od-tab=measure]').click()");await wait(150);
+ await evaluate("document.querySelector('.od-measure-art').click()");await wait(150);
+ s=await evaluate(state);assert(s.zoom&&!s.card,'the Measuring picture opens it too');
+ await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");await wait(100);
+ s=await evaluate(state);assert(s.card&&!s.zoom&&s.popups===1,'Escape goes back instead of closing');
+ await evaluate("document.querySelector('.od-pic').click()");await wait(100);
+ await evaluate("document.querySelector('.od-zoom-top h2').click()");await wait(100);
+ s=await evaluate(state);assert(s.card&&!s.zoom,'a tap outside the picture also goes back');
+ await evaluate("document.querySelector('.od-x').click()");await wait(100);
+ assert.equal((await evaluate(state)).popups,0,'the X still closes the popup');
+ console.log({pass:true,width});
+}}).catch(e=>{console.error(e);process.exitCode=1});
