@@ -1,12 +1,13 @@
-import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DRAWN_FIRST,ROBOT_DRAWN_COUNT,ROBOT_REACTION_FIRST,ROBOT_REACTION_COUNT,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,ROBOT_PODIUM_INTRO,robotAction} from './robot-action-timing.mjs';
+import {ROBOT_COLUMNS,ROBOT_ROWS,ROBOT_DRAWN_FIRST,ROBOT_DRAWN_COUNT,ROBOT_REACTION_FIRST,ROBOT_REACTION_COUNT,ROBOT_IDLE_FIRST,ROBOT_IDLE_COUNT,ROBOT_WAIT,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,ROBOT_PODIUM_INTRO,robotAction} from './robot-action-timing.mjs';
 
 export const ROBOT_ART = new URL('./mode-mascots/quick-robot-expressions.webp',import.meta.url).href;
 export const ROBOT_DRAWN_ART = new URL('./mode-mascots/quick-robot-drawn-dance.webp',import.meta.url).href;
 const ROBOT_REACTION_ART = new URL('./mode-mascots/quick-robot-drawn-reactions.webp',import.meta.url).href;
+const ROBOT_IDLE_ART = new URL('./mode-mascots/quick-robot-drawn-idles.webp',import.meta.url).href;
 let ready;
 export function preloadQuickRobot() {
   return ready ||= (async()=>{
-    await Promise.all([ROBOT_ART,ROBOT_DRAWN_ART,ROBOT_REACTION_ART].map(src=>{
+    await Promise.all([ROBOT_ART,ROBOT_DRAWN_ART,ROBOT_REACTION_ART,ROBOT_IDLE_ART].map(src=>{
       const art=new Image();art.src=src;return art.decode();
     }));
   })().catch(()=>{ready=null;});
@@ -15,18 +16,19 @@ export function preloadQuickRobot() {
 export function robotFrame(el,frame) {
   const drawn=frame>=ROBOT_DRAWN_FIRST;
   const reaction=frame>=ROBOT_REACTION_FIRST;
-  const columns=reaction?ROBOT_REACTION_COUNT:drawn?ROBOT_DRAWN_COUNT:ROBOT_COLUMNS;
-  const cell=frame-(reaction?ROBOT_REACTION_FIRST:drawn?ROBOT_DRAWN_FIRST:0);
+  const idle=frame>=ROBOT_IDLE_FIRST;
+  const columns=idle?ROBOT_IDLE_COUNT:reaction?ROBOT_REACTION_COUNT:drawn?ROBOT_DRAWN_COUNT:ROBOT_COLUMNS;
+  const cell=frame-(idle?ROBOT_IDLE_FIRST:reaction?ROBOT_REACTION_FIRST:drawn?ROBOT_DRAWN_FIRST:0);
   const x=(cell%columns)/(columns-1)*100;
   const y=drawn?0:Math.floor(cell/columns)/(ROBOT_ROWS-1)*100;
-  el.style.backgroundImage=`url("${reaction?ROBOT_REACTION_ART:drawn?ROBOT_DRAWN_ART:ROBOT_ART}")`;
+  el.style.backgroundImage=`url("${idle?ROBOT_IDLE_ART:reaction?ROBOT_REACTION_ART:drawn?ROBOT_DRAWN_ART:ROBOT_ART}")`;
   el.style.backgroundSize=`${columns*100}% ${drawn?100:ROBOT_ROWS*100}%`;
   el.style.backgroundPosition=`${x}% ${y}%`;
   el.dataset.pose=String(frame);
 }
 
 export function installRobotArt(el) {
-  robotFrame(el,0);
+  robotFrame(el,ROBOT_WAIT);
 }
 
 // Schedule against elapsed time. The last frame continues to own the screen
@@ -79,18 +81,14 @@ export function animatePodiumRobot(root,delay,reduceMotion,win,active,close=fals
     animation.id='robot-podium-hop';
     return animation;
   }
-  let jump=hop(28,delay),stop;
+  const jump=hop(28,delay);
+  let stop;
   const stopWhenStill=()=>{
     if(!stopped()) return false;
     if(el.isConnected){jump.cancel();robotFrame(el,rest);}
     return true;
   };
-  const cheer=()=>{
-    if(stopWhenStill())return;
-    jump=hop(16);
-    stop=playRobotFrames({el,steps:ROBOT_PODIUM_INTRO,stopped:stopWhenStill,onEnd:hold});
-  };
-  const hold=()=>{stop=playRobotFrames({el,steps:ROBOT_DANCE_HOLD,stopped:stopWhenStill,onEnd:cheer});};
+  const hold=()=>{stop=playRobotFrames({el,steps:ROBOT_DANCE_HOLD,stopped:stopWhenStill,onEnd:hold});};
   stop=playRobotFrames({el,steps:ROBOT_PODIUM_INTRO,delay,stopped:stopWhenStill,onEnd:hold});
   return ()=>{jump.cancel();stop?.();robotFrame(el,rest);};
 }

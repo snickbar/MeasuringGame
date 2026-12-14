@@ -134,7 +134,7 @@ window.__layoutRobot=async acc=>{quickRobot.hide();const key='test:'+Math.random
  const out=robotSnap(),seen=new Set();for(let i=0;i<5;i++){seen.add(robotSnap().pos);await robotWait(FRAME_PROBE_MS);}
  await robotWait(1000); // The winner's dance settles into a small held celebration.
  const held=Number(document.querySelector('.qr-sprite').dataset.pose);
- return {...out,idle,positionsSeen:seen.size,settled:acc>=60?[103,104].includes(held):acc<40?[110,111,112].includes(held):[106,107,108].includes(held)};};
+ return {...out,idle,positionsSeen:seen.size,settled:acc>=60?[103,104,123,124,125,126].includes(held):acc<40?[110,111,112].includes(held):[106,107,108].includes(held)};};
 // With many players the score column scrolls: he must keep standing on his card (not vanish) while it scrolls up under the board.
 window.__layoutRobotScroll=async()=>{quickRobot.hide();quickRobot.stand('scroll:'+Math.random());await robotWait(500);
  const col=scoreColEl;if(col.scrollHeight<=col.clientHeight+20)return {scrollable:false};

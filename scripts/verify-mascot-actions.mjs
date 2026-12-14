@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
 import {antFlagWave,antIdleBeat,ANT_FLUTTER,ANT_VICTORY_FLUTTER} from '../anim/ant-flag-idle.mjs';
-import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
+import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_WAIT,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotLocalOutcome,robotStillFrame} from '../anim/quick-robot.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 
@@ -56,7 +56,7 @@ const pig=[0,300,450,600,800,1000,3000,9000].map(t=>familiarActionFrame('pig',MA
 assert(pig.every((f,i)=>i===0||f>=pig[i-1]),'Chip toss only progresses forwards');
 assert.equal(pig.at(-1),25,'Released chips stay gone');
 for(const [tier,choices]of Object.entries(ROBOT_REACTIONS))for(const [id,n]of choices){
- const steps=robotAction(id);assert.equal(n,ROBOT_FRAME_COUNT);assert.equal(steps[0][0],0);
+ const steps=robotAction(id);assert.equal(n,ROBOT_FRAME_COUNT);assert.equal(steps[0][0],id==='win-cheer'?0:ROBOT_WAIT);
  assert(steps.reduce((n,[,ms])=>n+ms,0)>1000,'Reaction has time to read and settle');
  assert(steps.some(([f])=>f===robotStillFrame(id)));
  assert.notEqual(pickRobotReaction(tier,id,()=>0)[0],id,'Do not repeat previous reaction');
@@ -66,6 +66,8 @@ for(const [path,w,h]of [['icons/mascot-poses/ant-motion-v4.webp',8192,256],['ani
 assert(fs.statSync('anim/mode-mascots/quick-robot-expressions.webp').size<600*1024,'Registered robot art stays below 600 KB');
 assert.equal(robotAction('win-dance').at(-1)[0],ROBOT_DANCE_HOLD[0][0],'Dance lands in the live celebration');
 assert(ROBOT_DANCE_HOLD.some(([f])=>f===104),'Proud robot blinks');
+assert.deepEqual(ROBOT_DANCE_HOLD.slice(3,8).map(([f])=>f),[123,124,125,126,103],'Proud robot animates a complete fist pump and settles');
+assert.deepEqual(robotOutcome(119).map(([f])=>f),[119,118,ROBOT_WAIT],'Drawn weight shift eases back before reacting');
 assert(robotAction('lose-slump').some(([f])=>f===109),'A miss gets the drawn chin dip');
 for(const id of ['soso-shrug','soso-scratch'])assert.equal(robotAction(id).at(-1)[0],ROBOT_THOUGHTFUL_HOLD[0][0]);
 assert.deepEqual(new Set(ROBOT_THOUGHTFUL_HOLD.map(([f])=>f)),new Set([106,107,108]),'Thoughtful idle keeps the settled expression');

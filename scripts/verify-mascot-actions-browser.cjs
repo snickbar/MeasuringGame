@@ -61,7 +61,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
  return poses;
 },decode:async()=>{
  const all=[];
- for(const [src,n,w,h,cols=n]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/classic-ant-drawn-cheer.webp',5,256,256],['/anim/mode-mascots/classic-ant-drawn-reactions.webp',12,256,256],['/anim/mode-mascots/quick-robot-expressions.webp',100,144,153,10],['/anim/mode-mascots/quick-robot-drawn-dance.webp',5,240,255],['/anim/mode-mascots/quick-robot-drawn-reactions.webp',12,240,255],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
+ for(const [src,n,w,h,cols=n]of [['/icons/mascot-poses/ant-motion-v4.webp',32,256,256],['/anim/mode-mascots/classic-ant-step-one.webp',1,256,256],['/anim/mode-mascots/classic-ant-step-two.webp',1,256,256],['/anim/mode-mascots/classic-ant-drawn-cheer.webp',5,256,256],['/anim/mode-mascots/classic-ant-drawn-reactions.webp',12,256,256],['/anim/mode-mascots/quick-robot-expressions.webp',100,144,153,10],['/anim/mode-mascots/quick-robot-drawn-dance.webp',5,240,255],['/anim/mode-mascots/quick-robot-drawn-reactions.webp',12,240,255],['/anim/mode-mascots/quick-robot-drawn-idles.webp',10,240,255],['/anim/mode-mascots/quick-robot-drawn-pointing.webp',6,352,420],['/icons/mascot-poses/pig-motion-v4.webp',26,256,256]]){
   const img=new Image();img.src=src;await img.decode();if(img.naturalWidth!==w*cols||img.naturalHeight!==h*Math.ceil(n/cols))throw Error('Wrong atlas canvas');
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
   for(let i=0;i<n;i++){ctx.clearRect(0,0,w,h);ctx.drawImage(img,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;let flag=0,opaque=0,edge=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<128)continue;opaque++;if(x===0||y===0||x===w-1||y===h-1)edge++;if(p[k+2]>p[k]+20&&p[k+2]>p[k+1]*1.3&&p[k]>40)flag++;}if(opaque<1000||edge)throw Error('Empty or clipped frame '+src+':'+i);if(src.includes('ant-')&&flag<35)throw Error('Flag missing in frame '+i);all.push({src,frame:i,flag});}
@@ -72,7 +72,7 @@ window.audit={robot,reduce:v=>reduce=v,interrupt:()=>{const el=document.querySel
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',limitMs:120000,check:async({width,evaluate,screenshot})=>{
  for(let i=0;i<150&&!await evaluate('!!window.audit');i++)await wait(30);
- const frames=await evaluate('audit.decode()');assert.equal(frames.length,194,'Every active atlas cell and both ant march poses decode');
+ const frames=await evaluate('audit.decode()');assert.equal(frames.length,210,'Every active atlas cell and both ant march poses decode');
  await evaluate("audit.robot.stand('idle-check')");
  const waitingArt=await evaluate("document.querySelector('.qr-sprite').style.backgroundImage");
  const before=await evaluate("Number(document.querySelector('[data-mascot-id=ant]').dataset.pose)");
@@ -92,19 +92,19 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
  await evaluate("audit.robot.stand('queue');audit.watch();audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],1)");
  await wait(550);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],2)");
  await wait(180);await evaluate("audit.robot.sync('queue',[{accuracyPercent:10},{accuracyPercent:50},{accuracyPercent:90}],3)");
- await wait(4800);
+ await wait(5400);
  const trace=await evaluate('window.trace'),reactions=[...new Set(trace.map(t=>t.reaction).filter(t=>!t.includes('idle')))];
  assert(reactions[0].startsWith('lose-'));assert(reactions.at(-1).startsWith('win-'));
  assert.equal(reactions.at(-1),'win-dance','Winning paper always gets the robot dance');
- assert(waitingArt.includes('quick-robot-expressions.webp'));
- assert((await evaluate("document.querySelector('.qr-sprite').style.backgroundImage")).includes('quick-robot-drawn-dance.webp'));
+ assert(waitingArt.includes('quick-robot-drawn-idles.webp'));
  const dance=trace.filter(t=>t.reaction==='win-dance').map(t=>t.pose);
  for(const f of [100,101,102,103,104,115,116])assert(dance.includes(f),'Drawn dance pose '+f+' actually plays');
  assert(!reactions.some(r=>r.startsWith('soso-')),'Latest pending answer supersedes obsolete queued one');
  const first=trace.filter(t=>t.reaction===reactions[0]);assert(first.some(t=>t.pose===109),'Big miss shows the drawn chin dip');assert.equal(first.at(-1).pose,110,'First reaction settles before handing off');
  const held=await evaluate("Number(document.querySelector('.qr-sprite').dataset.pose)");
- assert([103,104].includes(held),'The dance settles into a live victory cheer');
+ assert([103,104,123,124,125,126].includes(held),'The dance settles into a live victory cheer');
  assert(dance.includes(104),'The proud pose blinks');
+ assert(dance.join(',').includes('123,124,125,126,103'),'The win hold plays the entire drawn fist pump');
  const r=await evaluate("document.querySelector('.qr-robot').getBoundingClientRect().toJSON()");assert(r.x>=0&&r.right<=width,'Robot stays in view');
  assert(r.width>=125,'Enlarged robot stays readable above the card');
  await screenshot('reactions-'+width+'.png');
@@ -115,18 +115,16 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-actions-v4',
   assert(miss.some(t=>t.reaction==='lose-slump'&&t.pose===109),'A fast summary still shows the human player’s miss');
   assert(!miss.some(t=>t.reaction==='win-dance'),'A bot win does not override the local result');
   await evaluate("audit.robot.hide();audit.robot.stand('idle-interrupt')");
-  let lifted=false;for(let i=0;i<500;i++){if(await evaluate("document.querySelector('.qr-sprite').dataset.pose==='5'")){lifted=true;break;}await wait(20);}
-  assert(lifted,'Reach the quiet idle arm lift');
+  await wait(660);
   await evaluate("audit.watch();audit.robot.react('idle-interrupt',50)");await wait(750);
   const entered=(await evaluate('window.trace')).filter(t=>!t.reaction.includes('idle'));
-  assert.equal(entered[0].pose,5,'An interrupted idle lift keeps its current drawing rather than snapping to rest');
-  assert(entered.some(t=>t.pose===4),'Arms lower through the connecting idle pose');
-  assert(entered.findIndex(t=>t.pose===4)<entered.findIndex(t=>t.pose===0),'Lower arms before returning to neutral');
+  assert([117,118,119,120,121,122].includes(entered[0].pose),'An interrupted idle keeps its current drawing');
+  assert(entered.findIndex(t=>t.pose===117)<entered.findIndex(t=>t.pose===106),'Return to the new neutral before reacting');
   const mid=await evaluate(`(async()=>{
     const seen=[];
     for(const [key,accuracy] of [['middle',50],['miss',10]]){
       audit.robot.hide();audit.robot.stand(key);audit.watch();audit.robot.react(key,accuracy);
-      await new Promise(r=>setTimeout(r,4400));seen.push(window.trace.map(t=>t.pose).filter(f=>f>=105));
+      await new Promise(r=>setTimeout(r,4400));seen.push(window.trace.map(t=>t.pose).filter(f=>f>=105&&f<117));
     }
     return seen;
   })()`);

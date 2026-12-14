@@ -1,19 +1,13 @@
 // The robot comments on each revealed paper. Finish each action, then make a
 // brief transition from its held pose if a newer reaction is queued.
-import {ROBOT_REACTIONS as REACTIONS, ROBOT_TARGETS, ROBOT_CHEER_HOLD, ROBOT_DANCE_HOLD, ROBOT_MISS_HOLD, ROBOT_THOUGHTFUL_HOLD, robotAction, robotOutcome} from './robot-action-timing.mjs';
+import {ROBOT_REACTIONS as REACTIONS, ROBOT_TARGETS, ROBOT_CHEER_HOLD, ROBOT_DANCE_HOLD, ROBOT_MISS_HOLD, ROBOT_THOUGHTFUL_HOLD, IDLE_STORY, ROBOT_WAIT, robotAction, robotOutcome} from './robot-action-timing.mjs';
 import {installRobotArt,playRobotFrames,preloadQuickRobot,robotFrame} from './quick-robot-art.mjs';
-// Look toward the answer, check the card, then relax. [frame, hold in ms].
-export const IDLE_STORY = [
-  [0,380],[6,100],[2,420],[71,115],[68,135],[2,220],[6,100],[0,440],
-  [69,90],[3,380],[70,125],[3,180],[69,90],[0,670],
-  [4,125],[5,350],[4,125],[0,600],[1,140],[0,820],
-];
 const OUTCOME_HOLDS={
   'win-cheer':ROBOT_CHEER_HOLD,'win-dance':ROBOT_DANCE_HOLD,
   'soso-shrug':ROBOT_THOUGHTFUL_HOLD,'soso-scratch':ROBOT_THOUGHTFUL_HOLD,
   'lose-slump':ROBOT_MISS_HOLD,'lose-sheepish':ROBOT_MISS_HOLD,
 };
-export const robotStillFrame = id => ROBOT_TARGETS[id] || 0;
+export const robotStillFrame = id => ROBOT_TARGETS[id] || ROBOT_WAIT;
 
 // What the robot says about YOUR guess on the round summary (Quick is a single-player game), by accuracy.
 export const ROBOT_SAYINGS = [
@@ -131,8 +125,8 @@ export function createQuickRobot({ hud, cardFor, reduceMotion = () => false }) {
     standKey = key; seen = 0;
     if (!el) build();
     el.dataset.reaction = reduceMotion()?'idle':'idle-sheet';
-    robotFrame(sprite,0);
-    if(!reduceMotion())holdPose(IDLE_STORY,key,750);
+    robotFrame(sprite,ROBOT_WAIT);
+    if(!reduceMotion())holdPose(IDLE_STORY,key);
     el.classList.remove("reacting", "on");
     held = !!hold;
     if (!held) { void el.offsetWidth; el.classList.add("on"); } // he slides in from the right once, when he first appears
