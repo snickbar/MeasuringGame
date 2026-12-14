@@ -26,7 +26,7 @@ export const MASCOT_POSES = {
   hlbird:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   hlshark:{count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   pig:{count:6,idle:[1,2],win:[0,3],soso:[1,2],lose:[5,28]}, // drawing 4 (upside-down slip) is not used
-  pigresult:{count:8,idle:[7],win:[0],soso:[7],lose:[4]},
+  pigresult:{count:10,idle:[7],win:[0],soso:[7],lose:[4]},
 };
 // Legacy banks have two drawn connecting frames per target; the registered
 // v4/v5 banks have explicit frame counts and four connecting drawings.

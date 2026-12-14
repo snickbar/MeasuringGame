@@ -7,12 +7,12 @@ const reactions = {
     hold:[[0,560],[1,105],[2,335],[3,160],[0,1550]],
   },
   lose: {
-    entry:[[4,265],[5,560],[4,180]],
-    hold:[[4,1460],[5,480],[4,920]],
+    entry:[[4,210],[8,115],[5,460],[8,115],[4,180]],
+    hold:[[4,1370],[8,110],[5,420],[8,120],[4,840]],
   },
   soso: {
-    entry:[[7,180],[6,540],[7,180]],
-    hold:[[7,1320],[6,430],[7,810]],
+    entry:[[7,165],[9,115],[6,430],[9,120],[7,180]],
+    hold:[[7,1230],[9,115],[6,375],[9,115],[7,730]],
   },
 };
 const duration = steps => steps.reduce((total,[,ms])=>total+ms,0);
@@ -25,5 +25,5 @@ export function pigRoundFrame(mood,age,still) {
 }
 
 export function pigRoundArt(frame) {
-  return {src:sheet,frame,count:4,rows:2};
+  return {src:sheet,frame,count:4,rows:3};
 }

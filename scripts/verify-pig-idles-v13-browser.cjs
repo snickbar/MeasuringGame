@@ -19,7 +19,7 @@ let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\
 runFixture({html,widths:[360,390,412],height:780,out:'output/pig-idles-v13',limitMs:150000,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,screenshot})=>{
  for(let i=0;i<250&&!await evaluate('!!window.__pigV13');i++)await wait(30);
  await evaluate("for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('install-banner').style.display='none';document.getElementById('ach-toast')?.remove();__pigV13.reduce(false)");assert(await evaluate('__pigV13.banks()'));
- for(const [mood,frames,still] of [['win',[0,1,2,3],0],['soso',[6,7],7],['lose',[4,5],4]]){
+ for(const [mood,frames,still] of [['win',[0,1,2,3],0],['soso',[6,7,9],7],['lose',[4,5,8],4]]){
   await evaluate("__pigV13.open('"+mood+"')");
   const first=await evaluate('__pigV13.snapshot()'),seen=new Set();
   assert.equal(first.mood,mood);

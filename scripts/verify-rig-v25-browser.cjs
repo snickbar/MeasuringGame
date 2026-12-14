@@ -25,7 +25,7 @@ runFixture({html,widths:[360,390,412],height:780,out:'output/rig-v25',limitMs:24
   assert.equal(current.h,start.h);
   if(i===12)await evaluate('v25.redraw()');
  }
- assert.deepEqual([...poses].sort(),[4,5],'The drawn loss persists through the player highlights and redraw');
+ assert.deepEqual([...poses].sort(),[4,5,8],'The drawn loss persists through the player highlights and redraw');
  if(width===390)await screenshot('pig-walk-result.png');
  for(const outcome of ['win','other']){await evaluate('showHighStakesFinal('+JSON.stringify(outcome)+',false)');await wait(500);assert((await evaluate('v25.info()'))?.visible,'Pig also uses fixed rig in final '+outcome);if(width===390)await screenshot('pig-final-'+outcome+'.png');}
  assert.equal(await evaluate('v25.purePig()'),70);if(width===390)await screenshot('pig-all-poses.png');await evaluate("document.getElementById('v25-pig-review').remove()");
