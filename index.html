@@ -2946,6 +2946,30 @@ if (location.protocol === "file:") {
   .lu-pull img { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(255,190,40,.8)); }
   .lu-card .dc-btn { position: relative; width: 100%; margin-top: 2px; }
   :root[data-motion="reduce"] .lu-rays, :root[data-motion="reduce"] .lu-badge, :root[data-motion="reduce"] .lu-card { animation: none; }
+  /* Avatar level-up pop-up (same card as the player level-up). */
+  .alu-card { max-width: 320px; max-height: calc(100dvh - 40px); }
+  .alu-pic { position: relative; width: 118px; height: 118px; margin: 4px 0 2px; padding: 0; border: 0; background: none; animation: lu-pop 520ms cubic-bezier(.34,1.8,.64,1) both .1s; }
+  .alu-pic .avatar-icon { width: 118px; height: 118px; max-width: none; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #f0cf7a; }
+  .alu-pic:active, .alu-row:active { filter: brightness(.92); }
+  .alu-lv { position: absolute; right: -8px; bottom: -4px; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #ffe27a, #f2a81d 62%, #c9760a); border: 3px solid #fff3c4; box-shadow: 0 0 0 3px #c9760a, 0 4px 8px rgba(120,60,0,.4);
+    font: 700 24px 'Fredoka', sans-serif; color: #fff; -webkit-text-stroke: 2px #7a3f08; paint-order: stroke fill; line-height: 1; }
+  .alu-name { position: relative; font: 700 20px 'Fredoka', sans-serif; color: #402619; margin-top: 2px; }
+  .alu-sub { position: relative; font: 700 15px 'Fredoka', sans-serif; color: #8a4b0f; }
+  .alu-new { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 2px; }
+  .alu-chip { display: flex; align-items: center; gap: 8px; text-align: left; background: #fff1c9; border: 2px solid #f0cf7a; border-radius: 14px; padding: 6px 10px; font: 600 13px/1.25 'Fredoka', sans-serif; color: #5b3a26; }
+  .alu-chip b { display: block; font-size: 15px; color: #402619; }
+  .alu-chip i { font-style: normal; font-size: 20px; }
+  .alu-list { position: relative; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px; box-sizing: border-box; }
+  .alu-row { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 2px solid #f0dcae; border-radius: 16px; padding: 6px 8px 6px 6px; font-family: 'Fredoka', sans-serif; }
+  .alu-th { position: relative; flex: none; width: 52px; height: 52px; }
+  .alu-th .avatar-icon { width: 52px; height: 52px; max-width: none; border-radius: 50%; background: #fff3d6; box-shadow: 0 0 0 2px #f0cf7a; }
+  .alu-th .alu-lv { width: 26px; height: 26px; right: -6px; bottom: -4px; font-size: 14px; border-width: 2px; box-shadow: 0 0 0 2px #c9760a; -webkit-text-stroke: 1.5px #7a3f08; }
+  .alu-row .rt { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; line-height: 1.15; color: #402619; }
+  .alu-row .rt small { display: block; font-size: 13px; color: #8a4b0f; }
+  .alu-row .rt span { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; background: #fff1c9; border: 1.5px solid #f0cf7a; font-size: 12px; color: #5b3a26; }
+  .alu-go { flex: none; font-size: 22px; font-weight: 700; color: #c9a26d; }
+  :root[data-motion="reduce"] .alu-pic { animation: none; }
   /* Lobby room options: one panel, a row per option with a switch on the right. */
   .lobby-opts { display: flex; flex-direction: column; margin: 0 0 10px; background: var(--cozy-paper, #fffaf0); border: 2px solid var(--cozy-edge, #d9c3a3); border-radius: 18px; overflow: hidden; }
   .lobby-opts:not(:has(.lobby-opt:not([hidden]))) { display: none; }
@@ -7066,8 +7090,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         Object.values(room.players || {}).forEach((p) => { if (p && p.isBot && p.avatar) { mine[p.avatar] = (Number(mine[p.avatar]) || 0) + rounds; updates[`botRounds/${p.avatar}`] = mine[p.avatar]; } });
         myProfile = { ...myProfile, botRounds: mine };
       }
-      const ap = { ...(myProfile.avatarPoints || {}) }, gained = avatarPointAwards(room, currentPlayerId);
-      Object.entries(gained).forEach(([id, n]) => { ap[id] = (Number(ap[id]) || 0) + n; updates[`avatarPoints/${id}`] = ap[id]; });
+      const ap = { ...(myProfile.avatarPoints || {}) }, gained = avatarPointAwards(room, currentPlayerId), leveled = [];
+      Object.entries(gained).forEach(([id, n]) => {
+        const before = Number(ap[id]) || 0;
+        ap[id] = before + n; updates[`avatarPoints/${id}`] = ap[id];
+        const from = avatarLevelFor(before), to = avatarLevelFor(ap[id]);
+        if (to > from && isAvatarUnlocked(id)) leveled.push({ id, from, to });   // only avatars you own get a pop-up
+      });
+      if (leveled.length) queueLevelUp({ type: "avatars", list: leveled });   // shown on Home once the game is over, before any player level-up
       myProfile = { ...myProfile, avatarPoints: ap };   // shown at once; the save goes out in the background
       // One more finished game played AS this avatar (feeds the "Most played" sort). Games against it do not count.
       const playedAs = room.players?.[currentPlayerId]?.avatar;
@@ -20347,6 +20377,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function levelUpBlocked() {
     // Only the Home screen may show it; everywhere else it waits (it is saved, so leaving the app does not lose it).
     if (!homeScreen.classList.contains("active")) return true;
+    if (document.getElementById("avatar-zoom-overlay")) return true;   // "See avatar" opened an avatar card: the next pop-up waits until it is closed
     // Any room game that is past the lobby and not yet on the final screen counts as in progress (round summaries included).
     if (currentRoomCode && roomState && roomState.phase && !["waiting", "final", "ended"].includes(roomState.phase) && !document.getElementById("final-screen")?.classList.contains("active")) return true;
     const solo = [[sv, survivalScreenEl], [wl, worldsScreenEl], [wb, wbScreenEl], [daily, dailyScreenEl], [mo, monthlyScreenEl]];
@@ -20356,6 +20387,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function pumpLevelUps() {
     if (levelUpOpen || !levelUpWaiting.length) return;
     if (levelUpBlocked()) { if (!levelUpTimer) levelUpTimer = setTimeout(() => { levelUpTimer = null; pumpLevelUps(); }, 700); return; }
+    // Avatar level-ups go first (all of them in one list); player level-ups follow once that is closed.
+    const avatarItems = levelUpWaiting.filter((g) => g.type === "avatars");
+    if (avatarItems.length) {
+      const byId = new Map();
+      avatarItems.flatMap((g) => g.list || []).forEach((a) => {
+        const was = byId.get(a.id);
+        byId.set(a.id, was ? { id: a.id, from: Math.min(was.from, a.from), to: Math.max(was.to, a.to) } : { ...a });
+      });
+      for (let i = levelUpWaiting.length - 1; i >= 0; i--) if (levelUpWaiting[i].type === "avatars") levelUpWaiting.splice(i, 1);
+      levelUpCurrent = { type: "avatars", list: [...byId.values()] };
+      showAvatarLevelUp(levelUpCurrent);
+      return;
+    }
     levelUpCurrent = levelUpWaiting.shift();
     showLevelUp(levelUpCurrent);
   }
@@ -20369,8 +20413,56 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(LEVELUP_KEY) || "[]"); } catch (e) { saved = []; }
     if (!Array.isArray(saved)) return;
-    saved.filter((g) => g && g.to > 0).forEach((g) => levelUpWaiting.push(g));
+    saved.filter((g) => g && (g.type === "avatars" ? Array.isArray(g.list) && g.list.length : g.to > 0)).forEach((g) => levelUpWaiting.push(g));
     pumpLevelUps();
+  }
+  // ---- Avatar level-up pop-up: one avatar big, or a list when several leveled up after the same game. ----
+  // Each row says what the new level opened (the same perks as the avatar card). Tapping an avatar (or See avatar) opens its avatar card.
+  const AVATAR_PERK_INFO = {
+    "Fun fact": ["📜", "Read it on its avatar card"],
+    "Play style": ["🎭", "How it plays as a bot"],
+    "Borders": ["🖼️", "Pick its border on its avatar card"],
+    "Colors": ["🎨", "Repaint it any color"],
+    "Stickers": ["⭐", "Stick one on it"],
+    "Aura": ["✨", "An animated glow around it"],
+  };
+  const avatarPerksBetween = (from, to) => AVATAR_PERKS.filter((p) => p.lv > from && p.lv <= to);
+  function showAvatarLevelUp(g) {
+    levelUpOpen = true;
+    const list = (g.list || []).filter((a) => a && a.id && AVATAR_TIERS[a.id]);
+    if (!list.length) { levelUpOpen = false; levelUpCurrent = null; levelUpSave(); pumpLevelUps(); return; }
+    const name = (id) => escapeHtml(BOT_NAME_BY_AVATAR[id] || "Avatar");
+    const one = list.length === 1, a0 = list[0];
+    const body = one
+      ? `<button type="button" class="alu-pic" data-alu-av="${a0.id}" aria-label="See ${name(a0.id)}">${avatarHtml(a0.id, "")}<span class="alu-lv">${a0.to}</span></button>
+        <div class="alu-name">${name(a0.id)}</div><div class="alu-sub">Level ${a0.to}</div>
+        <div class="alu-new">${avatarPerksBetween(a0.from, a0.to).map((p) => `<div class="alu-chip"><i aria-hidden="true">${AVATAR_PERK_INFO[p.name]?.[0] || "🔓"}</i><span><b>New: ${escapeHtml(p.name)}</b>${escapeHtml(AVATAR_PERK_INFO[p.name]?.[1] || "")}</span></div>`).join("")}</div>
+        <button type="button" class="dc-btn" data-alu-av="${a0.id}">See avatar</button>`
+      : `<div class="alu-sub">${list.length} avatars leveled up</div>
+        <div class="alu-list">${list.map((a) => `<button type="button" class="alu-row" data-alu-av="${a.id}"><span class="alu-th">${avatarHtml(a.id, "")}<span class="alu-lv">${a.to}</span></span><span class="rt">${name(a.id)}<small>Level ${a.to}</small>${avatarPerksBetween(a.from, a.to).map((p) => `<span>${AVATAR_PERK_INFO[p.name]?.[0] || "🔓"} ${escapeHtml(p.name)}</span>`).join(" ")}</span><span class="alu-go" aria-hidden="true">›</span></button>`).join("")}</div>`;
+    const ov = document.createElement("div");
+    ov.id = "levelup-overlay";
+    ov.className = "alu-overlay";
+    ov.innerHTML = `<div class="lu-card alu-card" role="dialog" aria-modal="true" aria-labelledby="alu-title">
+      <div class="lu-rays" aria-hidden="true"></div>
+      <h2 class="lu-title" id="alu-title">${one ? "Avatar level up!" : "Avatar level ups!"}</h2>
+      ${body}
+      <button type="button" class="dc-btn${one ? " dc-alt" : ""}" id="alu-close">Continue</button></div>`;
+    document.body.appendChild(ov);
+    playSound("win");
+    const close = () => { ov.remove(); levelUpOpen = false; levelUpCurrent = null; levelUpSave(); pumpLevelUps(); };
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.id === "alu-close") { playSound("tap"); close(); return; }
+      const id = b.dataset.aluAv;
+      if (id) {
+        // The avatar card opens on top of Home; any player level-up waits until that card is closed (see levelUpBlocked).
+        ov.remove(); levelUpOpen = false; levelUpCurrent = null; levelUpSave();
+        try { openAvatarZoom(document.createElement("div"), id); } catch (err) {}
+        pumpLevelUps();
+      }
+    });
   }
   function showLevelUp(g) {
     levelUpOpen = true;
