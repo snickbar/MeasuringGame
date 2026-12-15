@@ -24702,6 +24702,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       card.appendChild(win);
       it.loop = it.reel.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-it.K * H}px)` }], { duration: it.K * 70, iterations: Infinity });
       it.loop.currentTime = (performance.now() - r.t0) % (it.K * 70);
+      // The picture can still grow after the reel starts (the first question of a game, before its picture or the board has settled):
+      // the window, its pictures and the spin follow the picture's size, so the reel is never left small in the top of the box.
+      if (typeof ResizeObserver === "function") {
+        it.ro?.disconnect();
+        it.ro = new ResizeObserver(() => {
+          if (it.done || !win.isConnected) { it.ro?.disconnect(); return; }
+          const w = img.offsetWidth, h = img.offsetHeight;
+          if (!w || !h || (w === parseFloat(win.style.width) && h === it.H)) return;
+          Object.assign(win.style, { left: `${img.offsetParent === card ? img.offsetLeft : 0}px`, top: `${img.offsetParent === card ? img.offsetTop : 0}px`, width: `${w}px`, height: `${h}px` });
+          for (const pic of it.reel.children) { pic.style.width = `${w}px`; pic.style.height = `${h}px`; }
+          it.H = h;
+          it.loop.effect.setKeyframes([{ transform: "translateY(0)" }, { transform: `translateY(${-it.K * h}px)` }]);
+        });
+        it.ro.observe(img);
+      }
     });
   }
   // Sound for the two question reels: a quiet rolling tick (one per picture, 70 ms apart, like the pictures themselves) that slows as each reel
@@ -24828,7 +24843,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       it.land = (instant) => {
         if (it.done) return; it.done = true;
         const card = it.card, win = it.win;
-        const finish = () => { win?.remove(); card?.classList.remove("reeling"); card?.classList.add("landed"); };
+        const finish = () => { it.ro?.disconnect(); win?.remove(); card?.classList.remove("reeling"); card?.classList.add("landed"); };
         if (!win || !win.isConnected) { finish(); return; }
         let y = 0;
         try { y = new DOMMatrix(getComputedStyle(it.reel).transform).m42 || 0; } catch (e) {}
