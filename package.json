@@ -101,7 +101,8 @@
     "test:capsules": "node scripts/verify-capsule-recovery.cjs && node scripts/verify-capsule-inside-browser.cjs && node scripts/verify-capsule-recovery-browser.cjs",
     "test:object-zoom": "node scripts/verify-object-zoom-browser.cjs",
     "test:avatar-levelup": "node scripts/verify-avatar-levelup-browser.cjs",
-    "test:reel-resize": "node scripts/verify-reel-resize-browser.cjs"
+    "test:reel-resize": "node scripts/verify-reel-resize-browser.cjs",
+    "test:review-ask": "node scripts/verify-review-ask.mjs && node scripts/verify-review-ask-browser.cjs"
   },
   "repository": {
     "type": "git",
@@ -122,6 +123,7 @@
     "jimp": "^1.6.1"
   },
   "dependencies": {
+    "@capacitor-community/in-app-review": "8.0.0",
     "@capacitor-firebase/authentication": "^8.5.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/filesystem": "^8.1.5",

@@ -5513,6 +5513,8 @@ if (location.protocol === "file:") {
   <div class="settings-card" id="settings-support-card">
     <div class="settings-about-row"><h3>Support the game</h3>
     <button id="settings-tip-btn" type="button" class="settings-cream-btn"><img class="tip-jar-art" src="icons/tip-jar.webp" alt=""><span>Tip jar</span><img class="tip-heart-art" src="icons/reactions/heart.webp" alt=""></button></div>
+    <button id="settings-rate-btn" type="button" class="settings-nav-row"><span>Rate Size Em Up!<small>Leave a review on Google Play</small></span></button>
+    <button id="settings-feedback-btn" type="button" class="settings-nav-row"><span>Send feedback<small>Ideas, bugs or problems: SizeEmUpGame@gmail.com</small></span></button>
   </div>
 
 
@@ -6383,6 +6385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { mountSettingsNameEditor } from "./anim/settings-name-editor.mjs";
   import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
   import { createCareerLedger, MODE_NAMES, MODE_CODE, historyRows, topScores, objectFrequency } from "./anim/career-ledger.mjs";
+  import { freshState as reviewFresh, noteGame as reviewNoteGame, shouldAsk as reviewShouldAsk, markAsked as reviewMarkAsked } from "./anim/rate-ask.mjs";
   import { mountRoomQr, pendingRoomInvite, roomAppIntent, nativeRoomScanner } from "./anim/room-qr.mjs";
   import { playerFrameCatalog, playerFrameArt, shadedPalette, shinyFrames, canUsePlayerFrame, createEarnedFrameAchievements, isSupporterFrame, supporterFrames } from "./anim/player-frames.mjs";
   import { installDebugTools } from "./anim/debug-tools.mjs";
@@ -11561,6 +11564,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const toolbarMenuBtn = document.getElementById("toolbar-menu-btn");
   const settingsHowtoBtn = document.getElementById("settings-howto-btn");
   document.getElementById("settings-privacy-btn").addEventListener("click", () => window.open("/privacy.html", "_blank", "noopener"));
+  // Rate opens the Play Store page (a button must never call Google's review card: it may not show). Tapping it also stops the automatic ask.
+  document.getElementById("settings-rate-btn").addEventListener("click", () => {
+    playSound("tap");
+    try { reviewSave({ ...reviewState(), done: true, good: false }); } catch (e) {}
+    window.open(PLAY_STORE_URL, "_blank", "noopener");
+  });
+  document.getElementById("settings-feedback-btn").addEventListener("click", () => {
+    playSound("tap");
+    const ver = document.getElementById("settings-version")?.textContent?.trim() || "";
+    window.location.href = `mailto:SizeEmUpGame@gmail.com?subject=${encodeURIComponent("Size Em Up! feedback")}&body=${encodeURIComponent(`\n\n\n---\n${ver}`)}`;
+  });
   const toolbarExitBtn = document.getElementById("toolbar-exit-btn");
   const exitConfirmOverlayEl = document.getElementById("exit-confirm-overlay");
   const exitConfirmTitleEl = document.getElementById("exit-confirm-title");
@@ -20401,6 +20415,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // "result" is the screen between rounds (Next round / Next question): still a game in progress. Only the intro and the end-of-run screens are free.
     return solo.some(([st, el]) => st && el && el.classList.contains("active") && ["question", "reveal", "result"].includes(st.phase));
   }
+
+  // ---- Asking for a Google Play review (rules in anim/rate-ask.mjs). Kept on this device; only the Android app from Google Play can show Google's card. ----
+  const REVIEW_KEY = "mg_review";
+  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.vazostudios.sizeemup";
+  function reviewState() {
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(REVIEW_KEY) || "null"); } catch (e) {}
+    if (!st || typeof st !== "object") { st = reviewFresh(Date.now()); reviewSave(st); }
+    return st;
+  }
+  function reviewSave(st) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(st)); } catch (e) {} }
+  let reviewPlugin = () => (isNativeApp && window.Capacitor?.Plugins?.InAppReview) || null;
+  let reviewTimer = 0, reviewCalm = 0;
+  function reviewGameFinished(record) {
+    try { const st = reviewNoteGame(reviewState(), record); reviewSave(st); if (st.good) reviewWatch(); } catch (e) {}
+  }
+  // After a good game, wait for Home with nothing else showing (level-ups first, never mid-game), and for it to stay calm a moment.
+  function reviewWatch() {
+    if (reviewTimer) return;
+    reviewCalm = 0;
+    const tick = () => {
+      reviewTimer = 0;
+      const st = reviewState();
+      if (!st.good) return;
+      const busy = levelUpOpen || levelUpWaiting.length || levelUpBlocked() || document.querySelector("dialog[open], .bd-pop-ov, #avatar-zoom-overlay, #item-popup");
+      reviewCalm = busy ? 0 : reviewCalm + 1;
+      if (reviewCalm >= 2) { reviewTryAsk(); return; }
+      reviewTimer = setTimeout(tick, 900);
+    };
+    reviewTimer = setTimeout(tick, 900);
+  }
+  function reviewTryAsk() {
+    const now = Date.now(), st = reviewState();
+    if (!reviewShouldAsk(st, now)) { reviewSave({ ...st, good: false }); return; }
+    const plugin = reviewPlugin();
+    if (!plugin?.requestReview) { reviewSave({ ...st, good: false }); return; }   // website or an app build without it: nothing to show, nothing counted
+    reviewSave(reviewMarkAsked(st, now));
+    Promise.resolve().then(() => plugin.requestReview()).catch(() => {});
+  }
+  if (reviewState().good) reviewWatch();   // a good game finished just before the app was closed
   function pumpLevelUps() {
     if (levelUpOpen || !levelUpWaiting.length) return;
     if (levelUpBlocked()) { if (!levelUpTimer) levelUpTimer = setTimeout(() => { levelUpTimer = null; pumpLevelUps(); }, 700); return; }
@@ -29165,6 +29219,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     onPending:(n,why)=>{let node=document.getElementById('progress-sync');if(!node){node=document.createElement('div');node.id='progress-sync';node.setAttribute('role','status');document.body.append(node);}node.hidden=!n;node.textContent=n?'Saving progress…'+(why?' ('+why+')':''):'';node.dataset.diag=syncDiag();if(!node.onclick){node.style.pointerEvents='auto';node.onclick=()=>showAchToast(node.dataset.diag||'no info');}},
     onSaved:async (row,id)=>{if(id===deviceId&&['round','bluffRound'].includes(row.kind))objectMemory.observe(row.history?.u,row.history?.g,row.key);void offerAdDouble(row,id);if(row.board){try{const at=ref(db,row.board.path);await runTransaction(at,old=>row.board.best?(!old||row.board.value.s>old.s?row.board.value:undefined):(!old?row.board.value:undefined));}catch(err){if(!row.board.soft)throw err;console.warn('[measuring-game] leaderboard post skipped',err);}}grantLevelRewards();}});
   void careerLedger.flush();window.addEventListener('online',()=>careerLedger.flush());setInterval(()=>careerLedger.flush(),15000);
+  { const save = careerLedger.save; careerLedger.save = (record) => { reviewGameFinished(record); return save(record); }; }   // every finished game passes the review rules
 
   gamePolish = createPolish({ reduced: prefersReducedMotion, sound: playSound });
   new MutationObserver(records => { if (records.some(r => ALL_SCREEN_ELS.includes(r.target))) applyBackground(); }).observe(document.body, {attributes:true, attributeFilter:['class'], subtree:true});
