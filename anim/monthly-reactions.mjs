@@ -5,13 +5,15 @@ export const MONTHLY_ACORN_PAUSE_MS=500;
 const settledAt=2400;
 const pauseAt=1000;
 const cheerWindupAt=1030;
+export const MONTHLY_MIXED_RELEASE_MS=1040;
+const mixedReachAt=MONTHLY_MIXED_RELEASE_MS+MONTHLY_ACORN_PAUSE_MS-260;
 
 // New gestures happen after the existing acorn release, never by replaying it.
 const extra=(name,offset,start)=>({name,pose:30+offset,bridge:[32+offset,29+offset],blink:31+offset,start});
 export const MONTHLY_REACTIONS={
   pleased:[{name:'thumb',pose:3},extra('proud',0,2100)],
   cheer:[{name:'hop',pose:3},extra('pump',4,2100)],
-  puzzled:[{name:'scratch',pose:73},extra('shrug',8,1040),extra('think',12,1040)],
+  puzzled:[{name:'scratch',pose:73},extra('shrug',8,1320),extra('think',12,1320)],
   deflated:[{name:'droop',pose:6},extra('sheepish',16,2100)],
 };
 const all=Object.values(MONTHLY_REACTIONS).flat(),choices=new Map(),bags=new Map(),last=new Map(),runs=new WeakMap();let runSequence=0,preloaded;
@@ -83,7 +85,7 @@ function monthlyDrawnIdle(pose,age,key,followThrough){
 const roundActions={
   pleased:[[700,9],[820,10],[940,1],[1300,11],[1420,12],[1540,2],[1700,13],[1820,14],[1980,3]],
   deflated:[[700,15],[820,16],[940,4],[1300,17],[1420,18],[1540,5],[1700,19],[1820,20],[1980,6]],
-  puzzled:[[700,21],[820,22],[1000,23],[1040,73]],
+  puzzled:[[700,21],[820,22],[1000,23],[MONTHLY_MIXED_RELEASE_MS,97],[1180,98],[1320,73]],
   cheer:[[1080,24],[1200,8],[1360,24],[1460,14],[1570,3]],
 };
 export function monthlyDrawnFrame(mood,variant,age,key,still){
@@ -96,6 +98,10 @@ export function monthlyDrawnFrame(mood,variant,age,key,still){
   const end=round?reaction?.pose??action.at(-1)[1]:rest;
   if(still)return end;
   if(!round)return monthlyDrawnIdle(rest,Math.max(0,age),key);
+
+  if(mood==='puzzled'&&age>=mixedReachAt&&age<MONTHLY_MIXED_RELEASE_MS+MONTHLY_ACORN_PAUSE_MS){
+    return age<mixedReachAt+140?95:96;
+  }
 
   // Play the initial reaction promptly, then add time to read the held
   // expression before following through into the synchronized release.

@@ -6299,7 +6299,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { HL_MESSAGE_BOTTLE, HL_EMPTY_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
-  import {MONTHLY_ACORN_PAUSE_MS,monthlyReactionKey,pickMonthlyReaction,preloadMonthlyReaction} from './anim/monthly-reactions.mjs';
+  import {MONTHLY_ACORN_PAUSE_MS,MONTHLY_MIXED_RELEASE_MS,monthlyReactionKey,pickMonthlyReaction,preloadMonthlyReaction} from './anim/monthly-reactions.mjs';
   import { captureWaitMascot, slideWaitMascot } from "./anim/wait-mascot-exit.mjs";
   import { createCoinPouch } from "./anim/coin-pouch.mjs";
   import { createQuickRobot, robotSaying } from "./anim/quick-robot.mjs";
@@ -17319,11 +17319,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ];
   function monthlyAcornPile(count, arrival = "") {
     const slots = MONTHLY_ACORN_SLOTS.slice(0, count);
-    return `<span class="mo-acorn-pile" style="--mo-acorn-pause:${MONTHLY_ACORN_PAUSE_MS}ms">${slots.map(([x, y, tilt], i) => {
+    return `<span class="mo-acorn-pile" style="--mo-acorn-pause:${MONTHLY_ACORN_PAUSE_MS}ms;--mo-mixed-release:${MONTHLY_MIXED_RELEASE_MS}ms">${slots.map(([x, y, tilt], i) => {
       const newest = i === slots.length - 1 && arrival;
       const rattle = arrival === "toss" && !newest && i >= slots.length - 3;
       let trajectory = "";
-      if (newest && newest !== "drop") {
+      if (newest) {
         let launchX = -10, fromY = -180 + y * 3, apexY = -255 + y * 2;
         if (newest === "low-toss") {
           launchX = 17;
@@ -17334,6 +17334,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           launchX = -44;
           fromY = Math.round(-132 + y * 2.7);
           apexY = Math.min(-36, Math.round(-190 + y * 2.4));
+        }
+        if (newest === "mixed-toss") {
+          launchX = 6;
+          fromY = Math.round(-207 + y * 2.57);
+          apexY = Math.round(-260 + y * 2.57);
         }
         trajectory = `;--acorn-from-x:${Math.round((launchX - x) / .39)}%;--acorn-from-y:${fromY}%;--acorn-apex-y:${apexY}%`;
       }
@@ -17450,7 +17455,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const acc = roundAccuracy(g / q.answer);
     const reaction = soloScoreReaction(acc);
     const gesture = MONTHLY_ACORN_GESTURES[reaction];
-    const arrival = gesture?.arrival ?? (reaction === "cheer" ? "toss" : "drop");
+    const arrival = gesture?.arrival ?? (reaction === "cheer" ? "toss" : "mixed-toss");
     const ans = m ? m.formatCount(q.answer, q.answer) : String(Math.round(q.answer * 100) / 100);
     const label = acc >= 100 && String(q.answer).length % 2 === 0 ? "Spot on!" : accLabel(acc);
     vibeAccuracy(acc);

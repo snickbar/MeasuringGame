@@ -12,7 +12,7 @@ import {monthlyDrawnArt} from './monthly-reactions.mjs';
 import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt,remainingSettledAt} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
   bluffrefined:{count:45,idle:[0],win:[1],soso:[2],lose:[3]},
-  monthlyrefined:{count:95,idle:[0],pleased:[3],deflated:[6],puzzled:[73],cheer:[8],win:[8],soso:[73],lose:[6]},
+  monthlyrefined:{count:99,idle:[0],pleased:[3],deflated:[6],puzzled:[73],cheer:[8],win:[8],soso:[73],lose:[6]},
   ant: {count:7,idle:[0],win:[1,2],soso:[3,4],lose:[5,6]},
   cats:{count:12,idle:[0,1,2],win:[3,4,5],soso:[6,7,8],lose:[9,10,11]},
   dogs:{count:12,idle:[0,1,2],win:[3,4,5],soso:[6,7,8],lose:[9,10,11]},

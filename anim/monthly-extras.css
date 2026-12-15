@@ -61,16 +61,19 @@ html[data-motion=reduce] :is(.mc-squirrel-walk,.mc-squirrel-walk img){animation:
   transform:translateX(-50%) rotate(var(--acorn-tilt));
   filter:drop-shadow(0 1px 1px #65401e66);
 }
-.mo-acorn-drop{animation:moAcornDrop .34s calc(1.04s + var(--mo-acorn-pause)) ease-out both}
+.mo-acorn-mixed-toss{opacity:0;animation:moAcornMixedToss .58s calc(var(--mo-mixed-release) + var(--mo-acorn-pause)) linear forwards}
 .mo-acorn-toss{animation:moAcornToss .68s calc(1.08s + var(--mo-acorn-pause)) ease-out both}
 :is(.mo-acorn-low-toss,.mo-acorn-thumb-toss){
   animation:moAcornGentleToss var(--mo-gesture-flight) calc(var(--mo-gesture-release-at) + var(--mo-acorn-pause)) ease-out both;
 }
 .mo-acorn-rattle{animation:moAcornRattle .36s calc(1.68s + var(--mo-acorn-pause)) ease-out both}
 .mo-acorn-rattle:nth-last-child(3){animation-delay:calc(1.72s + var(--mo-acorn-pause))}
-@keyframes moAcornDrop{
-  from{opacity:0;transform:translate(-50%,-35%) rotate(calc(var(--acorn-tilt) - 15deg)) scale(.72)}
-  74%{opacity:1;transform:translate(-50%,3%) rotate(var(--acorn-tilt))}
+@keyframes moAcornMixedToss{
+  0%{opacity:1;transform:translate(calc(-50% + var(--acorn-from-x)),var(--acorn-from-y)) rotate(-8deg) scale(.72);animation-timing-function:ease-out}
+  42%{transform:translate(calc(-50% + var(--acorn-from-x)*.52),var(--acorn-apex-y)) rotate(42deg) scale(.87);animation-timing-function:ease-in}
+  85%{transform:translate(-50%,0) rotate(calc(var(--acorn-tilt) + 12deg))}
+  92%{transform:translate(-50%,-9%) rotate(calc(var(--acorn-tilt) - 5deg))}
+  100%{opacity:1;transform:translateX(-50%) rotate(var(--acorn-tilt))}
 }
 @keyframes moAcornToss{
   0%{opacity:0;transform:translate(calc(-50% + var(--acorn-from-x)),var(--acorn-from-y)) rotate(-40deg)}
@@ -91,8 +94,10 @@ html[data-motion=reduce] :is(.mc-squirrel-walk,.mc-squirrel-walk img){animation:
 }
 @media(prefers-reduced-motion:reduce){
   .mo-acorn,.mo-acorn-gesture.solo-score-animate :is(.solo-score-reaction,.mo-gesture-release,.mo-gesture-rest){animation:none}
+  .mo-acorn-mixed-toss{opacity:1}
 }
 html[data-motion=reduce] :is(.mo-acorn,.mo-acorn-gesture.solo-score-animate :is(.solo-score-reaction,.mo-gesture-release,.mo-gesture-rest)){animation:none}
+html[data-motion=reduce] .mo-acorn-mixed-toss{opacity:1}
 
 .mo-score-grid{
   display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;gap:8px;
