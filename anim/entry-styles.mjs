@@ -47,7 +47,8 @@ export function entryPose(kind, uIn, { thick = 40, dist = 200, dir = 1 } = {}) {
     case 'bounce': {
       const amp = clamp(thick * 0.95, 8, 56);
       const lift = amp * Math.abs(Math.sin(Math.PI * 3.5 * u)) * Math.pow(1 - u, 1.1);
-      const sq = lift < 5 ? 1 - lift / 5 : 0;
+      // Squashes on each touch-down, easing back to its true shape by the end so it lands without a jump.
+      const sq = (lift < 5 ? 1 - lift / 5 : 0) * clamp((1 - u) / 0.12, 0, 1);
       return { p: Math.pow(u, 0.9), lift, rot: 0, sx: 1 + 0.25 * sq, sy: 1 - 0.22 * sq };
     }
     case 'scoot': {

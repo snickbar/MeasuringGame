@@ -1128,6 +1128,12 @@ const FIRST_ENTRY = 1.6;   // seconds for an upright first object to travel in w
 const approachOf = (i) => (i >= 1 && i < GROUND_N ? 0.65 - 0.12 * (i - 1) : 0);
 const K_MAX = 18;          // objects that hop in one by one before the stack starts to stream
 const PEAK_RATE = 1500;    // fastest the stream normally goes, in objects per second
+const CLOSE_HOLD = 0.3;     // seconds the camera stays close after the first small object lands
+const CLOSE_EASE = 0.9;     // seconds it then takes to ease back to the climbing zoom
+const STACK_BEND_S = 2.4;   // seconds a finished tall stack bends and settles
+const STACK_BEND_W = 2 * Math.PI * 1.25;   // its swing (radians a second)
+const STACK_BEND_DAMP = 1.9;   // how fast the swing dies out
+const STACK_BEND_LAG = 1.1;    // how far the top trails the middle (radians)
 const PAN_PX = 450;        // fastest the stack may rise on screen (pixels per second) before the camera backs off
 
 const GRASS_W = 220;       // width of one grass tile on screen
@@ -1561,10 +1567,13 @@ export function createStackAnimation(container, options = {}) {
 
     // ---- World: tile length l, stack height Hw, in the units of the close-up ----
     let l, Hw, cEnd;
+    // The close-up of the small object as it comes in (big comparisons): about 56 px thick and at least 100 px long, but never
+    // more than half the stage height, 55% of its width along its length (it lies across on the way in) or 60% of it across.
+    const closeUp = Math.min(clamp(56 / aSm, 100, Math.max(100, Math.min(200, H * 0.5, W * 0.55))), W * 0.6 / aSm);
     if (fast) {
-      l = clamp(28 / aSm, 56, 120);
+      l = closeUp;
     } else {
-      l = Math.max(H / R, Math.min(H / (R * 0.55), 110 / aSm));
+      l = Math.max(H / R, Math.min(H / (R * 0.55), 110 / aSm), R >= 8 ? closeUp : 0);
     }
     Hw = l * R;
     cEnd = H / Hw;
@@ -1690,7 +1699,14 @@ export function createStackAnimation(container, options = {}) {
         }
         L = out;
       }
-      for (let k = 0; k < L.length; k++) cTable[k] = Math.exp(L[k]);
+      // Stay close on the small object while it comes in and lands (the look-ahead above would otherwise start pulling back
+      // before it even arrives), then ease back as the stack starts to climb.
+      const holdTo = (nHop ? starts[0] + durs[0] : tStart) + CLOSE_HOLD, easeTo = holdTo + CLOSE_EASE;
+      for (let k = 0; k < L.length; k++) {
+        const tk = tStart + k * C_STEP;
+        const w = tk <= holdTo ? 0 : tk >= easeTo ? 1 : smooth((tk - holdTo) / CLOSE_EASE);
+        cTable[k] = Math.exp(L[k] * w);
+      }
     }
     function climbScale(t) {
       if (t <= tZ1) return 1;
@@ -2043,25 +2059,39 @@ export function createStackAnimation(container, options = {}) {
       const frac = count - full;
       const iStart = Math.max(0, Math.floor((stackBase - stageH) / pitch) - 1);
       const iEnd = Math.min(full - 1, Math.ceil(stackBase / pitch));
-      // A tall stack of many small things rocks a little once it is finished, then settles.
-      // It turns about its foot; the cut line above stays put.
+      // A tall stack of many small things settles once it is finished: the foot stays planted and the stack bends,
+      // the top swinging furthest and a little behind the middle (like a whip), dying out in about two swings.
+      // Each piece is shifted sideways along that curve and tilted to follow it; the cut line above stays put.
       const sAge = t - tB1;
       const stackTall = Math.min(full, Math.ceil(stackBase / pitch)) * pitch;
-      const stackA = stackSway && !reduceMotion && R >= 6 && sAge > 0 && sAge < 2.6 && stackTall > 30
-        ? clamp(stackWidth * 0.45 / stackTall, 0.004, 0.03) * Math.exp(-1.7 * sAge) * Math.sin(2 * Math.PI * 1.15 * sAge) : 0;
+      const bendOn = stackSway && !reduceMotion && R >= 6 && sAge > 0 && sAge < STACK_BEND_S && stackTall > 30;
+      const bendAmp = bendOn ? clamp(stackWidth * 0.8, 2.5, 11) * Math.min(1, stackTall / 120) : 0;
+      // Sideways shift (px) at height h above the foot; positive is to the right.
+      const bendAt = (h) => {
+        const u = clamp(h / stackTall, 0, 1);
+        return bendAmp * Math.pow(u, 1.7) * Math.exp(-STACK_BEND_DAMP * sAge) * Math.sin(STACK_BEND_W * sAge - STACK_BEND_LAG * u);
+      };
+      const bendTilt = (h) => Math.atan2(bendAt(h + pitch * .5) - bendAt(h - pitch * .5), pitch);   // the slope of the curve there
       ctx.save();
-      if (stackA) { ctx.translate(sx0, stackBase); ctx.rotate(stackA); ctx.translate(-sx0, -stackBase); }
       for (let i = iStart; i <= iEnd; i++) {
         if (i < nHop && t < starts[i] + durs[i]) continue;   // still hopping in
         const bottom = stackBase - i * pitch;
-        drawLanded(smallSprite, sx0 - stackWidth / 2, bottom, stackWidth, pitch + .5, smallLanding, i < nHop ? t - starts[i] - durs[i] : 100);
+        if (bendAmp) {
+          const h = (i + .5) * pitch, dx = bendAt(h), a = bendTilt(h), cy = bottom - pitch / 2;
+          ctx.save(); ctx.translate(sx0 + dx, cy); ctx.rotate(a); ctx.translate(-sx0, -cy);
+          drawLanded(smallSprite, sx0 - stackWidth / 2, bottom, stackWidth, pitch + .5, smallLanding, i < nHop ? t - starts[i] - durs[i] : 100);
+          ctx.restore();
+        } else {
+          drawLanded(smallSprite, sx0 - stackWidth / 2, bottom, stackWidth, pitch + .5, smallLanding, i < nHop ? t - starts[i] - durs[i] : 100);
+        }
       }
       if (frac > 1e-6) {
         const bottom = stackBase - full * pitch;
         const hv = frac * pitch;
         if (bottom > 0 && bottom - hv < stageH) {
+          const dx = bendAmp ? bendAt(full * pitch + hv / 2) : 0;
           ctx.drawImage(smallSprite, 0, smallSprite.height * (1 - frac), smallSprite.width, smallSprite.height * frac,
-            sx0 - stackWidth / 2, bottom - hv, stackWidth, hv);
+            sx0 - stackWidth / 2 + dx, bottom - hv, stackWidth, hv);
         }
       }
       ctx.restore();

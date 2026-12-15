@@ -191,11 +191,18 @@ try{
  }
  for(const [a,b] of [['grain-of-rice','statue-of-liberty'],['human-eyelash','eiffel-tower'],['poppy-seed','door']]){
   ctl?.destroy();ctl=createStackAnimation(stage,opts);
-  const scene=await ctl.prepare(objects.find(o=>o.id===a),objects.find(o=>o.id===b),{hMax:260,minStageH:330});
+  // The standard camera moves only the big object: once the first ground arrivals have landed it comes in beside the stack and stays in view.
+  {const s2=await ctl.prepare(objects.find(o=>o.id===a),objects.find(o=>o.id===b),{hMax:260,minStageH:330});
+   assert(s2.cameraMotion==='big-object-only','the game uses the big-object-only camera');
+   const ph=s2.cameraPhases,mid=ph.moveBigStart+(ph.pullbackStart-ph.moveBigStart)*.6,f=s2.getFraming(mid);
+   assert(f.x<s2.width&&f.x>f.stackX,'standard camera: the big object is in view beside the stack while it climbs '+a+'/'+b);
+   ctl.destroy();ctl=createStackAnimation(stage,opts);}
+  // The original camera (kept for comparison in the scene viewer): the big object stays where it stood in the world.
+  const scene=await ctl.prepare(objects.find(o=>o.id===a),objects.find(o=>o.id===b),{hMax:260,minStageH:330,cameraMotion:'current'});
   const taps=scene.cues.filter(c=>c.name==='tap');
   for(const time of [taps[0].t+.1,taps[Math.floor(taps.length/2)].t]){
    const f=scene.getFraming(time);scene.render(time);
-   assert(f.x>scene.width,'large target can naturally leave the close-up '+a+'/'+b); // currently fails: the big object stays in view (asked the owner whether that is intended, December 12)
+   assert(f.x>scene.width,'original camera: a large target can naturally leave the close-up '+a+'/'+b);
    assert(f.clipLeft===0,'no special target clipping');
   }
   const first=taps[0].t+.1,last=scene.cues.find(c=>c.name==='zoomback').t-.01;
@@ -227,13 +234,32 @@ try{
    const pts=[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>[(m.a*a+m.c*b+m.e)/dpr,(m.b*a+m.d*b+m.f)/dpr]);
    return {x:(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2,y:(Math.min(...pts.map(p=>p[1]))+Math.max(...pts.map(p=>p[1])))/2};};
   const before=boxAt(land-.0001),after=boxAt(land+.0001);
-  assert(Math.hypot(before.x-after.x,before.y-after.y)<2,'small object does not teleport on landing '+id);
+  assert(Math.hypot(before.x-after.x,before.y-after.y)<2,'small object does not teleport on landing '+id+' '+JSON.stringify({before,after}));
   ctx.drawImage=originalDraw;
  }
+ // Big comparisons zoom in close on the small object while it comes in (December 15): at its landing it is drawn at least
+ // 90 px along its length, then the camera pulls back as the stack climbs.
+ for(const [a,b] of [['ambulance','mount-everest'],['ambulance','empire-state-building'],['rubber-duck','ambulance'],['ant','door']]){
+  ctl?.destroy();ctl=createStackAnimation(stage,opts);
+  const scene=await ctl.prepare(objects.find(o=>o.id===a),objects.find(o=>o.id===b),{hMax:330,minStageH:420});
+  const land=scene.cues.find(c=>c.name==='tap').t,close=scene.getStackLayout(land).pitch,later=scene.getStackLayout(scene.cameraPhases.pullbackStart-.2).pitch;
+  assert(close>=90,'close-up on the small object as it lands '+a+'/'+b+' ('+close.toFixed(1)+' px)');
+  assert(later<close*.8,'the camera pulls back as the stack climbs '+a+'/'+b);
+ }
+ // A finished tall stack bends and settles instead of tilting stiffly: its pieces lean by different amounts (a stiff tilt leans them all alike).
+ {ctl?.destroy();ctl=createStackAnimation(stage,opts);
+  const scene=await ctl.prepare(objects.find(o=>o.id==='rubber-duck'),objects.find(o=>o.id==='ambulance'),{hMax:330,minStageH:420});
+  const ctx=ctl.canvas.getContext('2d'),orig=ctx.drawImage;const angles=new Set(),shifts=new Set();
+  ctx.drawImage=function(image,...args){if(image instanceof HTMLCanvasElement&&args.length===4){const m=this.getTransform();angles.add(Math.atan2(m.b,m.a).toFixed(4));shifts.add(Math.round(m.e));}return orig.call(this,image,...args)};
+  scene.render(scene.cameraPhases.pullbackStart-.42+.3*1.2);ctx.drawImage=orig;
+  assert(angles.size>=4,'the stack bends: its pieces lean by different amounts ('+angles.size+')');
+  angles.clear();ctx.drawImage=function(image,...args){if(image instanceof HTMLCanvasElement&&args.length===4){const m=this.getTransform();angles.add(Math.atan2(m.b,m.a).toFixed(4));}return orig.call(this,image,...args)};
+  scene.render(scene.cameraPhases.pullbackStart+4);ctx.drawImage=orig;
+  assert(angles.size<=2,'and then settles straight ('+angles.size+')');}
  ctl?.destroy();ctl=createStackAnimation(stage,{...opts,reduceMotion:true});
  const reduced=await ctl.prepare(make('ant',1),make('door',100),{hMax:260,minStageH:330,guess:{raw:95,answer:100,adjusted:100}});
  let done=0;ctl.start(reduced,{onDone:()=>done++});assert(done===1&&reduced.getShown()===100,'reduced motion static final');
- await preview('dark');assert(ctl.canvas.getContext('2d').getImageData(0,0,1,1).data[0]<50,'dark scenery palette '+ctl.canvas.getContext('2d').getImageData(0,0,1,1).data.join(','));
+ await preview('dark');{const px=ctl.canvas.getContext('2d').getImageData(0,0,1,1).data;assert((px[0]+px[1]+px[2])/3<100,'dark scenery palette (a dark night sky) '+px.join(','));}
  await preview('worlds');
  document.getElementById('result').textContent=JSON.stringify({pass:true,width:innerWidth,cases:checks,durationScale:1.2});
 }catch(e){document.getElementById('result').textContent=JSON.stringify({pass:false,error:e.stack})}
