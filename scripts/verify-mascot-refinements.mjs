@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {mascotFrame,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {IDLE_STORY,ROBOT_WAIT} from '../anim/robot-action-timing.mjs';
 import {bluffRaccoonResultArt} from '../anim/bluff-ui.mjs';
+import {MONTHLY_DRAWN_IDLES} from '../anim/monthly-reactions.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 for(const [mood,bridge,end]of [['win',[4,5],1],['soso',[8,9],2],['lose',[6,7],3]]){
  assert.deepEqual([0,140,260,500].map(t=>mascotFrame('bluffrefined',mood,t)),[0,...bridge,end]);
@@ -13,17 +14,17 @@ for(const [mood,bridge,end]of [['win',[4,5],1],['soso',[8,9],2],['lose',[6,7],3]
 for(const [mood,end,route]of [['pleased',3,[0,9,10,1,11,12,2,13,14,3]],['deflated',6,[0,15,16,4,17,18,5,19,20,6]]]){
  const key='review:toss',times=[0,720,840,1000,1320,1440,1560,1720,1840,2020];
  assert.deepEqual(times.map(t=>mascotFrame('monthlyrefined',mood,t,key)),route);
- for(const t of [2100,4000,10000])assert([end,end===3?26:27].includes(mascotFrame('monthlyrefined',mood,t,key)),'Released acorn never reappears on another loop');
+ for(const t of [2100,4000,10000])assert([end,...MONTHLY_DRAWN_IDLES[end]].includes(mascotFrame('monthlyrefined',mood,t,key)),'Released acorn never reappears on another loop');
  assert.equal(mascotFrame('monthlyrefined',mood,0,key,true),end);
 }
 assert.equal(mascotFrame('monthlyrefined','cheer',1079,'round:toss'),0,'Keep acorn until flight begins');
 assert.equal(mascotFrame('monthlyrefined','cheer',1080,'round:toss'),24);
-assert([1,25].includes(mascotFrame('monthlyrefined','pleased',5000,'final')),'Final score holds acorn without a phantom toss');
+assert([1,...MONTHLY_DRAWN_IDLES[1]].includes(mascotFrame('monthlyrefined','pleased',5000,'final')),'Final score holds acorn without a phantom toss');
 assert.deepEqual(new Set(IDLE_STORY.map(([f])=>f)),new Set(Array.from({length:6},(_,i)=>ROBOT_WAIT+i)),'Only the six drawn weight-shift cels play while waiting');
 assert.equal(IDLE_STORY[0][0],IDLE_STORY.at(-1)[0],'The drawn idle closes into the same pose it opens in');
 for(const [p,width,height]of [['icons/mascot-poses/bluffrefined.webp',2816,256],['icons/mascot-poses/monthlyrefined.webp',6400,256],['anim/mode-mascots/quick-robot-expressions.webp',1440,1530]])assert.deepEqual(webpSize(fs.readFileSync(p)),{width,height});
 const report=JSON.parse(fs.readFileSync('art-source/mascot-refinement-v2-2026-12-04/registration.json'));
 for(const r of report){const sizes=r.registration.map(f=>f.drawnHead);assert(Math.max(...sizes)-Math.min(...sizes)<.01,r.animal+' head size consistent through all drawings');assert(r.bytes<600*1024);}
 const css=fs.readFileSync('anim/mascot-poses.css','utf8');assert(!css.match(/@keyframes mpBreathe\{[^\n]*scale/));assert(css.includes('html[data-motion=reduce] .mp-sprite'));
-assert(mascotMarkup('monthlyrefined','pleased').includes('monthlyrefined.webp'));
+assert(mascotMarkup('monthlyrefined','pleased').includes('monthly-drawn-reactions.webp'));
 console.log('Mascot refinements: registered anatomy, notebook continuity, one-shot synchronized tosses, robot connecting frames and idle without stretching passed.');

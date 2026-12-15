@@ -1,22 +1,9 @@
 import {bluffDrawnFrame} from './bluff-reactions.mjs';
-import {monthlyVariantFrame} from './monthly-reactions.mjs';
+import {monthlyDrawnFrame} from './monthly-reactions.mjs';
 // One continuous action per answer. Acorns stay gone after release.
 export const REFINED_MASCOTS=new Set(['bluffrefined','monthlyrefined']);
-const at=(age,steps)=>{let frame=steps[0][1];for(const [time,next]of steps){if(age<time)break;frame=next;}return frame;};
 export function refinedMascotFrame(id,mood,age,key,still,variant=''){
   if(id==='bluffrefined')return bluffDrawnFrame(mood,variant,age,key,still);
-  if(id!=='monthlyrefined')return null;
-  const varied=monthlyVariantFrame(mood,variant,age,still);if(varied!==null)return varied;
-  const end={pleased:3,deflated:6,puzzled:7,cheer:8}[mood]??0;
-  if(still)return mood==='pleased'&&!key.endsWith(':toss')?1:mood==='deflated'&&!key.endsWith(':toss')?4:end;
-  if(age<0)return 0;
-  const toss=key.endsWith(':toss');
-  if(age>=2400)return mood==='pleased'?(toss?3:1):mood==='deflated'?(toss?6:4):mood==='puzzled'?7:mood==='cheer'?3:0;
-  if(mood==='pleased')return at(age,[[0,0],[700,9],[820,10],[940,1],...(toss?[[1300,11],[1420,12],[1540,2],[1700,13],[1820,14],[1980,3]]:[])]);
-  if(mood==='deflated')return at(age,[[0,0],[700,15],[820,16],[940,4],...(toss?[[1300,17],[1420,18],[1540,5],[1700,19],[1820,20],[1980,6]]:[])]);
-  if(mood==='puzzled')return at(age,[[0,0],[700,21],[820,22],[1080,7]]);
-  // The generated first cheer step retained a thinking gesture; do not play it.
-  // The arms-open connecting drawing starts exactly as the acorn leaves.
-  if(mood==='cheer')return at(age,[[0,0],[1080,24],[1200,8],[1360,24],[1460,14],[1570,3]]);
-  return 0;
+  if(id==='monthlyrefined')return monthlyDrawnFrame(mood,variant,age,key,still);
+  return null;
 }

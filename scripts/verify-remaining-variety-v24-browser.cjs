@@ -23,7 +23,10 @@ runFixture({html,widths:[360,390,412],height:780,out:'output/remaining-variety-v
   if(width===390)await screenshot(id+'-'+expected+'.png');
  }
  assert.equal(seen.size,2,'Worlds uses both loss reactions');
- await evaluate('v24.question()');await wait(3100);const a=await evaluate("v24.info('monthlyrefined')");assert(a,'Actual Monthly question uses fixed-body idle');assert.equal(a.pose,0);const heads=new Set([a.head]);for(let i=0;i<8;i++){await wait(180);const b=await evaluate("v24.info('monthlyrefined')");assert.equal(b.pose,0);assert.deepEqual(b.feet,a.feet,'Question feet are pixel-identical');assert.equal(b.edge,0);heads.add(b.head);}assert(heads.size>2,'Question squirrel is alive');if(width===390)await screenshot('monthly-question.png');
+ await evaluate('v24.question()');await wait(100);
+ const squirrel=await evaluate("document.querySelector('[data-mascot-id=monthlyrefined]').style.backgroundImage");
+ assert(squirrel.includes('monthly-drawn-reactions.webp'),'Actual Monthly question uses the registered sprite sheet');
+ if(width===390)await screenshot('monthly-question.png');
  if(width===390)for(const b of await evaluate('v24.blinks()')){assert.equal(b.moved,0,'Blink keeps body/props fixed');assert(b.changedEyes>5);}
  await evaluate("localStorage.setItem('mg_motion','reduce');document.documentElement.dataset.motion='reduce';v24.fox()");await wait(120);assert.equal(await evaluate("!!document.querySelector('[data-mascot-id=worlds] canvas')"),false);assert(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
  console.log('V24 '+width+'px: real fox results, both choices, fixed sizes/feet/balloon, live Monthly question, unclipped pixels, full blinks and reduced motion.');

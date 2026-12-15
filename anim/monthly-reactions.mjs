@@ -1,9 +1,11 @@
+import {mascotNoise} from './mascot-natural-timing.mjs';
+
 // New gestures happen after the existing acorn release, never by replaying it.
 const extra=(name,offset,start)=>({name,pose:30+offset,bridge:[32+offset,29+offset],blink:31+offset,start});
 export const MONTHLY_REACTIONS={
   pleased:[{name:'thumb',pose:3},extra('proud',0,2100)],
   cheer:[{name:'hop',pose:3},extra('pump',4,2100)],
-  puzzled:[{name:'scratch',pose:7},extra('shrug',8,1040),extra('think',12,1040)],
+  puzzled:[{name:'scratch',pose:73},extra('shrug',8,1040),extra('think',12,1040)],
   deflated:[{name:'droop',pose:6},extra('sheepish',16,2100)],
 };
 const all=Object.values(MONTHLY_REACTIONS).flat(),choices=new Map(),bags=new Map(),last=new Map(),runs=new WeakMap();let runSequence=0,preloaded;
@@ -21,13 +23,71 @@ export function pickMonthlyReaction(mood,key,random=Math.random){
 export const monthlyReaction=(mood,variant)=>(MONTHLY_REACTIONS[mood]||[]).find(r=>r.name===variant);
 export const monthlyExtraIdle=frame=>all.find(r=>r.blink!==undefined&&r.pose===frame);
 export function monthlyExtraFrame(frame){return frame>=29&&frame<49?{src:new URL('../icons/mascot-poses/monthly-variants-v23.webp',import.meta.url).href,frame:frame-29,count:20}:null;}
-export function monthlyVariantFrame(mood,variant,age,still){
-  const r=monthlyReaction(mood,variant);if(r?.blink===undefined)return null;
-  if(still)return r.pose;if(age<r.start)return null;
-  return age<r.start+140?r.bridge[0]:age<r.start+300?r.bridge[1]:r.pose;
+
+// Each row is blink, follow-through, and the drawing shared by the way in
+// and the way out. The held acorn appears only in the appropriate rows.
+export const MONTHLY_DRAWN_IDLES={
+  0:[49,50,61],
+  1:[1,54,65],
+  3:[3,51,62],
+  4:[72,55,66],
+  6:[27,52,63],
+  7:[28,53,64],
+  30:[31,56,67],
+  34:[35,57,68],
+  38:[39,58,69],
+  42:[43,59,70],
+  46:[47,60,71],
+  73:[74,75,76],
+};
+
+function monthlyDrawnIdle(pose,age,key){
+  const [blink,gesture,between]=MONTHLY_DRAWN_IDLES[pose];
+  const pace=3300+Math.round(mascotNoise(key)*720);
+  const beat=age%pace;
+  if(beat>=640&&beat<760)return between;
+  if(beat>=760&&beat<990)return gesture;
+  if(beat>=990&&beat<1150)return between;
+  if(beat>=1990&&beat<2110)return blink;
+  return pose;
 }
-export function monthlySettledAt(variant){const r=all.find(r=>r.name===variant&&r.start!==undefined);return r?r.start+300:2400;}
-export function preloadMonthlyReaction(mood,variant){
-  if(typeof Image==='undefined'||monthlyReaction(mood,variant)?.blink===undefined)return;
-  return preloaded??=(()=>{const image=new Image();image.src=monthlyExtraFrame(29).src;return image.decode().catch(()=>{preloaded=null;});})();
+
+const roundActions={
+  pleased:[[700,9],[820,10],[940,1],[1300,11],[1420,12],[1540,2],[1700,13],[1820,14],[1980,3]],
+  deflated:[[700,15],[820,16],[940,4],[1300,17],[1420,18],[1540,5],[1700,19],[1820,20],[1980,6]],
+  puzzled:[[700,21],[820,22],[1040,73]],
+  cheer:[[1080,24],[1200,8],[1360,24],[1460,14],[1570,3]],
+};
+export function monthlyDrawnFrame(mood,variant,age,key,still){
+  const round=Boolean(variant)||key.endsWith(':toss');
+  const action=roundActions[mood];
+  if(!action)return still?0:monthlyDrawnIdle(0,Math.max(0,age),key);
+
+  const reaction=monthlyReaction(mood,variant);
+  const rest={pleased:1,cheer:1,puzzled:7,deflated:4}[mood];
+  const end=round?reaction?.pose??action.at(-1)[1]:rest;
+  if(still)return end;
+  if(!round)return monthlyDrawnIdle(rest,Math.max(0,age),key);
+
+  if(reaction?.bridge&&age>=reaction.start){
+    const elapsed=age-reaction.start;
+    if(elapsed<140)return reaction.bridge[0];
+    if(elapsed<300)return reaction.bridge[1];
+    return monthlyDrawnIdle(end,elapsed-300,key);
+  }
+  if(age>=2400)return monthlyDrawnIdle(action.at(-1)[1],age-2400,key);
+
+  let frame=0;
+  for(const [time,next] of action){
+    if(age<time)break;
+    frame=next;
+  }
+  return frame;
+}
+
+const drawnArt=new URL('../icons/mascot-poses/monthly-drawn-reactions.webp',import.meta.url).href;
+export const monthlyDrawnArt=frame=>({src:drawnArt,frame,count:10,rows:8});
+export function preloadMonthlyReaction(){
+  if(typeof Image==='undefined')return;
+  return preloaded??=(()=>{const image=new Image();image.src=drawnArt;return image.decode().catch(()=>{preloaded=null;});})();
 }

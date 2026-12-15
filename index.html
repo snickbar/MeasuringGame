@@ -14683,9 +14683,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!sunrise) {
       const key = [mo?.key, mo?.level, mo?.guesses?.length, reaction, roundKey??'summary', gesture ? 'toss' : 'final'].join(':');
       const variant=roundKey===null?'':pickMonthlyReaction(reaction,roundKey);
-      void preloadMonthlyReaction(reaction,variant);
       return `<div class="solo-score-mascot mo-squirrel solo-score-${reaction}${animate ? ' solo-score-animate' : ''}${gesture ? ' mo-acorn-gesture' : ''}" aria-hidden="true">
-        <span class="solo-score-pose">${mascotMarkup('monthlyrefined',reaction,{key,variant,still:!animate||prefersReducedMotion()})}</span>${foreground}
+        <span class="solo-score-pose">${mascotMarkup('monthlyrefined',reaction,{key,variant,still:prefersReducedMotion()})}</span>${foreground}
       </div>`;
     }
     const id = 'rooster', mood = reaction === 'cheer' || reaction === 'pleased' ? 'win' : reaction === 'deflated' ? 'lose' : 'soso';
@@ -17352,6 +17351,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderMonthly() {
     monthlyBgSync();
     if (!mo) return;
+    void preloadMonthlyReaction();
     if (mo.phase === "question") rerollPerRound(mo, mo.guesses.length);
     const el = monthlyContentEl, name = MONTH_NAMES[Number(mo.key.slice(5)) - 1];
     el.dataset.moPhase = mo.phase; // the screen's Back button shows on the level start page and the results (see cozy-system.css)
