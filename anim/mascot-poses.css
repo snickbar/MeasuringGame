@@ -16,7 +16,11 @@
 .tw-space-float>.mp-sprite,.wl-rs-sway>.mp-sprite{position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:1}
 /* The balloon art includes its envelope: fill the tall balloon slot, not a tiny square at its foot. */
 .wl-rs-sway>.mp-sprite{left:50%;width:auto;height:100%;aspect-ratio:1;transform:translateX(-50%)}
-.wl-fox-anchor>.mp-sprite{position:absolute;width:100px;height:100px;right:0;bottom:0}
+.wl-final-fox{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.wl-final-fox .solo-bubble-fox{margin:0;max-width:min(65%,25ch)}
+.wl-final-fox .solo-bubble-fox::before{top:calc(50% - 8px)}
+.wl-final-fox .wl-fox-anchor{width:clamp(72px,24vw,108px);height:auto;aspect-ratio:1;flex:none}
+.wl-fox-anchor>.mp-sprite{width:100%;height:100%}
 .bl-raccoon:has(>.mp-sprite){aspect-ratio:1;animation:none!important}
 .bl-raccoon>.mp-sprite{position:absolute;inset:0}
 .bl-raccoon-outcome-after:has(.mp-sprite){width:100%;height:100%;aspect-ratio:1;animation:none!important}
@@ -36,7 +40,7 @@
 @media (prefers-reduced-motion:reduce){.mp-sprite{animation:none!important}}
 html[data-motion=reduce] .mp-sprite{animation:none!important}
 .screen:not(.active) .mp-sprite{animation-play-state:paused}
-.mp-sprite[data-mascot-id=worlds][data-mascot-mood=lose]{animation:none!important}
+.mp-sprite[data-mascot-id=worlds]:is([data-mascot-mood=lose],[data-mascot-variant^=fox-]){animation:none!important}
 /* One registered notepad/body scale for all Bluff outcome moods. */
 .bl-raccoon-outcome-after>.bl-raccoon-refined.mp-sprite{position:absolute;inset:auto;left:-16%;bottom:0;width:132%;height:auto;aspect-ratio:1}
 

@@ -462,10 +462,6 @@ html[data-motion=reduce] .tw-space * { animation: none !important; transition: n
   100% { transform: translate(-50%, var(--end)); }
 }
 .wl-rs-sway { position: relative; width: 100%; height: 100%; transform-origin: 50% 24%; animation: wlSway 6s ease-in-out infinite; }
-.wl-rs-sway img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; scale: -1 1; pointer-events: none; transition: opacity .16s ease-out; }
-.wl-rs-reaction { opacity: 0; }
-.wl-rs-scene.is-reacting.pose-ready .wl-rs-reaction { opacity: 1; }
-.wl-rs-scene.is-reacting.pose-ready .wl-rs-calm { opacity: 0; }
 @keyframes wlSway {
   0%, 100% { transform: rotate(0); }
   34% { transform: translateY(-2px) rotate(1.5deg); }
@@ -475,10 +471,9 @@ html[data-motion=reduce] .tw-space * { animation: none !important; transition: n
 .wl-rs-scene.is-reacting .wl-sp { animation: wlSparkle .95s ease-out var(--spark-at) both; }
 .wl-sp.s1 { left: -6%; top: 30%; --spark-at: .38s; } .wl-sp.s2 { right: -8%; top: 18%; --spark-at: .58s; } .wl-sp.s3 { left: 4%; top: 58%; --spark-at: .73s; } .wl-sp.s4 { right: 0; top: 50%; --spark-at: .49s; }
 @keyframes wlSparkle { 0% { opacity: 0; transform: translateY(8px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .wl-rs-scene, .wl-cl, .wl-rs-balloon, .wl-rs-sway, .wl-sp { animation: none !important; } .wl-rs-sway img { transition: none; } .wl-sp { display: none; } .wl-rs-balloon { transform: translate(-50%, var(--end, 0%)); } .wl-cl.c1 { left: 12%; } .wl-cl.c2 { left: 60%; } .wl-cl.c3 { left: 30%; } }
+@media (prefers-reduced-motion: reduce) { .wl-rs-scene, .wl-cl, .wl-rs-balloon, .wl-rs-sway, .wl-sp { animation: none !important; } .wl-sp { display: none; } .wl-rs-balloon { transform: translate(-50%, var(--end, 0%)); } .wl-cl.c1 { left: 12%; } .wl-cl.c2 { left: 60%; } .wl-cl.c3 { left: 30%; } }
 html[data-motion=reduce] .wl-rs-scene, html[data-motion=reduce] .wl-cl, html[data-motion=reduce] .wl-rs-balloon, html[data-motion=reduce] .wl-rs-sway, html[data-motion=reduce] .wl-sp { animation: none !important; }
 html[data-motion=reduce] .wl-sp { display: none; }
-html[data-motion=reduce] .wl-rs-sway img { transition: none; }
 html[data-motion=reduce] .wl-rs-balloon { transform: translate(-50%, var(--end, 0%)); }
 html[data-motion=reduce] .wl-cl.c1 { left: 12%; } html[data-motion=reduce] .wl-cl.c2 { left: 60%; } html[data-motion=reduce] .wl-cl.c3 { left: 30%; }
 

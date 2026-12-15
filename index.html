@@ -6301,6 +6301,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { HL_MESSAGE_BOTTLE, HL_EMPTY_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
+  import { preloadWorldsFox, WORLDS_FOX_REVEAL_DELAY } from "./anim/worlds-fox-reactions.mjs";
   import {MONTHLY_ACORN_PAUSE_MS,MONTHLY_MIXED_RELEASE_MS,monthlyReactionKey,pickMonthlyReaction,preloadMonthlyReaction} from './anim/monthly-reactions.mjs';
   import {preloadRooster} from './anim/rooster-reactions.mjs';
   import { captureWaitMascot, slideWaitMascot } from "./anim/wait-mascot-exit.mjs";
@@ -14688,7 +14689,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     [90, ["So close!", "Sniffing distance!", "Almost had it, clever one!", "Up we go, nearly perfect!", "Even my ears twitched."]],
     [70, ["Nice guess", "Good nose for it!", "Solid. The balloon likes it.", "Not bad at all!", "The balloon is happy. So am I."]],
     [40, ["In the neighborhood", "Warm. Getting warmer!", "Hmm, a bit foggy up here.", "Close enough to see the rooftop.", "Meh. But a cute meh."]],
-    [0, ["Way off", "Whoa, that one drifted away!", "Lost in the clouds!", "Hold on, hot air leaking!", "I am going to pretend I did not see that."]],
+    [0, ["Way off", "Whoa, that one drifted away!", "Lost in the clouds!", "We'll catch the next breeze!", "I am going to pretend I did not see that."]],
   ];
   const worldFoxRound = (acc) => { const l = WORLD_FOX_ROUND.find(([min]) => acc >= min)[1]; return l[Math.floor(Math.random() * l.length)]; };
   const worldFoxSaying = (stars) => { const l = WORLD_FOX_SAYINGS[Math.max(0, Math.min(3, stars | 0))]; return l[Math.floor(Math.random() * l.length)]; };
@@ -16776,6 +16777,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return object?.image || 'items/hot-air-balloon.webp';
   }
   function openWorlds() {
+    void preloadWorldsFox();
     wl.phase = "list";
     const fromHub = soloScreenEl.classList.contains("active");
     renderWorlds();
@@ -16876,7 +16878,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const boost = bufferResultNote(q, g, deviceId);
       // The fox's balloon rises when this round lifted the star meter, sinks when it pulled it down. (First round: judged against the first star's line.)
       const meterMove = k > 0 ? runningAvg - prevAvg : (runningAvg >= 75 ? 5 : runningAvg < 50 ? -5 : 0), mood = meterMove >= 1 ? "up" : meterMove <= -1 ? "down" : "same";
-      const foxReaction = mood !== "same" ? `worlds-balloon-fox-${mood}.webp` : "";
+      const DELAY = WORLDS_FOX_REVEAL_DELAY, DUR = 1300;
       el.innerHTML = `<div class="pin-top">${header}${dots(k)}</div>
         <div class="wl-rs">
           <div class="dc-card dc-hot tw-avg wl-rs-acc"><div class="solo-result-line">${soloResultAvatarHtml(acc, 1150)}<div><div class="tw-avg-label">${boost ? "Your buffered guess" : "This question"}</div><div class="tw-avg-num">${reduced ? formatAccuracy(acc) : "0"}%</div></div><span class="wl-rs-mark" role="img" aria-label="${acc >= 60 ? "Right" : "Off"}">${markSvg(acc)}</span></div>
@@ -16884,18 +16886,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div class="wl-rs-lines"><span>You said <b>${Number(g).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b></span><span>Answer <b>${ans}</b></span></div></div>
           <div class="dc-card dc-hot tw-avg wl-rs-meter"><div class="tw-avg-label">Your average this level</div><div class="tw-avg-num">${formatAccuracy(reduced ? runningAvg : prevAvg)}%</div>${worldProgressBarHtml(reduced ? runningAvg : (k > 0 ? prevAvg : 0), "day")}</div>
           <div class="wl-rs-sayrow"><div class="solo-bubble solo-bubble-down">${escapeHtml(worldFoxRound(acc))}</div></div>
-          <div class="wl-rs-scene${reduced ? " is-reacting" : ""}" data-mood="${mood}" aria-hidden="true"><i class="wl-cl c1"></i><i class="wl-cl c2"></i><i class="wl-cl c3"></i><div class="wl-rs-balloon"><div class="wl-rs-sway">${mascotMarkup("worlds",mood==="up"?"win":mood==="down"?"lose":"soso",{key:wl.runId+":"+k,delay:800,still:reduced})}</div>${mood === "up" ? '<i class="wl-sp s1"></i><i class="wl-sp s2"></i><i class="wl-sp s3"></i><i class="wl-sp s4"></i>' : ""}</div></div>
+          <div class="wl-rs-scene${reduced ? " is-reacting" : ""}" data-mood="${mood}" aria-hidden="true"><i class="wl-cl c1"></i><i class="wl-cl c2"></i><i class="wl-cl c3"></i><div class="wl-rs-balloon"><div class="wl-rs-sway">${mascotMarkup("worlds",mood==="up"?"win":mood==="down"?"lose":"soso",{key:wl.runId+":"+k,delay:DELAY,still:reduced,variant:"fox-flight"})}</div>${mood === "up" ? '<i class="wl-sp s1"></i><i class="wl-sp s2"></i><i class="wl-sp s3"></i><i class="wl-sp s4"></i>' : ""}</div></div>
         </div>
         <div class="pin-bottom"><button type="button" class="dc-btn" id="wl-next">${last ? "See my results" : "Next question"}</button></div>`;
       getPlayLayout().worlds(worldsScreenEl, el);
-      const foxScene = el.querySelector(".wl-rs-scene"), reactionImage = foxScene.querySelector(".wl-rs-reaction");
-      if (reactionImage) {
-        const markPoseReady = () => {
-          if (reactionImage.naturalWidth) foxScene.classList.add("pose-ready");
-        };
-        if (reactionImage.complete) markPoseReady();
-        else reactionImage.addEventListener("load", markPoseReady, { once: true });
-      }
+      const foxScene = el.querySelector(".wl-rs-scene");
       vibeAccuracy(acc);
       if (reduced) return;
       const sig = wl.runId + ":" + k;
@@ -16912,7 +16907,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         playSound(acc >= 75 ? "roundwin" : "select");
         if (acc >= 90) { celebrate("spotOn"); soloFlair(accCard, 120); }
       }, 1150);
-      const DELAY = 2300, DUR = 1300;
       setTimeout(() => {
         if (!alive()) return;
         fill.style.setProperty("--accuracy", runningAvg + "%");
@@ -16940,7 +16934,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const avg = accs.reduce((a, b) => a + b, 0) / accs.length;
     const rows = wl.questions.map((q, k) => { const u = OBJECT_BY_ID.get(q.unitId), t = OBJECT_BY_ID.get(q.targetId); return `<div class="dc-row"><span class="dc-em">${markSvg(accs[k])}</span><span class="dc-rt">${escapeHtml(t.name)} in ${escapeHtml(u.plural)}</span><span class="dc-rv">${Math.round(accs[k])}%</span></div>`; }).join("");
     el.innerHTML = `<h2 class="dc-title" data-banner-art="balloon">${w.name} &middot; Level ${wl.level}</h2>${worldProgressHtml()}
-      <div class="dc-card dc-hot wl-has-fox"><div class="wl-big" data-result-stars="${wl.stars}" data-celebration-key="${wl.runId}">${worldStarsHtml(wl.stars)}</div><div class="dc-big">${Math.round(avg)}% accurate</div>${wl.newBest ? `<div class="dc-note" data-personal-best="${wl.runId}"><img class="polish-inline-art" src="icons/reactions/trophy.webp" alt=""> New personal best!</div>` : ""}<div class="dc-note">${wl.stars === 0 ? "Get above 60% for your first star." : wl.stars < 3 ? `Above ${WORLD_STAR_AT[wl.stars]}% for the next star.` : "All three stars!"}</div>${wl.gain ? `<div class="dc-note">+${wl.gain} coins</div>` : ""}<div class="solo-bubble solo-bubble-fox">${escapeHtml(worldFoxSaying(wl.stars))}</div><div class="wl-fox-anchor">${mascotMarkup("worlds",wl.stars>0?"win":"lose",{key:wl.runId+":final"})}</div></div>
+      <div class="dc-card dc-hot wl-has-fox"><div class="wl-big" data-result-stars="${wl.stars}" data-celebration-key="${wl.runId}">${worldStarsHtml(wl.stars)}</div><div class="dc-big">${Math.round(avg)}% accurate</div>${wl.newBest ? `<div class="dc-note" data-personal-best="${wl.runId}"><img class="polish-inline-art" src="icons/reactions/trophy.webp" alt=""> New personal best!</div>` : ""}<div class="dc-note">${wl.stars === 0 ? "Get above 60% for your first star." : wl.stars < 3 ? `Above ${WORLD_STAR_AT[wl.stars]}% for the next star.` : "All three stars!"}</div>${wl.gain ? `<div class="dc-note">+${wl.gain} coins</div>` : ""}<div class="wl-final-fox"><div class="solo-bubble solo-bubble-fox">${escapeHtml(worldFoxSaying(wl.stars))}</div><div class="wl-fox-anchor">${mascotMarkup("worlds",wl.stars>0?"win":"lose",{key:wl.runId+":final",delay:600,still:prefersReducedMotion(),variant:"fox-finale"})}</div></div></div>
       <div class="dc-card">${rows}</div>
       <button type="button" class="dc-btn dc-alt" id="wl-again">Try again (new questions)</button>
       <div class="pin-bottom" id="wl-done-bar">${wlDoneBarHtml()}</div>`;

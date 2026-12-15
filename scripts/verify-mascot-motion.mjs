@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { MASCOT_POSES, mascotFrame, pickMascotReaction, mascotMarkup } from '../anim/mascot-poses.mjs';
+import {worldsFoxArt, worldsFoxFrame} from '../anim/worlds-fox-reactions.mjs';
 
 // The action-specific v4 timelines have separate behavioral tests.
 const ids=['squirrel','raccoon','worlds'];
@@ -24,4 +25,17 @@ for(const id of ids)for(const mood of ['idle','win','soso','lose']) {
 }
 assert(!mascotMarkup('survival','win').includes('survival-motion'));
 assert(!mascotMarkup('bigger','win').includes('bigger-motion'));
-console.log('Unchanged mascot sets: connecting frames, stable choices, delay and reduced motion verified.');
+const flight = 'fox-flight', finale = 'fox-finale';
+const sample = (mood, variant, start, end) => new Set(Array.from(
+  {length:(end-start)/20}, (_,i) => worldsFoxFrame(mood,start+i*20,'sample',false,variant)
+));
+for (const [mood, settlingFrames, staticFrame] of [['win',[5,14],5],['soso',[0,1],9],['lose',[12,13],12]]) {
+  assert.deepEqual([...sample(mood,flight,3000,12000)].sort((a,b)=>a-b),settlingFrames);
+  assert.equal(mascotFrame('worlds',mood,0,'sample',true,flight),staticFrame);
+  assert(mascotMarkup('worlds',mood,{delay:2300,variant:flight}).includes('worlds-fox-flight.webp'));
+}
+for (const [mood, settlingFrames] of [['win',[1,2]],['lose',[3,4,5]]]) {
+  assert.deepEqual([...sample(mood,finale,2500,12000)].sort(),settlingFrames);
+  assert(worldsFoxArt(0,finale).src.endsWith('worlds-fox-finale.webp'));
+}
+console.log('Mascot timing, stable choices, and the new Worlds flight and finale reactions verified.');
