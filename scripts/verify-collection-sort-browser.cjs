@@ -80,6 +80,10 @@ runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializ
  const zoom=JSON.parse(await evaluate("JSON.stringify({name:document.querySelector('.avatar-zoom-name')?.textContent,cls:document.querySelector('.avatar-zoom-pic img')?.className})"));
  assert(zoom.name==='???'&&/zoom-unseen/.test(zoom.cls),'an unseen avatar card stays a silhouette with no name: '+JSON.stringify(zoom));
  await screenshot('collection-unseen-card-'+width+'.png');
+ // Avatar points show the full total earned out of the total the next level needs (A has 20 AP: Level 2, Level 3 at 32).
+ await evaluate("document.getElementById('avatar-zoom-overlay')?.remove();[...document.querySelectorAll('#collection-content .collection-tile')].find(t=>t.innerHTML.includes('avatars/"+A+".webp')||t.innerHTML.includes('"+A+"|')).click()");await evaluate('new Promise(r=>setTimeout(r,300))');
+ const apText=await evaluate("document.querySelector('.avatar-zoom-ap small')?.textContent");
+ assert.equal(apText,'20 / 32 AP to Level 3','AP shows totals, not points into the level');
  await evaluate("document.getElementById('avatar-zoom-overlay')?.remove();document.querySelector('[data-home-btn],#toolbar-home-btn')?.click()");await evaluate('new Promise(r=>setTimeout(r,400))');
  const out=JSON.parse(await evaluate(script));
  assert(out.start.chips.length===4&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips.slice(1).join()==='Level,Newest,Most played','Rarity starts on: '+JSON.stringify(out.start.chips)); // Most played added as the 4th button December 9

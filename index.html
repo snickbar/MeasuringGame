@@ -6292,7 +6292,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { colorChoices, colorHue, recoloredAvatar, makeRecoloredAvatar, colorKey, randomStickerSpot } from "./anim/avatar-colors.mjs";
   import { AURAS, SUPPORTER_AURAS, isAura, isSupporterAura, auraName, installAuras } from "./anim/avatar-auras.mjs";
   import { avatarAwardStats } from "./anim/avatar-awards.mjs";
-  import { avatarLevelFor, avatarLevelProgress } from "./anim/avatar-levels.mjs";
+  import { avatarLevelFor, avatarLevelProgress, AP_LEVEL_AT } from "./anim/avatar-levels.mjs";
   import { installPhysicalKeyboard } from "./anim/physical-keyboard.mjs";
   import { HL_SHIELD_CHAIN, hlThemeDue, hlSurvivalOutcome } from "./anim/high-low-survival.mjs";
   import { mountHighLowReveal, HL_REVEAL_STEP_MS } from "./anim/high-low-reveal.mjs";
@@ -20651,7 +20651,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Level, progress to the next level, and what every level unlocks (revealed ones say what they are, the rest read ???).
   // Shown on the avatar card only, never on player cards.
   function avatarLevelHtml(id, canEdit) {
-    const ap = avatarPoints(id), { level: lv, into, span, done: topLevel } = avatarLevelProgress(ap);
+    const ap = avatarPoints(id), { level: lv, done: topLevel } = avatarLevelProgress(ap), next = AP_LEVEL_AT[lv];   // totals: every AP ever earned out of the total the next level needs
     const value = (perk) => {
       if (perk.name === "Fun fact") return escapeHtml(factFor(id));
       if (perk.name === "Play style") { const pe = personalityFor(id); return `${escapeHtml(pe.label)}<small>${escapeHtml(pe.blurb)}</small>`; }
@@ -20668,7 +20668,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const open = perk.lv <= lv || (perk.name === "Play style" && personalityKnown(id));
       return `<li class="avatar-zoom-perk ${open ? "open" : "locked"}${perk.lv === lv + 1 ? " next" : ""}${open && canEdit && (perk.name === "Borders" || perk.name === "Colors" || perk.name === "Stickers" || perk.name === "Aura") ? " has-arr" : ""}"><b>L${perk.lv}</b><span>${open ? `<em>${perk.name}:</em> ${value(perk)}` : "???"}</span></li>`;
     }).join("") + (canEdit && isSupporter() ? supporterNameRowHtml(savedNameColor()) : "");   // saved: the colour every game starts with
-    return `<span class="avatar-zoom-ap"><b>Level ${lv}</b><span class="avatar-zoom-apbar" aria-hidden="true"><i style="width:${topLevel ? 100 : Math.round(into / span * 100)}%"></i></span><small>${topLevel ? "Top of the ladder for now" : `${into} / ${span} AP to Level ${lv + 1}`}</small></span><ul class="avatar-zoom-perks">${rows}</ul>`;
+    return `<span class="avatar-zoom-ap"><b>Level ${lv}</b><span class="avatar-zoom-apbar" aria-hidden="true"><i style="width:${topLevel ? 100 : Math.round(ap / next * 100)}%"></i></span><small>${topLevel ? `${ap} AP · top of the ladder for now` : `${ap} / ${next} AP to Level ${lv + 1}`}</small></span><ul class="avatar-zoom-perks">${rows}</ul>`;
   }
   function openAvatarZoom(tile, id) {
     const dim = tile.classList.contains("locked") || tile.classList.contains("taken");
