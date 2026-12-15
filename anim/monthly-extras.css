@@ -61,13 +61,13 @@ html[data-motion=reduce] :is(.mc-squirrel-walk,.mc-squirrel-walk img){animation:
   transform:translateX(-50%) rotate(var(--acorn-tilt));
   filter:drop-shadow(0 1px 1px #65401e66);
 }
-.mo-acorn-drop{animation:moAcornDrop .34s 1.04s ease-out both}
-.mo-acorn-toss{animation:moAcornToss .68s 1.08s ease-out both}
+.mo-acorn-drop{animation:moAcornDrop .34s calc(1.04s + var(--mo-acorn-pause)) ease-out both}
+.mo-acorn-toss{animation:moAcornToss .68s calc(1.08s + var(--mo-acorn-pause)) ease-out both}
 :is(.mo-acorn-low-toss,.mo-acorn-thumb-toss){
-  animation:moAcornGentleToss var(--mo-gesture-flight) var(--mo-gesture-release-at) ease-out both;
+  animation:moAcornGentleToss var(--mo-gesture-flight) calc(var(--mo-gesture-release-at) + var(--mo-acorn-pause)) ease-out both;
 }
-.mo-acorn-rattle{animation:moAcornRattle .36s 1.68s ease-out both}
-.mo-acorn-rattle:nth-last-child(3){animation-delay:1.72s}
+.mo-acorn-rattle{animation:moAcornRattle .36s calc(1.68s + var(--mo-acorn-pause)) ease-out both}
+.mo-acorn-rattle:nth-last-child(3){animation-delay:calc(1.72s + var(--mo-acorn-pause))}
 @keyframes moAcornDrop{
   from{opacity:0;transform:translate(-50%,-35%) rotate(calc(var(--acorn-tilt) - 15deg)) scale(.72)}
   74%{opacity:1;transform:translate(-50%,3%) rotate(var(--acorn-tilt))}

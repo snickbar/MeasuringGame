@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {mascotFrame,mascotMarkup} from '../anim/mascot-poses.mjs';
 import {IDLE_STORY,ROBOT_WAIT} from '../anim/robot-action-timing.mjs';
 import {bluffRaccoonResultArt} from '../anim/bluff-ui.mjs';
-import {MONTHLY_DRAWN_IDLES} from '../anim/monthly-reactions.mjs';
+import {MONTHLY_DRAWN_IDLES,MONTHLY_ROUND_FOLLOW_THROUGH} from '../anim/monthly-reactions.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 for(const [mood,bridge,end]of [['win',[4,5],1],['soso',[8,9],2],['lose',[6,7],3]]){
  assert.deepEqual([0,140,260,500].map(t=>mascotFrame('bluffrefined',mood,t)),[0,...bridge,end]);
@@ -12,13 +12,18 @@ for(const [mood,bridge,end]of [['win',[4,5],1],['soso',[8,9],2],['lose',[6,7],3]
  assert(bluffRaccoonResultArt(mood).includes('data-mascot-id="bluffrefined"'));
 }
 for(const [mood,end,route]of [['pleased',3,[0,9,10,1,11,12,2,13,14,3]],['deflated',6,[0,15,16,4,17,18,5,19,20,6]]]){
- const key='review:toss',times=[0,720,840,1000,1320,1440,1560,1720,1840,2020];
+ const key='review:toss',times=[0,720,840,1000,1820,1940,2060,2220,2340,2520];
  assert.deepEqual(times.map(t=>mascotFrame('monthlyrefined',mood,t,key)),route);
- for(const t of [2100,4000,10000])assert([end,...MONTHLY_DRAWN_IDLES[end]].includes(mascotFrame('monthlyrefined',mood,t,key)),'Released acorn never reappears on another loop');
+ for(const t of [2600,4000,10000])assert([end,MONTHLY_DRAWN_IDLES[end][0],...MONTHLY_ROUND_FOLLOW_THROUGH[mood==='pleased'?'thumb':'droop']].includes(mascotFrame('monthlyrefined',mood,t,key)),'Released acorn never reappears on another loop');
  assert.equal(mascotFrame('monthlyrefined',mood,0,key,true),end);
 }
-assert.equal(mascotFrame('monthlyrefined','cheer',1079,'round:toss'),0,'Keep acorn until flight begins');
-assert.equal(mascotFrame('monthlyrefined','cheer',1080,'round:toss'),24);
+assert.equal(mascotFrame('monthlyrefined','cheer',1579,'round:toss'),0,'Keep acorn until flight begins');
+assert.equal(mascotFrame('monthlyrefined','cheer',1580,'round:toss'),24);
+assert.deepEqual([1000,1100,1290,1470,1579,1580].map(t=>mascotFrame('monthlyrefined','cheer',t,'round:toss')),[0,61,50,61,0,24],'The extra beat reads as anticipation');
+for(const variant of ['scratch','shrug','think']){
+ assert.equal(mascotFrame('monthlyrefined','puzzled',1539,'round',false,variant),23);
+ assert.notEqual(mascotFrame('monthlyrefined','puzzled',1540,'round',false,variant),23,'Drop clears the held acorn at launch');
+}
 assert([1,...MONTHLY_DRAWN_IDLES[1]].includes(mascotFrame('monthlyrefined','pleased',5000,'final')),'Final score holds acorn without a phantom toss');
 assert.deepEqual(new Set(IDLE_STORY.map(([f])=>f)),new Set(Array.from({length:6},(_,i)=>ROBOT_WAIT+i)),'Only the six drawn weight-shift cels play while waiting');
 assert.equal(IDLE_STORY[0][0],IDLE_STORY.at(-1)[0],'The drawn idle closes into the same pose it opens in');

@@ -8,7 +8,7 @@ const refineBluff=await import('/anim/bluff-ui.mjs');
 const refineReactions=await import('/anim/bluff-reactions.mjs');
 const refineMonthly=await import('/anim/monthly-reactions.mjs');
 window.__refine={
- monthlyPose:()=>{const el=document.querySelector('[data-mascot-id=monthlyrefined]');const pose=refineMonthly.monthlyReaction(el.dataset.mascotMood,el.dataset.mascotVariant)?.pose??({pleased:3,cheer:3,deflated:6,puzzled:73}[el.dataset.mascotMood]);return [pose,...refineMonthly.MONTHLY_DRAWN_IDLES[pose]].includes(Number(el.dataset.pose));},
+ monthlyPose:()=>{const el=document.querySelector('[data-mascot-id=monthlyrefined]');const pose=refineMonthly.monthlyReaction(el.dataset.mascotMood,el.dataset.mascotVariant)?.pose??({pleased:3,cheer:3,deflated:6,puzzled:73}[el.dataset.mascotMood]);return [pose,refineMonthly.MONTHLY_DRAWN_IDLES[pose][0],...refineMonthly.MONTHLY_ROUND_FOLLOW_THROUGH[el.dataset.mascotVariant]].includes(Number(el.dataset.pose));},
  bluffPose:()=>{const el=document.querySelector('[data-mascot-id=bluffrefined]');const r=refineReactions.bluffReaction(el.dataset.mascotMood,el.dataset.mascotVariant);return [r.pose,r.blink,r.idle,r.between].includes(Number(el.dataset.pose));},
  reduce:v=>{localStorage.setItem('mg_motion',v?'reduce':'full');document.documentElement.dataset.motion=v?'reduce':'full';},
  monthly:value=>{ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));monthlyScreenEl.classList.add('active');const q={unitId:'donut',targetId:'watermelon',answer:10,prompt:'Review question'};mo={key:'2026-12',level:1,phase:'reveal',guesses:[value],questions:[q]};monthlyContentEl.innerHTML='<div id="mo-stage"></div><div id="refine-result"></div><button id="mo-skip">Skip</button>';monthlyShowGuess(mo,document.getElementById('refine-result'));},
@@ -27,7 +27,7 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/mascot-refinement-v
   assert(await evaluate("document.querySelectorAll('.mo-squirrel .mp-sprite').length===1&&!document.querySelector('.mo-squirrel .solo-score-ready')"),'One registered squirrel body');
   const box=await evaluate("document.querySelector('.mo-squirrel').getBoundingClientRect().toJSON()");
   assert(box.width>=100&&box.right<=width+1,'Squirrel panel fits');
-  await wait(2100);
+  await wait(2530);
   assert(await evaluate('__refine.monthlyPose()'),mood+' reaches its chosen end');
   assert(await evaluate("getComputedStyle(document.querySelector('.mo-squirrel .mp-sprite')).scale==='none'"),'No idle enlargement');
   if(width===390)await screenshot('monthly-'+mood+'.png');

@@ -3,7 +3,7 @@ import {rabbitRigPose,RABBIT_GEOMETRY} from '../anim/rapid-rabbit-rig.mjs';
 import {familiarActionFrame,familiarReturn} from '../anim/mascot-action-timing.mjs';
 import {mascotFrame,MASCOT_POSES} from '../anim/mascot-poses.mjs';
 import {mayhemChameleonPose} from '../anim/mayhem-chameleon.mjs';
-import {MONTHLY_DRAWN_IDLES} from '../anim/monthly-reactions.mjs';
+import {MONTHLY_DRAWN_IDLES,MONTHLY_ROUND_FOLLOW_THROUGH} from '../anim/monthly-reactions.mjs';
 import {BLUFF_REACTIONS} from '../anim/bluff-reactions.mjs';
 const geometry=JSON.stringify(RABBIT_GEOMETRY);
 for(const mode of ['intro','cheer','offer','sad']){
@@ -19,7 +19,7 @@ for(const id of ['cats','dogs','rooster']){
  const a=[],b=[];for(let t=0;t<15000;t+=40){a.push(familiarActionFrame(id,spec,spec.win[0],'win',t,'one'));b.push(familiarActionFrame(id,spec,spec.win[0],'win',t,'two'));}
  assert.notDeepEqual(a,b,'A new round varies '+id+' timing');
 }
-for(const [mood,end]of [['pleased',3],['deflated',6],['cheer',3]])for(let t=2500;t<22000;t+=29)assert([end,...MONTHLY_DRAWN_IDLES[end]].includes(mascotFrame('monthlyrefined',mood,t,'round:toss')),'A released acorn stays released during '+mood+' idles');
+for(const [mood,end,variant]of [['pleased',3,'thumb'],['deflated',6,'droop'],['cheer',3,'hop']])for(let t=2900;t<22000;t+=29)assert([end,MONTHLY_DRAWN_IDLES[end][0],...MONTHLY_ROUND_FOLLOW_THROUGH[variant]].includes(mascotFrame('monthlyrefined',mood,t,'round:toss')),'A released acorn stays released during '+mood+' idles');
 for(const [mood,[{pose,blink,idle,between}]]of Object.entries(BLUFF_REACTIONS)){
  const seen=new Set();for(let t=2000;t<14000;t+=23)seen.add(mascotFrame('bluffrefined',mood,t,'result'));
  assert.deepEqual(seen,new Set([pose,blink,idle,between].filter(Number.isInteger)),'Raccoon keeps its emotion while the drawn idle and blink play');

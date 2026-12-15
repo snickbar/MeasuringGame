@@ -1,5 +1,11 @@
 import {mascotNoise} from './mascot-natural-timing.mjs';
 
+// The extra half-beat is shared by the drawn release and the flying acorn.
+export const MONTHLY_ACORN_PAUSE_MS=500;
+const settledAt=2400;
+const pauseAt=1000;
+const cheerWindupAt=1030;
+
 // New gestures happen after the existing acorn release, never by replaying it.
 const extra=(name,offset,start)=>({name,pose:30+offset,bridge:[32+offset,29+offset],blink:31+offset,start});
 export const MONTHLY_REACTIONS={
@@ -41,10 +47,32 @@ export const MONTHLY_DRAWN_IDLES={
   73:[74,75,76],
 };
 
-function monthlyDrawnIdle(pose,age,key){
+export const MONTHLY_ROUND_FOLLOW_THROUGH={
+  thumb:[62,86,77],
+  proud:[67,87,78],
+  pump:[68,88,79],
+  scratch:[76,89,80],
+  shrug:[69,90,81],
+  think:[70,91,82],
+  droop:[63,92,83],
+  sheepish:[71,93,84],
+  hop:[62,94,85],
+};
+
+function monthlyDrawnIdle(pose,age,key,followThrough){
   const [blink,gesture,between]=MONTHLY_DRAWN_IDLES[pose];
   const pace=3300+Math.round(mascotNoise(key)*720);
   const beat=age%pace;
+  if(followThrough){
+    const [lead,reach,peak]=followThrough;
+    if(beat>=430&&beat<550)return lead;
+    if(beat>=550&&beat<690)return reach;
+    if(beat>=690&&beat<1030)return peak;
+    if(beat>=1030&&beat<1170)return reach;
+    if(beat>=1170&&beat<1320)return lead;
+    if(beat>=1990&&beat<2110)return blink;
+    return pose;
+  }
   if(beat>=640&&beat<760)return between;
   if(beat>=760&&beat<990)return gesture;
   if(beat>=990&&beat<1150)return between;
@@ -55,7 +83,7 @@ function monthlyDrawnIdle(pose,age,key){
 const roundActions={
   pleased:[[700,9],[820,10],[940,1],[1300,11],[1420,12],[1540,2],[1700,13],[1820,14],[1980,3]],
   deflated:[[700,15],[820,16],[940,4],[1300,17],[1420,18],[1540,5],[1700,19],[1820,20],[1980,6]],
-  puzzled:[[700,21],[820,22],[1040,73]],
+  puzzled:[[700,21],[820,22],[1000,23],[1040,73]],
   cheer:[[1080,24],[1200,8],[1360,24],[1460,14],[1570,3]],
 };
 export function monthlyDrawnFrame(mood,variant,age,key,still){
@@ -69,13 +97,21 @@ export function monthlyDrawnFrame(mood,variant,age,key,still){
   if(still)return end;
   if(!round)return monthlyDrawnIdle(rest,Math.max(0,age),key);
 
+  // Play the initial reaction promptly, then add time to read the held
+  // expression before following through into the synchronized release.
+  const windupAge=age-cheerWindupAt;
+  if(mood==='cheer'&&windupAge>=0&&windupAge<MONTHLY_ACORN_PAUSE_MS){
+    return windupAge<120||windupAge>=MONTHLY_ACORN_PAUSE_MS-120?61:50;
+  }
+  if(age>=pauseAt)age=Math.max(pauseAt,age-MONTHLY_ACORN_PAUSE_MS);
+  const followThrough=MONTHLY_ROUND_FOLLOW_THROUGH[reaction?.name??MONTHLY_REACTIONS[mood][0].name];
   if(reaction?.bridge&&age>=reaction.start){
     const elapsed=age-reaction.start;
     if(elapsed<140)return reaction.bridge[0];
     if(elapsed<300)return reaction.bridge[1];
-    return monthlyDrawnIdle(end,elapsed-300,key);
+    return monthlyDrawnIdle(end,elapsed-300,key,followThrough);
   }
-  if(age>=2400)return monthlyDrawnIdle(action.at(-1)[1],age-2400,key);
+  if(age>=settledAt)return monthlyDrawnIdle(end,age-settledAt,key,followThrough);
 
   let frame=0;
   for(const [time,next] of action){
@@ -86,7 +122,7 @@ export function monthlyDrawnFrame(mood,variant,age,key,still){
 }
 
 const drawnArt=new URL('../icons/mascot-poses/monthly-drawn-reactions.webp',import.meta.url).href;
-export const monthlyDrawnArt=frame=>({src:drawnArt,frame,count:10,rows:8});
+export const monthlyDrawnArt=frame=>({src:drawnArt,frame,count:10,rows:10});
 export function preloadMonthlyReaction(){
   if(typeof Image==='undefined')return;
   return preloaded??=(()=>{const image=new Image();image.src=drawnArt;return image.decode().catch(()=>{preloaded=null;});})();
