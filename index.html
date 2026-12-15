@@ -19776,13 +19776,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const flat = collectionSort !== "rarity", desc = collectionDir[collectionSort] === "desc";
     const tierRank = (a) => GACHA_TIER_ORDER.indexOf(AVATAR_TIERS[a]);
     const added = new Map(AVATARS.map((a, i) => [a, i])); // the list grows at the end, so a later position means added to the game later
-    // Level sorts by avatar points (what a level is made of).
-    // Avatars you don't own yet always go last in every sort, Newest included: one you never found can't be new to you.
+    // Owned (color), then played with (grey), then never seen (black). It is the order inside each rarity group and the tie-breaker everywhere.
+    const seenRank = (a) => (isAvatarUnlocked(a) ? 0 : avatarSeen(a) ? 1 : 2);
+    // Level sorts by avatar points (what a level is made of) for every avatar, owned or not: a grey one with more points goes above a color one.
+    // Newest and Most played keep avatars you don't own last: one you never found can't be new to you, and you never played as it.
     const flatCmp = (x, y) => {
-      const owned = isAvatarUnlocked(y) - isAvatarUnlocked(x);
+      if (collectionSort === "level") {
+        const d = avatarPoints(y) - avatarPoints(x);
+        return (desc ? d : -d) || seenRank(x) - seenRank(y);
+      }
+      const owned = seenRank(x) - seenRank(y);
       if (owned) return owned;
       if (collectionSort !== "newest" && !isAvatarUnlocked(x)) return 0;
-      if (collectionSort === "level") return desc ? avatarPoints(y) - avatarPoints(x) : avatarPoints(x) - avatarPoints(y);
       if (collectionSort === "played") { // games played as it; avatars with the same count fall back to their level
         const d = avatarPlays(y) - avatarPlays(x) || avatarPoints(y) - avatarPoints(x);
         return desc ? d : -d;
@@ -19791,8 +19796,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     const FLAT_TITLES = { level: ["Highest level first", "Lowest level first"], newest: ["Newest first", "Oldest first"], played: ["Most played first", "Least played first"] };
     const lvTag = (a) => {
+      if (collectionSort === "level" && avatarSeen(a) && avatarLevel(a) > 0) return `<i class="lv-tag">Lv ${avatarLevel(a)}</i>`;   // grey ones show their level too
       if (!isAvatarUnlocked(a)) return "";
-      if (collectionSort === "level" && avatarLevel(a) > 0) return `<i class="lv-tag">Lv ${avatarLevel(a)}</i>`;
       if (collectionSort === "played" && avatarPlays(a) > 0) return `<i class="lv-tag">${avatarPlays(a)}\u00D7</i>`;
       return "";
     };
@@ -19813,7 +19818,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       body = all.length ? group("common", all, FLAT_TITLES[collectionSort][desc ? 0 : 1]) : "";
     } else {
       body = (desc ? GACHA_TIER_ORDER.slice().reverse() : GACHA_TIER_ORDER).map((tier) => {
-        const list = visible(byTier[tier]);
+        const list = visible(byTier[tier]).sort((x, y) => seenRank(x) - seenRank(y));   // stable: within each look the usual order stays
         return list.length ? group(tier, list, GACHA_TIER_DISPLAY_LABELS[tier]) : "";
       }).join("");
     }

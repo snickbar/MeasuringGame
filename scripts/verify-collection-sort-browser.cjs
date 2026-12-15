@@ -7,7 +7,7 @@ const existing=fs.readFileSync(path.join(root,'scripts/verify-game-polish-browse
 const sandbox={};vm.runInNewContext(existing.slice(existing.indexOf('const dbStub='),existing.indexOf('let checks='))+';globalThis.parts={dbStub,authStub};',sandbox);
 const {authStub}=sandbox.parts;
 // The stub's starting profile gets points and favorites for three starter avatars.
-let dbStub=sandbox.parts.dbStub.replace("coins:5000,","coins:5000,favAvatars:{"+"__B__:true,__C__:true},avatarPoints:{__A__:20,__B__:6,__C__:90,__E__:5},botRounds:{__F__:3},");
+let dbStub=sandbox.parts.dbStub.replace("coins:5000,","coins:5000,favAvatars:{"+"__B__:true,__C__:true},avatarPoints:{__A__:20,__B__:6,__C__:90,__E__:20},botRounds:{__F__:3},");
 // Three starter avatars with different points (levels 3, 1, 5) and two of them favorites.
 const defaults=[...source.matchAll(/^\s+(av\d+): "default"/gm)].map(m=>m[1]);
 assert(defaults.length>=4,'need default avatars');
@@ -61,6 +61,20 @@ runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializ
  assert(looks.unseen>0&&looks.unseen===looks.locked-2,'every other locked avatar is a silhouette ('+looks.unseen+' of '+looks.locked+')');
  assert(/brightness\(0\)/.test(looks.unseenFilter)&&/grayscale\(1\)/.test(looks.seenFilter),'silhouette is black, seen is grey: '+looks.unseenFilter+' / '+looks.seenFilter);
  await evaluate("document.querySelector('#collection-content .collection-tile.seen')?.scrollIntoView({block:'center'})");await evaluate('new Promise(r=>setTimeout(r,600))');
+ // Sorting: Rarity groups go color, grey, black; Level sorts every avatar by its points (a grey one with more goes above a color one), ties color > grey > black.
+ const order=JSON.parse(await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const rank=x=>x.classList.contains('unseen')?2:x.classList.contains('seen')?1:0,idOf=x=>{const h=x.innerHTML,i=h.indexOf('avatars/av');if(i>=0)return h.slice(i+8,h.indexOf('.webp',i));const m=h.indexOf('data-recolor="');return m>=0?h.slice(m+14,h.indexOf('|',m)):''};
+  const groupTiles=g=>[...document.querySelectorAll('#collection-content .collection-tier-group')].find(e=>e.querySelector('.collection-tier-title').textContent.includes(g));
+  const common=[...groupTiles('Common').querySelectorAll('.collection-tile')].map(rank);
+  document.querySelector('[data-avatar-sort="level"]').click();await wait(250);
+  const all=[...[...document.querySelectorAll('#collection-content .collection-tier-group')].at(-1).querySelectorAll('.collection-tile')].map(x=>({id:idOf(x),r:rank(x),tag:x.querySelector('.lv-tag')?.textContent||''}));
+  document.querySelector('[data-avatar-sort="rarity"]').click();await wait(250);
+  return JSON.stringify({common,all})})()`));
+ assert(order.common.every((r,i)=>i===0||order.common[i-1]<=r),'Common goes color, grey, black: '+order.common.join(''));
+ {const at=id=>order.all.findIndex(t=>t.id===id),L=order.all;
+  assert(at(C)<at(A)&&at(A)<at(E)&&at(E)<at(B),'level order: 90 AP, 20 AP owned, 20 AP grey, then 6 AP owned ('+[at(C),at(A),at(E),at(B)]+')');
+  assert(/Lv/.test(L[at(E)].tag),'a grey avatar shows its level tag');
+  const zero=L.slice(at(B)+1).map(t=>t.r);assert(zero.every((r,i)=>i===0||zero[i-1]<=r)&&at(F)>at(B)&&L[at(F)].r===1,'equal points: color, then grey, then black: '+zero.slice(0,60).join(''));}
  await screenshot('collection-looks-'+width+'.png');
  await evaluate("document.querySelector('#collection-content .collection-tile.unseen').click()");await evaluate('new Promise(r=>setTimeout(r,300))');
  const zoom=JSON.parse(await evaluate("JSON.stringify({name:document.querySelector('.avatar-zoom-name')?.textContent,cls:document.querySelector('.avatar-zoom-pic img')?.className})"));
