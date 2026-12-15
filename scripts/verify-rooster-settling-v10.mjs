@@ -34,7 +34,9 @@ for(const [pick,mood,rest,action,idle] of outcomes){
  assert.equal(roosterArt(action).src,roosterArt(rest).src);
 }
 const waiting=transitions(Array.from({length:112},(_,i)=>roosterFrame(1,'idle',i*40,'question',false,'')));
-assert.deepEqual(waiting,[0,57,58,59,60,61,60,61,62,63,58,57,56,0,53,0],'Look, lean, peck twice, recover and blink');
+const peck=waiting.lastIndexOf(61);
+assert.deepEqual(waiting.slice(0,peck+1),[0,56,57,58,85,59,61,60,61,60,61]);
+assert.deepEqual(waiting.slice(peck+1),[85,62,63,56,0,53,0],'The head rises continuously after the second peck');
 assert.equal(roosterFrame(3,'win',0,'summary',false,'perfect-rest'),64);
 assert.equal(roosterFrame(4,'win',0,'summary',false,'finish-rest'),64);
 console.log('Daily rooster: readable peck sequence, one-shot results, character-specific holds, planted finale and reduced motion.');
