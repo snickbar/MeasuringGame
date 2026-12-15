@@ -7,12 +7,14 @@ const existing=fs.readFileSync(path.join(root,'scripts/verify-game-polish-browse
 const sandbox={};vm.runInNewContext(existing.slice(existing.indexOf('const dbStub='),existing.indexOf('let checks='))+';globalThis.parts={dbStub,authStub};',sandbox);
 const {authStub}=sandbox.parts;
 // The stub's starting profile gets points and favorites for three starter avatars.
-let dbStub=sandbox.parts.dbStub.replace("coins:5000,","coins:5000,favAvatars:{"+"__B__:true,__C__:true},avatarPoints:{__A__:20,__B__:6,__C__:90},");
+let dbStub=sandbox.parts.dbStub.replace("coins:5000,","coins:5000,favAvatars:{"+"__B__:true,__C__:true},avatarPoints:{__A__:20,__B__:6,__C__:90,__E__:5},botRounds:{__F__:3},");
 // Three starter avatars with different points (levels 3, 1, 5) and two of them favorites.
 const defaults=[...source.matchAll(/^\s+(av\d+): "default"/gm)].map(m=>m[1]);
 assert(defaults.length>=4,'need default avatars');
 const [A,B,C,D]=defaults;
-dbStub=dbStub.replaceAll('__A__',A).replaceAll('__B__',B).replaceAll('__C__',C);
+// Two avatars you do not own but have played with (one earned avatar points, one only bot rounds): shown greyed. Every other locked one is a black silhouette.
+const commons=[...source.matchAll(/^\s+(av\d+): "common"/gm)].map(m=>m[1]);const [E,F]=commons;assert(F,'need common avatars');
+dbStub=dbStub.replaceAll('__A__',A).replaceAll('__B__',B).replaceAll('__C__',C).replaceAll('__E__',E).replaceAll('__F__',F);
 const seeded=source;
 const html=seeded.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
 const script=String.raw`(async()=>{
@@ -48,6 +50,23 @@ const script=String.raw`(async()=>{
 runFixture({html,widths:[360],modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},out:'output/collection-sort',check:async({width,evaluate,screenshot})=>{
  await evaluate("new Promise(r=>{const t=()=>document.getElementById('home-screen')?.classList.contains('active')?r(true):setTimeout(t,50);t()})");
  await evaluate('new Promise(r=>setTimeout(r,800))');
+ const looks=JSON.parse(await evaluate(`(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toolbar-cosmetics-btn').click();for(let n=0;n<100&&!document.querySelector('#collection-content .collection-tile');n++)await new Promise(r=>setTimeout(r,50));
+  const t=[...document.querySelectorAll('#collection-content .collection-tile')],id=x=>(x.querySelector('img.avatar-icon')?.getAttribute('src')||'')+(x.querySelector('img.avatar-icon')?.dataset.recolor||''),pick=a=>t.filter(x=>x.innerHTML.includes('avatars/'+a+'.webp')||x.innerHTML.includes(a+'|'));
+  const un=t.filter(x=>x.classList.contains('unseen'));
+  return JSON.stringify({e:pick('${E}').map(x=>x.className),f:pick('${F}').map(x=>x.className),own:pick('${A}').map(x=>x.className),unseen:un.length,locked:t.filter(x=>x.classList.contains('locked')).length,
+   unseenFilter:un[0]&&getComputedStyle(un[0].querySelector('img.avatar-icon')).filter,seenFilter:pick('${E}')[0]&&getComputedStyle(pick('${E}')[0]).filter})})()`));
+ assert(looks.e.length&&looks.e.every(c=>/locked seen/.test(c)),'played-with avatar (AP) is greyed: '+JSON.stringify(looks.e));
+ assert(looks.f.length&&looks.f.every(c=>/locked seen/.test(c)),'played-with avatar (bot rounds) is greyed: '+JSON.stringify(looks.f));
+ assert(looks.own.every(c=>!/locked/.test(c)),'owned avatars are full color');
+ assert(looks.unseen>0&&looks.unseen===looks.locked-2,'every other locked avatar is a silhouette ('+looks.unseen+' of '+looks.locked+')');
+ assert(/brightness\(0\)/.test(looks.unseenFilter)&&/grayscale\(1\)/.test(looks.seenFilter),'silhouette is black, seen is grey: '+looks.unseenFilter+' / '+looks.seenFilter);
+ await evaluate("document.querySelector('#collection-content .collection-tile.seen')?.scrollIntoView({block:'center'})");await evaluate('new Promise(r=>setTimeout(r,600))');
+ await screenshot('collection-looks-'+width+'.png');
+ await evaluate("document.querySelector('#collection-content .collection-tile.unseen').click()");await evaluate('new Promise(r=>setTimeout(r,300))');
+ const zoom=JSON.parse(await evaluate("JSON.stringify({name:document.querySelector('.avatar-zoom-name')?.textContent,cls:document.querySelector('.avatar-zoom-pic img')?.className})"));
+ assert(zoom.name==='???'&&/zoom-unseen/.test(zoom.cls),'an unseen avatar card stays a silhouette with no name: '+JSON.stringify(zoom));
+ await screenshot('collection-unseen-card-'+width+'.png');
+ await evaluate("document.getElementById('avatar-zoom-overlay')?.remove();document.querySelector('[data-home-btn],#toolbar-home-btn')?.click()");await evaluate('new Promise(r=>setTimeout(r,400))');
  const out=JSON.parse(await evaluate(script));
  assert(out.start.chips.length===4&&/^Rarity.*\*$/.test(out.start.chips[0])&&out.start.chips.slice(1).join()==='Level,Newest,Most played','Rarity starts on: '+JSON.stringify(out.start.chips)); // Most played added as the 4th button December 9
  assert(!out.start.chips.some(c=>/Owned|Locked/.test(c)),'Owned and Locked chips are gone');

@@ -906,9 +906,13 @@ if (location.protocol === "file:") {
     border-width: 6px; border-style: solid; border-image-source: var(--btn); border-image-slice: 55 fill;
     cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  .collection-tile.locked { opacity: .35; filter: grayscale(1); }
+  /* Not owned: played with it = greyed out with a lock; never seen = a black silhouette (the tile's frame greyed). Owned = full color. */
+  .collection-tile.locked { opacity: .75; filter: grayscale(1); }
+  .collection-tile.locked.unseen { opacity: 1; }
+  .collection-tile.locked.unseen .avatar-icon { filter: brightness(0); }
+  .collection-tile.locked.unseen::after { content: none; }
   .collection-tile.locked::after {
-    content: "\1F512"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    content: "\1F512"; position: absolute; right: 1px; bottom: 0; font-size: 13px; line-height: 1;
   }
   .collection-tile .avatar-icon { width: 100%; height: 100%; }
   #collection-content .collection-head { display: flex; align-items: stretch; gap: 6px; margin: 0 0 10px; padding: 8px 0 6px; background: none; }
@@ -1933,7 +1937,8 @@ if (location.protocol === "file:") {
   #avatar-zoom-overlay .avatar-zoom-apbar { display: block; width: 100%; height: 8px; border-radius: 4px; background: #efe2c8; overflow: hidden; }
   #avatar-zoom-overlay .avatar-zoom-apbar i { display: block; height: 100%; background: #e0a526; }
   #avatar-zoom-overlay .avatar-zoom-ap small { font-size: 11px; opacity: .75; }
-  #avatar-zoom-overlay .avatar-zoom-card img.zoom-dim { opacity: .4; filter: grayscale(1); }
+  #avatar-zoom-overlay .avatar-zoom-card img.zoom-dim { opacity: .55; filter: grayscale(1); }
+  #avatar-zoom-overlay .avatar-zoom-card img.zoom-unseen { filter: brightness(0); opacity: .85; }
   /* Sticker rows on the avatar card and in Edit */
   #avatar-zoom-overlay .avatar-zoom-card img.stk-row-thumb { flex: none; width: 26px; height: 26px; object-fit: contain; }
   #avatar-zoom-overlay .stk-edit-btn { flex: none; width: auto; height: 30px; margin: 0; padding: 0 12px; border: 2px solid #b07a1d; border-image: none; border-radius: 9px; background: #f0b43a; color: #4a2c12; font: 800 13px/1 system-ui; box-shadow: none; }
@@ -7039,6 +7044,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Rounds this player has played against each avatar as a bot (saved on the profile). After PERSONALITY_UNLOCK_ROUNDS of them
   // that avatar's personality shows on its card; until then it reads ???.
   const botRoundsAgainst = (id) => Number((myProfile.botRounds || {})[id]) || 0;
+  // Seen: you own it, or it was in a finished game with you (it earned avatar points or bot rounds). Unseen ones show only as a black silhouette.
+  const avatarSeen = (id) => isAvatarUnlocked(id) || avatarPoints(id) > 0 || botRoundsAgainst(id) > 0;
   // Avatar Points (AP): every avatar earns AP on this profile. A finished game gives +AP_PLAY to the avatar you played as and +AP_AGAINST to
   // each other avatar that was in the game (human or bot), once per avatar per game. The AP each level needs is in anim/avatar-levels.mjs (early levels are quick, later ones take more).
   const AP_PLAY = 2, AP_AGAINST = 5;
@@ -19789,7 +19796,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (collectionSort === "played" && avatarPlays(a) > 0) return `<i class="lv-tag">${avatarPlays(a)}\u00D7</i>`;
       return "";
     };
-    const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? " locked" : ""}" role="button" tabindex="0">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
+    const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? (avatarSeen(a) ? " locked seen" : " locked unseen") : ""}" role="button" tabindex="0">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
     const visible = (list) => list.filter((a) => !collectionHideLocked || isAvatarUnlocked(a));
     const group = (tier, list, title) => `
         <div class="collection-tier-group">
@@ -20660,12 +20667,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function openAvatarZoom(tile, id) {
     const dim = tile.classList.contains("locked") || tile.classList.contains("taken");
+    const unseen = tile.classList.contains("unseen");   // never seen: the card keeps it a silhouette and hides its name
     const ov = document.createElement("div");
     ov.id = "avatar-zoom-overlay";
     const canFav = !dim && isAvatarUnlocked(id);
     const tier = AVATAR_TIERS[id], tierLabel = { default: "Starter", common: "Common", rare: "Rare", ultra: "Ultra-rare" }[tier] || "";
-    const info = `<div class="avatar-zoom-info"><b class="avatar-zoom-name">${escapeHtml(BOT_NAME_BY_AVATAR[id] || "")}</b><span class="avatar-zoom-rarity tier-${tier}">${tierLabel}</span>${avatarLevelHtml(id, canFav)}${DEBUG_TOOLS && canFav ? `<button type="button" class="avatar-zoom-debug" data-zdebug>+20 AP (test)</button>` : ""}${canFav ? `<button type="button" class="avatar-zoom-done" data-zdone>Done</button>` : ""}</div>`;
-    ov.innerHTML = `<div class="avatar-zoom-card"><div class="avatar-zoom-pic">${avatarHtml(id, dim ? "zoom-dim" : "", undefined, canFav ? defaultAvatarLook(id) : "")}</div>${info}${canFav ? `<button type="button" class="avatar-zoom-fav${isFavAvatar(id) ? " on" : ""}" aria-label="Favorite" aria-pressed="${isFavAvatar(id)}">${FAV_HEART}</button>` : ""}<button type="button" class="avatar-zoom-close" aria-label="Close" data-zdone>&times;</button></div>`;
+    const info = `<div class="avatar-zoom-info"><b class="avatar-zoom-name">${unseen ? "???" : escapeHtml(BOT_NAME_BY_AVATAR[id] || "")}</b><span class="avatar-zoom-rarity tier-${tier}">${tierLabel}</span>${avatarLevelHtml(id, canFav)}${DEBUG_TOOLS && canFav ? `<button type="button" class="avatar-zoom-debug" data-zdebug>+20 AP (test)</button>` : ""}${canFav ? `<button type="button" class="avatar-zoom-done" data-zdone>Done</button>` : ""}</div>`;
+    ov.innerHTML = `<div class="avatar-zoom-card"><div class="avatar-zoom-pic">${avatarHtml(id, unseen ? "zoom-unseen" : dim ? "zoom-dim" : "", undefined, canFav ? defaultAvatarLook(id) : "")}</div>${info}${canFav ? `<button type="button" class="avatar-zoom-fav${isFavAvatar(id) ? " on" : ""}" aria-label="Favorite" aria-pressed="${isFavAvatar(id)}">${FAV_HEART}</button>` : ""}<button type="button" class="avatar-zoom-close" aria-label="Close" data-zdone>&times;</button></div>`;
     const pic = ov.querySelector(".avatar-zoom-pic");
     showPlayerFrame(pic, defaultFrameFor(id), 0);
     if (canFav) preloadFrameArt(framesFor(id));
