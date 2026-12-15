@@ -16,14 +16,15 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   let signature='',selected=[],input='',busy=false,busySince=0,factsLoading=false,facts=null,factIndex=0,factAt=0,timer=null,lastTick=-1,lastRound='',lastEncounter='',lastWait='',lastStage='',arrivedRound='',arrivedStage='',seatRound='',seatsIn=new Set();
   const paintChameleon=createMayhemChameleon();
   const feedback=createMayhemFeedback(sound);
-  let flairKey='',flairTimer=0,tintTimer=0;
+  let flairKey='',flairTimer=0;
   let stopAnimation=null,retryAt=0,retries=0,errorText='',preloaded='';
   const card=(p,label,cls)=>mayhemPlayerCard(p,label,{avatar,frame,flair},cls);
   const encounterKey=(room,round)=>`${room.gameId}_mayhem_facts_${round}`.replace(/[.#$\[\]/]/g,'_');
+  const spinLanded=(age,twins)=>Number(age>=MAYHEM_SPIN_MS)+Number(twins&&age>=MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS);
   const img=(id,cls='',hide=false)=>{const o=object(id);return `<img class="${cls}${hide?' mm-silhouette':''}" src="${esc(o?.image||'')}" alt="${esc(hide?'Mystery object':o?.name)}" draggable="false">`;};
     // The wheel's answer card. A double spin (finale) shows both in one row instead: the first slides left and the second hops in beside a plus sign.
     const wheelResult=(s,id,j,ids)=>{const index=MAYHEM_RULES.findIndex(r=>r.id===id),r=MAYHEM_RULES[index];return r?`<div class="mm-wheel-result" style="--rule-color:${r.color}"><img src="icons/mayhem/rule-${index}.webp" alt=""><span><small>${ids.length===2?(j===0?'First twist':'Second twist'):'The wheel landed on'}</small><b>${esc(r.name)}</b></span></div>`:'';};
-    const wheel=(s,large=false)=>{if(mayhemLap(s)===1)return '';const ids=s.rules?.length===2?s.rules:[s.rules?.[0]||'family'],age=Math.max(0,now()-s.startedAt),twist=ids.length===2&&s.stage==='spin';return `<div class="mm-wheel-scene${large?' large':''}${s.stage==='spin'?' spinning':''}${ids.length===2?' mm-double-wheel':''}" data-wheel-index="${Math.min(ids.length-1,Math.floor(age/MAYHEM_SPIN_PERIOD_MS))}">${ids.map((id,j)=>{const index=MAYHEM_RULES.findIndex(r=>r.id===id);return `<div class="mm-wheel-box" style="--wheel-turn:${-s.round*1440-index*40-20}deg;--spin-delay:${j*MAYHEM_SPIN_PERIOD_MS-age}ms;--result-delay:${j*MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS-age}ms"><div class="mm-wheel">${MAYHEM_RULES.map((r,i)=>`<img src="icons/mayhem/rule-${i}.webp" alt="${esc(r.name)}" style="--angle:${20+i*40}deg">`).join('')}</div><span class="mm-wheel-center">?</span><span class="mm-pointer"></span>${s.stage==='spin'&&!twist?wheelResult(s,id,j,ids):''}</div>`;}).join('')}${twist?`<div class="mm-twists" style="--slide-delay:${MAYHEM_SPIN_PERIOD_MS-age}ms;--first-delay:${MAYHEM_SPIN_MS-age}ms;--second-delay:${MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS-age}ms"><div class="mm-twist mm-twist-a">${wheelResult(s,ids[0],0,ids)}</div><div class="mm-twist-rest"><i class="mm-plus" aria-hidden="true">${PLUS}</i><div class="mm-twist mm-twist-b">${wheelResult(s,ids[1],1,ids)}</div></div></div>`:''}</div>`;};
+    const wheel=(s,large=false)=>{if(mayhemLap(s)===1)return '';const ids=s.rules?.length===2?s.rules:[s.rules?.[0]||'family'],age=Math.max(0,now()-s.startedAt),twist=ids.length===2&&s.stage==='spin';return `<div class="mm-wheel-scene${large?' large':''}${s.stage==='spin'?' spinning':''}${ids.length===2?' mm-double-wheel':''}" data-wheel-index="${Math.min(ids.length-1,Math.floor(age/MAYHEM_SPIN_PERIOD_MS))}" data-mm-landed="${s.stage==='spin'?spinLanded(age,twist):0}">${ids.map((id,j)=>{const index=MAYHEM_RULES.findIndex(r=>r.id===id);return `<div class="mm-wheel-box" style="--wheel-turn:${s.stage==='intro'?-s.round*45:-s.round*1440-index*40-20}deg;--spin-delay:${j*MAYHEM_SPIN_PERIOD_MS-age}ms;--result-delay:${j*MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS-age}ms"><div class="mm-wheel">${MAYHEM_RULES.map((r,i)=>`<img src="icons/mayhem/rule-${i}.webp" alt="" style="--angle:${20+i*40}deg">`).join('')}</div><span class="mm-wheel-center">?</span><span class="mm-pointer"></span><i class="mm-wheel-glint" aria-hidden="true"></i>${s.stage==='spin'&&!twist?wheelResult(s,id,j,ids):''}</div>`;}).join('')}${twist?`<div class="mm-twists" style="--slide-delay:${MAYHEM_SPIN_PERIOD_MS-age}ms;--first-delay:${MAYHEM_SPIN_MS-age}ms;--second-delay:${MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS-age}ms"><div class="mm-twist mm-twist-a">${wheelResult(s,ids[0],0,ids)}</div><div class="mm-twist-rest"><i class="mm-plus" aria-hidden="true">${PLUS}</i><div class="mm-twist mm-twist-b">${wheelResult(s,ids[1],1,ids)}</div></div></div>`:''}</div>`;};
   const player=(s,room,id)=>room.players[id]||{name:s.names?.[id]||'Player',avatar:s.avatars?.[id]};
   // One object: picture, name and (for a resized target) its size note. A stack question keeps the small unit in its own box and shares one box between the stacking objects.
   // The size change (½, ¼, 2×, 4×) is a big round sticker on the object, never small print, and it stays on small phones too.
@@ -45,7 +46,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     const mini=(e,i)=>{const p=player(s,room,e.id);return `<div class="mm-mini player-frame-host"${mayhemColorAttr(p)} data-mm-answer="${esc(e.id)}" style="--tilt:${[-2,1.5,-1,2.5,-1.5][i%5]}deg">${frame(p?.playerFrame,p?.frameIndex)}<span class="avatar">${avatar(p?.avatar)}</span><b>${nameHtml(p,'Player')}</b><strong>${fmt(e.guess)}</strong>${e.out?`<em class="mm-mini-out">${s.q.hl==='high'?'Too low':'Too high'}</em>`:''}${e.points>0?`<em class="mm-mini-pts" style="--points-delay:${delay(times.points)}ms">+${e.points}</em>`:''}</div>`;};
     const pyramid=rows.length?`<div class="mm-pyramid" style="--pop-delay:${delay(times.losers)}ms">${rows.map(n=>`<div class="mm-pyramid-row">${losers.slice(at,at+=n).map((e,i)=>mini(e,at-n+i)).join('')}</div>`).join('')}</div>`:'';
     const top=winners.length?`<div class="mm-winners${winners.length>1?' tie':''}" style="--win-delay:${delay(times.winner)}ms">${winners.map(e=>`<div class="mm-result-reveal mm-winning-answer" data-mm-answer="${esc(e.id)}">${card(player(s,room,e.id),`${winners.length>1?'Tied · ':''}${fmt(e.guess)} · ${Math.round(e.accuracy)}% close`,'mm-answer closest mm-winner-card')}</div>`).join('')}<div class="mm-points-notice" style="--points-delay:${delay(times.points)}ms">${winners.map(e=>'+'+e.points).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')} point${winners[0].points===1&&winners.length===1?'':'s'}${mayhemLap(s)===3?' · double!':'!'}</div></div>`:'';
-    return `<div class="mm-prompt">${esc(s.q.prompt)}</div><div class="mm-real-answer">Answer: <b>${fmt(s.q.answer)}</b></div><div class="mm-podium${winners.length?'':' mm-no-winner'}">${top}${pyramid}${entries.length?(winners.length?'':'<p class="mm-centered">Nobody stayed on the right side!</p>'):'<p class="mm-centered">No guesses submitted.</p>'}</div>`;
+    return `<div class="mm-prompt">${esc(s.q.prompt)}</div><div class="mm-real-answer"><span>Correct answer</span><b>${fmt(s.q.answer)}</b></div><div class="mm-podium${winners.length?'':' mm-no-winner'}">${top}${pyramid}${entries.length?(winners.length?'':'<p class="mm-centered">Nobody stayed on the right side!</p>'):'<p class="mm-centered">No guesses submitted.</p>'}</div>`;
   }
   function announcement(s){return `<div class="mm-rule-announcement"><span class="mm-stamp">${mayhemLap(s)===3?'GRAND FINALE COMBO!':'THE WHEEL HAS SPOKEN!'}</span><div class="mm-rule-posters">${s.rules.map(id=>{const i=MAYHEM_RULES.findIndex(r=>r.id===id),r=MAYHEM_RULES[i];return `<div class="mm-rule-poster" style="--rule-color:${r.color}"><img src="icons/mayhem/rule-large-${i}.webp" alt="${esc(r.name)}"><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p></div>`;}).join(`<i class="mm-plus" aria-hidden="true">${PLUS}</i>`)}</div></div>`;}
   function interlude(s,room){
@@ -56,7 +57,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
 
   function heading(s,room,me){const lap=mayhemLap(s),maker=s.maker?(room.players[s.maker]||{name:s.names?.[s.maker]||'Maker',avatar:s.avatars?.[s.maker]}):null;return `<div class="mm-laps">${['1 · Pick','2 · Mayhem','3 · Finale'].map((l,i)=>`<span class="${lap===i+1?'current':''}">${l}</span>`).join('')}</div><div class="mm-time-row"><button type="button" class="mm-time-mascot" data-mm-mascot aria-label="Play with the chameleon"><canvas class="mm-chameleon" width="350" height="410" aria-hidden="true"></canvas></button><div class="mm-time-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="mm-clock" role="timer"></span></div>${s.stage==='intro'?'':maker?card(maker,me===s.maker?'You’re the Maker!':s.stage==='intro'?'is up next':['make','spin','rule'].includes(s.stage)?'is choosing…':'made this question'):card({name:'Grand finale',avatar:room.players[me]?.avatar,playerFrame:room.players[me]?.playerFrame,frameIndex:room.players[me]?.frameIndex},'Everyone answers · double points!')}`;}
   function waiting(s,room){
-    if(!s.previous)return `<div class="mm-paper mm-opening"><strong class="mm-stamp">LET’S MAKE THIS WEIRD!</strong>${wheel(s,true)}<h3>Your Maker is cooking up a question…</h3></div>`;
+    if(!s.previous)return `<div class="mm-paper mm-opening mm-first-wait"><div class="mm-mystery-pair" aria-hidden="true"><i>?</i><b>+</b><i>?</i></div><h3>What will they pair up?</h3></div>`;
     return `${wheel(s)}<div class="mm-history-label"><span>From the last question</span><span data-mm-position></span></div><div class="mm-paper mm-fact" aria-live="polite"></div>`;
   }
   function make(s,room,me){
@@ -65,7 +66,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     const r=(s.rules||[]).map(id=>MAYHEM_RULES.find(r=>r.id===id));
     // The category (and any twist) hangs over the bottom edge of the Maker's card; the plain family rule needs no sentence of its own.
     const twists=r.filter(x=>x.id!=='family'),tag=`${s.family?`<b class="mm-family">${esc(s.family)}</b>`:''}${ruleChips({rules:twists.map(x=>x.id),hl:s.hl})}`;
-    return `${tag?`<div class="mm-pick-tag">${tag}</div>`:''}${twists.length?`<p class="mm-rule-line">${esc(twists.map(x=>x.id==='highlow'&&s.hl?hlLine(s.hl):x.text).join(' '))}</p>`:''}<div class="mm-deal">${s.cards.map((id,i)=>`<button type="button" class="mm-object-box" data-mm-select="${esc(id)}" aria-pressed="false">${s.groups?`<small>${(s.rules||[]).includes('odd')?(s.groups[0].includes(id)?'Small':'Big'):(s.groups[0].includes(id)?'Group A':'Group B')}</small>`:''}${img(id)}<b>${esc(object(id)?.name)}</b><span class="mm-check">✓</span></button>`).join('')}</div><p class="mm-pick-summary" aria-live="polite"></p><button class="mm-confirm" type="button" data-mm-confirm disabled></button>`;
+    return `${tag?`<div class="mm-pick-tag">${tag}</div>`:''}${twists.length?`<p class="mm-rule-line">${esc(twists.map(x=>x.id==='highlow'&&s.hl?hlLine(s.hl):x.text).join(' '))}</p>`:''}<div class="mm-deal">${s.cards.map((id,i)=>`<button type="button" class="mm-object-box" data-mm-select="${esc(id)}" aria-pressed="false" style="--mm-deal-index:${i}">${s.groups?`<small>${(s.rules||[]).includes('odd')?(s.groups[0].includes(id)?'Small':'Big'):(s.groups[0].includes(id)?'Group A':'Group B')}</small>`:''}${img(id)}<b>${esc(object(id)?.name)}</b><span class="mm-check">✓</span></button>`).join('')}</div><p class="mm-pick-summary" aria-live="polite"></p><button class="mm-confirm" type="button" data-mm-confirm disabled></button>`;
   }
   // The "waiting" board for the Maker (sitting out) and for guessers who already locked in: a sticker title, one seat per guesser that pops (with a check) when their guess lands, and a progress pill.
   function waitBoard(s,room,me,maker){
@@ -83,7 +84,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   function results(s,room,me){
     if(s.stage==='reveal')return revealBoard(s,room);
     const active=s.order.filter(id=>room.players[id]),ranks=mayhemStandings(s,false,active),before=mayhemStandings(s,true,active),winners=(s.result.entries||[]).filter(e=>e.closest&&e.points>0),others=(s.result.entries||[]).filter(e=>!e.closest&&e.points>0);
-    return `<div class="mm-round-celebration"><span class="mm-stamp">ROUND ${s.round} COMPLETE!</span><h3>${winners.length>1?winners.length+' players tied':winners.length===1?nameHtml(player(s,room,winners[0].id),'Player')+' takes the points!':'A tricky one!'}</h3><p>${winners.length?winners.map(e=>'+'+e.points).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')+' points · '+(winners.length>1?'Tied closest guesses':'Closest guess')+(others.length?' · '+others.map(e=>nameHtml(player(s,room,e.id),'Player')+' +'+e.points).join(', '):''):'Next question, fresh start.'}</p></div><div class="mm-standings">${ranks.map((r,i)=>{const id=r.id,delta=s.result.points[id]||0,was=before.find(x=>x.id===id)?.rank||r.rank,mv=was-r.rank;return `<div class="mm-rank-entry" style="--rank-shift:${Math.max(-4,Math.min(4,mv))*18}px;--reveal-delay:${reduced()?0:i*90}ms"><span class="mm-rank-medal">${r.rank}</span>${card(player(s,room,id),id===s.maker?'Maker · sat this one out':Math.round(r.accuracy)+'% average',`mm-answer mm-summary-player${delta?' closest':''}`)}<span class="mm-score"><b data-mm-score="${r.score}" data-mm-before="${s.result.before?.scores?.[id]||0}">${s.result.before?.scores?.[id]||0}</b><small>points</small>${delta?`<em>+${delta}</em>`:''}<i class="mm-move ${mv>0?'up':mv<0?'down':'same'}" role="img" aria-label="${mv>0?'Moved up':mv<0?'Moved down':'Same place'}">${mv>0?'▲':mv<0?'▼':'–'}</i></span></div>`;}).join('')}</div><p class="mm-centered">${s.round===s.total?'The final podium is next!':'A new Maker is up next.'}</p>`;
+    return `<div class="mm-round-celebration"><span class="mm-stamp">ROUND ${s.round} COMPLETE!</span><h3>${winners.length>1?winners.length+' players tied':winners.length===1?nameHtml(player(s,room,winners[0].id),'Player')+' takes the points!':'A tricky one!'}</h3><p>${winners.length?winners.map(e=>'+'+e.points).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')+' points · '+(winners.length>1?'Tied closest guesses':'Closest guess')+(others.length?' · '+others.map(e=>nameHtml(player(s,room,e.id),'Player')+' +'+e.points).join(', '):''):'Next question, fresh start.'}</p></div><h3 class="mm-leaderboard-title">Leaderboard</h3><div class="mm-standings">${ranks.map((r,i)=>{const id=r.id,delta=s.result.points[id]||0,was=before.find(x=>x.id===id)?.rank||r.rank,mv=was-r.rank;return `<div class="mm-rank-entry" style="--rank-shift:${Math.max(-4,Math.min(4,mv))*18}px;--reveal-delay:${reduced()?0:i*90}ms"><span class="mm-rank-medal">${r.rank}</span>${card(player(s,room,id),id===s.maker?'Maker · sat this one out':Math.round(r.accuracy)+'% average',`mm-answer mm-summary-player${delta?' closest':''}`)}<span class="mm-score"><b data-mm-score="${r.score}" data-mm-before="${s.result.before?.scores?.[id]||0}">${s.result.before?.scores?.[id]||0}</b><small>points</small>${delta?`<em>+${delta}</em>`:''}<i class="mm-move ${mv>0?'up':mv<0?'down':'same'}" role="img" aria-label="${mv>0?'Moved up':mv<0?'Moved down':'Same place'}">${mv>0?'▲':mv<0?'▼':'–'}</i></span></div>`;}).join('')}</div><p class="mm-centered">${s.round===s.total?'The final podium is next!':'A new Maker is up next.'}</p>`;
   }
   function refresh(){
     const {room,me,host,leaving}=context(),s=room?.mayhem;
@@ -91,7 +92,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     if(!inRoom){stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';errorText='';retries=0;retryAt=0;return;}
     // The clock keeps running while Settings, Stats or another overlay covers this screen, so a host who opens one never freezes the room (same as the other modes' host watchdog).
     if(!timer)timer=setInterval(tick,200);
-    if(!active){stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';return;}
+    if(!active){stopAnimation?.();stopAnimation=null;paintChameleon.stop();tintedCanvas=null;signature='';return;}
     if(!s||s.stage==='over')return;
     if(!factsLoading){factsLoading=true;void loadObjectFacts().then(v=>{facts=v;renderFact();});}
     const roundKey=room.gameId+':'+s.round;if(roundKey!==lastRound){lastRound=roundKey;selected=[];input='';lastTick=-1;}
@@ -99,7 +100,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
       const ids=s.q.ids.filter(id=>id!==s.q.hiddenId||['animation','reveal','summary'].includes(s.stage)),key=encounterKey(room,s.round),receipt=key+':'+ids.join(',');if(lastEncounter!==receipt){lastEncounter=receipt;onEncounter(key,ids);}
       const preloadKey=JSON.stringify(s.q);if(preloaded!==preloadKey){preloaded=preloadKey;revealAnimation?.preload(s.q);}
     }
-    const sig=JSON.stringify([room.gameId,s.round,s.stage,s.startedAt,s.guesses?.[me],s.rules,room.paused,s.stage==='animation'?null:room.players,host,me]);
+    const sig=JSON.stringify([room.gameId,s.round,s.stage,s.startedAt,s.guesses?.[me],s.rules,room.paused,s.stage==='animation'?null:room.players,host,me,reduced()]);
     if(sig!==signature){
       stopAnimation?.();stopAnimation=null;signature=sig;
       const body=['make','spin'].includes(s.stage)?make(s,room,me):s.stage==='question'?question(s,room,me):s.stage==='chance'?interlude({...s,stage:'locked'},room):['intro','rule','preview','locked'].includes(s.stage)?interlude(s,room):s.stage==='animation'?`<div class="mm-prompt">${esc(s.q.prompt)}</div><div id="mm-animation-stage" aria-label="Animated measurement reveal"></div>`:results(s,room,me);
@@ -112,7 +113,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
       if(firstTime)setTimeout(()=>{if(visible())vibrate(24);},Math.max(0,MAYHEM_LAND_MS-age0));
       element.innerHTML=`<div class="mm-content${reduced()?' mm-reduced':''}" style="${accent}${arriving?`--mm-land-ms:${MAYHEM_LAND_MS}ms;--mm-arrive-age:${Math.max(0,age0)}ms`:''}"${arriving?' data-mm-arrive':''} data-mm-stage="${s.stage}" data-mm-waiting="${mayhemLap(s)===1&&(s.stage==='intro'||s.stage==='make'&&me!==s.maker)}" data-mm-watching="${s.stage==='make'&&me!==s.maker}">${heading(s,room,me)}${body}${host&&['reveal','summary'].includes(s.stage)?'<button type="button" class="mm-confirm" data-mm-next disabled>Continue in 5…</button>':''}${room.paused?'<div class="mm-pause-note">Paused</div>':''}<p class="mm-error" role="alert">${esc(errorText)}</p></div>`;
       element.querySelectorAll('.mm-twists').forEach(row=>row.style.setProperty('--slide',(row.querySelector('.mm-twist-rest').offsetWidth+6)/2+'px'));
-      updateSelection();renderFact();tint(s);const stageKey=room.gameId+':'+s.round+':'+s.stage;
+      updateSelection();renderFact();const stageKey=room.gameId+':'+s.round+':'+s.stage;
       if(lastStage!==stageKey){lastStage=stageKey;window.scrollTo({top:0,behavior:'instant'});if(s.stage==='rule'||s.stage==='summary')vibrate(18);}
       if(s.stage==='animation')stopAnimation=revealAnimation?.mount(element.querySelector('#mm-animation-stage'),s.q,s);
       requestAnimationFrame(fitQuestion);
@@ -140,7 +141,7 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     if(over>0){const height=Math.max(36,keys[0].getBoundingClientRect().height-Math.ceil(over/4));element.style.setProperty('--mm-key-height',height+'px');if(room()>0)fitObjects(34);}
   }
   window.addEventListener('resize',fitQuestion);
-  function updateTimer(s,room){const remaining=Math.min(Math.ceil((s.endsAt-s.startedAt)/1000),Math.max(0,Math.ceil((s.endsAt-(room.paused?room.pausedAt:now()))/1000))),clock=element.querySelector('.mm-clock'),track=element.querySelector('.mm-time-track');if(clock)setText(clock,remaining);if(track){const pct=Math.max(0,Math.min(100,100*(s.endsAt-(room.paused?room.pausedAt:now()))/Math.max(1,s.endsAt-s.startedAt)));track.firstElementChild.style.width=pct+'%';track.setAttribute('aria-valuenow',String(Math.round(pct)));}if(!room.paused&&lastTick!==remaining){lastTick=remaining;if(remaining>0&&remaining<=3&&!['reveal','summary'].includes(s.stage))sound('tick');}}
+  function updateTimer(s,room){const remaining=Math.min(Math.ceil((s.endsAt-s.startedAt)/1000),Math.max(0,Math.ceil((s.endsAt-(room.paused?room.pausedAt:now()))/1000))),clock=element.querySelector('.mm-clock'),track=element.querySelector('.mm-time-track');if(clock){setText(clock,remaining);clock.parentElement.classList.toggle('mm-urgent',remaining<=5&&['make','question'].includes(s.stage));}if(track){const pct=Math.max(0,Math.min(100,100*(s.endsAt-(room.paused?room.pausedAt:now()))/Math.max(1,s.endsAt-s.startedAt)));track.firstElementChild.style.width=pct+'%';track.setAttribute('aria-valuenow',String(Math.round(pct)));}if(!room.paused&&lastTick!==remaining){lastTick=remaining;if(remaining>0&&remaining<=3&&!['reveal','summary'].includes(s.stage))sound('tick');}}
   function updateSelection(){const s=context().room?.mayhem;if(!s)return;element.querySelectorAll('[data-mm-select]').forEach(b=>b.setAttribute('aria-pressed',String(selected.includes(b.dataset.mmSelect))));const summary=element.querySelector('.mm-pick-summary'),button=element.querySelector('[data-mm-confirm]');if(summary)setText(summary,selected.length+' of '+mayhemRequired(s)+' selected');if(button){button.disabled=busy||!validMayhemSelection(s,selected);setText(button,selected.length<mayhemRequired(s)?'Pick '+(mayhemRequired(s)-selected.length)+' more':s.groups&&!validMayhemSelection(s,selected)?'Pick from both groups':'Use these objects');}}
   // A network call that never answers (the app was minimized and the connection stalled) must not leave the screen "busy" forever, or Continue stays disabled and the host never advances.
   const limit=(promise,ms=9000)=>new Promise((resolve,reject)=>{const id=setTimeout(()=>reject(Error('timeout')),ms);Promise.resolve(promise).then(v=>{clearTimeout(id);resolve(v);},e=>{clearTimeout(id);reject(e);});});
@@ -158,7 +159,12 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     const age=(room.paused?room.pausedAt:now())-s.startedAt;
     element.querySelectorAll('[data-mm-score]').forEach(n=>{const to=Number(n.dataset.mmScore),from=Number(n.dataset.mmBefore),p=reduced()?1:Math.min(1,Math.max(0,age/1100));setText(n,Math.round(from+(to-from)*(1-(1-p)**3)));});
     const next=element.querySelector('[data-mm-next]');if(next){next.disabled=busy||room.paused||!mayhemCanContinue(s,now());setText(next,next.disabled?'Continue in '+Math.max(0,Math.ceil((s.startedAt+5000-now())/1000))+'…':'Continue');}
-    const scene=element.querySelector('.mm-wheel-scene');if(scene&&s.stage==='spin')scene.dataset.wheelIndex=String(Math.min((s.rules?.length||1)-1,Math.floor(Math.max(0,age)/MAYHEM_SPIN_PERIOD_MS)));
+    const scene=element.querySelector('.mm-wheel-scene');
+    if(scene&&s.stage==='spin'){
+      scene.dataset.wheelIndex=String(Math.min((s.rules?.length||1)-1,Math.floor(Math.max(0,age)/MAYHEM_SPIN_PERIOD_MS)));
+      scene.dataset.mmLanded=String(spinLanded(age,s.rules?.length===2));
+    }
+    tint(s,room,age);
   }
   async function advance(force=false){
     const {room,host,me,leaving}=context(),s=room?.mayhem;
@@ -188,33 +194,41 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
   }
   function stopTimer(){clearInterval(timer);timer=null;}
   // The chameleon only takes on the wheel's colour once the wheel has landed (the first colour after the first spin, both after the second) Before the spin (the intro) he keeps whatever he was wearing.
-  function tintColors(s){
+  function tintColors(s,age){
     if(s.stage==='intro'&&s.rules?.length)return null;   // the intro comes before the spin: keep the old colour so the new one is not given away
     const all=(s.rules?.length?s.rules:['family']).map(id=>MAYHEM_RULES.find(r=>r.id===id).color);
     if(s.stage!=='spin'||!s.rules?.length)return all;
-    const age=Math.max(0,now()-s.startedAt),twin=s.rules.length===2;
-    if(twin&&age>=MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS)return all;
-    return age>=MAYHEM_SPIN_MS?[all[0]]:null;
+    const landed=spinLanded(age,s.rules.length===2);
+    return landed?all.slice(0,landed):null;
   }
-  function tint(s){
-    clearTimeout(tintTimer);let canvas=element.querySelector('canvas.mm-chameleon');if(!canvas)return;
-    const spinAge=Math.max(0,now()-s.startedAt),twins=s.rules?.length===2;
-    const landed=s.stage==='spin'?(spinAge>=MAYHEM_SPIN_MS?1:0)+(twins&&spinAge>=MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS?1:0):s.rules?.length||0;
-    const watching=s.stage==='spin'&&(spinAge<MAYHEM_SPIN_MS||(twins&&spinAge>=MAYHEM_SPIN_PERIOD_MS&&spinAge<MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS));
-    paintChameleon.scene(watching?'watch':['intro','make'].includes(s.stage)?'think':'idle');
-    const cueKey=context().room?.gameId+':'+s.round+':'+s.stage;
-    if(s.stage==='rule'||(s.stage==='spin'&&!watching&&landed))paintChameleon.react('land',context().room?.gameId+':'+s.round+':land:'+landed);
-    if(s.stage==='summary'){
-      const mine=s.result?.entries?.find(e=>e.id===context().me);
-      paintChameleon.react(!mine?'land':mine.closest||mine.points>0?'win':'lose',cueKey);
+  let tintedCanvas,tintKey;
+  function tint(s,room,age){
+    const canvas=element.querySelector('canvas.mm-chameleon');
+    if(!canvas||s.stage==='animation')return;
+    const twins=s.rules?.length===2;
+    const landed=s.stage==='spin'?spinLanded(age,twins):s.rules?.length||0;
+    const watching=s.stage==='spin'&&landed<(twins&&age>=MAYHEM_SPIN_PERIOD_MS?2:1);
+    const cueKey=room.gameId+':'+s.round;
+    const scene=watching?'watch':['intro','make'].includes(s.stage)?'think':'idle';
+    const key=cueKey+':'+s.stage+':'+scene+':'+landed+':'+!!room.paused+':'+reduced();
+    if(tintedCanvas===canvas&&tintKey===key)return;
+    const newCanvas=tintedCanvas!==canvas;
+    tintedCanvas=canvas;tintKey=key;
+    if(newCanvas&&s.stage==='intro'&&s.round===1)paintChameleon.reset();
+    paintChameleon.scene(scene);
+    if(!room.paused){
+      if(s.stage==='rule'||(s.stage==='spin'&&!watching&&landed))paintChameleon.react('land',cueKey+':land:'+landed);
+      if(s.stage==='summary'){
+        const mine=s.result?.entries?.find(e=>e.id===context().me);
+        paintChameleon.react(!mine?'land':mine.closest||mine.points>0?'win':'lose',cueKey+':summary:'+context().me);
+      }
     }
-    if(canvas.dataset.renderer){const fresh=canvas.cloneNode(false);fresh.removeAttribute('data-renderer');canvas.replaceWith(fresh);canvas=fresh;}   // a painted canvas has given up its drawing context
-    void paintChameleon(canvas,tintColors(s),reduced(),()=>visible()&&!context().room?.paused&&canvas.getBoundingClientRect().width>0);
-    if(s.stage==='spin'&&s.rules?.length){const age=Math.max(0,now()-s.startedAt),marks=(twins?[MAYHEM_SPIN_MS,MAYHEM_SPIN_PERIOD_MS,MAYHEM_SPIN_PERIOD_MS+MAYHEM_SPIN_MS]:[MAYHEM_SPIN_MS]).filter(m=>m>age);
-      if(marks.length)tintTimer=setTimeout(()=>{const cur=context().room?.mayhem;if(cur&&cur.stage==='spin'&&cur.startedAt===s.startedAt)tint(cur);},marks[0]-age+30);}
+    const colors=tintColors(s,age);
+    if(newCanvas)void paintChameleon(canvas,colors,reduced(),()=>visible()&&!context().room?.paused&&canvas.getBoundingClientRect().width>0);
+    else paintChameleon.colors(colors,reduced());
   }
   function hash(str){let h=0;for(const c of str)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h;}
   // A phone can silently kill a running setInterval, or leave a network call hanging, while the app is minimized. Coming back restarts the clock, forgets any retry back-off and frees a stuck busy flag (as Bluff does).
   function wake(){stopTimer();if(busy&&now()-busySince>8000)busy=false;retryAt=0;retries=0;signature='';refresh();}
-  return {refresh,advance,wake,stop:()=>{clearTimeout(flairTimer);clearTimeout(tintTimer);flairKey='';stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';},encounterKey};
+  return {refresh,advance,wake,stop:()=>{clearTimeout(flairTimer);flairKey='';stopTimer();stopAnimation?.();stopAnimation=null;paintChameleon.stop();signature='';},encounterKey};
 }

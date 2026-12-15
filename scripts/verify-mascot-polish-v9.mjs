@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {rabbitRigPose,RABBIT_GEOMETRY} from '../anim/rapid-rabbit-rig.mjs';
 import {familiarActionFrame,familiarReturn} from '../anim/mascot-action-timing.mjs';
 import {mascotFrame,MASCOT_POSES} from '../anim/mascot-poses.mjs';
-import {mayhemChameleonPose} from '../anim/mayhem-chameleon.mjs';
+import {mayhemChameleonFrame} from '../anim/mayhem-chameleon.mjs';
 import {MONTHLY_DRAWN_IDLES,MONTHLY_ROUND_FOLLOW_THROUGH} from '../anim/monthly-reactions.mjs';
 import {BLUFF_REACTIONS} from '../anim/bluff-reactions.mjs';
 const geometry=JSON.stringify(RABBIT_GEOMETRY);
@@ -24,7 +24,7 @@ for(const [mood,[{pose,blink,idle,between}]]of Object.entries(BLUFF_REACTIONS)){
  const seen=new Set();for(let t=2000;t<14000;t+=23)seen.add(mascotFrame('bluffrefined',mood,t,'result'));
  assert.deepEqual(seen,new Set([pose,blink,idle,between].filter(Number.isInteger)),'Raccoon keeps its emotion while the drawn idle and blink play');
 }
-for(const scene of ['idle','watch','think'])for(const kind of ['tap','land','win','lose'])for(let t=0;t<2;t+=.03)assert(Object.values(mayhemChameleonPose(3,t,kind,scene)).every(Number.isFinite));
-assert.notDeepEqual(mayhemChameleonPose(3,.8,'win'),mayhemChameleonPose(3,.8,'lose'));
-assert.notDeepEqual(mayhemChameleonPose(3,.8,'tap','watch'),mayhemChameleonPose(3,Infinity,'tap','watch'),'Taps still react while watching a wheel');
+for(const scene of ['idle','watch','think'])for(const kind of ['tap','land','win','lose'])for(let t=0;t<2000;t+=30)assert(Number.isInteger(mayhemChameleonFrame(scene,3000,kind,t)));
+assert.notEqual(mayhemChameleonFrame('idle',3000,'win',800),mayhemChameleonFrame('idle',3000,'lose',800));
+assert.notEqual(mayhemChameleonFrame('watch',3000,'tap',800),mayhemChameleonFrame('watch',3000),'Taps still react while watching a wheel');
 console.log('V9 mascot behavior: immutable rabbit geometry, continuous hops, varied legacy timing, recoverable gestures, emotion/prop-safe facial idles, distinct chameleon cues and reduced motion passed.');

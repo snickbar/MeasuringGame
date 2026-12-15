@@ -6332,8 +6332,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { wbDrawnMarkup, wbDrawnImage, preloadWbPoseMotion, createWbPoseMotion } from "./anim/wb-pose-motion.mjs";
   import {newBluff,dealBluff,bluffAction,commitBluff,bluffRoundRecord,bluffStandings} from './anim/bluff.mjs';
   import {createBluffUI,bluffFinalHtml} from './anim/bluff-ui.mjs';
-  import {newMayhem,dealMayhem,mayhemAction,commitMayhem,mayhemLap} from './anim/mayhem.mjs';
+  import {newMayhem,dealMayhem,mayhemAction,commitMayhem,mayhemLap,MAYHEM_RULES} from './anim/mayhem.mjs';
   import {createMayhemUI} from './anim/mayhem-ui.mjs';
+  import {createMayhemChameleon} from './anim/mayhem-chameleon.mjs';
   import {createMayhemReveal} from './anim/mayhem-reveal.mjs';
   import {openObjectDetails} from './anim/object-details.mjs';
   import { MODE_IDENTITIES, MODE_BACKGROUNDS, modeGradient, screenMode, backgroundPresentation } from "./anim/mode-identity.mjs";
@@ -15606,7 +15607,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function mayhemFamilies(){mayhemPool();return mayhemWorlds;}
   function openMayhemInfo(){
-    teamvteamContentEl.innerHTML=`<h2 class="dc-title mode-intro-title">Maker Mayhem</h2>${tourBtn('mayhem')}<div class="dc-card dc-hot"><div class="dc-big">You make the questions!</div><p>3–10 players. Take turns choosing two objects from six. Everyone else guesses; the Maker sits that question out.</p></div><div class="dc-card"><div class="dc-big">Three laps of mayhem</div><p>Pick: everyone makes one question. Mayhem: everyone makes another, with a rule from the wheel. Finale: the game picks a pair of compatible twists and everyone answers for double points.</p></div><div class="dc-card"><div class="dc-big">Make it yours.</div><p>30 seconds to choose. Tap a selected object to change your mind. If time runs out, the game picks for you. Closest guess earns 3 points, second closest 2, third closest 1, and any guess within 1% adds a +2 bullseye. No Second Chance. Watch the animated comparison, then see who scored and where everyone stands. Bots can fill seats while you try it.</p></div><h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
+    teamvteamContentEl.innerHTML=`<div class="mm-info-hero"><img src="icons/mayhem/chameleon.webp" alt=""><div><h2 class="dc-title mode-intro-title">Maker Mayhem</h2><p>3–10 players · Bots can fill seats</p></div></div>
+      <div class="mm-info-laps"><div><b>Pick</b><span>Choose two objects. Everyone else guesses.</span></div><div><b>Mayhem</b><span>Take another turn with a twist from the wheel.</span></div><div><b>Finale</b><span>Two twists. Everyone guesses for double points.</span></div></div>
+      <div class="dc-card mm-info-scoring"><div class="dc-big">Scoring</div><p>Closest guesses earn 3, 2 and 1 points. A guess within 1% earns 2 extra points.</p><p>You have 30 seconds to pick. Tap an object again to swap your choice. The game picks if time runs out.</p></div>${tourBtn('mayhem')}<h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
     document.getElementById('mayhem-start').onclick=()=>showRoomOptions({title:'Maker Mayhem',like:{mode:'mayhem'},back:openMayhemInfo,onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
@@ -27256,6 +27259,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const podiumClose = localPlace?.rank===2&&localPlace.score>0;
     const antPodiumMood = !localPlace||podiumVictory?'win':podiumClose?'soso':'lose';
     const mascotHtml = mascots.map(([src, variant, reaction, openPose], mi) => {
+      if(variant==='pd-m-mayhem')return '<span class="pd-mascot pd-m-mayhem" aria-hidden="true"><canvas width="350" height="410"></canvas></span>';
       if (variant === "pd-m-ant") return `<span class="pd-mascot pd-m-ant" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
         ${mascotMarkup('ant',antPodiumMood,{key:roomState.gameId+':final:ant',delay:mascotDelay,still:reduce,variant:'podium'})}
         ${reduce||antPodiumMood!=='win'?'':'<span class="pd-ant-confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>'}
@@ -27285,6 +27289,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tok=++partyFinaleToken, animations=[], soundStops=[];
     const alive=()=>tok===partyFinaleToken&&finalScreenEl.classList.contains('active');
     let stopRobot;
+    const mayhemCanvas=li.querySelector('.pd-m-mayhem canvas');
+    if(mayhemCanvas){
+      const mascot=createMayhemChameleon(),colors=roomState.mayhem?.rules?.map(rule=>MAYHEM_RULES.find(x=>x.id===rule)?.color).filter(Boolean);
+      const cue=()=>mascot.react(podiumVictory?'win':podiumClose?'tap':'lose');
+      requestAnimationFrame(()=>{
+        if(!alive()||!li.isConnected||li.classList.contains('pd-skip-motion')&&!reduce)return;
+        if(reduce)cue();
+        void mascot(mayhemCanvas,colors,reduce,alive);
+      });
+      const impact=setTimeout(()=>{if(alive()&&!li.classList.contains('pd-skip-motion'))cue();},mascotDelay);
+      li.querySelector('.pd-skip').addEventListener('click',()=>{
+        clearTimeout(impact);cue();void mascot(mayhemCanvas,colors,true,alive);
+      });
+    }
     if(li.querySelector('.pd-robot-sprite')) {
       void preloadQuickRobot();
       requestAnimationFrame(()=>{
@@ -27465,7 +27483,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return p.roundsCounted ? p.accuracySum / p.roundsCounted : null;
     };
     const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, true);
-    if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
+    if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : mode==='mayhem' ? [['','pd-m-mayhem']] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
     ranked.forEach((entry, idx) => {
       const { id, score, rank, medal: medalType, tiebreakUsed } = entry;
       const p = currentPlayers[id];
@@ -28589,7 +28607,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const chip = (icon, text) => `<span class="lr-chip">${icon.startsWith('<') ? icon : `<i>${icon}</i>`}<b>${text}</b></span>`;
     const img = (src) => `<img src="${src}" alt="" draggable="false">`;
     let lrKey, lrTitle, lrChips;
-    if (mayhemMode) { lrKey="mayhem"; lrTitle="Maker Mayhem"; lrChips=[chip("🔁","2 Maker laps"),chip("🎡","9 Mayhem rules"),chip("🏁","Double-points finale"),chip("⏱","30 seconds to pick")]; }
+    if (mayhemMode) { lrKey="mayhem"; lrTitle="Maker Mayhem"; lrChips=[chip(img('icons/ui-stopwatch.webp'), '30 seconds to pick'),chip(img('icons/mayhem/rule-3.webp'),'Wheel twists'),chip(img('icons/reactions/trophy.webp'),'Double-points finale')]; }
     else if (bluffMode) { lrKey='bluff'; lrTitle='Bluff the Room'; lrChips=[chip('🔁', data.settings.bluffTurns===1?'1 turn each':data.settings.bluffTurns===2?'2 turns each':'Auto turns'), chip('✅','+2 correct vote'), chip('🎭','+1 per player fooled'), chip('🚫','No Second Chance')]; }
     else if (teamMode) { lrKey='teamvteam'; lrTitle='Team vs Team'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} ${(data.settings?.totalRounds||5)===1?'round':'rounds'}`), ...(data.settings?.soloTeamDouble !== false ? [chip('2️⃣','Solo team: 2× second chance')] : [])]; }
     else if (hsMode) { lrKey='highstakes'; lrTitle='High Stakes'; lrChips=[chip(img('icons/coin.webp'), `${data.settings?.startCoins || HS.HS_START_COINS} coins each`), chip('🏁', `Up to ${HS.HS_MAX_ROUNDS} rounds`)]; }

@@ -65,7 +65,19 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
    await page.evaluate(()=>window.__mayhemTest.host());
    if(turn<=3)assert(await page.locator('.mm-wheel-scene').count()===0,'No wheel anywhere in first lap');
    while(['intro','spin','rule'].includes(await stage())){
-    if(await stage()==='spin'){assert(await page.locator('.mm-wheel-scene.spinning').count()===1,'Dramatic wheel');await page.screenshot({path:path.join(root,'output/mayhem-tests/spin-'+width+'.png')});}
+    if(await stage()==='spin'){
+     const wheel=page.locator('.mm-wheel-scene.spinning');
+     await page.emulateMedia({reducedMotion:'reduce'});
+     assert(await wheel.getAttribute('data-mm-landed')==='0','Rules stay hidden before the wheel lands');
+     assert(await wheel.locator('.mm-wheel-result').first().isHidden(),'First twist is unreadable before landing, including reduced motion');
+     await page.emulateMedia({reducedMotion:'no-preference'});
+     await page.screenshot({path:path.join(root,'output/mayhem-tests/spin-'+width+'.png')});
+     if(turn===7&&width===360&&height===640){
+      await page.evaluate(()=>window.__mayhemTest.elapse(5200));
+      await page.waitForSelector('.mm-wheel-scene[data-mm-landed="1"] .mm-twist-a .mm-wheel-result');
+      assert(await wheel.locator('.mm-twist-b .mm-wheel-result').isHidden(),'Second twist stays hidden during the first landing');
+     }
+    }
     if(await stage()==='rule'){await page.waitForTimeout(750);assert(await page.locator('.mm-rule-poster img').evaluateAll(ns=>ns.every(n=>n.complete&&n.naturalWidth>100)),'Large matching rule artwork loaded');await page.screenshot({path:path.join(root,'output/mayhem-tests/rule-'+width+'.png')});}
     await step();
    }
@@ -75,7 +87,11 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
     if(turn===1){
      await page.evaluate(id=>window.__mayhemTest.as(id),state.order.find(id=>id!==state.maker));await page.waitForTimeout(120);
      assert(await page.locator('.mm-wheel-scene').count()===0,'First waiting screen has no wheel');assert(await page.locator('.mm-chameleon').count()===1,'One mascot beside timer');
-     const c=page.locator('.mm-time-mascot canvas'),before=await c.evaluate(n=>n.toDataURL());await page.locator('[data-mm-mascot]').click();await page.waitForTimeout(350);assert(await c.evaluate(n=>n.toDataURL())!==before,'Tap animates mascot');
+     const c=page.locator('.mm-time-mascot canvas');
+     await page.waitForSelector('.mm-time-mascot canvas[data-renderer=drawn]');
+     const seen=new Set([await c.getAttribute('data-frame')]);await page.locator('[data-mm-mascot]').click();
+     for(let i=0;i<6;i++){await page.waitForTimeout(72);seen.add(await c.getAttribute('data-frame'));}
+     assert(await c.getAttribute('data-reaction-kind')==='tap'&&seen.size>=3,'Tap plays its drawn gesture');
      assert(await page.locator('.mm-time-mascot').evaluate(n=>n.getBoundingClientRect().right<=n.nextElementSibling.getBoundingClientRect().left),'Mascot sits left of meter');
      await page.screenshot({path:path.join(root,'output/mayhem-tests/mascot-wait-'+width+'.png')});
     }
@@ -115,7 +131,9 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
    if(turn===1){await page.evaluate(()=>{window.__mayhemMedia=[];});for(let i=0;i<5;i++){await page.evaluate(()=>window.__mayhemTest.elapse(250));await page.waitForTimeout(220);}assert(await page.evaluate(()=>window.__mayhemMedia.some(x=>x.includes('tally.flac'))&&window.__mayhemMedia.some(x=>x.includes('tallyend.flac'))),'Summary count and settle sounds play');}
    assert(await page.locator('.mm-summary-player.player-frame-host>.player-frame-art').count()===3,'Every leaderboard frame stays');await page.evaluate(()=>window.__mayhemTest.elapse(1300));await page.waitForTimeout(900);assert(await page.locator('[data-mm-score]').evaluateAll(ns=>ns.every(n=>n.textContent===n.dataset.mmScore)),'Score count-up completes');await page.screenshot({path:path.join(root,'output/mayhem-tests/summary-'+width+'.png')});await step();
   }
-  await page.waitForFunction(()=>window.__mayhemTest.state().phase==='final');await page.evaluate(()=>window.__mayhemTest.flush());await page.waitForTimeout(200);
+  await page.waitForFunction(()=>window.__mayhemTest.state().phase==='final');
+  await page.waitForSelector('.pd-m-mayhem canvas[data-renderer=drawn]');
+  await page.evaluate(()=>window.__mayhemTest.flush());await page.waitForTimeout(200);
   assert(await page.evaluate(()=>!!window.__mayhemTest.profile().modeStats.mayhem),'Mayhem stats saved');await page.evaluate(()=>window.__mayhemTest.item('banana'));await page.locator('[data-od-tab=measure]').click();assert(await page.locator('#od-panel').innerText().then(t=>t.includes('Measured')),'Measurement view');await page.locator('[data-od-tab=facts]').click();assert(await page.locator('.od-facts li').count()===3,'Fact collection view');assert(await page.locator('#item-popup').count()===1,'One popup');await page.locator('.od-close').click();
   await page.evaluate(()=>window.__mayhemTest.recap());await page.waitForSelector('.mm-fact');await page.waitForTimeout(300);const firstFact=await page.locator('.mm-fact').innerText(),unlocked=await page.evaluate(()=>JSON.stringify(window.__mayhemTest.profile().objectFacts));assert(!firstFact.includes('uncovered'),'No fact counter');await page.evaluate(()=>window.__mayhemTest.rotate());await page.waitForTimeout(350);assert(await page.locator('.mm-fact').innerText()!==firstFact,'Previous objects rotate after seven seconds');assert(await page.evaluate(()=>JSON.stringify(window.__mayhemTest.profile().objectFacts))===unlocked,'Recap does not uncover another fact');assert(await page.locator('.mm-player.player-frame-host>.player-frame-art').count()>=1,'Waiting Maker keeps equipped frame');await page.screenshot({path:path.join(root,'output/mayhem-tests/wait-'+width+'.png')});
 

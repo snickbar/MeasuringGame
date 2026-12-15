@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mayhemAnswerOrder,mayhemPyramidRows,mayhemRevealTimes} from '../anim/mayhem.mjs';
 import {mayhemFeedbackPlan,createMayhemFeedback} from '../anim/mayhem-feedback.mjs';
-import {mayhemChameleonPose} from '../anim/mayhem-chameleon.mjs';
+import {mayhemChameleonFrame} from '../anim/mayhem-chameleon.mjs';
 import fs from 'node:fs';
 import {createAudioLifecycle} from '../anim/audio-lifecycle.mjs';
 const s={round:1,stage:'reveal',startedAt:1000,order:['a','b','c'],result:{entries:[{id:'a',error:7,closest:false,points:0},{id:'c',error:1,closest:true,points:3},{id:'b',error:1,closest:true,points:3}]}};
@@ -20,8 +20,13 @@ assert.deepEqual(mayhemFeedbackPlan({...lap2,round:1,stage:'intro'}).map(e=>e.so
 assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'spin'}),[{at:0,sound:'crank'},{at:2700,sound:'roll'}]);assert.deepEqual(mayhemFeedbackPlan({...lap2,round:7,rules:['double','odd'],stage:'spin'}),[{at:0,sound:'crank'},{at:2700,sound:'roll'},{at:5000,sound:'star'},{at:8000,sound:'crank'},{at:10700,sound:'roll'}],'Two spins crank and roll twice, with a chime and a breather between them');
 assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'preview'}),[{at:0,sound:'swipe'},{at:520,sound:'bluff-thud'}],'The question whooshes in and thuds when it lands');
 assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'question'}).map(e=>e.at),[27000,28000,29000],'Last three seconds tick');assert.deepEqual(mayhemFeedbackPlan({...lap2,stage:'locked'}).map(e=>e.sound),['lockin']);
-for(let t=0;t<20;t+=.03)for(const age of [undefined,Infinity,0,.3,.8,1.4,4])assert(Object.values(mayhemChameleonPose(t,age)).every(Number.isFinite),'All idle/reaction poses stay finite');
-assert.notDeepEqual(mayhemChameleonPose(3),mayhemChameleonPose(3,.8),'Tap has a distinct reaction');
+const frames=(scene,kind,variant,from,to,still=false)=>new Set(Array.from({length:(to-from)/20},(_,i)=>mayhemChameleonFrame(scene,from+i*20,kind,from+i*20,variant,still)));
+assert(frames('watch',null,0,0,2500).size>=4,'The drawn wheel idle tracks and blinks');
+assert.deepEqual([...frames('idle','win',0,2600,8500)].sort(),[8,9],'Celebration rests in its own blinking pose');
+assert.deepEqual([...frames('idle','lose',0,2600,8500)].sort(),[10,11],'A miss keeps the same expression while blinking');
+assert.equal(frames('idle','win',0,0,8500,true).size,1,'Reduced motion stays still');
+const wheel=frames('watch','land',0,0,1200);
+assert(wheel.has(4)&&wheel.has(13)&&wheel.has(5)&&wheel.has(6),'Wheel reaction has a double take, transition drawing and grin');
 // Reproduce the old home-screen callback bug through the actual reveal adapter.
 // Browser-only pose imports are unused by this ordinary two-object fixture.
 const adapter=fs.readFileSync(new URL('../anim/mayhem-reveal.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
@@ -35,4 +40,4 @@ assert.equal(factories,0,'No audio ticket is created at app startup');route='may
 const node={isConnected:true,getBoundingClientRect:()=>({top:100}),querySelector:()=>null,dataset:{}};
 const stop=reveal.mount(node,{unitId:'u',targetId:'t',ids:['u','t'],unitMM:1,targetMM:[2],targetIds:['t'],answer:2},{startedAt:1000});await new Promise(r=>setTimeout(r,0));
 assert.equal(node.dataset.ready,'true');assert.equal(factories,1);assert.equal(hits,1,'Reveal created after navigation is audible');route='home';lifecycle.sync();onCue({name:'tap'});assert.equal(hits,1,'Leaving silences the old run');stop();
-console.log('PASS Mayhem winner-first/ties, timed feedback, no duplicate/stale/muted cues, finite mascot motion, fresh reveal audio scope and navigation cancellation');
+console.log('PASS Mayhem winner-first/ties, timed feedback, no duplicate/stale/muted cues, drawn mascot transitions, fresh reveal audio scope and navigation cancellation');
