@@ -6302,6 +6302,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
   import {MONTHLY_ACORN_PAUSE_MS,MONTHLY_MIXED_RELEASE_MS,monthlyReactionKey,pickMonthlyReaction,preloadMonthlyReaction} from './anim/monthly-reactions.mjs';
+  import {preloadRooster} from './anim/rooster-reactions.mjs';
   import { captureWaitMascot, slideWaitMascot } from "./anim/wait-mascot-exit.mjs";
   import { createCoinPouch } from "./anim/coin-pouch.mjs";
   import { createQuickRobot, robotSaying } from "./anim/quick-robot.mjs";
@@ -14692,7 +14693,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const worldFoxSaying = (stars) => { const l = WORLD_FOX_SAYINGS[Math.max(0, Math.min(3, stars | 0))]; return l[Math.floor(Math.random() * l.length)]; };
   const soloSaying = (mascot, acc) => { const l = SOLO_SAYINGS[mascot][soloScoreReaction(acc)]; return l[Math.floor(Math.random() * l.length)]; };
   const soloScoreReaction = (acc) => acc >= 90 ? "cheer" : acc >= 60 ? "pleased" : acc >= 40 ? "puzzled" : "deflated";
-  function soloScoreMascotHtml(art, reaction, { animate = true, sunriseStep = null, foreground = "", gesture = null, roundKey = null } = {}) {
+  function soloScoreMascotHtml(art, reaction, { animate = true, sunriseStep = null, foreground = "", gesture = null, roundKey = null, finale = false } = {}) {
     const sunrise = sunriseStep !== null;
     if (!sunrise) {
       const key = [mo?.key, mo?.level, mo?.guesses?.length, reaction, roundKey??'summary', gesture ? 'toss' : 'final'].join(':');
@@ -14703,9 +14704,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     const id = 'rooster', mood = reaction === 'cheer' || reaction === 'pleased' ? 'win' : reaction === 'deflated' ? 'lose' : 'soso';
     const key = daily?.date + ':' + sunriseStep;
+    const variant = finale ? (reaction === 'cheer' ? 'perfect' : 'finish') + (animate ? '' : '-rest') : '';
     return '<div class="solo-score-mascot dc-rooster solo-score-' + reaction + '" aria-hidden="true">' +
       '<span class="dc-rooster-sun" style="--dc-sun-height:' + ([24, 34, 44, 55][sunriseStep]) + '%"></span>' +
-      '<span class="solo-score-pose">' + mascotMarkup(id, mood, { key, delay: 550, still: prefersReducedMotion() }) + '</span>' + foreground + '</div>';
+      '<span class="solo-score-pose">' + mascotMarkup(id, mood, { key, variant, delay: finale && !animate ? 0 : 550, still: prefersReducedMotion() }) + '</span>' + foreground + '</div>';
   }
   async function dailyWatchCalendarStamp(cell) {
     if (!cell || !window.IntersectionObserver || prefersReducedMotion()) return;
@@ -14725,6 +14727,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function renderDaily(stampCalendar = false) {
     if (!daily) return;
+    void preloadRooster();
     if (daily.phase === "question") rerollPerRound(daily, daily.guesses.length);
     const el = dailyContentEl;
     const streak = dailyStreakNow();
@@ -14802,7 +14805,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card dc-hot${perfect ? " dc-perfect" : ""}">
         ${perfect && celebrateFinish ? `<div class="dc-pf-burst" aria-hidden="true">${svCoinBurstHtml()}</div>` : ""}
         <div class="dc-finish-hero">
-          ${soloScoreMascotHtml(DAILY_ROOSTER_ART, perfect ? "cheer" : "pleased", { animate: celebrateFinish, sunriseStep: 3 })}
+          ${soloScoreMascotHtml(DAILY_ROOSTER_ART, perfect ? "cheer" : "pleased", { animate: celebrateFinish, sunriseStep: 3, finale: true })}
           <div class="dc-finish-copy">
             ${perfect ? '<div class="dc-pf-title">Perfect Day!</div><div class="dc-note">All 3 guesses at 90% or better</div>' : ""}
             <div class="dc-big">${formatAccuracy(total / 3)}% average accuracy</div>

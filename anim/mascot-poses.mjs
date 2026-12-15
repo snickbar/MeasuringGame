@@ -9,6 +9,7 @@ import {pigRoundArt,pigRoundFrame} from './pig-round-reactions.mjs';
 import {bluffDrawnArt} from './bluff-reactions.mjs';
 import {extraMascotFrame,extraMascotTimeline,preloadExtraMascot} from './extra-mascot-reactions.mjs';
 import {monthlyDrawnArt} from './monthly-reactions.mjs';
+import {roosterArt,roosterFrame} from './rooster-reactions.mjs';
 import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt,remainingSettledAt} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
   bluffrefined:{count:45,idle:[0],win:[1],soso:[2],lose:[3]},
@@ -41,6 +42,7 @@ function spriteFrame(id,frame){
   if(id==='pigresult')return pigRoundArt(frame);
   if(id==='bluffrefined')return bluffDrawnArt(frame);
   if(id==='monthlyrefined')return monthlyDrawnArt(frame);
+  if(id==='rooster')return roosterArt(frame);
   const added=extraMascotFrame(id,frame);if(added)return added;
   const eye=refinedEyeFrame(id,frame);return eye?.src?eye:{src:asset(id),frame:eye?.fallback??frame,count:stripCount(id)};
 }
@@ -89,6 +91,7 @@ export function mascotFrame(id,mood,age,key='',still=false,variant='') {
   const selected=pickMascotReaction(id,mood,key);
   const extra=extraMascotTimeline(id,selected,age,still);if(extra!==null)return extra;
   if(id==='ant')return antFrame(selected,mood,age,still,key,variant);
+  if(id==='rooster')return roosterFrame(selected,mood,age,key,still,variant);
   const remaining=remainingMascotFrame(id,selected,mood,age,still,key);
   if(remaining!==null)return remaining;
   // The fox's balloon never deflates and refills: a lost round shows his worried face with the balloon still full (frame 16, then a half sag, frame 17, that stays).
@@ -150,7 +153,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
       if(!starts.has(signature)||el.dataset.mascotId==='ant'&&el.dataset.mascotVariant==='podium'){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
       changed=true;
-      const returning=previous?.id!==id?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);
+      const returning=previous?.id!==id||id==='rooster'?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);
       previous?.idle?.destroy();if(previous?.pig&&id!=='pig')previous.pig.destroy();
       states.set(el,{signature,id,start:starts.get(signature)+(returning.length*65),frame:previous?.idle||previous?.pig?-1:previous?.frame??-1,returning,returnStart:performance.now(),idle:null,pig:id==='pig'?(previous?.pig||createPigRig(el)):null});
     }
@@ -168,7 +171,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const frame=returning?timelineFrame(state.returning.map(f=>[f,65]),now-state.returnStart):mascotFrame(id,mood,age,key,still,variant);
     if(id==='pig'){state.frame=frame;el.dataset.pose=String(frame);state.pig.paint(el.dataset.mascotMood,age,el.dataset.mascotKey,pickMascotReaction(id,el.dataset.mascotMood,el.dataset.mascotKey),still,el.dataset.mascotVariant);continue;}
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
-    if(id==='bluffrefined'||id==='monthlyrefined')continue; // These idles are drawn into their reaction atlases.
+    if(id==='bluffrefined'||id==='monthlyrefined'||id==='rooster')continue; // These idles are drawn into their reaction atlases.
     const highLow=id==='hlbird'||id==='hlshark',pig=id==='pig',team=id==='teamworlds',fox=id==='worlds'&&mood==='lose';
     const idleAt=pig?1400:team&&mood==='idle'?0:team&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
     if(!still&&!returning&&(fox||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){

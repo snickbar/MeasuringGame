@@ -25,7 +25,8 @@
 @keyframes mpBreathe{0%,100%{rotate:-.35deg}50%{rotate:.35deg}}
 .mp-sprite[data-mascot-still="false"]{transform-origin:50% 100%;animation:mpBreathe var(--mp-breath-ms,3400ms) ease-in-out var(--mp-breath-phase,0ms) infinite}
 .mp-sprite:has(>.mp-pose-idle){animation:none!important} /* Local joints move; planted feet stay still. */
-.mp-sprite[data-mascot-mood=lose]:is([data-mascot-id=rooster],[data-mascot-id=cats],[data-mascot-id=dogs]){animation:none!important}
+.mp-sprite[data-mascot-mood=lose]:is([data-mascot-id=cats],[data-mascot-id=dogs]){animation:none!important}
+.mp-sprite[data-mascot-id=rooster]{animation:none!important}
 .mp-sprite:not([data-mascot-mood=idle]):is([data-mascot-id=hlbird],[data-mascot-id=hlshark]){animation:none!important}
 .mp-sprite:is([data-mascot-id=pig],[data-mascot-id=pigresult]){animation:none!important}
 .mp-sprite[data-mascot-id=ant]{animation:none!important}

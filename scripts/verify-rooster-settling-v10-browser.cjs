@@ -4,14 +4,26 @@ const root=path.resolve(__dirname,'..'),old=fs.readFileSync(path.join(__dirname,
 vm.runInNewContext(old.slice(old.indexOf('const dbStub='),old.indexOf('let checks='))+';globalThis.parts={dbStub,authStub,injected};',scope);
 const {dbStub,authStub,injected}=scope.parts;
 const extra=String.raw`
-const {pickMascotReaction:v10Pick,configureMascot:v11Configure}=await import('/anim/mascot-poses.mjs');
-window.__roosterV10={show:random=>{
+const {pickMascotReaction:v10Pick}=await import('/anim/mascot-poses.mjs');
+window.__roosterV10={show:(random,acc=10)=>{
  localStorage.setItem('mg_motion','full');document.documentElement.dataset.motion='full';
  ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));dailyScreenEl.classList.add('active');
- const date='v10:'+random,selected=v10Pick('rooster','lose',date+':0',()=>random);
- daily={date,phase:'result',guesses:[20],questions:[{unitId:'banana',targetId:'wedding-dress',answer:12,prompt:'Review question'}],res:{i:0,acc:10,ok:false,ans:'12',label:'Way off',side:'',quip:'That guess laid an egg.'}};
+ const date='2026-12-'+String(12+Math.round(random*3)+Math.floor(acc/20)).padStart(2,'0'),mood=acc>=60?'win':acc>=40?'soso':'lose',selected=v10Pick('rooster',mood,date+':0',()=>random);
+ daily={date,phase:'result',guesses:[20],questions:[{unitId:'banana',targetId:'wedding-dress',answer:12,prompt:'Review question'}],res:{i:0,acc,ok:acc>=60,ans:'12',label:'Way off',side:'',quip:'That guess laid an egg.'}};
  renderDaily();return selected;
-},repaint:()=>{const el=document.querySelector('#daily-screen [data-mascot-id=rooster]');v11Configure(el,'rooster','lose',{key:el.dataset.mascotKey,delay:550,still:false});return el.style.backgroundImage;},watch:()=>{window.__roosterTrace=[];const el=document.querySelector('#daily-screen [data-mascot-id=rooster]');new MutationObserver(()=>__roosterTrace.push(Number(el.dataset.pose))).observe(el,{attributes:true,attributeFilter:['data-pose']});}};
+},question:()=>{
+ daily.phase='question';daily.guesses=[];daily.input='';renderDaily();
+},finish:perfect=>{
+ daily.phase='done';daily.justFinished=false;daily.replay=true;daily.guesses=perfect?[12]:[6];renderDaily();
+},info:()=>{
+ const el=document.querySelector('#daily-screen [data-mascot-id=rooster]'),style=getComputedStyle(el),r=el.getBoundingClientRect();
+ return {pose:Number(el.dataset.pose),size:style.backgroundSize,src:style.backgroundImage,animation:style.animationName,variant:el.dataset.mascotVariant,canvas:!!el.querySelector('canvas'),w:r.width,h:r.height,x:r.x,right:r.right};
+},watch:()=>{
+ window.__roosterTrace=[];
+ const el=document.querySelector('#daily-screen [data-mascot-id=rooster]');
+ new MutationObserver(()=>__roosterTrace.push(Number(el.dataset.pose))).observe(el,{attributes:true,attributeFilter:['data-pose']});
+}};
+
 `;
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
 html=html.replace('\n</script>\n</body>',injected+extra+'\n</script>\n</body>');
@@ -20,20 +32,39 @@ runFixture({html,widths:[360,390,412],height:780,out:'output/rooster-v10',limitM
  for(let i=0;i<250&&!await evaluate('!!window.__roosterV10');i++)await wait(30);
  await evaluate("for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('install-banner').style.display='none'");
  const selected=await evaluate(`__roosterV10.show(${width===360?0:width===390?.5:.99})`);
- await wait(2100);
- assert.equal(await evaluate("Number(document.querySelector('#daily-screen [data-mascot-id=rooster]').dataset.pose)"),selected);
- for(let i=0;i<100&&!await evaluate("!!document.querySelector('#daily-screen canvas.mp-pose-idle')");i++)await wait(30);
- const idleStart=await evaluate("document.querySelector('#daily-screen canvas.mp-pose-idle').toDataURL()");
- assert.equal(await evaluate('__roosterV10.repaint()'),'none','Reconfiguring the same pose cannot draw a frozen duplicate behind the moving head');
- await evaluate('__roosterV10.watch()');await wait(7100);
- assert.deepEqual(await evaluate('window.__roosterTrace'),[],'No late bridge flash, feather rewind, or face-cover twitch');
- assert.notEqual(await evaluate("document.querySelector('#daily-screen canvas.mp-pose-idle').toDataURL()"),idleStart,'The final pose keeps a local idle instead of freezing');
- const box=await evaluate("document.querySelector('#daily-screen [data-mascot-id=rooster]').getBoundingClientRect().toJSON()");
- assert(box.width>80&&box.left>=0&&box.right<=width+1,'Actual Daily rooster remains visible at its existing size');
+ await evaluate('__roosterV10.watch()');
+ await wait(2900);
+ const first=await evaluate('__roosterV10.info()'),early=await evaluate('window.__roosterTrace');
+ const gesture={8:39,9:40,10:41}[selected];
+ assert(early.includes(gesture),'Actual result reaches the drawn follow-through');
+ assert.equal(early.includes(29),selected===9);
+ await evaluate('__roosterV10.watch()');await wait(4100);
+ const late=await evaluate('window.__roosterTrace');
+ assert(late.includes(gesture),'Held result repeats the smaller gesture');
+ assert(late.every(f=>f>=33||f===selected),'The result never replays an entrance or falling feather');
+ const info=await evaluate('__roosterV10.info()');
+ assert.equal(info.animation,'none');assert(!info.canvas);assert.equal(info.src,first.src);
+ assert(info.src.includes('rooster-drawn-reactions.webp')&&info.size==='800% 700%');
+ assert(Math.abs(info.w-first.w)<.1&&Math.abs(info.h-first.h)<.1&&info.x>=0&&info.right<=width+1);
  await screenshot('daily-settled-'+width+'.png');
  await evaluate("localStorage.setItem('mg_motion','reduce');document.documentElement.dataset.motion='reduce'");await wait(150);
- assert.equal(await evaluate("getComputedStyle(document.querySelector('#daily-screen [data-mascot-id=rooster]')).animationName"),'none');
- assert.equal(await evaluate("Number(document.querySelector('#daily-screen [data-mascot-id=rooster]').dataset.pose)"),selected);
- assert.equal(await evaluate("document.querySelectorAll('#daily-screen canvas.mp-pose-idle').length"),0,'Reduced motion restores the fixed source drawing');
- console.log('Daily '+width+'px: pose '+selected+' stays alive without bridge flashes, fits, and stops cleanly with reduced motion.');
+ assert.equal((await evaluate('__roosterV10.info()')).pose,selected);
+ await evaluate('__roosterV10.question()');await wait(120);
+ assert.equal((await evaluate('__roosterV10.info()')).pose,0);
+ await evaluate("localStorage.setItem('mg_motion','full');document.documentElement.dataset.motion='full';__roosterV10.watch()");await wait(2700);
+ assert((await evaluate('window.__roosterTrace')).includes(33),'Question screen uses the drawn look-down');
+ await evaluate('__roosterV10.finish(true)');await wait(450);
+ const final=await evaluate('__roosterV10.info()');
+ assert.equal(final.variant,'perfect-rest');assert.equal(final.pose,35,'Reopened Perfect Day starts on its grounded hold');
+ if(width===390){
+  for(const [acc,gestures] of [[92,[34,55]],[50,[36,37,38]]]){
+   await evaluate(`__roosterV10.show(.2,${acc});__roosterV10.watch()`);
+   await wait(2450);
+   const trace=await evaluate('window.__roosterTrace');
+   assert(gestures.some(frame=>trace.includes(frame)),'Actual Daily win and mixed results reach their drawn gestures');
+   assert.equal((await evaluate('__roosterV10.info()')).src,first.src);
+  }
+ }
+ console.log('Daily '+width+'px: drawn waiting, result and finale, consistent size, single feather drop and reduced motion.');
+
 }}).catch(e=>{console.error(e);process.exitCode=1});
