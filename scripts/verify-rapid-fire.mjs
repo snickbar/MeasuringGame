@@ -2,6 +2,7 @@
 // the same type never shows three times in a row, and the reveal heights stay to scale without the small object vanishing.
 import assert from 'node:assert/strict';
 import { rfRabbitForSeconds, rfRabbitStandIn, RF_RABBIT_FRAMES, createRabbit, RF_BODY_FRAMES, rfRabbitBodyStandIn, RF_BODY_PLAYS, rfEndMood, createBodyRabbit } from '../anim/rapid-fire-rabbit.mjs';
+import {drawnRabbitFrame} from '../anim/rapid-rabbit-drawn.mjs';
 import { rfNiceCount, rfFmtCount, rfPickCountPair, rfNewRun, rfMakeQuestion, rfJudge, rfPickType, rfRevealHeights, rfHoldMs, rfSecondsLeft, rfTickKind,
   rfRecent, rfMissesIn, rfMissesLeft, rfAsked, rfCanForgive, rfForgive,
   RF_TYPE_NAMES, RF_BUCKETS, ORDER_DONE, RF_HOLD_RIGHT_MS, RF_HOLD_WRONG_MS, rfSeconds, RF_START_SECONDS, RF_FLOOR_SECONDS, rfChoicesFor } from '../anim/rapid-fire.mjs';
@@ -65,6 +66,17 @@ assert.equal(new Set(RF_RABBIT_FRAMES.map(rfRabbitStandIn)).size, RF_RABBIT_FRAM
 for (const f of RF_BODY_FRAMES) assert(/^<svg [\s\S]*<\/svg>$/.test(rfRabbitBodyStandIn(f)), f + ' has a full-body stand-in');
 assert.equal(new Set(RF_BODY_FRAMES.map(rfRabbitBodyStandIn)).size, RF_BODY_FRAMES.length, 'every full-body frame looks different');
 for (const [name, play] of Object.entries(RF_BODY_PLAYS)) for (const f of [...play.steps.map((x) => x[0]), play.hold, play.still]) assert(RF_BODY_FRAMES.includes(f), name + ' plays a frame that exists: ' + f);
+for (const [mode, outcome] of Object.entries({intro:0,offer:3,cheer:4,sad:3})) {
+  const frames = Array.from({length:480}, (_, i) => drawnRabbitFrame(mode,i*10));
+  assert(frames.every(frame => frame >= 0 && frame < 6), mode + ' uses the mounted atlas');
+  assert.equal(new Set(frames).size, 6, mode + ' plays every drawing');
+  for (const age of [0,250,600,8000]) assert.equal(drawnRabbitFrame(mode,age,true),outcome);
+  if (mode !== 'intro') {
+    const settled = Array.from({length:900}, (_, i) => drawnRabbitFrame(mode,2500+i*10));
+    assert(settled.every(frame => frame >= outcome), mode + ' settles into the outcome');
+    assert(new Set(settled).size > 1, mode + ' remains expressive');
+  }
+}
 assert.equal(rfEndMood(0, 0), 'sad'); assert.equal(rfEndMood(2, 0), 'sad'); assert.equal(rfEndMood(3, 0), 'cheer');
 assert.equal(rfEndMood(10, 20), 'sad', 'well under your usual run'); assert.equal(rfEndMood(16, 20), 'cheer', '80% of your usual run is fine');
 {

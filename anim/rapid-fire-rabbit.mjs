@@ -1,10 +1,11 @@
 // Hurry, the Rapid Fire rabbit, in the clock slot (top-left of the timer row).
 // The slot shows one of 7 head-and-shoulders frames: calm and blink (idle), worried and panic (the clock running low),
 // surprise (the answer is in), then cheer or wince (the reveal). The pictures are icons/rabbit/rabbit-head-<frame>.webp.
-// The full-body frames (intro, ad offer, end screen) are icons/rabbit/rabbit-body-<frame>.webp for the 9 frames in RF_BODY_FRAMES.
+// The full-body sequences (intro, ad offer, end screen) have their own drawn frames.
 // The simple drawn stand-ins stay as the fallback: set RF_RABBIT_ART / RF_RABBIT_BODY_ART to false to use them (the tests draw them too).
 import {chooseRigReaction} from './rig-reaction-variety.mjs';
 import {attachRabbitRig,preloadRabbitRig} from './rapid-rabbit-rig.mjs';
+import {attachDrawnRabbit,preloadDrawnRabbit} from './rapid-rabbit-drawn.mjs';
 export const RF_RABBIT_ART = true;
 export const RF_RABBIT_BODY_ART = true;
 export const RF_RABBIT_FRAMES = ['calm', 'blink', 'worried', 'panic', 'surprise', 'cheer', 'wince'];
@@ -112,16 +113,20 @@ export function rfEndMood(score, averageBefore = 0) {
 export function createBodyRabbit(el, { mode = 'intro', reduced = () => false, art = RF_RABBIT_BODY_ART, key = '', variant = chooseRigReaction('rabbit',mode,key) } = {}) {
   const play = RF_BODY_PLAYS[mode] || RF_BODY_PLAYS.intro;
   let frame = '', timers = [], dead = false;
-  const rig=art?attachRabbitRig(el,{mode,reduced,variant}):null;
+  if (art && el.ownerDocument?.createElement) {
+    const fallback = play.still;
+    el.innerHTML = `<img src="icons/rabbit/rabbit-body-${fallback}.webp" alt="" draggable="false">`;
+    return attachDrawnRabbit(el, { mode: Object.hasOwn(RF_BODY_PLAYS, mode) ? mode : 'intro', reduced, variant });
+  }
   const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
-  const show = (f) => { if (f === frame || dead) return; frame = f; el.dataset.f = f;if(!rig)el.innerHTML = art ? `<img src="icons/rabbit/rabbit-body-${f}.webp" alt="" draggable="false">` : rfRabbitBodyStandIn(f); };
+  const show = (f) => { if (f === frame || dead) return; frame = f; el.dataset.f = f; el.innerHTML = art ? `<img src="icons/rabbit/rabbit-body-${f}.webp" alt="" draggable="false">` : rfRabbitBodyStandIn(f); };
   function run() {
     let t = 0;
     for (const [f, ms] of play.steps) { later(() => show(f), t); t += ms; }
     later(() => { show(play.hold); if (play.loop) later(run, play.pause); }, t);
   }
   if (reduced()) show(play.still); else { show(play.steps[0][0]); run(); }
-  return { get frame() { return frame; }, destroy() { dead = true; timers.forEach(clearTimeout); timers = [];rig?.destroy(); } };
+  return { get frame() { return frame; }, destroy() { dead = true; timers.forEach(clearTimeout); timers = []; } };
 }
 
 // Load every picture ahead of time so a frame swap never flashes empty.
@@ -132,5 +137,8 @@ export function rfPreloadRabbit() {
   void preloadRabbitRig().catch(()=>{});
   const load = (name) => { const i = new Image(); i.src = `icons/rabbit/${name}.webp`; if (i.decode) i.decode().catch(() => {}); };
   if (RF_RABBIT_ART) RF_RABBIT_FRAMES.forEach((f) => load('rabbit-head-' + f));
-  if (RF_RABBIT_BODY_ART) RF_BODY_FRAMES.forEach((f) => load('rabbit-body-' + f));
+  if (RF_RABBIT_BODY_ART) {
+    preloadDrawnRabbit();
+    new Set(Object.values(RF_BODY_PLAYS).map(play => play.still)).forEach(f => load('rabbit-body-' + f));
+  }
 }
