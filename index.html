@@ -244,6 +244,8 @@ if (location.protocol === "file:") {
   button.kbd-key-backspace { flex: 1.9; background: #e8dcc5; font-size: 16px; }
   button.kbd-key-caps { flex: 1.6; background: #e8dcc5; font-size: 12px; letter-spacing: .3px; }
   button.kbd-key-caps.on { background: #5b3a26; border-color: #5b3a26; color: #fff; }
+  button.kbd-key-clear { flex: 1.4; background: #e8dcc5; font-size: 12px; }
+  button.kbd-key-space { flex: 5; font-size: 12px; color: #8a6a4a; }
   button.kbd-key-done { flex: 1.6; background: #5b3a26; border-color: #5b3a26; color: #fff; font-size: 13px; }
   ul { list-style: none; padding: 0; }
   li { padding: 10px; margin: 6px 0;
@@ -2740,7 +2742,8 @@ if (location.protocol === "file:") {
     transition: transform var(--popup-time) var(--popup-ease), opacity var(--popup-time) ease-out;
   }
   #preset-save-overlay.show #preset-save-card { transform: scale(1); opacity: 1; }
-  #preset-save-name-input { width: 100%; margin: 0 0 16px; text-align: center; }
+  #preset-save-name-input { width: 100%; margin: 0 0 4px; text-align: center; }
+  #preset-save-keyboard { margin: 4px 0 12px; }
   #preset-save-buttons { display: flex; flex-direction: column; gap: 8px; }
   #preset-save-buttons button {
     width: 100%; margin: 0; color: #fff;
@@ -6025,7 +6028,9 @@ if (location.protocol === "file:") {
   <div id="preset-save-card" class="exit-card" role="dialog" aria-labelledby="preset-save-title">
     <div class="exit-icon exit-hero" aria-hidden="true"><img id="preset-save-art" alt=""></div>
     <h2 id="preset-save-title">Save to Preset 1?</h2>
-    <input id="preset-save-name-input" maxlength="10" placeholder="Preset name" aria-label="Preset name" />
+    <!-- The game's own keyboard, not the phone's (the phone keyboard covered half the card). -->
+    <input id="preset-save-name-input" maxlength="10" placeholder="Preset name" aria-label="Preset name" readonly inputmode="none" autocomplete="off" />
+    <div id="preset-save-keyboard" class="custom-kbd"></div>
     <div id="preset-save-buttons">
       <button id="preset-save-confirm-btn" type="button" class="menu-action-art art-confirm-green" data-fit-single-line="true">Save</button>
       <button id="preset-save-cancel-btn" type="button" class="menu-action-art art-confirm-ack" data-fit-single-line="true">Cancel</button>
@@ -11408,7 +11413,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // `charset`, when given, greys out/disables any key not in it (used for
   // the room-code charset); omit it to leave every key enabled.
   function renderCustomKeyboard(containerEl, inputEl, opts) {
-    const { maxLength, charset, onDone, caps } = opts;
+    const { maxLength, charset, onDone, caps, space } = opts;   // space: adds a bottom row with Clear and a space bar (preset names)
     let upper = true;   // caps keyboards start in capitals; the CAPS key switches to lowercase and back
     const keyBtn = (ch, extraClass) => {
       const enabled = !charset || charset.has(ch);
@@ -11418,11 +11423,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       `<div class="kbd-row">${"1234567890".split("").map((c) => keyBtn(c)).join("")}</div>` +
       `<div class="kbd-row">${"QWERTYUIOP".split("").map((c) => keyBtn(c)).join("")}</div>` +
       `<div class="kbd-row kbd-row-home">${"ASDFGHJKL".split("").map((c) => keyBtn(c)).join("")}<button type="button" class="kbd-key kbd-key-backspace" data-action="backspace" aria-label="Backspace">&#9003;</button></div>` +
-      `<div class="kbd-row">${"ZXCVBNM".split("").map((c) => keyBtn(c)).join("")}${caps ? `<button type="button" class="kbd-key kbd-key-caps on" data-action="caps" aria-pressed="true">CAPS</button>` : `<button type="button" class="kbd-key kbd-key-done" data-action="done">Done</button>`}</div>`;
+      `<div class="kbd-row">${"ZXCVBNM".split("").map((c) => keyBtn(c)).join("")}${caps ? `<button type="button" class="kbd-key kbd-key-caps on" data-action="caps" aria-pressed="true">CAPS</button>` : `<button type="button" class="kbd-key kbd-key-done" data-action="done">Done</button>`}</div>` +
+      (space ? `<div class="kbd-row"><button type="button" class="kbd-key kbd-key-clear" data-action="clear">Clear</button><button type="button" class="kbd-key kbd-key-space" data-key=" " aria-label="Space">space</button></div>` : "");
     containerEl.querySelectorAll(".kbd-key[data-key]:not(:disabled)").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (inputEl.value.length >= maxLength) return;
         const ch = btn.dataset.key;
+        if (ch === " " && (!inputEl.value || inputEl.value.endsWith(" "))) return;   // no leading or double spaces
         inputEl.value += caps && !upper ? ch.toLowerCase() : ch;
         inputEl.dispatchEvent(new Event("input", { bubbles: true }));
       });
@@ -11437,6 +11444,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       inputEl.value = inputEl.value.slice(0, -1);
       inputEl.dispatchEvent(new Event("input", { bubbles: true }));
     });
+    const clearBtn = containerEl.querySelector('[data-action="clear"]');
+    if (clearBtn) clearBtn.addEventListener("click", () => { inputEl.value = ""; inputEl.dispatchEvent(new Event("input", { bubbles: true })); });
     const doneBtn = containerEl.querySelector('[data-action="done"]');
     if (doneBtn) doneBtn.addEventListener("click", () => onDone(inputEl.value));
   }
@@ -22073,6 +22082,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   let pendingPresetSlot = null;
+  renderCustomKeyboard(document.getElementById("preset-save-keyboard"), presetSaveNameInput, { maxLength: 10, charset: null, caps: true, space: true });
   function openPresetSaveModal(slot) {
     const existing = myProfile.presets && myProfile.presets[slot];
     pendingPresetSlot = slot;
