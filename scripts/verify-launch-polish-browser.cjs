@@ -59,7 +59,7 @@ window.__launch={
   const css=selector=>{const node=survivalContentEl.querySelector(selector);return node?getComputedStyle(node):null};
   return {head:css('.d-head').transform,flame:Number(css('.pz-flame')?.opacity),burn:Number(css('.pz-burn')?.opacity),
     burst:Number(css('.pz-burst')?.opacity),
-    ring:Number(css('.sv-meter-ring')?.opacity),fill:css('.sv-meter-fill')?.clipPath};
+    ring:Number(css('.sv-meter-ring')?.opacity),flash:Number(css('.sv-flag-flash')?.opacity),fill:css('.sv-meter-fill')?.clipPath};
  },
  survivalQuestion:()=>{
   modeTutorialUI.mark('survival');modeTutorialUI.close();
@@ -105,8 +105,9 @@ runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({})
  }
  const windup=await evaluate("window.__launch.survivalPose('miss',1100)"),fire=await evaluate("window.__launch.survivalPose('miss',2250)"),burn=await evaluate("window.__launch.survivalPose('miss',3000)");
  assert.equal(windup.flame,0);assert(fire.flame>.8&&windup.head!==fire.head);assert(burn.burn>.8&&burn.flame===0);
- const strike=await evaluate("window.__launch.survivalPose('safe',1900)");assert(strike.ring>.1&&strike.fill.includes('7.7%'));assert((await evaluate("window.__launch.survivalPose('safe',1550)")).burst>.8);
- const block=await evaluate("window.__launch.survivalPose('saved',1560)");assert(block.burst>.8);
+ const hoist=await evaluate("window.__launch.survivalPose('safe',1140)");assert(hoist.flash>.35);
+ const strike=await evaluate("window.__launch.survivalPose('safe',1900)");assert(strike.fill.includes('7.7%'));assert((await evaluate("window.__launch.survivalPose('safe',1550)")).burst>.8);
+ const block=await evaluate("window.__launch.survivalPose('saved',1560)");assert(block.burst>.8&&block.ring>.45&&block.flash===0);
   const rest=await evaluate(`(async()=>{await window.__launch.survivalPose('safe',1900);const battle=document.querySelector('.sv-battle'),meter=document.querySelector('.sv-meter-fill').getAnimations()[0],lead=()=>battle.getAnimations({subtree:true}).find(a=>a.animationName==='pzSarm'),first=lead();battle.click();const busy=lead()!==first;battle.getAnimations({subtree:true}).forEach(a=>a.currentTime=5000);battle.click();return {busy,replays:lead()!==first,sameMeter:meter===document.querySelector('.sv-meter-fill').getAnimations()[0]}})()`);
  assert.deepEqual(rest,{busy:false,replays:true,sameMeter:true});
  if(width===390){
@@ -129,8 +130,23 @@ runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({})
   assert.equal(looped,true,'the battle scene plays again on its own after it finishes');
   assert.deepEqual(loop,{cracks:1,meter:true});
  }
- await evaluate("window.__launch.survival('miss',59.98)");
- assert.equal(await evaluate("document.querySelector('.sv-answer-accuracy').textContent"),'<60%');
+ for(const [kind,accuracy,label] of [['miss',59.98,'<60%'],['safe',60,'60%']]){
+  await evaluate(`window.__launch.survival('${kind}',${accuracy})`);
+  const meter=await evaluate(`(()=>{
+   const meter=document.querySelector('.sv-meter');
+   meter.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=3000});
+   const box=selector=>meter.querySelector(selector).getBoundingClientRect();
+   const center=selector=>{const r=box(selector);return r.left+r.width/2};
+   const cutoff=box('.sv-meter-wall i:nth-child(5)').left;
+   const safeStones=[...meter.querySelectorAll('.sv-meter-fill i:nth-child(n+5)')];
+   return {label:document.querySelector('.sv-answer-accuracy').textContent,
+    aligned:Math.abs(center('.sv-pole-staff')-cutoff)<1&&Math.abs(center('.sv-meter-zones span:last-child')-cutoff)<1,
+    green:safeStones.length===3&&safeStones.every(stone=>getComputedStyle(stone).backgroundColor==='rgb(103, 189, 110)'),
+    distance:Math.round(box('.sv-meter-marker').left-cutoff),
+    raised:getComputedStyle(meter.querySelector('.sv-cloth')).filter==='none'};
+  })()`);
+  assert.deepEqual(meter,{label,aligned:true,green:true,distance:kind==='safe'?0:-3,raised:kind==='safe'});
+ }
  await evaluate("localStorage.setItem('mg_motion','reduce');document.documentElement.dataset.motion='reduce'");
  await evaluate("window.__launch.survivalPose('miss',1000)");
  assert.equal(await evaluate("document.querySelector('.sv-battle').getAnimations({subtree:true}).length+document.querySelector('.sv-meter').getAnimations({subtree:true}).length"),0);

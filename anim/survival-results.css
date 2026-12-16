@@ -38,49 +38,71 @@ button.sv-battle:focus-visible { outline:2px solid #37679f; outline-offset:2px; 
 .sv-answer-side b { font-size:19px; font-weight:850; font-variant-numeric:tabular-nums; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sv-answer-accuracy, .sv-meter-gap { color:var(--outcome); }
 .sv-meter {
-  --safe-cutoff:60%; --solid-green:90%; --flourish:#a83e32; --ember:#ff8a6b;
-  --meter-delay:.3s; --meter-travel:1.5s; --meter-land:calc(var(--meter-delay) + var(--meter-travel));
+  --flourish:#a83e32; --ember:#ff8a6b;
+  --meter-land:calc(var(--meter-delay) + var(--meter-travel));
   --meter-ease:cubic-bezier(.24,.65,.32,1);
   margin-top:46px;
 }
-.sv-meter[data-zone="safe"] { --flourish:#aa6a12; --ember:#ffd34d; }
-.sv-meter[data-zone="great"] { --flourish:#2a853e; --ember:#a6ff8a; }
-.sv-meter-track { position:relative; aspect-ratio:1000/128; isolation:isolate; container-type:inline-size; } /* cqw = 1% of the track: svMeterSlide */
-.sv-meter-wall, .sv-meter-wash, .sv-meter-fill { position:absolute; inset:0; }
-.sv-meter-wall { background:url("../icons/survival-wall.webp") center/100% 100% no-repeat; }
-.sv-meter-wash, .sv-meter-fill {
-  -webkit-mask:url("../icons/survival-wall.webp") center/100% 100% no-repeat; mask:url("../icons/survival-wall.webp") center/100% 100% no-repeat;
-  mix-blend-mode:multiply;
+.sv-meter[data-zone="safe"] { --ember:#acff91; }
+.sv-meter[data-zone="saved"] { --flourish:#1f74ce; --ember:#7ccaff; }
+.sv-meter-track {
+  --stone-art:url("../icons/survival-wall.webp");
+  position:relative; aspect-ratio:1000/128; isolation:isolate; container-type:inline-size;
 }
-.sv-meter-wash { filter:brightness(.94) saturate(.8); background:linear-gradient(to right,#f3cfc3 0 var(--safe-cutoff),#f6e6b0 var(--safe-cutoff),#e4e6a4 calc((var(--safe-cutoff) + var(--solid-green)) / 2),#cfe5bd var(--solid-green) 100%); }
-.sv-meter-fill {
-  background:linear-gradient(to right,#ec6a58 0 var(--safe-cutoff),#f2c230 var(--safe-cutoff),#bccb3a calc((var(--safe-cutoff) + var(--solid-green)) / 2),#5dbb62 var(--solid-green) 100%);
-  clip-path:inset(0 calc(100% - var(--accuracy)) 0 0);
+/* The fourth seam is the cutoff. Each cell uses one of the six original stone drawings. */
+.sv-stones {
+  display:grid; position:absolute; inset:0;
+  grid-template-columns:repeat(4,calc(var(--safe-cutoff) / 4)) repeat(3,minmax(0,1fr));
 }
-.sv-meter-glow {
-  position:absolute; inset:0; overflow:hidden; opacity:0; mix-blend-mode:screen;
-  -webkit-mask:url("../icons/survival-wall.webp") center/100% 100% no-repeat; mask:url("../icons/survival-wall.webp") center/100% 100% no-repeat;
-}
-.sv-meter-glow i { position:absolute; inset:0; translate:-100% 0; background:linear-gradient(to right,transparent 80%,color-mix(in srgb,var(--ember) 55%,#fff6d0) 97%,transparent 100%); }
-.sv-meter-flags { position:absolute; inset:0; z-index:-1; clip-path:inset(-300% 0 0 0); pointer-events:none; }
-.sv-meter-shine {
-  position:absolute; inset:0; overflow:hidden; mix-blend-mode:screen; clip-path:inset(0 calc(100% - var(--accuracy)) 0 0);
-  -webkit-mask:url("../icons/survival-wall.webp") center/100% 100% no-repeat; mask:url("../icons/survival-wall.webp") center/100% 100% no-repeat;
-}
-.sv-meter-shine i { position:absolute; inset:0; translate:-100% 0; background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%); }
+.sv-stones i { --stone-position:calc(var(--stone) * 20%) center; }
+.sv-meter-wall i { background:var(--stone-art) var(--stone-position)/600% 100% no-repeat; }
+.sv-meter-wash, .sv-meter-fill { mix-blend-mode:multiply; }
+.sv-meter-wash i, .sv-meter-fill i { mask:var(--stone-art) var(--stone-position)/600% 100% no-repeat; }
+.sv-meter-wash i { background:#f3cfc3; }
+.sv-meter-wash i:nth-child(n+5) { background:#c6e5bb; }
+.sv-meter-fill { clip-path:inset(0 calc(100% - var(--accuracy)) 0 0); }
+.sv-meter-fill i { background:#ec6a58; }
+.sv-meter-fill i:nth-child(n+5) { background:#67bd6e; }
+
 .sv-meter-flag {
-  translate:0 26%;
-  position:absolute; bottom:34%; height:175%; aspect-ratio:203/380; background:center/100% 100% no-repeat;
-  transform:translateX(-14%); transform-origin:14% 100%;
+  position:absolute; left:var(--safe-cutoff); bottom:34%; height:186%; aspect-ratio:202/380;
+  transform:translateX(-14%); pointer-events:none;
 }
-.sv-flag-safe { left:var(--safe-cutoff); }
-/* One flag at the safe line. The pole is still; the cloth is cut into strips that bob up and down a little out of step (a rolling ripple), so it flaps without being squished. */
-.sv-meter-flag > i { position:absolute; inset:0; background:url("../icons/survival-flag-green.webp") center/100% 100% no-repeat; }
-.sv-meter-flag > .pole { clip-path:inset(0 79.2% 0 0); }
-.sv-meter-flag > .cl { clip-path:inset(0 calc(100% - 19.8% - (var(--i) + 1) * 10.3%) 0 calc(19.8% + var(--i) * 10.3%)); }
-.sv-meter .sv-meter-flag { filter:grayscale(.85) brightness(.88); }
-.sv-meter:not([data-zone="lost"]) .sv-flag-safe { filter:none; translate:0 0; }
-.sv-meter-marker { position:absolute; z-index:2; inset-block:0; left:clamp(4px,var(--accuracy),calc(100% - 4px)); width:0; }
+.sv-pole-staff {
+  position:absolute; top:14%; bottom:0; left:5%; width:18%; border:1px solid #713b19;
+  border-radius:3px;
+  background:linear-gradient(90deg,#9d552e 0%,#d88c42 33%,#ffbb68 52%,#a6592e 89%);
+}
+.sv-pole-cap {
+  position:absolute; top:1%; left:-.5%; width:28%; aspect-ratio:1; border:1px solid #713b19;
+  border-radius:50%; background:radial-gradient(circle at 36% 29%,#fff4a2,#ffcc4d 33%,#d38726 76%);
+}
+.sv-cloth { position:absolute; inset:0; transform-origin:14% 27%; }
+.sv-cloth i {
+  position:absolute; inset:0;
+  background:url("../icons/survival-flag-green.webp") center/100% 100% no-repeat;
+  clip-path:inset(0 calc(100% - 19.8% - (var(--i) + 1) * 10.3%) 0 calc(19.8% + var(--i) * 10.3%));
+}
+.sv-cloth::before {
+  content:""; position:absolute; left:5%; top:17%; height:29%; width:18%; z-index:1;
+  border:1px solid #8a461c; border-block-width:2px; border-radius:3px;
+  background:linear-gradient(90deg,#c68633,#ffe27c 55%,#d28b2c);
+}
+.sv-meter:not([data-zone="safe"]) .sv-cloth {
+  transform:translateY(24%) scaleX(.36); filter:grayscale(.85) brightness(.93);
+}
+.sv-flag-flash {
+  position:absolute; z-index:2; inset:-10% -17% auto -39%; aspect-ratio:1;
+  opacity:0; pointer-events:none;
+  background:url("../icons/pz-fx-burst.webp") center/contain no-repeat;
+}
+.sv-meter-marker {
+  --marker-end:clamp(4px,var(--acc-n) * 1cqw,100cqw - 4px);
+  position:absolute; z-index:2; inset-block:0; left:var(--marker-end); width:0;
+}
+.sv-meter:not([data-zone="safe"]) .sv-meter-marker {
+  --marker-end:clamp(4px,var(--acc-n) * 1cqw,var(--safe-cutoff) - 3px);
+}
 .sv-meter-pin {
   position:absolute; left:0; top:56%; width:34px; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
   background:radial-gradient(circle,color-mix(in srgb,var(--ember) 80%,transparent) 0,color-mix(in srgb,var(--ember) 30%,transparent) 42%,transparent 70%);
@@ -89,52 +111,55 @@ button.sv-battle:focus-visible { outline:2px solid #37679f; outline-offset:2px; 
   content:""; position:absolute; inset:24%; background:radial-gradient(circle,#fff 0 28%,#fff1b8 55%,#ffc83d 100%);
   clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
 }
+.sv-meter[data-zone="saved"] .sv-meter-pin::before {
+  inset:16%; clip-path:none;
+  background:url("../icons/survival-shield-full.webp") center/contain no-repeat;
+}
 .sv-meter-ring { position:absolute; left:0; top:56%; width:27px; aspect-ratio:1; border:2px solid var(--flourish); border-radius:50%; opacity:0; }
+.sv-meter[data-zone="saved"] .sv-meter-ring { border-color:#2a8bed; box-shadow:0 0 8px #8cddff; }
 .sv-meter-sparks i {
   position:absolute; left:0; top:56%; width:5px; height:9px; border-radius:3px;
   background:var(--flourish); opacity:0; --x:-14px; --y:-10px; --angle:-50deg;
 }
-.sv-meter[data-zone="safe"] .sv-meter-sparks i { background:#f2b722; }
-.sv-meter[data-zone="great"] .sv-meter-sparks i { width:8px; height:10px; border-radius:0 90% 0 90%; background:#43b04f; }
 .sv-meter-sparks i:nth-child(2) { --x:-8px; --y:-18px; --angle:-24deg; }
 .sv-meter-sparks i:nth-child(3) { --x:1px; --y:-21px; --angle:10deg; }
 .sv-meter-sparks i:nth-child(4) { --x:11px; --y:-14px; --angle:48deg; }
 .sv-meter-sparks i:nth-child(5) { --x:16px; --y:4px; --angle:96deg; }
 .sv-meter.revealing .sv-meter-fill { animation:svMeterFill var(--meter-travel) var(--meter-delay) var(--fill-ease,var(--meter-ease)) both; }
-.sv-meter.revealing .sv-meter-glow { animation:svGlowOn .01s var(--meter-delay) both,svGlowOff .35s var(--meter-land) forwards; }
-.sv-meter.revealing .sv-meter-glow i { animation:svGlowSweep var(--meter-travel) var(--meter-delay) var(--meter-ease) both; }
 .sv-meter.revealing .sv-meter-track { animation:svWallShake .32s var(--meter-land) ease-out; }
 .sv-meter.revealing .sv-meter-marker { animation:svMeterSlide var(--meter-travel) var(--meter-delay) var(--meter-ease) both; }
-.sv-meter.revealing .sv-meter-pin::before { animation:svStarSpin var(--meter-travel) var(--meter-delay) var(--meter-ease) both; }
-.sv-meter.revealing .sv-meter-shine i { animation:svShineSweep .9s var(--meter-land) ease-in-out both; }
+.sv-meter.revealing:not([data-zone="saved"]) .sv-meter-pin::before { animation:svStarSpin var(--meter-travel) var(--meter-delay) var(--meter-ease) both; }
 .sv-meter.revealing .sv-meter-pin { animation:svMeterLand .38s var(--meter-land) ease-out both; }
-.sv-meter:not([data-zone="lost"]).revealing .sv-flag-safe { animation:svFlagRise .6s var(--pass-safe) ease-out both; }
-.sv-meter:not([data-zone="lost"]) .sv-flag-safe > .cl { animation:svFlagWave 1.7s ease-in-out infinite; animation-delay:calc(var(--pass-safe,0s) + .5s - var(--i) * .13s); }
-.sv-meter:not([data-zone="lost"]):not(.revealing) .sv-flag-safe > .cl { animation-delay:calc(var(--i) * -.13s); }
-@keyframes svFlagWave { 0%,100% { transform:translateY(calc(var(--i) * -.65%)); } 50% { transform:translateY(calc(var(--i) * .65%)); } }
-@media (prefers-reduced-motion:reduce) { .sv-meter-flag > .cl { animation:none !important; } }
-html[data-motion=reduce] .sv-meter-flag > .cl { animation:none !important; }
-.sv-meter.revealing .sv-meter-ring { animation:svMeterRing .45s var(--meter-land) ease-out both; }
+.sv-meter.revealing[data-zone="safe"] .sv-cloth { animation:svFlagHoist .68s var(--pass-safe) both; }
+.sv-meter.revealing[data-zone="safe"] .sv-cloth i {
+  animation:svFlagWave 1.9s ease-in-out infinite backwards;
+  animation-delay:calc(var(--pass-safe) + .65s + var(--i) * .06s);
+}
+.sv-meter.revealing[data-zone="safe"] .sv-flag-flash { animation:svFlagFlash .49s calc(var(--pass-safe) + .36s) ease-out both; }
+.sv-meter.revealing:not([data-zone="safe"]) .sv-meter-ring { animation:svMeterRing .45s var(--meter-land) ease-out both; }
+.sv-meter.revealing[data-zone="saved"] .sv-meter-ring { animation-duration:.57s; }
 .sv-meter.revealing .sv-meter-sparks i { animation:svMeterSparks .49s var(--meter-land) ease-out both; }
 @keyframes svMeterFill { from{clip-path:inset(0 100% 0 0)} to{clip-path:inset(0 calc(100% - var(--accuracy)) 0 0)} }
-/* The marker sits at its final place (left:clamp(...)) and slides there from the left end with translate (no re-layout per frame). */
-@keyframes svMeterSlide { from{translate:calc(-1 * clamp(4px, var(--acc-n,0) * 1cqw, 100cqw - 4px)) 0} to{translate:0 0} }
+@keyframes svMeterSlide { from{translate:calc(-1 * var(--marker-end)) 0} to{translate:0 0} }
 @keyframes svMeterLand {
   0%,100% { transform:translate(-50%,-50%); }
   30% { transform:translate(-50%,-50%) scale(1.7); }
   62% { transform:translate(-50%,-50%) scale(.92); }
 }
-@keyframes svFlagRise {
-  0% { translate:0 26%; rotate:0deg; filter:grayscale(.85) brightness(.88); }
-  55% { translate:0 -7%; rotate:-5deg; filter:none; }
-  80% { translate:0 1.5%; rotate:2deg; }
-  100% { translate:0 0; rotate:0deg; filter:none; }
+@keyframes svFlagHoist {
+  0% { transform:translateY(24%) scaleX(.36); filter:grayscale(.85) brightness(.93); }
+  51% { transform:translateY(-1.2%) scaleX(.55) skewY(-6deg); filter:grayscale(.12) brightness(1.12); }
+  73% { transform:translateY(0) scaleX(1.08) skewY(7deg); filter:none; }
+  88% { transform:scaleX(.96) skewY(-3deg); }
+  100% { transform:none; filter:none; }
+}
+@keyframes svFlagWave { 0%,100% { transform:translateY(calc(var(--i) * -.65%)); } 50% { transform:translateY(calc(var(--i) * .65%)); } }
+@keyframes svFlagFlash {
+  0% { opacity:0; transform:scale(.3) rotate(-12deg); }
+  25% { opacity:.9; transform:scale(.78); }
+  100% { opacity:0; transform:scale(1.42) rotate(16deg); }
 }
 @keyframes svStarSpin { from{rotate:0deg} to{rotate:200deg} }
-@keyframes svShineSweep { from{translate:-100% 0} to{translate:100% 0} }
-@keyframes svGlowOn { from{opacity:0} to{opacity:1} }
-@keyframes svGlowOff { from{opacity:1} to{opacity:0} }
-@keyframes svGlowSweep { from{translate:-100% 0} to{translate:calc(var(--accuracy) - 100%) 0} }
 @keyframes svWallShake { 0%,100%{translate:0 0} 28%{translate:0 1.6px} 60%{translate:0 -.8px} }
 @keyframes svMeterRing {
   0% { opacity:0; transform:translate(-50%,-50%) scale(.45); }
@@ -146,7 +171,14 @@ html[data-motion=reduce] .sv-meter-flag > .cl { animation:none !important; }
   32% { opacity:1; }
   100% { opacity:0; transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--angle)) scale(.4); }
 }
-.sv-meter-zones { display:grid; grid-template-columns:3fr 2fr; margin-top:6px; font-size:11px; font-weight:800; }
+.sv-meter-zones { position:relative; min-height:24px; margin-top:1px; font-size:11px; font-weight:800; }
+.sv-meter-zones span { position:absolute; top:5px; white-space:nowrap; }
+.sv-meter-zones span:first-child { left:0; color:#85332d; }
+.sv-meter-zones span:last-child { left:var(--safe-cutoff); transform:translateX(-50%); color:#246138; }
+.sv-meter-zones::before {
+  content:""; position:absolute; top:-1px; left:var(--safe-cutoff); width:2px; height:5px;
+  margin-left:-1px; background:#306843;
+}
 .sv-meter-gap { margin:6px 0 0; font-size:13px; font-weight:800; }
 
 html[data-motion=reduce] :is(.sv-battle,.sv-meter) * { animation:none!important; }
