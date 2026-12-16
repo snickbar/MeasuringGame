@@ -6,7 +6,7 @@ const css=fs.readFileSync('anim/which-bigger-summary.css','utf8');
 assert(!css.match(/@keyframes wbDrawnBreathe\{[^\n]*scale\(/),'Idle movement must not enlarge the animal');
 assert(!css.includes('--wb-art-scale'),'No per-pose zoom to compensate for inconsistent artwork');
 assert(!css.slice(css.indexOf('@keyframes wbElPop'),css.indexOf('.wb-result-mascot.celebrate::after')).includes('scale('),'Result elephant also keeps its body dimensions');
-for(const name of ['wbVerdictBounce','wbVerdictHop'])assert(!css.match(new RegExp('@keyframes '+name+'\\{([\\s\\S]*?)\\n\\}'))[1].includes('scale('),name+' keeps body proportions');
+for(const name of ['wbTootBody','wbBubbleBody','wbSteamTremble','wbRainSlump'])assert(!css.match(new RegExp('@keyframes '+name+'\\{[^\\n]*'))[0].includes('scale('),name+' keeps body proportions');
 for(const animal of ['elephant','mouse'])assert.deepEqual(webpSize(fs.readFileSync(`icons/mascot-poses/wb-${animal}-choice-v3.webp`)),{width:352*WB_DRAWN_COUNT,height:352});
 for(const pose of WB_DRAWN_POSES.slice(1)){
  const [a,b,c,d]=wbBridgeFrames(pose),p=WB_DRAWN_POSES.indexOf(pose);

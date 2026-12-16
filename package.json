@@ -102,7 +102,10 @@
     "test:object-zoom": "node scripts/verify-object-zoom-browser.cjs",
     "test:avatar-levelup": "node scripts/verify-avatar-levelup-browser.cjs",
     "test:reel-resize": "node scripts/verify-reel-resize-browser.cjs",
-    "test:review-ask": "node scripts/verify-review-ask.mjs && node scripts/verify-review-ask-browser.cjs"
+    "test:review-ask": "node scripts/verify-review-ask.mjs && node scripts/verify-review-ask-browser.cjs",
+    "test:survival-repeats": "node scripts/verify-survival-no-repeats-browser.cjs",
+    "test:reveal-audio": "node scripts/verify-reveal-audio-mix-browser.cjs",
+    "test:preset-keyboard": "node scripts/verify-preset-keyboard-browser.cjs"
   },
   "repository": {
     "type": "git",

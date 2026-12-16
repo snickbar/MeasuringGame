@@ -244,6 +244,8 @@ if (location.protocol === "file:") {
   button.kbd-key-backspace { flex: 1.9; background: #e8dcc5; font-size: 16px; }
   button.kbd-key-caps { flex: 1.6; background: #e8dcc5; font-size: 12px; letter-spacing: .3px; }
   button.kbd-key-caps.on { background: #5b3a26; border-color: #5b3a26; color: #fff; }
+  button.kbd-key-clear { flex: 1.4; background: #e8dcc5; font-size: 12px; }
+  button.kbd-key-space { flex: 5; font-size: 12px; color: #8a6a4a; }
   button.kbd-key-done { flex: 1.6; background: #5b3a26; border-color: #5b3a26; color: #fff; font-size: 13px; }
   ul { list-style: none; padding: 0; }
   li { padding: 10px; margin: 6px 0;
@@ -2740,7 +2742,8 @@ if (location.protocol === "file:") {
     transition: transform var(--popup-time) var(--popup-ease), opacity var(--popup-time) ease-out;
   }
   #preset-save-overlay.show #preset-save-card { transform: scale(1); opacity: 1; }
-  #preset-save-name-input { width: 100%; margin: 0 0 16px; text-align: center; }
+  #preset-save-name-input { width: 100%; margin: 0 0 4px; text-align: center; }
+  #preset-save-keyboard { margin: 4px 0 12px; }
   #preset-save-buttons { display: flex; flex-direction: column; gap: 8px; }
   #preset-save-buttons button {
     width: 100%; margin: 0; color: #fff;
@@ -6025,7 +6028,9 @@ if (location.protocol === "file:") {
   <div id="preset-save-card" class="exit-card" role="dialog" aria-labelledby="preset-save-title">
     <div class="exit-icon exit-hero" aria-hidden="true"><img id="preset-save-art" alt=""></div>
     <h2 id="preset-save-title">Save to Preset 1?</h2>
-    <input id="preset-save-name-input" maxlength="10" placeholder="Preset name" aria-label="Preset name" />
+    <!-- The game's own keyboard, not the phone's (the phone keyboard covered half the card). -->
+    <input id="preset-save-name-input" maxlength="10" placeholder="Preset name" aria-label="Preset name" readonly inputmode="none" autocomplete="off" />
+    <div id="preset-save-keyboard" class="custom-kbd"></div>
     <div id="preset-save-buttons">
       <button id="preset-save-confirm-btn" type="button" class="menu-action-art art-confirm-green" data-fit-single-line="true">Save</button>
       <button id="preset-save-cancel-btn" type="button" class="menu-action-art art-confirm-ack" data-fit-single-line="true">Cancel</button>
@@ -11408,7 +11413,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // `charset`, when given, greys out/disables any key not in it (used for
   // the room-code charset); omit it to leave every key enabled.
   function renderCustomKeyboard(containerEl, inputEl, opts) {
-    const { maxLength, charset, onDone, caps } = opts;
+    const { maxLength, charset, onDone, caps, space } = opts;   // space: adds a bottom row with Clear and a space bar (preset names)
     let upper = true;   // caps keyboards start in capitals; the CAPS key switches to lowercase and back
     const keyBtn = (ch, extraClass) => {
       const enabled = !charset || charset.has(ch);
@@ -11418,11 +11423,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       `<div class="kbd-row">${"1234567890".split("").map((c) => keyBtn(c)).join("")}</div>` +
       `<div class="kbd-row">${"QWERTYUIOP".split("").map((c) => keyBtn(c)).join("")}</div>` +
       `<div class="kbd-row kbd-row-home">${"ASDFGHJKL".split("").map((c) => keyBtn(c)).join("")}<button type="button" class="kbd-key kbd-key-backspace" data-action="backspace" aria-label="Backspace">&#9003;</button></div>` +
-      `<div class="kbd-row">${"ZXCVBNM".split("").map((c) => keyBtn(c)).join("")}${caps ? `<button type="button" class="kbd-key kbd-key-caps on" data-action="caps" aria-pressed="true">CAPS</button>` : `<button type="button" class="kbd-key kbd-key-done" data-action="done">Done</button>`}</div>`;
+      `<div class="kbd-row">${"ZXCVBNM".split("").map((c) => keyBtn(c)).join("")}${caps ? `<button type="button" class="kbd-key kbd-key-caps on" data-action="caps" aria-pressed="true">CAPS</button>` : `<button type="button" class="kbd-key kbd-key-done" data-action="done">Done</button>`}</div>` +
+      (space ? `<div class="kbd-row"><button type="button" class="kbd-key kbd-key-clear" data-action="clear">Clear</button><button type="button" class="kbd-key kbd-key-space" data-key=" " aria-label="Space">space</button></div>` : "");
     containerEl.querySelectorAll(".kbd-key[data-key]:not(:disabled)").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (inputEl.value.length >= maxLength) return;
         const ch = btn.dataset.key;
+        if (ch === " " && (!inputEl.value || inputEl.value.endsWith(" "))) return;   // no leading or double spaces
         inputEl.value += caps && !upper ? ch.toLowerCase() : ch;
         inputEl.dispatchEvent(new Event("input", { bubbles: true }));
       });
@@ -11437,6 +11444,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       inputEl.value = inputEl.value.slice(0, -1);
       inputEl.dispatchEvent(new Event("input", { bubbles: true }));
     });
+    const clearBtn = containerEl.querySelector('[data-action="clear"]');
+    if (clearBtn) clearBtn.addEventListener("click", () => { inputEl.value = ""; inputEl.dispatchEvent(new Event("input", { bubbles: true })); });
     const doneBtn = containerEl.querySelector('[data-action="done"]');
     if (doneBtn) doneBtn.addEventListener("click", () => onDone(inputEl.value));
   }
@@ -15263,7 +15272,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const src = audioLifecycle.source(ctx.createBufferSource()), gain = ctx.createGain();
       src.buffer = buf; src.playbackRate.value = kind === "fast" ? 1.25 : 1;
       gain.gain.value = kind === "fast" ? 0.65 : 0.45;
-      src.connect(gain); gain.connect(ctx.destination); src.start();
+      src.connect(gain); gain.connect(animAudio.out); src.start();
     } catch (e) { /* sound is never worth breaking a question */ }
   }
   // The words for a how-many claim, from the same measurement details the other modes use ("the height of a giraffe", "basketballs tall").
@@ -17755,22 +17764,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pairs = includesMakeBelieve(settings) ? base : base.filter(p => partyObjectAllowed(OBJECT_BY_ID.get(p.u),settings) && partyObjectAllowed(OBJECT_BY_ID.get(p.t),settings)), target = survivalTarget(state.asked);
     let lo = 0, hi = pairs.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (pairs[mid].r < target) lo = mid + 1; else hi = mid; }
-    for (let w = 0.25; w < 8; w *= 1.8) {
-      const cand = [];
-      for (let k = lo; k < pairs.length && pairs[k].r <= target + w; k++) {
-        const p = pairs[k];
-        cand.push(p);
+    // No object comes back within a run: first look for a pair of fresh objects near the target gap, widening the window as needed;
+    // only if none exist at all, allow objects from earlier in the run (but not from the last 3 questions), then anything.
+    const runIds = new Set(state.recent || []), lastIds = new Set((state.recent || []).slice(-6));
+    const pick = (ok) => {
+      for (let w = 0.25; w < 12; w *= 1.8) {
+        const cand = [];
+        for (let k = lo; k < pairs.length && pairs[k].r <= target + w; k++) if (ok(pairs[k])) cand.push(pairs[k]);
+        for (let k = lo - 1; k >= 0 && pairs[k].r >= target - w; k--) if (ok(pairs[k])) cand.push(pairs[k]);
+        if (cand.length) return objectMemory.pickPair(cand);
       }
-      for (let k = lo - 1; k >= 0 && pairs[k].r >= target - w; k--) cand.push(pairs[k]);
-      if (cand.length) {
-        const p = objectMemory.pickPair(cand);
-        objectMemory.remember(p.u,p.t);
-        state.recent.push(p.u, p.t); if (state.recent.length > 12) state.recent.splice(0, 2);
-        return dailyQuestionFor({ unitId: p.u, targetId: p.t });
-      }
-    }
-    const p = objectMemory.pickPair(pairs);
-    objectMemory.remember(p.u,p.t);
+      return null;
+    };
+    const p = pick((q) => !runIds.has(q.u) && !runIds.has(q.t)) || pick((q) => !lastIds.has(q.u) && !lastIds.has(q.t)) || objectMemory.pickPair(pairs);
+    objectMemory.remember(p.u, p.t);
+    state.recent = [...(state.recent || []), p.u, p.t].slice(-400);
     return dailyQuestionFor({ unitId: p.u, targetId: p.t });
   }
   const survivalBest = () => (myProfile.survival && myProfile.survival.best) || 0;
@@ -18623,7 +18631,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (b.id === "wb-lock" && wb.phase === "question" && wb.picked) {
       wb.ok = isCorrectPick(wb.pair, wb.picked);
       try { if (careerLedger) careerLedger.save({ kind: "discovery", key: "wbseen_" + wb.pair.left.id + "_" + wb.pair.right.id, mode: "whichbigger", t: Date.now(), u: wb.pair.left.id, g: wb.pair.right.id }); } catch (err) {}   // both objects count as seen (Objects page)
-      wb.reactionVariant = wbPickReaction(wb.ok ? "correct" : "miss", wb.ok ? ["spray", "bow", "bounce"] : ["stomp", "shake", "hop"]);
+      wb.reactionVariant = wbPickReaction(wb.ok ? "correct" : "miss", wb.ok ? ["spray", "toot", "bubbles"] : ["stomp", "steam", "rain"]);
       wb.prevStreak = wb.streak || 0;
       wb.quip = wbQuip(wb.ok, wb.pair.ratio); wb.side = null;
       if (wb.ok) { wb.score++; wb.streak = (wb.streak || 0) + 1; wb.bestStreak = Math.max(wb.bestStreak || 0, wb.streak); wb.bestFlash = wb.startBest > 0 && wb.score === wb.startBest + 1; }
@@ -19718,8 +19726,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const GI_PREF_KEY = "mg_capsule_inside";
   const giPref = () => { try { return localStorage.getItem(GI_PREF_KEY) || ""; } catch (e) { return ""; } };
   const giSetPref = (v) => { try { localStorage.setItem(GI_PREF_KEY, v); } catch (e) {} };
+  // While a pull plays out, the counts stay as they were: the one that drops is the capsule's category, which would give the surprise away.
+  let gachaInsideFrozen = false;
   function renderGachaInside(anyLeft = gachaAnyRemaining()) {
     const rows = document.getElementById("gi-rows");
+    if (gachaInsideFrozen && rows.children.length) return;
     if (!rows.children.length) {
       rows.innerHTML = GI_CATS.map((c) => `<div class="gi-row" data-cat="${c.cat}"><span class="gi-ic${c.cover ? " cover" : ""}"><img src="${c.img}" alt="" loading="lazy" decoding="async"></span><span class="gi-txt"><span class="gi-name">${c.name}</span><span class="gi-bar"><i></i></span><span class="gi-left"></span></span></div>`).join("");
     }
@@ -20944,6 +20955,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     gachaStatusEl.classList.remove("error");
     gachaPullBtn.disabled = true;
     gachaPullInProgress = true;
+    gachaInsideFrozen = true;   // "What's inside" keeps its counts until the capsule is open
     gachaStatusEl.textContent = "Pulling...";
     resetGachaScene();
     // Blocks every other button on screen (shop tabs, the toolbar) from the
@@ -20962,7 +20974,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let pulled;
     try { pulled = await pullGachaItem(); }
     catch(error){
-      gachaPullInProgress=false;
+      gachaPullInProgress=false;gachaInsideFrozen=false;
       resetGachaScene();renderGachaScreen();
       gachaStatusEl.textContent="Could not save this pull. Please try again.";
       gachaStatusEl.classList.add("error");
@@ -20971,6 +20983,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (!pulled) {
       gachaPullInProgress = false;
+      gachaInsideFrozen = false;
       gachaStatusEl.textContent = "Nothing to pull right now.";
       gachaStatusEl.classList.add("error");
       resetGachaScene();
@@ -21018,6 +21031,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     await gachaWait(850);
 
     showGachaResultCard(pulled);
+    gachaInsideFrozen = false;   // fully revealed: now its category's count goes down
+    renderGachaInside();
   }
   gachaPullBtn.addEventListener("click", () => runGachaPull(gachaPullBtn));
 
@@ -21028,6 +21043,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   gachaResultCloseBtn.addEventListener("click", () => {
     gachaPullInProgress = false;
+    gachaInsideFrozen = false;
     resetGachaScene();
     renderGachaScreen();
   });
@@ -22075,6 +22091,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   let pendingPresetSlot = null;
+  renderCustomKeyboard(document.getElementById("preset-save-keyboard"), presetSaveNameInput, { maxLength: 10, charset: null, caps: true, space: true });
   function openPresetSaveModal(slot) {
     const existing = myProfile.presets && myProfile.presets[slot];
     pendingPresetSlot = slot;
@@ -23254,7 +23271,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (animAudio) { if (animAudio.ctx.state === "suspended") animAudio.ctx.resume().catch(() => {}); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      animAudio = { ctx: audioLifecycle.context(new AC()), bufs: {} };
+      animAudio = { ctx: audioLifecycle.context(new AC()), bufs: {}, last: {} };
+      // Every measuring, reel and entrance sound goes through one limiter before the speaker. Many short sounds can land at once
+      // (a fast stack, a dropped frame playing several taps together); added up they went past full scale and clipped into static.
+      try {
+        const lim = animAudio.ctx.createDynamicsCompressor();
+        lim.threshold.value = -6; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+        lim.connect(animAudio.ctx.destination);
+        animAudio.out = lim;
+      } catch (e) { animAudio.out = animAudio.ctx.destination; }
       Object.keys(ANIM_SFX_FILES).forEach((name) => {
         fetch(ANIM_SFX_FILES[name])
           .then((r) => r.arrayBuffer())
@@ -23282,7 +23307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, at + len);
     o.connect(g);
-    g.connect(ctx.destination);
+    g.connect(animAudio.out);
     o.start(at);
     o.stop(at + len + 0.05);
   }
@@ -23300,7 +23325,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       g.gain.setValueAtTime(0.0001, at);
       g.gain.exponentialRampToValueAtTime(v * 0.95, at + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.34);
-      o.connect(g); g.connect(ctx.destination);
+      o.connect(g); g.connect(animAudio.out);
       o.start(at); o.stop(at + 0.4);
       const len = Math.floor(ctx.sampleRate * 0.12);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -23310,7 +23335,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       n.buffer = buf;
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
       const ng = ctx.createGain(); ng.gain.value = v * 0.7;
-      n.connect(f); f.connect(ng); ng.connect(ctx.destination);
+      n.connect(f); f.connect(ng); ng.connect(animAudio.out);
       n.start(at);
     },
     // Zoom back out: a soft descending "bloop".
@@ -23326,7 +23351,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       g.gain.exponentialRampToValueAtTime(vol, at + 0.04);
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.55);
       o.connect(g);
-      g.connect(ctx.destination);
+      g.connect(animAudio.out);
       o.start(at);
       o.stop(at + 0.6);
     },
@@ -23349,20 +23374,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
       // An arrival tagged with how the object travels is played from the object's own motion (see anim/entry-sound.mjs); a plain slide keeps the swipe.
       if (cue.kind && cue.kind !== "slide" && cue.dur > 0) {
-        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist, mm: cue.mm }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0));
+        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist, mm: cue.mm }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0), animAudio.out);
         return;
       }
       if (cue.name === "entry") return;
       const buf = animAudio.bufs[cue.name];
       if (!buf) return;
       const ctx = animAudio.ctx;
+      // A dropped frame hands over every tap it missed at once: play one, not a pile of them on the same instant.
+      if ((cue.name === "tap" || cue.name === "tick") && ctx.currentTime - (animAudio.last[cue.name] ?? -1) < 0.035) return;
+      animAudio.last[cue.name] = ctx.currentTime;
       const src = audioLifecycle.source(ctx.createBufferSource());
       src.buffer = buf;
       src.playbackRate.value = cue.rate || 1;
       const g = ctx.createGain();
       g.gain.value = cue.vol;
       src.connect(g);
-      g.connect(ctx.destination);
+      g.connect(animAudio.out);
       src.start();
       src.stop(ctx.currentTime + 1);   // the click files carry a long silent tail; don't keep them alive
     } catch (e) { /* sound is never worth breaking the round */ }
@@ -24822,7 +24850,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         src.buffer = buf; src.loop = !!loop;
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(gainValue, t0);
-        src.connect(gain); gain.connect(ctx.destination);
+        src.connect(gain); gain.connect(animAudio.out);
         src.addEventListener("ended", () => {
           // Ended well before its time: something stopped it. Pick the sound up again a moment later, once the screen has settled.
           if (plan.over || plan.waiting || performance.now() > deadlineMs || plan.tries >= 8) return;

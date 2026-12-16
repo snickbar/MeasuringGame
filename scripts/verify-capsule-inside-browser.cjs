@@ -34,5 +34,18 @@ runFixture({html,height:740,widths:[320,360,390,430],out:'output/capsule-inside'
  assert(!(await evaluate(measure)).card,'hidden stays hidden when the tab is opened again');
  await evaluate("document.getElementById('gi-show').click()");await new Promise(r=>setTimeout(r,400));
  const c=await evaluate(measure);assert(c.card&&!c.show&&c.pref==='shown','the tab brings the card back');
+ // A pull keeps the counts as they were until the capsule is fully revealed (the result card), so the category is not given away.
+ if(width===390){
+  const counts=()=>evaluate("[...document.querySelectorAll('#gi-rows .gi-left')].map(e=>e.textContent).join('|')");
+  const start=await counts();await evaluate("document.getElementById('gacha-pull-btn').click()");
+  const seen=new Set();let shown=false;
+  for(let i=0;i<120&&!shown;i++){await new Promise(r=>setTimeout(r,50));shown=await evaluate("!!document.querySelector('.gacha-result-overlay.show')");if(!shown)seen.add(await counts());}
+  assert(shown,'the pull reaches the result card');
+  assert.deepEqual([...seen],[start],'counts do not change before the reveal');
+  await new Promise(r=>setTimeout(r,100));const after=await counts();
+  assert.notEqual(after,start,'one count goes down once it is revealed');
+  const total=t=>t.split('|').reduce((n,x)=>n+(parseInt(x)||0),0);assert.equal(total(after),total(start)-1,'exactly one fewer');
+  await evaluate("document.getElementById('gacha-result-close-btn')?.click()");
+ }
  console.log({pass:true,width,machineOpen:Math.round(a.machine.h),machineHidden:Math.round(b.machine.h),pullBottom:Math.round(a.pull.b)});
 }}).catch(e=>{console.error(e);process.exitCode=1});

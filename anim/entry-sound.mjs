@@ -183,12 +183,13 @@ const BEDS = {
 // ctx: an AudioContext. bufs: decoded samples by name ('entry-hit-step' ...). track: wraps each source node so the page can stop it.
 // seconds: how long the object's trip lasts, in real time. level: overall loudness.
 // elapsed: how long the trip has already been going when this is called (the cue fires a little after the walk starts).
-export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n) => n, elapsed = 0) {
+// dest: where the sound goes (the page's limiter); the speaker if left out.
+export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n) => n, elapsed = 0, dest = ctx.destination) {
   const t0 = ctx.currentTime + 0.01, from = clamp(elapsed / seconds, 0, 0.9), left = seconds * (1 - from);
   const voice = plan.voice || sizeVoice();
   const out = ctx.createGain();
   out.gain.value = level * 1.2;
-  out.connect(ctx.destination);
+  out.connect(dest);
   for (const h of plan.hits) {
     const buf = bufs['entry-hit-' + h.v];
     if (!buf) continue;
