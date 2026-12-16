@@ -17926,9 +17926,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (ok) return acc >= 90 ? pick(["Great eye!", "Eagle eyes!", "Nailed it!"]) : pick(["Nice one.", "Safe and sound.", "You've got a feel for this.", "Smooth."]);
     return pick(["Ouch, that one stung.", "Not quite - shake it off!", "It happens.", "Tricky one!"]);
   }
-  // Fits the cards, verdict and stamp to the screen height (same method as Which Is Bigger).
-  function svFit() { fitPlayScroll(survivalContentEl.querySelector(".play-middle"), sv && sv.res && sv.res.themed ? 0.4 : 0.55); }
-  window.addEventListener("resize", () => { if (sv && (sv.phase === "question" || sv.phase === "result")) svFit(); });
   // Checkpoint (every 5th round survived): gold coins pop out of the check mark.
   const svCoinBurstHtml = () => prefersReducedMotion() ? "" : Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = 70 + Math.random() * 40; return `<img class="sv-coin" src="icons/coin-v2.webp" alt="" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d - 20)}px;--w:${(i * 0.03).toFixed(2)}s">`; }).join("");
   function svResultHtml() {
@@ -18017,7 +18014,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       svApplyThemeVars(sv.q.theme);
       if (sv.q.theme && sv.bannerFor !== sv.asked) { sv.bannerFor = sv.asked; svShowThemeBanner(sv.q.theme); }
       if (survivalScreenEl.classList.contains("active")) { qBoardMount(el.querySelector("#dq-board"), q.prompt); startQuestionReel(q, el, ".dc-pic", true); }
-      requestAnimationFrame(() => requestAnimationFrame(svFit));
       return;
     }
     qBoardHome(el);
@@ -18032,7 +18028,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const battle = el.querySelector(".sv-battle");
       svBattleStop = mountSurvivalBattle(battle, survivalScreenEl, prefersReducedMotion);
       const result = sv.res, impactDelay = prefersReducedMotion() ? 0 : SURVIVAL_IMPACT_MS[battle.dataset.scene] || 0;
-      requestAnimationFrame(() => requestAnimationFrame(svFit));
       // Shield moments: it breaks like a heart when it saves you; earning one pops it into the header; chain pips tick up.
       if (sv.res.checkpoint) { try { playSound("coins"); } catch (e) {} vibrate([30, 40, 30, 40, 60]); }
       if (sv.res.saved && !sv.shieldShown) {
