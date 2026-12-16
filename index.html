@@ -15263,7 +15263,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const src = audioLifecycle.source(ctx.createBufferSource()), gain = ctx.createGain();
       src.buffer = buf; src.playbackRate.value = kind === "fast" ? 1.25 : 1;
       gain.gain.value = kind === "fast" ? 0.65 : 0.45;
-      src.connect(gain); gain.connect(ctx.destination); src.start();
+      src.connect(gain); gain.connect(animAudio.out); src.start();
     } catch (e) { /* sound is never worth breaking a question */ }
   }
   // The words for a how-many claim, from the same measurement details the other modes use ("the height of a giraffe", "basketballs tall").
@@ -23252,7 +23252,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (animAudio) { if (animAudio.ctx.state === "suspended") animAudio.ctx.resume().catch(() => {}); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      animAudio = { ctx: audioLifecycle.context(new AC()), bufs: {} };
+      animAudio = { ctx: audioLifecycle.context(new AC()), bufs: {}, last: {} };
+      // Every measuring, reel and entrance sound goes through one limiter before the speaker. Many short sounds can land at once
+      // (a fast stack, a dropped frame playing several taps together); added up they went past full scale and clipped into static.
+      try {
+        const lim = animAudio.ctx.createDynamicsCompressor();
+        lim.threshold.value = -6; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+        lim.connect(animAudio.ctx.destination);
+        animAudio.out = lim;
+      } catch (e) { animAudio.out = animAudio.ctx.destination; }
       Object.keys(ANIM_SFX_FILES).forEach((name) => {
         fetch(ANIM_SFX_FILES[name])
           .then((r) => r.arrayBuffer())
@@ -23280,7 +23288,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, at + len);
     o.connect(g);
-    g.connect(ctx.destination);
+    g.connect(animAudio.out);
     o.start(at);
     o.stop(at + len + 0.05);
   }
@@ -23298,7 +23306,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       g.gain.setValueAtTime(0.0001, at);
       g.gain.exponentialRampToValueAtTime(v * 0.95, at + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.34);
-      o.connect(g); g.connect(ctx.destination);
+      o.connect(g); g.connect(animAudio.out);
       o.start(at); o.stop(at + 0.4);
       const len = Math.floor(ctx.sampleRate * 0.12);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -23308,7 +23316,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       n.buffer = buf;
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
       const ng = ctx.createGain(); ng.gain.value = v * 0.7;
-      n.connect(f); f.connect(ng); ng.connect(ctx.destination);
+      n.connect(f); f.connect(ng); ng.connect(animAudio.out);
       n.start(at);
     },
     // Zoom back out: a soft descending "bloop".
@@ -23324,7 +23332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       g.gain.exponentialRampToValueAtTime(vol, at + 0.04);
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.55);
       o.connect(g);
-      g.connect(ctx.destination);
+      g.connect(animAudio.out);
       o.start(at);
       o.stop(at + 0.6);
     },
@@ -23347,20 +23355,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
       // An arrival tagged with how the object travels is played from the object's own motion (see anim/entry-sound.mjs); a plain slide keeps the swipe.
       if (cue.kind && cue.kind !== "slide" && cue.dur > 0) {
-        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist, mm: cue.mm }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0));
+        playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist, mm: cue.mm }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0), animAudio.out);
         return;
       }
       if (cue.name === "entry") return;
       const buf = animAudio.bufs[cue.name];
       if (!buf) return;
       const ctx = animAudio.ctx;
+      // A dropped frame hands over every tap it missed at once: play one, not a pile of them on the same instant.
+      if ((cue.name === "tap" || cue.name === "tick") && ctx.currentTime - (animAudio.last[cue.name] ?? -1) < 0.035) return;
+      animAudio.last[cue.name] = ctx.currentTime;
       const src = audioLifecycle.source(ctx.createBufferSource());
       src.buffer = buf;
       src.playbackRate.value = cue.rate || 1;
       const g = ctx.createGain();
       g.gain.value = cue.vol;
       src.connect(g);
-      g.connect(ctx.destination);
+      g.connect(animAudio.out);
       src.start();
       src.stop(ctx.currentTime + 1);   // the click files carry a long silent tail; don't keep them alive
     } catch (e) { /* sound is never worth breaking the round */ }
@@ -24820,7 +24831,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         src.buffer = buf; src.loop = !!loop;
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(gainValue, t0);
-        src.connect(gain); gain.connect(ctx.destination);
+        src.connect(gain); gain.connect(animAudio.out);
         src.addEventListener("ended", () => {
           // Ended well before its time: something stopped it. Pick the sound up again a moment later, once the screen has settled.
           if (plan.over || plan.waiting || performance.now() > deadlineMs || plan.tries >= 8) return;
