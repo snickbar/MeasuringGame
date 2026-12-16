@@ -73,7 +73,7 @@
 @media(max-width:360px){.wb-verdict .wb-result-stage{grid-template-columns:140px 67px;gap:7px}.wb-result-mascot{width:140px}.wb-result-stamp .wb-burst{width:67px;height:74px}.wb-result-stamp .wb-mark{width:64px;height:64px;font-size:44px}.wb-result-stamp small{font-size:10px}.wb-result-quip .wb-quip{font-size:13px}.wb-verdict .wb-verdict-t{font-size:29px}}
 /* Decorative motion owns no timers or sound sources; leaving the screen removes it. */
 html[data-motion=reduce] .wb-summary-elephant,html[data-motion=reduce] .wb-result-mascot::after,html[data-motion=reduce] .wb-tail-rig,html[data-motion=reduce] .wb-closed-eyes,html[data-motion=reduce] .wb-trunk-rig,html[data-motion=reduce] .wb-water-drop,html[data-motion=reduce] .wb-water-drop b,html[data-motion=reduce] .wb-mouse-body,html[data-motion=reduce] .wb-foot-rig,html[data-motion=reduce] .wb-stomp-impact,html[data-motion=reduce] .wb-angry-sign{animation:none!important;transform:none}
-html[data-motion=reduce] .wb-water-source,html[data-motion=reduce] .wb-stomp-impact{display:none}
+html[data-motion=reduce] .wb-water-source,html[data-motion=reduce] .wb-note-source,html[data-motion=reduce] .wb-bubble-source,html[data-motion=reduce] .wb-stomp-impact{display:none}
 html[data-motion=reduce] .wb-angry-sign{opacity:1}
 html[data-motion=reduce] .wb-angry-sign svg{animation:none!important}
 #wb-screen:not(.active) .wb-result-mascot *{animation-play-state:paused!important}
@@ -253,13 +253,29 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 
 /* Alternate verdicts use the same illustrated joints with distinct body and limb timing. */
 /* Give the verdict time to read, then repeat the gesture with a rest between loops. */
-.wb-reaction-bow .wb-summary-elephant{animation:wbVerdictBow 3.8s ease-in-out .55s infinite}
-.wb-reaction-bow .wb-trunk-rig{animation:wbTrunkBow 3.8s ease-in-out .55s infinite}
-.wb-reaction-bow .wb-water-source,.wb-reaction-bounce .wb-water-source,
+.wb-reaction-toot .wb-summary-elephant{animation:wbTootBody 4.2s ease-in-out .55s infinite}
+.wb-reaction-toot .wb-trunk-rig{animation:wbTootTrunk 4.2s ease-in-out .55s infinite}
+.wb-reaction-bubbles .wb-summary-elephant{animation:wbBubbleBody 4.6s ease-in-out .55s infinite}
+.wb-reaction-bubbles .wb-trunk-rig{animation:wbBubbleTrunk 4.6s ease-in-out .55s infinite}
+.wb-reaction-toot .wb-water-source,.wb-reaction-bubbles .wb-water-source,
 .wb-reaction-shake .wb-stomp-impact,.wb-reaction-hop .wb-stomp-impact{display:none}
-.wb-reaction-bounce .wb-summary-elephant{animation:wbVerdictBounce 3.8s ease-in-out .55s infinite}
-.wb-reaction-bounce .wb-trunk-rig{animation:wbTrunkCheer 3.8s ease-in-out .55s infinite}
-.wb-result-mascot:is(.wb-reaction-bow,.wb-reaction-bounce)::after{animation:none}
+.wb-result-mascot:is(.wb-reaction-toot,.wb-reaction-bubbles)::after{animation:none}
+/* Trumpet: he leans back, raises the trunk high and toots (the trunk shakes), notes float out of the tip. */
+.wb-note-source,.wb-bubble-source{position:absolute;left:81%;top:10%;width:0;height:0;pointer-events:none}
+.wb-note{position:absolute;left:0;top:0;width:0;height:0;animation:wbNoteRise 4.2s calc(.55s + var(--note-delay)) ease-out infinite}
+.wb-note b{position:absolute;left:calc(var(--size)/-2);top:calc(var(--size)/-2);width:var(--size);height:var(--size);opacity:0;animation:wbNoteSway 4.2s calc(.55s + var(--note-delay)) ease-in-out infinite}
+.wb-note svg{display:block;width:100%;height:100%;fill:currentColor;stroke:#fff;stroke-width:1.6;paint-order:stroke;filter:drop-shadow(0 1px 0 #00000030)}
+@keyframes wbTootBody{0%,56%,100%{transform:none}8%{transform:rotate(-4deg) translateY(1px)}14%,40%{transform:rotate(-3deg)}17%,23%,29%,35%{transform:rotate(-3.6deg) translateY(-1px)}20%,26%,32%,38%{transform:rotate(-2.4deg)}}
+@keyframes wbTootTrunk{0%,58%,100%{transform:rotate(30deg)}9%{transform:rotate(-16deg)}13%,48%{transform:rotate(-12deg)}16%,22%,28%,34%{transform:rotate(-17deg)}19%,25%,31%,37%{transform:rotate(-8deg)}54%{transform:rotate(35deg)}}
+@keyframes wbNoteRise{0%,12%{transform:translate(0,0)}44%,100%{transform:translate(var(--dx),calc(var(--up)*-1))}}
+@keyframes wbNoteSway{0%,12%{opacity:0;transform:scale(.3) rotate(0)}15%{opacity:1;transform:scale(1.1) rotate(var(--tilt))}22%{transform:translateX(var(--sway)) rotate(calc(var(--tilt)*-.5))}30%{transform:translateX(calc(var(--sway)*-1)) rotate(var(--tilt))}37%{opacity:1;transform:translateX(var(--sway)) rotate(calc(var(--tilt)*-.5))}44%,100%{opacity:0;transform:translateX(0) scale(.8) rotate(var(--tilt))}}
+/* Bubbles: the trunk points up and gives a few soft puffs; bubbles drift up wobbling and pop. */
+.wb-bubble{position:absolute;left:0;top:0;width:0;height:0;animation:wbBubbleRise 4.6s calc(.55s + var(--bubble-delay)) cubic-bezier(.25,.6,.45,1) infinite}
+.wb-bubble b{position:absolute;left:calc(var(--size)/-2);top:calc(var(--size)/-2);width:var(--size);height:var(--size);box-sizing:border-box;border-radius:50%;border:2px solid #5fb3e0;background:radial-gradient(circle at 32% 30%,#ffffff 0 15%,#ffffff00 17%),radial-gradient(circle at 50% 50%,#d6f1ff55 50%,#8fd0f2aa 100%);box-shadow:0 1px 0 #ffffffaa inset;opacity:0;animation:wbBubbleWobble 4.6s calc(.55s + var(--bubble-delay)) ease-in-out infinite}
+@keyframes wbBubbleBody{0%,58%,100%{transform:none}10%{transform:translateY(1px) rotate(-1.5deg)}16%,28%,40%{transform:translateY(-1px) rotate(-2deg)}22%,34%,46%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wbBubbleTrunk{0%,58%,100%{transform:rotate(30deg)}9%,50%{transform:rotate(2deg)}16%,28%,40%{transform:rotate(-3deg)}22%,34%,46%{transform:rotate(4deg)}}
+@keyframes wbBubbleRise{0%,10%{transform:translate(0,0)}52%,100%{transform:translate(var(--dx),calc(var(--up)*-1))}}
+@keyframes wbBubbleWobble{0%,10%{opacity:0;transform:scale(.2)}13%{opacity:1;transform:scale(.9)}20%{transform:translateX(var(--wob)) scale(1.04,.96)}28%{transform:translateX(calc(var(--wob)*-1)) scale(.96,1.04)}36%{transform:translateX(var(--wob)) scale(1.03,.97)}44%{opacity:1;transform:translateX(calc(var(--wob)*-1)) scale(1)}47%{opacity:.9;transform:scale(1.35)}49%,100%{opacity:0;transform:scale(1.6)}}
 .wb-reaction-shake .wb-mouse-body{animation:wbVerdictShake 2.7s ease-in-out infinite}
 .wb-reaction-shake .wb-foot-rig{animation:none}
 .wb-reaction-hop .wb-mouse-body,.wb-reaction-hop .wb-foot-rig{animation:wbVerdictHop 2.9s ease-in-out infinite}
