@@ -19709,8 +19709,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const GI_PREF_KEY = "mg_capsule_inside";
   const giPref = () => { try { return localStorage.getItem(GI_PREF_KEY) || ""; } catch (e) { return ""; } };
   const giSetPref = (v) => { try { localStorage.setItem(GI_PREF_KEY, v); } catch (e) {} };
+  // While a pull plays out, the counts stay as they were: the one that drops is the capsule's category, which would give the surprise away.
+  let gachaInsideFrozen = false;
   function renderGachaInside(anyLeft = gachaAnyRemaining()) {
     const rows = document.getElementById("gi-rows");
+    if (gachaInsideFrozen && rows.children.length) return;
     if (!rows.children.length) {
       rows.innerHTML = GI_CATS.map((c) => `<div class="gi-row" data-cat="${c.cat}"><span class="gi-ic${c.cover ? " cover" : ""}"><img src="${c.img}" alt="" loading="lazy" decoding="async"></span><span class="gi-txt"><span class="gi-name">${c.name}</span><span class="gi-bar"><i></i></span><span class="gi-left"></span></span></div>`).join("");
     }
@@ -20935,6 +20938,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     gachaStatusEl.classList.remove("error");
     gachaPullBtn.disabled = true;
     gachaPullInProgress = true;
+    gachaInsideFrozen = true;   // "What's inside" keeps its counts until the capsule is open
     gachaStatusEl.textContent = "Pulling...";
     resetGachaScene();
     // Blocks every other button on screen (shop tabs, the toolbar) from the
@@ -20953,7 +20957,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let pulled;
     try { pulled = await pullGachaItem(); }
     catch(error){
-      gachaPullInProgress=false;
+      gachaPullInProgress=false;gachaInsideFrozen=false;
       resetGachaScene();renderGachaScreen();
       gachaStatusEl.textContent="Could not save this pull. Please try again.";
       gachaStatusEl.classList.add("error");
@@ -20962,6 +20966,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (!pulled) {
       gachaPullInProgress = false;
+      gachaInsideFrozen = false;
       gachaStatusEl.textContent = "Nothing to pull right now.";
       gachaStatusEl.classList.add("error");
       resetGachaScene();
@@ -21009,6 +21014,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     await gachaWait(850);
 
     showGachaResultCard(pulled);
+    gachaInsideFrozen = false;   // fully revealed: now its category's count goes down
+    renderGachaInside();
   }
   gachaPullBtn.addEventListener("click", () => runGachaPull(gachaPullBtn));
 
@@ -21019,6 +21026,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   gachaResultCloseBtn.addEventListener("click", () => {
     gachaPullInProgress = false;
+    gachaInsideFrozen = false;
     resetGachaScene();
     renderGachaScreen();
   });
