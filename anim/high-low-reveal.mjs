@@ -1,4 +1,5 @@
 import {oceanTemplate} from './high-low-reveal-template.mjs';
+import {mountHighLowResult,preloadHighLowActors} from './high-low-actors.mjs';
 
 export const HL_REVEAL_STEP_MS = 2070;
 export const formatOceanNumber = value => value == null ? '—' : new Intl.NumberFormat('en-US', {maximumFractionDigits: 2}).format(value);
@@ -12,14 +13,6 @@ export function highLowRevealModel(data) {
 // Each beat uses screen pixels and degrees relative to the bottle. The pick
 // markers stay attached to the outer animal while its artwork reacts inside.
 const LOOK_AT_BOTTLE = [[0,0,0],[6,2,9],[4,1,5]];
-const RESULT_BEATS = {
- birdWin: [[4,1,5],[6,3,9],[10,-12,-10],[5,-7,5],[0,0,0]],
- sharkWin: [[4,-1,-5],[-4,3,5],[13,-9,-12],[9,-5,-4],[0,0,0]],
- miss: [[0,0,0],[-5,5,-13],[1,1,8],[-2,3,-5],[0,0,0]],
- support: [[0,0,0],[7,1,8],[5,3,2],[0,0,0]],
- gap: [[0,0,0],[5,4,8],[2,7,5],[0,0,0]],
- shield: [[0,0,0],[-5,2,-7],[3,-5,5],[0,0,0]],
-};
 
 // One instance per room/game/round. Room updates advance the existing scene;
 // they never replace an animation with an unrelated score/presence update.
@@ -33,8 +26,10 @@ export function mountHighLowReveal(container, data, options={}) {
  const prompt=document.createElement('span'),exactAnswer=document.createElement('small');exactAnswer.className='hl-exact-answer';exactAnswer.hidden=true;root.querySelector('.rs-question').replaceChildren(prompt,exactAnswer);
  const fmt=formatOceanNumber,reduced=()=>!!options.reducedMotion?.()||matchMedia('(prefers-reduced-motion: reduce)').matches;
  let step=0,busy=true,animations=[],timers=[],raf=0,token=0,p=null,destroyed=false,ready=false,requested=data.revealIndex||0,paused=!!data.paused,previous=-1,settledResult=false;
+ const actorsReady=preloadHighLowActors();
+ let stopResultActing=()=>{};
  function wait(fn,ms){const job={fn,left:ms,at:performance.now(),id:null};const run=()=>{timers=timers.filter(t=>t!==job);if(!destroyed)fn();};job.run=run;if(!paused&&!document.hidden)job.id=setTimeout(run,ms);timers.push(job);return job;}
- function cancel(){token++;for(const t of timers)clearTimeout(t.id);timers=[];cancelAnimationFrame(raf);animations.forEach(a=>a.cancel());animations=[];stage.querySelectorAll('.oc-water-fx').forEach(el=>{el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.remove();});root.querySelectorAll('.splashing,.is-stroking').forEach(el=>el.classList.remove('splashing','is-stroking'));}
+ function cancel(){token++;stopResultActing();for(const t of timers)clearTimeout(t.id);timers=[];cancelAnimationFrame(raf);animations.forEach(a=>a.cancel());animations=[];stage.querySelectorAll('.oc-water-fx').forEach(el=>{el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.remove();});root.querySelectorAll('.splashing,.is-stroking').forEach(el=>el.classList.remove('splashing','is-stroking'));}
  function number(el,value){el.textContent=fmt(value);}
  // Rolls a number up from 0 to what the element already says (keeps commas, decimals and a trailing ×). Stops if the step is cancelled or replaced.
  function roll(el,ms,delay=0){
@@ -72,7 +67,8 @@ export function mountHighLowReveal(container, data, options={}) {
   const c=model,w=stage.clientWidth,h=stage.clientHeight,size=bird.offsetWidth,sea=h*.51;
   const y=v=>Math.max(58,Math.min(h-62,sea-Math.asinh(Math.log(Math.max(answer*1e-6,v??answer)/answer)*3)*h*.215));
   const boatCenter=w*.44,boatLeft=boatCenter-boat.offsetWidth/2,boatRight=boatCenter+boat.offsetWidth/2,meterLeft=w-52,birdCenter=(boatRight+meterLeft)/2,sharkCenter=boatLeft/2;
-  p={w,h,size,sea,bx:birdCenter-size/2,sx:sharkCenter-shark.offsetWidth/2,by:y(c.hi)-size/2,sy:y(c.lo)-shark.offsetHeight/2,birdPoint:y(c.hi),sharkPoint:y(c.lo),birdCenter,sharkCenter};
+  const sharkSize=shark.offsetWidth;
+  p={w,h,size,sea,bx:birdCenter-size/2,sx:sharkCenter-sharkSize/2,by:y(c.hi)-size/2,sy:y(c.lo)-sharkSize/2,birdPoint:y(c.hi),sharkPoint:y(c.lo),birdCenter,sharkCenter,birdSize:size,sharkSize};
   for(const [el,x,top]of [[bird,p.bx,p.by],[shark,p.sx,p.sy]]){el.style.left=x+'px';el.style.top=top+'px';}
   for(const [role,value]of [['high',c.hi],['low',c.lo]]){
    number(root.querySelector('[data-'+role+']'),value);number(root.querySelector('[data-'+role+'-pick]'),value);number(root.querySelector('[data-meter-'+role+']'),value);
@@ -102,7 +98,6 @@ export function mountHighLowReveal(container, data, options={}) {
    boat.dataset.broken='true';
    if(animateBreak){
     boat.querySelector('.oc-bottle-pieces').classList.add('hl-bottle-splitting');
-    wait(()=>waterEffects(p.w*.44,p.sea,true),165);
    }
   }
  }
@@ -173,18 +168,26 @@ function artBeat(el,poses,duration,delay=0,fill='none'){
  const frames=poses.map(([x,y,turn])=>({translate:`${x*direction}px ${y}px`,rotate:`${turn*direction}deg`}));
  animations.push(el.querySelector('.oc-art').animate(frames,{duration,delay,fill,easing:'ease-in-out'}));
 }
-function playResultBeat(){
- for(const el of [bird,shark]){
-  const outcome=el.dataset.outcome;
-  const beat=outcome==='win'?(el===bird?'birdWin':'sharkWin'):outcome;
-  artBeat(el,RESULT_BEATS[beat],outcome==='win'?780:700,el===shark?65:0);
- }
+function glowBottle(){
  if(model.passed||model.saved){
   const glow=model.saved?'#c7edff':'#fff1a2';
   animations.push(boat.querySelector('.oc-boat-float').animate([
    {filter:'drop-shadow(0 0 0 transparent)'},{filter:`drop-shadow(0 0 9px ${glow})`,offset:.42},{filter:'drop-shadow(0 0 0 transparent)'},
   ],{duration:800,easing:'ease-in-out'}));
  }
+}
+function startResultActing(fresh){
+ const generation=token;
+ actorsReady.then(loaded=>{
+  if(!loaded||destroyed||generation!==token||!root.isConnected)return;
+  const key=`${data.gameId||''}:${data.round||1}`,scenario=model.passed?'safe':model.saved?'saved':'lost';
+  const entries=[[bird,'bird',model.hi],[shark,'shark',model.lo]].filter(([, ,pick])=>pick!=null).map(([el,id])=>{
+   const wet=el.classList.contains('is-reacting');
+   const mood=wet?'lose':({win:'win',support:'support',shield:'saved'}[el.dataset.outcome]||'lose');
+   return {el,id,wet,mood};
+  });
+  stopResultActing=mountHighLowResult(stage,{key,scenario,fresh,entries,layout:()=>p,reducedMotion:reduced,paused:()=>paused});
+ });
 }
 function fitValue(el,maximum,minimum=11,available=el.parentElement.clientWidth){
  el.style.transform='none';el.style.fontSize=maximum+'px';
@@ -234,7 +237,7 @@ function formatBottleNumbers(){
   function done(){if(current!==token||destroyed)return;cancelAnimationFrame(raf);animations.forEach(a=>a.cancel());animations=[];el.classList.remove('is-stroking');busy=false;
    if(animate&&!reduced()){crossing();settleWater();landGlow(el);}reaction(bird,step>=2&&c.hi!=null&&c.hi<answer);reaction(shark,step>=3&&c.lo!=null&&c.lo>answer);ui();
    if(step===2&&!reduced()&&c.hi>=answer)bird.classList.add('is-stroking');
-   if(step===3){const fresh=animate&&!reduced()&&!document.hidden;revealGap(fresh);if(fresh)playResultBeat();}syncMeterMarks();
+   if(step===3){const fresh=animate&&!reduced()&&!document.hidden;revealGap(fresh);if(fresh)glowBottle();startResultActing(fresh);}syncMeterMarks();
    if(step===3&&!settledResult){settledResult=true;options.onResult?.({fresh:animate&&!document.hidden,passed:model.passed,saved:model.saved});}
    options.onSettled?.(n-1);
   }

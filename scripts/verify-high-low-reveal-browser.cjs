@@ -21,6 +21,7 @@ window.__hl={
  },
  pump:async()=>{roomState=(await get(ref(db,'rooms/HLTEST'))).val();renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);},
  refresh:()=>{renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);},
+ summary:()=>{roomState.phase='summary';applyPhase(roomState);renderSummary(roomState);},
  pause:v=>{roomState.paused=v;renderTeamWorldsReveal(roomState);},
  auto:v=>{roomState.settings.autoAdvanceEnabled=v;renderAutoToggle(roomState);renderTeamWorldsReveal(roomState);},
  otherMode:()=>{cancelRevealEffects();roomState.settings={mode:'teamworlds',autoAdvanceEnabled:false};roomState.revealIndex=0;twRevealSig=null;renderTeamWorldsReveal(roomState);},
@@ -45,8 +46,27 @@ try{
  api.pause(true);const pausedAnimation=root.querySelector('.oc-shark').getAnimations()[0];await pausedAnimation.ready;const paused=pausedAnimation.currentTime;await wait(140);assert(Math.abs(pausedAnimation.currentTime-paused)<3,'Pause freezes entrance');api.pause(false);
  await until(()=>!api.busy(),'LOW settles');assert(root.querySelector('.cw-meter').dataset.result==='won','Win feedback');assert(root.querySelector('.oc-shark').classList.contains('is-happy'),'Shared win pose');assert(!$('show-summary-btn').disabled,'Progress enabled after animation');assert($('hud-round-label').querySelector('.hl-flame'),'Streak updates after LOW settles');
  const shark=root.querySelector('.oc-shark');
- for(const animal of [bird,shark])assert(animal.querySelector('.oc-art').getAnimations().length===1,'Fresh result gives each mascot its own motion');
+ const actors=()=>[bird,shark].map(el=>el.querySelector('.hl-acting-sprite'));
+ await until(()=>actors().every(el=>el?.dataset.pose),'Result actors load');
+ const poses=()=>actors().map(el=>el.dataset.pose);
+ assert(poses().join()==='39,39','The win opens with both mascots ready to react');
+ const times=[null,null],origin=performance.now();
+ await until(()=>{poses().forEach((p,i)=>{if(p!=='39'&&p!=='40'&&times[i]==null)times[i]=performance.now()-origin;});return times.every(t=>t!==null);},'Bird and shark both react');
+ assert(times[1]-times[0]>=240,'Shark reacts later than the bird '+times);
+ await until(()=>poses()[1]==='38','The shark shows the original big grin');
+ const water=root.querySelector('.hl-result-water');
+ await until(()=>water.getContext('2d').getImageData(0,0,water.width,water.height).data.some((v,i)=>i%4===3&&v),'The reaction makes visible water effects');
+ api.pause(true);const transforms=actors().map(el=>el.style.translate);await wait(220);
+ assert(actors().map(el=>el.style.translate).join()===transforms.join(),'Pausing stops the result acting');api.pause(false);
  assert(Math.abs(cy(shark)-cy(root.querySelector('.cw-low')))<1,'Celebration keeps LOW at its actual pick');
+ const revealTakes=actors().map(el=>el.dataset.take).join();
+ api.summary();
+ await until(()=>document.querySelector('.hl-summary[data-hl-actors=ready]'),'Summary actors load');
+ const sumActors=[...document.querySelectorAll('.hl-summary [data-hl-actor]')];
+ assert(sumActors.length===2&&sumActors.every(el=>el.dataset.reaction==='win'),'Both summary mascots celebrate');
+ assert(sumActors.map(el=>el.dataset.take).join()===revealTakes,'The reveal and summary use the same round variations');
+ assert(!water.isConnected,'Leaving the reveal removes its effects');
+ await until(()=>sumActors[1].dataset.pose==='38','Summary shark shows the big grin');
  for(const scenario of ['under','over','saved']){
   window.__waterCues=[];await api.show(scenario,0);await until(()=>!api.busy(),'Bottle for water crossing');
   $('reveal-next-btn').click();await api.pump();await until(()=>!api.busy(),'Bird crossing');
@@ -78,7 +98,7 @@ try{
   const expected={under:['miss','support'],over:['support','miss'],wide:['gap','gap'],saved:['shield','shield']}[scenario];
   const animals=[...r.querySelectorAll('.oc-animal')];
   if(expected)assert(animals.map(el=>el.dataset.outcome).join()===expected.join(),'Role-specific pose '+scenario);
-  assert(animals.every(el=>el.querySelector('.oc-art').getAnimations({subtree:true}).length===0),'Reconnect keeps the result poses still '+scenario);
+  assert(animals.every(el=>el.querySelector('.oc-art').getAnimations({subtree:true}).length===0),'Reconnect does not replay the result '+scenario);
   if(scenario==='under')assert(r.querySelector('.oc-bird').classList.contains('is-reacting'),'Wet pose retained');if(scenario==='over')assert(r.querySelector('.oc-shark').classList.contains('is-reacting'),'Shocked pose retained');
   assert(r.querySelector('.oc-shark').offsetWidth>=r.querySelector('.oc-bird').offsetWidth*1.25,'Larger shark');
   assert(Math.abs(cy(r.querySelector('.oc-shark'))-cy(r.querySelector('.cw-low')))<1,'Shark aligned at final mark');

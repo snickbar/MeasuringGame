@@ -6306,6 +6306,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { HL_MESSAGE_BOTTLE, HL_EMPTY_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
+  import { mountHighLowSummary } from "./anim/high-low-actors.mjs";
   import { preloadWorldsFox, WORLDS_FOX_REVEAL_DELAY } from "./anim/worlds-fox-reactions.mjs";
   import {MONTHLY_ACORN_PAUSE_MS,MONTHLY_MIXED_RELEASE_MS,monthlyReactionKey,pickMonthlyReaction,preloadMonthlyReaction} from './anim/monthly-reactions.mjs';
   import {preloadRooster} from './anim/rooster-reactions.mjs';
@@ -27093,7 +27094,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     return scene;
   }
-  let twSummarySig = null;
+  let twSummarySig = null, stopHighLowSummary = null;
   function renderTeamWorldsSummary(data) {
     recordRoundStats(data);
     const entries = data.revealOrder || [];
@@ -27112,6 +27113,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const sig = `${currentRoomCode}:${data.gameId || ""}:${data.round || 1}`;
     if (sig === twSummarySig && summaryListEl.firstChild) return;
     twSummarySig = sig;
+    stopHighLowSummary?.();stopHighLowSummary = null;
     if (isHlSettings(data.settings)) {
       // High/Low Survival: no star meter - the story is lives, rounds survived and the in-sync streak.
       summaryListEl.innerHTML = "";
@@ -27126,6 +27128,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const hlMascotSaying = (d, role, mood) => {
         const l = d.hlLast || {}, ans = d.currentQuestion ? d.currentQuestion.answer : null, bird = role === "high";
         if (mood === "win") return hlPick(bird ? ["Right on target!", "Soaring high! Nailed it.", "Perfect bracket!", "Wings up! We did it.", "I did not even flap hard."] : ["Right on target!", "Deep dive! Nailed it.", "Perfect bracket!", "Fin-tastic! We did it.", "Jaw-dropping, right?"]);
+        if (mood === "saved") return hlPick(bird ? ["Whew! That bottle saved us.", "That was close!", "One more flight."] : ["Whew! We're still swimming.", "Good thing we had a spare!", "That was close!"]);
         if (mood === "soso") return hlPick(["We'll get the next one!", "Nice try, partner.", "Still in this together.", "My side was fine!", "Do not look at me. Look at them."]);
         if (typeof l.high !== "number" || typeof l.low !== "number" || typeof ans !== "number") return hlPick(["Oops. Next time!", "We'll try again together.", "Well. That happened.", "Let us pretend that was a warm-up.", "Back to the drawing board."]);
         const mine = bird ? l.high >= ans : l.low <= ans;
@@ -27136,6 +27139,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const hlMascotMood = (d, role) => {
         const l = d.hlLast || {}, ans = d.currentQuestion ? d.currentQuestion.answer : null;
         if (l.passed) return "win";
+        if (l.saved) return "saved";
         if (typeof ans !== "number" || typeof l.high !== "number" || typeof l.low !== "number" || l.tooWide) return "lose"; // crossed picks are judged pick by pick: a pick on the right side of the answer is not at fault
         const highOk = l.high >= ans, lowOk = l.low <= ans;
         if (highOk === lowOk) return "lose";
@@ -27146,7 +27150,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const player = currentPlayers[e.playerId] || {};
         const bird = e.role === "high";
         const mood = hlMascotMood(data, e.role);
-        return `<div class="dc-card dc-hot tw-sumrow hl-sumplayer${hsFrameCls(player)}"><span class="avatar">${avatarHtml(player.avatar)}</span><span class="name hl-has-chip"><span class="hl-nm">${nameHtml({ ...player, name: e.name || "" })}</span>${e.role ? hlChipHtml(e.role) : ""}</span>${e.role ? `<span class="solo-bubble solo-bubble-down hl-say">${escapeHtml(hlMascotSaying(data, e.role, mood))}</span><span class="hl-sum-mascot hl-sum-${bird ? "bird" : "shark"}">${mascotMarkup(bird ? "hlbird" : "hlshark", mood, { key: data.gameId + ":" + data.round + ":" + e.role, delay: bird ? 500 : 850, still: prefersReducedMotion() })}</span>` : ""}${hsFrameArt(player)}</div>`;
+        const animal = bird ? "bird" : "shark";
+        return `<div class="dc-card dc-hot tw-sumrow hl-sumplayer${hsFrameCls(player)}"><span class="avatar">${avatarHtml(player.avatar)}</span><span class="name hl-has-chip"><span class="hl-nm">${nameHtml({ ...player, name: e.name || "" })}</span>${e.role ? hlChipHtml(e.role) : ""}</span>${e.role ? `<span class="solo-bubble solo-bubble-down hl-say">${escapeHtml(hlMascotSaying(data, e.role, mood))}</span><span class="hl-sum-mascot hl-sum-${animal}">${mascotMarkup(bird ? "hlbird" : "hlshark", mood === "saved" ? "soso" : mood, { still: true })}<span aria-hidden="true" class="hl-acting-sprite" data-hl-actor="${animal}" data-hl-mood="${mood === "soso" ? "support" : mood}"></span></span>` : ""}${hsFrameArt(player)}</div>`;
       };
       const bottlesNow = data.hlLives ?? (data.settings?.lives || HL_LIVES);
       const lostOne = (data.hlLast?.previousLives ?? bottlesNow) > bottlesNow;
@@ -27156,6 +27161,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         + `<div class="hl-sum-stats"><div><b>${data.hlSyncStreak || 0}</b><span>In sync streak</span></div><div><b>${data.hlBestSyncStreak || 0}</b><span>Best streak</span></div></div></div>`
         + hlPlayer(entries[1]);
       summaryListEl.appendChild(sLi);
+      stopHighLowSummary = mountHighLowSummary(sLi, `${data.gameId || ""}:${data.round || 1}`, {
+        reducedMotion: prefersReducedMotion,
+        paused: () => !!roomState?.paused,
+        visible: () => hudEl.classList.contains("active") && summaryViewEl.classList.contains("active"),
+      });
       // The bottle row arrives before the lost bottle cracks.
       if (!prefersReducedMotion()) {
         const card = sLi.querySelector(".hl-sum-card");
@@ -28882,7 +28892,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (phase !== "animation") stopAnimation();
     revealViewEl.classList.toggle("active", phase === "reveal");
     summaryViewEl.classList.toggle("active", phase === "summary");
-    if (phase !== 'summary') roundScoreReveal.stop();
+    if (phase !== 'summary') {
+      roundScoreReveal.stop();
+      if (stopHighLowSummary) { stopHighLowSummary(); stopHighLowSummary = null; twSummarySig = null; }
+    }
     countdownViewEl.classList.toggle("active", phase === "countdown");
     if (phase !== lastSeenPhaseForSound) {
       navGuardAt = nowMs();
