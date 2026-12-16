@@ -4,6 +4,7 @@ import {MASCOT_POSES,mascotFrame,pickMascotReaction,mascotMarkup} from '../anim/
 import {ANT_MARCH_MS,antAction,antFrame,antReturn,familiarActionFrame,timelineFrame} from '../anim/mascot-action-timing.mjs';
 import {ROBOT_FRAME_COUNT,ROBOT_REACTIONS,ROBOT_WAIT,ROBOT_DANCE_HOLD,ROBOT_MISS_HOLD,ROBOT_THOUGHTFUL_HOLD,robotAction,robotOutcome} from '../anim/robot-action-timing.mjs';
 import {pickRobotReaction,robotLocalOutcome,robotStillFrame} from '../anim/quick-robot.mjs';
+import {teamPairPose} from '../anim/team-pair-reactions.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 
 for(const mood of ['soso','lose'])for(const random of [0,.99]){
@@ -78,6 +79,21 @@ assert.deepEqual(robotLocalOutcome(robotOrder,'miss'),{tier:'lose',forced:'lose-
 assert.deepEqual(robotLocalOutcome(robotOrder,'near'),{tier:'soso',forced:null});
 assert.deepEqual(robotLocalOutcome(robotOrder,'winner'),{tier:'win',forced:'win-dance'});
 assert.equal(robotLocalOutcome(robotOrder,'absent'),null);
+for(const id of ['cats','dogs']){
+ const steps=(mood,variant,duration=1200)=>Array.from({length:duration},(_,age)=>teamPairPose(id,mood,age,false,variant));
+ assert.equal(steps('win','').filter(p=>p.frame===4).length,235,'High-five contact has time to read');
+ const comfort=steps('lose','summary');
+ const blink=comfort.findIndex(p=>p.frame===39);
+ assert(blink>330&&blink<1000,'The mascot receiving the hug closes its eyes while still held');
+ assert.equal(comfort[blink-1].frame,11);
+ assert.equal(comfort[blink+180].frame,11,'The same hug reopens its eyes');
+ assert.equal(teamPairPose(id,'lose',blink,true,'summary').frame,11,'Reduced motion holds the open-eyed hug');
+ assert(steps('win','summary').some(p=>p.frame===2));
+ assert(steps('win','podium').some(p=>p.frame===3&&p.lift<0));
+ assert.equal(teamPairPose(id,'win',-2000,false,'podium',id==='cats'?940:650).frame,37,'The pair blinks before its podium cue');
+ assert(steps('soso','').some(p=>p.frame===7));
+ assert.deepEqual(webpSize(fs.readFileSync('icons/mascot-poses/'+id+'-settled.webp')),{width:1024,height:256});
+}
 for(const f of [2,5,22,59,60,62,67,68])assert.equal(robotOutcome(f).at(-1)[0],0,'Interrupts recover from the current acting pose');
 for(const r of JSON.parse(fs.readFileSync('art-source/mascot-reactions-v4/registration.json'))){
  assert.equal(new Set(r.registration.map(f=>f.scale)).size,1,'One fixed scale for all '+r.animal+' poses');

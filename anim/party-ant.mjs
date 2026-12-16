@@ -38,7 +38,7 @@ export function teamSaying(set, totals, random = Math.random) {
 }
 
 export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
-  let el = null, img = null, sayEl = null, sayKey = null, raf = 0, standKey = null, seen = 0, calmTimer = 0, held = false, setName = "ant";
+  let el = null, img = null, sayEl = null, sayKey = null, raf = 0, standKey = null, seen = 0, calmTimer = 0, held = false, setName = "ant", summary = false;
 
   function build() {
     el = document.createElement("div");
@@ -49,12 +49,11 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
     hud.appendChild(el);
   }
   function setPose(name) {
-    const gesture = setName==='ant'&&name==='close'?'soso':name;
-    const mood = gesture==='close'?'win':gesture;
+    const mood = name==='close'?'soso':name;
     const still=reduceMotion();
     // Several middle papers can have the same reaction. Let one play through
     // as those papers flip so the arm and expression cannot keep resetting.
-    const alreadyPlaying=seen>0&&setName==='ant'&&img.dataset.mascotId==='ant'&&
+    const alreadyPlaying=seen>0&&img.dataset.mascotId===setName&&img.dataset.mascotVariant!=='summary'&&
       img.dataset.mascotMood===mood&&img.dataset.mascotStill===String(still);
     if(!alreadyPlaying)configureMascot(img,setName,mood,{key:standKey+':'+seen,still});
     el.dataset.reaction=name;el.dataset.set=setName;
@@ -96,6 +95,7 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
     say(null);
     clearTimeout(calmTimer);
     standKey = null; seen = 0;
+    summary = false;
     cancelAnimationFrame(raf); raf = 0;
     held = false;
     if (el) { el.classList.remove("on"); el.classList.add("off"); }
@@ -131,10 +131,20 @@ export function createPartyAnt({ hud, cardFor, reduceMotion = () => false }) {
     const name = antTier(index, order.length);
     clearTimeout(calmTimer);
     calmTimer = setTimeout(() => {
-      if (standKey !== key) return;
+      if (standKey !== key || summary) return;
       setPose(name);
     }, 300); // `revealIndex` only counts papers that are completely revealed, flair included; a short beat, then he reacts
   }
 
-  return { stand, sync, hide, use, say, hold: setHeld, get reaction() { return el?.dataset.reaction || null; } };
+  function reactToSummary(key, points) {
+    if (setName === 'ant' || standKey !== key || summary) return;
+    clearTimeout(calmTimer);
+    summary = true;
+    const ordered = Object.values(points).filter(Number.isFinite).sort((a,b)=>b-a);
+    const mood = !(ordered[0] > 0) ? 'lose' : ordered[0] === ordered[1] ? 'soso' : 'win';
+    configureMascot(img,setName,mood,{key:key+':summary',still:reduceMotion(),variant:'summary'});
+    el.dataset.reaction=mood;
+  }
+
+  return { stand, sync, hide, use, say, reactToSummary, hold: setHeld, get reaction() { return el?.dataset.reaction || null; } };
 }

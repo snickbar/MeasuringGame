@@ -26323,6 +26323,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // The mascots arrive when the second-chance page does (sliding in from the right, once) and stay through the reveal scene,
   // the reveals and the round summary. While the full-width reveal scene plays they only step aside (no second slide-in after).
   let quickSayKey = null, quickSayText = "", partySayKey = null, partySayText = "";
+  let partySummaryPoints = null;
   // At the top of the result screens nothing is scrolled behind the board, so the winner's avatar may be drawn over it; once the papers scroll, they pass behind the board again.
   (() => { const mc = document.querySelector(".main-col"); if (!mc) return; const upd = () => hudEl.classList.toggle("rv-at-top", mc.scrollTop <= 2); mc.addEventListener("scroll", upd, { passive: true }); upd(); })();
   function standMascots(phase) {
@@ -26337,14 +26338,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (Number.isFinite(acc)) { if (quickSayKey !== key) { quickSayKey = key; quickSayText = robotSaying(acc); } quickRobot.say(key, quickSayText); } else quickRobot.say(null); // same words all summary long
     } else quickRobot.say(null);
     if (party && Object.keys(currentPlayers || {}).length) { partyAnt.use(partyAntSet()); partyAnt.stand(key, held); partyAnt.hold(held); } else partyAnt.hide();
-    // Round summary: the ant (Classic) talks about the round; the cat or dog (Team vs Team) about their own team's round. Same words all summary long.
+    // Round summary: both mascot sets comment on the whole round. Keep the words and reaction stable across redraws.
     if (party && phase === "summary" && Object.keys(currentPlayers || {}).length) {
       if (partySayKey !== key) {
         partySayKey = key;
         const set = partyAntSet();
+        partySummaryPoints = null;
         if (set === "ant") partySayText = antSaying(roomState.revealOrder || [], (id) => currentPlayers[id]?.name);
-        else { const t = {}; Object.keys(currentPlayers).forEach((id) => { const tm = currentPlayers[id].team; if (tm && !(tm in t)) t[tm] = roomState.lastRoundPoints?.[id] || 0; }); partySayText = teamSaying(set, t); }
+        else {
+          const points = {};
+          Object.keys(currentPlayers).forEach(id => { const team = currentPlayers[id].team; if (team && !(team in points)) points[team] = roomState.lastRoundPoints?.[id] || 0; });
+          partySayText = teamSaying(set, points);
+          partySummaryPoints = points;
+        }
       }
+      if (partySummaryPoints) partyAnt.reactToSummary(key, partySummaryPoints);
       partyAnt.say(key, partySayText);
     } else partyAnt.say(null);
   }
@@ -27322,7 +27330,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ${reduce||antPodiumMood!=='win'?'':'<span class="pd-ant-confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>'}
       </span>`;
       const id=src.includes('team-cats')?'cats':src.includes('team-dogs')?'dogs':null;
-      if(id)return '<span class="pd-mascot mp-podium '+variant+'" aria-hidden="true">'+mascotMarkup(id,reaction==='clap'?'soso':'win',{key:roomState.gameId+':final:'+id,delay:mascotDelay+mi*1300,still:reduce})+'</span>';
+      if(id)return '<span class="pd-mascot mp-podium '+variant+'" aria-hidden="true">'+mascotMarkup(id,reaction==='clap'?'soso':'win',{key:roomState.gameId+':final:'+id,delay:mascotDelay+mi*1300,still:reduce,variant:'podium'})+'</span>';
       if (reaction === "cheer" && openPose && !reduce) return `<span class="pd-mascot ${variant}" data-team-reaction="cheer" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
         <img class="pd-team-cheer-rest" src="${openPose}" alt="" draggable="false">
         <img class="pd-team-cheer-air" src="${src}" alt="" draggable="false">
