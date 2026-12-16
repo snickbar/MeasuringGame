@@ -32,6 +32,14 @@ const notes=()=>Array.from({length:8},(_,i)=>{const r=(k)=>dropRand(i+50,k);
 // Bubbles: soap bubbles of different sizes blown from the trunk; they drift up and to the right, wobble, and pop.
 const bubbles=()=>Array.from({length:12},(_,i)=>{const r=(k)=>dropRand(i+90,k);
   return `<i class="wb-bubble" style="--dx:${(16+r(1)*62).toFixed(1)}px;--up:${(10+r(2)*34).toFixed(1)}px;--wob:${(3+r(3)*4).toFixed(1)}px;--size:${(10+r(4)*12).toFixed(1)}px;--bubble-delay:${(i*.13+r(5)*.08).toFixed(3)}s"><b></b></i>`;}).join('');
+// Storm cloud: a little rain cloud over the mouse's head, raining on him while he slumps.
+const CLOUD_SVG='<svg viewBox="0 0 64 36"><path d="M16 33h34a11 11 0 0 0 1-22 14 14 0 0 0-26-4 10 10 0 0 0-14 7 10 10 0 0 0 5 19z" fill="#8d9bb0" stroke="#4f5b6e" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 14a8 8 0 0 1 9-5" fill="none" stroke="#c9d3e0" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const rain=()=>Array.from({length:9},(_,i)=>{const r=(k)=>dropRand(i+140,k);
+  return `<i class="wb-rain" style="left:${(14+i*8.5+r(1)*4).toFixed(1)}%;--rain-delay:${(r(2)*.9).toFixed(2)}s;--rain-len:${(26+r(3)*16).toFixed(0)}px"></i>`;}).join('');
+// Steaming mad: little white steam clouds shoot out of both sides of his head and swell as they fade.
+const PUFF_SVG='<svg viewBox="0 0 28 20"><path d="M7 18a5 5 0 0 1-1-9.9A6 6 0 0 1 17 5a5 5 0 0 1 6 5.2A4 4 0 0 1 22 18z" fill="#fff" stroke="#9aa5b1" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const steam=()=>Array.from({length:8},(_,i)=>{const r=(k)=>dropRand(i+170,k),left=i%2===0;
+  return `<i class="wb-steam ${left?'l':'r'}" style="--sx:${((left?-1:1)*(10+r(1)*14)).toFixed(1)}px;--sy:${(-12-r(2)*14).toFixed(1)}px;--s:${(.8+r(3)*.6).toFixed(2)};--steam-delay:${(Math.floor(i/2)*.32+r(4)*.08).toFixed(2)}s">${PUFF_SVG}</i>`;}).join('');
 const anger=`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 9Q9 9 9 3M15 3Q15 9 21 9M3 15Q9 15 9 21M15 21Q15 15 21 15"/></g></svg>`;
 
 // Both eye states share one registered canvas. Only the eye region swaps;
@@ -42,9 +50,11 @@ function elephantBody() {
   return `<span class="wb-art-piece wb-elephant-body" style="aspect-ratio:${w}/${h}"><img src="anim/which-bigger-art/elephant-open.webp" alt="" draggable="false" style="${style}"><img class="wb-closed-eyes" src="anim/which-bigger-art/elephant-closed.webp" alt="" draggable="false" style="${style}"></span>`;
 }
 export function wbMascotsHtml(correct, variant) {
-  const pose = (correct ? ["spray", "toot", "bubbles"] : ["stomp", "shake", "hop"]).includes(variant) ? variant : (correct ? "spray" : "stomp");
+  const pose = (correct ? ["spray", "toot", "bubbles"] : ["stomp", "steam", "rain"]).includes(variant) ? variant : (correct ? "spray" : "stomp");
   const animal=correct
-    ? `<div class="wb-summary-elephant"><span class="wb-tail-rig">${piece('elephant-tail')}</span>${elephantBody()}<span class="wb-trunk-rig">${piece('elephant-trunk')}<span class="wb-water-source">${drops()}</span><span class="wb-note-source">${pose==='toot'?notes():''}</span><span class="wb-bubble-source">${pose==='bubbles'?bubbles():''}</span></span></div>`
-    : `<div class="wb-summary-mouse">${piece('mouse-body','wb-mouse-body')}<span class="wb-foot-rig">${piece('mouse-foot')}</span><span class="wb-stomp-impact"></span><span class="wb-angry-sign one">${anger}</span><span class="wb-angry-sign two">${anger}</span></div>`;
-  return `<div class="wb-result-mascot ${correct?'celebrate':'upset'} wb-reaction-${pose}" aria-hidden="true">${animal}</div>`;
+    ? `<div class="wb-summary-elephant"><span class="wb-tail-rig">${piece('elephant-tail')}</span>${elephantBody()}<span class="wb-trunk-rig">${piece('elephant-trunk')}<span class="wb-water-source">${drops()}</span></span></div>`
+    : `<div class="wb-summary-mouse">${piece('mouse-body','wb-mouse-body')}<span class="wb-foot-rig">${piece('mouse-foot')}</span><span class="wb-stomp-impact"></span><span class="wb-angry-sign one">${anger}</span><span class="wb-angry-sign two">${anger}</span>${pose==='rain'?`<span class="wb-cloud">${CLOUD_SVG}${rain()}</span>`:''}${pose==='steam'?`<span class="wb-steam-src">${steam()}</span>`:''}</div>`;
+  // Notes and bubbles start at the trunk's tip but live outside the trunk, so each flies its own path instead of swinging with the trunk.
+  const loose=correct&&pose==='toot'?`<span class="wb-note-source">${notes()}</span>`:correct&&pose==='bubbles'?`<span class="wb-bubble-source">${bubbles()}</span>`:'';
+  return `<div class="wb-result-mascot ${correct?'celebrate':'upset'} wb-reaction-${pose}" aria-hidden="true">${animal}${loose}</div>`;
 }

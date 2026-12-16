@@ -73,7 +73,7 @@
 @media(max-width:360px){.wb-verdict .wb-result-stage{grid-template-columns:140px 67px;gap:7px}.wb-result-mascot{width:140px}.wb-result-stamp .wb-burst{width:67px;height:74px}.wb-result-stamp .wb-mark{width:64px;height:64px;font-size:44px}.wb-result-stamp small{font-size:10px}.wb-result-quip .wb-quip{font-size:13px}.wb-verdict .wb-verdict-t{font-size:29px}}
 /* Decorative motion owns no timers or sound sources; leaving the screen removes it. */
 html[data-motion=reduce] .wb-summary-elephant,html[data-motion=reduce] .wb-result-mascot::after,html[data-motion=reduce] .wb-tail-rig,html[data-motion=reduce] .wb-closed-eyes,html[data-motion=reduce] .wb-trunk-rig,html[data-motion=reduce] .wb-water-drop,html[data-motion=reduce] .wb-water-drop b,html[data-motion=reduce] .wb-mouse-body,html[data-motion=reduce] .wb-foot-rig,html[data-motion=reduce] .wb-stomp-impact,html[data-motion=reduce] .wb-angry-sign{animation:none!important;transform:none}
-html[data-motion=reduce] .wb-water-source,html[data-motion=reduce] .wb-note-source,html[data-motion=reduce] .wb-bubble-source,html[data-motion=reduce] .wb-stomp-impact{display:none}
+html[data-motion=reduce] .wb-water-source,html[data-motion=reduce] .wb-note-source,html[data-motion=reduce] .wb-bubble-source,html[data-motion=reduce] .wb-steam-src,html[data-motion=reduce] .wb-rain,html[data-motion=reduce] .wb-stomp-impact{display:none}
 html[data-motion=reduce] .wb-angry-sign{opacity:1}
 html[data-motion=reduce] .wb-angry-sign svg{animation:none!important}
 #wb-screen:not(.active) .wb-result-mascot *{animation-play-state:paused!important}
@@ -258,10 +258,12 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 .wb-reaction-bubbles .wb-summary-elephant{animation:wbBubbleBody 4.6s ease-in-out .55s infinite}
 .wb-reaction-bubbles .wb-trunk-rig{animation:wbBubbleTrunk 4.6s ease-in-out .55s infinite}
 .wb-reaction-toot .wb-water-source,.wb-reaction-bubbles .wb-water-source,
-.wb-reaction-shake .wb-stomp-impact,.wb-reaction-hop .wb-stomp-impact{display:none}
+.wb-reaction-steam .wb-stomp-impact,.wb-reaction-rain .wb-stomp-impact,.wb-reaction-rain .wb-angry-sign,.wb-reaction-steam .wb-angry-sign.one{display:none}
 .wb-result-mascot:is(.wb-reaction-toot,.wb-reaction-bubbles)::after{animation:none}
 /* Trumpet: he leans back, raises the trunk high and toots (the trunk shakes), notes float out of the tip. */
-.wb-note-source,.wb-bubble-source{position:absolute;left:81%;top:10%;width:0;height:0;pointer-events:none}
+/* Where the trunk's tip is while it toots (raised high) and while it blows bubbles (pointing up), in the result area. */
+.wb-note-source,.wb-bubble-source{position:absolute;width:0;height:0;z-index:3;pointer-events:none}
+.wb-note-source{left:131px;top:16px}.wb-bubble-source{left:144px;top:23px}
 .wb-note{position:absolute;left:0;top:0;width:0;height:0;animation:wbNoteRise 4.2s calc(.55s + var(--note-delay)) ease-out infinite}
 .wb-note b{position:absolute;left:calc(var(--size)/-2);top:calc(var(--size)/-2);width:var(--size);height:var(--size);opacity:0;animation:wbNoteSway 4.2s calc(.55s + var(--note-delay)) ease-in-out infinite}
 .wb-note svg{display:block;width:100%;height:100%;fill:currentColor;stroke:#fff;stroke-width:1.6;paint-order:stroke;filter:drop-shadow(0 1px 0 #00000030)}
@@ -276,37 +278,22 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 @keyframes wbBubbleTrunk{0%,58%,100%{transform:rotate(30deg)}9%,50%{transform:rotate(2deg)}16%,28%,40%{transform:rotate(-3deg)}22%,34%,46%{transform:rotate(4deg)}}
 @keyframes wbBubbleRise{0%,10%{transform:translate(0,0)}52%,100%{transform:translate(var(--dx),calc(var(--up)*-1))}}
 @keyframes wbBubbleWobble{0%,10%{opacity:0;transform:scale(.2)}13%{opacity:1;transform:scale(.9)}20%{transform:translateX(var(--wob)) scale(1.04,.96)}28%{transform:translateX(calc(var(--wob)*-1)) scale(.96,1.04)}36%{transform:translateX(var(--wob)) scale(1.03,.97)}44%{opacity:1;transform:translateX(calc(var(--wob)*-1)) scale(1)}47%{opacity:.9;transform:scale(1.35)}49%,100%{opacity:0;transform:scale(1.6)}}
-.wb-reaction-shake .wb-mouse-body{animation:wbVerdictShake 2.7s ease-in-out infinite}
-.wb-reaction-shake .wb-foot-rig{animation:none}
-.wb-reaction-hop .wb-mouse-body,.wb-reaction-hop .wb-foot-rig{animation:wbVerdictHop 2.9s ease-in-out infinite}
-@keyframes wbVerdictBow{
-  0%,50%,100%{transform:none}
-  18%,29%{transform:rotate(10deg) translateY(3px)}
-  42%{transform:rotate(-2deg)}
-}
-@keyframes wbTrunkBow{
-  0%,50%,100%{transform:rotate(30deg)}
-  18%,29%{transform:rotate(55deg)}
-  42%{transform:rotate(12deg)}
-}
-@keyframes wbVerdictBounce{
-  0%,49%,100%{transform:none}
-  7%,26%{transform:translateY(2px) rotate(-1deg)}
-  16%{transform:translateY(-12px) rotate(1deg)}
-  37%{transform:translateY(-8px)}
-}
-@keyframes wbTrunkCheer{
-  0%,49%,100%{transform:rotate(30deg)}
-  7%,26%{transform:rotate(42deg)}
-  16%,37%{transform:rotate(-6deg)}
-}
-@keyframes wbVerdictShake{
-  0%,9%,37%,100%{transform:none}15%,27%{transform:rotate(-6deg)}21%,32%{transform:rotate(5deg)}
-}
-@keyframes wbVerdictHop{
-  0%,8%,48%,100%{transform:none}14%,38%{transform:translateY(2px)}
-  25%{transform:translateY(-11px)}
-}
+.wb-reaction-steam .wb-mouse-body,.wb-reaction-steam .wb-foot-rig{animation:wbSteamTremble 3.2s linear infinite}
+.wb-reaction-rain .wb-mouse-body,.wb-reaction-rain .wb-foot-rig{animation:wbRainSlump 4s ease-in-out infinite}
+/* Steaming mad: puffs burst from both sides of his head, swell and fade; he trembles while it builds. */
+.wb-steam-src{position:absolute;left:52%;top:14%;width:0;height:0;z-index:3;pointer-events:none}
+.wb-steam{position:absolute;left:-10px;top:-7px;width:20px;height:14px;opacity:0;animation:wbSteamPuff 3.2s calc(.3s + var(--steam-delay)) ease-out infinite}
+.wb-steam svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 0 #00000018)}
+.wb-steam.l{left:-28px}.wb-steam.r{left:10px}
+@keyframes wbSteamPuff{0%{opacity:0;transform:translate(0,0) scale(.2)}6%{opacity:1;transform:translate(calc(var(--sx)*.35),calc(var(--sy)*.35)) scale(calc(var(--s)*.8))}28%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(calc(var(--s)*1.6))}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.2)}}
+@keyframes wbSteamTremble{0%,62%,100%{transform:none}4%,12%,20%,28%,36%,44%,52%{transform:translateX(-1.2px) rotate(-1.4deg)}8%,16%,24%,32%,40%,48%,56%{transform:translateX(1.2px) rotate(1.4deg)}}
+/* Storm cloud: a small rain cloud bobs over his head and rains on him; he slumps and sighs. */
+.wb-cloud{position:absolute;left:22%;top:-19%;width:56%;z-index:3;pointer-events:none;animation:wbCloudBob 4s ease-in-out infinite}
+.wb-cloud svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 0 #00000022)}
+.wb-rain{position:absolute;top:80%;width:2px;height:7px;border-radius:2px;background:#5aa8e0;opacity:0;animation:wbRainFall 1s var(--rain-delay) linear infinite}
+@keyframes wbRainFall{0%{opacity:0;transform:translateY(0)}12%{opacity:.95}80%{opacity:.9}100%{opacity:0;transform:translateY(var(--rain-len))}}
+@keyframes wbCloudBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wbRainSlump{0%,100%{transform:translateY(1px) rotate(-1deg)}45%{transform:translateY(3px) rotate(-3deg)}70%{transform:translateY(2px) rotate(-2deg)}}
 
 /* Survival HUD: a Correct count sits between Accuracy and the coin box, so the row is a little tighter. */
 #survival-content .wb-hud.sv-top { gap: 4px; padding-left: 4px; }
