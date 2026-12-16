@@ -14,10 +14,15 @@ function piece(id, cls='') {
   const {width,height,bounds:[x,y,w,h]}=REACTION_ART[id];
   return `<span class="wb-art-piece ${cls}" style="aspect-ratio:${w}/${h}"><img src="anim/which-bigger-art/${id}.webp" alt="" draggable="false" style="width:${width/w*100}%;height:${height/h*100}%;left:${-x/w*100}%;top:${-y/h*100}%"></span>`;
 }
-// A broad cloud of separate droplets, with varied paths, sizes and release times.
-const drops=()=>Array.from({length:48},(_,i)=>{
-  const spread=((i*19)%49)/48;
-  return `<i class="wb-water-drop" style="--flight-x:${-31+spread*80}px;--flight-y:${20+((i*13)%31)}px;--drop-size:${3+(i%4)}px;--drop-tilt:${-35+spread*70}deg;--drop-delay:${(i%12)*.012}s"></i>`;
+// A spray of separate droplets: each leaves the trunk at its own moment, size, speed and arc, so they spread out instead of
+// moving as one. A few are fine mist that drift and fade early; most arc up and fall, some only a little, some a long way down.
+// Each drop is two layers: the outer one carries it sideways at a steady speed, the inner one rises and falls (a real arc).
+const dropRand=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
+const drops=()=>Array.from({length:44},(_,i)=>{
+  const r=(k)=>dropRand(i,k), mist=i%7===3, speed=['fast','mid','slow'][Math.floor(r(1)*3)];
+  const dx=(-30+r(2)*105)*(mist?.5:1), up=(mist?6:14)+r(3)*(mist?10:34), far=r(4)<.5;
+  const fall=mist?8+r(5)*16:far?85+r(5)*75:20+r(5)*40, size=mist?1.6+r(6)*1.4:2.6+r(6)*4.2;
+  return `<i class="wb-water-drop ${speed}${mist?' mist':''}" style="--dx:${dx.toFixed(1)}px;--up:${up.toFixed(1)}px;--fall:${fall.toFixed(1)}px;--drop-size:${size.toFixed(1)}px;--drop-tilt:${(-40+r(7)*80).toFixed(0)}deg;--drop-delay:${(r(8)*.55).toFixed(3)}s"><b></b></i>`;
 }).join('');
 const anger=`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 9Q9 9 9 3M15 3Q15 9 21 9M3 15Q9 15 9 21M15 21Q15 15 21 15"/></g></svg>`;
 
