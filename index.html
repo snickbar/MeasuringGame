@@ -17875,6 +17875,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const shown = formatAccuracy(accuracy);
     return accuracy < SURVIVAL_PASS && Number(shown) === SURVIVAL_PASS ? "&lt;" + SURVIVAL_PASS + "%" : shown + "%";
   }
+  function svResultSounds(meter, battle, result) {
+    const active = () => meter.isConnected && survivalScreenEl.classList.contains("active") && sv?.phase === "result" && sv.res === result;
+    const audio = new AbortController();
+    const play = audioLifecycle.guard(name => {
+      if (!active() || audio.signal.aborted) return;
+      const stop = sfx(name);
+      if (stop) audio.signal.addEventListener("abort", stop, { once: true });
+    });
+    let fireTimer;
+    if (prefersReducedMotion()) {
+      if (result.ok) play("survival-flag");
+    } else {
+      // The meter plays once. The battle can loop without repeating the outcome sounds.
+      const meterSounds = {
+        svFlagHoist: "survival-hoist",
+        svFlagFlash: "survival-flag",
+        svMeterRing: result.saved ? null : "survival-stone",
+      };
+      meter.addEventListener("animationstart", ({ animationName }) => {
+        const sound = meterSounds[animationName];
+        if (sound) play(sound);
+      }, { signal: audio.signal });
+      if (battle.dataset.scene !== "safe") {
+        // The flame first becomes visible at 22% (shield) or 51% (miss) of the four-second battle.
+        fireTimer = setTimeout(() => play("survival-fire"), result.saved ? 880 : 2040);
+      }
+    }
+    return () => { clearTimeout(fireTimer); audio.abort(); };
+  }
   // Show the result of the round: the card with the gauge, then (if it cost a life) the cracking heart and the hearts update.
   function svShowResult(m) {
     if (!sv || sv.phase !== "reveal" || sv.resultShown) return; sv.resultShown = true;
@@ -18043,8 +18072,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       survivalStop();
       el.innerHTML = svResultHtml();
       const battle = el.querySelector(".sv-battle");
-      svBattleStop = mountSurvivalBattle(battle, survivalScreenEl, prefersReducedMotion);
+      const stopBattle = mountSurvivalBattle(battle, survivalScreenEl, prefersReducedMotion);
       const result = sv.res, impactDelay = prefersReducedMotion() ? 0 : SURVIVAL_IMPACT_MS[battle.dataset.scene] || 0;
+      const stopSounds = svResultSounds(el.querySelector(".sv-meter"), battle, result);
+      svBattleStop = () => { stopSounds(); stopBattle(); };
       // Shield moments: it breaks like a heart when it saves you; earning one pops it into the header; chain pips tick up.
       if (sv.res.checkpoint) { try { playSound("coins"); } catch (e) {} vibrate([30, 40, 30, 40, 60]); }
       if (sv.res.saved && !sv.shieldShown) {
@@ -28410,6 +28441,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     turn: "sfx/ui/turn.flac", fold: "sfx/ui/fold.flac",
     spend: "sfx/ui/spend.flac", equip: "sfx/ui/equip.flac", "coin-in": "sfx/ui/coin-in.flac", crank: "sfx/ui/crank.flac", lockin: "sfx/ui/lockin.flac", allin: "sfx/ui/allin.flac", tally: "sfx/ui/tally.flac", "bluff-nailed": "sfx/ui/bluff-nailed.flac", "bluff-fooled": "sfx/ui/bluff-fooled.flac", "bluff-gotcha": "sfx/ui/bluff-gotcha.flac", "bluff-notakers": "sfx/ui/bluff-notakers.flac", "app-open": "sfx/ui/open.flac", tallyend: "sfx/ui/tallyend.flac", capdrop: "sfx/ui/capdrop.flac", cappulse: "sfx/ui/cappulse.flac", capcrack: "sfx/ui/capcrack.flac",
     // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
+    "survival-hoist": "sfx/ui/entry-hit-creak.flac", "survival-flag": "sfx/flair/sparkle.flac", "survival-stone": "sfx/ui/entry-hit-clack.flac", "survival-fire": "sfx/flair/fire.flac",
     "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
     "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
     "flair-hearts": "sfx/flair/hearts.flac", "flair-rainbow": "sfx/flair/rainbow.flac", "flair-coinshower": "sfx/flair/coinshower.flac", "flair-snow": "sfx/flair/snow.flac", "flair-rustle": "sfx/flair/rustle.flac", "flair-thunder": "sfx/flair/thunder.flac", "flair-blaze": "sfx/flair/blaze.flac", "flair-firework": "sfx/flair/firework.flac", "flair-flutter": "sfx/flair/flutter.flac", "flair-popper": "sfx/flair/popper.flac", "flair-bubbles": "sfx/flair/bubbles.flac", "flair-blossom": "sfx/flair/blossom.flac", "flair-marimba": "sfx/flair/marimba.flac", "flair-glow": "sfx/flair/glow.flac", "flair-balloon": "sfx/flair/balloon.flac", "flair-gems": "sfx/flair/gems.flac", "flair-paws": "sfx/flair/paws.flac", "flair-munch": "sfx/flair/munch.flac", "flair-applause": "sfx/flair/applause.flac", "flair-quack": "sfx/flair/quack.flac", "flair-splash": "sfx/flair/splash.flac", "flair-buzz": "sfx/flair/buzz.flac", "flair-skitter": "sfx/flair/skitter.flac", "flair-origami": "sfx/flair/origami.flac", "flair-blub": "sfx/flair/blub.flac", "flair-rattle": "sfx/flair/rattle.flac",
@@ -28440,6 +28472,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     streak: 0.85, winner: 0.85, powerup: 0.85, coins: 0.85, drumroll: 0.85,
     turn: 0.55, fold: 0.6,
     spend: 0.5, equip: 0.5, "coin-in": 0.5, crank: 0.45, lockin: 0.3, allin: 0.4, tally: 0.35, "app-open": 0.55, "bluff-nailed": 0.55, "bluff-fooled": 0.5, "bluff-gotcha": 0.55, "bluff-notakers": 0.5, tallyend: 0.4, capdrop: 0.55, cappulse: 0.6, capcrack: 0.55,
+    "survival-hoist": .46, "survival-flag": .43, "survival-stone": .44, "survival-fire": .34,
     "flair-boing": 0.5, "flair-fire": 0.4, "flair-ice": 0.4, "flair-ufo": 0.4, "flair-lift": 0.3, "flair-disco": 0.4, "flair-pop": 0.5, "flair-sparkle": 0.35, "flair-swish": 0.3,
     "flair-hearts": 0.4, "flair-rainbow": 0.35, "flair-coinshower": 0.35, "flair-snow": 0.4, "flair-rustle": 0.28, "flair-thunder": 0.45, "flair-blaze": 0.35, "flair-firework": 0.4, "flair-flutter": 0.28, "flair-popper": 0.45, "flair-bubbles": 0.4, "flair-blossom": 0.4, "flair-marimba": 0.4, "flair-glow": 0.35, "flair-balloon": 0.35, "flair-gems": 0.35, "flair-paws": 0.45, "flair-munch": 0.4, "flair-applause": 0.4, "flair-quack": 0.28, "flair-splash": 0.35, "flair-buzz": 0.3, "flair-skitter": 0.4, "flair-origami": 0.4, "flair-blub": 0.45, "flair-rattle": 0.5,
     "flair-bpop": 0.5, "flair-rain": 0.3, "flair-whack": 0.45, "flair-candy": 0.4, "flair-wave": 0.4, "flair-stamp": 0.5, "flair-ghost": 0.35, "flair-harvest": 0.4, "flair-sleighbells": 0.3,
@@ -28466,6 +28499,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }, { once: true });
       node.addEventListener("error", done, { once: true });
       node.play().catch(done /* ignore autoplay-policy rejection */);
+      return () => { if (activeSfx.delete(node)) node.pause(); };
     } catch (e) { /* ignore audio errors */ }
   }
   function stopAllSfx() {

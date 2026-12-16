@@ -52,6 +52,7 @@ window.__launch={
     res:{ok:kind==='safe',saved:kind==='saved',acc:accuracy,ans:'8.67'}};
   renderSurvival();
  },
+ survivalSound:enabled=>{localSoundEnabled=enabled;audioLifecycle.sync()},
  survivalPose:async(kind,time)=>{
   window.__launch.survival(kind);const scene=document.querySelector('.sv-battle');
   await Promise.all([...scene.querySelectorAll('img')].map(img=>img.decode()));
@@ -70,6 +71,14 @@ window.__launch={
 };
 `;
 let html=source.replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js','/__fake/app.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js','/__fake/db.mjs').replaceAll('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js','/__fake/auth.mjs');
+html=html.replace('<head>',`<head><script>
+window.__playedSounds=[];
+window.Audio=class extends EventTarget {
+ constructor(file){super();this.file=file;this.paused=true}
+ play(){this.paused=false;window.__playedSounds.push(this);return Promise.resolve()}
+ pause(){this.paused=true}
+};
+</script>`);
 html=html.replace('\n</script>\n</body>',injected+extra+'\n</script>\n</body>');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({});','/__fake/db.mjs':dbStub,'/__fake/auth.mjs':authStub},check:async({width,evaluate,screenshot})=>{
@@ -143,9 +152,41 @@ runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({})
     aligned:Math.abs(center('.sv-pole-staff')-cutoff)<1&&Math.abs(center('.sv-meter-zones span:last-child')-cutoff)<1,
     green:safeStones.length===3&&safeStones.every(stone=>getComputedStyle(stone).backgroundColor==='rgb(103, 189, 110)'),
     distance:Math.round(box('.sv-meter-marker').left-cutoff),
-    raised:getComputedStyle(meter.querySelector('.sv-cloth')).filter==='none'};
+    raised:getComputedStyle(meter.querySelector('.sv-cloth')).filter==='none',
+    widthScale:new DOMMatrix(getComputedStyle(meter.querySelector('.sv-cloth')).transform).a};
   })()`);
-  assert.deepEqual(meter,{label,aligned:true,green:true,distance:kind==='safe'?0:-3,raised:kind==='safe'});
+  assert.deepEqual(meter,{label,aligned:true,green:true,distance:kind==='safe'?0:-3,raised:kind==='safe',widthScale:1});
+ }
+ if(width===390){
+  const files={
+   hoist:'sfx/ui/entry-hit-creak.flac',flag:'sfx/flair/sparkle.flac',
+   stone:'sfx/ui/entry-hit-clack.flac',fire:'sfx/flair/fire.flac',shield:'sfx/shield-block.flac'
+  };
+  const clear=()=>evaluate('window.__playedSounds.length=0');
+  const played=()=>evaluate('window.__playedSounds.map(n=>n.file)');
+  await clear();
+  await evaluate("window.__launch.survival('safe',60)");
+  await wait(2400);
+  assert.deepEqual((await played()).filter(file=>file===files.hoist||file===files.flag),[files.hoist,files.flag]);
+  await evaluate('window.__launch.survivalQuestion()');
+  assert(await evaluate(`window.__playedSounds.filter(n=>${JSON.stringify([files.hoist,files.flag])}.includes(n.file)).every(n=>n.paused)`));
+  await clear();
+  await evaluate("window.__launch.survival('saved')");
+  await wait(1700);
+  assert.deepEqual((await played()).filter(file=>Object.values(files).includes(file)),[files.fire,files.shield]);
+  await clear();
+  await evaluate("window.__launch.survival('miss')");
+  await wait(2340);
+  assert.deepEqual((await played()).filter(file=>Object.values(files).includes(file)),[files.stone,files.fire]);
+  await clear();
+  await evaluate("window.__launch.survival('saved');window.__launch.survivalQuestion()");
+  await wait(1000);
+  assert(!(await played()).includes(files.fire),'Leaving the result cancels its queued fire sound');
+  await clear();
+  await evaluate("window.__launch.survivalSound(false);window.__launch.survival('safe')");
+  await wait(1350);
+  assert(!(await played()).some(file=>Object.values(files).includes(file)),'Sound Off silences the result');
+  await evaluate('window.__launch.survivalSound(true)');
  }
  await evaluate("localStorage.setItem('mg_motion','reduce');document.documentElement.dataset.motion='reduce'");
  await evaluate("window.__launch.survivalPose('miss',1000)");

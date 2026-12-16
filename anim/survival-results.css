@@ -89,7 +89,7 @@ button.sv-battle:focus-visible { outline:2px solid #37679f; outline-offset:2px; 
   background:linear-gradient(90deg,#c68633,#ffe27c 55%,#d28b2c);
 }
 .sv-meter:not([data-zone="safe"]) .sv-cloth {
-  transform:translateY(24%) scaleX(.36); filter:grayscale(.85) brightness(.93);
+  transform:translateY(24%); filter:grayscale(.85) brightness(.93);
 }
 .sv-flag-flash {
   position:absolute; z-index:2; inset:-10% -17% auto -39%; aspect-ratio:1;
@@ -147,10 +147,10 @@ button.sv-battle:focus-visible { outline:2px solid #37679f; outline-offset:2px; 
   62% { transform:translate(-50%,-50%) scale(.92); }
 }
 @keyframes svFlagHoist {
-  0% { transform:translateY(24%) scaleX(.36); filter:grayscale(.85) brightness(.93); }
-  51% { transform:translateY(-1.2%) scaleX(.55) skewY(-6deg); filter:grayscale(.12) brightness(1.12); }
-  73% { transform:translateY(0) scaleX(1.08) skewY(7deg); filter:none; }
-  88% { transform:scaleX(.96) skewY(-3deg); }
+  0% { transform:translateY(24%); filter:grayscale(.85) brightness(.93); }
+  51% { transform:translateY(-1.2%) skewY(-6deg); filter:grayscale(.12) brightness(1.12); }
+  73% { transform:skewY(7deg); filter:none; }
+  88% { transform:skewY(-3deg); }
   100% { transform:none; filter:none; }
 }
 @keyframes svFlagWave { 0%,100% { transform:translateY(calc(var(--i) * -.65%)); } 50% { transform:translateY(calc(var(--i) * .65%)); } }
