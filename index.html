@@ -17755,22 +17755,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pairs = includesMakeBelieve(settings) ? base : base.filter(p => partyObjectAllowed(OBJECT_BY_ID.get(p.u),settings) && partyObjectAllowed(OBJECT_BY_ID.get(p.t),settings)), target = survivalTarget(state.asked);
     let lo = 0, hi = pairs.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (pairs[mid].r < target) lo = mid + 1; else hi = mid; }
-    for (let w = 0.25; w < 8; w *= 1.8) {
-      const cand = [];
-      for (let k = lo; k < pairs.length && pairs[k].r <= target + w; k++) {
-        const p = pairs[k];
-        cand.push(p);
+    // No object comes back within a run: first look for a pair of fresh objects near the target gap, widening the window as needed;
+    // only if none exist at all, allow objects from earlier in the run (but not from the last 3 questions), then anything.
+    const runIds = new Set(state.recent || []), lastIds = new Set((state.recent || []).slice(-6));
+    const pick = (ok) => {
+      for (let w = 0.25; w < 12; w *= 1.8) {
+        const cand = [];
+        for (let k = lo; k < pairs.length && pairs[k].r <= target + w; k++) if (ok(pairs[k])) cand.push(pairs[k]);
+        for (let k = lo - 1; k >= 0 && pairs[k].r >= target - w; k--) if (ok(pairs[k])) cand.push(pairs[k]);
+        if (cand.length) return objectMemory.pickPair(cand);
       }
-      for (let k = lo - 1; k >= 0 && pairs[k].r >= target - w; k--) cand.push(pairs[k]);
-      if (cand.length) {
-        const p = objectMemory.pickPair(cand);
-        objectMemory.remember(p.u,p.t);
-        state.recent.push(p.u, p.t); if (state.recent.length > 12) state.recent.splice(0, 2);
-        return dailyQuestionFor({ unitId: p.u, targetId: p.t });
-      }
-    }
-    const p = objectMemory.pickPair(pairs);
-    objectMemory.remember(p.u,p.t);
+      return null;
+    };
+    const p = pick((q) => !runIds.has(q.u) && !runIds.has(q.t)) || pick((q) => !lastIds.has(q.u) && !lastIds.has(q.t)) || objectMemory.pickPair(pairs);
+    objectMemory.remember(p.u, p.t);
+    state.recent = [...(state.recent || []), p.u, p.t].slice(-400);
     return dailyQuestionFor({ unitId: p.u, targetId: p.t });
   }
   const survivalBest = () => (myProfile.survival && myProfile.survival.best) || 0;
