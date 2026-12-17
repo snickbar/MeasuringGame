@@ -3,9 +3,13 @@ const seams=[127,123,128,124,128,127,128,127,128,128,125,127,127,128,128,127,126
 let banks,loading;
 function loadDrawings(){
   if(!loading){
-    banks=['motion-v5','idle-eyes-v14','idle-eyes-v17'].map(name=>{
+    banks=[
+      new URL('../icons/mascot-poses/teamworlds-motion-v5.webp',import.meta.url),
+      new URL('../icons/mascot-poses/teamworlds-idle-eyes-v14.webp',import.meta.url),
+      new URL('../icons/mascot-poses/teamworlds-idle-eyes-v17.webp',import.meta.url)
+    ].map(url=>{
       const img=new Image();
-      img.src=new URL('../icons/mascot-poses/teamworlds-'+name+'.webp',import.meta.url).href;
+      img.src=url.href;
       return img;
     });
     loading=Promise.all(banks.map(image=>image.decode())).catch(error=>{
