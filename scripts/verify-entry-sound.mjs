@@ -4,9 +4,12 @@
 import fs from 'node:fs';
 import { entryPose, ENTRY_KINDS } from '../anim/entry-styles.mjs';
 import { entrySoundPlan, ENTRY_HIT_SAMPLES, sizeVoice, playEntrySound } from '../anim/entry-sound.mjs';
+import { revealCueIsFresh } from '../anim/reveal-audio.mjs';
 
 const assert = (ok, msg) => { if (!ok) { console.error('FAIL', msg); process.exit(1); } };
 const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+assert(!revealCueIsFresh({name:'tap'},.1)&&revealCueIsFresh({name:'tap'},.04),'Drop stale contacts after a hitch while keeping current contacts');
+assert(revealCueIsFresh({name:'entry',kind:'fly'},.12),'An entrance can still catch up to real motion');
 for (const n of ENTRY_HIT_SAMPLES) {
   assert(fs.existsSync(new URL(`../sfx/ui/entry-hit-${n}.flac`, import.meta.url)), `sample ${n} exists`);
   assert(page.includes(`"entry-hit-${n}": "sfx/ui/entry-hit-${n}.flac"`), `sample ${n} is listed by name so the build ships it`);
@@ -68,9 +71,16 @@ console.log(`Entry sounds follow the motion: ${ENTRY_KINDS.length} ways of trave
     const run = (plan) => { const rec = { gains: [], srcs: [] }; playEntrySound(fake(rec), bufs, plan, 1, 0.5); return rec; };
     const a = run(small), b = run(big);
     const hitSrcs = (r) => r.srcs.filter((s) => Object.values(bufs).includes(s.buffer));
-    assert(hitSrcs(a).length === small.hits.length && hitSrcs(b).length === big.hits.length, `${kind}: every hit is played`);
+    let lastTap=-Infinity;
+    const mixedHits=small.hits.filter(hit=>{
+      if(hit.v!=='tap')return true;
+      if(hit.u-lastTap<.035)return false;
+      lastTap=hit.u;return true;
+    });
+    assert(hitSrcs(a).length === mixedHits.length && hitSrcs(b).length === mixedHits.length, `${kind}: play each hit that can be heard distinctly`);
+    if(kind==='skitter')assert(mixedHits.length<small.hits.length,'Skitter cannot stack contacts within 35 ms');
     assert(hitSrcs(a)[0].playbackRate.value > hitSrcs(b)[0].playbackRate.value, `${kind}: a small object's hits are higher than a big one's`);
-    const level = (r) => r.gains.slice(1, 1 + small.hits.length).reduce((t, g) => t + g.gain.value, 0);
+    const level = (r) => r.gains.slice(1, 1 + mixedHits.length).reduce((t, g) => t + g.gain.value, 0);
     assert(level(a) < level(b), `${kind}: a small object's hits are quieter than a big one's`);
   }
   console.log('Entry sounds follow the size of the object: pitch and weight scale for every way of travelling.');

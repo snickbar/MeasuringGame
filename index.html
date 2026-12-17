@@ -6294,6 +6294,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { botDecisionScope, commitBotDecision } from "./anim/bot-decisions.mjs";
   import { runFlairScene, faceSide, faceFree } from "./anim/flair-scenes.mjs";
   import { entrySoundPlan, playEntrySound } from "./anim/entry-sound.mjs";
+  import { acceptRevealCue, createRevealOutput, playRevealSample } from "./anim/reveal-audio.mjs";
   import { personalityFor, shapeGuess, shapeRatio, shapeDelay, shapeConfidence, shapeMiss, PERSONALITY_UNLOCK_ROUNDS } from "./anim/bot-personalities.mjs";
   import { factFor } from "./anim/avatar-facts.mjs";
   import { colorChoices, colorHue, recoloredAvatar, makeRecoloredAvatar, colorKey, randomStickerSpot } from "./anim/avatar-colors.mjs";
@@ -23304,14 +23305,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       animAudio = { ctx: audioLifecycle.context(new AC()), bufs: {}, last: {} };
-      // Every measuring, reel and entrance sound goes through one limiter before the speaker. Many short sounds can land at once
-      // (a fast stack, a dropped frame playing several taps together); added up they went past full scale and clipped into static.
-      try {
-        const lim = animAudio.ctx.createDynamicsCompressor();
-        lim.threshold.value = -6; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
-        lim.connect(animAudio.ctx.destination);
-        animAudio.out = lim;
-      } catch (e) { animAudio.out = animAudio.ctx.destination; }
+      animAudio.out = createRevealOutput(animAudio.ctx);
       Object.keys(ANIM_SFX_FILES).forEach((name) => {
         fetch(ANIM_SFX_FILES[name])
           .then((r) => r.arrayBuffer())
@@ -23344,7 +23338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     o.stop(at + len + 0.05);
   }
   const ANIM_SYNTH = {
-    // Heavy landing: a low body drop plus a short filtered noise knock.
+    // Heavy landing: a short rounded body drop with a soft contact transient.
     thud(vol) {
       const ctx = animAudio.ctx;
       const at = ctx.currentTime;
@@ -23352,21 +23346,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const o = audioLifecycle.source(ctx.createOscillator());
       const g = ctx.createGain();
       o.type = "sine";
-      o.frequency.setValueAtTime(150, at);
-      o.frequency.exponentialRampToValueAtTime(42, at + 0.22);
+      o.frequency.setValueAtTime(192, at);
+      o.frequency.exponentialRampToValueAtTime(82, at + 0.12);
       g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(v * 0.95, at + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.34);
+      g.gain.exponentialRampToValueAtTime(v * 0.63, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
       o.connect(g); g.connect(animAudio.out);
-      o.start(at); o.stop(at + 0.4);
-      const len = Math.floor(ctx.sampleRate * 0.12);
+      o.start(at); o.stop(at + 0.26);
+      const len = Math.floor(ctx.sampleRate * 0.085);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1,i/(ctx.sampleRate*.006)) * Math.pow(1 - i / len, 3);
       const n = audioLifecycle.source(ctx.createBufferSource());
       n.buffer = buf;
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
-      const ng = ctx.createGain(); ng.gain.value = v * 0.7;
+      const ng = ctx.createGain(); ng.gain.value = v * 0.35;
       n.connect(f); f.connect(ng); ng.connect(animAudio.out);
       n.start(at);
     },
@@ -23402,7 +23396,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!localSoundEnabled) return;
     try {
       animAudioInit();
-      if (!animAudio) return;
+      if (!animAudio || !acceptRevealCue(animAudio.last,cue,performance.now()/1000)) return;
       if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
       // An arrival tagged with how the object travels is played from the object's own motion (see anim/entry-sound.mjs); a plain slide keeps the swipe.
       if (cue.kind && cue.kind !== "slide" && cue.dur > 0) {
@@ -23410,21 +23404,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return;
       }
       if (cue.name === "entry") return;
-      const buf = animAudio.bufs[cue.name];
-      if (!buf) return;
-      const ctx = animAudio.ctx;
-      // A dropped frame hands over every tap it missed at once: play one, not a pile of them on the same instant.
-      if ((cue.name === "tap" || cue.name === "tick") && ctx.currentTime - (animAudio.last[cue.name] ?? -1) < 0.035) return;
-      animAudio.last[cue.name] = ctx.currentTime;
-      const src = audioLifecycle.source(ctx.createBufferSource());
-      src.buffer = buf;
-      src.playbackRate.value = cue.rate || 1;
-      const g = ctx.createGain();
-      g.gain.value = cue.vol;
-      src.connect(g);
-      g.connect(animAudio.out);
-      src.start();
-      src.stop(ctx.currentTime + 1);   // the click files carry a long silent tail; don't keep them alive
+      playRevealSample(animAudio.ctx, animAudio.out, animAudio.bufs[cue.name], cue, n=>audioLifecycle.source(n));
     } catch (e) { /* sound is never worth breaking the round */ }
   }
   async function getAnimCtl(isCurrent) {
@@ -28468,15 +28448,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Animation choices are independent of UI choices, including original files kept in the review.
   // The answer-reveal bell remains synthesized; zoomback now uses the selected Cozy sample.
   const ANIM_SFX_FILES = {
-    swipe: "sfx/crisp/anim-swipe.flac",
-    tap: "sfx/tap.mp3",
-    tick: "sfx/crisp/tick.flac",
+    swipe: "sfx/ui/reveal-swipe.wav",
+    tap: "sfx/ui/reveal-stack-tap.wav",
+    tick: "sfx/ui/reveal-stack-tick.wav",
     cardflip: "sfx/cardflip.mp3",
     zoomback: "sfx/crisp/anim-zoomback.flac",
     // Short one-off sounds for the measuring-screen arrivals. anim/entry-sound.mjs places each one at the moment the object does the thing
     // (a foot lands, a ball comes down, it squashes before a scoot). Written out one by one so the build, which only ships sounds it can find by name, includes them.
     "entry-hit-step": "sfx/ui/entry-hit-step.flac", "entry-hit-thud": "sfx/ui/entry-hit-thud.flac", "entry-hit-tap": "sfx/ui/entry-hit-tap.flac",
     "entry-hit-squish": "sfx/ui/entry-hit-squish.flac", "entry-hit-whoosh": "sfx/ui/entry-hit-whoosh.flac", "entry-hit-creak": "sfx/ui/entry-hit-creak.flac",
+    "entry-air": "sfx/ui/reveal-wing.wav",
     "entry-hit-bubble": "sfx/ui/entry-hit-bubble.flac", "entry-hit-waddle": "sfx/ui/entry-hit-waddle.flac", "entry-hit-clack": "sfx/ui/entry-hit-clack.flac",
     // The question reels: a soft rolling tick while the pictures spin, and a small bell-like clink as each reel lands (see playReelSounds).
     "reel-tick": "sfx/ui/reel-tick.flac", "reel-clink-a": "sfx/ui/reel-clink-a.flac", "reel-clink-b": "sfx/ui/reel-clink-b.flac",
