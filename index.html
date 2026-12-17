@@ -8,6 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
 <title>Size Em Up!</title>
+<script src="anim/early-errors.js"></script><!-- catches errors before the game's reporter starts (and reports a start that never finishes) -->
 <script>
 // Wide windows (a laptop or desktop browser): the game is built for a phone, so show the real game, untouched, inside a phone-shaped frame with a
 // backdrop. Inside the frame every screen measures the frame and not the window, so it behaves exactly as on a phone (and the phone layout tests still apply).
@@ -29083,6 +29084,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     window.addEventListener("error", (e) => report(e));
     window.addEventListener("unhandledrejection", (e) => report(e));
+    // Errors from before this point were caught by anim/early-errors.js; report them now that the reporter exists.
+    try { (window.__earlyErrors?.take() || []).forEach((e) => report(e)); } catch (e) {}
   }
 
   let roomUnsub = null, reactionsUnsub = null; // so stepping out of a room can stop listening to it
