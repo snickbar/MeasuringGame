@@ -25194,26 +25194,57 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Keys fire the moment a finger lands (pointerdown), not when it lifts: a tap whose finger drifts a few pixels, lands while the
   // screen is updating, or comes right after another tap can lose its click event, which is how a first digit went missing.
   // The click that follows a handled press is ignored; clicks without a press (keyboard, assistive tech) still work.
-  let numpadPressAt = 0;
+  // Because keys press on touch-down, a touch the phone then cancels (the finger starts scrolling the keypad area, or a system
+  // gesture takes over) has already typed. pointercancel puts the number back the way it was before that touch.
+  let numpadPressAt = 0, numpadUndo = null;
   numpadEl.addEventListener("pointerdown", (e) => {
     if (e.button > 0) return;
     const key = e.target.closest?.(".num-btn, #backspace-btn");
     if (!key || !numpadEl.contains(key)) return;
     numpadPressAt = performance.now();
+    const before = currentGuessStr;
     if (key.id === "backspace-btn") pressBackspace(key); else pressNumpadKey(key);
+    numpadUndo = { pointerId: e.pointerId, before, after: currentGuessStr };
+  });
+  numpadEl.addEventListener("pointerup", () => { numpadUndo = null; });
+  numpadEl.addEventListener("pointercancel", (e) => {
+    const u = numpadUndo; numpadUndo = null;
+    if (u && u.pointerId === e.pointerId) numpadPressAt = 0; // no click follows a cancelled touch, so the next real click counts
+    if (!u || u.pointerId !== e.pointerId || currentGuessStr !== u.after || guessLocked) return;
+    currentGuessStr = u.before;
+    renderGuessDisplay();
   });
   // Every other mode's keypad (every mode, including the High Stakes fake-answer pad: .dc-key) gets the same touch-down press and the same feedback from here,
   // so a mode cannot lose it by rebuilding its own keypad markup. The press is passed on as a click for that mode's own handler, and the
   // real click that follows the finger lifting is swallowed so a digit never counts twice.
-  let dcPressAt = 0;
+  // A cancelled touch is undone here too. Each mode keeps its own number, so the undo goes through the keys themselves:
+  // it compares the keypad's display before and after the press and presses Back (or retypes the removed character) to reverse it.
+  let dcPressAt = 0, dcUndo = null;
+  const dcDisplayOf = (key) => (key.closest("[id$='-content'], .screen") || document).querySelector(".dc-display, #hs-fake-display");
   document.addEventListener("pointerdown", (e) => {
     if (e.button > 0) return;
     const key = e.target.closest?.(".dc-key");
     if (!key || key.disabled) return;
     dcPressAt = performance.now();
+    const display = dcDisplayOf(key), before = display?.textContent;
     key.click();
     playSound("tap");
     numpadFeedback(key, key.dataset.k !== "back");
+    dcUndo = display ? { pointerId: e.pointerId, key, display, before, after: display.textContent } : null;
+  }, true);
+  document.addEventListener("pointerup", () => { dcUndo = null; }, true);
+  document.addEventListener("pointercancel", (e) => {
+    const u = dcUndo; dcUndo = null;
+    if (u && u.pointerId === e.pointerId) dcPressAt = 0; // no click follows a cancelled touch, so the next real click counts
+    if (!u || u.pointerId !== e.pointerId || !u.display.isConnected || u.after === u.before || u.display.textContent !== u.after) return;
+    const pad = u.key.closest(".dc-keys") || document;
+    const press = (k) => pad.querySelector(`.dc-key[data-k="${k}"]`)?.click();
+    if (u.key.dataset.k !== "back") press("back");
+    else {
+      // Back removed the last character; an emptied number shows as "0", in which case the whole old text was one character.
+      const missing = u.before.startsWith(u.after) ? u.before.slice(u.after.length) : u.before;
+      if (missing.length === 1) press(missing);
+    }
   }, true);
   document.addEventListener("click", (e) => {
     if (!e.isTrusted || performance.now() - dcPressAt > 700) return;
@@ -29390,9 +29421,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.addEventListener('focus',()=>mayhemUI?.refresh());
   window.addEventListener('size-em-up:app-active',()=>mayhemUI?.wake());
   window.addEventListener('pageshow',()=>mayhemUI?.wake());
-  // The play layout sets up the game screens; Home doesn't need it, so build it once the phone is idle after startup
-  // (or sooner, the first time a game screen asks for it).
-  (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => getPlayLayout(), { timeout: 1500 });
+  // The play layout sets up the game screens; Home doesn't need it, so it is built once the phone is idle after startup,
+  // or the moment one of the screens it arranges first draws its content (the watcher runs before that frame is painted,
+  // so the screen never shows unarranged).
+  {
+    const contents = ["worlds", "daily", "monthly", "survival", "wb", "hs", "bluff"]
+      .map((id) => document.getElementById(id === "wb" ? "wb-content" : id + "-content")).filter(Boolean);
+    const build = () => { early.disconnect(); getPlayLayout(); };
+    const early = new MutationObserver(build);
+    contents.forEach((el) => early.observe(el, { childList: true }));
+    (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(build, { timeout: 1500 });
+  }
   menuTourUI = createMenuTour({
     owner:()=>deviceId,
     canOffer:()=>walletProfileOwner===deviceId&&walletAuthReady&&homeScreen.classList.contains('active')&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('collecting-game-reward')&&!gameRewards?.pending,
