@@ -21,12 +21,12 @@ runFixture({html,widths:process.env.WB_DEBUG?[390]:[360,390,412],height:740,out:
  await evaluate('__wbMotion.ready()');await pause(800);
  for(const row of await evaluate('__wbMotion.anatomy()')){assert.equal(row.count,32);const widths=row.feet.map(f=>f.width),bottoms=row.feet.map(f=>f.bottom);assert(Math.max(...widths)-Math.min(...widths)<=6,row.animal+' drawn feet keep their physical size '+widths);assert(Math.max(...bottoms)-Math.min(...bottoms)<=1,row.animal+' drawn feet stay planted');}
  if(process.env.WB_DEBUG){console.log(await evaluate("[...document.querySelectorAll('#wb-content,#wb-mascots,#wb-mascots span,.wb-play-scroll,.wb-diff,.wb-play-footer,#wb-lock')].map(e=>({name:e.id||e.className,rect:e.getBoundingClientRect().toJSON(),display:getComputedStyle(e).display,align:getComputedStyle(e).alignItems,position:getComputedStyle(e).position,hidden:e.hidden,scale:e.style.getPropertyValue('--wbm')}))"));await screenshot('debug.png');return;}
- assert(await evaluate("!document.getElementById('wb-mascots').hidden"),'Mascots visible at '+width);
+ assert(await evaluate("document.querySelectorAll('#wb-mascots .wb-drawn canvas').length===2&&!document.getElementById('wb-mascots').hidden"),'Mascots visible at '+width);
  assert(await evaluate("[...document.querySelectorAll('#wb-mascots .wb-drawn-rig')].every(e=>e.getBoundingClientRect().height>65&&getComputedStyle(e).display==='block')"),'Breathing rig has a real body box');
  assert(await evaluate("(()=>{const r=[...document.querySelectorAll('#wb-mascots .wb-drawn')].map(e=>e.getBoundingClientRect());return Math.abs(r[0].bottom-r[1].bottom)<2&&r.every(x=>x.top>document.querySelector('.wb-diff').getBoundingClientRect().bottom-8)})()"),'Feet share a baseline, drawings clear difficulty stamp');
  assert(await evaluate("document.querySelector('#wb-lock').getBoundingClientRect().bottom<=innerHeight"),'Lock button fits');
  await evaluate("__wbMotion.pose('');window.__frames=[];window.__watch=new MutationObserver(rs=>{for(const r of rs)if(r.target.matches('.wb-drawn'))__frames.push([r.target.closest('[data-wb-animal]').dataset.wbAnimal,Number(r.target.dataset.wbFrame)])});__watch.observe(document.getElementById('wb-mascots'),{subtree:true,attributes:true,attributeFilter:['data-wb-frame']})");await pause(700);
- await evaluate("window.__frames=[];window.__boxes=[...document.querySelectorAll('#wb-mascots .wb-mc-w')].map(e=>[e.offsetWidth,e.offsetHeight]);__wbMotion.pose('focused')");await pause(500);
+ await evaluate("window.__frames=[];window.__boxes=[...document.querySelectorAll('#wb-mascots .wb-mc-w')].map(e=>[e.offsetWidth,e.offsetHeight]);__wbMotion.pose('focused')");await pause(850);
  for(const animal of ['elephant','mouse']){
   const frames=await evaluate(`__frames.filter(x=>x[0]==='${animal}').map(x=>x[1])`);
   assert([19,20,21,22,4].every(f=>frames.includes(f)),'Four drawn steps into '+animal+' focus: '+frames);
@@ -38,7 +38,7 @@ runFixture({html,widths:process.env.WB_DEBUG?[390]:[360,390,412],height:740,out:
  assert(await evaluate("!document.getElementById('wb-lock').disabled&&!!document.getElementById('wb-mascots').dataset.pick"));
  await evaluate("delete document.getElementById('wb-mascots').dataset.pick;__wbMotion.pose('')");await pause(700);
  await evaluate('window.__frames=[]');await pause(11000);
- for(const animal of ['elephant','mouse'])assert(await evaluate(`__frames.some(x=>x[0]==='${animal}'&&x[1]===31)&&__frames.some(x=>x[0]==='${animal}'&&x[1]>=11&&x[1]<=14)`),animal+' has a blink and a drawn waiting gesture');
+ for(const animal of ['elephant','mouse'])assert(await evaluate(`__frames.some(x=>x[0]==='${animal}'&&x[1]===31)&&__frames.some(x=>x[0]==='${animal}'&&x[1]===${animal==='mouse'?25:17})`),animal+' has a blink and a drawn waiting gesture');
  assert(await evaluate("[...document.querySelectorAll('#wb-mascots .wb-drawn')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return m.a===1&&m.d===1})"),'Drawings have no per-frame zoom');
  assert(await evaluate("[...document.querySelectorAll('#wb-mascots .wb-drawn-rig')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(Math.hypot(m.a,m.b)-1)<.0001&&Math.abs(Math.hypot(m.c,m.d)-1)<.0001})"),'Idle sway has no scale component');
  if(width===390)await screenshot('choice-idle.png');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {WB_DRAWN_POSES,WB_DRAWN_COUNT,wbBridgeFrames,wbTransitionFrames,wbIdleFrames,createWbPoseMotion} from '../anim/wb-pose-motion.mjs';
+import {WB_DRAWN_POSES,WB_DRAWN_COUNT,wbBridgeFrames,wbTransitionFrames,choiceTimeline,createWbPoseMotion} from '../anim/wb-pose-motion.mjs';
 import {webpSize} from './verify-home-art-sizes.mjs';
 const css=fs.readFileSync('anim/which-bigger-summary.css','utf8');
 assert(!css.match(/@keyframes wbDrawnBreathe\{[^\n]*scale\(/),'Idle movement must not enlarge the animal');
@@ -17,11 +17,40 @@ for(const pose of WB_DRAWN_POSES.slice(1)){
  for(const other of WB_DRAWN_POSES.slice(1).filter(x=>x!==pose)){
   assert.deepEqual(wbTransitionFrames(p,other),[d,c,b,a,0,...wbBridgeFrames(other),WB_DRAWN_POSES.indexOf(other)],'Upright body reverses smoothly through neutral');
  }
- assert.deepEqual(wbIdleFrames(pose,1),[d,p],'Held pose has a quiet anticipation/settle');
 }
-assert.deepEqual(wbIdleFrames('',0),[31,0],'Neutral blinks');
-assert.deepEqual(wbIdleFrames('',1),[...wbBridgeFrames('relaxed'),2,...wbBridgeFrames('relaxed').reverse(),0],'Waiting includes a drawn gentle head/hand gesture');
-assert.deepEqual(wbIdleFrames('',1,false),[31,0],'After choice, keep chosen stance');
+// Exercise full gestures, independent eye timing and interruptions in the actual timeline.
+for(const animal of ['mouse','elephant']){
+ let drawing;
+ const motion=choiceTimeline(animal,state=>drawing=state);
+ for(const pose of WB_DRAWN_POSES){
+  motion.hold('');
+  motion.setPose(pose,0,false);
+  const seen=new Set();
+  let blink=false,ear=false,tap=false;
+  for(let t=0;t<20000;t+=16){
+   motion.update(t);
+   assert(drawing.frame>=0&&drawing.frame<32);
+   seen.add(drawing.frame);
+   blink ||= drawing.blink;
+   ear ||= !!drawing.ear;
+   tap ||= !!drawing.tap;
+  }
+  assert(seen.size>5&&ear&&blink,animal+' full idle '+pose);
+  if(!pose&&animal==='mouse')assert(tap);
+ }
+ if(animal==='mouse'){
+  motion.hold('');
+  motion.setPose('',0,false);
+  motion.update(2100);
+  assert(drawing.think&&drawing.frame===5);
+  motion.setPose('waiting',2100,true);
+  for(let t=2100;t<3100;t+=16){
+   motion.update(t);
+   if([5,25,26].includes(drawing.frame))assert(drawing.think,'Keep expression until paws lower');
+  }
+  assert.equal(motion.frame,1);
+ }
+}
 for(let frame=0;frame<WB_DRAWN_COUNT;frame++)for(const pose of WB_DRAWN_POSES){const route=wbTransitionFrames(frame,pose);assert(route.every(f=>Number.isInteger(f)&&f>=0&&f<WB_DRAWN_COUNT));if(route.length)assert.equal(route.at(-1),WB_DRAWN_POSES.indexOf(pose));}
 // Deterministic timer/visibility fixture: no stale callbacks after navigation,
 // reduced motion, interrupted choices or replacement question markup.
@@ -33,12 +62,12 @@ let notify,removed=0,on=true,reduce=false,wait=true;
 globalThis.MutationObserver=class{constructor(fn){notify=fn;}observe(){}disconnect(){removed++;}};
 const listeners=new Map(),doc={hidden:false,documentElement:{},addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};
 const el={ownerDocument:doc,parentElement:{dataset:{}},dataset:{},style:{setProperty(){}},isConnected:true};
-const motion=createWbPoseMotion({el,animal:'mouse',screen:{classList:{contains:()=>on}},reduced:()=>reduce,waiting:()=>wait,image:{decode:async()=>{}},random:()=>0,setTimer,clearTimer});
+const motion=createWbPoseMotion({el,animal:'mouse',screen:{classList:{contains:()=>on}},reduced:()=>reduce,waiting:()=>wait,image:{decode:async()=>{}},paint:()=>{},clock:()=>now,request:fn=>setTimer(fn,16),cancel:clearTimer});
 await Promise.resolve();advance(500);
-motion.pose('focused');advance(75);assert.equal(motion.frame,19);
+motion.pose('focused');advance(55);assert.equal(motion.frame,0,'Finish the ear flick before changing drawings');
+advance(85);assert.equal(motion.frame,19);
 motion.pose('');advance(400);assert.equal(motion.frame,0);
-advance(Math.min(...[...timers.values()].map(t=>t.at))-now+1);assert.equal(motion.frame,31,'Waiting blink is drawn');advance(400);
-advance(Math.min(...[...timers.values()].map(t=>t.at))-now+1);assert.equal(motion.frame,11,'Next idle has drawn movement');advance(1200);
+advance(1850);assert.equal(motion.frame,5,'Thoughtful gesture is underway');
 motion.pose('proud');advance(100);reduce=true;notify();assert.equal(motion.frame,3);assert.equal(timers.size,0,'Reduced motion cancels timers');
 advance(10000);assert.equal(motion.frame,3);
 reduce=false;notify();assert(timers.size>0);on=false;notify();assert.equal(timers.size,0,'Inactive screen stops timers');
