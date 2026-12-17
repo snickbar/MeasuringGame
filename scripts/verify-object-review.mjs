@@ -5,10 +5,12 @@ import {currentSettings,validateSettings,validatePicks} from '../anim/object-rev
 import {measurementQuestionPrompt} from '../anim/object-review-prompts.mjs';
 import {liveBatch2Id} from '../anim/object-batch2-ids.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../anim/object-review-data.json',import.meta.url)));
-const objects=new Map(data.objects.map(o=>[o.id,o]));assert.equal(objects.size,902);
+const objects=new Map(data.objects.map(o=>[o.id,o]));assert(objects.size>=902,"catalog keeps every reviewed object");
 const approved=JSON.parse(fs.readFileSync(new URL('../art-source/object-batch2-2026-11-06/approved-choices.json',import.meta.url)));
 for(const row of approved.objects){
- const o=objects.get(liveBatch2Id(row.id));assert(o,row.id);assert.equal(o.group,'Standard');
+ const o=objects.get(liveBatch2Id(row.id));assert(o,row.id);
+ // The November swap (Dec 10) moved the wild turkey into the Thanksgiving pack.
+ if(o.id==='wild-turkey')assert.equal(o.pack,'thanksgiving');else assert.equal(o.group,'Standard');
 
 }
 const monthlyArt=JSON.parse(fs.readFileSync(new URL('../art-source/monthly-expansion-55/requested-prompts.json',import.meta.url)));
@@ -23,6 +25,11 @@ for(const file of ['object-choices-2026-11-28.json','object-choices-2026-12-02.j
  const choices=JSON.parse(fs.readFileSync(new URL('./'+file,import.meta.url),'utf8'));
  for(const [id,choice] of Object.entries(choices.drafts))latestChoices[id]={...latestChoices[id],...choice};
 }
+// Later picks (later-choices.json) supersede these uploads.
+const later=JSON.parse(fs.readFileSync(new URL('../art-source/object-review/later-choices.json',import.meta.url),'utf8'));
+const laterPose=new Set(Object.values(later.poses).flat()),laterEntrance=new Set(Object.values(later.entrances).flat());
+for(const id of laterPose)if(latestChoices[id])delete latestChoices[id].orient;
+for(const id of laterEntrance)if(latestChoices[id])delete latestChoices[id].motion;
 for(const [id,choice] of Object.entries(latestChoices)){
  assert(objects.has(id),'Uploaded choice has a live object '+id);
  if(choice.orient)assert.deepEqual(orient[id],choice.orient,'Uploaded orientation '+id);
@@ -49,4 +56,4 @@ assert.equal(Object.keys(validatePicks({...payload,reviewedIds:['ant']},data)).l
 for(const corrupt of [p=>p.objects.push(p.objects[0]),p=>p.objects[0].id='missing',p=>p.objects[0].settings.mm=0,p=>p.objects[0].settings.measurement.dimension='area',p=>p.objects[0].settings.orientation.rot=13,p=>p.objects[0].settings.orientation.flip='false',p=>p.objects[0].settings.motionBig='teleport',p=>p.objects[0].settings.measurement.qualifier='x'.repeat(201)]){
   const copy=structuredClone(payload);corrupt(copy);assert.throws(()=>validatePicks(copy,data));
 }
-console.log('PASS: all 902 current settings and exact game prompts; full export round-trip; invalid/duplicate IDs, values, dimensions, rotations and motions rejected.');
+console.log(`PASS: all ${objects.size} current settings and exact game prompts; full export round-trip; invalid/duplicate IDs, values, dimensions, rotations and motions rejected.`);

@@ -19,8 +19,8 @@
     "facts": 2706,
     "sources": 1392,
     "groups": {
-      "Standard": 700,
-      "Seasonal": 180,
+      "Standard": 701,
+      "Seasonal": 179,
       "Fantasy": 22
     },
     "batches": [
@@ -22048,8 +22048,8 @@
     {
       "id": "candle",
       "name": "lit candle",
-      "group": "Seasonal",
-      "pack": "valentine",
+      "group": "Standard",
+      "pack": "",
       "facts": [
         {
           "text": "A candle flame burns wax vapor reacting with oxygen, rather than simply burning the solid wax.",
@@ -22345,8 +22345,8 @@
     {
       "id": "casserole-dish",
       "name": "casserole dish",
-      "group": "Seasonal",
-      "pack": "thanksgiving",
+      "group": "Standard",
+      "pack": "",
       "facts": [
         {
           "text": "Glass baking dishes heat up more slowly than metal pans but retain heat longer once hot.",
@@ -23480,7 +23480,7 @@
     },
     {
       "id": "clock",
-      "name": "clock",
+      "name": "wall clock",
       "group": "Seasonal",
       "pack": "newyear",
       "facts": [
@@ -24238,8 +24238,8 @@
     {
       "id": "corn-stalk",
       "name": "corn stalk",
-      "group": "Standard",
-      "pack": "",
+      "group": "Seasonal",
+      "pack": "thanksgiving",
       "facts": [
         {
           "text": "A corn stalk grows brace roots above the soil that reach downward to help support the plant.",
@@ -31584,8 +31584,8 @@
     {
       "id": "long-stem-rose",
       "name": "long-stem rose",
-      "group": "Standard",
-      "pack": "",
+      "group": "Seasonal",
+      "pack": "valentine",
       "facts": [
         {
           "text": "A cut rose's stem can draw in air, so recutting it underwater helps it take up water instead.",
@@ -33014,9 +33014,9 @@
     },
     {
       "id": "napkin",
-      "name": "napkin",
-      "group": "Seasonal",
-      "pack": "thanksgiving",
+      "name": "dinner napkin",
+      "group": "Standard",
+      "pack": "",
       "facts": [
         {
           "text": "European banquet hosts once used elaborate folded napkins as displays of status and artistry.",
@@ -38338,8 +38338,8 @@
     {
       "id": "snow-globe",
       "name": "snow globe",
-      "group": "Seasonal",
-      "pack": "christmas",
+      "group": "Standard",
+      "pack": "",
       "facts": [
         {
           "text": "Erwin Perzy's snow-globe idea grew from experiments to make an electric light shine more brightly.",
@@ -42685,8 +42685,8 @@
     {
       "id": "wild-turkey",
       "name": "wild turkey",
-      "group": "Standard",
-      "pack": "",
+      "group": "Seasonal",
+      "pack": "thanksgiving",
       "facts": [
         {
           "text": "Wild turkeys fly up into trees at dusk to roost above the ground.",
