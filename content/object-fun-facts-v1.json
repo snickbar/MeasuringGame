@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "researchDate": "2026-12-05",
+  "researchDate": "2026-12-17",
   "title": "Size Em Up! Object fun facts",
   "status": {
     "firstDraft": "complete",
@@ -15,12 +15,12 @@
     "metadata": "Current catalog groups and packs; batch inventories are research snapshots."
   },
   "counts": {
-    "objects": 902,
-    "facts": 2706,
-    "sources": 1392,
+    "objects": 941,
+    "facts": 2823,
+    "sources": 1494,
     "groups": {
-      "Standard": 701,
-      "Seasonal": 179,
+      "Standard": 739,
+      "Seasonal": 180,
       "Fantasy": 22
     },
     "batches": [
@@ -59,6 +59,12 @@
         "objects": 151,
         "facts": 453,
         "sources": 232
+      },
+      {
+        "batch": 7,
+        "objects": 39,
+        "facts": 117,
+        "sources": 102
       }
     ]
   },
@@ -93,7 +99,8 @@
       "Batch 1 reports its source word budgets checked. Batch 2 reports at most 61 fact-text words per URL, including a 100-word chocolate-drop source allowance.",
       "Batch 3 reports exactly 25 paraphrased words across the MLB home-plate source’s three facts; page reuse includes PDF fragments and query variants.",
       "Batch 4 reports its largest combined canonical-page allocation below 100 words. Batch 5 reports its highest exact-URL fact-text total below 60 words and its single short Washington Post scrunchie paraphrase within a 25-word allowance. Batch 6 reports repeated URL use within each source’s stated allowance.",
-      "Cleanup validation on 2026-12-05 found 1386 used canonical pages; maximum 111 words. Original batch Markdown notes and the four cleanup notes retain detailed access and stricter-budget qualifications."
+      "Cleanup validation on 2026-12-05 found 1386 used canonical pages; maximum 111 words. Original batch Markdown notes and the four cleanup notes retain detailed access and stricter-budget qualifications.",
+      "Batch 7 (2026-12-17) adds 39 newer catalog objects; every fact is a short paraphrase in plain words, no quotes, and every canonical page stays within the 200-word collection budget."
     ],
     "provenance": [
       {
@@ -125,6 +132,11 @@
         "batch": 6,
         "data": "research_notes/Object fun facts/batch-6.json",
         "notes": "research_notes/Object fun facts/batch-6.md"
+      },
+      {
+        "batch": 7,
+        "data": "content/object-fun-facts-v1.json",
+        "notes": "Batch 7 was researched on 2026-12-17 with web search; one cited page per fact, brand names left out of fact text."
       }
     ],
     "brandCleanup": {
@@ -18936,6 +18948,1434 @@
       "batches": [
         2
       ]
+    },
+    {
+      "url": "https://kids.nationalgeographic.com/animals/invertebrates/black-widow/",
+      "title": "Black widow | National Geographic Kids",
+      "checked": "2026-12-17",
+      "titles": [
+        "Black widow | National Geographic Kids"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.aces.edu/blog/topics/home/the-black-widow/",
+      "title": "The Black Widow | Alabama Cooperative Extension System",
+      "checked": "2026-12-17",
+      "titles": [
+        "The Black Widow | Alabama Cooperative Extension System"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://animaldiversity.org/site/accounts/information/Latrodectus_mactans.html",
+      "title": "Latrodectus mactans | Animal Diversity Web",
+      "checked": "2026-12-17",
+      "titles": [
+        "Latrodectus mactans | Animal Diversity Web"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://blogs.sandiegozoo.org/zoonooz/crawly-not-creepy/",
+      "title": "Crawly, not creepy | San Diego Zoo Wildlife Alliance",
+      "checked": "2026-12-17",
+      "titles": [
+        "Crawly, not creepy | San Diego Zoo Wildlife Alliance"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.nationalgeographic.com/animals/invertebrates/group/tarantulas/",
+      "title": "Tarantulas | National Geographic",
+      "checked": "2026-12-17",
+      "titles": [
+        "Tarantulas | National Geographic"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/tarantulas",
+      "title": "Tarantulas | National Geographic",
+      "checked": "2026-12-17",
+      "titles": [
+        "Tarantulas | National Geographic"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://earthsky.org/earth/scorpions-lifeform-of-the-week/",
+      "title": "Scorpions: Lifeform of the week | EarthSky",
+      "checked": "2026-12-17",
+      "titles": [
+        "Scorpions: Lifeform of the week | EarthSky"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://desertmuseum.org/books/nhsd_scorpions_new.php",
+      "title": "Scorpions | Arizona-Sonora Desert Museum",
+      "checked": "2026-12-17",
+      "titles": [
+        "Scorpions | Arizona-Sonora Desert Museum"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://animals.howstuffworks.com/arachnids/why-scorpions-glow-under-black-light.htm",
+      "title": "Why do scorpions glow under black light? | HowStuffWorks",
+      "checked": "2026-12-17",
+      "titles": [
+        "Why do scorpions glow under black light? | HowStuffWorks"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://ptes.org/campaigns/stag-beetles/",
+      "title": "Stag beetle facts | People's Trust for Endangered Species",
+      "checked": "2026-12-17",
+      "titles": [
+        "Stag beetle facts | People's Trust for Endangered Species"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.nhm.ac.uk/discover/stag-beetles.html",
+      "title": "Stag beetles | Natural History Museum",
+      "checked": "2026-12-17",
+      "titles": [
+        "Stag beetles | Natural History Museum"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.buglife.org.uk/bugs/bug-directory/european-stag-beetle/",
+      "title": "European Stag Beetle | Buglife",
+      "checked": "2026-12-17",
+      "titles": [
+        "European Stag Beetle | Buglife"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.discoverwildlife.com/wildlife/insects-invertebrates/grasshoppers-vs-crickets",
+      "title": "Grasshoppers vs crickets | Discover Wildlife",
+      "checked": "2026-12-17",
+      "titles": [
+        "Grasshoppers vs crickets | Discover Wildlife"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.reconnectwithnature.org/headlines/news/grasshoppers-five-facts-to-know",
+      "title": "Hop to it with these five grasshopper facts | Forest Preserve District of Will County",
+      "checked": "2026-12-17",
+      "titles": [
+        "Hop to it with these five grasshopper facts | Forest Preserve District of Will County"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://a-z-animals.com/blog/10-incredible-grasshopper-facts/",
+      "title": "10 Incredible Grasshopper Facts | A-Z Animals",
+      "checked": "2026-12-17",
+      "titles": [
+        "10 Incredible Grasshopper Facts | A-Z Animals"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.nationalgeographic.com/animals/invertebrates/facts/monarch-butterfly",
+      "title": "Monarch butterfly | National Geographic",
+      "checked": "2026-12-17",
+      "titles": [
+        "Monarch butterfly | National Geographic"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.amnh.org/content/download/439452/6443903/file/monarch-migration.pdf",
+      "title": "Monarch Migration | American Museum of Natural History",
+      "checked": "2026-12-17",
+      "titles": [
+        "Monarch Migration | American Museum of Natural History"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.ndsu.edu/agriculture/extension/publications/monarch-butterfly-part-1-migration-and-life-cycle",
+      "title": "The Monarch Butterfly Part 1: Migration and Life Cycle | NDSU Extension",
+      "checked": "2026-12-17",
+      "titles": [
+        "The Monarch Butterfly Part 1: Migration and Life Cycle | NDSU Extension"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://kids.nationalgeographic.com/animals/reptiles/chameleon/",
+      "title": "Chameleon | National Geographic Kids",
+      "checked": "2026-12-17",
+      "titles": [
+        "Chameleon | National Geographic Kids"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.mentalfloss.com/animals/reptiles/10-colorful-facts-about-chameleons",
+      "title": "10 Colorful Facts About Chameleons | Mental Floss",
+      "checked": "2026-12-17",
+      "titles": [
+        "10 Colorful Facts About Chameleons | Mental Floss"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://animals.sandiegozoo.org/node/211",
+      "title": "Veiled chameleon | San Diego Zoo Animals & Plants",
+      "checked": "2026-12-17",
+      "titles": [
+        "Veiled chameleon | San Diego Zoo Animals & Plants"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.pbs.org/wnet/nature/blog/groundhogs-101",
+      "title": "Groundhogs 101 | Nature | PBS",
+      "checked": "2026-12-17",
+      "titles": [
+        "Groundhogs 101 | Nature | PBS"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.dcnr.pa.gov/goodnatured/Pages/Article.aspx?post=192",
+      "title": "Groundhogs: Just the Facts | Pennsylvania DCNR",
+      "checked": "2026-12-17",
+      "titles": [
+        "Groundhogs: Just the Facts | Pennsylvania DCNR"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.nationalgeographic.com/animals/article/groundhogs-day-animals-wildlife",
+      "title": "10 facts you didn't know about groundhogs | National Geographic",
+      "checked": "2026-12-17",
+      "titles": [
+        "10 facts you didn't know about groundhogs | National Geographic"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/German_Shepherd",
+      "title": "German Shepherd | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "German Shepherd | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.akc.org/expert-advice/dog-breeds/german-shepherd-dog-facts/",
+      "title": "German Shepherd Dog Facts | American Kennel Club",
+      "checked": "2026-12-17",
+      "titles": [
+        "German Shepherd Dog Facts | American Kennel Club"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-shepherd/",
+      "title": "Fun Facts About German Shepherd Dogs | American Kennel Club",
+      "checked": "2026-12-17",
+      "titles": [
+        "Fun Facts About German Shepherd Dogs | American Kennel Club"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://eb.com/animal/Siberian-husky",
+      "title": "Siberian Husky | Britannica",
+      "checked": "2026-12-17",
+      "titles": [
+        "Siberian Husky | Britannica"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/",
+      "title": "Fun Facts About Siberian Huskies | American Kennel Club",
+      "checked": "2026-12-17",
+      "titles": [
+        "Fun Facts About Siberian Huskies | American Kennel Club"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.msdvetmanual.com/multimedia/table/calico-and-black-and-orange-tortoiseshell-cats",
+      "title": "Calico and Black and Orange Tortoiseshell Cats | MSD Veterinary Manual",
+      "checked": "2026-12-17",
+      "titles": [
+        "Calico and Black and Orange Tortoiseshell Cats | MSD Veterinary Manual"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.chewy.com/education/cat/general/fun-facts-about-calico-cats",
+      "title": "10 Fun Facts About Calico Cats | Chewy",
+      "checked": "2026-12-17",
+      "titles": [
+        "10 Fun Facts About Calico Cats | Chewy"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Munchkin_cat",
+      "title": "Munchkin cat | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Munchkin cat | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.akc.org/breeds/yorkshire-terrier/",
+      "title": "Yorkshire Terrier | American Kennel Club",
+      "checked": "2026-12-17",
+      "titles": [
+        "Yorkshire Terrier | American Kennel Club"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.akc.org/expert-advice/lifestyle/7-things-about-yorkshire-terriers/",
+      "title": "7 Things About Yorkshire Terriers | American Kennel Club",
+      "checked": "2026-12-17",
+      "titles": [
+        "7 Things About Yorkshire Terriers | American Kennel Club"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.mentalfloss.com/animals/dogs/10-tiny-facts-about-yorkshire-terriers",
+      "title": "10 Facts About Yorkshire Terriers | Mental Floss",
+      "checked": "2026-12-17",
+      "titles": [
+        "10 Facts About Yorkshire Terriers | Mental Floss"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://humanorigins.si.edu/education/fun-facts/our-big-hungry-brain",
+      "title": "Our big hungry brain | Smithsonian Human Origins",
+      "checked": "2026-12-17",
+      "titles": [
+        "Our big hungry brain | Smithsonian Human Origins"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.science.org.au/curious/node/278",
+      "title": "The brain | Curious, Australian Academy of Science",
+      "checked": "2026-12-17",
+      "titles": [
+        "The brain | Curious, Australian Academy of Science"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.pbs.org/video/braincraft-brain-in-numbers",
+      "title": "The Brain in Numbers | BrainCraft | PBS",
+      "checked": "2026-12-17",
+      "titles": [
+        "The Brain in Numbers | BrainCraft | PBS"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://health.clevelandclinic.org/24-amazing-facts-about-your-heart/",
+      "title": "Amazing Facts About Your Heart | Cleveland Clinic",
+      "checked": "2026-12-17",
+      "titles": [
+        "Amazing Facts About Your Heart | Cleveland Clinic"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.livescience.com/34655-human-heart.html",
+      "title": "Human heart: Anatomy, function & facts | Live Science",
+      "checked": "2026-12-17",
+      "titles": [
+        "Human heart: Anatomy, function & facts | Live Science"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://health.clevelandclinic.org/21-amazing-things-heart-video",
+      "title": "Amazing Things About Your Heart | Cleveland Clinic",
+      "checked": "2026-12-17",
+      "titles": [
+        "Amazing Things About Your Heart | Cleveland Clinic"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/United_States_one-dollar_bill",
+      "title": "United States one-dollar bill | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "United States one-dollar bill | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://webarchive.library.unt.edu/web/20090114222615/http:/www.bep.treas.gov/document.cfm/18/106",
+      "title": "Fun Facts | Bureau of Engraving and Printing (archived)",
+      "checked": "2026-12-17",
+      "titles": [
+        "Fun Facts | Bureau of Engraving and Printing (archived)"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Drawing_pin",
+      "title": "Drawing pin | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Drawing pin | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://kidsdiscover.com/?p=41735",
+      "title": "Tacks Talk | Kids Discover",
+      "checked": "2026-12-17",
+      "titles": [
+        "Tacks Talk | Kids Discover"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://edu.rsc.org/download?ac=11207",
+      "title": "Matches | Royal Society of Chemistry",
+      "checked": "2026-12-17",
+      "titles": [
+        "Matches | Royal Society of Chemistry"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://snusochtandsticksmuseum.se/en/explore/match-history/the-safety-match",
+      "title": "The Safety Match | Swedish Snus and Match Museum",
+      "checked": "2026-12-17",
+      "titles": [
+        "The Safety Match | Swedish Snus and Match Museum"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://superscout.co/innovation/safety-match",
+      "title": "Safety match | Superscout",
+      "checked": "2026-12-17",
+      "titles": [
+        "Safety match | Superscout"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.computerhistory.org/storageengine/portable-personal-storage-devices",
+      "title": "2000: Portable Personal Storage Devices | Computer History Museum",
+      "checked": "2026-12-17",
+      "titles": [
+        "2000: Portable Personal Storage Devices | Computer History Museum"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.storagenewsletter.com/2018/10/19/history-2000-usb-flash-drive/",
+      "title": "History (2000): USB Flash Drive | StorageNewsletter",
+      "checked": "2026-12-17",
+      "titles": [
+        "History (2000): USB Flash Drive | StorageNewsletter"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/USB_flash_drive",
+      "title": "USB flash drive | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "USB flash drive | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://gsa.gov/real-estate/historic-preservation/historic-preservation-policy-tools/preservation-tools-resources/technical-procedures/concrete-block-characteristics-uses-and-problems",
+      "title": "Concrete Block: Characteristics, Uses and Problems | U.S. GSA",
+      "checked": "2026-12-17",
+      "titles": [
+        "Concrete Block: Characteristics, Uses and Problems | U.S. GSA"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Concrete_block",
+      "title": "Concrete block | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Concrete block | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://encyclopedia.com/doc/1G2-2896700030.html",
+      "title": "Concrete Block | Encyclopedia.com",
+      "checked": "2026-12-17",
+      "titles": [
+        "Concrete Block | Encyclopedia.com"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://dlgsc.wa.gov.au/sport-and-recreation/sports-dimensions-guide/tenpin-bowling",
+      "title": "Tenpin bowling | Sports Dimensions Guide, Government of Western Australia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Tenpin bowling | Sports Dimensions Guide, Government of Western Australia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Tenpin_bowling",
+      "title": "Tenpin bowling | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Tenpin bowling | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Sport_bowling",
+      "title": "Sport bowling | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Sport bowling | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Boardwalk_Hall_Auditorium_Organ",
+      "title": "Boardwalk Hall Auditorium Organ | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Boardwalk Hall Auditorium Organ | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.atlanticcityexperience.org/the-boardwalk-hall-organs.html",
+      "title": "Big Pipes, Big Sound: The Boardwalk Hall Organs | Atlantic City Experience",
+      "checked": "2026-12-17",
+      "titles": [
+        "Big Pipes, Big Sound: The Boardwalk Hall Organs | Atlantic City Experience"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.npr.org/transcripts/5448985",
+      "title": "The pipe organ | NPR",
+      "checked": "2026-12-17",
+      "titles": [
+        "The pipe organ | NPR"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co45584/deer-antler-pick-used-in-flint-mining-from-grimes-graves-pick-hand-tool",
+      "title": "Deer-antler pick, used in flint mining from Grimes Graves | Science Museum Group",
+      "checked": "2026-12-17",
+      "titles": [
+        "Deer-antler pick, used in flint mining from Grimes Graves | Science Museum Group"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://collections.museumsvictoria.com.au/items/196172",
+      "title": "Antler pick from Grime's Graves | Museums Victoria Collections",
+      "checked": "2026-12-17",
+      "titles": [
+        "Antler pick from Grime's Graves | Museums Victoria Collections"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Pickaxe",
+      "title": "Pickaxe | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Pickaxe | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Keg",
+      "title": "Keg | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Keg | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.beerandbrewing.com/dictionary/6cfzgsdkVp",
+      "title": "Keg | Craft Beer & Brewing",
+      "checked": "2026-12-17",
+      "titles": [
+        "Keg | Craft Beer & Brewing"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.thisoldhouse.com/painting/21016333/how-much-paint-do-i-need",
+      "title": "How Much Paint Do I Need? | This Old House",
+      "checked": "2026-12-17",
+      "titles": [
+        "How Much Paint Do I Need? | This Old House"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.bobvila.com/articles/downton-abbey-paint-colors",
+      "title": "Historic Paint Colors | Bob Vila",
+      "checked": "2026-12-17",
+      "titles": [
+        "Historic Paint Colors | Bob Vila"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://countrylife.co.uk/articles/the-history-of-paint-and-the-birth-of-diy-21348",
+      "title": "The history of paint and the birth of DIY | Country Life",
+      "checked": "2026-12-17",
+      "titles": [
+        "The history of paint and the birth of DIY | Country Life"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Bumper_sticker",
+      "title": "Bumper sticker | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Bumper sticker | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://exhibitions.lib.udel.edu/trail-to-the-voting-booth/on-the-trail/bumper-stickers/",
+      "title": "Bumper Stickers | Trail to the Voting Booth, University of Delaware Library",
+      "checked": "2026-12-17",
+      "titles": [
+        "Bumper Stickers | Trail to the Voting Booth, University of Delaware Library"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www2.ljworld.com/news/2011/feb/20/ku-libraries-conservator-finds-kansas-company-play/",
+      "title": "KU Libraries conservator finds Kansas company played role in development of bumper stickers | Lawrence Journal-World",
+      "checked": "2026-12-17",
+      "titles": [
+        "KU Libraries conservator finds Kansas company played role in development of bumper stickers | Lawrence Journal-World"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Fuzzy_dice",
+      "title": "Fuzzy dice | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Fuzzy dice | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://jalopnik.com/2204110/why-fuzzy-dice-hanging-have-nearly-disappeared/",
+      "title": "Why Those Fuzzy Dice Hanging From The Rearview Mirror Have Nearly Disappeared | Jalopnik",
+      "checked": "2026-12-17",
+      "titles": [
+        "Why Those Fuzzy Dice Hanging From The Rearview Mirror Have Nearly Disappeared | Jalopnik"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.history.com/articles/car-tailfins-automobiles",
+      "title": "Car tailfins | HISTORY",
+      "checked": "2026-12-17",
+      "titles": [
+        "Car tailfins | HISTORY"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Car_tailfin",
+      "title": "Car tailfin | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Car tailfin | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://motorcities.org/kkwp",
+      "title": "1950s Automobiles | MotorCities National Heritage Area",
+      "checked": "2026-12-17",
+      "titles": [
+        "1950s Automobiles | MotorCities National Heritage Area"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Monster_truck",
+      "title": "Monster truck | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Monster truck | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://csmonitor.com/1999/0831/p22s2.html",
+      "title": "Where do they get those huge tires? | The Christian Science Monitor",
+      "checked": "2026-12-17",
+      "titles": [
+        "Where do they get those huge tires? | The Christian Science Monitor"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Hopscotch",
+      "title": "Hopscotch | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Hopscotch | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://entertainment.howstuffworks.com/backyard-fun-games/hopscotch.htm",
+      "title": "How Hopscotch Works | HowStuffWorks",
+      "checked": "2026-12-17",
+      "titles": [
+        "How Hopscotch Works | HowStuffWorks"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.webmd.com/children/what-to-know-hopscotch",
+      "title": "What to Know About Hopscotch | WebMD",
+      "checked": "2026-12-17",
+      "titles": [
+        "What to Know About Hopscotch | WebMD"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Hamster_wheel",
+      "title": "Hamster wheel | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Hamster wheel | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://news-archive.cfaes.ohio-state.edu/news-release/smart-stuff-twig-walkingstick-run-hamster-run-week-oct-5-2008",
+      "title": "Smart Stuff: Run, hamster, run | Ohio State CFAES",
+      "checked": "2026-12-17",
+      "titles": [
+        "Smart Stuff: Run, hamster, run | Ohio State CFAES"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://a-z-animals.com/blog/discover-why-hamsters-run-on-wheels-do-they-enjoy-it/",
+      "title": "Discover Why Hamsters Run on Wheels | A-Z Animals",
+      "checked": "2026-12-17",
+      "titles": [
+        "Discover Why Hamsters Run on Wheels | A-Z Animals"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Playground_slide",
+      "title": "Playground slide | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Playground slide | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Swing_(seat)",
+      "title": "Swing (seat) | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Swing (seat) | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.museumofplay.org/toys/swing",
+      "title": "Swing | National Toy Hall of Fame, The Strong",
+      "checked": "2026-12-17",
+      "titles": [
+        "Swing | National Toy Hall of Fame, The Strong"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.smithsonianmag.com/legacy_blog/whats-the-best-way-to-swing-a-playground-swing/",
+      "title": "What's the Best Way to Swing a Playground Swing? | Smithsonian Magazine",
+      "checked": "2026-12-17",
+      "titles": [
+        "What's the Best Way to Swing a Playground Swing? | Smithsonian Magazine"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/DTMF",
+      "title": "Dual-tone multi-frequency signaling | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Dual-tone multi-frequency signaling | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://archive.triblive.com/news/50-years-ago-touch-tone-phones-began-a-communication-revolution",
+      "title": "50 years ago, touch-tone phones began a communication revolution | TribLIVE",
+      "checked": "2026-12-17",
+      "titles": [
+        "50 years ago, touch-tone phones began a communication revolution | TribLIVE"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Dialling_(telephony)",
+      "title": "Dialling (telephony) | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Dialling (telephony) | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://spokesman.com/stories/2006/dec/09/night-lights",
+      "title": "Night lights | The Spokesman-Review",
+      "checked": "2026-12-17",
+      "titles": [
+        "Night lights | The Spokesman-Review"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.marketplace.org/story/2019/12/06/how-inflatable-holiday-decorations-took-over-the-front-yard",
+      "title": "How inflatable holiday decorations took over the front yard | Marketplace",
+      "checked": "2026-12-17",
+      "titles": [
+        "How inflatable holiday decorations took over the front yard | Marketplace"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.deccanherald.com/dhie/social-studies/2026/07/29/the-origin-of-door-mats",
+      "title": "The origin of door mats | Deccan Herald",
+      "checked": "2026-12-17",
+      "titles": [
+        "The origin of door mats | Deccan Herald"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://personalizeddoormats.com/blogs/news/more-than-doormats-a-complete-history-of-coir",
+      "title": "More Than Doormats: A Complete History of Coir | Personalized Doormats",
+      "checked": "2026-12-17",
+      "titles": [
+        "More Than Doormats: A Complete History of Coir | Personalized Doormats"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.lung.org/blog/houseplants-dont-clean-air",
+      "title": "Houseplants Don't Clean the Air | American Lung Association",
+      "checked": "2026-12-17",
+      "titles": [
+        "Houseplants Don't Clean the Air | American Lung Association"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://time.com/5105027/indoor-plants-air-quality/",
+      "title": "Can Indoor Plants Really Purify the Air? | TIME",
+      "checked": "2026-12-17",
+      "titles": [
+        "Can Indoor Plants Really Purify the Air? | TIME"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Scarf",
+      "title": "Scarf | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Scarf | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.livescience.com/33160-why-do-dogs-walk-in-circles-before-lying-down.html",
+      "title": "Why Do Dogs Walk in Circles Before Lying Down? | Live Science",
+      "checked": "2026-12-17",
+      "titles": [
+        "Why Do Dogs Walk in Circles Before Lying Down? | Live Science"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://www.grunge.com/773928/this-is-why-dogs-turn-in-circles-before-lying-down",
+      "title": "This Is Why Dogs Turn In Circles Before Lying Down | Grunge",
+      "checked": "2026-12-17",
+      "titles": [
+        "This Is Why Dogs Turn In Circles Before Lying Down | Grunge"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://vcahospitals.com/resources/behavior/why-do-pets-circle-before-lying-down",
+      "title": "Why do pets circle around before lying down? | VCA Animal Hospitals",
+      "checked": "2026-12-17",
+      "titles": [
+        "Why do pets circle around before lying down? | VCA Animal Hospitals"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Strandkorb",
+      "title": "Strandkorb | Wikipedia",
+      "checked": "2026-12-17",
+      "titles": [
+        "Strandkorb | Wikipedia"
+      ],
+      "checkedDates": [
+        "2026-12-17"
+      ],
+      "batches": [
+        7
+      ]
     }
   ],
   "objects": [
@@ -20533,6 +21973,33 @@
       "researchBatch": 1
     },
     {
+      "id": "beach-lounge-chair",
+      "name": "beach lounge chair",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The hooded wicker beach chair was invented in 1882 by Wilhelm Bartelmann, a basket maker in Rostock, Germany.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strandkorb"
+          ]
+        },
+        {
+          "text": "He built it for a customer with sore joints who wanted shelter from the sun and wind on the beach.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strandkorb"
+          ]
+        },
+        {
+          "text": "Since about 1910, the standard hooded beach chair has been a two-seater, and its design has barely changed.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strandkorb"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "beach-towel",
       "name": "beach towel",
       "group": "Standard",
@@ -21019,6 +22486,33 @@
       "researchBatch": 1
     },
     {
+      "id": "black-widow-spider",
+      "name": "black widow spider",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Only female black widows are shiny black with a red hourglass; males are smaller and brown or gray.",
+          "sources": [
+            "https://kids.nationalgeographic.com/animals/invertebrates/black-widow/"
+          ]
+        },
+        {
+          "text": "Black widow venom is about 15 times stronger than a prairie rattlesnake's, but the spider injects only a tiny amount.",
+          "sources": [
+            "https://www.aces.edu/blog/topics/home/the-black-widow/"
+          ]
+        },
+        {
+          "text": "A black widow has comb-like bristles on its back legs that it uses to fling silk over its prey.",
+          "sources": [
+            "https://animaldiversity.org/site/accounts/information/Latrodectus_mactans.html"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "blade-of-grass",
       "name": "blade of grass",
       "group": "Standard",
@@ -21370,6 +22864,33 @@
       "researchBatch": 1
     },
     {
+      "id": "bowling-lane",
+      "name": "bowling lane",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "A regulation bowling lane is 60 feet from the foul line to the center of the front pin.",
+          "sources": [
+            "https://dlgsc.wa.gov.au/sport-and-recreation/sports-dimensions-guide/tenpin-bowling"
+          ]
+        },
+        {
+          "text": "A bowling lane is 39 boards wide, and bowlers use those boards to aim.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tenpin_bowling"
+          ]
+        },
+        {
+          "text": "Lanes get a thin coat of oil in a set pattern that protects the surface and changes how the ball curves.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sport_bowling"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "bowling-pin",
       "name": "bowling pin",
       "group": "Standard",
@@ -21638,6 +23159,33 @@
         }
       ],
       "researchBatch": 1
+    },
+    {
+      "id": "bumper-sticker",
+      "name": "bumper sticker",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The bumper sticker is usually credited to Forest Gill, a Kansas City screen printer, in the 1940s.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bumper_sticker"
+          ]
+        },
+        {
+          "text": "Early bumper stickers combined two World War II inventions: self-sticking paper and glowing fluorescent ink.",
+          "sources": [
+            "https://exhibitions.lib.udel.edu/trail-to-the-voting-booth/on-the-trail/bumper-stickers/"
+          ]
+        },
+        {
+          "text": "Before stickers, drivers tied cardboard signs to their bumpers.",
+          "sources": [
+            "https://www2.ljworld.com/news/2011/feb/20/ku-libraries-conservator-finds-kansas-company-play/"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "bunny-ears",
@@ -21936,6 +23484,33 @@
         }
       ],
       "researchBatch": 1
+    },
+    {
+      "id": "calico-munchkin-cat",
+      "name": "calico munchkin cat",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Calico cats are almost always female, because the genes for orange and black fur sit on the X chromosome.",
+          "sources": [
+            "https://www.msdvetmanual.com/multimedia/table/calico-and-black-and-orange-tortoiseshell-cats"
+          ]
+        },
+        {
+          "text": "Calico is a coat pattern, not a breed, so many different breeds of cat can be calico.",
+          "sources": [
+            "https://www.chewy.com/education/cat/general/fun-facts-about-calico-cats"
+          ]
+        },
+        {
+          "text": "The munchkin breed began in 1983, when a Louisiana music teacher rescued a short-legged cat whose kittens had short legs too.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Munchkin_cat"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "camel",
@@ -22558,6 +24133,33 @@
         }
       ],
       "researchBatch": 1
+    },
+    {
+      "id": "chameleon",
+      "name": "chameleon",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Chameleons mostly change color to signal their mood or control their temperature, not to blend into the background.",
+          "sources": [
+            "https://kids.nationalgeographic.com/animals/reptiles/chameleon/"
+          ]
+        },
+        {
+          "text": "A chameleon's sticky tongue can stretch up to about 2.5 times its body length and snap back in under a second.",
+          "sources": [
+            "https://www.mentalfloss.com/animals/reptiles/10-colorful-facts-about-chameleons"
+          ]
+        },
+        {
+          "text": "A chameleon can move each eye on its own, then aim both at the same target when it spots prey.",
+          "sources": [
+            "https://animals.sandiegozoo.org/node/211"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "champagne-glass",
@@ -23343,6 +24945,33 @@
       "researchBatch": 2
     },
     {
+      "id": "cinder-block",
+      "name": "cinder block",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "A standard cinder block is called 8 by 8 by 16 inches, but it's really a bit smaller to leave room for mortar.",
+          "sources": [
+            "https://gsa.gov/real-estate/historic-preservation/historic-preservation-policy-tools/preservation-tools-resources/technical-procedures/concrete-block-characteristics-uses-and-problems"
+          ]
+        },
+        {
+          "text": "The hollow cores in a block make it lighter and can be filled with concrete and steel to strengthen a wall.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Concrete_block"
+          ]
+        },
+        {
+          "text": "The first hollow concrete block was designed in 1890 by Harmon S. Palmer in the United States.",
+          "sources": [
+            "https://encyclopedia.com/doc/1G2-2896700030.html"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "clapperboard",
       "name": "clapperboard",
       "group": "Standard",
@@ -23368,6 +24997,33 @@
         }
       ],
       "researchBatch": 2
+    },
+    {
+      "id": "classic-1950s-car",
+      "name": "classic 1950s car",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Car tailfins were inspired by airplanes and first showed up on American cars in 1948.",
+          "sources": [
+            "https://www.history.com/articles/car-tailfins-automobiles"
+          ]
+        },
+        {
+          "text": "By the late 1950s, tailfins were styled to look like the tails of jet fighters and space rockets.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Car_tailfin"
+          ]
+        },
+        {
+          "text": "In 1956, the U.S. approved the giant interstate highway program, the biggest public works project in American history.",
+          "sources": [
+            "https://motorcities.org/kkwp"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "classic-bug-car",
@@ -24965,6 +26621,33 @@
       "researchBatch": 2
     },
     {
+      "id": "desktop-phone",
+      "name": "desktop phone",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Push-button phones that dial with tones were first offered to the public in November 1963.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/DTMF"
+          ]
+        },
+        {
+          "text": "The first push-button phones had only 10 buttons; the star and pound keys arrived in 1968.",
+          "sources": [
+            "https://archive.triblive.com/news/50-years-ago-touch-tone-phones-began-a-communication-revolution"
+          ]
+        },
+        {
+          "text": "Each phone key plays a mix of two tones, one set by its row and one by its column.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dialling_(telephony)"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "die",
       "name": "die",
       "group": "Standard",
@@ -25154,6 +26837,33 @@
       "researchBatch": 2
     },
     {
+      "id": "dollar-bill",
+      "name": "dollar bill",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "A dollar bill isn't really paper: it's a blend of about 75 percent cotton and 25 percent linen.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/United_States_one-dollar_bill"
+          ]
+        },
+        {
+          "text": "In 1929, U.S. bills shrank to about two-thirds of their old size, the size they still are today.",
+          "sources": [
+            "https://webarchive.library.unt.edu/web/20090114222615/http:/www.bep.treas.gov/document.cfm/18/106"
+          ]
+        },
+        {
+          "text": "Tiny red and blue fibers are mixed all through the material of U.S. bills.",
+          "sources": [
+            "https://webarchive.library.unt.edu/web/20090114222615/http:/www.bep.treas.gov/document.cfm/18/106"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "dolphin",
       "name": "dolphin",
       "group": "Standard",
@@ -25314,6 +27024,33 @@
         }
       ],
       "researchBatch": 2
+    },
+    {
+      "id": "doormat",
+      "name": "doormat",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Bristly brown doormats are often made of coir, the tough fiber from the husk around a coconut shell.",
+          "sources": [
+            "https://www.deccanherald.com/dhie/social-studies/2026/07/29/the-origin-of-door-mats"
+          ]
+        },
+        {
+          "text": "People in South Asia worked coir into rope, brushes and floor coverings for centuries.",
+          "sources": [
+            "https://www.deccanherald.com/dhie/social-studies/2026/07/29/the-origin-of-door-mats"
+          ]
+        },
+        {
+          "text": "Coir holds up well outdoors because it's tough and resists water.",
+          "sources": [
+            "https://personalizeddoormats.com/blogs/news/more-than-doormats-a-complete-history-of-coir"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "double-cheeseburger",
@@ -27504,6 +29241,33 @@
       "researchBatch": 3
     },
     {
+      "id": "fuzzy-dice",
+      "name": "pair of fuzzy dice",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "A popular story says World War II pilots set dice showing a lucky seven on their instrument panels before missions.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fuzzy_dice"
+          ]
+        },
+        {
+          "text": "The original fuzzy dice of the 1950s were white and about 3 inches across.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fuzzy_dice"
+          ]
+        },
+        {
+          "text": "Early hanging car dice were plastic and could melt in the sun, so soft stuffed ones took over.",
+          "sources": [
+            "https://jalopnik.com/2204110/why-fuzzy-dice-hanging-have-nearly-disappeared/"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "gallon-of-milk",
       "name": "gallon of milk",
       "group": "Standard",
@@ -27718,6 +29482,33 @@
         }
       ],
       "researchBatch": 3
+    },
+    {
+      "id": "german-shepherd",
+      "name": "German shepherd",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The German shepherd breed was started in 1899 by Max von Stephanitz, a German cavalry officer.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/German_Shepherd"
+          ]
+        },
+        {
+          "text": "German shepherds were first bred to herd sheep before becoming famous police, rescue and service dogs.",
+          "sources": [
+            "https://www.akc.org/expert-advice/dog-breeds/german-shepherd-dog-facts/"
+          ]
+        },
+        {
+          "text": "The very first registered German shepherd was a dog named Horand, the foundation of the whole breed.",
+          "sources": [
+            "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-shepherd/"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "ghost",
@@ -28476,6 +30267,33 @@
       "researchBatch": 3
     },
     {
+      "id": "grasshopper",
+      "name": "grasshopper",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Grasshoppers hear with ears on the sides of their abdomen, not on their heads.",
+          "sources": [
+            "https://www.discoverwildlife.com/wildlife/insects-invertebrates/grasshoppers-vs-crickets"
+          ]
+        },
+        {
+          "text": "A grasshopper can jump 10 to 20 times its own body length using its catapult-like back legs.",
+          "sources": [
+            "https://www.reconnectwithnature.org/headlines/news/grasshoppers-five-facts-to-know"
+          ]
+        },
+        {
+          "text": "Locusts are grasshoppers that change their behavior and gather in giant migrating swarms.",
+          "sources": [
+            "https://a-z-animals.com/blog/10-incredible-grasshopper-facts/"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "gravy-boat",
       "name": "gravy boat",
       "group": "Seasonal",
@@ -28746,6 +30564,33 @@
       "researchBatch": 3
     },
     {
+      "id": "groundhog",
+      "name": "groundhog",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "A groundhog is a true hibernator: its heart slows from about 80 beats a minute to as few as 5.",
+          "sources": [
+            "https://www.pbs.org/wnet/nature/blog/groundhogs-101"
+          ]
+        },
+        {
+          "text": "Groundhogs are also called whistle pigs because they let out a shrill whistle when alarmed.",
+          "sources": [
+            "https://www.dcnr.pa.gov/goodnatured/Pages/Article.aspx?post=192"
+          ]
+        },
+        {
+          "text": "Groundhogs are a kind of marmot, which makes them close relatives of squirrels.",
+          "sources": [
+            "https://www.nationalgeographic.com/animals/article/groundhogs-day-animals-wildlife"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "guinea-pig",
       "name": "guinea pig",
       "group": "Standard",
@@ -28988,6 +30833,33 @@
         }
       ],
       "researchBatch": 3
+    },
+    {
+      "id": "hamster-wheel",
+      "name": "hamster wheel",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Hamsters love wheel running, and one can cover about 9 kilometers, or 5.6 miles, in a single night.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamster_wheel"
+          ]
+        },
+        {
+          "text": "A German study found a young hamster jogged about 8 miles a night at roughly 1.8 miles per hour.",
+          "sources": [
+            "https://news-archive.cfaes.ohio-state.edu/news-release/smart-stuff-twig-walkingstick-run-hamster-run-week-oct-5-2008"
+          ]
+        },
+        {
+          "text": "Wild hamsters travel long distances every night looking for food, which helps explain why pet hamsters love to run.",
+          "sources": [
+            "https://a-z-animals.com/blog/discover-why-hamsters-run-on-wheels-do-they-enjoy-it/"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "hand-saw",
@@ -29611,6 +31483,33 @@
       "researchBatch": 3
     },
     {
+      "id": "hopscotch-grid",
+      "name": "hopscotch grid",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The small stone or object you toss onto a hopscotch court is called a lagger.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hopscotch"
+          ]
+        },
+        {
+          "text": "A popular story says Roman soldiers trained on hopscotch-like courses up to 100 feet long, though no one is sure.",
+          "sources": [
+            "https://entertainment.howstuffworks.com/backyard-fun-games/hopscotch.htm"
+          ]
+        },
+        {
+          "text": "Hopscotch is played around the world under many names, like pon in Cuba and campana in Italy.",
+          "sources": [
+            "https://www.webmd.com/children/what-to-know-hopscotch"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "horned-bull",
       "name": "bull",
       "group": "Standard",
@@ -29908,6 +31807,33 @@
       "researchBatch": 3
     },
     {
+      "id": "human-brain",
+      "name": "human brain",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The brain is only about 2 percent of your body weight but uses about 20 percent of its energy.",
+          "sources": [
+            "https://humanorigins.si.edu/education/fun-facts/our-big-hungry-brain"
+          ]
+        },
+        {
+          "text": "An adult human brain holds roughly 86 billion nerve cells called neurons.",
+          "sources": [
+            "https://www.science.org.au/curious/node/278"
+          ]
+        },
+        {
+          "text": "About 60 percent of the brain's dry weight is fat, making it the fattiest organ in the body.",
+          "sources": [
+            "https://www.pbs.org/video/braincraft-brain-in-numbers"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "human-eyelash",
       "name": "human eyelash",
       "group": "Standard",
@@ -29933,6 +31859,60 @@
         }
       ],
       "researchBatch": 3
+    },
+    {
+      "id": "human-heart",
+      "name": "human heart",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Your heart beats about 100,000 times a day, and more than 2.6 billion times over an average lifetime.",
+          "sources": [
+            "https://health.clevelandclinic.org/24-amazing-facts-about-your-heart/"
+          ]
+        },
+        {
+          "text": "Every minute, an adult heart pumps about 1.5 gallons of blood around the body.",
+          "sources": [
+            "https://www.livescience.com/34655-human-heart.html"
+          ]
+        },
+        {
+          "text": "The lub-dub sound of a heartbeat comes from the flaps of the heart's valves opening and closing.",
+          "sources": [
+            "https://health.clevelandclinic.org/21-amazing-things-heart-video"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
+      "id": "husky-puppy",
+      "name": "husky puppy",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Siberian huskies were first raised in Siberia by the Chukchi people as sled dogs and companions.",
+          "sources": [
+            "https://eb.com/animal/Siberian-husky"
+          ]
+        },
+        {
+          "text": "In 1925, relay teams of sled dogs, many of them huskies, carried life-saving medicine about 674 miles to Nome, Alaska.",
+          "sources": [
+            "https://eb.com/animal/Siberian-husky"
+          ]
+        },
+        {
+          "text": "A husky can have brown eyes, blue eyes, one of each, or eyes with both colors mixed.",
+          "sources": [
+            "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "ice-cream-cone",
@@ -30203,6 +32183,33 @@
         }
       ],
       "researchBatch": 3
+    },
+    {
+      "id": "inflatable-lawn-snowman",
+      "name": "inflatable lawn snowman",
+      "group": "Seasonal",
+      "pack": "christmas",
+      "facts": [
+        {
+          "text": "Yard inflatables stay puffed up only while a small fan keeps blowing air in; switch it off and they collapse.",
+          "sources": [
+            "https://spokesman.com/stories/2006/dec/09/night-lights"
+          ]
+        },
+        {
+          "text": "Holiday yard inflatables were inspired by the giant air-filled figures outside car dealerships.",
+          "sources": [
+            "https://www.marketplace.org/story/2019/12/06/how-inflatable-holiday-decorations-took-over-the-front-yard"
+          ]
+        },
+        {
+          "text": "Early test versions were blown up with hair dryers, which overheated, so makers designed a fan that could run for months.",
+          "sources": [
+            "https://www.marketplace.org/story/2019/12/06/how-inflatable-holiday-decorations-took-over-the-front-yard"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "inflatable-tube-man",
@@ -30554,6 +32561,33 @@
         }
       ],
       "researchBatch": 3
+    },
+    {
+      "id": "keg",
+      "name": "keg",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The most common full-size keg in the U.S. is called a half barrel and holds 15.5 gallons.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keg"
+          ]
+        },
+        {
+          "text": "Long ago, wooden kegs made by barrel makers called coopers carried nails and gunpowder as well as drinks.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keg"
+          ]
+        },
+        {
+          "text": "Metal kegs replaced wooden ones because they were easier to clean and kept drinks from spoiling.",
+          "sources": [
+            "https://www.beerandbrewing.com/dictionary/6cfzgsdkVp"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "ketchup-bottle",
@@ -32122,6 +34156,33 @@
       "researchBatch": 4
     },
     {
+      "id": "matchbox",
+      "name": "matchbox",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Safety matches only light on the box's striking strip, because the red phosphorus is on the box, not the match.",
+          "sources": [
+            "https://edu.rsc.org/download?ac=11207"
+          ]
+        },
+        {
+          "text": "The safety match was patented in Sweden in 1844 by the chemist Gustaf Erik Pasch.",
+          "sources": [
+            "https://snusochtandsticksmuseum.se/en/explore/match-history/the-safety-match"
+          ]
+        },
+        {
+          "text": "Sweden's Lundström brothers introduced the matchbox with a sliding inner drawer and striking strips on its sides.",
+          "sources": [
+            "https://superscout.co/innovation/safety-match"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "meat-kabob",
       "name": "meat kabob",
       "group": "Standard",
@@ -32581,6 +34642,33 @@
       "researchBatch": 4
     },
     {
+      "id": "monarch-butterfly",
+      "name": "monarch butterfly",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Monarch caterpillars eat only milkweed, and its toxins make the butterflies poisonous to many predators.",
+          "sources": [
+            "https://www.nationalgeographic.com/animals/invertebrates/facts/monarch-butterfly"
+          ]
+        },
+        {
+          "text": "Monarchs migrate up to about 3,000 miles between Mexico or California and the northern United States and Canada.",
+          "sources": [
+            "https://www.amnh.org/content/download/439452/6443903/file/monarch-migration.pdf"
+          ]
+        },
+        {
+          "text": "The trip north takes several generations, so no single monarch makes the whole round trip.",
+          "sources": [
+            "https://www.ndsu.edu/agriculture/extension/publications/monarch-butterfly-part-1-migration-and-life-cycle"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "monkey",
       "name": "monkey",
       "group": "Standard",
@@ -32633,6 +34721,33 @@
         }
       ],
       "researchBatch": 4
+    },
+    {
+      "id": "monster-truck-tire",
+      "name": "monster truck tire",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "A standard monster truck tire is 66 inches tall and 43 inches wide.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monster_truck"
+          ]
+        },
+        {
+          "text": "Monster truck tires started out as giant tires made for farm equipment.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monster_truck"
+          ]
+        },
+        {
+          "text": "Crews have hand-cut up to 300 pounds of rubber off a single tire to make it lighter and faster.",
+          "sources": [
+            "https://csmonitor.com/1999/0831/p22s2.html"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "mood-ring",
@@ -33581,6 +35696,33 @@
       "researchBatch": 4
     },
     {
+      "id": "paint-bucket",
+      "name": "paint bucket",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "One gallon of wall paint usually covers about 350 to 400 square feet in a single coat.",
+          "sources": [
+            "https://www.thisoldhouse.com/painting/21016333/how-much-paint-do-i-need"
+          ]
+        },
+        {
+          "text": "Before ready-mixed paint, painters ground powdered pigments and mixed them with linseed oil by hand.",
+          "sources": [
+            "https://www.bobvila.com/articles/downton-abbey-paint-colors"
+          ]
+        },
+        {
+          "text": "Colored paint pastes were once sold in animal bladders that were poked with a tack to squeeze out the color.",
+          "sources": [
+            "https://countrylife.co.uk/articles/the-history-of-paint-and-the-birth-of-diy-21348"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "paint-palette",
       "name": "paint palette",
       "group": "Standard",
@@ -34230,6 +36372,33 @@
       "researchBatch": 4
     },
     {
+      "id": "pet-bed",
+      "name": "pet bed",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Dogs circle before lying down because their wild ancestors trampled grass to make a safe nest.",
+          "sources": [
+            "https://www.livescience.com/33160-why-do-dogs-walk-in-circles-before-lying-down.html"
+          ]
+        },
+        {
+          "text": "In one study, 55 percent of dogs spun before lying on a lumpy floor, but only 19 percent on smooth carpet.",
+          "sources": [
+            "https://www.grunge.com/773928/this-is-why-dogs-turn-in-circles-before-lying-down"
+          ]
+        },
+        {
+          "text": "Wild dogs also circled to clear rocks, sticks and even snakes or bugs out of their sleeping spot.",
+          "sources": [
+            "https://vcahospitals.com/resources/behavior/why-do-pets-circle-before-lying-down"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "pet-rock",
       "name": "pet rock",
       "group": "Standard",
@@ -34390,6 +36559,33 @@
         }
       ],
       "researchBatch": 4
+    },
+    {
+      "id": "pickaxe",
+      "name": "pickaxe",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Stone Age flint miners dug with picks made from red deer antlers.",
+          "sources": [
+            "https://collection.sciencemuseumgroup.org.uk/objects/co45584/deer-antler-pick-used-in-flint-mining-from-grimes-graves-pick-hand-tool"
+          ]
+        },
+        {
+          "text": "At an ancient flint mine in England, 100 to 150 antler picks were found in each dug-out pit.",
+          "sources": [
+            "https://collections.museumsvictoria.com.au/items/196172"
+          ]
+        },
+        {
+          "text": "A pickaxe usually has a sharp point on one side of its head and a flat, chisel-like blade on the other.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pickaxe"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "pickle-jar",
@@ -34770,6 +36966,33 @@
       "researchBatch": 4
     },
     {
+      "id": "pipe-organ",
+      "name": "pipe organ",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The largest pipe organ ever built, in Atlantic City's Boardwalk Hall, has more than 33,000 pipes.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boardwalk_Hall_Auditorium_Organ"
+          ]
+        },
+        {
+          "text": "That organ's biggest pipe is 64 feet long and weighs about 3,350 pounds.",
+          "sources": [
+            "https://www.atlanticcityexperience.org/the-boardwalk-hall-organs.html"
+          ]
+        },
+        {
+          "text": "Organ pipes can range from 32 or even 64 feet long down to about the size of a drinking straw.",
+          "sources": [
+            "https://www.npr.org/transcripts/5448985"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "pirate-treasure-chest",
       "name": "pirate treasure chest",
       "group": "Standard",
@@ -34984,6 +37207,33 @@
         }
       ],
       "researchBatch": 4
+    },
+    {
+      "id": "playground-slide",
+      "name": "playground slide",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "One of the first playground slides was built in the early 1920s at Wicksteed Park in Kettering, England.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Playground_slide"
+          ]
+        },
+        {
+          "text": "A bamboo slide opened at New York's Coney Island in 1903, so no one is sure whether park slides or playground slides came first.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Playground_slide"
+          ]
+        },
+        {
+          "text": "Australians may call a slide a slippery dip, and around Philadelphia it's often called a sliding board.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Playground_slide"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "playing-card",
@@ -35390,6 +37640,33 @@
         }
       ],
       "researchBatch": 5
+    },
+    {
+      "id": "potted-houseplant",
+      "name": "potted houseplant",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The idea that houseplants clean the air comes from a 1989 NASA study about keeping air clean in space stations.",
+          "sources": [
+            "https://www.lung.org/blog/houseplants-dont-clean-air"
+          ]
+        },
+        {
+          "text": "A later review found you'd need somewhere between 10 and 1,000 plants to match those lab results in a real room.",
+          "sources": [
+            "https://www.lung.org/blog/houseplants-dont-clean-air"
+          ]
+        },
+        {
+          "text": "In lab tests, bigger and leafier plants cleaned the air faster, because leaf area matters.",
+          "sources": [
+            "https://time.com/5105027/indoor-plants-air-quality/"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "potted-succulent",
@@ -37040,6 +39317,33 @@
       "researchBatch": 5
     },
     {
+      "id": "scarf",
+      "name": "scarf",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Egypt's Queen Nefertiti is said to have worn a tightly woven headscarf around 1350 BC.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scarf"
+          ]
+        },
+        {
+          "text": "In ancient Rome, a scarf called a sudarium, meaning sweat cloth, was used to wipe sweat off the face and neck.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scarf"
+          ]
+        },
+        {
+          "text": "Scarves worn by Croatian soldiers in the 1600s gave French the word cravate, and led to the necktie.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scarf"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "school-bell",
       "name": "school bell",
       "group": "Seasonal",
@@ -37200,6 +39504,33 @@
         }
       ],
       "researchBatch": 5
+    },
+    {
+      "id": "scorpion",
+      "name": "scorpion",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Scorpions glow blue-green under ultraviolet light because of a substance in the outer layer of their shell.",
+          "sources": [
+            "https://earthsky.org/earth/scorpions-lifeform-of-the-week/"
+          ]
+        },
+        {
+          "text": "Scorpions give birth to live babies, which climb onto their mother's back and ride there until their first molt.",
+          "sources": [
+            "https://desertmuseum.org/books/nhsd_scorpions_new.php"
+          ]
+        },
+        {
+          "text": "Even scorpion fossils hundreds of millions of years old can still glow under a black light.",
+          "sources": [
+            "https://animals.howstuffworks.com/arachnids/why-scorpions-glow-under-black-light.htm"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "screwdriver",
@@ -38957,6 +41288,33 @@
       "researchBatch": 5
     },
     {
+      "id": "stag-beetle",
+      "name": "stag beetle",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Male stag beetles have giant jaws shaped like a deer's antlers, which they use to wrestle other males.",
+          "sources": [
+            "https://ptes.org/campaigns/stag-beetles/"
+          ]
+        },
+        {
+          "text": "A stag beetle larva can grow to about 11 centimeters long, bigger than the adult beetle it becomes.",
+          "sources": [
+            "https://www.nhm.ac.uk/discover/stag-beetles.html"
+          ]
+        },
+        {
+          "text": "Stag beetles spend years underground as larvae eating rotting wood, but adults live only a few weeks to a few months.",
+          "sources": [
+            "https://www.buglife.org.uk/bugs/bug-directory/european-stag-beetle/"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "stand-up-electric-scooter",
       "name": "stand-up electric scooter",
       "group": "Standard",
@@ -39821,6 +42179,33 @@
       "researchBatch": 6
     },
     {
+      "id": "swing-set",
+      "name": "swing set",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The oldest known pictures of swings come from ancient Greek art, including a clay figure of a woman on a swing from Crete.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Swing_(seat)"
+          ]
+        },
+        {
+          "text": "The swing was added to the National Toy Hall of Fame in 2016.",
+          "sources": [
+            "https://www.museumofplay.org/toys/swing"
+          ]
+        },
+        {
+          "text": "Physicists found sitting is the best way to pump a swing at first, but standing works better once you're swinging high.",
+          "sources": [
+            "https://www.smithsonianmag.com/legacy_blog/whats-the-best-way-to-swing-a-playground-swing/"
+          ]
+        }
+      ],
+      "researchBatch": 7
+    },
+    {
       "id": "sword",
       "name": "sword",
       "group": "Standard",
@@ -40143,6 +42528,33 @@
         }
       ],
       "researchBatch": 6
+    },
+    {
+      "id": "tarantula",
+      "name": "tarantula",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Many tarantulas from the Americas defend themselves by kicking a cloud of tiny barbed, itchy hairs off their abdomen.",
+          "sources": [
+            "https://blogs.sandiegozoo.org/zoonooz/crawly-not-creepy/"
+          ]
+        },
+        {
+          "text": "When a tarantula molts, it can replace its stomach lining and even regrow a lost leg.",
+          "sources": [
+            "https://www.nationalgeographic.com/animals/invertebrates/group/tarantulas/"
+          ]
+        },
+        {
+          "text": "Tarantulas don't trap food in webs; some spin silk trip lines that warn them when something passes their burrow.",
+          "sources": [
+            "https://www.nationalgeographic.com/animals/invertebrates/facts/tarantulas"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "taxi",
@@ -40548,6 +42960,33 @@
         }
       ],
       "researchBatch": 6
+    },
+    {
+      "id": "thumbtack",
+      "name": "thumbtack",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Thumbtacks are called drawing pins in Britain, because they were first used to pin paper to drawing boards.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drawing_pin"
+          ]
+        },
+        {
+          "text": "In 1903, a German clockmaker named Johann Kirsten designed a flat-headed tack for holding drawings.",
+          "sources": [
+            "https://kidsdiscover.com/?p=41735"
+          ]
+        },
+        {
+          "text": "Around 1900, inventor Edwin Moore made the first push pin and called it a pin with a handle.",
+          "sources": [
+            "https://kidsdiscover.com/?p=41735"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "tie-dye-shirt",
@@ -41088,6 +43527,33 @@
         }
       ],
       "researchBatch": 6
+    },
+    {
+      "id": "toy-yorkie",
+      "name": "toy Yorkie",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "Yorkshire terriers were first bred in northern England to catch rats in mills and mines.",
+          "sources": [
+            "https://www.akc.org/breeds/yorkshire-terrier/"
+          ]
+        },
+        {
+          "text": "A Yorkie's coat is more like human hair than fur, so it keeps growing and tangles without daily brushing.",
+          "sources": [
+            "https://www.akc.org/expert-advice/lifestyle/7-things-about-yorkshire-terriers/"
+          ]
+        },
+        {
+          "text": "Left uncut, a Yorkshire terrier's hair can grow to about two feet long.",
+          "sources": [
+            "https://www.mentalfloss.com/animals/dogs/10-tiny-facts-about-yorkshire-terriers"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "tractor",
@@ -41763,6 +44229,33 @@
         }
       ],
       "researchBatch": 6
+    },
+    {
+      "id": "usb-drive",
+      "name": "USB drive",
+      "group": "Standard",
+      "pack": "",
+      "facts": [
+        {
+          "text": "The first USB flash drives, sold in 2000, held just 8 megabytes.",
+          "sources": [
+            "https://www.computerhistory.org/storageengine/portable-personal-storage-devices"
+          ]
+        },
+        {
+          "text": "Even that first 8 megabyte drive held more than five times as much as a floppy disk.",
+          "sources": [
+            "https://www.storagenewsletter.com/2018/10/19/history-2000-usb-flash-drive/"
+          ]
+        },
+        {
+          "text": "Several inventors and companies have claimed to be first to invent the USB flash drive.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/USB_flash_drive"
+          ]
+        }
+      ],
+      "researchBatch": 7
     },
     {
       "id": "vacuum-cleaner",
