@@ -287,6 +287,8 @@ if (location.protocol === "file:") {
   }
 
   #question-view, #answers-view, #animation-view, #reveal-view, #summary-view, #countdown-view { display: none; }
+  /* Second chance: what to tap and what it is worth, so a player who skipped the rules is not left guessing. */
+  .sc-hint { margin: 2px auto 8px; padding: 5px 12px; max-width: 30em; border-radius: 16px; background: rgba(255,255,255,.78); color: #4a3520; font: 600 13px/1.3 'Fredoka', sans-serif; text-align: center; }
   #question-view.active, #answers-view.active, #animation-view.active, #reveal-view.active, #summary-view.active { display: block; }
   #anim-stage { max-width: min(100%, 560px); margin: 4px auto 0; border-radius: 12px; }
   #countdown-view.active { display: flex; }
@@ -6192,6 +6194,7 @@ if (location.protocol === "file:") {
       </div>
 
       <div id="answers-view">
+        <p id="sc-hint" class="sc-hint">One card is the real answer: tap it for <b>+1</b>. Or double down on yours: <b>+2</b> if it's closest.</p>
         <div id="answers-row"></div>
         <button id="double-down-btn"><span class="dd-main">Double down on my answer</span></button>
       </div>
@@ -23864,6 +23867,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (untimed) scheduleBotGuesses(roomCode, q, true, roundNum);
   }
 
+  const BOTS_ONLY_GRACE_MS = 2000; // the same pause when every other player is a bot (Quick Game and solo party games)
   const LOCKED_GRACE_MS = 10000; // how long the wait screen (your answer, object stats, mascot) stays up once everyone has locked in
   function checkQuestionAdvance(roomCode) {
     if (!isHost || transitionBusy() || powerupHold()) return;
@@ -23890,7 +23894,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Grace window once everyone's answered, before the round locks and
       // moves to second chance - gives players a beat to send a reaction
       // emoji rather than snapping straight to the next phase.
-      const ge = now + LOCKED_GRACE_MS;
+      // With only bots to wait for there is nobody to send a reaction to, so the pause is just a short beat.
+      const onlyBots = activeIds.every((id) => id === currentPlayerId || players[id]?.isBot);
+      const ge = now + (onlyBots ? BOTS_ONLY_GRACE_MS : LOCKED_GRACE_MS);
       set(ref(db, `rooms/${roomCode}/graceEndsAt`), ge);
       scheduleHostDeadline(ge, () => checkQuestionAdvance(roomCode));
     } else if (!roomState.graceEndsAt) {
