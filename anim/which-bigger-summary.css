@@ -261,10 +261,10 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 .wb-reaction-steam .wb-stomp-impact,.wb-reaction-rain .wb-stomp-impact,.wb-reaction-rain .wb-angry-sign,.wb-reaction-steam .wb-angry-sign.one{display:none}
 .wb-result-mascot:is(.wb-reaction-toot,.wb-reaction-bubbles)::after{animation:none}
 /* Trumpet: he leans back, raises the trunk high and toots (the trunk shakes), notes float out of the tip. */
-/* Where the trunk's tip is while it toots (raised high) and while it blows bubbles (pointing up), in the result area. */
+.wb-trunk-tip{position:absolute;left:78%;top:8%;width:0;height:0;pointer-events:none}
 .wb-note-source,.wb-bubble-source{position:absolute;width:0;height:0;z-index:3;pointer-events:none}
-.wb-note-source{left:131px;top:16px}.wb-bubble-source{left:144px;top:23px}
-.wb-note{position:absolute;left:0;top:0;width:0;height:0;animation:wbNoteRise 4.2s calc(.55s + var(--note-delay)) ease-out infinite}
+.wb-note-source,.wb-bubble-source{left:0;top:0}
+.wb-note{position:absolute;left:var(--origin-x,131px);top:var(--origin-y,16px);width:0;height:0;animation:wbNoteRise 4.2s calc(.55s + var(--note-delay)) ease-out infinite}
 .wb-note b{position:absolute;left:calc(var(--size)/-2);top:calc(var(--size)/-2);width:var(--size);height:var(--size);opacity:0;animation:wbNoteSway 4.2s calc(.55s + var(--note-delay)) ease-in-out infinite}
 .wb-note svg{display:block;width:100%;height:100%;fill:currentColor;stroke:#fff;stroke-width:1.6;paint-order:stroke;filter:drop-shadow(0 1px 0 #00000030)}
 @keyframes wbTootBody{0%,56%,100%{transform:none}8%{transform:rotate(-4deg) translateY(1px)}14%,40%{transform:rotate(-3deg)}17%,23%,29%,35%{transform:rotate(-3.6deg) translateY(-1px)}20%,26%,32%,38%{transform:rotate(-2.4deg)}}
@@ -272,28 +272,82 @@ html[data-motion=reduce] #wb-mascots .wb-drawn-rig{animation:none;transform:none
 @keyframes wbNoteRise{0%,12%{transform:translate(0,0)}44%,100%{transform:translate(var(--dx),calc(var(--up)*-1))}}
 @keyframes wbNoteSway{0%,12%{opacity:0;transform:scale(.3) rotate(0)}15%{opacity:1;transform:scale(1.1) rotate(var(--tilt))}22%{transform:translateX(var(--sway)) rotate(calc(var(--tilt)*-.5))}30%{transform:translateX(calc(var(--sway)*-1)) rotate(var(--tilt))}37%{opacity:1;transform:translateX(var(--sway)) rotate(calc(var(--tilt)*-.5))}44%,100%{opacity:0;transform:translateX(0) scale(.8) rotate(var(--tilt))}}
 /* Bubbles: the trunk points up and gives a few soft puffs; bubbles drift up wobbling and pop. */
-.wb-bubble{position:absolute;left:0;top:0;width:0;height:0;animation:wbBubbleRise 4.6s calc(.55s + var(--bubble-delay)) cubic-bezier(.25,.6,.45,1) infinite}
+.wb-bubble{position:absolute;left:var(--origin-x,144px);top:var(--origin-y,23px);width:0;height:0;animation:wbBubbleRise 4.6s calc(.55s + var(--bubble-delay)) cubic-bezier(.25,.6,.45,1) infinite}
 .wb-bubble b{position:absolute;left:calc(var(--size)/-2);top:calc(var(--size)/-2);width:var(--size);height:var(--size);box-sizing:border-box;border-radius:50%;border:2px solid #5fb3e0;background:radial-gradient(circle at 32% 30%,#ffffff 0 15%,#ffffff00 17%),radial-gradient(circle at 50% 50%,#d6f1ff55 50%,#8fd0f2aa 100%);box-shadow:0 1px 0 #ffffffaa inset;opacity:0;animation:wbBubbleWobble 4.6s calc(.55s + var(--bubble-delay)) ease-in-out infinite}
 @keyframes wbBubbleBody{0%,58%,100%{transform:none}10%{transform:translateY(1px) rotate(-1.5deg)}16%,28%,40%{transform:translateY(-1px) rotate(-2deg)}22%,34%,46%{transform:translateY(1px) rotate(-1deg)}}
 @keyframes wbBubbleTrunk{0%,58%,100%{transform:rotate(30deg)}9%,50%{transform:rotate(2deg)}16%,28%,40%{transform:rotate(-3deg)}22%,34%,46%{transform:rotate(4deg)}}
 @keyframes wbBubbleRise{0%,10%{transform:translate(0,0)}52%,100%{transform:translate(var(--dx),calc(var(--up)*-1))}}
 @keyframes wbBubbleWobble{0%,10%{opacity:0;transform:scale(.2)}13%{opacity:1;transform:scale(.9)}20%{transform:translateX(var(--wob)) scale(1.04,.96)}28%{transform:translateX(calc(var(--wob)*-1)) scale(.96,1.04)}36%{transform:translateX(var(--wob)) scale(1.03,.97)}44%{opacity:1;transform:translateX(calc(var(--wob)*-1)) scale(1)}47%{opacity:.9;transform:scale(1.35)}49%,100%{opacity:0;transform:scale(1.6)}}
-.wb-reaction-steam .wb-mouse-body,.wb-reaction-steam .wb-foot-rig{animation:wbSteamTremble 3.2s linear infinite}
-.wb-reaction-rain .wb-mouse-body,.wb-reaction-rain .wb-foot-rig{animation:wbRainSlump 4s ease-in-out infinite}
-/* Steaming mad: puffs burst from both sides of his head, swell and fade; he trembles while it builds. */
-.wb-steam-src{position:absolute;left:52%;top:14%;width:0;height:0;z-index:3;pointer-events:none}
-.wb-steam{position:absolute;left:-10px;top:-7px;width:20px;height:14px;opacity:0;animation:wbSteamPuff 3.2s calc(.3s + var(--steam-delay)) ease-out infinite}
+.wb-mouse-acting{position:absolute;left:0;bottom:0;width:91%;aspect-ratio:256/279;z-index:2;transform-origin:60% 99%}
+.wb-mouse-acting img{left:0;top:0;width:500%;height:100%}
+.wb-reaction-steam .wb-mouse-acting{animation:wbSteamTremble 5.5s linear infinite}
+.wb-reaction-rain .wb-mouse-acting{animation:wbRainSlump 5.5s ease-in-out infinite}
+.wb-reaction-steam .wb-mouse-acting img{animation:wbSteamFace 5.5s steps(1,end) infinite}
+.wb-reaction-rain .wb-mouse-acting img{animation:wbRainFace 5.5s steps(1,end) infinite}
+@keyframes wbSteamFace{
+  0%{transform:translateX(0%)}
+  10.5455%{transform:translateX(-20%)}
+  12.7273%{transform:translateX(0%)}
+  15.9091%{transform:translateX(-40%)}
+  19.5455%{transform:translateX(-20%)}
+  21.3636%{transform:translateX(0%)}
+  39.6364%{transform:translateX(-20%)}
+  42.3636%{transform:translateX(0%)}
+  68.1818%{transform:translateX(-20%)}
+  70.9091%{transform:translateX(0%)}
+  84.1818%{transform:translateX(-40%)}
+  86.9091%{transform:translateX(0%)}
+  100%{transform:translateX(0%)}
+}
+@keyframes wbRainFace{
+  0%{transform:translateX(0%)}
+  15.9091%{transform:translateX(-60%)}
+  18.6364%{transform:translateX(0%)}
+  25.6364%{transform:translateX(-80%)}
+  30.1818%{transform:translateX(-60%)}
+  32%{transform:translateX(0%)}
+  52.9091%{transform:translateX(-60%)}
+  55.6364%{transform:translateX(0%)}
+  77.7273%{transform:translateX(-60%)}
+  80.4545%{transform:translateX(0%)}
+  100%{transform:translateX(0%)}
+}
+@keyframes wbSteamTremble{
+  0%,3.1%,22%,75.8%,94.7%,100%{transform:none}
+  4.7%,93.2%{transform:rotate(.7deg)}
+  7.8%,83.7%{transform:rotate(-1.8deg)}
+  11%,86.8%{transform:rotate(2.5deg)}
+  14.1%{transform:rotate(-2.5deg)}
+  17.3%,80.5%{transform:rotate(1.8deg)}
+  20.4%,77.4%{transform:rotate(-.7deg)}
+  89.9%{transform:rotate(-2deg)}
+}
+@keyframes wbRainSlump{
+  0%,100%{transform:none}
+  26%{transform:rotate(-1deg)}
+  29%,33.5%{transform:rotate(-.1deg)}
+  31%,35.6%{transform:rotate(-2.8deg)}
+  38%,50%{transform:rotate(-1.6deg)}
+}
+.wb-reaction-steam .wb-angry-sign.two{left:83%;top:2%;width:12%;z-index:3}
+.wb-steam-src{position:absolute;left:54%;top:18%;width:0;height:0;z-index:3;pointer-events:none}
+.wb-steam{position:absolute;left:-10px;top:-7px;width:20px;height:14px;opacity:0;animation:wbSteamPuff 5.5s calc(.3s + var(--steam-delay)) ease-out infinite}
 .wb-steam svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 0 #00000018)}
 .wb-steam.l{left:-28px}.wb-steam.r{left:10px}
-@keyframes wbSteamPuff{0%{opacity:0;transform:translate(0,0) scale(.2)}6%{opacity:1;transform:translate(calc(var(--sx)*.35),calc(var(--sy)*.35)) scale(calc(var(--s)*.8))}28%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(calc(var(--s)*1.6))}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.2)}}
-@keyframes wbSteamTremble{0%,62%,100%{transform:none}4%,12%,20%,28%,36%,44%,52%{transform:translateX(-1.2px) rotate(-1.4deg)}8%,16%,24%,32%,40%,48%,56%{transform:translateX(1.2px) rotate(1.4deg)}}
-/* Storm cloud: a small rain cloud bobs over his head and rains on him; he slumps and sighs. */
-.wb-cloud{position:absolute;left:22%;top:-19%;width:56%;z-index:3;pointer-events:none;animation:wbCloudBob 4s ease-in-out infinite}
+@keyframes wbSteamPuff{0%{opacity:0;transform:translate(0,0) scale(.2)}3.5%{opacity:1;transform:translate(calc(var(--sx)*.35),calc(var(--sy)*.35)) scale(calc(var(--s)*.8))}16.3%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(calc(var(--s)*1.6))}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.2)}}
+.wb-cloud{position:absolute;left:26%;top:-15%;width:56%;z-index:3;pointer-events:none;animation:wbCloudPass 5.5s linear infinite}
 .wb-cloud svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 0 #00000022)}
 .wb-rain{position:absolute;top:80%;width:2px;height:7px;border-radius:2px;background:#5aa8e0;opacity:0;animation:wbRainFall 1s var(--rain-delay) linear infinite}
 @keyframes wbRainFall{0%{opacity:0;transform:translateY(0)}12%{opacity:.95}80%{opacity:.9}100%{opacity:0;transform:translateY(var(--rain-len))}}
-@keyframes wbCloudBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes wbRainSlump{0%,100%{transform:translateY(1px) rotate(-1deg)}45%{transform:translateY(3px) rotate(-3deg)}70%{transform:translateY(2px) rotate(-2deg)}}
+@keyframes wbCloudPass{0%{opacity:0;transform:translateY(-6px)}6.7%,46%{opacity:1;transform:translateY(0)}57%,100%{opacity:0;transform:translateY(-5px)}}
+.wb-sigh{position:absolute;left:68%;top:40%;z-index:3;width:15px;height:12px;border-radius:50%;background:#fff9ef;box-shadow:3px -2px 0 -1px #fff9ef,-2px 1px 0 -1px #fff9ef;opacity:0;pointer-events:none}
+.wb-reaction-steam .wb-sigh{animation:wbSigh 5.5s .905s infinite}
+.wb-reaction-rain .wb-sigh{animation:wbSigh 5.5s 1.44s infinite}
+@keyframes wbSigh{0%{opacity:0;transform:translateX(5px) scale(.35)}3.64%{opacity:.72;transform:translate(16px,-4px) scale(.78)}7.27%,100%{opacity:0;transform:translate(27px,-8px) scale(1.2)}}
+html[data-motion=reduce] :is(.wb-mouse-acting,.wb-mouse-acting img,.wb-cloud,.wb-sigh){animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  html:not([data-motion=full]) :is(.wb-mouse-acting,.wb-mouse-acting img,.wb-cloud,.wb-rain,.wb-sigh,.wb-steam,.wb-note,.wb-note b,.wb-bubble,.wb-bubble b){animation:none!important}
+}
 
 /* Survival HUD: a Correct count sits between Accuracy and the coin box, so the row is a little tighter. */
 #survival-content .wb-hud.sv-top { gap: 4px; padding-left: 4px; }

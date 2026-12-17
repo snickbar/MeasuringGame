@@ -9,11 +9,11 @@ const wbFlairCalls=[];const wbRealFlair=flairBurst;flairBurst=(el,id)=>{wbFlairC
 window.__wbSummary={
  calls:()=>wbFlairCalls,rerender:()=>renderWhichBigger(),
  ready:()=>myProfile?.stats?.gamesPlayed===8,
- show:(ok,reduced=false)=>{
+ show:(ok,reduced=false,variant=ok?'spray':'stomp')=>{
   wbStop();localStorage.setItem('mg_motion',reduced?'reduce':'full');document.documentElement.dataset.motion=reduced?'reduce':'full';
   ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));wbScreenEl.classList.add('active');
   const small=OBJECT_BY_ID.get('apple'),big=OBJECT_BY_ID.get('elephant');
-  wb={...wbNewRun(),phase:'result',score:7,round:9,streak:ok?3:0,lives:ok?3:2,lossShown:true,buzzed:true,ok,picked:ok?big.id:small.id,
+  wb={...wbNewRun(),phase:'result',reactionVariant:variant,score:7,round:9,streak:ok?3:0,lives:ok?3:2,lossShown:true,buzzed:true,ok,picked:ok?big.id:small.id,
    pair:{left:small,right:big,smaller:small,bigger:big,ratio:big.mm/small.mm},side:{img:'icons/reactions/'+(ok?'thumbsup':'facepalm')+'.webp',kind:ok?'bob':'sad'},quip:ok?'You’ve got a feel for this.':'A fresh pair is up next.'};
   myProfile.cosmetics.owned.effects.hearts=true;myProfile.cosmetics.equipped.effects="hearts";myProfile.randomPool={...myProfile.randomPool,flairs:{__equipped:true,hearts:true}};renderWhichBigger();document.querySelectorAll("#ach-toast").forEach(e=>e.remove());window.scrollTo(0,0);
  },close:()=>{wbStop();wbScreenEl.classList.remove('active');document.getElementById('home-screen').classList.add('active');}
@@ -66,7 +66,34 @@ server.listen(0,'127.0.0.1',()=>{
       const pose=await call('Page.captureScreenshot',{format:'png'},sessionId);fs.writeFileSync(path.join(output,(correct?'elephant':'mouse')+'-pose-'+time+'.png'),Buffer.from(pose.data,'base64'));
      }
     }
-    await evaluate("window.__wbSummary.show(true);document.querySelector('.wb-result-mascot').classList.remove('wb-reaction-toot','wb-reaction-bubbles')");
+    for(const [variant,particle,phase] of [['toot','note',.12],['bubbles','bubble',.10]]){
+     await evaluate(`__wbSummary.show(true,false,'${variant}')`);
+     const error=await evaluate(`(()=>{
+       const mascot=document.querySelector('.wb-result-mascot'),tip=mascot.querySelector('.wb-trunk-tip');
+       const animations=mascot.getAnimations({subtree:true});animations.forEach(a=>a.pause());
+       return Math.max(...[...mascot.querySelectorAll('.wb-${particle}')].map(p=>{
+         const {delay,duration}=p.getAnimations()[0].effect.getTiming();
+         animations.forEach(a=>{a.currentTime=delay+duration*${phase}});
+         const a=p.getBoundingClientRect(),b=tip.getBoundingClientRect();return Math.hypot(a.x-b.x,a.y-b.y);
+       }));
+     })()`);
+     if(!(error<.65))throw Error('Particles drift away from trunk before launch: '+variant+' '+error);
+    }
+    for(const [variant,blink,tilt] of [['steam',630,600],['rain',950,1700]]){
+     await evaluate(`__wbSummary.show(false,false,'${variant}')`);
+     const acting=await evaluate(`(async()=>{
+       const root=document.querySelector('.wb-result-mascot'),sprite=root.querySelector('.wb-mouse-acting'),art=sprite.querySelector('img');
+       await art.decode();
+       const animations=root.getAnimations({subtree:true}),seek=t=>animations.forEach(a=>{a.pause();a.currentTime=t});
+       seek(0);const rest=getComputedStyle(art).transform;
+       seek(${blink});const blinking=getComputedStyle(art).transform!==rest;
+       seek(${tilt});const matrix=new DOMMatrix(getComputedStyle(sprite).transform);
+       seek(5300);const backToScowl=getComputedStyle(art).transform===rest;
+       return blinking&&backToScowl&&!root.querySelector('.wb-foot-rig')&&Math.abs(matrix.b)>.01&&Math.abs(Math.hypot(matrix.a,matrix.b)-1)<.00001;
+     })()`);
+     if(!acting)throw Error('Mouse face, planted foot or shake missing: '+variant);
+    }
+    await evaluate("window.__wbSummary.show(true)");
     const motion=await evaluate(`(()=>{const stage=document.querySelector('.wb-result-mascot'),eyes=document.querySelector('.wb-closed-eyes'),tail=document.querySelector('.wb-tail-rig');const at=t=>{stage.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=t;});return {eyes:getComputedStyle(eyes).opacity,tail:getComputedStyle(tail).transform,water:[...stage.querySelectorAll('.wb-water-drop')].filter(e=>+getComputedStyle(e).opacity>.1).length};};return [at(0),at(2100),at(3400)];})()`);
     if(motion[0].eyes!=='0'||motion[1].eyes!=='1'||motion[2].eyes!=='0'||motion[1].water<30||motion[0].tail===motion[1].tail)throw Error('Eye/spray/tail timing '+JSON.stringify(motion));
     const before=await evaluate('window.__wbSummary.calls().length');

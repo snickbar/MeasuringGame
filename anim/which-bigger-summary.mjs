@@ -1,9 +1,11 @@
 import {REACTION_ART} from './which-bigger-art/assets.mjs';
+const MOUSE_MISS_ART = new URL('./which-bigger-art/mouse-miss-reactions.webp',import.meta.url).href;
 let preloaded;
 export function preloadWbReactionArt() {
   if(typeof Image==='undefined')return Promise.resolve();
-  return preloaded ||= Promise.all(Object.keys(REACTION_ART).map(id=>{
-    const img=new Image();img.src=`anim/which-bigger-art/${id}.webp`;
+  const sources = Object.keys(REACTION_ART).map(id => `anim/which-bigger-art/${id}.webp`);
+  return preloaded ||= Promise.all([...sources,MOUSE_MISS_ART].map(src=>{
+    const img=new Image();img.src=src;
     return img.decode().catch(()=>{});
   }));
 }
@@ -38,7 +40,7 @@ const rain=()=>Array.from({length:9},(_,i)=>{const r=(k)=>dropRand(i+140,k);
   return `<i class="wb-rain" style="left:${(14+i*8.5+r(1)*4).toFixed(1)}%;--rain-delay:${(r(2)*.9).toFixed(2)}s;--rain-len:${(26+r(3)*16).toFixed(0)}px"></i>`;}).join('');
 // Steaming mad: little white steam clouds shoot out of both sides of his head and swell as they fade.
 const PUFF_SVG='<svg viewBox="0 0 28 20"><path d="M7 18a5 5 0 0 1-1-9.9A6 6 0 0 1 17 5a5 5 0 0 1 6 5.2A4 4 0 0 1 22 18z" fill="#fff" stroke="#9aa5b1" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-const steam=()=>Array.from({length:8},(_,i)=>{const r=(k)=>dropRand(i+170,k),left=i%2===0;
+const steam=()=>Array.from({length:4},(_,i)=>{const r=(k)=>dropRand(i+170,k),left=i%2===0;
   return `<i class="wb-steam ${left?'l':'r'}" style="--sx:${((left?-1:1)*(10+r(1)*14)).toFixed(1)}px;--sy:${(-12-r(2)*14).toFixed(1)}px;--s:${(.8+r(3)*.6).toFixed(2)};--steam-delay:${(Math.floor(i/2)*.32+r(4)*.08).toFixed(2)}s">${PUFF_SVG}</i>`;}).join('');
 const anger=`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 9Q9 9 9 3M15 3Q15 9 21 9M3 15Q9 15 9 21M15 21Q15 15 21 15"/></g></svg>`;
 
@@ -49,12 +51,44 @@ function elephantBody() {
   const style=`width:${width/w*100}%;height:${height/h*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;
   return `<span class="wb-art-piece wb-elephant-body" style="aspect-ratio:${w}/${h}"><img src="anim/which-bigger-art/elephant-open.webp" alt="" draggable="false" style="${style}"><img class="wb-closed-eyes" src="anim/which-bigger-art/elephant-closed.webp" alt="" draggable="false" style="${style}"></span>`;
 }
+
+// Sample the animated trunk at each particle's release. Keep the particles in
+// stage coordinates so they can drift freely after leaving the trunk.
+export function alignWbElephantEmissions(mascot) {
+  const tip=mascot?.querySelector('.wb-trunk-tip');
+  if(!tip)return;
+  const trunk=tip.parentElement,body=trunk.parentElement;
+  const animations=[body.getAnimations()[0],trunk.getAnimations()[0]].filter(Boolean);
+  if(!animations.length)return;
+  const times=animations.map(animation=>animation.currentTime);
+  const isNote=mascot.classList.contains('wb-reaction-toot');
+  const phase=isNote ? .12 : .10;
+  const stage=mascot.getBoundingClientRect(),scale=stage.width/mascot.offsetWidth;
+  if(!scale)return;
+  try {
+    for(const particle of mascot.querySelectorAll(isNote?'.wb-note':'.wb-bubble')){
+      const timing=particle.getAnimations()[0]?.effect.getTiming();
+      if(!timing)continue;
+      const release=timing.delay+timing.duration*phase;
+      for(const animation of animations)animation.currentTime=release;
+      const point=tip.getBoundingClientRect();
+      particle.style.setProperty('--origin-x',`${(point.x-stage.x)/scale}px`);
+      particle.style.setProperty('--origin-y',`${(point.y-stage.y)/scale}px`);
+    }
+  } finally {
+    animations.forEach((animation,i)=>{animation.currentTime=times[i];});
+  }
+}
+
 export function wbMascotsHtml(correct, variant) {
   const pose = (correct ? ["spray", "toot", "bubbles"] : ["stomp", "steam", "rain"]).includes(variant) ? variant : (correct ? "spray" : "stomp");
+  const alternateMouse=pose==='rain'||pose==='steam';
+  const mouseArt=alternateMouse
+    ? `<span class="wb-art-piece wb-mouse-acting"><img src="${MOUSE_MISS_ART}" alt="" draggable="false"></span><i class="wb-sigh"></i>`
+    : `${piece('mouse-body','wb-mouse-body')}<span class="wb-foot-rig">${piece('mouse-foot')}</span><span class="wb-stomp-impact"></span>`;
   const animal=correct
-    ? `<div class="wb-summary-elephant"><span class="wb-tail-rig">${piece('elephant-tail')}</span>${elephantBody()}<span class="wb-trunk-rig">${piece('elephant-trunk')}<span class="wb-water-source">${drops()}</span></span></div>`
-    : `<div class="wb-summary-mouse">${piece('mouse-body','wb-mouse-body')}<span class="wb-foot-rig">${piece('mouse-foot')}</span><span class="wb-stomp-impact"></span><span class="wb-angry-sign one">${anger}</span><span class="wb-angry-sign two">${anger}</span>${pose==='rain'?`<span class="wb-cloud">${CLOUD_SVG}${rain()}</span>`:''}${pose==='steam'?`<span class="wb-steam-src">${steam()}</span>`:''}</div>`;
-  // Notes and bubbles start at the trunk's tip but live outside the trunk, so each flies its own path instead of swinging with the trunk.
+    ? `<div class="wb-summary-elephant"><span class="wb-tail-rig">${piece('elephant-tail')}</span>${elephantBody()}<span class="wb-trunk-rig">${piece('elephant-trunk')}${pose==='spray'?`<span class="wb-water-source">${drops()}</span>`:'<i class="wb-trunk-tip"></i>'}</span></div>`
+    : `<div class="wb-summary-mouse">${mouseArt}<span class="wb-angry-sign one">${anger}</span><span class="wb-angry-sign two">${anger}</span>${pose==='rain'?`<span class="wb-cloud">${CLOUD_SVG}${rain()}</span>`:''}${pose==='steam'?`<span class="wb-steam-src">${steam()}</span>`:''}</div>`;
   const loose=correct&&pose==='toot'?`<span class="wb-note-source">${notes()}</span>`:correct&&pose==='bubbles'?`<span class="wb-bubble-source">${bubbles()}</span>`:'';
   return `<div class="wb-result-mascot ${correct?'celebrate':'upset'} wb-reaction-${pose}" aria-hidden="true">${animal}${loose}</div>`;
 }

@@ -6332,7 +6332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createModeTutorial } from "./anim/mode-tutorial.mjs";
   import { createLiveUpdater } from "./anim/live-updates.mjs";
   import { pickBiggerPair, isCorrectPick, difficultyOf } from "./anim/which-bigger.mjs";
-  import { wbMascotsHtml, preloadWbReactionArt } from "./anim/which-bigger-summary.mjs";
+  import { alignWbElephantEmissions, wbMascotsHtml, preloadWbReactionArt } from "./anim/which-bigger-summary.mjs";
   import { createRapidFire } from "./anim/rapid-fire-ui.mjs";
   import { rfEndMood } from "./anim/rapid-fire-rabbit.mjs";
   import { createWbReactionPicker, wbReactionPose } from "./anim/which-bigger-reactions.mjs";
@@ -18514,6 +18514,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="wb-diff wb-diff-res"><span class="wb-diff-stamp t${difficultyOf(p.ratio).tier}">${difficultyOf(p.ratio).label.toUpperCase()}</span></div>
         ${wb.lives <= 0 && !wb.revived ? `<div class="wl-done-split"><button type="button" class="dc-btn" id="wb-next">See my score</button><button type="button" class="dc-btn wl-ad-btn" id="wb-revive"><span>Watch ad: revive</span><small>+1 life, once per run</small></button></div>` : `<button type="button" class="dc-btn" id="wb-next">${wb.lives <= 0 ? "See my score" : "Next round"}</button>`}`;
       wbMountPlayLayout();
+      alignWbElephantEmissions(el.querySelector(".wb-result-mascot"));
       // Use the player's actual equipped flair, once per correct round.
       if (ok && wb.flairRound !== wb.round && wbScreenEl.classList.contains("active")) {
         wb.flairRound = wb.round;
