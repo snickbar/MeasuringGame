@@ -7593,7 +7593,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (itemsScreen.classList.contains("active")) renderItemsScreen();
     if (achievementsScreen.classList.contains("active")) renderAchievementsScreen();
     else updateAwardClaimDot();
-    checkAchievementToasts();
+    scheduleAchievementToasts();
     syncHomeScreenPrefs();
     if(careerScreenEl?.classList.contains('active'))renderCareerStats();
     if(worldsScreenEl?.classList.contains('active')&&['list','world','done'].includes(wl.phase))renderWorlds();
@@ -19404,7 +19404,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   }
   function fitAllButtonText() {
-    document.querySelectorAll(".fit-text").forEach((el) => fitTextToBox(el));
+    // Measure first, all at once: resetting a label and then measuring it, one label at a time, made the browser
+    // redo the page layout for every label (most of them on hidden screens). Hidden labels are only reset, as before
+    // (they can't be measured until they show).
+    const all = [...document.querySelectorAll(".fit-text")], shown = all.filter((el) => el.clientWidth > 0);
+    all.forEach((el) => { if (!shown.includes(el)) el.style.fontSize = ""; });
+    shown.forEach((el) => fitTextToBox(el));
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllButtonText);
   window.addEventListener("resize", fitAllButtonText);
@@ -20401,6 +20406,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return solo.some(([st, el]) => st && el && el.classList.contains("active") && ["question", "reveal", "result"].includes(st.phase));
   }
   let achToastTimer = null;
+  // Profile updates often come in bursts (and one comes at startup); check for new awards once, when the phone is idle.
+  let achToastIdle = 0;
+  function scheduleAchievementToasts() {
+    if (achToastIdle) return;
+    const run = () => { achToastIdle = 0; checkAchievementToasts(); };
+    achToastIdle = window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 200);
+  }
   function checkAchievementToasts() {
     if (gameInProgress()) { // not yet: try again shortly (nothing is marked as seen, so the toast still comes after the results show)
       if (!achToastTimer) achToastTimer = setTimeout(() => { achToastTimer = null; checkAchievementToasts(); }, 700);

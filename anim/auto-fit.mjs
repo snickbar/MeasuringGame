@@ -129,9 +129,23 @@ export function installAutoFit({ document: doc = document, window: win = window 
     // Store the settled size so changes caused by fitting don't trigger a second pass.
     for (const box of targets) if (measured.has(box)) trackSize(box);
   }
+  // Boxes on screens that aren't showing can't be fitted anyway; a full pass only starts watching them for later.
+  // That part waits until the phone is idle, so startup isn't spent on every hidden screen. Opening a screen
+  // (its class changes) queues its own buttons right away, so nothing waits on the idle pass.
+  const hidden = '.screen:not(.active),#hud:not(.active),dialog:not([open]),[hidden]';
+  const idle = win.requestIdleCallback ? (f => win.requestIdleCallback(f, { timeout: 2000 })) : (f => win.setTimeout(f, 300));
+  let parked = null;
   function run() {
     queued = false; running = true;
-    const boxes = fullFit ? doc.querySelectorAll(selector) : [...pending];
+    let boxes = fullFit ? [...doc.querySelectorAll(selector)] : [...pending];
+    if (fullFit) {
+      const later = boxes.filter(box => box.closest(hidden));
+      boxes = boxes.filter(box => !box.closest(hidden));
+      if (later.length) {
+        const first = !parked; parked = later;
+        if (first) idle(() => { const rest = parked; parked = null; running = true; try { fitBoxes(rest.filter(box => box.isConnected)); } finally { running = false; } });
+      }
+    }
     pending.clear(); fullFit = false;
     try { fitBoxes(boxes); } finally { running = false; }
   }
