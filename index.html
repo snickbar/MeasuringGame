@@ -11314,9 +11314,41 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function withAltArt(o, variant) {
     return ALT_ART_IDS.has(o.id) && variant === 1 ? { ...o, image: o.image.replace(/\.webp$/, "-2.webp") } : o;
   }
-  function generateQuestion() {
+  // Easy questions: two everyday objects where one is 2 to 10 times the other. Used for every Quick Game question in a
+  // player's first 2 days, and for round 1 of a party game (the rest of a party game stays random).
+  const EASY_WORLD_IDS = ["home", "bedroom", "food", "toy-box", "critters", "town"];
+  const EASY_RATIO = [2, 10];
+  const NEW_PLAYER_EASY_MS = 2 * 86400000;
+  let easyIdSet = null;
+  function pickEasyPair(pool) {
+    if (!easyIdSet) easyIdSet = new Set(WORLDS.filter((w) => EASY_WORLD_IDS.includes(w.id)).flatMap((w) => w.ids));
+    const familiar = pool.objects.filter((o) => easyIdSet.has(o.id) && o.mm > 0);
+    const ratio = (x, y) => Math.max(x.mm, y.mm) / Math.min(x.mm, y.mm);
+    for (let tries = 0; tries < 12 && familiar.length > 1; tries++) {
+      const a = objectMemory.pickObject(familiar);
+      const partners = familiar.filter((o) => o.id !== a.id && ratio(a, o) >= EASY_RATIO[0] && ratio(a, o) <= EASY_RATIO[1]);
+      if (!partners.length) continue;
+      const b = objectMemory.pickObject(partners, (o) => objectMemory.pairWeight(a.id, o.id));
+      return a.mm <= b.mm ? [a, b] : [b, a];
+    }
+    return pickRandomPair(pool);
+  }
+  // The first time this is asked the player's first-play time is saved; someone who had already finished games before
+  // this existed counts as a long-time player.
+  function isNewPlayerEasy() {
+    let saved = null;
+    try { saved = localStorage.getItem("mg_first_play"); } catch (e) {}
+    let first = saved === null || saved === "" ? NaN : Number(saved);
+    if (!Number.isFinite(first)) {
+      const veteran = !!(myProfile && ((myProfile.stats && (myProfile.stats.gamesPlayed || myProfile.stats.rounds)) || (myProfile.history && myProfile.history.length)));
+      first = veteran ? 0 : Date.now();
+      try { localStorage.setItem("mg_first_play", String(first)); } catch (e) {}
+    }
+    return first > 0 && Date.now() - first < NEW_PLAYER_EASY_MS;
+  }
+  function generateQuestion(opts = {}) {
     const pool = poolFor(roomState.activePacks, roomState.seasonPacks, roomState.fantasyIds, roomState.settings);
-    const [unit, target] = currentSettings.itemSelectionMode === "relative" ? pickRelativePair(pool) : pickRandomPair(pool);
+    const [unit, target] = opts.easy ? pickEasyPair(pool) : currentSettings.itemSelectionMode === "relative" ? pickRelativePair(pool) : pickRandomPair(pool);
     objectMemory.remember(unit.id,target.id);
     return {
       unitId: unit.id,
@@ -23877,7 +23909,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ? { ...survivalNextQuestion(hlState, roomState.settings), theme: hlState.themeId, powerupKey: crypto.randomUUID() }
       : (roomState.settings || currentSettings).mode === "teamworlds"
       ? { ...roomState.teamWorldQuestions[roundNum - 1], powerupKey: crypto.randomUUID() }
-      : { ...generateQuestion(), powerupKey: crypto.randomUUID() };
+      : { ...generateQuestion({ easy: (roomState.settings || currentSettings).solo ? isNewPlayerEasy() : roundNum === 1 }), powerupKey: crypto.randomUUID() };
     // Team modes (Worlds and High/Low) have no countdown on screen: the deadline is a 24-hour cap, so a teammate who
     // walks away eventually counts as 0% instead of stalling the room forever.
     const untimed = hl || (roomState.settings || currentSettings).mode === "teamworlds";
