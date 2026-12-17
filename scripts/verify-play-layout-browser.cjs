@@ -238,7 +238,7 @@ const server=http.createServer((req,res)=>{
 server.listen(0,'127.0.0.1',()=>{
  const child=spawn(process.platform==='win32'?'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe':'/usr/bin/google-chrome',[...(process.platform==='win32'?[]:['--no-sandbox']),'--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+path.join(os.tmpdir(),'wb-summary-'+process.pid),'about:blank'],{windowsHide:true});
  // Result checks wait for the full winner dance at each of four phone sizes.
- const auditLimit=process.env.PLAY_LAYOUT_RESULTS?240000:180000;
+ const auditLimit=+process.env.PLAY_LAYOUT_LIMIT_MS||(process.env.PLAY_LAYOUT_RESULTS?240000:180000);
  let stderr='',started=false,socket;const timer=setTimeout(()=>{console.error('Phone layout audit exceeded '+auditLimit+'ms');child.kill();server.close();process.exitCode=1;},auditLimit);
  child.stderr.on('data',async chunk=>{
   stderr+=chunk;const match=stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);if(started||!match)return;started=true;
