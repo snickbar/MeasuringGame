@@ -17766,7 +17766,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let lo = 0, hi = pairs.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (pairs[mid].r < target) lo = mid + 1; else hi = mid; }
     // No object comes back within a run: first look for a pair of fresh objects near the target gap, widening the window as needed;
-    // only if none exist at all, allow objects from earlier in the run (but not from the last 3 questions), then anything.
+    // only if none exist at all, allow objects from earlier in the run (but not from the last 3 questions), then any pair near the
+    // target gap (the difficulty always holds), and only then anything.
     const runIds = new Set(state.recent || []), lastIds = new Set((state.recent || []).slice(-6));
     const pick = (ok) => {
       for (let w = 0.25; w < 12; w *= 1.8) {
@@ -17777,7 +17778,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       return null;
     };
-    const p = pick((q) => !runIds.has(q.u) && !runIds.has(q.t)) || pick((q) => !lastIds.has(q.u) && !lastIds.has(q.t)) || objectMemory.pickPair(pairs);
+    const p = pick((q) => !runIds.has(q.u) && !runIds.has(q.t)) || pick((q) => !lastIds.has(q.u) && !lastIds.has(q.t)) || pick(() => true) || objectMemory.pickPair(pairs);
     objectMemory.remember(p.u, p.t);
     state.recent = [...(state.recent || []), p.u, p.t].slice(-400);
     return dailyQuestionFor({ unitId: p.u, targetId: p.t });
