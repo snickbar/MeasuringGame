@@ -29,7 +29,7 @@ export function makeReport(raw, ctx = {}) {
   const err = raw && raw.reason !== undefined ? raw.reason : raw && raw.error !== undefined ? raw.error : null;
   const message = clean((err && err.message) || (raw && raw.message) || (typeof err === "string" ? err : ""), 300);
   const stack = clean((err && err.stack) || "", 700);
-  const where = clean(raw && raw.filename ? `${String(raw.filename).split("/").pop()}:${raw.lineno || 0}:${raw.colno || 0}` : stack.split(" at ")[1] || "", 200);
+  const where = clean(raw && raw.filename ? `${String(raw.filename).split("?")[0].split("/").pop()}:${raw.lineno || 0}:${raw.colno || 0}` : stack.split(" at ")[1] || "", 200);
   return {
     m: message, s: stack, w: where,
     k: raw && raw.reason !== undefined ? "promise" : "error",

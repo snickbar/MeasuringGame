@@ -26,7 +26,7 @@ runFixture({html,height:640,widths:[320,390],out:'output/avatar-levelup',modules
  assert(s.top>=0&&s.bottom<=s.vh,'the card fits the screen');
  await screenshot('one-'+width+'.png');
  await evaluate("document.getElementById('alu-close').click()");await wait(600);
- s=await evaluate(card);assert(s&&!s.avatar&&s.title==='Level up!','the player level-up follows once it is closed');
+ s=await evaluate(card);assert(s&&!s.avatar&&s.title==='Player level up!','the player level-up follows once it is closed');
  await evaluate("document.getElementById('lu-close').click()");await wait(200);
  // Several avatars (from two games) share one list; a jump of two levels lists both unlocks.
  await evaluate(`__alu.run('levelUpOpen=true');__alu.queue({type:'avatars',list:[{id:'${a}',from:2,to:3},{id:'${b}',from:0,to:2}]});__alu.queue({type:'avatars',list:[{id:'${c}',from:4,to:5},{id:'${a}',from:3,to:4}]});__alu.queue({type:'avatars',list:[{id:'${b}',from:2,to:3},{id:'${c}',from:5,to:6}]});__alu.run('levelUpOpen=false;pumpLevelUps()')`);await wait(700);

@@ -22,6 +22,9 @@ const motions=vm.runInNewContext('('+engine.match(/const MOTION = (\{[\s\S]*?\n\
 for(const row of picks.objects){
   for(const side of ['Small','Big'])row.settings['motion'+side]=typeof motions[row.id]==='string'?motions[row.id]:motions[row.id]?.[side.toLowerCase()]||'slide';
 }
+// The radio telescope was re-posed in the Dec 13 pose review (swings up on both sides); that later pick supersedes this export.
+const LATER_ORIENTATION=new Set(Object.values(JSON.parse(fs.readFileSync('art-source/object-review/later-choices.json','utf8')).poses).flat());
+for(const row of picks.objects)if(LATER_ORIENTATION.has(row.id))row.settings.orientation=currentSettings(catalog.objects.find(o=>o.id===row.id)).orientation;
 assert.deepEqual(validatePicks(picks,catalog),{},'All phone-exported choices are applied');
 assert.equal(manifest.objects.length,12);
 assert(catalog.objects.filter(o=>o.group!=='Seasonal').length>=564,'the catalog keeps every object that was reviewed');

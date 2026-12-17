@@ -5,7 +5,9 @@ const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'
 const applied=read('art-source/object-review/applied-choices.json'),original=read('art-source/object-review/original-choices.json'),report=read('art-source/object-review/change-report.json'),catalog=read('anim/object-review-data.json');
 const resolutions=read('art-source/object-review/measurement-resolutions.json');
 assert(report.length>=10,'change report has entries');assert.equal(applied.objects.length,original.objects.length);assert(applied.objects.length>400,'applied choices cover the catalog');
-const LATER_ORIENTATION=new Set(['bald-eagle','frog','baguette','egg-basket']);
+// Objects re-posed later (new art, or the Dec 13 pose review in later-choices.json) keep their newest pick.
+const later=read('art-source/object-review/later-choices.json');
+const LATER_ORIENTATION=new Set(['bald-eagle','frog','baguette','egg-basket',...Object.values(later.poses).flat()]);
 for(const row of applied.objects){
   const actual=catalog.objects.find(o=>o.id===row.id);
   const expected=structuredClone(row.settings);

@@ -442,7 +442,10 @@ async function buildHomeScene(home, scene, current) {
   decorateHomeIdle(root,scene,extras,KITCHEN_TOOL_CROPS);
   const disposeStories=decorateHomeStories(root,home,scene,extras,s=>boing(scene,s||0));
   mountHomeStage(home, scene, root, stage, HOME_ART_REF, () => {
-    const disposePaintedBirds=installPaintedBirds(root,scene,plate);
+    // The painted birds already show in the picture; turning them into flying ones can wait until the phone is idle.
+    const ric=window.requestIdleCallback&&window.cancelIdleCallback,startBirds=()=>{birdsWait=0;removeBirds=installPaintedBirds(root,scene,plate);};
+    let removeBirds=()=>{},birdsWait=ric?requestIdleCallback(startBirds,{timeout:2000}):setTimeout(startBirds,300);
+    const disposePaintedBirds=()=>{if(birdsWait)(ric?cancelIdleCallback:clearTimeout)(birdsWait);birdsWait=0;removeBirds();};
     const melonPush=scene==='ants'?installWatermelonPush(root,home,extras,()=>boing(scene,1)):null;
     const disposeBugs=scene==='ants'?installBackyardBugs(root,home,s=>boing(scene,s||0)):()=>{};
     const disposeTown=scene==='town'?installTownHome(root,home,extras,s=>boing(scene,s||0)):()=>{};

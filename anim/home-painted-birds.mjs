@@ -8,11 +8,13 @@ const regions={
 export function installPaintedBirds(root,scene,plate){
  const boxes=regions[scene];if(!boxes)return()=>{};
  const stage=root.querySelector('.hs-stage'),group=document.createElement('div');group.className='hs-painted-birds';
- const source=document.createElement('canvas');source.width=plate.naturalWidth;source.height=plate.naturalHeight;const ctx=source.getContext('2d',{willReadFrequently:true});ctx.drawImage(plate,0,0);
+ // Only the small sky patches are copied out of the picture (copying the whole picture made startup slow on phones).
+ const source={width:plate.naturalWidth,height:plate.naturalHeight},piece=document.createElement('canvas'),ctx=piece.getContext('2d',{willReadFrequently:true});
  const refH=scene==='lighthouse'?1843:1842,refW=scene==='lighthouse'?853:854;
  for(const [i,box]of boxes.entries()){
   const [x,y,w,h]=box.map((n,j)=>Math.round(n*(j%2?source.height/refH:source.width/refW)));
-  const original=ctx.getImageData(x,y,w,h),clean=new ImageData(w,h),delta=[];let peak=0,color=[90,153,189];
+  piece.width=w;piece.height=h;ctx.drawImage(plate,x,y,w,h,0,0,w,h);
+  const original=ctx.getImageData(0,0,w,h),clean=new ImageData(w,h),delta=[];let peak=0,color=[90,153,189];
   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
    const p=(yy*w+xx)*4,t=xx*4,b=((h-1)*w+xx)*4;let diff=0;
    for(let c=0;c<3;c++){clean.data[p+c]=Math.round(original.data[t+c]+(original.data[b+c]-original.data[t+c])*yy/(h-1));diff=Math.max(diff,Math.abs(original.data[p+c]-clean.data[p+c]));}

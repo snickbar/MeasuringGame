@@ -31,11 +31,17 @@ export function installWatermelonPush(root,home,extras,onTap=()=>{}){
   // Match the hands to the actual right edge of the melon at pushing height,
   // ignoring its transparent padding, exactly as in the approved preview.
   const box={x:W*.24339,y:H*.32101,w:W*.69936};box.h=box.w*1.5;
-  const probe=document.createElement('canvas');probe.width=image.naturalWidth;probe.height=image.naturalHeight;
-  const ctx=probe.getContext('2d');ctx.drawImage(image,0,0);
-  const row=Math.round((1374-150*(.89-.55)-box.y)/box.h*probe.height),pixels=ctx.getImageData(0,row,probe.width,1).data;
-  let last=probe.width-1;while(last>0&&pixels[last*4+3]<40)last--;
-  const frontX=box.x+last/probe.width*box.w-150*.13;
+  // Measured on the first tap, not at startup: it reads the melon picture's pixels, which is slow on phones,
+  // and nothing uses it until the ants come to push (the resting pose at time 0 has no ants).
+  let frontX;
+  function measureFront(){
+    const probe=document.createElement('canvas');probe.width=image.naturalWidth;probe.height=1;
+    const row=Math.round((1374-150*(.89-.55)-box.y)/box.h*image.naturalHeight);
+    const ctx=probe.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,row,image.naturalWidth,1,0,0,image.naturalWidth,1);
+    const pixels=ctx.getImageData(0,0,probe.width,1).data;
+    let last=probe.width-1;while(last>0&&pixels[last*4+3]<40)last--;
+    return box.x+last/probe.width*box.w-150*.13;
+  }
   let frame=0,start,playing=false,disposed=false;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const active=()=>!disposed&&root.isConnected&&!document.hidden&&home.classList.contains('active')&&document.documentElement.dataset.motion!=='reduce'&&!reduced.matches;
@@ -54,7 +60,7 @@ export function installWatermelonPush(root,home,extras,onTap=()=>{}){
     if(role!==1)return false;
     if(!playing&&!disposed&&root.isConnected&&!document.hidden&&home.classList.contains('active')){
       onTap();
-      if(active()){playing=true;root.dataset.melonPushing='true';frame=requestAnimationFrame(tick);}
+      if(active()){frontX??=measureFront();playing=true;root.dataset.melonPushing='true';frame=requestAnimationFrame(tick);}
     }
     return true;
   }
