@@ -23684,7 +23684,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     transitionFlag = Date.now();
     try {
       const baseDelay = ((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000;
-      const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelay, HL_REVEAL_STEP_MS + 850) : baseDelay;
+      const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelay, HL_REVEAL_STEP_MS + 850) : quickFirstRevealMs() ?? baseDelay;
       const revealAdvanceAt = nowMs() + delayMs;
       await update(ref(db, `rooms/${roomCode}`), { phase: "reveal", revealIndex: 0, revealAdvanceAt });
       if (roomCode === currentRoomCode) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
@@ -24088,7 +24088,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       isClosest: false, isSpotOn: false, isPerfect: false, accuracyPercent: roundAccuracy(guesses[id] / answer),
       basePoints: 0, doubleDownPoints: 0, crowdFavoritePoints: 0, pickedBy: [], consecutiveWins: 0,
     })).sort((a, b) => order.indexOf(a.playerId) - order.indexOf(b.playerId));
-    const revealDelayMs = Math.max(((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000, hl ? HL_REVEAL_STEP_MS + 850 : 0);
+    const revealDelayMs = quickFirstRevealMs() ?? Math.max(((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000, hl ? HL_REVEAL_STEP_MS + 850 : 0);
     let revealAdvanceAt = nowMs() + revealDelayMs;
     const updates = { revealOrder: entries, revealIndex: 0, lastRoundPoints: {}, lastRoundAccuracy: accuracy, truthPickedBy: null, phase: "reveal", revealAdvanceAt };
     if (hl) {
@@ -24257,7 +24257,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     truthPickedBy.forEach((p) => { lastRoundPoints[p.playerId] = (lastRoundPoints[p.playerId] || 0) + p.points; });
 
-    const revealDelayMs = ((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000;
+    const revealDelayMs = quickFirstRevealMs() ?? ((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000;
     let revealAdvanceAt = nowMs() + revealDelayMs;
     const updates = { revealOrder: entries, revealIndex: 0, lastRoundPoints, truthPickedBy: truthPickedBy.length ? truthPickedBy : null, phase: "reveal", revealAdvanceAt };
     const bestThisRound = roundBestGuesses(entries, q, roomState.round, playersSnap);
@@ -24362,6 +24362,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (isHlSettings(roomState.settings)) return 2; // bottle, HIGH, then LOW/result
     return order.length + (roomState.settings?.mode === "teamworlds" && order.length > 0 ? 1 : 0);
   }
+  // Quick Game moves through the bots' answers quickly (a card takes about 1.2 s to draw) and pauses a little longer
+  // on your own. Returns null for other modes, which keep the normal wait.
+  const QUICK_BOT_REVEAL_MS = 1500, QUICK_OWN_REVEAL_MS = 2600, QUICK_FIRST_REVEAL_MS = 1200;
+  const isQuickReveal = (settings) => !!settings.solo && !isHlSettings(settings) && settings.mode !== "teamworlds";
+  // The first answer card comes up shortly after the papers appear.
+  const quickFirstRevealMs = () => (isQuickReveal(roomState.settings || currentSettings) ? QUICK_FIRST_REVEAL_MS : null);
+  function quickRevealGapMs(idx) {
+    const settings = roomState.settings || currentSettings;
+    if (!isQuickReveal(settings)) return null;
+    const entry = (roomState.revealOrder || [])[idx];
+    if (!entry) return null;
+    return entry.playerId === currentPlayerId ? QUICK_OWN_REVEAL_MS : QUICK_BOT_REVEAL_MS;
+  }
   function advanceReveal(roomCode) {
     const next = (roomState.revealIndex || 0) + 1;
     const orderLength = revealStepCount(roomState.revealOrder || []);
@@ -24370,7 +24383,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // delay (per playCardReveal), so give it extra breathing room before the
     // auto-advance to summary fires — otherwise it reads as "instant."
     const isRevealingWinner = next === orderLength;
-    const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelayMs, HL_REVEAL_STEP_MS + 850) : isRevealingWinner ? baseDelayMs + WINNER_REVEAL_EXTRA_MS : baseDelayMs;
+    const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelayMs, HL_REVEAL_STEP_MS + 850) : isRevealingWinner ? (quickRevealGapMs(next - 1) ?? baseDelayMs) + WINNER_REVEAL_EXTRA_MS : quickRevealGapMs(next - 1) ?? baseDelayMs;
     const revealAdvanceAt = nowMs() + delayMs;
     update(ref(db, `rooms/${roomCode}`), { revealIndex: next, revealAdvanceAt });
     scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
