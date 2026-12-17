@@ -18,7 +18,7 @@ window.__remaining={
   ALL_SCREEN_ELS.forEach(e=>e.classList.remove('active'));document.getElementById('hud').classList.add('active');
   applyPhase(roomState);renderTeamWorldsSummary(roomState);window.scrollTo(0,0);
  },
- watch:()=>{window.__remainingFrames=[];window.__remainingObserver?.disconnect();window.__remainingObserver=new MutationObserver(rows=>{for(const r of rows)if(r.target.matches('[data-mascot-id]'))__remainingFrames.push({id:r.target.dataset.mascotId,frame:Number(r.target.dataset.pose),at:performance.now()});});__remainingObserver.observe(document.getElementById('summary-list'),{subtree:true,attributes:true,attributeFilter:['data-pose']});},
+ watch:()=>{window.__remainingFrames=[];window.__remainingObserver?.disconnect();window.__remainingObserver=new MutationObserver(rows=>{for(const r of rows)if(r.target.matches('[data-mascot-id],[data-hl-actor]'))__remainingFrames.push({id:r.target.dataset.mascotId||'hl'+r.target.dataset.hlActor,frame:Number(r.target.dataset.pose),at:performance.now()});});__remainingObserver.observe(document.getElementById('summary-list'),{subtree:true,attributes:true,attributeFilter:['data-pose']});},
  decode:async()=>{
   const result=[];
   for(const name of ['teamworlds','hlbird','hlshark']){
@@ -54,25 +54,25 @@ runFixture({html,widths:[360,390,412],height:740,out:'output/remaining-mascots-v
   const frames=await evaluate('window.__remainingFrames');
   for(const id of mode==='teamworlds'?['teamworlds']:['hlbird','hlshark'])assert(frames.some(r=>r.id===id&&r.frame>=7&&r.frame<31),'Drawn transition used for '+id);
   if(mode==='hlsurvival'&&scenario==='safe'){
-   const movement=id=>{const rows=frames.filter(r=>r.id===id),first=rows.findIndex(r=>r.frame>=7&&r.frame<31),start=rows[first]?.at,end=rows.slice(first+1).find(r=>r.frame>0&&r.frame<7)?.at;return {start,duration:end-start,end};};
+   const movement=id=>{const rows=frames.filter(r=>r.id===id);return {start:rows.find(r=>r.frame>=7&&r.frame<31)?.at,end:rows.find(r=>r.frame===38)?.at};};
    const bird=movement('hlbird'),shark=movement('hlshark');
    assert(shark.start-bird.start>160,'Bird and shark start their actual drawn gestures separately');
-   assert(shark.end-bird.end>200,'Shark completes its entrance after the bird');
+   assert(shark.end-bird.end>200,'Shark reaches the broad smile after the bird');
   }
   assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>[e.offsetWidth,e.offsetHeight])"),boxes,'Pose changes do not resize the layout');
   assert(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].every(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(Math.hypot(m.a,m.b)-1)<.001&&Math.abs(Math.hypot(m.c,m.d)-1)<.001&&(e.style.backgroundImage.includes('-motion-v5.webp')||!!e.querySelector('canvas.mp-pose-idle'))})"),'No runtime body zoom or old bank');
   if(mode==='hlsurvival'){
-   assert.equal(await evaluate("document.querySelectorAll('#summary-list canvas.mp-pose-idle').length"),2,'Both settled mascots keep local animation');
-   const before=await evaluate("[...document.querySelectorAll('#summary-list canvas.mp-pose-idle')].map(c=>c.toDataURL())");await wait(500);
-   const after=await evaluate("[...document.querySelectorAll('#summary-list canvas.mp-pose-idle')].map(c=>c.toDataURL())");assert(after.every((v,i)=>v!==before[i]),'Both expressions stay alive while waiting');
+   const snapshot=()=>evaluate("[...document.querySelectorAll('#summary-list [data-hl-actors=ready] [data-hl-actor]')].map(e=>e.style.cssText)");
+   const before=await snapshot();assert.equal(before.length,2,'Both current High/Low actors are ready');await wait(500);
+   const after=await snapshot();assert(after.every((v,i)=>v!==before[i]),'Both expressions stay alive while waiting');
   }
   else{const detail=await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>({...e.dataset}))");assert.equal(await evaluate("document.querySelectorAll('#summary-list canvas.mp-pose-idle').length"),1,'Monkey pair keeps a local idle: '+JSON.stringify(detail));const before=await evaluate("document.querySelector('#summary-list canvas.mp-pose-idle').toDataURL()");await wait(450);assert.notEqual(await evaluate("document.querySelector('#summary-list canvas.mp-pose-idle').toDataURL()"),before,'Monkey pair stays alive in its result pose');}
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'Phone width fits');
   if(width===390)await screenshot(mode+'-'+scenario+'.png');
  }
  await evaluate("__remaining.reduce(true);__remaining.open('hlsurvival','wide')");await wait(150);
- const held=await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>e.dataset.pose)");await wait(450);
- assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-mascot-id]')].map(e=>e.dataset.pose)"),held,'Reduced motion holds sad outcomes');
- assert(held.every(f=>['5','6'].includes(f)));
+ const held=await evaluate("[...document.querySelectorAll('#summary-list [data-hl-actor]')].map(e=>e.dataset.pose)");await wait(450);
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#summary-list [data-hl-actor]')].map(e=>e.dataset.pose)"),held,'Reduced motion holds sad outcomes');
+ assert(held.length===2&&held.every(f=>['5','6'].includes(f)));
  console.log('Remaining mascots v5 at '+width+'px: all 96 cells, both monkeys and bow, actual Team Worlds/High-Low summaries, role-correct moods, four-step transitions, stable layout and reduced motion passed');
 }}).catch(e=>{console.error(e);process.exitCode=1});

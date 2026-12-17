@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {monkeyMotion} from '../anim/team-monkeys.mjs';
 import {remainingMascotFrame,connectingFrames,remainingSettledAt} from '../anim/remaining-mascot-timing.mjs';
 import {familiarIdleMotion,familiarIdlePoint} from '../anim/familiar-pose-idle.mjs';
 for(let frame=1;frame<=6;frame++){
@@ -10,3 +11,31 @@ for(let frame=1;frame<=6;frame++){
  assert(independent,'Monkeys blink at different times');
 }
 console.log('V14: six one-shot reactions, independent monkey blinks and heads, rigid helmets/bow, fixed suits/feet, no transition flashes.');
+
+// Sample at the game's 40ms cadence through a second cycle of every reaction.
+for(const final of [false,true]){
+ const delay=final?1470:870;
+ for(const id of final?[1,2,5,6]:[0,1,2,3,4,5,6]){
+  const seen=[new Set(),new Set()],blinked=[false,false];
+  for(let t=0;t<18000;t+=40){
+   const {sides,age,meet}=monkeyMotion(id,t,final);
+   for(const [r,{f,x,y,a,blink,expression}] of sides.entries()){
+    assert(Number.isInteger(f)&&f>=0&&f<32&&[x,y,a].every(Number.isFinite));
+    if(id&&t<delay)assert.equal(f,0,'Wait for the score');
+    if(t>8000)seen[r].add(f);
+    if(blink&&!sides[1-r].blink)blinked[r]=true;
+    if(id>=5&&age>=810)assert([5,6,26,30].includes(f)||expression===5,'Keep the disappointed face');
+    if(meet>=460&&meet<1200){
+     assert.equal(f,2);
+     assert(x===0&&a===0&&y===sides[0].y,'High-five gloves stay together');
+    }
+   }
+  }
+  for(const [r,frames] of seen.entries()){
+   assert(blinked[r],'Each monkey blinks independently');
+   const repeat=id===0||id===3||id===4?[3,4]:id>=5?[5,6]:[1,9];
+   assert(repeat.every(f=>frames.has(f)),'Keep moving after reaction '+id);
+  }
+ }
+}
+console.log('Team Worlds: all 11 scenes, staggered blinks, repeating gestures, contact and expressions passed.');

@@ -12,7 +12,8 @@ import {monthlyDrawnArt} from './monthly-reactions.mjs';
 import {roosterArt,roosterFrame} from './rooster-reactions.mjs';
 import {worldsFoxArt,worldsFoxFrame} from './worlds-fox-reactions.mjs';
 import {teamPairPose} from './team-pair-reactions.mjs';
-import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt,remainingSettledAt} from './remaining-mascot-timing.mjs';
+import {createTeamMonkeys} from './team-monkeys.mjs';
+import {REMAINING_MASCOTS,REMAINING_FRAME_COUNT,remainingMascotFrame,remainingReturn,highLowSettledAt} from './remaining-mascot-timing.mjs';
 export const MASCOT_POSES = {
   bluffrefined:{count:45,idle:[0],win:[1],soso:[2],lose:[3]},
   monthlyrefined:{count:99,idle:[0],pleased:[3],deflated:[6],puzzled:[73],cheer:[8],win:[8],soso:[73],lose:[6]},
@@ -183,6 +184,21 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const returning=!still&&state.returning.length&&now-state.returnStart<state.returning.length*65;
     const age=now-state.start-(id==='bluffrefined'?0:Number(el.dataset.mascotDelay||0));
     const mood=el.dataset.mascotMood,key=el.dataset.mascotKey,variant=el.dataset.mascotVariant;
+    if(id==='teamworlds'){
+      const pose=pickMascotReaction(id,mood,key);
+      if(still){
+        state.idle?.destroy();
+        state.idle=null;
+        if(state.frame!==pose)paintSprite(el,id,pose);
+        state.frame=pose;
+      }else{
+        state.idle??=createTeamMonkeys(el,pose);
+        // Both the first gesture and the final score delay are in the choreography.
+        state.idle.paint(now-state.start);
+        state.frame=-1;
+      }
+      continue;
+    }
     if(isTeamPair(id)){
       const {frame,lift}=teamPairPose(id,mood,age,still,variant,now-state.start);
       if(frame!==state.frame){paintSprite(el,id,frame);state.frame=frame;}
@@ -193,9 +209,9 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     if(id==='pig'){state.frame=frame;el.dataset.pose=String(frame);state.pig.paint(el.dataset.mascotMood,age,el.dataset.mascotKey,pickMascotReaction(id,el.dataset.mascotMood,el.dataset.mascotKey),still,el.dataset.mascotVariant);continue;}
     if(frame!==state.frame){state.idle?.destroy();state.idle=null;paintSprite(el,id,frame);state.frame=frame;}
     if(id==='bluffrefined'||id==='monthlyrefined'||id==='rooster'||isDrawnFox(id,variant))continue; // These idles are drawn into their reaction atlases.
-    const highLow=id==='hlbird'||id==='hlshark',pig=id==='pig',team=id==='teamworlds',fox=id==='worlds'&&mood==='lose';
-    const idleAt=pig?1400:team&&mood==='idle'?0:team&&hasFamiliarIdle(id,frame)?remainingSettledAt(frame,mood):highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
-    if(!still&&!returning&&(fox||team||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
+    const highLow=id==='hlbird'||id==='hlshark',pig=id==='pig',fox=id==='worlds'&&mood==='lose';
+    const idleAt=pig?1400:highLow&&mood!=='idle'&&hasFamiliarIdle(id,frame)?highLowSettledAt(id,frame,mood,el.dataset.mascotKey):1800;
+    if(!still&&!returning&&(fox||((highLow||pig)?mood!=='idle':mood==='lose'))&&age>=idleAt&&hasFamiliarIdle(id,frame)){
       state.idle??=createFamiliarIdle(el,id,frame,el.dataset.mascotKey,asset(id));state.idle.paint(age-idleAt);
     }else if(state.idle){state.idle.destroy();state.idle=null;paintSprite(el,id,frame);}
   }if(states.size)timer=setTimeout(tick,40);}

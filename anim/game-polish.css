@@ -356,13 +356,13 @@ html[data-motion=reduce] .wl-fox-cheer { animation: none; }
 }
 
 .tw-space {
-  --travel: 12px;
+  --travel: 6px;
   position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate;
   height: clamp(100px, calc(26dvh - 72px), 150px); margin: 5px 0 0; border: 2px solid #7061b7; border-radius: 16px;
   background: radial-gradient(ellipse at 65% 105%, #514194 0%, transparent 65%),
     radial-gradient(ellipse at 8% 15%, #273d79 0%, transparent 65%), #161436;
 }
-.tw-space--final { --travel: 19px; height: clamp(172px, 30dvh, 238px); margin-top: 10px; }
+.tw-space--final { --travel: 8px; height: clamp(172px, 30dvh, 238px); margin-top: 10px; }
 /* Two identical star sets stacked (seamless): the pair is twice the scene tall, so sliding it up to half its height never shows a gap. */
 .tw-space-stars { position: absolute; left: 0; right: 0; top: 0; height: 200%; pointer-events: none; transform: translateY(-25%); }
 .tw-space-set { position: absolute; left: 0; right: 0; height: 50%; }
@@ -379,7 +379,7 @@ html[data-motion=reduce] .wl-fox-cheer { animation: none; }
   background: radial-gradient(circle at 34% 22%, #efd2fa, #9276cb 57%, #594884 86%); opacity: .8;
 }
 .tw-space-planet::after { content: ""; position: absolute; inset: 40% -28% 35%; border-radius: 50%; border: 2px solid #d6b9ff; border-top-color: transparent; }
-.tw-space-flight { position: relative; height: 73%; max-width: 78%; aspect-ratio: 560 / 469; }
+.tw-space-flight { position: relative; height: 86%; max-width: 78%; aspect-ratio: 1; }
 .tw-space-float { position: relative; width: 100%; height: 100%; animation: twSpaceFloat 3.8s ease-in-out infinite; }
 .tw-space-float img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .16s ease-out .18s; }
 .tw-space-reaction { opacity: 0; }
