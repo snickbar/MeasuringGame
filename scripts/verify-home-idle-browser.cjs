@@ -14,6 +14,23 @@ runFixture({html,out:'output/home-idle',check:async({width,evaluate,screenshot})
  for(const [scene,selector] of Object.entries(gestures)){
   const result=await evaluate(`(async()=>{document.documentElement.dataset.homeScene=${JSON.stringify(scene)};await api.installHomeScene();for(let n=0;n<100&&document.getElementById('home-art')?.dataset.scene!==${JSON.stringify(scene)};n++)await new Promise(r=>setTimeout(r,20));const art=document.getElementById('home-art');if(art?.dataset.scene!==${JSON.stringify(scene)})throw Error('Scene failed to load');const el=art.querySelector(${JSON.stringify(selector)}),a=el?.getAnimations()[0];return {hasArt:document.getElementById('home-screen').classList.contains('has-art'),duration:a?.effect.getTiming().duration,loop:String(a?.effect.getTiming().iterations),decoded:[...art.querySelectorAll('img')].every(im=>im.naturalWidth),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
   assert(result.hasArt&&result.decoded&&!result.overflow,scene+' renders completely at '+width);
+  if(scene==='ants'){
+   const eyes=await evaluate(`(()=>{
+    const root=document.getElementById('home-art'),ant=root.querySelector('.hs-front');
+    const sample=ms=>{
+     for(const a of ant.getAnimations({subtree:true})){a.pause();a.currentTime=ms;}
+     return ['open','closed','left-lid','right-lid'].map(cls=>getComputedStyle(ant.querySelector('.hs-ant-'+cls)).opacity).join('');
+    };
+    const idle=[0,2270,2360,2410,2800,7700,8150].map(sample);
+    sample(2360);
+    root.querySelector('[data-subject=hero]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    const tap=[100,320,650,800].map(sample);
+    return {idle,tap,old:!!ant.querySelector('.hs-blink')};
+   })()`);
+   assert.deepEqual(eyes.idle,['1000','1011','0100','1011','1000','0000','1000'],'Open, blink with both lids, then expose the original wink');
+   assert.deepEqual(eyes.tap,['1010','0000','1010','1000'],'A tap during a blink winks with only one eye, then opens it');
+   assert(!eyes.old,'The old double-eye patch must never draw over the wink');
+  }
   if(scene!=='dragon')assert(result.duration>=13000&&result.loop==='Infinity',scene+' has a quiet ambient cycle'); // the dragon's cycle is drawn by home-kingdom.mjs (no CSS animation to measure)
   if(scene==='house'){
    assert.equal(await evaluate("document.querySelectorAll('.hs-utensil').length"),3);

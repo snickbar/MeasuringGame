@@ -25,6 +25,30 @@
 @keyframes hsAntennaA { 0%,55%,88%,100% { transform:rotate(0); } 62% { transform:rotate(-8deg); } 69% { transform:rotate(4deg); } 76% { transform:rotate(-5deg); } }
 @keyframes hsAntennaB { 0%,48%,80%,100% { transform:rotate(0); } 56% { transform:rotate(8deg); } 64% { transform:rotate(-4deg); } 72% { transform:rotate(5deg); } }
 #home-art .hs-wave { animation:hsAntWave 12.5s ease-in-out infinite; }
+/* The wave, occasional wink and three short blinks share one clock.
+   A tap overrides both lids, even if it lands partway through a blink. */
+#home-art .hs-ant-eyes { position:absolute; pointer-events:none; }
+#home-art .hs-ant-eyes svg { display:block; }
+#home-art .hs-ant-open { animation:hsAntOpen 12.5s steps(1,end) infinite; }
+#home-art .hs-ant-closed { opacity:0; animation:hsAntClosed 12.5s steps(1,end) infinite; }
+#home-art .hs-ant-left-lid { opacity:0; animation:hsAntLeftLid 12.5s steps(1,end) infinite; }
+#home-art .hs-ant-right-lid { opacity:0; animation:hsAntRightLid 12.5s steps(1,end) infinite; }
+@keyframes hsAntOpen {
+  0%,19.2%,45.2%,63.6%,84.2% { opacity:1; }
+  18.4%,44.4%,60.8%,83.4% { opacity:0; }
+}
+@keyframes hsAntClosed {
+  0%,19.2%,45.2%,84.2% { opacity:0; }
+  18.4%,44.4%,83.4% { opacity:1; }
+}
+@keyframes hsAntLeftLid {
+  0%,18.4%,19.6%,44.4%,45.6%,60.8%,64.2%,83.4%,84.6% { opacity:0; }
+  18%,19.2%,44%,45.2%,60.3%,63.6%,83%,84.2% { opacity:1; }
+}
+@keyframes hsAntRightLid {
+  0%,18.4%,19.6%,44.4%,45.6%,83.4%,84.6% { opacity:0; }
+  18%,19.2%,44%,45.2%,83%,84.2% { opacity:1; }
+}
 @keyframes hsAntWave { 0%,52%,90%,100% { transform:rotate(0); } 61%,77% { transform:rotate(-13deg); } 69%,84% { transform:rotate(9deg); } }
 #home-art[data-scene=sunflower] .hs-flapS { animation:hsLadybugFlutter 12.4s ease-in-out infinite; }
 @keyframes hsLadybugFlutter { 0%,54%,84%,100% { transform:rotate(0) scaleY(1); } 60%,70%,80% { transform:rotate(-8deg) scaleY(.78); } 65%,75% { transform:rotate(3deg) scaleY(1); } }
@@ -145,7 +169,13 @@
 
 /* Specific tap responses. No generic squash/stretch animation on the whole object. */
 
-#home-art[data-reaction~=ant-wave] .hs-wave { animation:hsAntWave 1.7s ease-in-out 1; }
+/* Skip the wave's idle lead-in so the hand moves with the wink. */
+#home-art[data-reaction~=ant-wave] .hs-wave { animation:hsAntWave 1.7s ease-in-out -.82s 1; }
+#home-art[data-reaction~=ant-wave] .hs-ant-open { animation:hsAntWink 1.7s steps(1,end) 1; }
+#home-art[data-reaction~=ant-wave] .hs-ant-left-lid { animation:hsAntWinkLid 1.7s steps(1,end) 1; }
+#home-art[data-reaction~=ant-wave] :is(.hs-ant-right-lid,.hs-ant-closed) { animation:none; }
+@keyframes hsAntWink { 0%,36%,100% { opacity:1; } 8% { opacity:0; } }
+@keyframes hsAntWinkLid { 0%,8%,40%,100% { opacity:0; } 4%,36% { opacity:1; } }
 #home-art[data-scene=house] .hs-back>.hs-hop{container-type:inline-size}
 #home-art .hs-fridge-magnet{transform-origin:50% 50%}
 #home-art[data-reaction~=fridge-glint] .hs-fridge-magnet{animation:hsMagnetShuffle 2.2s ease-in-out var(--magnet-delay) both}

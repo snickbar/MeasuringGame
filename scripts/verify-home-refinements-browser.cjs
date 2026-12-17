@@ -38,7 +38,14 @@ runFixture({html,widths:[320,390,430],height:840,out:'output/home-refinements-ve
  await load('make-believe');await tap('hero');await seek(evaluate);assert(await evaluate("getComputedStyle(document.querySelector('.nh-unicorn-pose')).animationName==='nhUnicornGreetLean'"));await screenshot('unicorn-'+width+'.png');
  await load('snacks');assert.equal(await evaluate("document.querySelectorAll('.hs-picnic-flap,.hs-picnic-lid').length"),0);assert.equal(await evaluate("document.querySelectorAll('.hs-picnic-flower').length"),2);await tap('picnic-flower-0');await seek(evaluate);await screenshot('picnic-flowers-'+width+'.png');
  await load('space');assert(await evaluate("getComputedStyle(document.querySelector('#home-fx .hf-shoot')).backgroundImage.indexOf('rgb(255, 255, 255)')<getComputedStyle(document.querySelector('#home-fx .hf-shoot')).backgroundImage.indexOf('rgba(255, 255, 255, 0)')"),'Bright head leads the left-moving star');
- for(const [scene,count]of [['ants',5],['giraffe',4],['lighthouse',5]]){await load(scene);assert.equal(await evaluate("document.querySelectorAll('.hs-painted-bird').length"),count);assert.equal(await evaluate("document.querySelectorAll('.hs-painted-sky-patch').length"),count);await screenshot(scene+'-birds-'+width+'.png');}
+ for(const [scene,count]of [['ants',5],['giraffe',4],['lighthouse',5]]){
+  await load(scene);
+  // Home defers the painted bird layer until idle (two-second timeout).
+  for(let n=0;n<100&&!await evaluate("!!document.querySelector('.hs-painted-birds')");n++)await new Promise(r=>setTimeout(r,25));
+  assert.equal(await evaluate("document.querySelectorAll('.hs-painted-bird').length"),count);
+  assert.equal(await evaluate("document.querySelectorAll('.hs-painted-sky-patch').length"),count);
+  await screenshot(scene+'-birds-'+width+'.png');
+ }
  await evaluate("document.documentElement.dataset.motion='reduce';true");await new Promise(r=>setTimeout(r,20));assert.equal(await evaluate("document.querySelector('.hs-painted-bird').getAnimations().length"),0,'Distant birds honor reduced motion');
  await load('town');assert.equal(await evaluate("document.querySelectorAll('.hs-painted-birds,.hs-dragon-huff,.hs-hermit-top').length"),0,'Scene details clean up on exit');
  console.log('PASS Home refinement proportions, kibble, crab, doors, smoke, unicorn, basket, stars, birds and cleanup',width);

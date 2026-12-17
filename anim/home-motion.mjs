@@ -1,4 +1,5 @@
 import {decorateKingdomDragon} from './home-kingdom.mjs';
+import {addBackyardEyes} from './home-backyard.mjs';
 import {decorateReefShells} from './home-reef.mjs';
 import {decorateKitchenFridge} from './home-kitchen.mjs';
 import {decorateToyCubes} from './home-cubes.mjs';
@@ -68,6 +69,7 @@ export function propEffect(effect, spec, { x, y, w, h }) {
 export function homeRigMotion(scene, rig, art) {
   if (!rig) return null;
   const result = { ...rig, parts: rig.parts.map(p => ({ ...p })), patches: rig.patches.map(p => ({ ...p })), fx: (rig.fx || []).map(p => ({ ...p })) };
+  if (scene === "ants") result.patches = []; // The original two-eye patch also redraws the painted wink.
   if (scene === "sunflower" || scene === "games") result.parts = []; // The same two complete covers now open from the resting back.
   if (scene === "house") result.fx = []; // Fizz belongs to the drinking-hole joint, not an offset splash sprite.
   if (scene === "wheels") result.fx = result.fx.map((f, i) => i === 0
@@ -152,6 +154,7 @@ export function decorateHomePart(scene, img, q, extras) {
 }
 
 export function decorateHomeHero(scene, { hop, img, base, W, H, extras }) {
+  if(scene==='ants')addBackyardEyes(hop,W,H);
   if(scene==='dragon')return decorateKingdomDragon({hop,img,W,H,extras});
   if(scene==='games')return decorateBeachOysters({hop,img,W,H,extras});
   if(scene==='sunflower')return decorateGardenLadybug({hop,img,base,W,H,extras});
