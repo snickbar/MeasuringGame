@@ -9317,7 +9317,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let currentAvatar = localStorage.getItem("mg_avatar") || AVATARS.find((a) => AVATAR_TIERS[a] === "default") || AVATARS[0];
   if (!AVATARS.includes(currentAvatar)) { currentAvatar = AVATARS.find((a) => AVATAR_TIERS[a] === "default") || AVATARS[0]; localStorage.setItem("mg_avatar", currentAvatar); }
   // "mg_avatar" is the DEFAULT avatar: only the Settings picker (and Equip in the shop) change it. Picking an avatar for one game only changes currentAvatar.
-  const defaultAvatarId = () => { let id = null; try { id = localStorage.getItem("mg_avatar"); } catch (e) {} return AVATARS.includes(id) ? id : (AVATARS.find((a) => AVATAR_TIERS[a] === "default") || AVATARS[0]); };
+  // With no avatar saved in Settings, players start as the round robot (av17), which suits everyone.
+  const FALLBACK_AVATAR_ID = "av17";
+  const defaultAvatarId = () => { let id = null; try { id = localStorage.getItem("mg_avatar"); } catch (e) {} return AVATARS.includes(id) ? id : (AVATARS.includes(FALLBACK_AVATAR_ID) ? FALLBACK_AVATAR_ID : AVATARS.find((a) => AVATAR_TIERS[a] === "default") || AVATARS[0]); };
   const setDefaultAvatar = (id) => { try { localStorage.setItem("mg_avatar", id); } catch (e) {} };
   let localSoundEnabled = localStorage.getItem("mg_soundEnabled") !== "false";
 
