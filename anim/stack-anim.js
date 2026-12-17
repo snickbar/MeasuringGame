@@ -22,13 +22,12 @@
 // module loads. Native loads have no query string and retain bundled paths.
 const moduleRetry = new URL(import.meta.url).search;
 const [{ ORIENT }, { landingStyleFor, landingPose }, { landingSurfaceFor, drawLandingEffect },
-  { loadScenery, drawSceneryLayers, drawSceneryFloor, groundScaleFor, isNight }, { FLOOR_DATA }, { entryPose, entryKindFor, landingEffectFor }, { drawStackEffect, drawSettleEffect }, { cameraLedFraming, smootherCameraEase }, { revealCueIsFresh }] = await Promise.all([
+  { loadScenery, drawSceneryLayers, drawSceneryFloor, groundScaleFor, isNight }, { FLOOR_DATA }, { entryPose, entryKindFor, landingEffectFor }, { drawStackEffect, drawSettleEffect }, { cameraLedFraming, smootherCameraEase }] = await Promise.all([
   import('./orient-data.js' + moduleRetry), import('./reveal-style.mjs' + moduleRetry),
   import('./landing-effects.mjs' + moduleRetry), import('./scenery.mjs' + moduleRetry),
   import('./scenery-data.mjs' + moduleRetry), import('./entry-styles.mjs' + moduleRetry),
   import('./entry-effects.mjs' + moduleRetry),
   import('./reveal-camera.mjs' + moduleRetry),
-  import('./reveal-audio.mjs' + moduleRetry),
 ]);
 
 // The old hand-set list below is no longer used: the pictures are now turned from ORIENT (saved with the
@@ -2544,10 +2543,7 @@ export function createStackAnimation(container, options = {}) {
       while (cueAt < cues.length && cues[cueAt].t <= t) {
         const c = cues[cueAt++];
         const m = c.who && scene.entryMeasure && scene.entryMeasure[c.who];
-        const late=t-c.t;
-        // A contact belongs to the piece that's landing now. Entrances can
-        // join a little late because their sound follows the remaining motion.
-        if (opts.onCue && revealCueIsFresh(c,late)) opts.onCue(m ? { ...c, thick: m.thick, dist: m.dist, late } : c);
+        if (opts.onCue && t - c.t < 0.3) opts.onCue(m ? { ...c, thick: m.thick, dist: m.dist, late: t - c.t } : c);
       }
       if (t < scene.duration) raf = requestAnimationFrame(frame);
       else {

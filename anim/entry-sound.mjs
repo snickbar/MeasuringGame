@@ -145,8 +145,8 @@ export function entrySoundPlan(kind, { thick = 40, dist = 200, mm } = {}) {
 
 // ---- playing a plan ----
 
-// Give the short contacts room to sit above the quieter textured bed.
-const HIT_LEVEL = { step: .9, thud: .88, tap: .72, squish: .78, whoosh: .84, creak: .77, bubble: .7, waddle: .88, clack: .78 };
+// How loud each one-off sample sits (they were all made at the same peak). Phone speakers drop everything below ~300 Hz, so nothing here lives down there.
+const HIT_LEVEL = { step: 1.0, thud: 1.0, tap: 0.6, squish: 0.9, whoosh: 0.8, creak: 0.8, bubble: 0.6, waddle: 1.0, clack: 0.9 };
 
 const noiseCache = new WeakMap();
 function noiseBuffer(ctx) {
@@ -170,13 +170,13 @@ const curveOf = (env, fn, n = 48) => Float32Array.from({ length: n }, (_, k) => 
 
 // Continuous sounds follow how fast the object is moving. Each: how the noise is coloured, and how loud, as a function of speed s (0..1).
 const BEDS = {
-  slide:   { filter: 'bandpass', Q: 0.9, freq: (s) => 610 + 790 * s, gain: (s) => 0.17 * s },
-  air:     { filter: 'bandpass', Q: 0.9, freq: (s) => 400 + 520 * s, gain: (s) => 0.10 * s },
+  slide:   { filter: 'bandpass', Q: 0.8, freq: (s) => 800 + 1400 * s, gain: (s) => 0.30 * s },
+  air:     { filter: 'bandpass', Q: 0.5, freq: (s) => 500 + 700 * s, gain: (s) => 0.22 * s },
   water:   { filter: 'lowpass', Q: 0.5, freq: (s) => 450 + 450 * s, gain: (s) => 0.28 * s },
   swim:    { filter: 'lowpass', Q: 0.4, freq: (s) => 400 + 400 * s, gain: (s) => 0.24 * s },   // a quiet, dull swish: nothing bright (but not so low a phone speaker drops it)
   rumble:  { filter: 'lowpass', Q: 0.7, freq: (s) => 380 + 520 * s, gain: (s) => 0.7 * s },
-  scrape:  { filter: 'bandpass', Q: 1.05, freq: (s) => 650 + 1350 * s, gain: (s) => 0.15 * Math.pow(s, 0.7) },
-  flutter: { filter: 'bandpass', Q: 1.2, freq: () => 1100, gain: (s) => 0.045 * s, lfo: 17 },
+  scrape:  { filter: 'bandpass', Q: 0.9, freq: (s) => 900 + 2600 * s, gain: (s) => 0.26 * Math.pow(s, 0.7) },
+  flutter: { filter: 'bandpass', Q: 1.2, freq: () => 1700, gain: (s) => 0.07 * s, lfo: 17 },
   engine:  { osc: 'sawtooth', filter: 'lowpass', Q: 0.8, freq: (s) => 350 + 800 * s, pitch: (s) => 62 + 90 * s, gain: (s) => 0.36 * (0.08 + 0.92 * s) },
 };
 
@@ -188,37 +188,24 @@ export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n
   const t0 = ctx.currentTime + 0.01, from = clamp(elapsed / seconds, 0, 0.9), left = seconds * (1 - from);
   const voice = plan.voice || sizeVoice();
   const out = ctx.createGain();
-  out.gain.value = level;
+  out.gain.value = level * 1.2;
   out.connect(dest);
-  let audible=0;
-  const holdOutput = node => {
-    audible++;
-    node.addEventListener('ended',()=>{if(--audible===0)out.disconnect();},{once:true});
-  };
-  const damp=ctx.createBiquadFilter();damp.type='lowpass';damp.frequency.value=3100;damp.Q.value=.55;damp.connect(out);
-  let lastContact=-Infinity;
   for (const h of plan.hits) {
-    const when=(h.u-from)*seconds;
-    if(when<=0)continue;
-    if(h.v==='tap'&&when-lastContact<.035)continue;
-    const replacement=h.v==='tap'?bufs.tap:h.v==='whoosh'?bufs['entry-air']:null;
-    const buf=replacement||bufs['entry-hit-'+h.v];
+    const buf = bufs['entry-hit-' + h.v];
     if (!buf) continue;
     const src = track(ctx.createBufferSource());
     src.buffer = buf;
     src.playbackRate.value = clamp((h.r || 1) * voice.pitch, 0.5, 1.8);
     const g = ctx.createGain();
     g.gain.value = h.a * (HIT_LEVEL[h.v] || 1) * voice.loud;
-    src.connect(g); g.connect(damp);
-    holdOutput(src);
-    src.start(t0+when);
-    if(h.v==='tap')lastContact=when;
+    src.connect(g); g.connect(out);
+    if (h.u > from) src.start(t0 + (h.u - from) * seconds);
   }
   const bed = plan.bed && BEDS[plan.bed.type];
-  if (!bed || left < 0.1) { if(!audible)out.disconnect(); return; }
+  if (!bed || left < 0.1) return;
   const end = t0 + left + 0.04;
   const env = plan.bed.env.filter(([u]) => u >= from).map(([u, v]) => [(u - from) / (1 - from), v]);
-  if (!env.length) { if(!audible)out.disconnect(); return; }
+  if (!env.length) return;
   let source;
   if (bed.osc) { source = track(ctx.createOscillator()); source.type = bed.osc; source.frequency.setValueCurveAtTime(curveOf(env, (s) => bed.pitch(s) * Math.sqrt(voice.pitch)), t0, left); }
   else { source = track(ctx.createBufferSource()); source.buffer = noiseBuffer(ctx); source.loop = true; }
@@ -237,5 +224,5 @@ export function playEntrySound(ctx, bufs, plan, seconds, level = 0.5, track = (n
     lfo.connect(depth); depth.connect(g.gain);
     lfo.start(t0); lfo.stop(end);
   }
-  holdOutput(source);source.start(t0); source.stop(end);
+  source.start(t0); source.stop(end);
 }
