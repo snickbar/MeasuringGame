@@ -5795,7 +5795,7 @@ if (location.protocol === "file:") {
   </div></details>
 
   <details class="howto-section" data-hue="e"><summary><img class="hs-ico" src="icons/toolbar-awards.webp" alt=""><span>Awards</span></summary><div class="howto-body">
-    <p>Tap the <b>Awards</b> icon in the toolbar to see achievements across categories: Collector, Accuracy, Winning, Second chance, Social, Fun, Worlds, Monthly, and Fantasy. Each has a few tiers that get harder (and pay out more coins) as you go. A red dot on the toolbar icon means you've got a reward ready to <b>claim</b>; tap the achievement to collect its coins. A Hide Completed toggle keeps the list focused on what's still in progress.</p>
+    <p>Tap <b>Stats</b> in the toolbar, then the <b>Awards</b> tab, to see achievements across categories: Collector, Accuracy, Winning, Second chance, Social, Fun, Worlds, Monthly, and Fantasy. Each has a few tiers that get harder (and pay out more coins) as you go. A red dot on the toolbar icon means you've got a reward ready to <b>claim</b>; tap the achievement to collect its coins. A Hide Completed toggle keeps the list focused on what's still in progress.</p>
     <p>The <b>Fantasy</b> awards are different: instead of coins, each one unlocks a mythical creature or other make-believe friend, like a goblin, dragon, mermaid, alien or flying saucer. Unlocked creatures can pop up as objects in <b>Host Party</b> and <b>Quick Game</b> rounds (when the host has unlocked them), and never in Daily, Monthly, Worlds or Survival challenges. Once you've seen one in a round, it shows up in your Objects list with the rest. Unlock 20 of them and the <b>Make Believe</b> world opens in Worlds.</p>
   </div></details>
 
@@ -20482,7 +20482,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const fresh = ACHIEVEMENTS.filter((a) => !a.test && !a.auto && !a.thanks && achDone(a) && achChainOpen(a) && !seen.includes(a.id)); // the tip thank-you popup already tells them about the Supporter medal
     if (!fresh.length) return;
     try { localStorage.setItem("mg_ach_seen", JSON.stringify(doneIds)); } catch (e) {}
-    showAchToast(fresh.length === 1 ? `Award unlocked: ${fresh[0].name}!${fresh[0].reward > 0 ? ` +${fresh[0].reward} coins ready` : " Ready to claim"}` : `${fresh.length} awards unlocked! Check the Awards button`);
+    showAchToast(fresh.length === 1 ? `Award unlocked: ${fresh[0].name}!${fresh[0].reward > 0 ? ` +${fresh[0].reward} coins ready` : " Ready to claim"}` : `${fresh.length} awards unlocked! See them in Stats, Awards`);
   }
 
   // Level-ups pay out: each new level gives a free (random) capsule pull plus coins that grow with the level (10 per level, up to 100).
@@ -29530,7 +29530,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   menuTourUI = createMenuTour({
     owner:()=>deviceId,
-    canOffer:()=>walletProfileOwner===deviceId&&walletAuthReady&&homeScreen.classList.contains('active')&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('collecting-game-reward')&&!gameRewards?.pending,
+    // Offered back on Home after the player's first finished game, so a new player gets to play first.
+    canOffer:()=>(myProfile?.stats?.gamesPlayed||0)>=1&&walletProfileOwner===deviceId&&walletAuthReady&&homeScreen.classList.contains('active')&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('collecting-game-reward')&&!gameRewards?.pending,
     canReplay:()=>!currentRoomCode&&!settingsOverGameOpen()&&(!overlayReturnScreen||overlayReturnScreen===homeScreen),
     goHome:()=>{setToolbarMenu(false);closeOverlay();},
   });

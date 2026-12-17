@@ -128,7 +128,7 @@ export const MODE_TUTORIALS = {
     { scene:'extraExample',lesson:'hlRewards',head:'Themed rounds mix things up',text:'Each player earns 2 coins per normal survival and 4 for a themed survival. Every fifth survival is themed.' },
   ] },
   quick: { title: 'Quick Game', autoplay:true, slideMs:7500, slides: [
-    { scene:'partyExample',lesson:'players',head:'A quick game against bots',text:'Choose the bot difficulty, then play the same round format as Classic Party.' },
+    { scene:'partyExample',lesson:'players',head:'A quick game against bots',text:'Pick how many bots and how sharp they are, then tap Start Game. No lobby, no waiting.' },
     { scene:'partyExample',lesson:'measure',head:'Picture the objects end to end',text:'How many small objects fit along the bigger one? In this example, two {units} fit along {a-target}.' },
     { scene:'partyExample',lesson:'guess',head:'Lock in your best guess',text:'Alex guesses 1.8. Decimals are allowed. Submit before the timer ends.' },
     { scene:'partyExample',lesson:'chance',head:'Find the hidden real answer',text:'One Second Chance card is the real answer. Sam chooses 2 and earns +1 as a non-winner. The winner’s guess gives no bonus.' },
