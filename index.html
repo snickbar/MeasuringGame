@@ -287,6 +287,8 @@ if (location.protocol === "file:") {
   }
 
   #question-view, #answers-view, #animation-view, #reveal-view, #summary-view, #countdown-view { display: none; }
+  /* Quick Game picks its bots on the setup screen (no lobby); other modes never show these rows. */
+  #create-screen:not([data-setup-mode="solo"]) .quick-only { display: none; }
   /* Second chance: what to tap and what it is worth, so a player who skipped the rules is not left guessing. */
   .sc-hint { margin: 2px auto 8px; padding: 5px 12px; max-width: 30em; border-radius: 16px; background: rgba(255,255,255,.78); color: #4a3520; font: 600 13px/1.3 'Fredoka', sans-serif; text-align: center; }
   #question-view.active, #answers-view.active, #animation-view.active, #reveal-view.active, #summary-view.active { display: block; }
@@ -5917,6 +5919,22 @@ if (location.protocol === "file:") {
           <button type="button" class="stepper-btn plus" data-for="setting-auto-advance-seconds" data-step="1">+</button>
         </span>
       </label>
+      <!-- Quick Game only: the bots are chosen here, so the game starts straight from this screen (no lobby). -->
+      <label class="setup-row quick-only"><img class="lobby-opt-ic" src="items/robot.webp" alt=""><span class="lobby-opt-tx"><b>Bots</b><small>Players against you</small></span>
+        <span class="stepper">
+          <button type="button" class="stepper-btn minus" data-for="setting-bot-count" data-step="-1">&minus;</button>
+          <input id="setting-bot-count" type="number" min="1" max="9" readonly />
+          <button type="button" class="stepper-btn plus" data-for="setting-bot-count" data-step="1">+</button>
+        </span>
+      </label>
+      <div class="setup-row setup-row-stack quick-only bot-mix-host"><img class="lobby-opt-ic" src="items/dartboard.webp" alt=""><span class="lobby-opt-tx"><b>Bot difficulty</b><small>How close the bots guess</small></span>
+        <span class="itemmode-row bot-mix-row" id="setting-bot-mix">
+          <button type="button" class="itemmode-btn" data-mix="easy">Easy</button>
+          <button type="button" class="itemmode-btn" data-mix="medium">Medium</button>
+          <button type="button" class="itemmode-btn" data-mix="hard">Hard</button>
+          <button type="button" class="itemmode-btn" data-mix="random">Random</button>
+        </span>
+      </div>
       <div class="lobby-opts" id="create-room-opts" role="group" aria-label="Room options">
         <button type="button" id="cs-mb" class="lobby-opt" role="switch" aria-checked="true" aria-pressed="true" data-opt="mb"><img class="lobby-opt-ic" src="items/unicorn.webp" alt=""><span class="lobby-opt-tx"><b>Make-believe objects</b><small>Include dragons, unicorns and more</small></span><span class="lobby-switch" aria-hidden="true"><span class="lobby-switch-state">On</span></span></button>
         <button type="button" id="cs-anim" class="lobby-opt" role="switch" aria-checked="true" aria-pressed="true" data-opt="anim"><img class="lobby-opt-ic" src="items/fireworks.webp" alt=""><span class="lobby-opt-tx"><b>Answer animation</b><small>Watch the answer play out each round</small></span><span class="lobby-switch" aria-hidden="true"><span class="lobby-switch-state">On</span></span></button>
@@ -21974,7 +21992,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const roundsNote = settingRoundsInput.closest(".setup-row")?.querySelector(".lobby-opt-tx small");
     if (roundsNote) roundsNote.textContent = roundsCapFree ? "Free game: up to 5 rounds" : "Questions in the game";
     settingRoundsInput.max = roundsCapFree ? 5 : 20;
+    if (document.activeElement !== settingBotCountInput) settingBotCountInput.value = quickBots.count;
+    document.querySelectorAll("#setting-bot-mix .itemmode-btn").forEach((b) => b.classList.toggle("selected", b.dataset.mix === quickBots.mix));
   }
+  // Quick Game's bots (how many, and how good). Kept on this phone, apart from the presets.
+  const QUICK_BOT_MIXES = ["easy", "medium", "hard", "random"];
+  const quickBots = (() => {
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem("mg_quick_bots") || "{}") || {}; } catch (e) {}
+    return { count: Math.max(1, Math.min(9, parseInt(saved.count, 10) || 4)), mix: QUICK_BOT_MIXES.includes(saved.mix) ? saved.mix : "easy" };
+  })();
+  const saveQuickBots = () => { try { localStorage.setItem("mg_quick_bots", JSON.stringify(quickBots)); } catch (e) {} };
+  const settingBotCountInput = document.getElementById("setting-bot-count");
+  settingBotCountInput.addEventListener("change", () => {
+    quickBots.count = Math.max(1, Math.min(9, parseInt(settingBotCountInput.value, 10) || 4));
+    saveQuickBots(); renderLocalSettingsPanel();
+  });
+  document.getElementById("setting-bot-mix").addEventListener("click", (e) => {
+    const b = e.target.closest(".itemmode-btn"); if (!b) return;
+    quickBots.mix = b.dataset.mix; saveQuickBots(); renderLocalSettingsPanel();
+  });
+  // Random gives each bot its own level.
+  const quickBotLevel = () => quickBots.mix === "random" ? ["easy", "medium", "hard"][Math.floor(Math.random() * 3)] : quickBots.mix;
 
   // Steppers are the only way to change these (readonly in the markup already
   // blocks typing on most browsers, but Android WebView can still be
@@ -22347,7 +22385,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function showCreateScreen(mode) {
     createMode = mode === "solo" ? "solo" : mode;
     createScreenEl.dataset.setupMode = createMode;
-    createRoomBtn.textContent = "Pick Avatar";
+    // Quick Game starts straight from here; every other mode goes on to the avatar and lobby screens.
+    createRoomBtn.textContent = createMode === "solo" ? "Start Game" : "Pick Avatar";
+    createRoomBtn.classList.toggle("art-start-game", createMode === "solo");
+    createRoomBtn.classList.toggle("art-pick-avatar", createMode !== "solo");
     const createBanner = document.getElementById("create-banner");
     createBanner.textContent = CREATE_BANNER_TITLES[createMode] || "Party Mode";
     document.getElementById("create-tour-btn").hidden = createMode !== "solo";
@@ -22685,7 +22726,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     pendingIsHost = true;
     pendingSettings = settings;
     flowBannerSettings = settings;
+    if (settings.solo) { await startQuickGameNow(roomCode, settings); return; }
     showNameAvatarScreen("create");
+  }
+  // Quick Game: no avatar, name or lobby screens. You play as your saved name (or "Player") with your default avatar,
+  // against the bots chosen on the setup screen, and the game starts at once.
+  async function startQuickGameNow(roomCode, settings) {
+    let name = ""; try { name = (localStorage.getItem("mg_name") || "").trim().slice(0, 12); } catch (e) {}
+    if (!name || checkName(name)) name = "Player";
+    currentName = name;
+    if (!currentAvatar || !isAvatarUnlocked(currentAvatar)) currentAvatar = defaultAvatarId();
+    await joinRoomAsPlayer(roomCode, name, true, { settings });
+    for (let i = 0; i < quickBots.count; i++) await addBot(quickBotLevel());
+    // Start once this phone has seen every bot arrive (the room updates come in a moment after each write).
+    for (let i = 0; i < 40 && Object.keys(roomState.players || {}).length < quickBots.count + 1; i++) await new Promise((r) => setTimeout(r, 50));
+    if (currentRoomCode === roomCode && roomState.phase === "waiting") await startGameNow();
   }
   createRoomBtn.addEventListener("click", () => hostRoomNow((text) => { setCreateStatus(text); }));
 

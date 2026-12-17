@@ -94,6 +94,8 @@ body.overlay-has-return .solo-mode-header { padding-right:60px; }
 .cozy-setup .setup-row .stepper { margin-left: auto; }
 .cozy-setup .setup-row-stack .itemmode-row { width: auto; flex: 0 0 54%; max-width: 54%; gap: 6px; }
 .cozy-setup .setup-row-stack button.itemmode-btn { min-height: 44px; padding: 6px 4px; font-size: 13px; line-height: 1.15; }
+.cozy-setup .setup-row-stack.bot-mix-host { flex-wrap: wrap; row-gap: 8px; }
+.cozy-setup .setup-row-stack .itemmode-row.bot-mix-row { flex: 1 1 100%; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 
 /* One box for settings and room options: a semi-transparent outer panel, options continue the same rows. */
 .cozy-setup #settings-panel .settings-group, .cozy-setup #preset-settings-panel .settings-group { background: rgba(255, 251, 238, .72); }
