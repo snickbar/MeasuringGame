@@ -33,7 +33,14 @@ const ANT_DRAWN_MISS = [[48,180],[ANT_MISS_BRIDGE,95],[47,370],[ANT_MISS_BRIDGE,
 const ANT_CLOSE_IDLE = [[44,450],[45,135],[44,620],[46,270],[44,1020]];
 const ANT_MISS_IDLE = [[48,620],[49,150],[48,660],[50,280],[48,980]];
 const span = steps => steps.reduce((time,[,ms])=>time+ms,0);
+// Two running steps, a planted salute, then the existing waiting loop.
+const lockInAnt = [[32,60],[33,60],[32,60],[33,64],[32,66],[33,63],[32,50],[0,92],
+  [61,122],[62,138],[63,190],[64,135],[63,95],[62,105],[60,110],[55,90]];
 export function antFrame(selected, mood, age, still = false, key = '', variant = '') {
+  if (variant==='lock-in' && mood==='idle' && !still && age>=0) {
+    if (age<1500) return timelineFrame(lockInAnt,age);
+    age-=1500;
+  }
   const close = mood === 'soso' || variant === 'near';
   if (still) return mood==='idle'?ANT_WAIT:close?44:mood==='win'?40:48;
   if (age < 0) return mood==='idle'?ANT_WAIT:0;

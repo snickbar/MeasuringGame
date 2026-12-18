@@ -18,6 +18,13 @@ const stillFrames = { highfive:4, pat:7, comfort:11, hug:2, cheer:2 };
 const blinkAt = (age, start, period, length) => age >= start && (age - start) % period < length;
 
 export function teamPairPose(id, mood, age, still = false, variant = '', waitingAge = 0) {
+  if(variant==='lock-in' && !still && age>=0){
+    if(age<1110){
+      const frame=age<220?0:age<315?20:age<395?21:age<755?4:age<845?21:age<925?20:age<1015?12:0;
+      return {frame,lift:0};
+    }
+    age-=1110;
+  }
   const action = actionFor(mood, variant);
   if (still) return { frame:stillFrames[action] ?? restFrame, lift:0 };
   const dog = id === 'dogs';

@@ -176,10 +176,23 @@ export function createTeamMonkeys(el,pose){
  const ctx=canvas.getContext('2d');
  const background=el.style.backgroundImage;
  let ready=false,dead=false,elapsed=0;
- function paint(time){
+ function paint(time,entrance=false){
    elapsed=time;
    if(!ready||dead)return;
-   const frame=String(draw(ctx,pose,time,final));
+   let frame;
+   if(entrance&&time<1530){
+     ctx.clearRect(0,0,256,256);
+     for(let r=0;r<2;r++){
+       const t=time-r*145;
+       if(t<0)continue;
+       const f=at([[0,0],[175,7],[275,8],[390,9],[510,10],[610,1],[871,10],[980,9],[1090,8],[1190,7],[1300,0]],t);
+       const s=1-ease(t/530),d=r?-1:1, b=bump(t,300,900);
+       ctx.save();ctx.globalAlpha=ease(t/255);
+       drawSide(ctx,f,r,0,18*s-10*b,-d*(.06*s+.09*b),false,-1);
+       ctx.restore();
+     }
+     frame='orbit';
+   }else frame=String(draw(ctx,pose,entrance?time-1530:time,final));
    if(el.dataset.pose!==frame)el.dataset.pose=frame;
  }
  if(ctx){
@@ -187,7 +200,7 @@ export function createTeamMonkeys(el,pose){
    loadDrawings().then(()=>{
      if(dead||!el.isConnected)return;
      ready=true;
-     paint(elapsed);
+     paint(elapsed,el.dataset.mascotVariant==='lock-in');
      el.style.backgroundImage='none';
      el.append(canvas);
    }).catch(()=>{

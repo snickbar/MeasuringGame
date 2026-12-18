@@ -1,0 +1,31 @@
+.li-overlay,.li-glint{position:fixed;pointer-events:none;user-select:none;z-index:57}
+.li-overlay{inset:0}
+.li-copy{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.li-glint{filter:drop-shadow(0 1px 0 #af4d07) drop-shadow(0 0 3px #ffdb43);z-index:58}
+.li-glint svg{display:block;width:100%;height:100%}
+#question-view.q-waiting #guess-status{font-size:16px;font-weight:650;color:#075747}
+#hud #question-view.tw-mode.q-waiting #guess-status{grid-column:1}
+/* Reserve the same space for the question before and after the keypad clears. */
+#hud[data-play-layout=teamworlds] #question-view.tw-mode.q-waiting.active{
+  grid-template-rows:auto clamp(96px,var(--li-board,18vh),34%) auto auto minmax(70px,1fr) auto auto auto
+}
+#hud #question-view.tw-mode.q-waiting.active>#tw-question-prompt{align-self:stretch;min-height:0;margin:4px 0;padding:0}
+#hud #question-view.tw-mode.q-waiting.active>#tw-question-prompt>.question-prompt{height:100%;min-height:0;box-sizing:border-box}
+#hud #question-view.tw-mode.q-waiting.active>#tw-question-prompt>.question-prompt:not([data-scene]){padding-block:16px 20px}
+#question-view.q-waiting[data-sending] #guess-status{color:#83440c;animation:none}
+#question-view.q-waiting[data-sending] .qw-facts{visibility:hidden}
+#question-view[data-retry] #guess-status{display:none}
+#hud #submit-guess-btn:has(.li-error){flex-direction:column;line-height:1.05}
+#submit-guess-btn .li-error{display:block;font-size:12px;color:#702309}
+.qw-robot-pointing{position:relative}
+.li-jet{position:absolute;bottom:-8%;width:10%;height:14%;border-radius:70% 30% 70% 30%;transform-origin:top center;background:radial-gradient(ellipse at 50% 12%,#fff 12%,#80f6ff 48%,#00bfff 75%);filter:drop-shadow(0 0 3px #008bf0)}
+#hl-wait:not([hidden]) ~ #guess-status{display:none}
+#hl-wait{min-height:0;align-self:stretch}
+#hl-wait .hl-wait-mascot{min-height:0;max-height:calc(100% - 43px)}
+#hl-wait .hl-wait-text{z-index:1;max-width:100%}
+#hl-wait-sub{overflow-wrap:anywhere}
+.li-water{position:absolute;inset:0 0 40px;container-type:size;clip-path:inset(0 round 17px 17px 0 0);pointer-events:none}
+.li-swimmer{position:absolute;inset:0;margin:auto;aspect-ratio:1;width:min(135px,70cqw,100cqh);background-size:800% 300%;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px #4a2c1255);animation:hlWaitSwim 3.8s 1110ms ease-in-out infinite}
+#hl-wait[data-role=high] .li-swimmer{scale:-1 1;animation-name:hlWaitBob}
+.li-bubble{position:absolute;pointer-events:none;border-radius:50%;border:1.7px solid white;background:#b3f7ff66;box-shadow:inset 0 2px 2px #fff8}
+html[data-motion=reduce] .li-swimmer{animation:none}

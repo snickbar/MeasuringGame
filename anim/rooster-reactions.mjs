@@ -30,6 +30,7 @@ const waiting=[
 export function roosterFrame(selected,mood,age,key,still,variant=''){
   if(mood==='idle'){
     if(still||age<0)return 0;
+    if(variant==='lock-in')return timelineFrame([[0,60],[56,75],[57,95],[56,79],[0,Infinity]],age);
     return timelineFrame(waiting,age%(4900+Math.round(mascotNoise(key)*1000)));
   }
   const result=rounds[variant.startsWith('perfect')?4:variant.startsWith('finish')?3:selected]??rounds[3];

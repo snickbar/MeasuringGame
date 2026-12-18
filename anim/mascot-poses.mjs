@@ -166,7 +166,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
     const live=new Set(root.querySelectorAll('[data-mascot-id]'));
     for(const el of states.keys())if(!live.has(el)){states.get(el).idle?.destroy();states.get(el).pig?.destroy();states.delete(el);changed=true;}
     for(const el of live){const signature=[el.dataset.mascotId,el.dataset.mascotMood,el.dataset.mascotKey,el.dataset.mascotVariant||''].join(':');if(states.get(el)?.signature===signature)continue;
-    if(!starts.has(signature)||(el.dataset.mascotId==='ant'||isTeamPair(el.dataset.mascotId))&&el.dataset.mascotVariant==='podium'){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
+    if(!starts.has(signature)||el.dataset.mascotVariant==='lock-in'||(el.dataset.mascotId==='ant'||isTeamPair(el.dataset.mascotId))&&el.dataset.mascotVariant==='podium'){starts.set(signature,performance.now()+(el.dataset.mascotId==='bluffrefined'?Number(el.dataset.mascotDelay||0):0));if(starts.size>300)starts.delete(starts.keys().next().value);}
       const previous=states.get(el),id=el.dataset.mascotId;
       changed=true;
       const returning=previous?.id!==id||id==='rooster'||isTeamPair(id)||isDrawnFox(id,el.dataset.mascotVariant)?[]:id==='ant'?antReturn(previous.frame):REMAINING_MASCOTS.has(id)?remainingReturn(previous.frame):familiarReturn(id,MASCOT_POSES[id],previous.frame);
@@ -194,7 +194,7 @@ export function installMascotPoses({root=document,reducedMotion=()=>false,paused
       }else{
         state.idle??=createTeamMonkeys(el,pose);
         // Both the first gesture and the final score delay are in the choreography.
-        state.idle.paint(now-state.start);
+        state.idle.paint(now-state.start,variant==='lock-in');
         state.frame=-1;
       }
       continue;

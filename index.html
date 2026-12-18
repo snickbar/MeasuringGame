@@ -5045,6 +5045,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/monthly-extras.css" />
 <link rel="stylesheet" href="anim/party-finale.css" />
 <link rel="stylesheet" href="anim/play-layout.css">
+<link rel="stylesheet" href="anim/lock-in.css">
 <link rel="stylesheet" href="anim/player-tint.css">
 <link rel="stylesheet" href="anim/quick-robot.css">
 <link rel="stylesheet" href="anim/party-ant.css">
@@ -6208,7 +6209,7 @@ if (location.protocol === "file:") {
         </div>
         <div id="hl-role-hint" class="hl-role" hidden></div>
         <button id="submit-guess-btn">Lock it in</button>
-        <p id="guess-status"></p>
+        <p id="guess-status" role="status"></p>
       </div>
 
       <div id="answers-view">
@@ -6337,6 +6338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createQuickRobot, robotSaying } from "./anim/quick-robot.mjs";
   import { animatePodiumRobot, preloadQuickRobot } from "./anim/quick-robot-art.mjs";
   import { mountPointingRobot } from "./anim/quick-robot-pointing.mjs";
+  import { lockInMotion } from "./anim/lock-in.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
   import { bufferedGuess, quickEligible } from "./anim/powerups.mjs";
@@ -12946,7 +12948,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     qEraserEl.style.visibility = "";
     if (qPromptEl.classList.contains("tw-plain")) return;
     if (qPromptEl.parentElement?.classList.contains("dq-board")) {
-      const fillsRow = qPromptEl.parentElement.matches('#question-view:not(.q-waiting)>#tw-question-prompt');
+      const fillsRow = qPromptEl.parentElement.matches('#question-view>#tw-question-prompt');
       qbFitFlat(fillsRow ? qPromptEl.clientHeight : parseFloat(getComputedStyle(qPromptEl).minHeight) || 184); return;
     }
     if (hudEl.dataset.playLayout !== "party" || !qPromptEl.clientHeight) return; // every phase, so the question is the same size before and after the answer shows
@@ -13058,7 +13060,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!m || !qPromptEl.isConnected || !owner.contains(qPromptEl) || !owner.id || !qFitKey.startsWith(owner.id + "|")) return;
     // Team Worlds / High-Low typing boards fill the grid row; density adjusts
     // the controls around them, so shrinking a separate fixed height is futile.
-    if (qPromptEl.parentElement?.matches('#question-view:not(.q-waiting)>#tw-question-prompt')) return;
+    if (qPromptEl.parentElement?.matches('#question-view>#tw-question-prompt')) return;
     const cur = qCardH || SB_CARD_H, d = owner.dataset.playDensity;
     if (d) {
       m.bad = Math.min(m.bad, cur);
@@ -14157,6 +14159,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // writing to it. Leaving without this kept the old room attached in the background, and the next reconnect
   // marked the seat you had just left as "here" again.
   function detachRoom() {
+    clearGuessMotion();
     onlineParty?.stop();
     stopAnimation();
     animScene = null;
@@ -14657,7 +14660,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     renderDaily();
   }
+  let dailyLock;
   function dailyStop() {
+    dailyLock?.stop(); dailyLock=null;
     if (dailyAnim) { try { dailyAnim.destroy(); } catch (e) {} dailyAnim = null; }
     dailyCalendarObserver?.disconnect();
     dailyCalendarObserver = null;
@@ -15114,6 +15119,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (b.classList.contains("dc-cal-nav") && b.dataset.cal) { daily.calYm = b.dataset.cal; const cal = document.getElementById("dc-cal"); if (cal) cal.outerHTML = dailyCalendarHtml(daily.calYm); return; }
     if (b.classList.contains("dc-key")) {
+      if(daily.phase!=="question")return;
       const k = b.dataset.k;
       daily.input = kpApply(daily.input, k);
       document.getElementById("dc-display").textContent = daily.input || "0";
@@ -15129,7 +15135,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       playSound("pick"); vibrate(20);
       if (daily.guesses.length >= 3) void dailyFinish();
       else if (!daily.replay) void update(ref(db, `profiles/${deviceId}/daily`), { date: daily.date, guesses: daily.guesses.slice(), done: false }).catch(()=>{});
-      renderDaily();
+      if (prefersReducedMotion() || !b.animate) { renderDaily(); return; }
+      const run=daily, pad=dailyContentEl.querySelector(".dc-keys"), answer=document.getElementById("dc-display");
+      const rooster=dailyContentEl.querySelector(".dq-mascot");
+      const fx=dailyLock=lockInMotion(false);
+      const from=answer.getBoundingClientRect(), keys=pad.getBoundingClientRect();
+      fx.cascade(pad,b);
+      pad.style.visibility=b.style.visibility="hidden";
+      answer.style.position="relative";
+      answer.style.top=(keys.top+keys.height/2-from.height/2-from.top)+"px";
+      fx.bounce(answer,from);
+      if(rooster){
+        rooster.innerHTML=mascotMarkup('rooster','idle',{key:daily.date+':'+daily.guesses.length,variant:'lock-in'});
+        fx.hop(rooster);
+      }
+      fx.later(360,()=>fx.burst(answer));
+      fx.later(665,()=>{
+        fx.stop(); dailyLock=null;
+        if(daily===run && daily.phase==="reveal" && dailyScreenEl.classList.contains("active") && b.isConnected)renderDaily();
+      });
       return;
     }
     if (b.id === "dc-skip") { if (dailyAnim) { try { dailyAnim.stop(); } catch (err) {} } dailyShowSummary(await loadAnimModule()); return; }
@@ -22626,6 +22650,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // (room code, whether you were host, its settings). Used by the lobby's Back button: you go to the
   // name/avatar screen, and picking a name/picture and tapping Join Lobby puts you back in the room.
   async function stepOutOfRoom() {
+    clearGuessMotion();
     const code = currentRoomCode, id = currentPlayerId, wasHost = isHost;
     if (!code || !id) return;
     const settings = roomState && roomState.settings ? { ...roomState.settings } : null;
@@ -24765,6 +24790,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return `<div class="game-outcome-art" aria-hidden="true"><span class="game-outcome-avatar">${avatarHtml(avatar)}</span><img class="game-outcome-icon" src="${icon}" alt=""></div>`;
   }
   function showLeftScreen(reason, opts = {}) {
+    clearGuessMotion();
     cancelRevealEffects();
     hsEnsureTicker(false);
     // Sweep the full screen list (same as openOverlay) rather than a
@@ -25235,7 +25261,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // sense duplicating that), but styled and labeled to match Solo Worlds' own calculator and
     // "Lock it in" button exactly, via the tw-mode class (see the #question-view.tw-mode CSS).
     questionViewEl.classList.toggle("tw-mode", isTw);
-    submitGuessBtn.textContent = "Lock it in";
+    if (!questionViewEl.hasAttribute("data-retry")) submitGuessBtn.textContent = "Lock it in";
     const hlHintEl = document.getElementById("hl-role-hint");
     if (hlHintEl) hlHintEl.hidden = true;
     if (!isTw) return;
@@ -25269,7 +25295,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function pressNumpadKey(key) {
     if (!key || !numpadEl.contains(key) || key.disabled) return;
-    if (guessLocked || roomState.paused) return;
+    if (guessLocked || hasSubmittedThisRound || roomState.paused) return;
     const val = key.dataset.val;
     if (val === "." && currentGuessStr.includes(".")) return;
     // The biggest possible answer is grain of sand vs Mount Everest: 17,698,000 (8 digits). Answers show 2 decimals, so cap at 8 whole digits + 2 decimals.
@@ -25281,7 +25307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     numpadFeedback(key, true);
   }
   function pressBackspace(key) {
-    if (guessLocked || roomState.paused) return;
+    if (guessLocked || hasSubmittedThisRound || roomState.paused) return;
     currentGuessStr = currentGuessStr.slice(0, -1);
     renderGuessDisplay();
     playSound("tap");
@@ -25319,7 +25345,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   numpadEl.addEventListener("pointercancel", (e) => {
     const u = numpadUndo; numpadUndo = null;
     if (u && u.pointerId === e.pointerId) numpadPressAt = 0; // no click follows a cancelled touch, so the next real click counts
-    if (!u || u.pointerId !== e.pointerId || currentGuessStr !== u.after || guessLocked) return;
+    if (!u || u.pointerId !== e.pointerId || currentGuessStr !== u.after || guessLocked || hasSubmittedThisRound) return;
     currentGuessStr = u.before;
     renderGuessDisplay();
   });
@@ -25374,41 +25400,91 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     guessStatusEl.classList.add("status-fade");
   }
 
+  let guessMotion;
+  function clearGuessMotion() {
+    guessMotion?.fx.stop();
+    guessMotion = null;
+    questionViewEl.removeAttribute("data-sending");
+    if (questionViewEl.hasAttribute("data-retry")) {
+      questionViewEl.removeAttribute("data-retry");
+      submitGuessBtn.textContent = "Lock it in";
+    }
+  }
+  function confirmGuess(run) {
+    if (run !== guessMotion || !run.saved || !run.landed || roomState.phase !== "question" || leavingGame) return;
+    questionViewEl.removeAttribute("data-sending");
+    if (run.hl) updateWaitingUi();
+    else setGuessStatus("Locked in!");
+    run.fx.burst(run.answer, run.hl);
+    if (!run.hl) {
+      document.querySelectorAll("#q-wait-scene .qw-fact").forEach((el,i)=>run.fx.show(el,i*85));
+      run.fx.later(run.still?0:155,()=>run.arrive?.());
+    }
+  }
   submitGuessBtn.addEventListener("click", async () => {
     if (roomState.settings?.publicMatch && currentPlayers[currentPlayerId]?.isBot) { showAchToast('Your computer-controlled seat returns to you at the next question.'); return; }
-    if (guessLocked || hasSubmittedThisRound || roomState.paused || powerups?.busy) return;
+    if (guessLocked || hasSubmittedThisRound || roomState.phase !== "question" || roomState.paused || powerups?.busy) return;
     const guessNum = parseFloat(currentGuessStr);
     if (isNaN(guessNum)) { setGuessStatus("Enter a number first."); playSound("error"); return; }
+    clearGuessMotion();
+    const answer = roomState.settings?.mode === "teamworlds" ? twGuessDisplayEl : guessDisplayEl;
+    const hlRole = isHlSettings(roomState.settings) && roomState.hlRoles?.[currentPlayerId];
+    const hl = !!hlRole;
+    const still = prefersReducedMotion() || !answer.animate;
+    const fx = lockInMotion(still);
+    const run = guessMotion = { answer, hl, still, fx, landed:false, saved:false };
+    const from = answer.getBoundingClientRect();
+    if(answer===twGuessDisplayEl && !hl){
+      const prompt=document.getElementById("tw-question-prompt");
+      questionViewEl.style.setProperty("--li-board",(prompt.offsetHeight+8)+"px");
+    }
     hasSubmittedThisRound = true;
-    setGuessStatus("Guess submitted.");
+    fx.cascade(numpadEl,submitGuessBtn);
+    questionViewEl.setAttribute("data-sending","");
+    guessStatusEl.textContent = hl ? "" : "Sending…";
+    guessStatusEl.classList.remove("status-fade");
     playSound("submit"); vibrate(20);
     updateWaitingUi();
+    fx.bounce(answer,from,hl);
+    if (hl) fx.ocean(document.getElementById("hl-wait"), hlRole);
+    else fx.conceal(guessStatusEl);
+    fx.later(still?0:hl?215:360,()=>{run.landed=true;confirmGuess(run)});
     // The screen moves on at once; the save goes out behind it. (Offline, Firebase queues it and sends it on reconnect, so it
     // only fails when the write is refused.) Try twice more; if it still fails in this same question, give Lock it in back.
     const room = currentRoomCode, me = currentPlayerId, round = roomState.round;
     const guessRef = ref(db, `rooms/${room}/guesses/${me}`);
-    const publicQuestionKey = roomState.settings?.publicMatch ? roomState.currentQuestion?.powerupKey : null;
+    const questionKey = roomState.currentQuestion?.powerupKey;
+    const publicQuestionKey = roomState.settings?.publicMatch ? questionKey : null;
+    const current = () => guessMotion === run && !leavingGame && currentRoomCode === room && currentPlayerId === me &&
+      roomState.round === round && roomState.currentQuestion?.powerupKey === questionKey && roomState.phase === "question";
     for (let attempt = 0; attempt < 3; attempt++) {
+      if (!current()) return;
       try {
         if (publicQuestionKey) await onlineParty.request('guess', {value:guessNum,questionKey:publicQuestionKey});
         else await set(guessRef, guessNum);
-        return;
       }
       catch (err) {
         console.warn("[measuring-game] guess save failed (attempt " + (attempt + 1) + ")", err);
         if (attempt < 2) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        continue;
       }
+      if (current()) { run.saved=true; confirmGuess(run); }
+      return;
     }
-    if (currentRoomCode === room && currentPlayerId === me && roomState.round === round && roomState.phase === "question" && !guessLocked) {
+    if (current() && !guessLocked) {
+      clearGuessMotion();
       hasSubmittedThisRound = false;
+      questionViewEl.setAttribute("data-retry","");
+      submitGuessBtn.innerHTML = '<small class="li-error">Couldn’t send your guess</small>Try again';
+      guessStatusEl.textContent = "";
       updateWaitingUi();
-      setGuessStatus("Couldn't send your guess. Tap Lock it in again.");
       playSound("error");
     }
   });
 
   function updateWaitingUi() {
     const waiting = hasSubmittedThisRound && !guessLocked && roomState.phase === "question";
+    if (!waiting && guessMotion) clearGuessMotion();
     const hlWaitEl = document.getElementById("hl-wait");
     const hlRole = isHlSettings(roomState.settings) ? (roomState.hlRoles || {})[currentPlayerId] : "";
     if (hlRole && hlWaitEl) {
@@ -25420,7 +25496,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         hlWaitEl.dataset.role = hlRole;
         hlWaitEl.querySelector("img").src = hlRole === "high" ? "anim/high-low-art/bird.webp" : "anim/high-low-art/shark.webp";
         const other = Object.keys(currentPlayers).find((id) => id !== currentPlayerId);
-        hlWaitEl.querySelector("#hl-wait-sub").textContent = other && currentPlayers[other]?.name ? `Waiting for ${currentPlayers[other].name}...` : "Waiting for your partner...";
+        const sending = questionViewEl.hasAttribute("data-sending");
+        hlWaitEl.querySelector("b").textContent = sending ? "Sending…" : "Locked in!";
+        hlWaitEl.querySelector("#hl-wait-sub").textContent = sending ? "Waiting for confirmation" :
+          other && currentPlayers[other]?.name ? `Waiting for ${currentPlayers[other].name}...` : "Waiting for your partner...";
       }
     } else {
       if (hlWaitEl) hlWaitEl.hidden = true;
@@ -25474,31 +25553,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     qWaitTimers.forEach(clearTimeout); qWaitTimers = [];
     const wasOn = !!qWaitKey; qWaitKey = key;
     stopPointingRobot?.();stopPointingRobot=null;
-    if (key) { qWaitLastKey = key; qWaitSeen = null; qWaitTimers.push(setTimeout(qWaitSnap, 900)); }
+    if (key) { qWaitLastKey = key; qWaitSeen = null; qWaitExited = ""; }
     if (!key) {
       if (wasOn && roomState?.phase && roomState.phase !== "question" && roomState.phase !== "countdown") qWaitExit(roomState.phase); // the phase moved on: slide the waiting mascot out before the scene is hidden
-      qv.classList.remove("q-waiting", "q-wait-ready"); scene.hidden = true; return; }
-    const answer = roomState.settings?.mode === "teamworlds" ? twGuessDisplayEl : document.getElementById("guess-display"), status = document.getElementById("guess-status"); // Team Worlds types into its own answer box
-    const beforeBox = answer.getBoundingClientRect(), before = beforeBox.top;
+      qv.classList.remove("q-waiting", "q-wait-ready"); scene.hidden = true;
+      qv.style.removeProperty("--li-board");
+      qWaitLastKey = ""; qWaitSeen = null;
+      scene.querySelector(".qw-mascot").replaceChildren(); return; }
     [["u", q.unitId], ["g", q.targetId]].forEach(([side, id]) => {
       const box = scene.querySelector(`.qw-fact[data-side="${side}"]`), f = qWaitFact(id, side);
       box.className = "qw-fact" + (f.cls || ""); box.innerHTML = f.html;
     });
     const mode = roomState.settings?.mode, host=scene.querySelector('.qw-mascot');
-    if(roomState.settings?.solo) stopPointingRobot=mountPointingRobot(host,prefersReducedMotion,()=>qWaitKey===key);
-    else host.innerHTML=mascotMarkup(mode==='teamvteam'?(roomState.round%2?'cats':'dogs'):mode==='teamworlds'?'teamworlds':'ant','idle',{key});
+    const run=guessMotion;
+    const arrive=()=>{
+      if(qWaitKey!==key || run!==guessMotion || leavingGame)return;
+      const enter=run && !run.still;
+      if(roomState.settings?.solo) stopPointingRobot=mountPointingRobot(host,prefersReducedMotion,()=>qWaitKey===key,enter);
+      else host.innerHTML=mascotMarkup(mode==='teamvteam'?(roomState.round%2?'cats':'dogs'):mode==='teamworlds'?'teamworlds':'ant','idle',{key,variant:enter?'lock-in':''});
+      if(enter)run.fx.enter(host);
+      qWaitTimers.push(setTimeout(qWaitSnap,900));
+    };
+    host.replaceChildren();
+    if(run)run.arrive=arrive;else arrive();
     scene.hidden = false; qv.classList.add("q-waiting");
-    if (roomState.settings?.mode === "teamworlds") { // the question card may have shrunk a step during the lock-in change and then stayed small: forget that and let it grow back into the free space, so no empty gap is left around it
-      const fm = qFit[qFitKey]; if (fm) fm.bad = 9999;
-      requestAnimationFrame(() => requestAnimationFrame(() => getPlayLayout().measure()));
-    }
-    const still = wasOn || prefersReducedMotion() || !answer.animate;
-    if (still) { qv.classList.add("q-wait-ready"); return; }
-    const afterBox = answer.getBoundingClientRect(), dy = before - afterBox.top, dx = beforeBox.left - afterBox.left; // Team Worlds' answer also moves sideways (to the middle)
-    if (Math.abs(dy) > 2 || Math.abs(dx) > 2) [answer, status].forEach((el) => el.animate([{ transform: `translate(${el === answer ? dx : 0}px, ${dy}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" }));
-    const pop = (el, delay) => el.animate([{ opacity: 0, transform: "scale(.82) translateY(6px)" }, { opacity: 1, transform: "scale(1.04)", offset: .7 }, { opacity: 1, transform: "none" }], { duration: 360, delay, easing: "ease-out", fill: "backwards" });
-    scene.querySelectorAll(".qw-fact").forEach((el, i) => pop(el, 380 + i * 140));
-    pop(scene.querySelector(".qw-mascot"), 700);
     qv.classList.add("q-wait-ready");
   }
 
@@ -28882,6 +28960,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Freeze the waiting art before returning the board or restoring layout:
     // those operations resize its container even while the old view is visible.
     if (!leftScreenEl.classList.contains("active") && !leavingGame) qWaitExit(data.phase);
+    if (data.phase !== "question") {
+      clearGuessMotion();
+      qWaitScene(false);
+    }
     if (![dailyScreenEl, monthlyScreenEl, worldsScreenEl, survivalScreenEl].some((s) => s.classList.contains("active")) && !(data.phase === "question" && data.settings?.mode === "teamworlds")) qBoardHome(); // the question card may still be borrowed by a Daily/Monthly screen
     const questionLayout = data.phase !== "question" ? null : data.settings?.mode !== "teamworlds" ? "party"
       : isHlSettings(data.settings) ? "highlow" : "teamworlds";
@@ -29086,6 +29168,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // "final"), not just when the round number itself changes.
     const enteringQuestionPhase = phase === "question" && lastSeenPhaseForReset !== "question";
     if (phase === "question" && (data.round !== lastSeenRound || enteringQuestionPhase)) {
+      clearGuessMotion();
       lastSeenRound = data.round;
 
       currentGuessStr = "";

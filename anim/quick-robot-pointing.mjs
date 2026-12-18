@@ -6,6 +6,7 @@ const pointLoop=[
   [3,145],[4,280],[3,140],[0,625],[5,140],[0,460]
 ];
 const cycle=pointLoop.reduce((sum,[,duration])=>sum+duration,0);
+const checkClipboard=[[3,115],[4,182],[3,115],[0,128],[1,120],[2,238],[1,100],[0,102],[3,110],[4,280],[3,140],[0,10]];
 let ready;
 
 function loadDrawing() {
@@ -17,7 +18,7 @@ function loadDrawing() {
   return ready;
 }
 
-export function mountPointingRobot(host,reduced,active) {
+export function mountPointingRobot(host,reduced,active,enter=false) {
   const sprite=host.ownerDocument.createElement('span');
   sprite.className='qw-robot-pointing';
   sprite.style.backgroundImage=`url("${original}")`;
@@ -32,11 +33,13 @@ export function mountPointingRobot(host,reduced,active) {
 
     function tick() {
       if(dead||!sprite.isConnected||!active())return;
-      let time=(performance.now()-start)%cycle;
+      const age=performance.now()-start;
+      const reading=enter && age<1640;
+      let time=reading?age:(age-(enter?1640:0))%cycle;
       let frame=0;
       let delay=200;
       if(!reduced()){
-        for(const [pose,duration] of pointLoop){
+        for(const [pose,duration] of reading?checkClipboard:pointLoop){
           if(time<duration){frame=pose;delay=duration-time;break;}
           time-=duration;
         }
