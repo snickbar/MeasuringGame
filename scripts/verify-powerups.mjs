@@ -68,10 +68,12 @@ const getFunction=name=>{
 let updates;
 const room={...solo,currentQuestion:{answer:100,prompt:'Test',powerups:{owner:'me',used:{buffer:true}}},settings:{solo:true},players:{me:{name:'Me'},bot:{name:'Bot',isBot:true}}};
 const sandbox={bufferedGuess,roundAccuracy,roundBestGuesses,roomState:room,currentSettings:room.settings,console,nowMs:()=>1000,
+  isHlSettings:()=>false,
   questionObjects:()=>null,loadAnimModule:async()=>null,db:{},ref:(_,path)=>path,
   update:async(_,v)=>{updates=v},scheduleHostDeadline:()=>{},checkRevealAdvance:()=>{},
 };
 vm.createContext(sandbox);
+vm.runInContext(html.slice(html.indexOf('  const QUICK_BOT_REVEAL_MS'),html.indexOf('  function quickRevealGapMs(')),sandbox);
 sandbox.console={log:()=>{},warn:console.warn,error:console.error};
 vm.runInContext([getFunction('effectiveGuess'),getFunction('finishRoundScoring'),'globalThis.score=finishRoundScoring;'].join('\n'),sandbox);
 await sandbox.score('TEST',['me','bot'],{me:95,bot:97},{});

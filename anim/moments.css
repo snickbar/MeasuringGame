@@ -1,0 +1,26 @@
+/* Decorations never take part in input, text fitting or the game layout. */
+.moment-fx{display:block;position:absolute;box-sizing:border-box;pointer-events:none;user-select:none;z-index:6}
+.moment-fx *{pointer-events:none}
+.pu-feedback.pu-announcement{clip-path:inset(50%)}
+.moment-fx>svg,.moment-fx>img,.moment-seat>.player-avatar,.moment-seat .avatar-icon{display:block;width:100%;height:100%;object-fit:contain}
+.moment-seat>.player-avatar{margin:0}
+.qw-fact,.dc-pic,.round-tracker,.lobby-player-card{position:relative}
+#answers-row .answer-slot.picked .pick-stamp,#double-down-btn.picked .pick-stamp{
+  top:-8px;left:auto;right:0;font-size:24px;z-index:8;animation:none;filter:drop-shadow(0 2px 2px #54220555)
+}
+#double-down-btn.picked .dd-pill{
+  background:linear-gradient(#ffef98,#ffb02c);border:2px solid #85420d;
+  color:#502607;box-shadow:0 2px #a45312;font-size:clamp(12px,3.6vw,15px)
+}
+#online-lobby .online-actions button.moment-ready:disabled{
+  display:flex;gap:7px;align-items:center;justify-content:center;color:#203b15;
+  opacity:1;filter:none;text-shadow:0 1px #fff9;position:relative
+}
+#online-lobby .moment-ready>svg{flex:none;width:26px;height:26px;border-radius:50%;background:#217440}
+.moment-ribbon{
+  top:-24px;left:43%;translate:-50% 0;white-space:nowrap;font:700 clamp(11px,3.4vw,15px)/1.15 Fredoka,sans-serif;
+  border-radius:16px;background:#984716;color:#fff9de;border:2px solid #fff2b3;padding:2px 7px;box-shadow:0 2px 4px #88380955
+}
+.moment-ribbon.moment-won{color:#653104;border-color:#e69412;background:#ffeeaa}
+#unlock-spotlight .moment-border{display:grid;place-items:center;z-index:1}
+#unlock-spotlight .moment-border img.avatar-icon{width:110px;height:110px;object-fit:contain}

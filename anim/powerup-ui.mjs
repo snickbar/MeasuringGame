@@ -1,11 +1,14 @@
 import { POWERUPS, REROLLS, availablePowerups, quickEligible, replacementPairsResponsive, eliminationChoices, debitPowerup, settlePowerup } from './powerups.mjs';
+import { lens, powerImpact, previousPicture } from './moments.mjs';
 
 // The controller owns immediate purchases and the reveal; the game owns scoring.
 // A player who cannot afford a power-up can use it free by watching an ad (ports.showAd): the same purchase path runs with a 0-coin receipt.
 export function createPowerupController(ports) {
   let busy = false, busyAt = 0, pendingId = null, messageTimer, messagePhase = null, messageQuestion = null;
+  let fiftyTap = null;
   const active = new Set(), recovering = new Set();
-  const reducedMotion = () => document.documentElement?.dataset.motion === 'reduce' || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = () => document.documentElement?.dataset.motion === 'reduce' ||
+    (!document.documentElement?.dataset.motion && !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const tray = document.getElementById('quick-powerups');
   const hud = document.getElementById('hud');
   if (hud && tray.parentElement !== hud) hud.append(tray);
@@ -14,6 +17,7 @@ export function createPowerupController(ports) {
   const message = document.createElement('div');
   message.className = 'pu-feedback'; message.setAttribute('role', 'status'); document.body.append(message);
   const say = (text, origin, id) => {
+    message.classList.remove('pu-announcement');
     const c = context(); messagePhase = c?.phase; messageQuestion = c?.q?.powerupKey;
     clearTimeout(messageTimer); message.getAnimations?.().forEach(a => a.cancel());
     message.textContent = '';
@@ -109,7 +113,10 @@ export function createPowerupController(ports) {
     // The blackboard reaches a little way into the score column, so the grid starts where the board ends (never over it).
     const boardRight = document.getElementById('question-prompt')?.getBoundingClientRect().right || 0;
     const gridLeft = Math.max(mainRect.right + 6, boardRight + 2), gridWidth = Math.max(0, sideRect.right + 6 - gridLeft); // 6px past the cards' edge buys 42px-wide buttons
-    const top = raised ? colRect.bottom + 6 : body.getBoundingClientRect().top + 4;
+    const bodyTop = body.getBoundingClientRect().top;
+    const top = colRect.bottom + 6;
+    // Leave room for the full robot above the first card in Second Chance.
+    const clearance = raised ? 0 : (hud.querySelector('.qr-robot.on')?.offsetHeight || 0);
     const panelHeight = raised ? rows * 44 + 4 : 48;
     tray.innerHTML = content;
     tray.classList.toggle('pu-grid', raised);
@@ -117,10 +124,10 @@ export function createPowerupController(ports) {
     tray.style.setProperty('--pu-columns', columns);
     tray.style.setProperty('--pu-height', `${panelHeight}px`);
     tray.style.width = `${available.length === 1 ? cell + 4 : raised ? gridWidth : width}px`;
-    tray.style.left = `${(available.length === 1 ? sideRect.right - cell - 4 : raised ? gridLeft : mainRect.right + 6) - hudRect.left}px`;
+    tray.style.left = `${(available.length === 1 ? Math.max(gridLeft, colRect.left + (colRect.width-cell-4)/2) : raised ? gridLeft : mainRect.right + 6) - hudRect.left}px`;
     tray.style.top = `${top - hudRect.top}px`;
     tray.hidden = false;
-    side.style.paddingTop = `${Math.max(0, top + panelHeight - body.getBoundingClientRect().top + 6)}px`;
+    side.style.paddingTop = `${Math.max(0, top + panelHeight + clearance - bodyTop + 6)}px`;
     side.style.setProperty('--sc-pu', side.style.paddingTop); // the score column scrolls up behind the tray instead of starting under it (play-layout.css)
     drawn = { content, padding: side.style.paddingTop, layout: layoutKey(col, main, side, body) };
   }
@@ -159,7 +166,9 @@ export function createPowerupController(ports) {
     const viaAd = ports.coins() < POWERUPS[id].cost;   // too few coins: a short ad pays for it instead
     if (busy || !c || !same(c) || !ids(context()).includes(id) || (viaAd && !ports.showAd)) return;
     const owner = ports.owner(), operation = crypto.randomUUID();
-    let charged = false, applied = false, sounded = false;
+    const previous = REROLLS.includes(id) && previousPicture(c.mode,id);
+    let charged = false, applied = false, sounded = false, impact = false;
+    if (id === 'fifty') fiftyTap = {key:c.q.powerupKey, origin};
     const successSound = () => { if (!sounded) { sounded = true; ports.onUsed?.(id); } };
     busy = true; busyAt = Date.now(); pendingId = id; active.add(operation); render();
     for (const b of document.querySelectorAll('[data-powerup]')) {
@@ -239,10 +248,13 @@ export function createPowerupController(ports) {
         c.apply(transform(c.q), id); applied = true;
       }
       successSound();
-      if (id === 'reveal') await preview(previewImages);
+      if (id === 'reveal') await preview(previewImages, origin);
       if (c.mode === 'quick') await settle(owner, operation, true);
       const result = { small: 'Small object replaced', big: 'Big object replaced', buffer: '10% buffer ready for your result!', reveal: 'Size preview complete', fifty: 'Wrong choices removed' }[id];
       say(result + (REROLLS.includes(id) && c.mode === 'quick' ? ' · timer restarted' : ''), origin, id);
+      impact = !reducedMotion() && id !== 'reveal';
+      // Keep the result announcement available to assistive technology.
+      if (impact && ports.targetFeedback) message.classList.add('pu-announcement');
     } catch (err) {
       // A network failure can leave an acknowledged debit or room write uncertain.
       // Reconcile from server state before refunding; never guess about a debit.
@@ -258,23 +270,34 @@ export function createPowerupController(ports) {
       active.delete(operation); busy = false; pendingId = null;
       if (context()?.mode === c.mode) { ports.refresh(c.mode); ports.finished(); }
       render();
+      fiftyTap = null;
+      if (impact && id !== 'fifty') requestAnimationFrame(() => {
+        const live = context();
+        if (live?.q?.powerupKey === c.q.powerupKey && live.phase === c.phase && live.mode === c.mode)
+          powerImpact(id, 'icons/powerups/' + POWERUPS[id].icon + '.webp', origin, c.mode, previous);
+      });
     }
   }
-  async function preview(images) {
+  async function preview(images, origin) {
     const [u, t] = images.map(x => x.object);
     const layer = document.createElement('div'); layer.className = 'pu-preview';
     layer.setAttribute('role', 'status'); layer.setAttribute('aria-label', 'Four-second relative size preview');
     layer.innerHTML = '<p class="pu-preview-title"><img src="icons/powerups/item-reveal.webp" alt="">Look closely!</p><canvas class="pu-stage" width="1200" height="620"></canvas>';
     document.body.append(layer);
+    const reduced = reducedMotion();
+    const deadline = context()?.deadline;
+    // Skip the intro if it would eat into a timed player's four seconds.
+    const intro = !reduced && origin && (!deadline || deadline - ports.now() >= 4465);
+    if (intro) lens(layer,origin,'icons/powerups/item-reveal.webp');
     // The shared stage uses measured edges, not arbitrary equal-size thumbnails.
     // Log interpolation gives extreme ratios time to zoom without extending the view.
     const ratio = t.mm / u.mm, canvas = layer.querySelector('canvas'), ctx = canvas.getContext('2d');
-    const reduced = reducedMotion();
     await new Promise(resolve => {
       let began;
       function frame(now) {
         if (began === undefined) began = now;
-        const elapsed = now - began, f = Math.min(1, elapsed / 4000);
+        // The lens travels before the comparison starts. Keep all four seconds visible.
+        const elapsed = Math.max(0, now - began - (intro ? 465 : 0)), f = Math.min(1, elapsed / 4000);
         const scale = reduced ? 1 : Math.exp(Math.log(Math.min(ratio, 1e8)) * (1 - Math.min(1, f / 0.75)));
         ctx.clearRect(0, 0, 1200, 620);
         const draw = ({ object, img, crop }, edge, x) => {
@@ -328,5 +351,6 @@ export function createPowerupController(ports) {
     const observer = new ResizeObserver(() => render());
     for (const el of [document.querySelector('.hud-timer-row'), document.querySelector('.hud-timer-col'), document.querySelector('.game-body')]) if (el) observer.observe(el);
   }
-  return { get busy() { return busy; }, get busyAt() { return busyAt; }, html, render, recover };
+  return { get busy() { return busy; }, get busyAt() { return busyAt; },
+    fiftyOrigin:key=>fiftyTap?.key===key ? fiftyTap.origin : null, html, render, recover };
 }

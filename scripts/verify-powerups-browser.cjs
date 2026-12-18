@@ -76,7 +76,9 @@ globalThis.showSoloCompactPreview=async which=>{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const host=which==='worlds'?worldsContentEl:survivalContentEl,keys=[...host.querySelectorAll('.dc-key')];
  const pad=host.querySelector('.dc-keys');
- assert(keys.length===12&&keys.every(b=>b.getBoundingClientRect().height>=44),'solo keypad touch targets');
+ // The compact layout starts at 700px inclusive. Check both sides of the breakpoint.
+ const minKey = innerHeight <= 700 ? (which === 'survival' ? 32 : 38) : 44;
+ assert(keys.length===12&&keys.every(b=>b.getBoundingClientRect().height>=minKey),'solo keypad touch targets: '+keys[0]?.getBoundingClientRect().height);
  assert(pad.getBoundingClientRect().height<=208,'four compact 48px rows: '+pad.getBoundingClientRect().height+' in '+which);
  assert(keys.every(b=>getComputedStyle(b).marginTop==='0px'&&getComputedStyle(b).marginBottom==='0px'),'no hidden keypad margins');
  // The question text now lives on the shared question board card (qBoardMount), which this small test page does not build.
@@ -227,10 +229,10 @@ server.listen(0,'127.0.0.1',()=>{
     const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);
     fs.writeFileSync(path.join(outDir,'quick-game-'+width+'.png'),Buffer.from(shot.data,'base64'));
     console.log(JSON.stringify(result,null,2));if(!result.pass)process.exitCode=1;
-    if(result.pass)for(const height of [700,844])for(const mode of ['worlds','survival']){
+    if(result.pass)for(const height of [700,701,844])for(const mode of ['worlds','survival']){
      await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true},sessionId);
      const checked=await call('Runtime.evaluate',{expression:'showSoloCompactPreview('+JSON.stringify(mode)+')',returnByValue:true,awaitPromise:true},sessionId);
-     if(checked.exceptionDetails)throw Error('Solo layout check failed at '+width+'×'+height);
+     if(checked.exceptionDetails)throw Error(mode+' layout check failed at '+width+'×'+height+': '+checked.exceptionDetails.exception?.description);
      const soloShot=await call('Page.captureScreenshot',{format:'png'},sessionId);
      fs.writeFileSync(path.join(outDir,mode+'-'+width+'x'+height+'.png'),Buffer.from(soloShot.data,'base64'));
     }

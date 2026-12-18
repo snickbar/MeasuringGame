@@ -1,5 +1,6 @@
 // Presentation only. Rewards and ownership are committed by the existing game code.
-export function createUIDelight({screens, reduced, sound=()=>{}, document:doc=document}) {
+import {borderUnlock} from './moments.mjs';
+export function createUIDelight({screens, reduced, sound=()=>{}, avatar=()=>'', document:doc=document}) {
   const known=new Set(screens), active=new WeakMap(), shown=new WeakSet(), outcomes=new Set();
   const route=[];let queued=false;
   const unlockQueue=[];
@@ -75,8 +76,8 @@ export function createUIDelight({screens, reduced, sound=()=>{}, document:doc=do
     use.onclick=async()=>{sound('equip');use.disabled=true;keep.disabled=true;try{await equip();dialog.close();}catch{status.textContent='Could not equip. Please try again.';use.disabled=false;keep.disabled=false;}};
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
     dialog.showModal();use.focus({preventScroll:true});sound('unlock',tier);
-    // Fade only. Scaling the picture inside the dialog made the whole card slide toward the bottom right on the phone (a compositing glitch with transforms inside a modal dialog), so nothing inside it moves.
-    if(!reduced())mat.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+    if(image?.includes('player-frames/equipped-'))borderUnlock(mat,art,avatar());
+    else if(!reduced())mat.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
   }
   return {unlock,destroy:()=>observer.disconnect()};
 }

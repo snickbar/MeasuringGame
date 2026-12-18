@@ -36,7 +36,13 @@ const btn = (id) => host.querySelector('[data-powerup="' + id + '"]');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 window.T = {
   draw, btn: (id) => { const b = btn(id); return b && { free: b.dataset.free, disabled: b.disabled, text: b.querySelector('small').textContent.trim(), label: b.getAttribute('aria-label'), hasTag: !!b.querySelector('.pu-free') }; },
-  click: async (id) => { btn(id).click(); await sleep(400); draw(); },
+  click: async (id) => {
+    btn(id).click();
+    const deadline = performance.now() + 5000;
+    while (c.busy && performance.now() < deadline) await sleep(25);
+    if (c.busy) throw Error(id + ' did not settle');
+    draw();
+  },
   state: () => ({ ads, coins: wallet.coins, receipts: Object.values(wallet.powerupReceipts || {}), used: state.q.powerups?.used || {} }),
   set: (o) => { if ('coins' in o) wallet = { coins: o.coins }; if ('adResult' in o) adResult = o.adResult; if ('withAd' in o) { withAd = o.withAd; if (!withAd) delete ports.showAd; } state = o.fresh ? fresh() : state; ads = o.fresh ? 0 : ads; },
   guard: async () => {

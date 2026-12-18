@@ -4227,12 +4227,6 @@ if (location.protocol === "file:") {
   .answer-slot.frame-8 { --paper: #efe3c6; --paper-edge: #bea884; }
   .answer-slot.frame-9 { --paper: #f9d3d0; --paper-edge: #f05c61; }
   .answer-slot.frame-10 { --paper: #f4e0c4; --paper-edge: #cb9863; }
-  /* the chosen answer gets a red crayon circle drawn round it */
-  .answer-slot.picked::after {
-    content: ""; position: absolute; inset: 3px 2px; border: 3px solid #d2402f; border-radius: 48% 52% 50% 50% / 55% 50% 50% 45%;
-    transform: rotate(-2deg); pointer-events: none; animation: crayonRing .35s ease-out;
-  }
-  @keyframes crayonRing { from { opacity: 0; transform: rotate(-2deg) scale(1.25); } to { opacity: 1; transform: rotate(-2deg) scale(1); } }
   .hand-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8% 11% 8% 13%; }
   .answer-slot.pp-card .hand-num { padding-top: 15%; }
   .hand-num svg { width: 100%; min-width: 0; height: 100%; max-height: 52px; overflow: visible; }
@@ -4263,7 +4257,6 @@ if (location.protocol === "file:") {
   .answer-slot:disabled { cursor: default; }
   button.answer-slot:focus-visible, button.dc-key:focus-visible { outline: 2px solid #174372; outline-offset: 2px; }
   button.answer-slot.picked .paper-bg { filter: brightness(1.06) drop-shadow(0 0 2px #397443); }
-  #double-down-btn.pop { animation: popIn 300ms ease; }
   /* The question paper (.question-prompt) got a fixed min-height so it stops
      shifting as the timer/skip button area changes - that left blank space
      under the question itself. This fills it with phase-specific guidance
@@ -5046,6 +5039,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/party-finale.css" />
 <link rel="stylesheet" href="anim/play-layout.css">
 <link rel="stylesheet" href="anim/lock-in.css">
+<link rel="stylesheet" href="anim/moments.css">
 <link rel="stylesheet" href="anim/player-tint.css">
 <link rel="stylesheet" href="anim/quick-robot.css">
 <link rel="stylesheet" href="anim/party-ant.css">
@@ -6339,6 +6333,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { animatePodiumRobot, preloadQuickRobot } from "./anim/quick-robot-art.mjs";
   import { mountPointingRobot } from "./anim/quick-robot-pointing.mjs";
   import { lockInMotion } from "./anim/lock-in.mjs";
+  import * as moments from "./anim/moments.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
   import { bufferedGuess, quickEligible } from "./anim/powerups.mjs";
@@ -13304,7 +13299,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let lastChoreographedIndex = -1;
   let revealAnimating = false;
   let revealEpoch = 0;   // bumped by cancelRevealEffects so delayed reveal callbacks can tell they are stale
-  let wasDoubleDownPicked = false;
+  let answerKey = "", pickKey = "", priorRemoved = 0, paperDeck = "";
 
   function DEFAULT_SETTINGS() {
     return { timerSeconds: DEFAULT_ROUND_SECONDS, totalRounds: 5, itemSelectionMode: "anything", autoAdvanceEnabled: false, autoAdvanceSeconds: 5, animationReveal: true, includeMakeBelieve: true };
@@ -14866,7 +14861,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="sv-arr sv-arr-gauge" style="--a:.5s">${dcGaugeHtml(r.acc)}</div>
         </div>
         <div class="pin-bottom"><button type="button" class="dc-btn" id="dc-next">${last ? "See my results" : "Next question"}</button></div>`;
-      requestAnimationFrame(() => requestAnimationFrame(() => fitPlayScroll(dailyContentEl.querySelector(".play-middle"), 0.5, true)));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fitPlayScroll(dailyContentEl.querySelector(".play-middle"), 0.5, true);
+        moments.discoveries(el.querySelector(".solo-facts"),el.querySelectorAll(".sv-rcards .wb-card"));
+      }));
       return;
     }
     // done
@@ -17583,7 +17581,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     skip.disabled = false;
     skip.className = "dc-btn";
     skip.textContent = run.guesses.length >= run.questions.length ? "See my results" : "Next question";
-    requestAnimationFrame(() => requestAnimationFrame(() => fitPlayScroll(host.closest(".play-middle"), 0.8)));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fitPlayScroll(host.closest(".play-middle"), 0.8);
+      moments.discoveries(host.querySelector(".solo-facts"),host.querySelectorAll(".sv-rcards .wb-card"));
+    }));
   }
   async function monthlyRunReveal() {
     const run = mo, q = run.questions[run.guesses.length - 1], host = document.getElementById("mo-result");
@@ -19764,7 +19765,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         layer.appendChild(c);
         const ang = Math.random() * Math.PI * 2, r = 20 + Math.random() * 50;
         const mx = ox + Math.cos(ang) * r, my = oy + Math.sin(ang) * r - 20;
-        const dur = 800 + Math.random() * 150, delay = i * 70;
+        const dur = 800 + Math.random() * 150, delay = i * 70 + (opts?.medal ? 390 : 0);
         lastEnd = Math.max(lastEnd, delay + dur); firstEnd = Math.min(firstEnd, delay + dur * 0.92);
         const anim = c.animate([
           { transform: `translate(${ox - 13}px,${oy - 13}px) scale(.4)`, opacity: 0, offset: 0 },
@@ -19776,6 +19777,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       setTimeout(() => layer.remove(), 3500);
       coinPouch.arrival(firstEnd, lastEnd);
+      if (opts?.medal) moments.coinLanding(target,firstEnd);
       const t0 = performance.now();
       if (opts && opts.early) earlyFly = { gain, t0, firstEnd, lastEnd };
       return { firstLand: firstEnd, remaining: () => Math.max(0, lastEnd - (performance.now() - t0)) };
@@ -20337,7 +20339,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return `<div class="ach-row ${cls}${just ? " just" : ""}"><div class="ach-medal${tierArt ? " pin" : ""}${tierArt || a.icon || ACH_ICON_IDS.has(a.id) ? " has-img" : ""}">${tierArt ? `<img class="ach-icon" src="icons/badges/${tierArt}.webp" alt="" draggable="false">` : a.icon ? `<img class="ach-icon" src="${a.icon}" alt="" draggable="false">` : ACH_ICON_IDS.has(a.id) ? `<img class="ach-icon" src="icons/ach/${a.id}.webp" alt="" draggable="false">` : ""}${tierArt || a.icon ? "" : TROPHY_SVG}</div><div class="ach-main"><div class="ach-name">${escapeHtml(a.name)}</div><div class="ach-desc">${escapeHtml(a.desc)}</div><div class="ach-bar"><i style="width:${Math.round(p / a.target * 100)}%"></i></div><div class="ach-count">${p.toLocaleString()} / ${a.target.toLocaleString()}</div></div><div class="ach-side">${just ? achBurstHtml() : ""}${side}</div></div>`;
     };
     const now = Date.now();
-    const ready = [...claimable, ...real.filter(a => claimed[a.id] && achHold[a.id] > now)];
+    // Keep a just-claimed medal under the finger until its flight is over.
+    const ready = real.filter(a => claimed[a.id] ? achHold[a.id] > now : achClaimable(a));
     const readyIds = new Set(ready.map(a => a.id));
     let body = ready.length ? '<div class="ach-cat-title">Ready to claim</div>' + ready.map(rowHtml).join("") : "";
     ACH_CATS.forEach((cat) => {
@@ -20353,6 +20356,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <button type="button" id="ach-hide-switch" class="items-stat-box ach-hide-box${achHideDone ? " on" : ""}" role="switch" aria-checked="${achHideDone}" aria-label="Hide completed"><span class="items-stat-value">${completedCount}</span><span class="items-stat-label">Completed</span><span class="ach-switch-mini"></span></button>
         </div>
       </div>` + body;
+    if (Object.keys(achHold).length) {
+      const rows = el.querySelectorAll(".ach-row");
+      ready.forEach((award,i) => {
+        if (!achHold[award.id]) return;
+        const elapsed = now + ACH_HOLD_MS - achHold[award.id];
+        moments.claim(rows[i], award.reward, elapsed);
+      });
+    }
     achJustClaimed = null;
   }
 
@@ -20381,7 +20392,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     achHold[id] = Date.now() + ACH_HOLD_MS;
     setTimeout(() => { delete achHold[id]; if (document.getElementById("achievements-content")) renderAchievementsScreen(); }, ACH_HOLD_MS + 50);
     playSound("roundwin");
-    if (typeof flyCoinsToToolbar === "function") flyCoinsToToolbar(a.reward, { early: true });  // coins leave the Claim button the moment it's tapped, not after the save
+    if (typeof flyCoinsToToolbar === "function") flyCoinsToToolbar(a.reward, {
+      early:true, medal:true, from:document.querySelector(`.ach-claim[data-id="${id}"]`)
+    });
     // Show the claim immediately, then save its receipt, reward and unlock with
     // the versioned small-write path. The saved balance is always read fresh.
     const base = `profiles/${deviceId}`;
@@ -20444,7 +20457,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!result.committed) throw Error("Claim not saved");
       if (deviceId !== owner) return;
       applyProfileData(owner, result.snapshot.val()); renderCoinBalance();
-      if (count) { playSound("roundwin"); if (coins > 0) flyCoinsToToolbar(coins, { early: true }); }
+      if (count) { playSound("roundwin"); if (coins > 0) flyCoinsToToolbar(coins, { early:true, medal:true, from:document.getElementById("ach-claim-all") }); }
       showAchToast(count ? `Claimed ${count} award${count === 1 ? "" : "s"}${coins ? ` · +${coins.toLocaleString()} coins` : ""}. Rewards are ready in Style.` : "These rewards have already been claimed.");
     } catch (error) {
       if (deviceId === owner) showAchToast("Could not save those claims. Please try again.");
@@ -21921,7 +21934,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderPlayerList() {
     rerollClashingBots();
     const isFirstRender = renderedPlayerListIds.size === 0;
-    const newIds = new Set();
+    const newIds = new Set(), arrivals = [];
     playerList.innerHTML = "";
     // You first, then everyone else in the order they joined (bots included).
     const lobbyOrder = Object.entries(currentPlayers).sort(([ia, a], [ib, b]) =>
@@ -21934,7 +21947,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (isFirstRender) {
         if (!prefersReducedMotion()) li.animate([{opacity:0,translate:"0 14px",scale:".94"},{opacity:1,translate:"0 0",scale:"1.02",offset:.65},{opacity:1,translate:"0 0",scale:"1"}],{duration:380,delay:Math.min(newIds.size - 1, 9) * 60,easing:"cubic-bezier(.25,.8,.35,1)",fill:"backwards"});
       } else if (!renderedPlayerListIds.has(id)) {
-        if (!prefersReducedMotion()) li.animate([{opacity:0,translate:"-14px 0",scale:".7"},{opacity:1,translate:"0 0",scale:"1.07",offset:.6},{opacity:1,translate:"0 0",scale:"1"}],{duration:420,easing:"cubic-bezier(.25,.8,.35,1)"});
+        if (roomState.phase === "waiting") arrivals.push(li);
         if (roomState.phase === "waiting") playSound("join");
       }
       const nameSpan = document.createElement("span");
@@ -21996,6 +22009,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const seatCount = roomState.settings?.publicMatch ? 5 : FRAME_COUNT;
     lobbyPlayerCountEl.innerHTML = `<span class="seat-label">Seats</span><b class="seat-num">${playerCount} / ${seatCount}</b><span class="seat-dots" aria-hidden="true">${Array.from({ length: seatCount }, (_, i) => `<i class="${i < playerCount ? "on" : ""}"></i>`).join("")}</span>`;
     lobbyPlayerCountEl.setAttribute("aria-label", `${playerCount} of ${seatCount} seats taken`);
+    const seats = lobbyPlayerCountEl.querySelectorAll(".seat-dots i.on");
+    arrivals.forEach((li,i)=>moments.lobbyArrival(li,seats[playerCount-arrivals.length+i]));
     if (!isFirstRender && roomState.phase === "waiting") {
       for (const id of renderedPlayerListIds) {
         if (!newIds.has(id)) { playSound("leave"); break; }
@@ -25083,6 +25098,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const cards = el ? [...el.querySelectorAll(cardSel)] : [];
     if (!pair || cards.length !== 2 || qReduceMotion || el.style.display === "none") return;
     const key = (el.id || cardSel) + "|" + q.prompt;
+    // Only the replacement slot moves on a reroll.
+    if (q.powerups?.used?.reroll) { stopQuestionReels(); return; }
     if (key === qReelKey && performance.now() - qReelAt < 120000) { requestAnimationFrame(attachQuestionReels); return; }   // same question redrawn: keep the reel going, never respin
     stopQuestionReels();
     qReelKey = key; qReelAt = performance.now();
@@ -25417,7 +25434,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else setGuessStatus("Locked in!");
     run.fx.burst(run.answer, run.hl);
     if (!run.hl) {
-      document.querySelectorAll("#q-wait-scene .qw-fact").forEach((el,i)=>run.fx.show(el,i*85));
+      document.querySelectorAll("#q-wait-scene .qw-fact").forEach((el,i)=>run.fx.show(el,i*(el.classList.contains("qw-new")?245:85)));
+      const cards = questionViewEl.classList.contains("tw-mode") ? twQuestionPicsEl.querySelectorAll(".dc-pic") : qPreviewEl.querySelectorAll(".qp");
+      moments.discoveries(document.querySelector("#q-wait-scene .qw-facts"),cards);
       run.fx.later(run.still?0:155,()=>run.arrive?.());
     }
   }
@@ -25996,12 +26015,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const answers = data.answers || [];
     const myPick = (data.picks || {})[currentPlayerId];
     const myEntry = answers.find((a) => a.playerId === currentPlayerId);
+    const key = JSON.stringify([currentRoomCode,currentPlayerId,data.round,data.currentQuestion?.powerupKey]);
+    const sameRound = key === answerKey;
+    const selection = myPick ? myPick.type + ":" + myPick.targetPlayerId : "";
+    const changed = !sameRound || pickKey !== selection;
+    const removed = data.currentQuestion?.powerups?.owner === currentPlayerId ? (data.currentQuestion.powerups.removed || []) : [];
+    // Incoming picks from other players and our purchase receipt must not
+    // replace moving papers. The input lock still expires on its own timer.
+    const locked = !!roomState.paused || nowMs() < answersPhaseInputLockedUntil;
+    const deck = JSON.stringify([key, data.answersEndsAt, answers, removed, selection, currentAvatar,
+      answers.map(e => currentPlayers[e.playerId]?.frameIndex)]);
+    if (paperDeck === deck && answersRowEl.childElementCount) {
+      for (const btn of answersRowEl.children) btn.disabled = locked;
+      doubleDownBtn.disabled = locked;
+      powerups?.render();
+      return;
+    }
+    paperDeck = deck;
+    const peeling = sameRound && removed.length > priorRemoved;
+    const before = peeling && moments.papersBefore(answersRowEl,doubleDownBtn);
+    answerKey = key; pickKey = selection; priorRemoved = removed.length;
     answersRowEl.innerHTML = "";
     // A fresh random order every round (seeded by this round's deadline so re-renders keep it stable).
     let seed = 0;
     for (const c of `${currentRoomCode}:${data.answersEndsAt || data.round || 0}`) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     const seededRand = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const removed = data.currentQuestion?.powerups?.owner === currentPlayerId ? (data.currentQuestion.powerups.removed || []) : [];
     const shuffled = answers.filter((e) => e.playerId !== currentPlayerId && !removed.includes(e.playerId)).slice();
     for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(seededRand() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
     shuffled.forEach((entry) => {
@@ -26015,18 +26053,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         + (isMyPick ? `<span class="pick-stamp">${avatarHtml(currentAvatar)}</span>` : "");
       btn.setAttribute("aria-label", `Answer ${entry.value}`);
       btn.setAttribute("aria-pressed", String(isMyPick));
+      btn.dataset.paper = entry.playerId;
       btn.className = "answer-slot frame-" + frameIndex + " pp-" + PAPER_STYLES[frameIndex % PAPER_STYLES.length] + (isMyPick ? " picked" : "");
-      btn.disabled = !!roomState.paused || nowMs() < answersPhaseInputLockedUntil;
+      btn.disabled = locked;
       btn.addEventListener("click", () => choosePick("pick", entry.playerId, isMyPick));
       answersRowEl.appendChild(btn);
     });
     const isMyDoubleDown = !!myPick && myPick.type === "doubledown";
-    doubleDownBtn.disabled = !!roomState.paused || nowMs() < answersPhaseInputLockedUntil;
+    doubleDownBtn.disabled = locked;
     const myFrame = (currentPlayers[currentPlayerId] && currentPlayers[currentPlayerId].frameIndex) || 1;
-    const popNow = isMyDoubleDown && !wasDoubleDownPicked;
-    wasDoubleDownPicked = isMyDoubleDown;
     doubleDownBtn.className = "answer-slot dd-paper frame-" + myFrame + " pp-" + PAPER_STYLES[myFrame % PAPER_STYLES.length]
-      + (isMyDoubleDown ? " picked" : "") + (popNow ? " pop" : "");
+      + (isMyDoubleDown ? " picked" : "");
     doubleDownBtn.innerHTML = `<span class="paper-bg"></span>`
       + (myEntry ? handNumberHtml(myEntry.value, currentPlayerId, false) : "")
       + `<span class="dd-pill">Double down +2</span>`
@@ -26035,6 +26072,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     doubleDownBtn.setAttribute("aria-pressed", String(isMyDoubleDown));
     powerups?.render();
     fitAnswerPapers();
+    const selected = isMyDoubleDown ? doubleDownBtn : answersRowEl.querySelector(".picked");
+    if (selected) moments.stampPick(selected,changed);
+    if (before) moments.peelPapers(answersRowEl,doubleDownBtn,before,powerups?.fiftyOrigin(data.currentQuestion.powerupKey),"icons/powerups/fifty-fifty.webp");
   }
 
   // Shrink the answer papers (width, so height follows) until the whole column and the
@@ -26141,6 +26181,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     li.scrollIntoView({ behavior: "smooth", block: "center" });
     const pts = entry.basePoints + entry.doubleDownPoints;
     const isWinner = idx === order.length - 1 && entry.isClosest;
+    const photo = isWinner && moments.closeFinish(entry,order[idx-1]);
+    const suspenseMs = photo ? 455 : 0;
 
     const ep = revealEpoch;
     const stale = () => ep !== revealEpoch;
@@ -26148,8 +26190,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function doFlips() {
         if (stale()) { resolve(); return; }
         // the number is pencilled onto the blank paper, then the caption pops in underneath
-        const drawMs = String(entry.guess).length * 90 + 420;
+        const drawMs = String(entry.guess).length * 90 + 420 + suspenseMs;
         li.querySelector(".rv-paper").outerHTML = revealPaperHtml(entry, true, true);
+        if (photo) moments.suspense(li);
         playSound("reveal");
         setTimeout(() => {
           if (stale()) { resolve(); return; }
@@ -26157,6 +26200,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           li.insertAdjacentHTML("beforeend", revealInfoHtml(entry));
           if (isWinner) {
             li.classList.add("winner");
+            if (photo) moments.finish(li);
             setRoundWinner(entry.playerId);
             if (entry.isPerfect) playSound("perfect");
             else if (entry.isSpotOn) playSound("roundwin");
@@ -26197,7 +26241,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const drumMs = flairDrumMs();
         playSound("drumroll");
         flairOrbit(li, flairIdFor(entry), drumMs);
-        setTimeout(() => { li.classList.remove("drumroll"); doFlips(); }, drumMs);
+        setTimeout(() => { li.classList.remove("drumroll"); doFlips(); }, drumMs - suspenseMs);
       } else {
         doFlips();
       }
@@ -26632,6 +26676,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           li.innerHTML = revealCardFinalHtml(entry);
           if (isWinner) {
             li.classList.add("winner");
+            if (moments.closeFinish(entry,order[i-1])) moments.finish(li,true);
             setRoundWinner(entry.playerId);
             showAnswerReveal();
           }
@@ -26658,6 +26703,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           li.innerHTML = revealCardFinalHtml(entry);
           if (isWinner) {
             li.classList.add("winner");
+            if (moments.closeFinish(entry,order[i-1])) moments.finish(li,true);
             setRoundWinner(entry.playerId);
             // Reveal all still gives the round winner their moment: sounds, confetti and the equipped flair around the answer card.
             try {
@@ -26978,9 +27024,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const trackerCls = totalRounds > 10 ? " long" : "";
     const holdingHlResult = data.phase === "animation" || (data.phase === "reveal" && ((data.revealIndex || 0) < revealStepCount(data.revealOrder || []) || isHlSettings(data.settings) && hlRevealBusy()));
     const shownSyncStreak = holdingHlResult ? (data.hlLast?.previousSyncStreak ?? 0) : (data.hlSyncStreak || 0);
-    hudRoundLabelEl.innerHTML = isHlSettings(data.settings)
+    const roundLabel = isHlSettings(data.settings)
       ? `<span class="round-text hl-round">Round <b>${round}</b>${shownSyncStreak >= 3 ? `<span class="hl-flame" title="${shownSyncStreak} in a row">${FIRE_IC}</span>` : ""}</span>`
       : `<span class="round-text${mayhemTurns ? " mayhem-round" : ""}">Round ${round} of ${totalRounds}</span><span class="round-tracker${trackerCls}" style="--cols:${trackerCols}">${slots}</span>`;
+    if (hudRoundLabelEl._label !== roundLabel || hudRoundLabelEl._room !== currentRoomCode) {
+      const advance = hudRoundLabelEl._room === currentRoomCode && hudRoundLabelEl._round === round-1;
+      hudRoundLabelEl.innerHTML = roundLabel;
+      hudRoundLabelEl._label = roundLabel; hudRoundLabelEl._room = currentRoomCode; hudRoundLabelEl._round = round;
+      if (advance) moments.roundSpark(hudRoundLabelEl);
+    }
     const showRoundControls = data.phase !== "final";
     hudHostControlsEl.style.display = (isHost && showRoundControls) ? "flex" : "none";
     hudGuestControlsEl.style.display = (!isHost && showRoundControls) ? "flex" : "none";
@@ -29139,8 +29191,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (lastSeenPhaseForSound === "reveal") cancelRevealEffects();
       if (phase === "answers") {
         playSound("answers");
+        paperDeck = answerKey = "";
+        drawnAnswerKeys.clear();
         answersPhaseInputLockedUntil = nowMs() + 500;
-        setTimeout(() => { if (roomState) renderAnswersScreen(roomState); }, 500);
+        setTimeout(() => { if (roomState?.phase === "answers") renderAnswersScreen(roomState); }, 510);
       }
       else if (phase === "question" && lastSeenPhaseForSound === "countdown") playSound("go");
       lastSeenPhaseForSound = phase;
@@ -29330,7 +29384,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(panel.hidden){clearInterval(panel._ticker);panel._ticker=null;return;}
     panel.querySelector('[data-online="extend"]').hidden=data.humanCount!==1;
     const readyButton=panel.querySelector('[data-online="ready"]'), ready=!!data.onlineReady?.[currentPlayerId];
-    readyButton.disabled=ready||readyButton.dataset.pending==="true";readyButton.textContent=ready?"You're ready":'Ready to play';
+    readyButton.disabled=ready||readyButton.dataset.pending==="true";
+    moments.readyCheck(readyButton,ready);
     panel.querySelector("#online-ready-status").textContent='Starts early when everyone is ready.';
     const drawTime=()=>{if(!panel.hidden&&roomState.phase==='waiting'&&roomState.settings?.publicMatch) panel.querySelector("#online-countdown").textContent='Starting in '+Math.max(0,Math.ceil((roomState.lobbyEndsAt-nowMs())/1000))+' seconds';};
     drawTime(); if(!panel._ticker)panel._ticker=setInterval(drawTime,500);
@@ -29509,6 +29564,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
   }
   powerups = createPowerupController({
+    targetFeedback:true,
     onUsed: id => { playSound("powerup"); setTimeout(() => playSound(id === "buffer" ? "perfect" : id === "reveal" ? "star" : "shuffle"), 150); },
     context: powerupContext, now: nowMs, coins: () => myProfile.coins || 0, owner: () => deviceId,
     showAd: async () => { const watched = await showFakeAd(); if (watched) bumpStats({ adsWatched: 1 }); return watched; },
@@ -29566,6 +29622,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   new MutationObserver(records => { if (records.some(r => ALL_SCREEN_ELS.includes(r.target))) applyBackground(); }).observe(document.body, {attributes:true, attributeFilter:['class'], subtree:true});
   applyBackground();
   uiDelight = createUIDelight({ screens: ALL_SCREEN_ELS, reduced: prefersReducedMotion,
+    avatar:()=>avatarHtml(currentAvatar),
     // The "Unlocked!" popup chimes by rarity (the same three chimes as a capsule reveal) when it is told a tier (a shop purchase); achievement claims already played their own chime, so they stay quiet here. Equip gets a small snap.
     sound: (kind, tier) => { if (kind === "equip") sfx("equip"); else if (tier) playSound(tier === "ultra" ? "avatar-ultra" : tier === "rare" ? "roundwin" : "avatar-unlock"); } });
   discoveryUI = createDiscoveryPresentation({profile:()=>({owner:deviceId,data:myProfile}),object:id=>OBJECT_BY_ID.get(id),reduced:prefersReducedMotion,context:()=>{
