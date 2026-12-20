@@ -13219,8 +13219,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // Sorts players by score (highest first). Ties share the same rank/medal unless
   // useAccuracyTiebreak is set, in which case the higher average accuracy breaks
-  // the tie (marking tiebreakUsed on both players it separates) — used only for
-  // final results, since mid-game ties should just be shown as ties.
+  // the tie (marking tiebreakUsed on both players it separates). The score columns,
+  // the recap and final results all use it, so a tie on points goes to the better accuracy.
   function computeRanks(ids, scoreFn, avgFn, useAccuracyTiebreak) {
     const entries = ids.map((id) => ({ id, score: scoreFn(id), avg: avgFn(id) }));
     entries.sort((a, b) => {
@@ -24797,7 +24797,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (me.roundsCounted) tiles.push([`${worldStarsFor(me.accuracySum / me.roundsCounted)} / 3`, "Stars"]);
     } else {
       const ids = Object.keys(currentPlayers);
-      const ranked = computeRanks(ids, (id) => currentPlayers[id].score || 0, (id) => { const p = currentPlayers[id]; return p.roundsCounted ? p.accuracySum / p.roundsCounted : null; }, false);
+      const ranked = computeRanks(ids, (id) => currentPlayers[id].score || 0, (id) => { const p = currentPlayers[id]; return p.roundsCounted ? p.accuracySum / p.roundsCounted : null; }, true);
       const mine = ranked.find((e) => e.id === currentPlayerId);
       const ord = (n) => n + (["th", "st", "nd", "rd"][(n % 100 >= 11 && n % 100 <= 13) ? 0 : Math.min(n % 10, 4) % 4] || "th");
       tiles.push([`${me.score || 0}`, "Your score"]);
@@ -26887,7 +26887,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     flipReorder(scoreColEl, () => {
       const scoreFn = (id) => overrideScores ? (overrideScores[id] || 0) : (currentPlayers[id].score || 0);
       const avgFn = (id) => scoreColumnAverage(id, !!overrideScores);
-      const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, false);
+      const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, true);
       const celebratingId = newLeader(gameMotionKey, ranked);
       if (roomState.phase === "summary" && !overrideScores && !prefersReducedMotion()) {
         climb = moments.rankClimb(ranked, previousScoreColumnRanks, previousDisplayedScores,
@@ -26979,7 +26979,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }).filter((v) => v != null);
         return avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : null;
       };
-      const ranked = computeRanks(teams, scoreFn, avgFn, false);
+      const ranked = computeRanks(teams, scoreFn, avgFn, true);
       const celebratingId = newLeader(gameMotionKey, ranked);
       scoreColEl.innerHTML = "";
       ranked.forEach((entry) => {
