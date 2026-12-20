@@ -290,16 +290,18 @@ if (location.protocol === "file:") {
   /* Quick Game picks its bots on the setup screen (no lobby); other modes never show these rows. */
   #create-screen:not([data-setup-mode="solo"]) .quick-only { display: none; }
   /* Second chance: what to tap and what it is worth, so a player who skipped the rules is not left guessing. */
-  .sc-hint { margin: 2px auto 8px; max-width: 26em; }
+  /* One box: the +1 and +2 halves share a cream box split by a divider, with the tick / bell-off strip joined to its right edge. The
+     strip reaches into the free space beside the score column (negative right margin), so the halves keep their width. */
+  .sc-hint { display: flex; align-items: stretch; margin: 2px -34px 8px auto; max-width: calc(26em + 34px); }
   .sc-hint[hidden] { display: none; }
-  .sc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .sc-chip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 6px 6px; border-radius: 14px; border: 2px solid; color: #4a3520; font: 600 12px/1.15 'Fredoka', sans-serif; text-align: center; text-wrap: balance; }
+  .sc-chips { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #fffaf0; border: 2px solid #c9a46a; border-right: 0; border-radius: 14px 0 0 14px; overflow: hidden; }
+  .sc-chip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 6px 6px;  color: #4a3520; font: 600 12px/1.15 'Fredoka', sans-serif; text-align: center; text-wrap: balance; }
   .sc-chip b { font-size: 21px; line-height: 1; }
   /* Each label is two set lines (never a stray word), shrinking a little on the narrowest phones instead of wrapping. */
   .sc-chip > span { font-size: clamp(10px, 3.5vw, 12px); }
   .sc-chip > span > i { display: block; font-style: normal; white-space: nowrap; }
-  .sc-chip-real { background: #eef6e2; border-color: #97c459; } .sc-chip-real b { color: #3b6d11; }
-  .sc-chip-dd { background: #fdf0d8; border-color: #ef9f27; } .sc-chip-dd b { color: #854f0b; }
+  .sc-chip-real b { color: #3b6d11; }
+  .sc-chip-dd { border-left: 2px solid #e2c99a; } .sc-chip-dd b { color: #b8650c; }
   /* "Got it" / "Don't remind me" under a tip: small, quiet, press feedback is brightness only. */
   /* "Got it" (green tick) and "Don't remind me" (amber bell-off): chunky round sticker buttons on the tip's top-right corner, so they
      never take a line of their own. Press feedback is brightness only; ::before widens the tap area. */
@@ -311,7 +313,8 @@ if (location.protocol === "file:") {
   button.tip-btn:active { filter: brightness(.88); transform: none; }
   .sc-hint { position: relative; }
   /* On the Second Chance chips the stickers stack just to the right of the chips, in the free space beside the score column. */
-  .sc-hint .tip-btns { top: 50%; right: -36px; transform: translateY(-50%); flex-direction: column; gap: 6px; }
+  .sc-hint .tip-btns { position: static; flex: none; flex-direction: column; justify-content: center; gap: 5px; padding: 4px 5px; background: #f3e6cc; border: 2px solid #c9a46a; border-radius: 0 14px 14px 0; }
+  .sc-hint button.tip-btn { width: 24px; height: 24px; background-size: 15px; box-shadow: 0 1.5px 0 rgba(90,55,25,.45), inset 0 2px 0 rgba(255,255,255,.75); }
   #question-view.active, #answers-view.active, #animation-view.active, #reveal-view.active, #summary-view.active { display: block; }
   #anim-stage { max-width: min(100%, 560px); margin: 4px auto 0; border-radius: 12px; }
   #countdown-view.active { display: flex; }
