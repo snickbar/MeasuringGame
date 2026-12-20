@@ -3,6 +3,7 @@ import {mayhemRevealTimes,mayhemPyramidRows,MAYHEM_RULES,MAYHEM_SPIN_MS,MAYHEM_S
 import {createMayhemFeedback,MAYHEM_LAND_MS} from './mayhem-feedback.mjs';
 import {loadObjectFacts,encounterFact} from './object-facts.mjs';
 import {setText} from './set-text.mjs';
+import {personalityFor,botActionDelay} from './bot-personalities.mjs';
 import {nameHtml} from './name-look.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 // Every player has a colour (1-10, the same one as their lobby card); cards are lightly shaded in it.
@@ -181,7 +182,9 @@ export function createMayhemUI({element,context,now,transact,act,pool,families,d
     }finally{busy=false;}
   }
   function tick(){const shown=visible();refresh();const {room,host}=context(),s=room?.mayhem;if(room?.phase!=='mayhem'||!s||room.paused||s.stage==='over')return;if(shown&&element.querySelector('.mm-fact')&&now()-factAt>=7000){factIndex++;factAt=now();renderFact();}if(host&&(canHost?canHost():shown)){// Once the clock has run out the bots must stay quiet: a late pick or guess is refused, and the refused send would hold the busy flag so the timeout advance below never ran (stuck after the app was minimized past the deadline).
-    const bots=now()<s.endsAt?s.order.filter(id=>room.players[id]?.isBot):[];for(const id of bots){const delay=(s.stage==='make'?8000:4000)+(hash(id+room.gameId+s.round)%(s.stage==='make'?5000:12000));if(now()<s.startedAt+delay)continue;if(s.stage==='make'&&s.maker===id){void send('select',automaticMayhemSelection(s),id);break;}if(s.stage==='question'&&id!==s.maker&&s.guesses?.[id]===undefined){const noise=room.players[id].botDifficulty==='hard'?.18:room.players[id].botDifficulty==='easy'?1.1:.5;let drift=(Math.random()-.5)*2*noise;if(s.q.hl){const wrongSide=room.players[id].botDifficulty==='easy'&&Math.random()<.25;drift=Math.abs(drift)*((s.q.hl==='high')!==wrongSide?1:-1);}const value=Math.max(0,Math.min(99999999,Number((s.q.answer*Math.exp(drift)).toFixed(2))));void send('guess',value,id);break;}}void advance();}}
+    const bots=now()<s.endsAt?s.order.filter(id=>room.players[id]?.isBot):[];for(const id of bots){// The plain wait (maker 8-13 s, guesser 4-16 s) scaled by the bot's personality speed, kept at least 3 s / 1.5 s and always 5 s before the stage clock ends.
+      const persona=personalityFor(room.players[id].avatar),stageMs=Math.max(0,(s.endsAt||0)-(s.startedAt||0));
+      const delay=botActionDelay((s.stage==='make'?8000:4000)+(hash(id+room.gameId+s.round)%(s.stage==='make'?5000:12000)),persona,s.stage==='make'?3000:1500,Math.max(s.stage==='make'?3000:1500,stageMs-5000));if(now()<s.startedAt+delay)continue;if(s.stage==='make'&&s.maker===id){void send('select',automaticMayhemSelection(s),id);break;}if(s.stage==='question'&&id!==s.maker&&s.guesses?.[id]===undefined){const noise=(room.players[id].botDifficulty==='hard'?.18:room.players[id].botDifficulty==='easy'?1.1:.5)*persona.spread;let drift=(Math.random()-.5)*2*noise;if(s.q.hl){const wrongSide=room.players[id].botDifficulty==='easy'&&Math.random()<.25;drift=Math.abs(drift)*((s.q.hl==='high')!==wrongSide?1:-1);}const value=Math.max(0,Math.min(99999999,Number((s.q.answer*Math.exp(drift)).toFixed(2))));void send('guess',value,id);break;}}void advance();}}
   // The winner's equipped flair pops beside their card once it has landed (once per round, never for a screen that is already old).
   function scheduleWinnerFlair(s,room){
     if(!winnerFlair)return;

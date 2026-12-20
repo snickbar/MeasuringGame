@@ -168,3 +168,21 @@ export function shapeMiss(miss, personality) {
   const p = personality || PERSONALITIES.steady;
   return miss * p.spread;
 }
+
+const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// Second Chance: how likely a bot doubles down on its own card instead of tapping someone else's. Steady (risk 0.5)
+// keeps the old flat 40%; Gambler (0.95) about 90%, Cautious (0.05) and Overthinker (0.2) almost never.
+export function doubleDownChance(personality) {
+  const p = personality || PERSONALITIES.steady;
+  return clampNum(0.4 + (p.risk - 0.5) * 1.1, 0.05, 0.92);
+}
+// Bluff the Room maker: the accuracy level's truth chance, scaled by risk. A Gambler lies more, a Cautious bot tells the truth more.
+export function bluffTruthChance(base, personality) {
+  const p = personality || PERSONALITIES.steady;
+  return clampNum(base * (1 + (0.5 - p.risk) * 1.2), 0.03, 0.85);
+}
+// Waits in Bluff the Room and Maker Mayhem: the plain wait scaled by speed, kept between minMs and maxMs so a bot never stalls a round.
+export function botActionDelay(baseMs, personality, minMs, maxMs) {
+  const p = personality || PERSONALITIES.steady;
+  return Math.round(clampNum(baseMs * p.speed, minMs, maxMs));
+}

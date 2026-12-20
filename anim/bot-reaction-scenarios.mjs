@@ -28,7 +28,27 @@ export const POOLS = {
 };
 
 // Roughly this share of reactions ignore the situation and pull from the friendly pool, so it never feels scripted.
+// A bot with a personality uses its signature pool (below) for these instead.
 export const CHATTER_CHANCE = 0.15;
+
+// Each personality's signature reactions (ids from the 33-reaction library). A bot uses them for its chatter, and inside any
+// scenario pool its signature reactions are SIGNATURE_WEIGHT times as likely as the others. Bots only: players' reactions stay manual.
+export const SIGNATURE_POOLS = {
+  steady: ['thumbsup', 'clap', 'grin', 'heart'],
+  lowballer: ['shrug', 'nervous', 'sideeye', 'crossed'],
+  overshooter: ['flex', 'fire', 'crown', 'facepalm'],
+  speedster: ['alarm', 'cool', 'popper', 'fire'],
+  overthinker: ['think', 'nervous', 'hourglass', 'mindblown'],
+  gambler: ['flex', 'fire', 'crown', 'facepalm'],
+  cautious: ['crossed', 'peek', 'thumbsup'],
+  wildcard: ['zany', 'skull', 'giggle', 'sideeye'],
+  rounder: ['nerd', 'cake', 'thumbsup', 'clap'],
+  streaky: ['fire', 'flex', 'crying', 'tired'],
+  clutch: ['triumph', 'trophy', 'crossed', 'cool'],
+  copycat: ['peek', 'point', 'giggle', 'wave'],
+  joker: ['zany', 'skull', 'giggle', 'sideeye'],
+};
+export const SIGNATURE_WEIGHT = 3;
 
 const pick = (list, random, avoid) => {
   const fresh = list.filter(x => x !== avoid);
@@ -134,8 +154,13 @@ function hsPool(hs, botId, random) {
 }
 
 // Turns a pool of reaction ids into one reaction the game can send (resolve maps an id to its stored emoji key, or null if unknown).
-export function pickFromScenario(pool, random, lastEmoji, resolve) {
+// signature (optional): reaction ids this bot's personality favours; each counts SIGNATURE_WEIGHT times in the draw.
+export function pickFromScenario(pool, random, lastEmoji, resolve, signature = null) {
   const emojis = (pool || []).map(resolve).filter(Boolean);
   if (!emojis.length) return null;
-  return pick(emojis, random, lastEmoji);
+  if (!signature || !signature.length) return pick(emojis, random, lastEmoji);
+  const fav = new Set(signature.map(resolve).filter(Boolean));
+  const fresh = emojis.filter((e) => e !== lastEmoji), from = fresh.length ? fresh : emojis;
+  const weighted = from.flatMap((e) => Array(fav.has(e) ? SIGNATURE_WEIGHT : 1).fill(e));
+  return weighted[Math.floor(random() * weighted.length)];
 }

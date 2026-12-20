@@ -1,6 +1,7 @@
-import {chooseScenario,pickFromScenario,leadersOf,POOLS,CHATTER_CHANCE} from './bot-reaction-scenarios.mjs';
+import {chooseScenario,pickFromScenario,leadersOf,POOLS,CHATTER_CHANCE,SIGNATURE_POOLS} from './bot-reaction-scenarios.mjs';
 // Independent cosmetic clocks: guessing does not determine when bots react. What they send fits the moment (see bot-reaction-scenarios.mjs).
-export function createBotReactions({getState,send,reactions,resolve:resolveId,random=Math.random,now=Date.now}) {
+// personalityOf (optional): player -> personality id, so each bot leans toward its signature reactions. Only bots ever react here.
+export function createBotReactions({getState,send,reactions,resolve:resolveId,random=Math.random,now=Date.now,personalityOf=null}) {
   const resolve=resolveId||(id=>reactions.includes(id)?id:null);
   const bots=new Map();let roundKey=null,nextGroupAt=0,suspended=false,phaseTag=null,phaseSeenAt=0,roundStartLeaders=null;
   const between=(lo,hi)=>lo+random()*(hi-lo);
@@ -36,8 +37,9 @@ export function createBotReactions({getState,send,reactions,resolve:resolveId,ra
     const [id,player]=due[Math.floor(random()*due.length)],b=bots.get(id);
     b.at=t+between(7000,22000);
     if(random()<.12)return; // Sometimes a bot simply stays quiet.
-    const pool=random()<CHATTER_CHANCE?POOLS.chatter:chooseScenario({room,botId:id,now:t,seenAt:phaseSeenAt,roundStartLeaders},random);
-    let emoji=pickFromScenario(pool,random,b.last,resolve);
+    const signature=personalityOf?SIGNATURE_POOLS[personalityOf(player)]||null:null;
+    const pool=random()<CHATTER_CHANCE?(signature||POOLS.chatter):chooseScenario({room,botId:id,now:t,seenAt:phaseSeenAt,roundStartLeaders},random);
+    let emoji=pickFromScenario(pool,random,b.last,resolve,signature);
     if(!emoji||emoji===b.last){const choices=reactions.filter(r=>r!==b.last);emoji=(choices.length?choices:reactions)[Math.floor(random()*(choices.length||reactions.length))];}
     b.count++;b.last=emoji;nextGroupAt=t+between(1800,4600);
     send({id,player,emoji});

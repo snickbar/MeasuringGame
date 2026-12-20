@@ -1,5 +1,6 @@
 import {BLUFF_LABELS,bluffVoteDeadline,dealBluff,chooseBluff,revealBluff,bluffStandings,bluffStandingsBefore,bluffNewLeaders,botMakerChoice,botVoteChoice} from './bluff.mjs';
 import {setText} from './set-text.mjs';
+import {personalityFor,botActionDelay} from './bot-personalities.mjs';
 import {playerFrameArt} from './player-frames.mjs';
 import {mascotMarkup} from './mascot-poses.mjs';
 import {pickBluffReaction,preloadBluffReaction} from './bluff-reactions.mjs';
@@ -327,11 +328,14 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     const time=now();let next;
     if(s.stage==='make'){
       if(!room.players?.[s.maker]||time>=s.endsAt)next=chooseBluff(s,s.maker,s.fallback,time,true);
-      else if(room.players?.[s.maker]?.isBot&&time>=s.startedAt+1800+(s.round*739%3000))next=chooseBluff(s,s.maker,botMakerChoice(s,room.players[s.maker].botDifficulty||'medium'),time);
+      // A bot maker waits 1.8-4.8 s scaled by its personality's speed (0.9-12 s), then lies or tells the truth by its risk.
+      else if(room.players?.[s.maker]?.isBot&&time>=s.startedAt+botActionDelay(1800+(s.round*739%3000),personalityFor(room.players[s.maker].avatar),900,12000))next=chooseBluff(s,s.maker,botMakerChoice(s,room.players[s.maker].botDifficulty||'medium',Math.random,personalityFor(room.players[s.maker].avatar)),time);
     }else if(s.stage==='vote'){
       for(const id of s.order.filter(id=>time<s.endsAt&&id!==s.maker&&room.players?.[id]?.isBot&&s.votes?.[id]===undefined)){
-        if(time<s.startedAt+1800+(s.order.indexOf(id)*1297+s.round*619)%5500)continue;
-        const value=botVoteChoice(s,room.players[id].botDifficulty||'medium');
+        // A bot voter waits 1.8-7.3 s scaled by speed (0.9-20 s); its spread scales how far off its estimate is.
+        const persona=personalityFor(room.players[id].avatar);
+        if(time<s.startedAt+botActionDelay(1800+(s.order.indexOf(id)*1297+s.round*619)%5500,persona,900,20000))continue;
+        const value=botVoteChoice(s,room.players[id].botDifficulty||'medium',Math.random,persona);
         await work(()=>act({gameId:room.gameId,round:s.round,stage:'vote',actor:id,action:'vote',value}),true);return;
       }
       const waiting=s.order.some(id=>id!==s.maker&&room.players?.[id]&&(s.votes?.[id]===undefined||time<bluffVoteDeadline(s,id)));

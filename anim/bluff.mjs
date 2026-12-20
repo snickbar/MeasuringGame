@@ -1,3 +1,4 @@
+import {bluffTruthChance} from './bot-personalities.mjs';
 export const BLUFF_LABELS={high:'Too High',correct:'Correct',low:'Too Low'};
 export const bluffVoteDeadline=(s,id)=>Math.min(s.endsAt,(s.voteAt?.[id]??s.startedAt)+10000);
 const BLUFF_ACTION_MS=60000;
@@ -52,18 +53,20 @@ export function revealBluff(s,now){
 // A bot maker knows the answer. Easier bots mostly tell the truth or pick a lie at random; sharper bots lie more often and
 // choose the believable lie (the option closest to the real answer).
 const BOT_TRUTH={easy:.2,medium:.3,hard:.35},BOT_CLOSE_LIE={easy:.3,medium:.55,hard:.8};
-export function botMakerChoice(s,difficulty='medium',rng=Math.random){
+// personality (optional, from bot-personalities.mjs): its risk scales the truth chance (bluffTruthChance).
+export function botMakerChoice(s,difficulty='medium',rng=Math.random,personality=null){
   const level=BOT_TRUTH[difficulty]?difficulty:'medium',options=s.options,truth=options.findIndex(o=>o.kind==='correct');
-  if(rng()<BOT_TRUTH[level])return truth;
+  if(rng()<bluffTruthChance(BOT_TRUTH[level],personality))return truth;
   const lies=options.map((o,i)=>({o,i})).filter(x=>x.o.kind!=='correct').sort((a,b)=>Math.abs(Math.log(a.o.value/s.q.answer))-Math.abs(Math.log(b.o.value/s.q.answer)));
   return (rng()<BOT_CLOSE_LIE[level]?lies[0]:lies[1]).i;
 }
 // A bot voter makes its own noisy estimate of the real answer (sharper bots are closer) and judges the claim against it.
 const BOT_NOISE={easy:.9,medium:.5,hard:.17},BOT_LAPSE={easy:.4,medium:.15,hard:0}; // lapse: how often a bot just guesses
 function gaussian(rng){let u=0;while(!u)u=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng());}
-export function botVoteChoice(s,difficulty='medium',rng=Math.random){
+// personality (optional): its spread scales the estimate noise.
+export function botVoteChoice(s,difficulty='medium',rng=Math.random,personality=null){
   if(rng()<(BOT_LAPSE[difficulty]??BOT_LAPSE.medium))return ['low','correct','high'][Math.floor(rng()*3)];
-  const sigma=BOT_NOISE[difficulty]??BOT_NOISE.medium,estimate=s.q.answer*Math.exp(sigma*gaussian(rng)),gap=Math.log(s.claim.value/estimate),tolerance=Math.log(1.12);
+  const sigma=(BOT_NOISE[difficulty]??BOT_NOISE.medium)*(personality?.spread??1),estimate=s.q.answer*Math.exp(sigma*gaussian(rng)),gap=Math.log(s.claim.value/estimate),tolerance=Math.log(1.12);
   return Math.abs(gap)<=tolerance?'correct':gap>0?'high':'low';
 }
 export function bluffStandings(s){
