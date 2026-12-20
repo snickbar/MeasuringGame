@@ -260,15 +260,15 @@ if (location.protocol === "file:") {
   /* These screens pin their Back button with position:fixed. A transform on an ancestor makes fixed children position against that
      ancestor instead of the window, so a slide-in on the screen itself left the Back button in the wrong spot until it ended.
      Here the slide-in runs on everything except the Back button, so the button is in place from the first frame. */
-  #collection-screen, #items-screen, #career-screen, #achievements-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen { animation: none; }
-  #collection-screen.active > :not(.screen-back-btn), #items-screen.active > :not(.screen-back-btn), #career-screen.active > :not(.screen-back-btn), #achievements-screen.active > :not(.screen-back-btn),
+  #items-screen, #career-screen, #achievements-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen { animation: none; }
+  #items-screen.active > :not(.screen-back-btn), #career-screen.active > :not(.screen-back-btn), #achievements-screen.active > :not(.screen-back-btn),
   #daily-screen.active > :not(.screen-back-btn), #solo-screen.active > :not(.screen-back-btn), #worlds-screen.active > :not(.screen-back-btn), #monthly-screen.active > :not(.screen-back-btn), #survival-screen.active > :not(.screen-back-btn), #wb-screen.active > :not(.screen-back-btn), #party-screen.active > :not(.screen-back-btn), #teamvteam-screen.active > :not(.screen-back-btn), #teamworlds-screen.active > :not(.screen-back-btn) { animation: screenEnter 320ms cubic-bezier(.34,1.56,.64,1); }
   @keyframes popIn { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
   /* Popup cards (item, avatar zoom, exit confirm, save preset) all open the same way: --popup-time / --popup-ease on :root. */
   @keyframes popupCardIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 
-  #home-screen, #create-screen, #settings-screen, #howto-screen, #join-screen, #name-avatar-screen, #lobby-screen, #hud, #final-screen, #hs-screen, #rf-screen, #mayhem-screen, #bluff-screen, #left-screen, #ended-screen, #gacha-screen, #collection-screen, #preset-settings-screen, #items-screen, #achievements-screen, #career-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen, #party-screen, #teamvteam-screen, #teamworlds-screen { display: none; }
-  #home-screen.active, #create-screen.active, #settings-screen.active, #howto-screen.active, #join-screen.active, #name-avatar-screen.active, #lobby-screen.active, #final-screen.active, #hs-screen.active, #rf-screen.active, #mayhem-screen.active, #bluff-screen.active, #left-screen.active, #ended-screen.active, #gacha-screen.active, #collection-screen.active, #preset-settings-screen.active, #items-screen.active, #achievements-screen.active, #career-screen.active, #daily-screen.active, #solo-screen.active, #worlds-screen.active, #monthly-screen.active, #survival-screen.active, #wb-screen.active, #party-screen.active, #teamvteam-screen.active, #teamworlds-screen.active { display: block; }
+  #home-screen, #create-screen, #settings-screen, #howto-screen, #join-screen, #name-avatar-screen, #lobby-screen, #hud, #final-screen, #hs-screen, #rf-screen, #mayhem-screen, #bluff-screen, #left-screen, #ended-screen, #gacha-screen, #preset-settings-screen, #items-screen, #achievements-screen, #career-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen, #party-screen, #teamvteam-screen, #teamworlds-screen { display: none; }
+  #home-screen.active, #create-screen.active, #settings-screen.active, #howto-screen.active, #join-screen.active, #name-avatar-screen.active, #lobby-screen.active, #final-screen.active, #hs-screen.active, #rf-screen.active, #mayhem-screen.active, #bluff-screen.active, #left-screen.active, #ended-screen.active, #gacha-screen.active, #preset-settings-screen.active, #items-screen.active, #achievements-screen.active, #career-screen.active, #daily-screen.active, #solo-screen.active, #worlds-screen.active, #monthly-screen.active, #survival-screen.active, #wb-screen.active, #party-screen.active, #teamvteam-screen.active, #teamworlds-screen.active { display: block; }
   .screen:not(.active), #hud:not(.active) { display: none !important; }
   /* Closing a screen (closeOverlay): the screen you go back to is shown at once, and the one you left fades out on top of it,
      pinned where it was and letting taps through. Opacity only: a transform here would move its position:fixed Back button
@@ -559,13 +559,13 @@ if (location.protocol === "file:") {
      (margin-top:auto is restated further down, after the shared picture-
      button rule that resets margin to 0 - see the comment there.) */
   #coin-pack-row .coin-pack-buy-btn, #boost-pack-row .coin-pack-buy-btn, #pull-pack-row .coin-pack-buy-btn { font-size: 13px; --pic-h: 32px; }
-  #pack-row, #flair-pack-row, #bg-pack-row, #board-pack-shop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #pack-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   /* Purchases: each kind of pack sits in its own slim rounded box with a small title inside. */
   .shop-box { margin: 10px 0 0; padding: 6px 8px 8px; border: 2px solid rgba(60,40,20,.28); border-radius: 18px; background: rgba(255,255,255,.34); }
   .shop-box-title { margin: 0 0 6px; text-align: center; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: #000; text-shadow: none; }
   .shop-box .coin-pack-card { margin: 0; }
-  #bg-pack-row > .pack-card, #pack-row > .pack-card, #flair-pack-row > .pack-card { align-content: start; }
-  #board-pack-shop > :last-child:nth-child(odd), #bg-pack-row > :last-child:nth-child(odd), #themed-pack-shop > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #pack-row > .pack-card { align-content: start; }
+  #themed-pack-shop > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .bg-pack-thumbs { grid-area: emo; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; width: 100%; margin-top: 4px; }
   .bg-pack-thumbs img, .bg-pack-thumbs .bg-pack-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 4px; border: 1px solid rgba(60,40,20,.35); box-sizing: border-box; }
   .shop-section-label { margin: 16px 0 -4px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); }
@@ -651,7 +651,7 @@ if (location.protocol === "file:") {
   .starter-bundle-box.unlocked h3, .starter-bundle-box.unlocked p { color: #000; text-shadow: none; }
   .starter-bundle-box.unlocked .host-unlock-ribbon { display: none; }
   #themed-pack-shop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  #themed-pack-shop:empty, #board-pack-shop:empty { display: none; }
+  #themed-pack-shop:empty { display: none; }
   .tp-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 8px 8px; border-radius: 14px; border: 2px solid rgba(255,255,255,.7); color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.18); background: linear-gradient(160deg, var(--tp-a), var(--tp-b)); }
   .tp-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 25% -10%, rgba(255,255,255,.4), transparent 55%); }
   .tp-badge { position: relative; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; background: radial-gradient(circle at 35% 30%, #fff, rgba(255,255,255,.55) 70%); border: 3px solid rgba(255,255,255,.9); box-shadow: 0 3px 6px rgba(0,0,0,.25), inset 0 -3px 6px rgba(0,0,0,.08); }
@@ -1015,9 +1015,6 @@ if (location.protocol === "file:") {
   .career-tab.has-dot::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
   #career-screen.active #career-close-btn { position: fixed; top: 64px; right: max(8px, calc((100vw - 520px) / 2 + 8px)); z-index: 9; }
   /* ---- Daily Challenge ---- */
-  #toolbar-daily-btn { position: relative; }
-  #toolbar-daily-btn.has-todo::after { content: ""; position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
-  #toolbar-daily-streak { position: absolute; left: 2px; top: 2px; min-width: 18px; padding: 0 4px; height: 18px; border-radius: 9px; background: #fff; border: 2px solid #4a2c12; font: 700 12px/14px 'Fredoka', sans-serif; color: #000; text-align: center; }
   #daily-screen.active #daily-close-btn { position: fixed; top: 64px; right: max(8px, calc((100vw - 520px) / 2 + 8px)); z-index: 9; }
   #solo-screen.active #solo-close-btn { position: fixed; top: 64px; right: max(8px, calc((100vw - 520px) / 2 + 8px)); z-index: 9; }
   #solo-content { padding: 0 0 28px; font-weight: 700; color: #000; text-align: center; }
@@ -2409,7 +2406,7 @@ if (location.protocol === "file:") {
   body.overlay-has-return #shop-tabs { margin-right: 56px; }
   body.overlay-has-return .career-tabs { padding-right: 60px; }
   #create-screen, #join-screen, #name-avatar-screen, #lobby-screen,
-  #settings-screen, #howto-screen, #collection-screen, #preset-settings-screen, #items-screen, #achievements-screen, #career-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen, #teamvteam-screen, #teamworlds-screen { position: relative; }
+  #settings-screen, #howto-screen, #preset-settings-screen, #items-screen, #achievements-screen, #career-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen, #teamvteam-screen, #teamworlds-screen { position: relative; }
   /* Settings opened over a running game: the game screens stay exactly as they are underneath (so the round keeps going),
      and Settings is a full layer above them, under the top toolbar. */
   #settings-back-game { display: none; width: 100%; margin: 0 0 12px; }
@@ -3321,7 +3318,7 @@ if (location.protocol === "file:") {
      since its row-mate (the Free/Watch-Ad card, with an extra status line) is
      taller. Same specificity as the rule above (one #id + two classes) so this
      has to come after it in the file to actually win. */
-  #coin-pack-row .coin-pack-buy-btn:not(.ad-reward-btn), #boost-pack-row .coin-pack-buy-btn, #pull-pack-row .coin-pack-buy-btn, #pack-row .coin-pack-buy-btn, #flair-pack-row .coin-pack-buy-btn, #bg-pack-row .coin-pack-buy-btn { margin-top: 6px; }
+  #coin-pack-row .coin-pack-buy-btn:not(.ad-reward-btn), #boost-pack-row .coin-pack-buy-btn, #pull-pack-row .coin-pack-buy-btn, #pack-row .coin-pack-buy-btn { margin-top: 6px; }
   /* Cream (cancel/secondary), blue (info) and green-small pills, as 9-slice pictures. */
   button#exit-confirm-no-btn, button#preset-save-cancel-btn, button.preset-slot-action-btn[data-action="load"],
   button.edit-preset-settings-btn, button#hud-auto-toggle:not(.is-on),
@@ -7766,26 +7763,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!amount || amount <= 0) return;
     await runTransaction(ref(db, `profiles/${deviceId}`), current=>({...current,coins:(current?.coins||0)+amount}));
   }
-  async function awardCoinsForGameEnd(amount) {
-    await addCoins(amount);
-  }
-
-  // Marks an object pair as "seen" (for the Items screen's collection count) the
-  // first time a question involving it is shown to this player. Only writes the
-  // ids that aren't already marked, so re-entering the same round (reconnect,
-  // reload) doesn't spam the database.
-  function markObjectsSeen(unitId, targetId) {
-    const seen = myProfile.seenObjects || {};
-    const updates = {};
-    if (unitId && !seen[unitId]) updates[`seenObjects/${unitId}`] = true;
-    if (targetId && !seen[targetId]) updates[`seenObjects/${targetId}`] = true;
-    // Order-independent: "A vs B" and "B vs A" are the same combination.
-    if (unitId && targetId) {
-      const comboKey = [unitId, targetId].sort().join("|");
-      if (!(myProfile.seenCombos || {})[comboKey]) updates[`seenCombos/${comboKey}`] = true;
-    }
-    if (Object.keys(updates).length) update(ref(db, `profiles/${deviceId}`), updates).catch(() => {});
-  }
 
   // TEMP: no real ad SDK wired up yet - "watching" an ad is simulated and
   // counts immediately. The ad meter (3 ads a day = 1 random free pull) and the
@@ -8146,32 +8123,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     return txResult.committed;
   }
-  function renderCosmeticCategory(category) {
-    const grid = document.getElementById(`cosmetic-grid-${category}`);
-    if (!grid) return;
-    grid.innerHTML = "";
-    const owned = (myProfile.cosmetics && myProfile.cosmetics.owned && myProfile.cosmetics.owned[category]) || {};
-    const equipped = (myProfile.cosmetics && myProfile.cosmetics.equipped && myProfile.cosmetics.equipped[category]) || null;
-    COSMETIC_CATALOG[category].forEach((item) => {
-      const isOwned = !!owned[item.id] || item.cost === 0;
-      const isEquipped = equipped === item.id;
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "cosmetic-item" + (isEquipped ? " equipped" : "");
-      let swatchHtml;
-      if (category === "borders") swatchHtml = `<div class="cosmetic-swatch-border" style="border-color:${item.color}"></div>`;
-      else if (category === "effects") swatchHtml = `<img class="cosmetic-swatch-flair${item.rainbow ? " rainbow" : ""}" src="${flairPic(item.pic)}" alt="">`;
-      else swatchHtml = `<div class="cosmetic-swatch-circle" style="background:${item.color}"></div>`;
-      const stateHtml = isEquipped ? "Equipped" : isOwned ? "Tap to equip" : `${item.cost} coins`;
-      card.innerHTML = `${swatchHtml}<span class="cosmetic-item-label">${item.label}</span><span class="cosmetic-item-state">${stateHtml}</span>`;
-      card.addEventListener("click", async () => {
-        card.disabled = true;
-        await buyOrEquipCosmetic(category, item.id);
-        card.disabled = false;
-      });
-      grid.appendChild(card);
-    });
-  }
   // ---- Starter Bundle: a one-time sampler (simulated purchase, like the packs): 100 coins plus one random item from each capsule category.
   const STARTER_BUNDLE = { coins: 100, price: "$0.99" };
   function renderStarterBundle() {
@@ -8292,9 +8243,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     { id: "pack3", label: "Reaction Pack 3", price: "$1.49", emojis: ["\u{1F60E}", "\u{1FAE3}", "\u{1F44B}", "\u{1F449}", "\u{1F48B}", "\u23F3"] },
     { id: "pack4", label: "Reaction Pack 4", price: "$1.49", emojis: ["\u{1F44E}", "\u{1F92A}", "\u{1F370}", "\u{1F914}", "\u{1F926}", "\u{1F91E}"] },
   ];
-  function emojiPool() {
-    return [...DEFAULT_EMOJIS, ...EMOJI_PACK_CATALOG.flatMap((pack) => pack.emojis).filter(ownsEmoji)];
-  }
 
   // ---- Cosmetics rows: picture on the left, Equip in the middle, coin price on the right ----
   // Pack bundles are real-money (simulated for now, like the emoji pack was); each item can also be bought with coins.
@@ -8653,29 +8601,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ] },
   ];
   const BOARD_PIC = { paper: "icons/board-paper.webp", chalkboard: "icons/board-chalk.webp", whiteboard: "icons/board-white.webp", curtains: "icons/board-curtain.webp", terminal: "icons/bd-terminal-kb.webp", tv: "icons/bd-tv-dark.webp", typewriter: "icons/bd-typewriter.webp", phone: "icons/bd-phone-tight.webp", splitflap: "icons/bd-splitflap.webp", letterboard: "icons/bd-letterboard.webp", neon: "icons/bd-neon.webp", sand: "icons/bd-sand.webp", scroll: "icons/bd-scroll.webp" };
-  // A still (non-animated) copy of the equipped question board for solo screens (Daily, Monthly): the picture with the question laid inside it.
-  // Boards with no still picture here (Scroll) and Team Worlds' plain box fall back to the normal translucent question pill.
-  const QBS_FLAT = { paper: { img: "icons/board-paper.webp", pad: "22px 28px 28px" }, chalkboard: { img: "icons/board-chalk.webp", pad: "24px 32px 30px" }, whiteboard: { img: "icons/board-white.webp", pad: "22px 30px 28px" }, curtains: { img: "icons/board-curtain.webp", pad: "30px 66px 36px" } };
-  function qBoardPromptHtml(text, extra = "") {
-    const raw = rndGet("boards"), id = raw === "none" ? "paper" : raw, safe = escapeHtml(text);
-    if (QBS_FLAT[id]) return `<div class="qbs qbs-flat" data-board="${id}" style="background-image:url(${QBS_FLAT[id].img});padding:${QBS_FLAT[id].pad}"><p>${safe}</p>${extra}</div>`;
-    const d = typeof SB_DEFS !== "undefined" ? SB_DEFS[id] : null;
-    if (!d || !d.img || id === "typewriter") return `<p class="dc-prompt">${safe}</p>${extra}`;
-    const b = id === "phone" ? [d.box[0] + 4, d.box[1], d.box[2] + 4, d.box[3]] : d.box;
-    return `<div class="qbs qbs-scene" data-board="${id}"><div class="qbs-stage" style="aspect-ratio:${d.ar};"><img src="${d.img}" alt="" draggable="false"><div class="qbs-body" data-fmax="${d.fmax || 19}" style="left:${b[0]}%;top:${b[1]}%;right:${b[2]}%;bottom:${b[3]}%"><p>${safe}</p>${extra}</div></div></div>`;
-  }
-  // Shrinks each still board's text until it fits its screen area.
-  function qBoardFit(root) {
-    (root || document).querySelectorAll(".qbs").forEach((box) => {
-      const body = box.querySelector(".qbs-body") || box, p = box.querySelector("p"); if (!p) return;
-      let fs = Number((box.querySelector(".qbs-body") || {}).dataset?.fmax) || (box.dataset.board === "curtains" ? 17 : 19);
-      const flat = box.classList.contains("qbs-flat"), cs = flat ? getComputedStyle(box) : null;
-      const availW = flat ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : body.clientWidth;
-      const extra = [...body.children].filter((c) => c !== p).reduce((n, c) => n + c.offsetHeight, 0);
-      const availH = flat ? Infinity : body.clientHeight - extra;
-      for (; fs > 8; fs -= 0.5) { p.style.fontSize = fs + "px"; if (p.offsetHeight <= availH + 1 && p.scrollWidth <= availW + 1) break; }
-    });
-  }
   function allBoards() { return BOARD_PACK_CATALOG.flatMap((p) => p.boards).concat(MONTHLY_BOARD_ITEMS); }
   function boardPackOf(id) { return BOARD_PACK_CATALOG.find((p) => p.boards.some((b) => b.id === id)); }
   function ownsBoard(id) {
@@ -13506,12 +13431,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     target.classList.toggle("player-frame-host", Boolean(playerFrameArt(id)));
     target.querySelector(":scope > .player-frame-art")?.remove();
     if (id) target.insertAdjacentHTML("beforeend", frameEdgeHtml(id, fi));
-  }
-  function framedAvatar(player) {
-    const image = avatarHtml(player?.avatar);
-    return playerFrameArt(player?.playerFrame)
-      ? '<span class="player-frame-avatar">' + image + frameEdgeHtml(player.playerFrame, player.frameIndex) + '</span>'
-      : image;
   }
   // High Stakes player cards wear the equipped border around the whole card, like the other modes (not just around the avatar).
   const hsFrameCls = (player) => playerFrameArt(player?.playerFrame) ? " player-frame-host" : "";
@@ -18377,17 +18296,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const d = document.createElement("div"); d.className = "wb-redflash"; document.body.appendChild(d);
     setTimeout(() => d.remove(), 700);
   }
-  function wbConfetti(big) {
-    if (prefersReducedMotion() || !window.confetti) return;
-    const colors = ["#ffd23c", "#ff7a3c", "#5ec8ff", "#8be26a", "#c58bff", "#ff6b9d"];
-    try {
-      window.confetti({ particleCount: big ? 110 : 55, spread: big ? 100 : 70, startVelocity: 38, origin: { x: 0.5, y: 0.32 }, colors, zIndex: 3000 });
-      if (big) {
-        setTimeout(() => window.confetti({ particleCount: 60, angle: 60, spread: 70, origin: { x: 0, y: 0.6 }, colors, zIndex: 3000 }), 200);
-        setTimeout(() => window.confetti({ particleCount: 60, angle: 120, spread: 70, origin: { x: 1, y: 0.6 }, colors, zIndex: 3000 }), 380);
-      }
-    } catch (e) { /* ignore */ }
-  }
   // Which little reaction sits beside the check / X. The popper is saved for tight calls, new bests and streak callouts,
   // so it stays special; everything else rotates and never repeats twice in a row.
   let wbLastSide = "";
@@ -18971,13 +18879,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const step = (now) => { if (!el.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / ms)); setText(el, fmt(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
+    let statsRevealIo = null;
     new MutationObserver(() => {
       if (prefersReducedMotion()) return;
       const key = statsMode + "|" + statsHistoryMode, now = performance.now();
       if (key === lastKey && now - lastT < 6000) { lastT = now; return; }
       lastKey = key; lastT = now;
       // Each piece waits, in its starting look, until it scrolls into view, then plays (so charts further down aren't missed).
-      const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); (e.target._play || (() => {}))(); } }), { threshold: .35 });
+      // The previous draw's watcher is stopped first, so pieces from a Stats page that was redrawn are not kept waiting.
+      statsRevealIo?.disconnect();
+      const io = statsRevealIo = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); (e.target._play || (() => {}))(); } }), { threshold: .35 });
       const later = (el, play) => { el._play = play; io.observe(el); };
       const paused = (el, frames, opts) => { const an = el.animate(frames, { ...opts, fill: "both" }); an.pause(); an.currentTime = 0; return () => an.play(); };
       root.querySelectorAll(".cs-tile").forEach((t, i) => {
@@ -20807,10 +20718,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   });
 
-  // "How is it measured?" popup (shared with the question screens): ids are one or two object ids.
-  function showMeasurePopup(ids, startId, onClose) {
-    return openMeasurePopup({ ids, startId, getObject: (x) => OBJECT_BY_ID.get(x), onClose, sound: playSound });
-  }
   function openItemPopup(id) {
     const obj = OBJECT_BY_ID.get(id) || (() => { const d = HOLIDAY_OBJECT_DEFS.find((x) => x[1] === id); return d && { name: d[2], image: `items/${d[1]}.webp` }; })();
     if (!obj) return;
@@ -21252,17 +21159,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.body.removeChild(scratch);
       return copied;
     }
-  }
-
-  function flashButtonConfirm(btn, resetTimerHolder, confirmText, normalText) {
-    playSound("select");
-    btn.textContent = confirmText;
-    btn.classList.add("copied");
-    clearTimeout(resetTimerHolder.timer);
-    resetTimerHolder.timer = setTimeout(() => {
-      btn.textContent = normalText;
-      btn.classList.remove("copied");
-    }, 1500);
   }
 
   // Tapping the room code in the game row copies it, and the chip says "Copied!" for a moment.
@@ -21745,8 +21641,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // opts.list / opts.section / opts.kinds: the same "My games" rows, limited to some game kinds (the mode pages show only their own).
   window.__recentList = recentRoomsListEl; window.__recentSection = recentRoomsSection;
+  // Each recent-games list (the Join screen's and each mode page's) reads every room once. Redrawing a list cancels any read
+  // still waiting from the previous draw, so a late answer never updates rows that are already gone.
+  const recentRoomWatches = new Map();
   function renderRecentRooms(opts) {
     const recentRoomsListEl = opts?.list || window.__recentList, recentRoomsSection = opts?.section || window.__recentSection, only = opts?.kinds || null;
+    (recentRoomWatches.get(recentRoomsListEl) || []).forEach((off) => { try { off(); } catch (e) {} });
+    const watches = [];
+    recentRoomWatches.set(recentRoomsListEl, watches);
     const rooms = loadRecentRooms();
     if (rooms.length === 0) { recentRoomsSection.style.display = "none"; return; }
     recentRoomsListEl.innerHTML = "";
@@ -21782,7 +21684,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       row.appendChild(mid);
       row.appendChild(btns);
       recentRoomsListEl.appendChild(row);
-      onValue(ref(db, `rooms/${r.code}`), (snap) => {
+      watches.push(onValue(ref(db, `rooms/${r.code}`), (snap) => {
         const d = snap.val();
         if (pausedTooLong(d)) { closeIfPausedTooLong(r.code, d); removeRecentRoom(r.code); row.remove(); return; }
         if (d && d.phase && d.phase !== "ended") {
@@ -21833,7 +21735,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           // Room is gone or finished: forget it so the list doesn't pile up.
           removeRecentRoom(r.code);
         }
-      }, { onlyOnce: true });
+      }, { onlyOnce: true }));
     });
   }
 
@@ -22685,6 +22587,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     leavingGame = true; // silence the room listener while we leave
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     if (reactionsUnsub) { reactionsUnsub(); reactionsUnsub = null; }
+    // Same as detachRoom: the HUD clock and the online-game heartbeat stop with the room (both start again on the next join).
+    if (hudTickHandle) { clearInterval(hudTickHandle); hudTickHandle = null; }
+    onlineParty?.stop();
     try {
       const ownRef = ref(db, `rooms/${code}/players/${id}`), midGame = !!soloWaitState(roomState);
       onDisconnect(ownRef).cancel();
@@ -22699,14 +22604,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     leavingGame = false;
     pendingRoomCode = code; pendingIsHost = wasHost; pendingSettings = settings;
   }
-  lobbyBackBtn.addEventListener("click", () => { if (lobbyHeld(roomState)) goHomeNow(); });
-  lobbyBackBtn.addEventListener("click", guardGameBack(async () => {
+  // One handler: a held lobby (the room is paused with the lobby kept for later) goes straight Home; otherwise Back steps out of the
+  // room (with the usual leave check) and returns to the name/avatar screen.
+  const lobbyBackStepOut = guardGameBack(async () => {
     if (lobbyHeld(roomState)) return;
     lobbyBackBtn.disabled = true;
     try { await stepOutOfRoom(); } finally { lobbyBackBtn.disabled = false; }
     lobbyScreenEl.classList.remove("active");
     showNameAvatarScreen(pendingIsHost ? "create" : "join");
-  }));
+  });
+  lobbyBackBtn.addEventListener("click", (e) => { if (lobbyHeld(roomState)) goHomeNow(); else lobbyBackStepOut(e); });
 
   // "Play Quick Game instead" on the Classic Party waiting card: the room is closed and the Quick Game setup opens with the same
   // name and avatar. The screen changes first; closing the room happens in the background (nothing waits on the network).
@@ -23376,7 +23283,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     delete armedKickTimers[targetId];
     const ch = (roomState.kickChallenges || {})[targetId];
     if (!ch || ch.respondedAt) return;
-    console.log("[measuring-game] kick timed out, removing player", targetId);
     await remove(ref(db, `rooms/${roomCode}/players/${targetId}`));
     await set(ref(db, `rooms/${roomCode}/kickChallenges/${targetId}`), null);
     await maybeDeleteEmptyRoom(roomCode);
@@ -23979,7 +23885,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       hlRoles = {};
       ids.forEach((id) => { hlRoles[id] = id === highId ? "high" : "low"; });
     }
-    console.log("[measuring-game] starting round", roundNum, q);
     // Keep the board previewed during the countdown. Older rooms may have no preview pick.
     const previewBoard = roomState.phase === "countdown" && roomState.countdownRound === roundNum ? roomState.countdownBoard : null;
     const roundBoard = previewBoard || pickRoomBoard();
@@ -24091,7 +23996,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .sort((a, b) => a.value - b.value)
       .map((e, i) => (e.truth ? { slot: i, playerId: e.playerId, value: e.value, truth: true } : { slot: i, playerId: e.playerId, value: e.value }));
     const answersEndsAt = nowMs() + 15000; // second chance / double down window
-    console.log("[measuring-game] question locked, entering answers phase", sorted);
     await update(ref(db, `rooms/${roomCode}`), { answers: sorted, answersEndsAt, phase: "answers" });
     scheduleHostDeadline(answersEndsAt, () => checkAnswersAdvance(roomCode));
     scheduleBotPicks(roomCode, sorted);
@@ -24393,7 +24297,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       updates[`players/${id}/accuracySum`] = p.accuracySum || 0;
       updates[`players/${id}/roundsCounted`] = (p.roundsCounted || 0) + 1;
     });
-    console.log("[measuring-game] scoring computed", entries, lastRoundPoints);
     try {
       await update(ref(db, `rooms/${roomCode}`), updates);
       if (animEndsAt) scheduleHostDeadline(animEndsAt, () => checkAnimationAdvance(roomCode));
@@ -25628,10 +25531,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     setTimeout(() => remove(newRef), 1500);
   }
 
+  // A reaction is removed 1.5 s after it is sent, but a phone that closes or goes to the background inside that window leaves it
+  // behind, and everyone joining later would see it replay. Anything older than REACTION_STALE_MS is not shown, and the host
+  // deletes it so the room stays clean.
+  const REACTION_STALE_MS = 4000;
   function watchReactions(roomCode) {
     if (reactionsUnsub) reactionsUnsub();
     reactionsUnsub = onChildAdded(ref(db, `rooms/${roomCode}/reactions`), (snap) => {
-      renderReactionBubble(snap.val());
+      const r = snap.val();
+      const sentAt = Number(r?.sentAt);
+      if (!Number.isFinite(sentAt) || nowMs() - sentAt > REACTION_STALE_MS) {
+        if (isHost && roomCode === currentRoomCode && snap.key) remove(ref(db, `rooms/${roomCode}/reactions/${snap.key}`)).catch(() => {});
+        return;
+      }
+      renderReactionBubble(r);
     });
   }
 
@@ -26144,12 +26057,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // The score column holds last round's totals for the whole reveal; this round's points
     // tally when the round summary screen appears.
     return displayed;
-  }
-
-  function secondChanceBonusFor(playerId, order) {
-    return (order || []).reduce((sum, e) => sum + (e.pickedBy || [])
-      .filter((p) => p.playerId === playerId)
-      .reduce((s, p) => s + p.points, 0), 0);
   }
 
   function revealPaperHtml(entry, withNumber, animate) {
@@ -28700,18 +28607,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       reactionsPanelEl.appendChild(coin);
       setTimeout(() => coin.remove(), durationMs + i * staggerMs + 150);
     }
-  }
-
-  function spawnCoinAwardPopup(nearEl, amount) {
-    if (!nearEl || !amount) return;
-    const rect = nearEl.getBoundingClientRect();
-    const el = document.createElement("div");
-    el.className = "coin-award-popup";
-    el.textContent = `+${amount} coins`;
-    el.style.left = `${rect.left + rect.width / 2}px`;
-    el.style.top = `${rect.top}px`;
-    reactionsPanelEl.appendChild(el);
-    setTimeout(() => el.remove(), 1500);
   }
 
   const SFX_FILES = {
