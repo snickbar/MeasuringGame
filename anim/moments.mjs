@@ -654,4 +654,4 @@ function completeSet(group,history){
   transient(band,[{opacity:1},{opacity:0}],300,at+1150);
   sprinkle(band,'50%','50%',at+357,136,19);
 }
-export {piece, motion, transient, pop, flash, gleam, located, ring, burst, box, mid, pose, reduced};
+export {piece, motion, transient, pop, flash, gleam, located, ring, star, burst, box, mid, pose, reduced};

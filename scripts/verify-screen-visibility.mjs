@@ -39,7 +39,7 @@ for(const menuId of ['settings','shop','style','stats','objects','awards','howto
  }
 }
 {const game={...active(),id:'hud'},end={...active(),id:'ended-screen'};assert.equal(enforceSingleScreen({screens:[game,end],menus:[],terminals:[end]}),end);assert(!game.classList.contains('active'));}
-let stopped = null, scroll = null, revealCancelled = 0;
+let stopped = null, scroll = null, revealCancelled = 0, guessStopped = 0;
 const context = vm.createContext({
   ALL_SCREEN_ELS: [board, left, overlay], leftScreenEl: left,
   hudRoomCodeGroupEl: active(), hudRoundLabelEl: active(), bottomToolbarEl: active(),
@@ -48,16 +48,20 @@ const context = vm.createContext({
   window: {scrollTo: (...args) => {scroll = args;}},
   resolveLook: () => null, resolveAura: () => null, hsTickHandle: 42, clearInterval: handle => {stopped = handle;},
   leavingGame: true,
+  guessMotion: {fx: {stop() {guessStopped++;}}},
+  questionViewEl: {removeAttribute() {}, hasAttribute() {return false;}},
   cancelRevealEffects: () => {revealCancelled++;},
   AVATARS: ['av01', 'av07', 'av19'], AVATAR_TIERS: {av01: 'default', av07: 'default', av19: 'common'},
   currentPlayers: {me: {avatar: 'av07'}}, currentPlayerId: 'me', currentAvatar: 'av01',
 });
-for (const name of ['avatarHtml', 'gameOutcomeArt', 'hsEnsureTicker', 'showLeftScreen', 'hsHostTick', 'renderHighStakes']) {
+for (const name of ['avatarHtml', 'gameOutcomeArt', 'hsEnsureTicker', 'clearGuessMotion', 'showLeftScreen', 'hsHostTick', 'renderHighStakes']) {
   const fn = source.match(new RegExp('  function ' + name + '\\([^\\n]+\\{[\\s\\S]*?\\n  \\}'));
   assert(fn, `Missing function ${name}`);
   vm.runInContext(fn[0], context);
 }
 context.showLeftScreen('Closed', {title: 'You ended the game'});
+assert.equal(guessStopped, 1, 'Leaving stops an in-flight guess');
+assert.equal(context.guessMotion, null);
 assert.equal(revealCancelled, 1, 'Leaving cancels active reveal animations and callbacks');
 assert.equal(board.classList.contains('active'), false);
 assert.equal(overlay.classList.contains('active'), false);

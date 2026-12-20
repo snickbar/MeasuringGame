@@ -1,4 +1,5 @@
 import {BLUFF_LABELS,bluffVoteDeadline,dealBluff,chooseBluff,revealBluff,bluffStandings,bluffStandingsBefore,bluffNewLeaders,botMakerChoice,botVoteChoice} from './bluff.mjs';
+import {sweep, FOOL_FLIGHT_MS, foolStep} from './round-moments.mjs';
 import {setText} from './set-text.mjs';
 import {personalityFor,botActionDelay} from './bot-personalities.mjs';
 import {playerFrameArt} from './player-frames.mjs';
@@ -46,7 +47,10 @@ export function bluffRaccoonOutcome(claim, fooled) {
   return claim === "correct" ? "notes" : fooled > 0 ? "grin" : "caught";
 }
 
-// The raccoon's mood after the votes are in: happy when the whole table was fooled, sad when the whole table got it right, neutral on a split.
+// Every other player must have actually voted and been fooled.
+function fooledEveryone(s) {
+  return !s.autoClaim && s.result?.wrong === s.order.length - 1 && s.result.points[s.maker] > 0;
+}
 export function bluffRaccoonMood(result) {
   const fooled = result?.wrong || 0, caught = result?.caught || 0;
   return fooled > 0 && caught === 0 ? "win" : caught > 0 && fooled === 0 ? "lose" : "soso";
@@ -141,6 +145,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
   let animationKey='',animationNode=null,animationStop=null;
   let holdTimer=0;
   let rankingCueKey='',displayedAward=-1,lastTick='',momentKey='',finalKey='',introKey='',introAt=0,timers=[],timersKey='';
+  let stopSweep;
   let scrolledKey='',celebrationKey='',celebrationAt=0,laughAt=null,laughReadyAt=null,celebrationAbandoned=false;
   const image=id=>{const o=object(id);return `<figure><img src="${esc(o?.image)}" alt="${esc(o?.name)}" draggable="false"><figcaption>${esc(o?.name)}</figcaption></figure>`;};
   function render(){
@@ -177,8 +182,8 @@ export function createBluffUI({element,context,now,transact,act,question,object,
         // The registered sprite waits in its neutral pose until the answer lands.
         // A second notepad picture here exposed two differently sized bodies.
         '<span class="bl-raccoon-outcome-after bl-raccoon-outcome-'+outcome+(reacting?' moving':'')+'">'+
-        bluffRaccoonResultArt(mood,{key:ck+':'+mood,delay:reacting?at:0,still:!reacting})+'</span>'+
-        '<span class="solo-bubble solo-bubble-down bl-say" style="--raccoon-say-at:'+(reacting?Math.max(0,Math.round(at))+350:0)+'ms">'+esc(bluffRaccoonSaying(mood,ck))+'</span></span>';
+        bluffRaccoonResultArt(mood,{key:ck+':'+mood,variant:fooledEveryone(s)?'fist':undefined,delay:reacting?at:0,still:!reacting})+'</span>'+
+        (fooledEveryone(s)&&motion?'':'<span class="solo-bubble solo-bubble-down bl-say" style="--raccoon-say-at:'+(reacting?Math.max(0,Math.round(at))+350:0)+'ms">'+esc(bluffRaccoonSaying(mood,ck))+'</span>')+'</span>';
       content=bluffSummaryHtml(s,room.players||{},avatar,me,sAge,motion);
     }
     const stageChanged=cueKey!==key;
@@ -254,7 +259,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     if(me===s.maker){
       const fooled=s.result?.wrong||0;
       if(s.autoClaim){return;}
-      if(fooled>0){toast('FOOLED '+fooled+'! +'+pts);sound('bluff-gotcha');vibrate([35,60,45,60,70]);}
+      if(fooled>0){if(!fooledEveryone(s)||reduced())toast('FOOLED '+fooled+'! +'+pts);sound('bluff-gotcha');vibrate([35,60,45,60,70]);}
       else{toast('NO TAKERS');sound('bluff-notakers');vibrate(18);}
     }else if(s.votes?.[me]===s.claim.kind){toast('NAILED IT +2');sound('bluff-nailed');vibrate([40,50,40,50,70]);}
     else if(s.votes?.[me]){toast('FOOLED!');sound('bluff-fooled');vibrate([60,40,60]);}
@@ -293,6 +298,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     if(s?.stage==='reveal'&&s.showStand&&visible()&&!room.paused){const key=room.gameId+':'+s.round;if(key!==rankingCueKey){rankingCueKey=key;if(bluffNewLeaders(s).length)sound('winner');const rs=[...element.querySelectorAll('.bl-standing')];rs.forEach((r,i)=>countUpEl(r.querySelector('.bl-standing-score strong'),500,(rs.length-1-i)*180+200,reduced()));}}
     if(!s||s.stage!=='reveal'||s.showStand||room.paused||!visible()){
       cancelRevealTimers();
+      stopSweep?.();stopSweep=null;
       if(celebrationKey)celebrationAbandoned=true;
       return;
     }
@@ -301,6 +307,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     if(celebrationAbandoned)return;
     if(!timersKey||timersKey!==key)scheduleReveal(s,key);
     const T=bluffRevealTimes(s,!reduced()),raw=now()-celebrationAt,elapsed=raw-T.judged,hasWinners=element.querySelector('.win [data-result-player]');
+    const sweepWin=fooledEveryone(s)&&!reduced();
     if(raw>=T.judged){
       element.querySelector('.bl-stage')?.classList.add('bl-judged');
       if(raw>=T.judged+250){personalMoment(s,room);if(scrolledKey!==key){scrolledKey=key;scrollToMaker();}}
@@ -310,18 +317,20 @@ export function createBluffUI({element,context,now,transact,act,question,object,
         av.classList.add('bl-win-dance');av.style.animationDelay=-Math.max(0,elapsed)+'ms';
       }
     }
-    if(laughAt===null&&s.result.points[s.maker]>0&&elapsed>=(hasWinners&&!reduced()?2000:0)){
+    if(laughAt===null&&s.result.points[s.maker]>0&&elapsed>=(sweepWin?600:hasWinners&&!reduced()?2000:0)){
       if(laughReadyAt===null){
         const scroll=scrollToMaker();
         laughReadyAt=now()+(scroll&&!reduced()?450:0);
       }
-      if(now()>=laughReadyAt){laughAt=now();laugh();}
+      if(now()>=laughReadyAt){laughAt=now();laugh();if(sweepWin)stopSweep=sweep(element);}
     }
-    const total=s.result.points[s.maker]||0,award=reduced()?total:laughAt===null?0:Math.min(total,1+Math.floor((now()-laughAt)/400));
+    const total=s.result.points[s.maker]||0;
+    const sinceFirst=now()-laughAt-(sweepWin?FOOL_FLIGHT_MS:0);
+    const award=reduced()?total:laughAt===null?0:Math.min(total,Math.max(0,1+Math.floor(sinceFirst/(sweepWin?foolStep(total):400))));
     const points=element.querySelector('[data-maker-points]');
     if(points){points.textContent='+'+award;if(award!==displayedAward){if(award>0&&!reduced()){points.classList.remove('bl-point-pop');void points.offsetWidth;points.classList.add('bl-point-pop');sound('count');}displayedAward=award;}}
     const reaction=element.querySelector('.bl-maker-laugh');
-    if(reaction){reaction.hidden=laughAt===null||now()-laughAt>1800;if(!reaction.hidden&&!reduced()&&!reaction.classList.contains('playing')){reaction.classList.add('playing');reaction.style.animationDelay=-(now()-laughAt)+'ms';}}
+    if(reaction){reaction.hidden=sweepWin||laughAt===null||now()-laughAt>1800;if(!reaction.hidden&&!reduced()&&!reaction.classList.contains('playing')){reaction.classList.add('playing');reaction.style.animationDelay=-(now()-laughAt)+'ms';}}
   }
   async function advance(manual=false){
     const {room,me,host,leaving}=context(),s=room?.bluff;if(room?.phase!=='bluff'||!host||leaving||room.paused||busy||!Array.isArray(s?.order)||!s.q)return;

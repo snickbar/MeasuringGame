@@ -1333,8 +1333,27 @@ if (location.protocol === "file:") {
   }
   @media (max-height: 720px) {
     #hs-content .hs-opts--result { gap: 5px; }
+    #hs-screen[data-play-layout] #hs-content .hs-pot-splits ~ .hs-think { flex-direction: row; width: 100%; height: auto; aspect-ratio: auto; padding: 2px; margin-top: 4px; }
+    #hs-screen[data-play-layout] #hs-content .hs-pot-splits ~ .hs-think .avatar { width: 26px; height: 26px; }
+    #hs-screen[data-play-layout] #hs-content .hs-pot-splits ~ .hs-think .hs-think-txt { font-size: 12px; }
+    #hs-content:has(.hs-pot-splits) .hs-opts > .hs-opt.stat { min-height: 35px; padding-block: 1px; }
+    #hs-content .hs-pot-splits { margin-top: 3px; padding-block: 2px; }
     #hs-content .hs-opts--result .hs-opt.stat { min-height: 36px; padding: 3px 4px; }
     .hs-opts--result .hs-who .avatar-icon { width: 20px; height: 20px; }
+  }
+  /* Keep the result, pig and pot clear of the pinned standings button. */
+  #hs-content .hs-opts--result .hs-opt.stat:not(.has-author) { flex-flow: row wrap; gap: 3px 6px; }
+  #hs-content .hs-opts--result ~ .hs-say-anchor .hs-say { width: 100%; max-width: 100%; }
+  @media (max-height: 720px) {
+    #hs-content .hs-opts--result ~ .hs-say-anchor { display: none; }
+    #hs-content .hs-opts--result + .hs-table-foot > #hs-pot { min-height: 58px; padding-block: 2px; }
+    #hs-content .hs-opts--result .hs-win-body { --hs-side-size: min(30px, 21%); gap: 2px; }
+  }
+  @media (min-width: 341px) and (max-width: 382px) {
+    #hs-screen[data-play-layout] #hs-content > .hs-top { gap: 5px; }
+    #hs-screen[data-play-layout] .hs-rounds, #hs-screen[data-play-layout] .hs-ante { padding: 4px; }
+    #hs-screen[data-play-layout] .hs-dots { gap: 2px; }
+    #hs-screen[data-play-layout] .hs-dots i { width: 2.6vw; height: 2.6vw; }
   }
   @media (prefers-reduced-motion: reduce) { #hs-content :is(.hs-table-pig, .hs-win, .hs-win-shine, .hs-win-trophy) { animation: none; } }
   html[data-motion=reduce] #hs-content :is(.hs-table-pig, .hs-win, .hs-win-shine, .hs-win-trophy) { animation: none; }
@@ -6329,6 +6348,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { lockInMotion } from "./anim/lock-in.mjs";
   import * as moments from "./anim/moments.mjs";
   import * as rewards from "./anim/reward-moments.mjs";
+  import * as beats from "./anim/round-moments.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
   import { bufferedGuess, quickEligible } from "./anim/powerups.mjs";
@@ -16058,7 +16078,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const hsPigOwnMood = (hs, id) => HS.hsPayout(hs, id) > 0 ? "win" : !hs.result?.winners?.length ? "soso" : "lose";
   function hsPigSayHtml(hs, me, result) {
     if (!result) return "";
-    if ((result.pots || []).length > 1) return ""; // side pots are listed under the pot, leave that readable
+    if (result.winners?.length > 1 || (result.pots || []).length > 1) return ""; // The solo winner quips don't fit a split pot.
     const mood = hsPigOwnMood(hs, me), l = HS_PIG_SAYINGS[mood];
     let h = 0; for (const c of `${roomState.gameId}:${hs.round}:${mood}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return `<div class="hs-say-anchor"><div class="solo-bubble hs-say" aria-hidden="true">${escapeHtml(l[h % l.length])}</div></div>`;
@@ -16263,14 +16283,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (anted) potEl.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 420, delay: 500, easing: "ease-out" });
       hsPrevShown = shown; hsPrevGame = data.gameId; // the ante is already shown above, so the change check below must not fly it twice
     }
+    // Use the actual per-seat payouts, since side pots need not split evenly.
+    const split = potEl && hs.stage === "reveal" && !animating && hsCelebrated !== anteKey &&
+      hs.result?.winners?.length > 1 && !prefersReducedMotion();
+    const seat = id => hsContentEl.querySelector('[data-hs-pl="' + id + '"]');
+    if (split) {
+      const winners = hs.result.winners.map(id => ({card: seat(id), amount: hsChipsFmt(HS.hsPayout(hs, id))}));
+      const answer = hsContentEl.querySelector(".hs-round-answer");
+      requestAnimationFrame(() => requestAnimationFrame(() => beats.splitPot(potEl, answer, winners)));
+    }
     if (hsPrevGame === data.gameId && hsPrevShown && potEl) {
       let paid = false;
       hs.seatsAll.forEach((id) => {
         const d = (hsPrevShown[id] ?? shown[id]) - shown[id];
         if (!d) return;
-        const card = hsContentEl.querySelector(`[data-hs-pl="${id}"]`);
+        const card = seat(id);
         const n = Math.min(8, Math.max(2, Math.ceil(Math.abs(d) / Math.max(1, hs.ante || 5))));
-        if (d > 0) { hsFly(card, potEl, n); paid = true; } else hsFly(potEl, card, n);
+        if (split && hs.result.winners.includes(id)) return;
+        if (card && d > 0 && shown[id] === 0 && hs.bet?.put?.[id] > 0 &&
+            (hs.stage === "bet" || (animating && !started)) && !prefersReducedMotion()) {
+          requestAnimationFrame(() => requestAnimationFrame(() => beats.allIn(potEl, card, hsClink)));
+        } else if (d > 0) { hsFly(card, potEl, n); paid = true; } else hsFly(potEl, card, n);
       });
       if (paid) potEl.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 420, delay: 500, easing: "ease-out" });
     }
@@ -16328,6 +16361,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (key !== hsCountKey) { hsCountKey = key; hsCountAt = performance.now() + 150; }
     const box = hsContentEl.querySelector(".hs-round-answer"); if (!box) return;
     countNodeText(box.querySelector(".hs-round-answer-value b"), hsCountAt, 900);
+    if (hs.result?.winners?.length > 1) return; // The split stacks carry the actual payout labels.
     box.querySelectorAll(".hs-win-amt").forEach((el) => countNodeText(el.firstChild?.nodeType === 3 ? el.firstChild : null, hsCountAt + 700, 800));
     box.querySelectorAll(".hs-win-payouts b").forEach((el) => countNodeText(el, hsCountAt + 700, 800));
   }
@@ -16458,7 +16492,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const stage = hs.stage;
     let html = "";
     // The pause between the last bet and the reveal animation: tell everyone the betting is done (once per round).
-    if (stage === "reveal" && hsBetsToastKey !== `${data.gameId}:${hs.round}` && (!hs.animAt || nowMs() < hs.animAt)) {
+    if (stage === "reveal" && hsAnimating(hs) && hsBetsToastKey !== `${data.gameId}:${hs.round}` && (!hs.animAt || nowMs() < hs.animAt)) {
       hsBetsToastKey = `${data.gameId}:${hs.round}`;
       hsTurnToast("ALL BETS ARE IN!");
     }
@@ -18028,6 +18062,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // Checkpoint (every 5th round survived): gold coins pop out of the check mark.
   const svCoinBurstHtml = () => prefersReducedMotion() ? "" : Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = 70 + Math.random() * 40; return `<img class="sv-coin" src="icons/coin-v2.webp" alt="" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d - 20)}px;--w:${(i * 0.03).toFixed(2)}s">`; }).join("");
+  function svNarrowEscape(r) {
+    return r.ok && r.rawOk && !r.saved && !r.checkpoint && r.acc < SURVIVAL_PASS + 3;
+  }
   function svResultHtml() {
     const r = sv.res, q = sv.q, ok = r.ok, over = sv.lives <= 0 && !ok && !r.saved;
     const u = OBJECT_BY_ID.get(q.unitId), t = OBJECT_BY_ID.get(q.targetId);
@@ -18039,7 +18076,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="wb-cards sv-rcards">${card(u)}${card(t)}</div>
       <div class="wb-verdict ${r.saved ? "saved" : ok ? "ok" : "bad"}">
         ${survivalBattleHtml(r.saved ? "saved" : ok ? "safe" : "miss", prefersReducedMotion(),(sv.runId||"preview")+":"+sv.asked+":result")}
-        <div class="sv-result-heading"><div class="wb-verdict-t${r.checkpoint ? " mile" : ""}">${r.checkpoint ? "Checkpoint!" : title}</div>${r.checkpoint ? `<span class="sv-checkpoint-coins" aria-hidden="true">${svCoinBurstHtml()}</span>` : ""}</div>
+        <div class="sv-result-heading"><div class="wb-verdict-t${r.checkpoint ? " mile" : ""}">${r.checkpoint ? "Checkpoint!" : svNarrowEscape(r) && prefersReducedMotion() ? "Narrow escape!" : title}</div>${r.checkpoint ? `<span class="sv-checkpoint-coins" aria-hidden="true">${svCoinBurstHtml()}</span>` : ""}</div>
         ${r.themed && ok ? `<div class="sv-callout bonus sv-arr" style="--a:.55s"><b>Bonus!</b> Themed round won &middot; +${SURVIVAL_THEME_COINS} coins instead of +${SURVIVAL_COINS_PER}</div>` : ""}
         <div class="sv-answer">
           <div class="sv-answer-row">
@@ -18139,7 +18176,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           stopFlight = rewards.assemble("shield", earned, el.querySelector("#sv-shield"), battle);
         }
       }, prefersReducedMotion() ? 0 : result.saved ? impactDelay + 150 : 650);
-      svBattleStop = () => { clearTimeout(shieldTimer); stopFlight?.(); stopSounds(); stopBattle(); };
+      const stopMoment = svNarrowEscape(result) ? beats.narrowEscape(el)
+        : sv.lossPending && sv.lives === 1 ? beats.lastLife(el, true, impactDelay + 940) : null;
+      svBattleStop = () => { clearTimeout(shieldTimer); stopMoment?.(); stopFlight?.(); stopSounds(); stopBattle(); };
       if (sv.res.checkpoint) { try { playSound("coins"); } catch (e) {} vibrate([30, 40, 30, 40, 60]); }
       if (sv.res.saved && !sv.shieldShown) {
         sv.shieldShown = true;
@@ -26460,6 +26499,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (!prefersReducedMotion()) {
             hlCollectPiece(hlOceanReveal.root, roomState);
             if (!last.passed) hlAnimateBottleSpend(hlOceanReveal.root, last.saved);
+            const piece = hlPieceEarned(roomState);
+            if (last.passed && roomState.hlSyncStreak > 1) {
+              beats.inSync(hlOceanReveal.root, roomState.hlSyncStreak, piece === HL_SHIELD_CHAIN ? 2000 : piece ? 1480 : 0);
+            } else if (!last.passed && !last.saved && last.previousLives === 2 && roomState.hlLives === 1) {
+              beats.lastLife(hlOceanReveal.root, false, 1690);
+            }
           }
           if (last.saved) { if (!prefersReducedMotion()) svCrackHeart("empty-bottle");else playSound("shield-block");vibrate([35,40,35]); }
           else if (!last.passed) { if (!prefersReducedMotion()) svCrackHeart("bottle");else playSound("error");vibrate([70,60,70]); }
