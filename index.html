@@ -290,7 +290,20 @@ if (location.protocol === "file:") {
   /* Quick Game picks its bots on the setup screen (no lobby); other modes never show these rows. */
   #create-screen:not([data-setup-mode="solo"]) .quick-only { display: none; }
   /* Second chance: what to tap and what it is worth, so a player who skipped the rules is not left guessing. */
-  .sc-hint { margin: 2px auto 8px; padding: 5px 12px; max-width: 30em; border-radius: 16px; background: rgba(255,255,255,.78); color: #4a3520; font: 600 13px/1.3 'Fredoka', sans-serif; text-align: center; }
+  .sc-hint { margin: 2px auto 8px; max-width: 26em; }
+  .sc-hint[hidden] { display: none; }
+  .sc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sc-chip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 6px 6px; border-radius: 14px; border: 2px solid; color: #4a3520; font: 600 12px/1.15 'Fredoka', sans-serif; text-align: center; text-wrap: balance; }
+  .sc-chip b { font-size: 21px; line-height: 1; }
+  /* Each label is two set lines (never a stray word), shrinking a little on the narrowest phones instead of wrapping. */
+  .sc-chip > span { font-size: clamp(10px, 3.5vw, 12px); }
+  .sc-chip > span > i { display: block; font-style: normal; white-space: nowrap; }
+  .sc-chip-real { background: #eef6e2; border-color: #97c459; } .sc-chip-real b { color: #3b6d11; }
+  .sc-chip-dd { background: #fdf0d8; border-color: #ef9f27; } .sc-chip-dd b { color: #854f0b; }
+  /* "Got it" / "Don't remind me" under a tip: small, quiet, press feedback is brightness only. */
+  .tip-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 5px; }
+  button.tip-btn { margin: 0; width: auto; min-width: 0; min-height: 0; height: auto; padding: 4px 9px; border-radius: 10px; border: 1.5px solid #c9a46a; background: rgba(255,253,246,.92); box-shadow: none; color: #633806; font: 600 11px/1.1 'Fredoka', sans-serif; text-shadow: none; transform: none; cursor: pointer; }
+  button.tip-btn:active { filter: brightness(.9); transform: none; }
   #question-view.active, #answers-view.active, #animation-view.active, #reveal-view.active, #summary-view.active { display: block; }
   #anim-stage { max-width: min(100%, 560px); margin: 4px auto 0; border-radius: 12px; }
   #countdown-view.active { display: flex; }
@@ -763,6 +776,14 @@ if (location.protocol === "file:") {
   .cosm-now-actions .cosm-rnd-clear { height: 28px; padding: 0 7px; font-size: 11.5px; border-radius: 10px; }
   .cosm-now-actions .cosm-rnd-clear { flex: none; white-space: nowrap; }
   .cosm-now-actions .cosm-now-cap { flex: 1 1 0; min-width: 0; margin: 0; font-size: 10px; line-height: 1.15; }
+  /* Locked equipped items (double-tap): a gold ring and a small lock in the corner. */
+  .cosm-selected-item .cosm-th { position: relative; }
+  .cosm-selected-item.locked .cosm-th { outline: 3px solid #ef9f27; outline-offset: 1px; border-radius: 8px; }
+  .cosm-lock-badge { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; border-radius: 50%; background: #ef9f27 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23412402' stroke-width='2'/%3E%3Crect x='3' y='7' width='10' height='7' rx='1.5' fill='%23412402'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 0 0 2px #fffaf0; }
+  .cosm-selected-item { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  .cosm-tip { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: #fff3dc; border: 1.5px solid #e9c98d; }
+  .cosm-tip p { margin: 0; color: #5b3a26; font: 600 12px/1.3 'Fredoka', sans-serif; text-wrap: pretty; }
+  .cosm-tip .tip-btns { margin-top: 6px; }
   .cosm-thumbs em { font-style: normal; font-size: 12px; color: #7a5c33; }
   .cosm-th { width: 34px; min-width: 24px; height: 46px; flex: 0 1 34px; border-radius: 8px; border: 2px solid #6bb35a; background: #dfe9d2; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .cosm-th.more { background: #fff3c9; border-color: #d9a93a; font: 700 14px 'Fredoka', sans-serif; color: #7a4a10; }
@@ -5472,6 +5493,7 @@ if (location.protocol === "file:") {
       <div class="seg" id="text-seg" role="radiogroup" aria-label="Menu text"><button type="button" role="radio" data-v="normal">Standard</button><button type="button" role="radio" data-v="large">Larger</button></div></div>
     <button id="settings-howto-btn" type="button" class="settings-nav-row" hidden><span>How to Play &amp; Tutorials<small>Rules, scoring, and power-ups</small></span></button>
     <button id="settings-menu-tour-btn" type="button" class="settings-nav-row" hidden><span>Replay menu tour<small>Find games, rewards, Style and Settings</small></span></button>
+    <button id="settings-tips-btn" type="button" class="settings-nav-row"><span>Bring back tips<small>Show every tip you put away again</small></span></button>
   </div>
 
   <div class="settings-card" id="settings-presets-card">
@@ -6179,7 +6201,7 @@ if (location.protocol === "file:") {
       </div>
 
       <div id="answers-view">
-        <p id="sc-hint" class="sc-hint">One card is the real answer: tap it for <b>+1</b>. Or double down on yours: <b>+2</b> if it's closest.</p>
+        <div id="sc-hint" class="sc-hint" role="note" aria-label="Second chance"><div class="sc-chips"><span class="sc-chip sc-chip-real"><b>+1</b><span><i>Find the</i> <i>real answer</i></span></span><span class="sc-chip sc-chip-dd"><b>+2</b><span><i>Double down</i> <i>if closest</i></span></span></div><div class="tip-btns"><button type="button" class="tip-btn" data-tip-got>Got it</button><button type="button" class="tip-btn" data-tip-never>Don't remind me</button></div></div>
         <div id="answers-row"></div>
         <button id="double-down-btn"><span class="dd-main">Double down on my answer</span></button>
       </div>
@@ -7261,14 +7283,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const inRndPool = (cat, id) => styleEquippedIds(cat).includes(id);
   const rndPoolOf = (cat, ownedIds) => styleEquippedIds(cat).filter(id=>ownedIds.includes(id));
   const styleFallback = cat => cat==='boards'||cat==='backgrounds'?'none':cat==='homeScreens'?HOME_DEFAULT:'classic';
-  async function saveStyleSelection(cat,selection){
+  // Locked items (double-tap on the Style screen's equipped strip): when any are locked, only they are picked. A lock goes away when
+  // its item is unequipped, and Equip all / Unequip all clear every lock (opts.clearLocks).
+  const styleLocksOf = (cat, profile = myProfile) => { const l = profile?.styleLocks?.[cat] || {}; return Object.keys(l).filter((k) => l[k] === true); };
+  async function saveStyleSelection(cat,selection,opts={}){
     rndPick[cat]=undefined;
     await changeProfile(deviceId,profile=>{
       const ids=typeof selection==='function'?selection(styleEquippedIds(cat,profile)):selection;
       const patch=styleSelectionPatch(cat,ids),next={...profile,randomPool:{...profile.randomPool,[cat]:patch[`randomPool/${cat}`]},randomEquip:{...profile.randomEquip,[cat]:true}};
+      const keptLocks=opts.clearLocks?[]:styleLocksOf(cat,profile).filter(id=>ids.includes(id));
+      next.styleLocks={...(profile.styleLocks||{}),[cat]:keptLocks.length?Object.fromEntries(keptLocks.map(id=>[id,true])):null};
       if(cat==='reactions')Object.assign(next,{activeEmojis:ids.length?ids:['none'],activeReactions:ids.length?ids.map(e=>REACTIONS[e]?.id).filter(Boolean):['none']});
       else next.cosmetics={...profile.cosmetics,equipped:{...profile.cosmetics?.equipped,[({boards:'board',backgrounds:'background',flairs:'effects',homeScreens:'homeScreen'}[cat])]:ids[0]||styleFallback(cat)}};
       return next;
+    });
+  }
+  async function toggleStyleLock(cat,id){
+    rndPick[cat]=undefined;
+    await changeProfile(deviceId,profile=>{
+      if(!styleEquippedIds(cat,profile).includes(id))return profile;
+      const locks=new Set(styleLocksOf(cat,profile));
+      if(locks.has(id))locks.delete(id);else locks.add(id);
+      return {...profile,styleLocks:{...(profile.styleLocks||{}),[cat]:locks.size?Object.fromEntries([...locks].map(x=>[x,true])):null}};
     });
   }
   let rndPick = {}, rndBgOwnedCount = -1, rndSignatures = {};
@@ -7277,12 +7313,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const rndLast = {};
   const rndOfNew = (cat, arr) => { const other = arr.length > 1 ? arr.filter((x) => x !== rndLast[cat]) : arr; return rndOf(other); };
   function rndGet(cat) {
-    const ids=styleEquippedIds(cat),signature=JSON.stringify([deviceId,ids,cat==='reactions'?ownedReactionSlots():0]);
+    const equipped=styleEquippedIds(cat),locked=styleLocksOf(cat).filter(id=>equipped.includes(id));
+    const ids=locked.length?locked:equipped; // locked items only, when any are locked
+    const signature=JSON.stringify([deviceId,equipped,locked,cat==='reactions'?ownedReactionSlots():0]);
     if (rndPick[cat] !== undefined&&rndSignatures[cat]===signature) return rndPick[cat];
     rndSignatures[cat]=signature;let v;
     if(cat==='reactions'){
-      const shuffled=[...ids];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
-      v=shuffled.slice(0,ownedReactionSlots());
+      // Locked reactions always sit on the bar; any slots left over are filled at random from the other equipped ones.
+      const rest=equipped.filter(id=>!locked.includes(id));for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+      v=[...locked,...rest].slice(0,ownedReactionSlots());
     }else v=(cat==='boards'||cat==='backgrounds'?rndOfNew(cat,ids):rndOf(ids))||styleFallback(cat);
     rndPick[cat] = v;
     if (cat === "boards" || cat === "backgrounds") rndLast[cat] = v;
@@ -7323,14 +7362,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (cat === "homeScreens") return HOME_SCREENS.filter((h) => ownsHomeScreen(h.id)).map((h) => ({ id: h.id, name: h.name, thumb: `<img class="cosm-now-pic" src="${homePreviewFile(h)}" alt="">` }));
     return [];
   }
+  // ---- Tips that can be put away ----
+  // "Got it" hides a tip for now: until the next game (a game id) or until the app is closed ("app"). "Don't remind me" hides it on
+  // this phone for good, until Settings > "Bring back tips" (bringBackTips). New tips only need an id and these helpers.
+  const TIPS_OFF_KEY = "mg_tips_off";
+  const tipHiddenFor = new Map();
+  function tipsOff() { try { return new Set(JSON.parse(localStorage.getItem(TIPS_OFF_KEY) || "[]")); } catch (e) { return new Set(); } }
+  function tipShown(id, gameKey) { if (tipsOff().has(id)) return false; const h = tipHiddenFor.get(id); return !(h === "app" || (h != null && h === gameKey)); }
+  function tipGotIt(id, scope) { tipHiddenFor.set(id, scope); }
+  function tipNever(id) { const off = tipsOff(); off.add(id); try { localStorage.setItem(TIPS_OFF_KEY, JSON.stringify([...off])); } catch (e) {} }
+  function bringBackTips() { try { localStorage.removeItem(TIPS_OFF_KEY); } catch (e) {} tipHiddenFor.clear(); }
+  const tipButtonsHtml = () => '<div class="tip-btns"><button type="button" class="tip-btn" data-tip-got>Got it</button><button type="button" class="tip-btn" data-tip-never>Don\'t remind me</button></div>';
   const CAT_NOUN = { reactions: "reactions", flairs: "flairs", backgrounds: "scenes", boards: "boards", homeScreens: "home screens" };
   // Equipped items are the only candidates; the strip never truncates the selection.
   function cosmNowPanel(cat) {
     const pnl=document.createElement('div');pnl.className='cosm-now';
-    const ids=styleEquippedIds(cat);
+    const ids=styleEquippedIds(cat),locks=styleLocksOf(cat).filter(id=>ids.includes(id));
     const items=cat==='reactions'?ids.map(id=>({id,name:REACTIONS[id].label||EMOJI_NAMES[id]||id,thumb:`<img class="cosm-now-pic" src="${reactionPic(id)}" alt=""${REACTIONS[id].mirror?' style="transform:scaleX(-1)"':''}>`}))
       :cosmCatItems(cat).filter(i=>ids.includes(i.id));
-    pnl.innerHTML=`<h4>Equipped items <small>${items.length} equipped</small></h4><div class="cosm-thumbs" role="region" aria-label="Equipped ${CAT_NOUN[cat]}" tabindex="0">${items.map(i=>`<figure class="cosm-selected-item"><span class="cosm-th" title="${escapeHtml(i.name)}">${i.thumb}</span><figcaption>${escapeHtml(i.name)}</figcaption></figure>`).join('')||'<span class="cosm-empty-selection">No items equipped.</span>'}</div><div class="cosm-now-actions"><p class="cosm-now-cap">${cat==='reactions'?`Your bar has ${ownedReactionSlots()} slots. Extra equipped reactions rotate in randomly.`:'If more than one item is equipped, they will be chosen randomly.'}</p></div>`;
+    pnl.innerHTML=`<h4>Equipped items <small>${items.length} equipped</small></h4><div class="cosm-thumbs" role="region" aria-label="Equipped ${CAT_NOUN[cat]}" tabindex="0">${items.map(i=>`<figure class="cosm-selected-item${locks.includes(i.id)?' locked':''}" data-lock-id="${escapeHtml(i.id)}"><span class="cosm-th" title="${escapeHtml(i.name)}">${i.thumb}${locks.includes(i.id)?'<span class="cosm-lock-badge" aria-label="Locked"></span>':''}</span><figcaption>${escapeHtml(i.name)}</figcaption></figure>`).join('')||'<span class="cosm-empty-selection">No items equipped.</span>'}</div><div class="cosm-now-actions"></div>${tipShown('style-equip','app')?`<div class="cosm-tip" data-tip="style-equip"><p>${cat==='reactions'?`Your bar has ${ownedReactionSlots()} slots; extra equipped reactions rotate in. Double-tap one to lock it on your bar, and again to unlock.`:'Equipped items take turns at random. Double-tap one to lock it: only locked items get used. Double-tap again to unlock.'}</p>${tipButtonsHtml()}</div>`:''}`;
     if (cat === 'flairs') pnl.querySelectorAll('.cosm-th').forEach((slot,i) => { slot.dataset.flair = items[i].id; });
     if(cat==='reactions'&&ownedReactionSlots()<REACTION_SLOTS_MAX){
       const n=ownedReactionSlots()+1,buy=document.createElement('div');buy.className='cosm-slot-buy';
@@ -7339,10 +7389,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     const ownedIds=cat==='reactions'?Object.keys(REACTIONS).filter(ownsEmoji):cosmCatItems(cat).map(i=>i.id);
     const all=document.createElement('button');all.type='button';all.className='cosm-rnd-clear cosm-equip-all';all.textContent='Equip all';all.disabled=!ownedIds.length||ownedIds.every(id=>ids.includes(id));
-    all.addEventListener('click',async()=>{all.disabled=true;try{await saveStyleSelection(cat,ownedIds);}catch{cosmNote('Could not save your equipped items. Please try again.');all.disabled=false;}});
+    all.addEventListener('click',async()=>{all.disabled=true;try{await saveStyleSelection(cat,ownedIds,{clearLocks:true});}catch{cosmNote('Could not save your equipped items. Please try again.');all.disabled=false;}});
     const clear=document.createElement('button');clear.type='button';clear.className='cosm-rnd-clear';clear.textContent='Unequip all';clear.disabled=!ids.length;
-    clear.addEventListener('click',async()=>{clear.disabled=true;try{await saveStyleSelection(cat,[]);}catch{cosmNote('Could not save your equipped items. Please try again.');clear.disabled=false;}});
+    clear.addEventListener('click',async()=>{clear.disabled=true;try{await saveStyleSelection(cat,[],{clearLocks:true});}catch{cosmNote('Could not save your equipped items. Please try again.');clear.disabled=false;}});
     pnl.querySelector('.cosm-now-actions').prepend(all,clear);
+    // Double-tap an equipped item to lock or unlock it (two taps on the same item within 400 ms).
+    let lastTap={id:null,at:0};
+    pnl.querySelector('.cosm-thumbs').addEventListener('click',e=>{
+      const fig=e.target.closest('[data-lock-id]');if(!fig)return;
+      const id=fig.dataset.lockId,t=performance.now();
+      if(lastTap.id===id&&t-lastTap.at<400){lastTap={id:null,at:0};playSound('tap');vibrate(15);fig.classList.toggle('locked');toggleStyleLock(cat,id).catch(()=>cosmNote('Could not save that lock. Please try again.'));}
+      else lastTap={id,at:t};
+    });
+    pnl.querySelector('.cosm-tip')?.addEventListener('click',e=>{
+      const b=e.target.closest('[data-tip-got],[data-tip-never]');if(!b)return;
+      playSound('tap');if(b.hasAttribute('data-tip-never'))tipNever('style-equip');else tipGotIt('style-equip','app');
+      b.closest('.cosm-tip').remove();
+    });
     return pnl;
   }
   let cosmSub = "emojis";
@@ -7394,6 +7457,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       starterBundle: false,
       randomEquip: {},
       randomPool: {},
+      styleLocks: {},
       activeEmojis: [...START_EMOJIS],
       seenObjects: {},
       seenCombos: {},
@@ -7657,6 +7721,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         starterBundle: !!data.starterBundle,
         randomEquip: { ...(data.randomEquip || {}) },
         randomPool: Object.fromEntries(Object.entries(data.randomPool || {}).map(([c, m]) => [c, { ...(m || {}) }])),
+        styleLocks: Object.fromEntries(Object.entries(data.styleLocks || {}).map(([c, m]) => [c, { ...(m || {}) }])),
         // "none" is the explicit-empty sentinel (Firebase drops real empty arrays on write,
         // see cosm-unequip-all-btn) - it has to survive this remap as-is so equippedReactions()'s
         // own length check still sees a non-empty array and doesn't fall back to START_EMOJIS.
@@ -14226,6 +14291,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   document.getElementById("menu-tab").addEventListener("click", (e) => { e.stopPropagation(); setToolbarMenu(false); });
   document.getElementById("howto-replay-tour-btn").addEventListener("click", () => document.getElementById("settings-menu-tour-btn").click());
+  // Settings > Bring back tips: every tip put away with "Got it" or "Don't remind me" shows again.
+  document.getElementById("settings-tips-btn").addEventListener("click", (e) => {
+    const btn = e.currentTarget, sub = btn.querySelector("small");
+    bringBackTips(); playSound("tap");
+    sub.textContent = "Tips are back"; clearTimeout(btn._t); btn._t = setTimeout(() => { sub.textContent = "Show every tip you put away again"; }, 2000);
+  });
   document.getElementById("menu-howto-btn").addEventListener("click", () => {
     setToolbarMenu(false);
     if (!localStorage.getItem("mg_seenHowTo")) { localStorage.setItem("mg_seenHowTo", "1"); toolbarSettingsBtn.classList.remove("hint-pulse"); }
@@ -25912,7 +25983,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return `<span class="hand-num${animate === "last" ? " draw-last" : animate ? " draw" : ""}"><svg viewBox="-4 -6 ${width + 8} 76" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="filter:url(#pencil-wobble)">${body}</svg></span>`;
   }
 
+  // The Second Chance tip: "Got it" puts it away for the rest of this game; "Don't remind me" for good (Settings brings it back).
+  const scHintEl = document.getElementById("sc-hint");
+  scHintEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tip-got],[data-tip-never]");
+    if (!b) return;
+    playSound("tap");
+    if (b.hasAttribute("data-tip-never")) tipNever("second-chance"); else tipGotIt("second-chance", roomState.gameId || currentRoomCode);
+    scHintEl.hidden = true;
+    fitAnswerPapers();
+  });
   function renderAnswersScreen(data) {
+    scHintEl.hidden = data.settings?.mode === "teamworlds" || !tipShown("second-chance", data.gameId || currentRoomCode);
     // No points in this mode, so no "second chance" picking or double-down bonus make sense -
     // just wait for your partner, nothing to tap.
     if (data.settings?.mode === "teamworlds") {

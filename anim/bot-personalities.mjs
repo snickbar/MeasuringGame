@@ -123,6 +123,15 @@ export function niceNumber(v) {
   return Math.round(Math.max(step, Math.round(v / step) * step) * 1e6) / 1e6;
 }
 
+// How strongly a personality bends a bot's guesses (1 = the full values in PERSONALITIES above). Kept well under 1 so a personality
+// is a flavour and the accuracy level (Low / Medium / High) still decides how good a bot is: on High every personality lands near
+// a Steady bot instead of an Overshooter averaging about 69% against Steady's 80%.
+export const PERSONALITY_STRENGTH = 0.4;
+const toned = (factor) => 1 + (factor - 1) * PERSONALITY_STRENGTH; // a spread-like factor pulled toward 1
+const tonedBias = (bias) => Math.pow(bias, PERSONALITY_STRENGTH);  // a multiplier pulled toward 1
+// The spread a personality really plays with (also used for Bluff voters' and Maker Mayhem guessers' noise).
+export const effectiveSpread = (personality) => toned((personality || PERSONALITIES.steady).spread);
+
 // The full guess for modes where a bot types a number. ratio is the plain accuracy level's guess divided by the answer.
 // ctx (all optional): { round, totalRounds, seed (stable text for this bot), others: [numbers other players already guessed this round] }
 export function shapeGuess(answer, ratio, personality, ctx = {}, rand = Math.random) {
@@ -130,8 +139,8 @@ export function shapeGuess(answer, ratio, personality, ctx = {}, rand = Math.ran
   let spread = 1, r = ratio;
   if (p === PERSONALITIES.streaky) spread = hash(String(ctx.seed || "") + ":" + Math.floor((Number(ctx.round) || 0) / 3)) % 2 ? 0.6 : 1.5; // a few rounds hot, then a few cold
   if (p === PERSONALITIES.clutch) { const total = Number(ctx.totalRounds) > 0 ? Number(ctx.totalRounds) : 10, done = Math.min(1, (Number(ctx.round) || 1) / total); spread = 1.4 - 0.8 * done; }
-  r = 1 + (r - 1) * spread;
-  if (p === PERSONALITIES.joker && rand() < 0.1) r *= [0.1, 0.3, 3, 10][Math.floor(rand() * 4)];
+  r = 1 + (r - 1) * toned(spread);
+  if (p === PERSONALITIES.joker && rand() < 0.1) r *= tonedBias([0.1, 0.3, 3, 10][Math.floor(rand() * 4)]);
   r = Math.max(0, shapeRatio(r, p, rand));
   let guess = answer * r;
   if (p === PERSONALITIES.copycat) {
@@ -145,9 +154,9 @@ export function shapeGuess(answer, ratio, personality, ctx = {}, rand = Math.ran
 // ratio = the plain accuracy level's guess divided by the answer. Returns the ratio after the personality.
 export function shapeRatio(ratio, personality, rand = Math.random) {
   const p = personality || PERSONALITIES.steady;
-  let r = 1 + (ratio - 1) * p.spread;
-  r *= p.bias;
-  if (p === PERSONALITIES.wildcard) r *= 0.75 + rand() * 0.6; // 0.75 - 1.35 each round
+  let r = 1 + (ratio - 1) * effectiveSpread(p);
+  r *= tonedBias(p.bias);
+  if (p === PERSONALITIES.wildcard) r *= toned(0.75 + rand() * 0.6); // 0.75 - 1.35 each round, toned
   return Math.max(0, r);
 }
 
@@ -166,7 +175,7 @@ export function shapeConfidence(confidence, personality) {
 // A High/Low partner's miss size (how far past the answer it dares to go), scaled by the personality's spread.
 export function shapeMiss(miss, personality) {
   const p = personality || PERSONALITIES.steady;
-  return miss * p.spread;
+  return miss * effectiveSpread(p);
 }
 
 const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

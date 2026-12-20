@@ -1,4 +1,4 @@
-import {bluffTruthChance} from './bot-personalities.mjs';
+import {bluffTruthChance,effectiveSpread} from './bot-personalities.mjs';
 export const BLUFF_LABELS={high:'Too High',correct:'Correct',low:'Too Low'};
 export const bluffVoteDeadline=(s,id)=>Math.min(s.endsAt,(s.voteAt?.[id]??s.startedAt)+10000);
 const BLUFF_ACTION_MS=60000;
@@ -63,10 +63,10 @@ export function botMakerChoice(s,difficulty='medium',rng=Math.random,personality
 // A bot voter makes its own noisy estimate of the real answer (sharper bots are closer) and judges the claim against it.
 const BOT_NOISE={easy:.9,medium:.5,hard:.17},BOT_LAPSE={easy:.4,medium:.15,hard:0}; // lapse: how often a bot just guesses
 function gaussian(rng){let u=0;while(!u)u=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng());}
-// personality (optional): its spread scales the estimate noise.
+// personality (optional): its (toned) spread scales the estimate noise.
 export function botVoteChoice(s,difficulty='medium',rng=Math.random,personality=null){
   if(rng()<(BOT_LAPSE[difficulty]??BOT_LAPSE.medium))return ['low','correct','high'][Math.floor(rng()*3)];
-  const sigma=(BOT_NOISE[difficulty]??BOT_NOISE.medium)*(personality?.spread??1),estimate=s.q.answer*Math.exp(sigma*gaussian(rng)),gap=Math.log(s.claim.value/estimate),tolerance=Math.log(1.12);
+  const sigma=(BOT_NOISE[difficulty]??BOT_NOISE.medium)*(personality?effectiveSpread(personality):1),estimate=s.q.answer*Math.exp(sigma*gaussian(rng)),gap=Math.log(s.claim.value/estimate),tolerance=Math.log(1.12);
   return Math.abs(gap)<=tolerance?'correct':gap>0?'high':'low';
 }
 export function bluffStandings(s){
