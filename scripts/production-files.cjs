@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..');
 const DIRS=['icons','avatars','sfx','items','anim','backgrounds','monthly'];
 const FILES=['index.html','manifest.json','sw.js','privacy.html','icon-192.png','icon-512.png','og-image.jpg','robots.txt','sitemap.xml','app-ads.txt','home-make-believe.webp','home-holiday-mix.webp','home-cat-room.webp','home-jungle.webp','home-gadgets.webp','home-retro.webp','home-bedroom.webp','home-wild.webp','home-birds-bugs.webp',
- 'home-sunflower.jpg','home-corgi.jpg','home-cactus.jpg','home-penguin.jpg','home-lighthouse.jpg','home-watermelon.jpg','home-games.jpg','home-house.jpg','home-wheels.jpg','home-giraffe.jpg','home-dragon.jpg','home-space.webp','home-snacks.jpg','home-town.jpg','home-underwater.jpg','home-toy-box.jpg'];
+ 'home-sunflower.webp','home-corgi.webp','home-cactus.webp','home-penguin.webp','home-lighthouse.webp','home-watermelon.webp','home-games.webp','home-house.webp','home-wheels.webp','home-giraffe.webp','home-dragon.webp','home-space.webp','home-snacks.webp','home-town.webp','home-underwater.webp','home-toy-box.webp'];
 const DEV_DIRS=['anim/sound-options/','anim/sound-suspense/','anim/artwork-candidates-2026-10-22-v3/'];
 const UNUSED_SCENERY=new Set(['anim/scenery/indoor-wall.png','anim/scenery/kitchen.png','anim/scenery/wall-picture.png']);
 // Retired versions stay available to artists in the repository, but never enter installs or updates.

@@ -31,7 +31,7 @@ function bluffRaccoonHtml(pose,delay=null,kind){
  return `<span class="bl-raccoon bl-raccoon-${pose}${moving?' moving':''}" aria-hidden="true"${moving?` style="--raccoon-delay:${Math.round(delay)}ms"`:''}><img src="anim/mode-mascots/bluff-raccoon-${pose}.webp" width="256" height="337" alt="" draggable="false">${prop}</span>`;
 }
 const raccoonArt = pose => '<img class="bl-raccoon-frame bl-raccoon-frame-' + pose +
-  '" src="anim/bluff-raccoon/' + pose + '.png" width="192" height="220" alt="" draggable="false">';
+  '" src="anim/bluff-raccoon/' + pose + '.webp" width="192" height="220" alt="" draggable="false">';
 
 export function bluffVotingRaccoon(age, motion, round = 1) {
   // Offset the same neutral poses by round. Nothing in this cue reads the claim or vote.

@@ -40,7 +40,7 @@ window.__polish={
  refreshLobby:async()=>{roomState=(await get(ref(db,'rooms/TEST'))).val();currentPlayers=roomState.players;applyLobbyMode(roomState);renderPlayerList();},
  collect:()=>gameRewards.open(),settings:()=>openOverlay(settingsScreen),join:()=>{ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));showJoinScreen();}
  ,worldList:()=>{openWorlds();wl.phase='list';renderWorlds();},
- unlockDemo:()=>uiDelight.unlock({name:'Garden home screen',image:'home-sunflower.jpg',wide:true,equip:async()=>{window.__unlockEquipped=(window.__unlockEquipped||0)+1;}})
+ unlockDemo:()=>uiDelight.unlock({name:'Garden home screen',image:'home-sunflower.webp',wide:true,equip:async()=>{window.__unlockEquipped=(window.__unlockEquipped||0)+1;}})
 };
 `;
 let checks=String.raw`

@@ -89,12 +89,12 @@ const PEEP = ["sine", .12, .3, [[0, 1100], [.05, 1500, 1], [.1, 1100, 1], [.16, 
 // Voices that are too characterful for one oscillator are made as small sound files (art-source/home-sounds/make-home-sounds.py): ["file", loudness].
 // Keyed "scene:role" like the voices below (a role is 0 for the main character, 1 for the prop, or a character name).
 const FILE_VOICES = {
-  "cat-room:luna": ["sfx/home/meow.flac", .3], "corgi:0": ["sfx/home/bark.flac", .4], "corgi:park-dog": ["sfx/home/bark.flac", .4],
-  "house:0": ["sfx/home/fizz.flac", .38], "gadgets:saw": ["sfx/home/rev.flac", .38], "dragon:1": ["sfx/home/coin.flac", .3],
-  "bedroom:fire": ["sfx/home/fire.flac", .36], "space:0": ["sfx/home/gator.flac", .26],
-  "jungle:monkey": ["sfx/home/monkey.flac", .34], "wild:elephant": ["sfx/home/elephant.flac", .22], "birds-bugs:frog": ["sfx/home/frog.flac", .34],
-  "cat-room:parrot": ["sfx/home/parrot.flac", .26], "cat-room:hamster": ["sfx/home/hamster.flac", .36], "penguin:0": ["sfx/home/penguin.flac", .2],
-  "dragon:0": ["sfx/home/dragon.flac", .22], "holiday-mix:0": ["sfx/home/bells.flac", .4],
+  "cat-room:luna": ["sfx/home/meow.mp3", .3], "corgi:0": ["sfx/home/bark.mp3", .4], "corgi:park-dog": ["sfx/home/bark.mp3", .4],
+  "house:0": ["sfx/home/fizz.mp3", .38], "gadgets:saw": ["sfx/home/rev.mp3", .38], "dragon:1": ["sfx/home/coin.mp3", .3],
+  "bedroom:fire": ["sfx/home/fire.mp3", .36], "space:0": ["sfx/home/gator.mp3", .26],
+  "jungle:monkey": ["sfx/home/monkey.mp3", .34], "wild:elephant": ["sfx/home/elephant.mp3", .22], "birds-bugs:frog": ["sfx/home/frog.mp3", .34],
+  "cat-room:parrot": ["sfx/home/parrot.mp3", .26], "cat-room:hamster": ["sfx/home/hamster.mp3", .36], "penguin:0": ["sfx/home/penguin.mp3", .2],
+  "dragon:0": ["sfx/home/dragon.mp3", .22], "holiday-mix:0": ["sfx/home/bells.mp3", .4],
 };
 const homeFiles = new Map();
 function playHomeFile([path, level]) {

@@ -61,7 +61,7 @@ export function createEarnedFrameAchievements(getProfile, objects) {
     { id: 'frame-team-effort', name: 'Team Effort', desc: 'Finish ten Team vs Team games', target: 10, frame: 23,
       progress: () => Math.max(0, Number(getProfile().modeStats?.teamvteam?.games) || 0, Object.values(getProfile().teamHistory || {}).length) },
   ].map(a => ({ ...a, cat: 'Player borders', reward: 0, frameLabel: playerFrameCatalog[a.frame].name,
-    icon: `anim/player-frames/equipped-${a.frame}.png` }));
+    icon: `anim/player-frames/equipped-${a.frame}.webp` }));
 }
 
 export function ownsPlayerFrame(id, claims) {
@@ -70,7 +70,7 @@ export function ownsPlayerFrame(id, claims) {
 
 export function playerFrameArt(id) {
   return Number.isInteger(id) && id > 0 && id < styles.length
-    ? 'url("anim/player-frames/equipped-' + id + '.png")'
+    ? 'url("anim/player-frames/equipped-' + id + '.webp")'
     : "";
 }
 
@@ -194,7 +194,7 @@ export function buildPlayerFramePreview(getPlayer) {
     try {
       if (!images.has(id)) {
         const image = new Image();
-        image.src = new URL(`./player-frames/${id}.png`, import.meta.url);
+        image.src = new URL(`./player-frames/${id}.webp`, import.meta.url);
         images.set(id, image);
       }
       const image = images.get(id);

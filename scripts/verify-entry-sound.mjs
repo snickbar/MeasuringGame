@@ -8,8 +8,8 @@ import { entrySoundPlan, ENTRY_HIT_SAMPLES, sizeVoice, playEntrySound } from '..
 const assert = (ok, msg) => { if (!ok) { console.error('FAIL', msg); process.exit(1); } };
 const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 for (const n of ENTRY_HIT_SAMPLES) {
-  assert(fs.existsSync(new URL(`../sfx/ui/entry-hit-${n}.flac`, import.meta.url)), `sample ${n} exists`);
-  assert(page.includes(`"entry-hit-${n}": "sfx/ui/entry-hit-${n}.flac"`), `sample ${n} is listed by name so the build ships it`);
+  assert(fs.existsSync(new URL(`../sfx/ui/entry-hit-${n}.mp3`, import.meta.url)), `sample ${n} exists`);
+  assert(page.includes(`"entry-hit-${n}": "sfx/ui/entry-hit-${n}.mp3"`), `sample ${n} is listed by name so the build ships it`);
 }
 const ON_GROUND = new Set(['walk', 'bounce', 'waddle', 'skitter', 'tumble', 'scoot']);
 const sizes = [[20, 120], [60, 400], [140, 700], [8, 300]];

@@ -17,7 +17,7 @@ const hostCode = between('  let avatarZoomTimer = null', '  function addAvatarPo
 const renderFn = between('  function renderSettingsAvatarGrid()', '\n  mountSettingsNameEditor(');
 const FAV_HEART = src.match(/const FAV_HEART = ('.*');/)[1];
 const avatars = fs.readdirSync(path.join(root, 'avatars')).filter((f) => /^av\d+\.webp$/.test(f)).slice(0, 60).map((f) => f.slice(0, -5));
-const frameId = fs.readdirSync(path.join(root, 'anim/player-frames')).find((f) => f.endsWith('.png')).slice(0, -4);
+const frameId = fs.readdirSync(path.join(root, 'anim/player-frames')).find((f) => f.endsWith('.webp')).slice(0, -5);
 const js = `
 const FAV_HEART = ${FAV_HEART}; const AV = ${JSON.stringify(avatars)}; let currentAvatar = AV[2]; window.__picked = [];
 const defaultAvatarId = () => currentAvatar;
@@ -25,7 +25,7 @@ const settingsAvatarBigEl = document.createElement('div'), settingsAvatarGridEl 
 const avatarHtml = (id) => '<img class="avatar avatar-icon" src="avatars/' + id + '.webp" alt="">';
 const pictureSrc = (img) => img.getAttribute('src');
 const defaultFrameFor = () => '${frameId}';
-const showPlayerFrame = (t, id) => { t.classList.toggle('player-frame-host', !!id); t.querySelector(':scope > .player-frame-art')?.remove(); if (id) t.insertAdjacentHTML('beforeend', '<span class="player-frame-art" style="--player-frame-art:url(/anim/player-frames/' + id + '.png)"></span>'); };
+const showPlayerFrame = (t, id) => { t.classList.toggle('player-frame-host', !!id); t.querySelector(':scope > .player-frame-art')?.remove(); if (id) t.insertAdjacentHTML('beforeend', '<span class="player-frame-art" style="--player-frame-art:url(/anim/player-frames/' + id + '.webp)"></span>'); };
 const myGameFrameIndex = () => 0, avatarsSortedForPicker = () => AV, isAvatarUnlocked = () => true, isFavAvatar = (a) => AV.indexOf(a) < 5;
 const setDefaultAvatar = (a) => { window.__picked.push(a); }, renderAvatarGrid = () => {}, playSound = () => {};
 const openAvatarZoom = (tile, id) => { const ov = document.createElement('div'); ov.id = 'avatar-zoom-overlay'; ov.innerHTML = '<div class="avatar-zoom-card"><div class="avatar-zoom-pic"><img src="avatars/' + id + '.webp"></div></div>'; ov.addEventListener('click', () => ov.remove()); popupHost().appendChild(ov); };

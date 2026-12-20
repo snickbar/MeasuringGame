@@ -159,8 +159,8 @@ runFixture({html,modules:{'/__fake/app.mjs':'export const initializeApp=()=>({})
  }
  if(width===390){
   const files={
-   hoist:'sfx/ui/entry-hit-creak.flac',flag:'sfx/flair/sparkle.flac',
-   stone:'sfx/ui/entry-hit-clack.flac',fire:'sfx/flair/fire.flac',shield:'sfx/shield-block.flac'
+   hoist:'sfx/ui/entry-hit-creak.mp3',flag:'sfx/flair/sparkle.mp3',
+   stone:'sfx/ui/entry-hit-clack.mp3',fire:'sfx/flair/fire.mp3',shield:'sfx/shield-block.mp3'
   };
   const clear=()=>evaluate('window.__playedSounds.length=0');
   const played=()=>evaluate('window.__playedSounds.map(n=>n.file)');

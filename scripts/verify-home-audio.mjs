@@ -39,7 +39,7 @@ for(const [room,pattern] of [['cat-room',/tap\('(\w+)'/g],['jungle',/hit\('(\w+)
  }
 }
 // Voices made as small sound files: the file exists, one tap plays it once, and leaving the screen stops it.
-const fileRefs=[...source.matchAll(/\["(sfx\/home\/[\w-]+\.flac)", \.\d+\]/g)].map(m=>m[1]);
+const fileRefs=[...source.matchAll(/\["(sfx\/home\/[\w-]+\.mp3)", \.\d+\]/g)].map(m=>m[1]);
 assert(fileRefs.length>=15,'found the Home sound files');
 for(const file of fileRefs)assert(fs.existsSync(new URL('../'+file,import.meta.url)),'Home sound file exists: '+file);
 for(const [scene,role] of [['cat-room','luna'],['corgi',0],['corgi','park-dog'],['house',0],['gadgets','saw'],['dragon',1],['bedroom','fire'],['space',0],['jungle','monkey'],['wild','elephant'],['birds-bugs','frog'],['cat-room','parrot'],['cat-room','hamster'],['penguin',0],['dragon',0],['holiday-mix',0]]){

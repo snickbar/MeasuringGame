@@ -1,4 +1,4 @@
-// Avatar Level 4: Colors. An avatar's colour is painted on the phone: the masks in avatar-color-masks.png say which pixels are
+// Avatar Level 4: Colors. An avatar's colour is painted on the phone: the masks in avatar-color-masks.webp say which pixels are
 // the avatar's clothes (or fur, or whatever its main colour is), and those pixels are shifted to the chosen hue. Nothing but the
 // masks and a little data ships, no extra pictures. The data and masks are built by scripts/build-avatar-colors.py.
 import { AVATAR_COLOR_DATA, COLOR_MASK_CELL, COLOR_MASK_COLS } from "./avatar-colors-data.mjs";
@@ -61,7 +61,7 @@ let sheetPromise = null;
 const fullUrl = (path) => new URL(path, document.baseURI).href;
 function loadSheet() {
   return sheetPromise || (sheetPromise = (async () => {
-    const image = new Image(); image.src = fullUrl("anim/avatar-color-masks.png"); await image.decode();
+    const image = new Image(); image.src = fullUrl("anim/avatar-color-masks.webp"); await image.decode();
     const canvas = document.createElement("canvas"); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
     const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(image, 0, 0);
     return canvas;

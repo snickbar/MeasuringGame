@@ -39,7 +39,7 @@ const defaultProfile = () => ({ coins: 0, freePulls: 0, supporterUntil: 0, suppo
 import { isSupporterAura, SUPPORTER_AURAS, installAuras } from '/anim/avatar-auras.mjs';
 import { isSupporterFrame, supporterFrames, playerFrameCatalog } from '/anim/player-frames.mjs';
 import { NAME_COLOURS, isNameColour, nameHtml } from '/anim/name-look.mjs';
-const frameEdgeHtml = (id, fi) => '<span class="player-frame-art" aria-hidden="true" data-pf="' + id + '|' + fi + '" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.png)"></span>';
+const frameEdgeHtml = (id, fi) => '<span class="player-frame-art" aria-hidden="true" data-pf="' + id + '|' + fi + '" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.webp)"></span>';
 const showPlayerFrame = (target, id, fi) => { target.classList.toggle('player-frame-host', Boolean(id)); target.querySelector(':scope > .player-frame-art')?.remove(); if (id) target.insertAdjacentHTML('beforeend', frameEdgeHtml(id, fi)); };
 installAuras(['#e04e4e', '#4e8ce0', '#4ec06e', '#e0b84e', '#a14ee0', '#e07a4e', '#4ee0d2', '#e04ea6', '#8a8a8a', '#4e4ee0']);
 const AURA_LEVEL = 6, FRAME_LEVEL = 3;

@@ -18,8 +18,10 @@ for (const [id, data] of Object.entries(AVATAR_COLOR_DATA)) {
   assert.ok(list.length >= 1 && list.length <= 2 && list.every((l) => /^[hbfwgkcGtF]\d*$/.test(l)), `${id}: bad layers "${layers}"`);
   assert.ok(shades.length >= 3 && new Set(shades).size === shades.length && [...shades].every((s) => COLOR_SHADES[s]), `${id}: bad colours "${shades}"`);
 }
-const png = readFileSync(new URL('../anim/avatar-color-masks.png', import.meta.url));
-const w = png.readUInt32BE(16), h = png.readUInt32BE(20), n = Object.keys(AVATAR_COLOR_DATA).length;
+const png = readFileSync(new URL('../anim/avatar-color-masks.webp', import.meta.url));
+// Lossless WebP (VP8L): 14-bit width-1 and height-1 packed after the 0x2f signature byte at offset 20.
+assert.equal(png.toString('ascii', 12, 16), 'VP8L', 'masks stay lossless WebP so mask colours are exact');
+const bits = png.readUInt32LE(21), w = (bits & 0x3fff) + 1, h = ((bits >>> 14) & 0x3fff) + 1, n = Object.keys(AVATAR_COLOR_DATA).length;
 assert.equal(w, COLOR_MASK_COLS * COLOR_MASK_CELL, 'mask sheet width');
 assert.equal(h, Math.ceil(n / COLOR_MASK_COLS) * COLOR_MASK_CELL, 'mask sheet height');
 // Painting: a clothes-coloured (orange) pixel under a hue layer must come out at the chosen hue; a pixel outside the mask must not change.

@@ -48,10 +48,10 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await p.goto(`http://localhost:${srv.address().port}/index.html`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2000);
   const frameId=Number(process.env.FRAME_TEST_ID||1);
-  if(!Number.isInteger(frameId)||frameId<1||!fs.existsSync(path.join(root,'anim/player-frames/equipped-'+frameId+'.png')))throw Error('Invalid frame test ID');
+  if(!Number.isInteger(frameId)||frameId<1||!fs.existsSync(path.join(root,'anim/player-frames/equipped-'+frameId+'.webp')))throw Error('Invalid frame test ID');
   const res = await p.evaluate(async (frameId) => {
-    const picture=new Image();picture.src=location.origin+'/anim/player-frames/equipped-'+frameId+'.png';await picture.decode();
-    const out = []; const art = '<span class="player-frame-art" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + frameId + '.png)"></span>';
+    const picture=new Image();picture.src=location.origin+'/anim/player-frames/equipped-'+frameId+'.webp';await picture.decode();
+    const out = []; const art = '<span class="player-frame-art" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + frameId + '.webp)"></span>';
     document.querySelectorAll('.screen.active').forEach((e) => e.classList.remove('active'));
     const hud = document.getElementById('hud'); hud.classList.add('active'); hud.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:block';
     const qv = document.getElementById('question-view'); qv.classList.add('active', 'tw-mode'); qv.style.display = 'block';
@@ -102,7 +102,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     const out = [], hud = document.getElementById('hud'), list = document.getElementById('player-list');
     const catalog = [...Array(30).keys()];
     for (const id of catalog) {
-      const im = new Image(); im.src = location.origin + '/anim/player-frames/equipped-' + id + '.png';
+      const im = new Image(); im.src = location.origin + '/anim/player-frames/equipped-' + id + '.webp';
       try { await im.decode(); } catch { continue; }
       const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data; let left = c.width, top = c.height, right = 0, bottom = 0;
@@ -111,7 +111,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
       const slice = id === 24 ? 28 : 38;
       for (const [name, markup, parent] of [['Score card', '<div class="score-card player-frame-host">X', hud], ['Lobby card', '<li class="lobby-player-card player-frame-host">X', list]]) {
         const box = document.createElement('div'); box.style.cssText = 'width:150px;height:110px;margin:6px;position:relative';
-        box.innerHTML = markup + '<span class="player-frame-art" data-pf="' + id + '|3" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.png)"></span>' + (name === 'Score card' ? '</div>' : '</li>'); parent.appendChild(box);
+        box.innerHTML = markup + '<span class="player-frame-art" data-pf="' + id + '|3" style="--player-frame-art:url(' + location.origin + '/anim/player-frames/equipped-' + id + '.webp)"></span>' + (name === 'Score card' ? '</div>' : '</li>'); parent.appendChild(box);
         const host = box.querySelector('.player-frame-host'), a = box.querySelector('.player-frame-art'), edge = parseFloat(getComputedStyle(a).borderTopWidth), hr = host.getBoundingClientRect(), ar = a.getBoundingClientRect();
         const k = hr.width / (host.offsetWidth || 1);   // cards can be scaled by the layout: measure in the card's own pixels
         const shift = { left: (hr.left - ar.left) / k, top: (hr.top - ar.top) / k, right: (ar.right - hr.right) / k, bottom: (ar.bottom - hr.bottom) / k };

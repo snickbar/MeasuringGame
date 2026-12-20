@@ -41,7 +41,7 @@ document.title = 'ready';
   p.on('pageerror', (e) => errs.push(e.message));
   // the fixture resolves frame art against document.baseURI, which is the fixture page
   await p.goto(`http://localhost:${srv.address().port}/t.html`); await p.waitForFunction(() => document.title === 'ready', null, { timeout: 15000 });
-  const base = await p.evaluate(async () => { const im = new Image(); im.src = '/anim/player-frames/24.png'; await im.decode(); return [im.naturalWidth, im.naturalHeight]; });
+  const base = await p.evaluate(async () => { const im = new Image(); im.src = '/anim/player-frames/24.webp'; await im.decode(); return [im.naturalWidth, im.naturalHeight]; });
   check(base[0] === 160 && base[1] === 192, 'the Jewel Setting picture is 160 x 192 like the other borders');
   const info = await p.evaluate(() => ({ usable: T.usable, supporter: T.supporter, ordinary: T.ordinary, name: T.name }));
   check(info.name === 'Jewel Setting' && info.supporter && !info.ordinary, 'frame 24 is Jewel Setting and the only Founders frame');

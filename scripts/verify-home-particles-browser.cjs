@@ -6,7 +6,7 @@ const sounds=app.slice(app.indexOf('  const SFX_FILES = {'),app.indexOf('  // Br
 const popListener=app.match(/  document\.addEventListener\('home-particle-pop',[\s\S]*?\n  \}\);/)[0];
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><link rel="stylesheet" href="anim/fonts/fredoka.css"><link rel="stylesheet" href="anim/home-fx.css"><link rel="stylesheet" href="anim/home-motion.css"><link rel="stylesheet" href="anim/home-new-scenes.css"><style>body{margin:0;background:#eaf5fc}#home-screen{position:relative;height:100dvh;overflow:hidden}#test-button{position:absolute;left:20px;bottom:20px;width:140px;height:60px;z-index:10}.hs-tap{pointer-events:auto}</style><div id="home-screen" class="active"><button id="test-button">Play</button></div><script type="module">
 window.starts=0;const AC=window.AudioContext;window.AudioContext=class extends AC{createOscillator(){const o=super.createOscillator(),start=o.start.bind(o);o.start=(...args)=>{starts++;start(...args)};return o;}};
-const originalPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('/particle-pop.flac'))starts++;return originalPlay.apply(this,args)};
+const originalPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('/particle-pop.mp3'))starts++;return originalPlay.apply(this,args)};
 let localSoundEnabled=true;const homeScreen=document.getElementById('home-screen'),audioLifecycle={canPlay:()=>!document.hidden,guard:fn=>fn};
 ${sounds}
 ${popListener}

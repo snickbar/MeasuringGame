@@ -81,7 +81,7 @@ if (location.protocol === "file:") {
 /* Home screen picture: the one you equipped, or with Random on, a different owned one each time Home loads
    (never the same twice in a row). The ants are the default. KEEP F IN SYNC with HOME_SCREENS in the app below. */
 (function () {
-  var F = { ants: "home-watermelon.jpg", sunflower: "home-sunflower.jpg", games: "home-games.jpg", house: "home-house.jpg", corgi: "home-corgi.jpg", "cat-room": "home-cat-room.webp", jungle: "home-jungle.webp", gadgets: "home-gadgets.webp", retro: "home-retro.webp", bedroom: "home-bedroom.webp", wild: "home-wild.webp", "birds-bugs": "home-birds-bugs.webp", wheels: "home-wheels.jpg", lighthouse: "home-lighthouse.jpg", penguin: "home-penguin.jpg", cactus: "home-cactus.jpg", giraffe: "home-giraffe.jpg", dragon: "home-dragon.jpg", space: "home-space.webp", snacks: "home-snacks.jpg", town: "home-town.jpg", underwater: "home-underwater.jpg", "toy-box": "home-toy-box.jpg", "make-believe": "home-make-believe.webp", "holiday-mix": "home-holiday-mix.webp" }, id = "ants";
+  var F = { ants: "home-watermelon.webp", sunflower: "home-sunflower.webp", games: "home-games.webp", house: "home-house.webp", corgi: "home-corgi.webp", "cat-room": "home-cat-room.webp", jungle: "home-jungle.webp", gadgets: "home-gadgets.webp", retro: "home-retro.webp", bedroom: "home-bedroom.webp", wild: "home-wild.webp", "birds-bugs": "home-birds-bugs.webp", wheels: "home-wheels.webp", lighthouse: "home-lighthouse.webp", penguin: "home-penguin.webp", cactus: "home-cactus.webp", giraffe: "home-giraffe.webp", dragon: "home-dragon.webp", space: "home-space.webp", snacks: "home-snacks.webp", town: "home-town.webp", underwater: "home-underwater.webp", "toy-box": "home-toy-box.webp", "make-believe": "home-make-believe.webp", "holiday-mix": "home-holiday-mix.webp" }, id = "ants";
   // Random picks any owned scene; it avoids repeating the last one only when there are 3 or more to choose from
   // (with just two, "never the same twice" would make them strictly alternate). window.mgPickHome is also used by the Home button.
   var G = typeof window !== "undefined" ? window : globalThis;
@@ -136,21 +136,21 @@ if (location.protocol === "file:") {
 <style>
   :root {
     --popup-time: 220ms; --popup-ease: cubic-bezier(.34,1.56,.64,1); /* how every popup card opens (see popupCardIn) */
-    --btn: url("anim/ui-art/btn.png");
-    --btn-accent: url("anim/ui-art/btn-accent.png");
-    --wood: url("anim/ui-art/wood.png");
-    --panel: url("anim/ui-art/panel.png");
-    --ring: url("anim/ui-art/ring.png");
-    --fancy: url("anim/ui-art/fancy.png");
-    --wood2: url("anim/ui-art/wood2.png");
-    --accent2: url("anim/ui-art/accent2.png");
-    --btn2: url("anim/ui-art/btn2.png");
-    --btn-round-yellow: url("anim/ui-art/btn-round-yellow.png");
-    --btn-round-cream: url("anim/ui-art/btn-round-cream.png");
-    --btn-hex-red: url("anim/ui-art/btn-hex-red.png");
-    --toggle-on: url("anim/ui-art/toggle-on.png");
-    --toggle-off: url("anim/ui-art/toggle-off.png");
-    --note-container: url("anim/ui-art/note-container.png");
+    --btn: url("anim/ui-art/btn.webp");
+    --btn-accent: url("anim/ui-art/btn-accent.webp");
+    --wood: url("anim/ui-art/wood.webp");
+    --panel: url("anim/ui-art/panel.webp");
+    --ring: url("anim/ui-art/ring.webp");
+    --fancy: url("anim/ui-art/fancy.webp");
+    --wood2: url("anim/ui-art/wood2.webp");
+    --accent2: url("anim/ui-art/accent2.webp");
+    --btn2: url("anim/ui-art/btn2.webp");
+    --btn-round-yellow: url("anim/ui-art/btn-round-yellow.webp");
+    --btn-round-cream: url("anim/ui-art/btn-round-cream.webp");
+    --btn-hex-red: url("anim/ui-art/btn-hex-red.webp");
+    --toggle-on: url("anim/ui-art/toggle-on.webp");
+    --toggle-off: url("anim/ui-art/toggle-off.webp");
+    --note-container: url("anim/ui-art/note-container.webp");
     --text: #5a4a3a;
     --text-muted: #8a7a5a;
     --text-faint: #b0a48f;
@@ -161,41 +161,41 @@ if (location.protocol === "file:") {
     --gold: #d9a441;
     --silver: #9aa0a8;
     --bronze: #b06a3a;
-    --icon-home: url("anim/ui-art/icon-home.png");
-    --icon-sound-on: url("anim/ui-art/icon-sound-on.png");
-    --icon-sound-off: url("anim/ui-art/icon-sound-off.png");
-    --icon-settings: url("anim/ui-art/icon-settings.png");
+    --icon-home: url("anim/ui-art/icon-home.webp");
+    --icon-sound-on: url("anim/ui-art/icon-sound-on.webp");
+    --icon-sound-off: url("anim/ui-art/icon-sound-off.webp");
+    --icon-settings: url("anim/ui-art/icon-settings.webp");
     --icon-help: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%3Cpath%20d%3D%22M50%2012%20C26%2012%209%2027%209%2046%20C9%2060%2019%2071%2034%2076%20L30%2090%20L48%2078%20C49%2078%2049.5%2078%2050%2078%20C74%2078%2091%2063%2091%2046%20C91%2027%2074%2012%2050%2012%20Z%22%0A%20%20%20%20%20%20%20%20fill%3D%22%23f7ead9%22%20stroke%3D%22%237a1f30%22%20stroke-width%3D%229%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22'Fredoka'%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2246%22%20fill%3D%22%23c17a54%22%20text-anchor%3D%22middle%22%3E%3F%3C%2Ftext%3E%0A%3C%2Fsvg%3E");
-    --icon-medal-gold: url("anim/ui-art/icon-medal-gold.png");
-    --icon-medal-silver: url("anim/ui-art/icon-medal-silver.png");
-    --icon-medal-bronze: url("anim/ui-art/icon-medal-bronze.png");
-    --icon-star: url("anim/ui-art/icon-star.png");
-    --icon-target: url("anim/ui-art/icon-target.png");
-    --icon-room: url("anim/ui-art/icon-room.png");
-    --icon-bot: url("anim/ui-art/icon-bot.png");
-    --card1: url("anim/ui-art/card1.png");
-    --card2: url("anim/ui-art/card2.png");
-    --card3: url("anim/ui-art/card3.png");
-    --card4: url("anim/ui-art/card4.png");
-    --card5: url("anim/ui-art/card5.png");
-    --card6: url("anim/ui-art/card6.png");
-    --card7: url("anim/ui-art/card7.png");
-    --card8: url("anim/ui-art/card8.png");
-    --card9: url("anim/ui-art/card9.png");
-    --card10: url("anim/ui-art/card10.png");
-    --arrow-up: url("anim/ui-art/arrow-up.png");
-    --arrow-down: url("anim/ui-art/arrow-down.png");
-    --frame1: url("anim/ui-art/frame1.png");
-    --frame2: url("anim/ui-art/frame2.png");
-    --frame3: url("anim/ui-art/frame3.png");
-    --frame4: url("anim/ui-art/frame4.png");
-    --frame5: url("anim/ui-art/frame5.png");
-    --frame6: url("anim/ui-art/frame6.png");
-    --frame7: url("anim/ui-art/frame7.png");
-    --frame8: url("anim/ui-art/frame8.png");
-    --frame9: url("anim/ui-art/frame9.png");
-    --frame10: url("anim/ui-art/frame10.png");
-    --answer-badge: url("anim/ui-art/answer-badge.png");
+    --icon-medal-gold: url("anim/ui-art/icon-medal-gold.webp");
+    --icon-medal-silver: url("anim/ui-art/icon-medal-silver.webp");
+    --icon-medal-bronze: url("anim/ui-art/icon-medal-bronze.webp");
+    --icon-star: url("anim/ui-art/icon-star.webp");
+    --icon-target: url("anim/ui-art/icon-target.webp");
+    --icon-room: url("anim/ui-art/icon-room.webp");
+    --icon-bot: url("anim/ui-art/icon-bot.webp");
+    --card1: url("anim/ui-art/card1.webp");
+    --card2: url("anim/ui-art/card2.webp");
+    --card3: url("anim/ui-art/card3.webp");
+    --card4: url("anim/ui-art/card4.webp");
+    --card5: url("anim/ui-art/card5.webp");
+    --card6: url("anim/ui-art/card6.webp");
+    --card7: url("anim/ui-art/card7.webp");
+    --card8: url("anim/ui-art/card8.webp");
+    --card9: url("anim/ui-art/card9.webp");
+    --card10: url("anim/ui-art/card10.webp");
+    --arrow-up: url("anim/ui-art/arrow-up.webp");
+    --arrow-down: url("anim/ui-art/arrow-down.webp");
+    --frame1: url("anim/ui-art/frame1.webp");
+    --frame2: url("anim/ui-art/frame2.webp");
+    --frame3: url("anim/ui-art/frame3.webp");
+    --frame4: url("anim/ui-art/frame4.webp");
+    --frame5: url("anim/ui-art/frame5.webp");
+    --frame6: url("anim/ui-art/frame6.webp");
+    --frame7: url("anim/ui-art/frame7.webp");
+    --frame8: url("anim/ui-art/frame8.webp");
+    --frame9: url("anim/ui-art/frame9.webp");
+    --frame10: url("anim/ui-art/frame10.webp");
+    --answer-badge: url("anim/ui-art/answer-badge.webp");
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { overscroll-behavior-y: none; }
@@ -8370,19 +8370,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ];
   const CANOPY_CREW_OBJECTS = ["monkey", "sloth", "owl", "cobra"];
   const HOME_SCREENS = [
-    { id: "ants", file: "home-watermelon.jpg", preview: "anim/home-art/home-thumbs/ants.webp", name: "Backyard", how: "Free from the start" },
-    { id: "sunflower", file: "home-sunflower.jpg", preview: "anim/home-art/home-thumbs/sunflower.webp", name: "Garden", world: "tiny" },
-    { id: "games", file: "home-games.jpg", preview: "anim/home-art/home-thumbs/games.webp", name: "Beach", how: "Earn all 15 stars in Toys & Games" },
-    { id: "house", file: "home-house.jpg", preview: "anim/home-art/home-thumbs/house.webp", name: "Kitchen", world: "home" },
-    { id: "snacks", file: "home-snacks.jpg", preview: "anim/home-art/home-thumbs/snacks.webp", name: "Picnic", world: "food" },
-    { id: "town", file: "home-town.jpg", preview: "anim/home-art/home-thumbs/town.webp", name: "Town", world: "town" },
-    { id: "corgi", file: "home-corgi.jpg", preview: "anim/home-art/home-thumbs/corgi.webp", name: "Dog Park", world: "critters" },
+    { id: "ants", file: "home-watermelon.webp", preview: "anim/home-art/home-thumbs/ants.webp", name: "Backyard", how: "Free from the start" },
+    { id: "sunflower", file: "home-sunflower.webp", preview: "anim/home-art/home-thumbs/sunflower.webp", name: "Garden", world: "tiny" },
+    { id: "games", file: "home-games.webp", preview: "anim/home-art/home-thumbs/games.webp", name: "Beach", how: "Earn all 15 stars in Toys & Games" },
+    { id: "house", file: "home-house.webp", preview: "anim/home-art/home-thumbs/house.webp", name: "Kitchen", world: "home" },
+    { id: "snacks", file: "home-snacks.webp", preview: "anim/home-art/home-thumbs/snacks.webp", name: "Picnic", world: "food" },
+    { id: "town", file: "home-town.webp", preview: "anim/home-art/home-thumbs/town.webp", name: "Town", world: "town" },
+    { id: "corgi", file: "home-corgi.webp", preview: "anim/home-art/home-thumbs/corgi.webp", name: "Dog Park", world: "critters" },
     { id: "cat-room", file: "home-cat-room.webp", preview: "anim/home-art/home-thumbs/cat-room.webp", name: "Cat Room", how: "Claim Pet Parade in Awards" },
     { id: "jungle", file: "home-jungle.webp", name: "Jungle", how: "Claim Canopy Crew in Awards" },
-    { id: "wheels", file: "home-wheels.jpg", preview: "anim/home-art/home-thumbs/wheels.webp", name: "Launch Pad", world: "wheels" },
-    { id: "lighthouse", file: "home-lighthouse.jpg", preview: "anim/home-art/home-thumbs/lighthouse.webp", name: "Seaside", world: "landmarks" },
-    { id: "underwater", file: "home-underwater.jpg", preview: "anim/home-art/home-thumbs/underwater.webp", name: "Underwater", world: "under-the-sea" },
-    { id: "toy-box", file: "home-toy-box.jpg", preview: "anim/home-art/home-thumbs/toy-box.webp", name: "Playroom", world: "toy-box" },
+    { id: "wheels", file: "home-wheels.webp", preview: "anim/home-art/home-thumbs/wheels.webp", name: "Launch Pad", world: "wheels" },
+    { id: "lighthouse", file: "home-lighthouse.webp", preview: "anim/home-art/home-thumbs/lighthouse.webp", name: "Seaside", world: "landmarks" },
+    { id: "underwater", file: "home-underwater.webp", preview: "anim/home-art/home-thumbs/underwater.webp", name: "Underwater", world: "under-the-sea" },
+    { id: "toy-box", file: "home-toy-box.webp", preview: "anim/home-art/home-thumbs/toy-box.webp", name: "Playroom", world: "toy-box" },
     { id: "gadgets", file: "home-gadgets.webp", name: "Workshop Yard", world: "gadgets" },
     { id: "retro", file: "home-retro.webp", name: "Rec Room", world: "retro" },
     { id: "bedroom", file: "home-bedroom.webp", name: "Fireside", world: "bedroom" },
@@ -8390,10 +8390,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     { id: "birds-bugs", file: "home-birds-bugs.webp", preview: "anim/home-art/home-thumbs/birds-bugs.webp", name: "Pond", world: "birds-bugs" },
     { id: "make-believe", file: "home-make-believe.webp", preview: "anim/home-art/home-thumbs/make-believe.webp", name: "Make Believe", world: "make-believe" },
     { id: "holiday-mix", file: "home-holiday-mix.webp", preview: "anim/home-art/home-thumbs/holiday-mix.webp", name: "Holiday Mixup", world: "holiday-mix" },
-    { id: "penguin", file: "home-penguin.jpg", preview: "anim/home-art/home-thumbs/penguin.webp", name: "Arctic", how: "Win 5 rounds in a row" },
-    { id: "cactus", file: "home-cactus.jpg", preview: "anim/home-art/home-thumbs/cactus.webp", name: "Western", how: "Survive 10 rounds in Survival" },
-    { id: "giraffe", file: "home-giraffe.jpg", preview: "anim/home-art/home-thumbs/giraffe.webp", name: "Safari", how: "Land 15 guesses within 1%" },
-    { id: "dragon", file: "home-dragon.jpg", preview: "anim/home-art/home-thumbs/dragon.webp", name: "Kingdom", how: "Reach 20 in Survival" },
+    { id: "penguin", file: "home-penguin.webp", preview: "anim/home-art/home-thumbs/penguin.webp", name: "Arctic", how: "Win 5 rounds in a row" },
+    { id: "cactus", file: "home-cactus.webp", preview: "anim/home-art/home-thumbs/cactus.webp", name: "Western", how: "Survive 10 rounds in Survival" },
+    { id: "giraffe", file: "home-giraffe.webp", preview: "anim/home-art/home-thumbs/giraffe.webp", name: "Safari", how: "Land 15 guesses within 1%" },
+    { id: "dragon", file: "home-dragon.webp", preview: "anim/home-art/home-thumbs/dragon.webp", name: "Kingdom", how: "Reach 20 in Survival" },
     { id: "space", file: "home-space.webp", preview: "anim/home-art/home-thumbs/space.webp", name: "Space", how: "Earn a star on the last level of every world" },
   ];
   const homeScreenOf = (id) => HOME_SCREENS.find((h) => h.id === id);
@@ -13462,7 +13462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     tintingFrames.add(key);
     try {
       const image = new Image();
-      image.src = fullFrameUrl("anim/player-frames/" + id + ".png");
+      image.src = fullFrameUrl("anim/player-frames/" + id + ".webp");
       await image.decode();
       const canvas = document.createElement("canvas");
       canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
@@ -20441,7 +20441,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     // If the saved copy comes back without the claim a few seconds later, say so with the connection state instead of silently undoing it.
     setTimeout(() => { if (deviceId === claimOwner && !(myProfile.achClaimed || {})[id]) showAchToast("The claim was undone by the server copy. [" + syncDiag() + "]"); }, 6000);
-    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.frame){uiDelight.unlock({name:a.frameLabel+" border",image:"anim/player-frames/equipped-"+a.frame+".png",equip:avatarLevel(currentAvatar)>=FRAME_LEVEL?()=>{if(deviceId===claimOwner){setDefaultFrame(currentAvatar,a.frame);setGameFrame(a.frame);}}:undefined,note:`Your avatar can wear borders from level ${FRAME_LEVEL}. This border is saved for you.`});}
+    if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.frame){uiDelight.unlock({name:a.frameLabel+" border",image:"anim/player-frames/equipped-"+a.frame+".webp",equip:avatarLevel(currentAvatar)>=FRAME_LEVEL?()=>{if(deviceId===claimOwner){setDefaultFrame(currentAvatar,a.frame);setGameFrame(a.frame);}}:undefined,note:`Your avatar can wear borders from level ${FRAME_LEVEL}. This border is saved for you.`});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.mrw)uiDelight?.unlock({name:a.mrw.label,image:a.mrw.img,wide:a.mrw.kindLabel==="Board",equip:()=>mrwEquip(claimOwner,a.mrw.id)});
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.bg)uiDelight?.unlock({name:a.bgLabel||"New scene",image:backgroundUrl(a.bg),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/background":a.bg,"randomEquip/backgrounds":false})});
@@ -28715,70 +28715,70 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   const SFX_FILES = {
-    "particle-pop": "sfx/particle-pop.flac",
-    "shield-block": "sfx/shield-block.flac",
-    "ocean-splash": "sfx/ocean-splash.flac",
-    "ocean-flutter": "sfx/ocean-flutter.flac",
-    tap: "sfx/crisp/tap.flac",
-    "podium-thud": "sfx/podium-thud.flac",
+    "particle-pop": "sfx/particle-pop.mp3",
+    "shield-block": "sfx/shield-block.mp3",
+    "ocean-splash": "sfx/ocean-splash.mp3",
+    "ocean-flutter": "sfx/ocean-flutter.mp3",
+    tap: "sfx/crisp/tap.mp3",
+    "podium-thud": "sfx/podium-thud.mp3",
     "podium-enter": "sfx/ui/podium-enter.wav",
     "podium-land": "sfx/ui/podium-land.wav",
-    "bluff-thud": "sfx/bluff-thud.flac",
-    "bluff-thud-2": "sfx/bluff-thud-2.flac",
+    "bluff-thud": "sfx/bluff-thud.mp3",
+    "bluff-thud-2": "sfx/bluff-thud-2.mp3",
     select: "sfx/select.mp3",
-    cancel: "sfx/crisp/cancel.flac",
-    error: "sfx/crisp/error.flac",
-    "popup-open": "sfx/crisp/popup-open.flac",
-    "popup-close": "sfx/crisp/popup-close.flac",
-    swipe: "sfx/reviewed/swipe.flac",
-    shuffle: "sfx/reviewed/shuffle.flac",
-    drumroll: "sfx/reviewed/drumroll.flac",
-    "drumroll-end": "sfx/crisp/drumroll-end.flac",
+    cancel: "sfx/crisp/cancel.mp3",
+    error: "sfx/crisp/error.mp3",
+    "popup-open": "sfx/crisp/popup-open.mp3",
+    "popup-close": "sfx/crisp/popup-close.mp3",
+    swipe: "sfx/reviewed/swipe.mp3",
+    shuffle: "sfx/reviewed/shuffle.mp3",
+    drumroll: "sfx/reviewed/drumroll.mp3",
+    "drumroll-end": "sfx/crisp/drumroll-end.mp3",
     cardflip: "sfx/cardflip.mp3",
-    "avatar-unlock": "sfx/crisp/avatar-unlock.flac",
-    "avatar-ultra": "sfx/reviewed/avatar-ultra.flac",
+    "avatar-unlock": "sfx/crisp/avatar-unlock.mp3",
+    "avatar-ultra": "sfx/reviewed/avatar-ultra.mp3",
     win: "sfx/win.mp3",
-    roundwin: "sfx/reviewed/roundwin.flac",
-    star: "sfx/crisp/roundwin.flac",
-    coins: "sfx/reviewed/coins.flac",
-    count: "sfx/crisp/count.flac",
-    tick: "sfx/crisp/tick.flac",
+    roundwin: "sfx/reviewed/roundwin.mp3",
+    star: "sfx/crisp/roundwin.mp3",
+    coins: "sfx/reviewed/coins.mp3",
+    count: "sfx/crisp/count.mp3",
+    tick: "sfx/crisp/tick.mp3",
     go: "sfx/go.mp3",
     timesup: "sfx/timesup.mp3",
     join: "sfx/join.mp3",
-    leave: "sfx/crisp/cancel.flac",
-    perfect: "sfx/crisp/perfect.flac",
-    streak: "sfx/reviewed/streak.flac",
+    leave: "sfx/crisp/cancel.mp3",
+    perfect: "sfx/crisp/perfect.mp3",
+    streak: "sfx/reviewed/streak.mp3",
     answers: "sfx/answers.mp3",
-    winner: "sfx/reviewed/winner.flac",
-    emoji: "sfx/crisp/emoji.flac",
+    winner: "sfx/reviewed/winner.mp3",
+    emoji: "sfx/crisp/emoji.mp3",
     start: "sfx/start.mp3",
-    powerup: "sfx/reviewed/powerup.flac",
+    powerup: "sfx/reviewed/powerup.mp3",
     // Small game-moment sounds (made by art-source/ui-sounds/make-ui-sounds.py).
-    turn: "sfx/ui/turn.flac", fold: "sfx/ui/fold.flac",
-    spend: "sfx/ui/spend.flac", equip: "sfx/ui/equip.flac", "coin-in": "sfx/ui/coin-in.flac", crank: "sfx/ui/crank.flac", lockin: "sfx/ui/lockin.flac", allin: "sfx/ui/allin.flac", tally: "sfx/ui/tally.flac", "bluff-nailed": "sfx/ui/bluff-nailed.flac", "bluff-fooled": "sfx/ui/bluff-fooled.flac", "bluff-gotcha": "sfx/ui/bluff-gotcha.flac", "bluff-notakers": "sfx/ui/bluff-notakers.flac", "app-open": "sfx/ui/open.flac", tallyend: "sfx/ui/tallyend.flac", capdrop: "sfx/ui/capdrop.flac", cappulse: "sfx/ui/cappulse.flac", capcrack: "sfx/ui/capcrack.flac",
+    turn: "sfx/ui/turn.mp3", fold: "sfx/ui/fold.mp3",
+    spend: "sfx/ui/spend.mp3", equip: "sfx/ui/equip.mp3", "coin-in": "sfx/ui/coin-in.mp3", crank: "sfx/ui/crank.mp3", lockin: "sfx/ui/lockin.mp3", allin: "sfx/ui/allin.mp3", tally: "sfx/ui/tally.mp3", "bluff-nailed": "sfx/ui/bluff-nailed.mp3", "bluff-fooled": "sfx/ui/bluff-fooled.mp3", "bluff-gotcha": "sfx/ui/bluff-gotcha.mp3", "bluff-notakers": "sfx/ui/bluff-notakers.mp3", "app-open": "sfx/ui/open.mp3", tallyend: "sfx/ui/tallyend.mp3", capdrop: "sfx/ui/capdrop.mp3", cappulse: "sfx/ui/cappulse.mp3", capcrack: "sfx/ui/capcrack.mp3",
     // Winner-flair sounds (made by art-source/flair-sounds/make-flair-sounds.py).
-    "survival-hoist": "sfx/ui/entry-hit-creak.flac", "survival-flag": "sfx/flair/sparkle.flac", "survival-stone": "sfx/ui/entry-hit-clack.flac", "survival-fire": "sfx/flair/fire.flac",
-    "flair-boing": "sfx/flair/boing.flac", "flair-fire": "sfx/flair/fire.flac", "flair-ice": "sfx/flair/ice.flac", "flair-ufo": "sfx/flair/ufo.flac", "flair-lift": "sfx/flair/lift.flac",
-    "flair-disco": "sfx/flair/disco.flac", "flair-pop": "sfx/flair/pop.flac", "flair-sparkle": "sfx/flair/sparkle.flac", "flair-swish": "sfx/flair/swish.flac",
-    "flair-hearts": "sfx/flair/hearts.flac", "flair-rainbow": "sfx/flair/rainbow.flac", "flair-coinshower": "sfx/flair/coinshower.flac", "flair-snow": "sfx/flair/snow.flac", "flair-rustle": "sfx/flair/rustle.flac", "flair-thunder": "sfx/flair/thunder.flac", "flair-blaze": "sfx/flair/blaze.flac", "flair-firework": "sfx/flair/firework.flac", "flair-flutter": "sfx/flair/flutter.flac", "flair-popper": "sfx/flair/popper.flac", "flair-bubbles": "sfx/flair/bubbles.flac", "flair-blossom": "sfx/flair/blossom.flac", "flair-marimba": "sfx/flair/marimba.flac", "flair-glow": "sfx/flair/glow.flac", "flair-balloon": "sfx/flair/balloon.flac", "flair-gems": "sfx/flair/gems.flac", "flair-paws": "sfx/flair/paws.flac", "flair-munch": "sfx/flair/munch.flac", "flair-applause": "sfx/flair/applause.flac", "flair-quack": "sfx/flair/quack.flac", "flair-splash": "sfx/flair/splash.flac", "flair-buzz": "sfx/flair/buzz.flac", "flair-skitter": "sfx/flair/skitter.flac", "flair-origami": "sfx/flair/origami.flac", "flair-blub": "sfx/flair/blub.flac", "flair-rattle": "sfx/flair/rattle.flac",
-    "flair-bpop": "sfx/flair/bpop.flac", "flair-rain": "sfx/flair/rain.flac", "flair-whack": "sfx/flair/whack.flac", "flair-candy": "sfx/flair/candy.flac", "flair-wave": "sfx/flair/wave.flac", "flair-stamp": "sfx/flair/stamp.flac", "flair-ghost": "sfx/flair/ghost.flac", "flair-harvest": "sfx/flair/harvest.flac", "flair-sleighbells": "sfx/flair/sleighbells.flac",
+    "survival-hoist": "sfx/ui/entry-hit-creak.mp3", "survival-flag": "sfx/flair/sparkle.mp3", "survival-stone": "sfx/ui/entry-hit-clack.mp3", "survival-fire": "sfx/flair/fire.mp3",
+    "flair-boing": "sfx/flair/boing.mp3", "flair-fire": "sfx/flair/fire.mp3", "flair-ice": "sfx/flair/ice.mp3", "flair-ufo": "sfx/flair/ufo.mp3", "flair-lift": "sfx/flair/lift.mp3",
+    "flair-disco": "sfx/flair/disco.mp3", "flair-pop": "sfx/flair/pop.mp3", "flair-sparkle": "sfx/flair/sparkle.mp3", "flair-swish": "sfx/flair/swish.mp3",
+    "flair-hearts": "sfx/flair/hearts.mp3", "flair-rainbow": "sfx/flair/rainbow.mp3", "flair-coinshower": "sfx/flair/coinshower.mp3", "flair-snow": "sfx/flair/snow.mp3", "flair-rustle": "sfx/flair/rustle.mp3", "flair-thunder": "sfx/flair/thunder.mp3", "flair-blaze": "sfx/flair/blaze.mp3", "flair-firework": "sfx/flair/firework.mp3", "flair-flutter": "sfx/flair/flutter.mp3", "flair-popper": "sfx/flair/popper.mp3", "flair-bubbles": "sfx/flair/bubbles.mp3", "flair-blossom": "sfx/flair/blossom.mp3", "flair-marimba": "sfx/flair/marimba.mp3", "flair-glow": "sfx/flair/glow.mp3", "flair-balloon": "sfx/flair/balloon.mp3", "flair-gems": "sfx/flair/gems.mp3", "flair-paws": "sfx/flair/paws.mp3", "flair-munch": "sfx/flair/munch.mp3", "flair-applause": "sfx/flair/applause.mp3", "flair-quack": "sfx/flair/quack.mp3", "flair-splash": "sfx/flair/splash.mp3", "flair-buzz": "sfx/flair/buzz.mp3", "flair-skitter": "sfx/flair/skitter.mp3", "flair-origami": "sfx/flair/origami.mp3", "flair-blub": "sfx/flair/blub.mp3", "flair-rattle": "sfx/flair/rattle.mp3",
+    "flair-bpop": "sfx/flair/bpop.mp3", "flair-rain": "sfx/flair/rain.mp3", "flair-whack": "sfx/flair/whack.mp3", "flair-candy": "sfx/flair/candy.mp3", "flair-wave": "sfx/flair/wave.mp3", "flair-stamp": "sfx/flair/stamp.mp3", "flair-ghost": "sfx/flair/ghost.mp3", "flair-harvest": "sfx/flair/harvest.mp3", "flair-sleighbells": "sfx/flair/sleighbells.mp3",
   };
   // Animation choices are independent of UI choices, including original files kept in the review.
   // The answer-reveal bell remains synthesized; zoomback now uses the selected Cozy sample.
   const ANIM_SFX_FILES = {
-    swipe: "sfx/crisp/anim-swipe.flac",
+    swipe: "sfx/crisp/anim-swipe.mp3",
     tap: "sfx/tap.mp3",
-    tick: "sfx/crisp/tick.flac",
+    tick: "sfx/crisp/tick.mp3",
     cardflip: "sfx/cardflip.mp3",
-    zoomback: "sfx/crisp/anim-zoomback.flac",
+    zoomback: "sfx/crisp/anim-zoomback.mp3",
     // Short one-off sounds for the measuring-screen arrivals. anim/entry-sound.mjs places each one at the moment the object does the thing
     // (a foot lands, a ball comes down, it squashes before a scoot). Written out one by one so the build, which only ships sounds it can find by name, includes them.
-    "entry-hit-step": "sfx/ui/entry-hit-step.flac", "entry-hit-thud": "sfx/ui/entry-hit-thud.flac", "entry-hit-tap": "sfx/ui/entry-hit-tap.flac",
-    "entry-hit-squish": "sfx/ui/entry-hit-squish.flac", "entry-hit-whoosh": "sfx/ui/entry-hit-whoosh.flac", "entry-hit-creak": "sfx/ui/entry-hit-creak.flac",
-    "entry-hit-bubble": "sfx/ui/entry-hit-bubble.flac", "entry-hit-waddle": "sfx/ui/entry-hit-waddle.flac", "entry-hit-clack": "sfx/ui/entry-hit-clack.flac",
+    "entry-hit-step": "sfx/ui/entry-hit-step.mp3", "entry-hit-thud": "sfx/ui/entry-hit-thud.mp3", "entry-hit-tap": "sfx/ui/entry-hit-tap.mp3",
+    "entry-hit-squish": "sfx/ui/entry-hit-squish.mp3", "entry-hit-whoosh": "sfx/ui/entry-hit-whoosh.mp3", "entry-hit-creak": "sfx/ui/entry-hit-creak.mp3",
+    "entry-hit-bubble": "sfx/ui/entry-hit-bubble.mp3", "entry-hit-waddle": "sfx/ui/entry-hit-waddle.mp3", "entry-hit-clack": "sfx/ui/entry-hit-clack.mp3",
     // The question reels: a soft rolling tick while the pictures spin, and a small bell-like clink as each reel lands (see playReelSounds).
-    "reel-tick": "sfx/ui/reel-tick.flac", "reel-clink-a": "sfx/ui/reel-clink-a.flac", "reel-clink-b": "sfx/ui/reel-clink-b.flac",
+    "reel-tick": "sfx/ui/reel-tick.mp3", "reel-clink-a": "sfx/ui/reel-clink-a.mp3", "reel-clink-b": "sfx/ui/reel-clink-b.mp3",
   };
   // Reviewed clips use the same gain as the comparison page. Kept cues retain their original mix.
   const SFX_VOLUME = {
