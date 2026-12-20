@@ -301,9 +301,17 @@ if (location.protocol === "file:") {
   .sc-chip-real { background: #eef6e2; border-color: #97c459; } .sc-chip-real b { color: #3b6d11; }
   .sc-chip-dd { background: #fdf0d8; border-color: #ef9f27; } .sc-chip-dd b { color: #854f0b; }
   /* "Got it" / "Don't remind me" under a tip: small, quiet, press feedback is brightness only. */
-  .tip-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 5px; }
-  button.tip-btn { margin: 0; width: auto; min-width: 0; min-height: 0; height: auto; padding: 4px 9px; border-radius: 10px; border: 1.5px solid #c9a46a; background: rgba(255,253,246,.92); box-shadow: none; color: #633806; font: 600 11px/1.1 'Fredoka', sans-serif; text-shadow: none; transform: none; cursor: pointer; }
-  button.tip-btn:active { filter: brightness(.9); transform: none; }
+  /* "Got it" (green tick) and "Don't remind me" (amber bell-off): chunky round sticker buttons on the tip's top-right corner, so they
+     never take a line of their own. Press feedback is brightness only; ::before widens the tap area. */
+  .tip-btns { position: absolute; top: -11px; right: -9px; display: flex; gap: 5px; z-index: 2; }
+  button.tip-btn { position: relative; margin: 0; padding: 0; width: 28px; min-width: 0; height: 28px; min-height: 0; border-radius: 50%; border: 2px solid; box-shadow: 0 2px 0 rgba(90,55,25,.55), inset 0 2px 0 rgba(255,255,255,.75); background: center / 17px no-repeat; text-shadow: none; transform: none; cursor: pointer; }
+  button.tip-btn::before { content: ""; position: absolute; inset: -7px -3px; }
+  button.tip-ok { background-color: #eef6e2; border-color: #6a9a2a; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b6d11' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+  button.tip-never { background-color: #fdf0d8; border-color: #c07a12; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23854f0b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18a3 3 0 0 0 6 0'/%3E%3Cpath d='M6 16h12l-1.5-2.2V10a4.5 4.5 0 0 0-7.8-3.1'/%3E%3Cpath d='M7.5 9.6V13.8L6 16'/%3E%3Cpath d='M3.5 3.5l17 17'/%3E%3C/svg%3E"); }
+  button.tip-btn:active { filter: brightness(.88); transform: none; }
+  .sc-hint { position: relative; }
+  /* On the Second Chance chips the stickers stack just to the right of the chips, in the free space beside the score column. */
+  .sc-hint .tip-btns { top: 50%; right: -36px; transform: translateY(-50%); flex-direction: column; gap: 6px; }
   #question-view.active, #answers-view.active, #animation-view.active, #reveal-view.active, #summary-view.active { display: block; }
   #anim-stage { max-width: min(100%, 560px); margin: 4px auto 0; border-radius: 12px; }
   #countdown-view.active { display: flex; }
@@ -781,9 +789,9 @@ if (location.protocol === "file:") {
   .cosm-selected-item.locked .cosm-th { outline: 3px solid #ef9f27; outline-offset: 1px; border-radius: 8px; }
   .cosm-lock-badge { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; border-radius: 50%; background: #ef9f27 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23412402' stroke-width='2'/%3E%3Crect x='3' y='7' width='10' height='7' rx='1.5' fill='%23412402'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 0 0 2px #fffaf0; }
   .cosm-selected-item { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-  .cosm-tip { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: #fff3dc; border: 1.5px solid #e9c98d; }
+  .cosm-tip { position: relative; margin-top: 14px; padding: 8px 12px; border-radius: 12px; background: #fff3dc; border: 1.5px solid #e9c98d; }
+  .cosm-tip p::before { content: ""; float: right; width: 52px; height: 6px; } /* keeps the first line clear of the corner stickers */
   .cosm-tip p { margin: 0; color: #5b3a26; font: 600 12px/1.3 'Fredoka', sans-serif; text-wrap: pretty; }
-  .cosm-tip .tip-btns { margin-top: 6px; }
   .cosm-thumbs em { font-style: normal; font-size: 12px; color: #7a5c33; }
   .cosm-th { width: 34px; min-width: 24px; height: 46px; flex: 0 1 34px; border-radius: 8px; border: 2px solid #6bb35a; background: #dfe9d2; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .cosm-th.more { background: #fff3c9; border-color: #d9a93a; font: 700 14px 'Fredoka', sans-serif; color: #7a4a10; }
@@ -6220,7 +6228,7 @@ if (location.protocol === "file:") {
       </div>
 
       <div id="answers-view">
-        <div id="sc-hint" class="sc-hint" role="note" aria-label="Second chance"><div class="sc-chips"><span class="sc-chip sc-chip-real"><b>+1</b><span><i>Find the</i> <i>real answer</i></span></span><span class="sc-chip sc-chip-dd"><b>+2</b><span><i>Double down</i> <i>if closest</i></span></span></div><div class="tip-btns"><button type="button" class="tip-btn" data-tip-got>Got it</button><button type="button" class="tip-btn" data-tip-never>Don't remind me</button></div></div>
+        <div id="sc-hint" class="sc-hint" role="note" aria-label="Second chance"><div class="sc-chips"><span class="sc-chip sc-chip-real"><b>+1</b><span><i>Find the</i> <i>real answer</i></span></span><span class="sc-chip sc-chip-dd"><b>+2</b><span><i>Double down</i> <i>if closest</i></span></span></div><div class="tip-btns"><button type="button" class="tip-btn tip-ok" data-tip-got aria-label="Got it" title="Got it"></button><button type="button" class="tip-btn tip-never" data-tip-never aria-label="Don't remind me" title="Don't remind me"></button></div></div>
         <div id="answers-row"></div>
         <button id="double-down-btn"><span class="dd-main">Double down on my answer</span></button>
       </div>
@@ -7392,7 +7400,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function tipGotIt(id, scope) { tipHiddenFor.set(id, scope); }
   function tipNever(id) { const off = tipsOff(); off.add(id); try { localStorage.setItem(TIPS_OFF_KEY, JSON.stringify([...off])); } catch (e) {} }
   function bringBackTips() { try { localStorage.removeItem(TIPS_OFF_KEY); } catch (e) {} tipHiddenFor.clear(); }
-  const tipButtonsHtml = () => '<div class="tip-btns"><button type="button" class="tip-btn" data-tip-got>Got it</button><button type="button" class="tip-btn" data-tip-never>Don\'t remind me</button></div>';
+  const tipButtonsHtml = () => '<div class="tip-btns"><button type="button" class="tip-btn tip-ok" data-tip-got aria-label="Got it" title="Got it"></button><button type="button" class="tip-btn tip-never" data-tip-never aria-label="Don\'t remind me" title="Don\'t remind me"></button></div>';
   const CAT_NOUN = { reactions: "reactions", flairs: "flairs", backgrounds: "scenes", boards: "boards", homeScreens: "home screens" };
   // Equipped items are the only candidates; the strip never truncates the selection.
   function cosmNowPanel(cat) {
