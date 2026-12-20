@@ -559,12 +559,10 @@ if (location.protocol === "file:") {
      (margin-top:auto is restated further down, after the shared picture-
      button rule that resets margin to 0 - see the comment there.) */
   #coin-pack-row .coin-pack-buy-btn, #boost-pack-row .coin-pack-buy-btn, #pull-pack-row .coin-pack-buy-btn { font-size: 13px; --pic-h: 32px; }
-  #pack-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   /* Purchases: each kind of pack sits in its own slim rounded box with a small title inside. */
   .shop-box { margin: 10px 0 0; padding: 6px 8px 8px; border: 2px solid rgba(60,40,20,.28); border-radius: 18px; background: rgba(255,255,255,.34); }
   .shop-box-title { margin: 0 0 6px; text-align: center; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: #000; text-shadow: none; }
   .shop-box .coin-pack-card { margin: 0; }
-  #pack-row > .pack-card { align-content: start; }
   #themed-pack-shop > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .bg-pack-thumbs { grid-area: emo; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; width: 100%; margin-top: 4px; }
   .bg-pack-thumbs img, .bg-pack-thumbs .bg-pack-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 4px; border: 1px solid rgba(60,40,20,.35); box-sizing: border-box; }
@@ -3318,7 +3316,7 @@ if (location.protocol === "file:") {
      since its row-mate (the Free/Watch-Ad card, with an extra status line) is
      taller. Same specificity as the rule above (one #id + two classes) so this
      has to come after it in the file to actually win. */
-  #coin-pack-row .coin-pack-buy-btn:not(.ad-reward-btn), #boost-pack-row .coin-pack-buy-btn, #pull-pack-row .coin-pack-buy-btn, #pack-row .coin-pack-buy-btn { margin-top: 6px; }
+  #coin-pack-row .coin-pack-buy-btn:not(.ad-reward-btn), #boost-pack-row .coin-pack-buy-btn, #pull-pack-row .coin-pack-buy-btn { margin-top: 6px; }
   /* Cream (cancel/secondary), blue (info) and green-small pills, as 9-slice pictures. */
   button#exit-confirm-no-btn, button#preset-save-cancel-btn, button.preset-slot-action-btn[data-action="load"],
   button.edit-preset-settings-btn, button#hud-auto-toggle:not(.is-on),
@@ -3637,22 +3635,6 @@ if (location.protocol === "file:") {
      attribute-selector rules above (and the profile listener that keeps re-applying it) can't be
      reliably beaten by clearing the attribute/inline style alone (see the comment where .tw-plain
      is toggled). Wins regardless of what data-board/data-scene the element still carries. */
-  /* Still copies of the equipped board on the solo Daily / Monthly question screens. */
-  .qbs { font-family: 'Fredoka', sans-serif; font-weight: 600; text-align: center; margin: 6px 0; color: var(--text); }
-  .qbs p { margin: 0; line-height: 1.22; font-size: 19px; }
-  .qbs-flat { box-sizing: border-box; min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-size: 100% 100%; background-repeat: no-repeat; }
-  .qbs-scene { height: 176px; position: relative; }
-  .qbs-stage { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); max-width: 100%; height: 100%; }
-  .qbs-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .qbs-body { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  .qbs-body p { width: 100%; }
-  .qbs[data-board="chalkboard"] { color: #f7f7f0; } .qbs[data-board="whiteboard"] { color: #1d3f9a; } .qbs[data-board="curtains"] { color: #5b3a26; }
-  .qbs[data-board="terminal"] { color: #7fe08a; font-family: 'Courier New', monospace; font-weight: 700; }
-  .qbs[data-board="tv"] { color: #14307a; } .qbs[data-board="typewriter"] { color: #161616; font-family: 'Courier New', monospace; font-weight: 700; }
-  .qbs[data-board="letterboard"] { color: #f3f1e8; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-  .qbs[data-board="neon"] { color: #ffb3d9; text-shadow: 0 0 4px #ff4fa3, 0 0 10px #ff2d95; }
-  .qbs[data-board="sand"] { color: #a8702c; font-weight: 700; text-shadow: 0 1px 0 rgba(255,238,200,.9); }
-  .qbs[data-board="splitflap"] { color: #f1e9c9; font-weight: 700; text-transform: uppercase; }
   /* Team Worlds / High-Low question screen: board on top, keypad on the left, the two player cards stacked in the right gutter. */
   #hud #question-view.tw-mode.active { display: grid; grid-template-columns: minmax(0, 1fr) 130px; grid-template-rows: auto minmax(auto, 1fr) minmax(auto, .7fr) auto auto auto auto auto; column-gap: 8px; align-content: stretch; height: 100%; }
   #hud #question-view.tw-mode > * { grid-column: 1 / -1; }
@@ -3679,22 +3661,17 @@ if (location.protocol === "file:") {
   #hud #question-view.tw-mode .tw-qs-half .avatar .avatar-icon { width: 100%; height: 100%; }
   #hud #question-view.tw-mode .tw-qs-half .name { font-size: 15px; }
   #hud #question-view.tw-mode .tw-qs-half .tw-qs-acc { font-size: 18px; }
-  #hud #tw-question-prompt .qbs-scene, :is(#worlds-content, #survival-content) .qbs-scene { height: 152px; margin: 0; }
-  :is(#worlds-content, #survival-content) .qbs-flat { min-height: 118px; margin: 0; }
-  :is(#worlds-content, #survival-content) .qbs { margin: 4px 0 6px; }
   .dq-board { margin: 6px 0; }
   .dq-board > .question-prompt { flex: none; width: 100%; }
   .dq-board > .question-prompt[data-scene] { height: var(--qh, 196px); min-height: 156px; }
   .dq-board > .question-prompt:not([data-scene]) { min-height: var(--qh, 184px); }
   .dq-board > .question-prompt:not([data-scene]) { display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--qh, 184px) * .15) calc(var(--qh, 184px) * .17); }
   .dq-board > .question-prompt:not([data-scene]) #q-body { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .qbs .dc-display { margin: 4px auto 0; width: auto; min-width: 120px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid rgba(60,40,20,.3); border-radius: 0; box-shadow: none; font-size: 30px; line-height: 1.15; color: inherit; }
   /* Worlds / Survival: keypad on the left, the power-ups in a two-column block on its right. */
   .dc-padrow { display: block; }
   .dc-padrow:has(.pu-row) { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 8px; align-items: start; }
   .dc-padrow .pu-row { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 56px); align-content: start; gap: 4px; margin: 0; padding: 4px; }
   .dc-padrow .pu-button { min-height: 0; height: 100%; }
-  #hud #tw-question-prompt .qbs-flat { min-height: 118px; margin: 0; }
   #hud #tw-question-prompt.tw-qboard { background: none; border: 0; padding: 0; margin: 4px 0 8px; font-size: inherit; line-height: normal; }
   #hud #tw-question-prompt .dc-display, #hud #tw-question-prompt #tw-guess-display { margin: 4px auto 0; width: auto; min-width: 120px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid rgba(60,40,20,.3); border-radius: 0; box-shadow: none; font-size: 30px; line-height: 1.15; color: inherit; }
   .question-prompt.tw-plain {
@@ -12328,7 +12305,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   {
     const st = document.createElement("style"); // text colours for the live board and for the still copy on solo screens (a filter only exists while the animation plays, so it is left out here)
-    st.textContent = MONTHLY_BOARD_ITEMS.map((b) => { const css = b.css.replace(/filter:[^;]*;?/g, ""); return `.question-prompt[data-board="${b.id}"] #question-prompt-text{color:${b.color}!important;${css}}.qbs[data-board="${b.id}"] p{color:${b.color}!important;${css}}`; }).join("");
+    st.textContent = MONTHLY_BOARD_ITEMS.map((b) => { const css = b.css.replace(/filter:[^;]*;?/g, ""); return `.question-prompt[data-board="${b.id}"] #question-prompt-text{color:${b.color}!important;${css}}`; }).join("");
     document.head.appendChild(st);
   }
   Object.keys(SB_DEFS).forEach((k) => { QB_DEFS[k] = { tool: null, scene: true }; });

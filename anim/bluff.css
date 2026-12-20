@@ -479,6 +479,10 @@ html[data-motion=reduce] .bl-raccoon-outcome-after .bl-raccoon-frame { animation
   #bluff-content .bl-scale-dock :is(.bl-scale,.bl-raccoon){display:none}
   #bluff-content .bl-meta:has(.bl-compact-portrait){grid-template-columns:minmax(0,1fr) 33px 42px}
   #bluff-content .bl-meta:has(.bl-compact-portrait) .bl-clock{grid-column:3}
-  #bluff-content .bl-compact-portrait{display:block;grid-column:2;width:33px}
+  #bluff-content .bl-compact-portrait{display:flex;align-items:flex-end;justify-content:center;grid-column:2;width:33px;height:44px;margin-top:-2px}
+  /* Feet stay put when the claim is made: both poses sit on the bottom edge, and the voting art (which has more room around the
+     raccoon) is drawn 1.21x wider, the same as beside the scale. */
+  #bluff-content .bl-compact-portrait .bl-raccoon{flex:none;width:33px}
+  #bluff-content .bl-compact-portrait .bl-raccoon-voting{width:calc(33px*1.21)}
 }
 .bl-raccoon-outcome .bl-raccoon-outcome-after>img.bl-raccoon-result-caught { position:absolute; left:-16%; bottom:0; width:132%; max-width:none; height:auto; }

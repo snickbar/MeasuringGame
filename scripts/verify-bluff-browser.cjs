@@ -83,9 +83,11 @@ try{
   if(s.maker==='a'){content.querySelector('[data-claim="'+index+'"]').click();assert(content.querySelector('[data-send-claim]').getBoundingClientRect().bottom<=$('bottom-toolbar').getBoundingClientRect().top,'Maker confirm clears bottom toolbar');content.querySelector('[data-send-claim]').click();}else await api.bluffDo(s.maker,'claim',index);
   await until(()=>api.bluffState().stage==='vote','Claim appears');await wait(150);assert(!content.querySelector('[data-claim]'),'Only selected claim visible');assert(content.querySelectorAll('.bl-claim strong').length===1,'Exactly one claim number');fit('Vote');for(const card of content.querySelectorAll('[data-bluff-player]')){const r=card.getBoundingClientRect();assert(r.top>0&&r.bottom<$('bottom-toolbar').getBoundingClientRect().top,'All three player cards visible beside voting');}assert(!content.querySelector('.bl-banner'),'No large mode banner in play');
   assert(!content.textContent.includes('That step has closed')&&![...content.querySelectorAll('.bl-error')].some(e=>e.textContent.trim()),'No red error text after the claim is set');
-  const writing=content.querySelector('.bl-scale-dock .bl-raccoon-voting'),frames=[...writing.querySelectorAll('.bl-raccoon-frame')];
-  await Promise.all(frames.map(f=>f.decode()));
-  assert(writing.getAttribute('aria-hidden')==='true'&&frames.length===4&&frames.some(f=>f.getAnimations().some(a=>a.animationName==='blNotes')),'Raccoon keeps notes during voting');
+  // Phones under 760px tall hide the raccoon beside the scale and show a small portrait in the top bar instead (bluff.css), so check
+  // whichever voting raccoon is showing. The screen redraws whenever a vote lands, so look it up fresh each time.
+  const raccoon=()=>{const writing=[...content.querySelectorAll('.bl-raccoon-voting')].find(r=>getComputedStyle(r).display!=='none'&&r.getClientRects().length);return {writing,frames:writing?[...writing.querySelectorAll('.bl-raccoon-frame')]:[]};};
+  await Promise.all(raccoon().frames.map(f=>f.decode().catch(()=>{})));
+  await until(()=>{const {writing,frames}=raccoon();return writing&&writing.isConnected&&writing.getAttribute('aria-hidden')==='true'&&frames.length===4&&frames.some(f=>f.getAnimations().some(a=>a.animationName==='blNotes'));},'Raccoon keeps notes during voting');
   await api.bluffPause();await wait(350);assert($('paused-overlay').classList.contains('active'),'Pause overlay');await api.bluffPause();
   const state=api.bluffState(),voters=state.order.filter(id=>id!==state.maker);
   for(const [i,id]of voters.entries()){
@@ -135,7 +137,19 @@ try{
  party.gameId='reduced-celebration';quiet=true;celebrations.refresh();assert(!effects.querySelector('.bl-win-dance')&&laughs===2,'Reduced motion skips dance and keeps one laugh');assert(effects.querySelector('.bl-raccoon-outcome-after:not(.moving)')&&!effects.querySelector('.bl-raccoon-outcome-before'),'Reduced motion shows the raccoon result still, without the pad flip');party.phase='final';celebrations.refresh();effects.remove();
  const checkDenseMascot=async stage=>{
    assert(content.querySelectorAll('.bl-table.dense [data-bluff-player]').length===10,'Ten players on the '+stage+' screen');
-   const dock=content.querySelector('.bl-scale-dock'),writing=dock.querySelector('.bl-raccoon-write');
+   const dock=content.querySelector('.bl-scale-dock'),docked=dock.querySelector('.bl-raccoon-write');
+   // Phones under 760px tall hide the scale and its raccoon and show a small raccoon portrait in the top bar instead (bluff.css).
+   if(getComputedStyle(docked).display==='none'){
+     const portrait=content.querySelector('.bl-compact-portrait .bl-raccoon-write');
+     assert(portrait&&getComputedStyle(dock.querySelector('.bl-scale')).display==='none','Short screens swap the scale raccoon for the top-bar portrait during '+stage);
+     await portrait.querySelector('img').decode();
+     const r=portrait.getBoundingClientRect(),toolbarTop=$('bottom-toolbar').getBoundingClientRect().top;
+     assert(r.width>0&&r.top>=0&&r.bottom<=toolbarTop&&r.left>=0&&r.right<=innerWidth,'Raccoon portrait visible without scrolling during '+stage);
+     // The portrait rides in the top bar, so its centre and feet are compared within the bar rather than on the screen.
+     const bar=portrait.closest('.bl-meta').getBoundingClientRect();
+     return {left:r.left-bar.left,right:r.right-bar.left,top:r.top-bar.top,bottom:r.bottom-bar.top};
+   }
+   const writing=docked;
    await writing.querySelector('img').decode();
    const mascot=writing.getBoundingClientRect(),bounds=content.querySelector('.bl-panel').getBoundingClientRect();
    const scale=dock.querySelector('.bl-scale');
