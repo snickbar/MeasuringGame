@@ -310,7 +310,6 @@
 .hl-bottle-spent{filter:saturate(.25)}
 .hl-reserve-icon{width:14px;height:24px;flex:none}
 .hl-reserve-icon .hl-bottle-icon,.hl-reserve-icon .hl-bottle-pieces{width:100%}
-.hl-reserve-icon.waiting .hl-bottle-icon{opacity:.42}
 
 .hl-bottle-splitting>.hl-bottle-left{animation:hlBottleLeft var(--hl-split-time,.36s) calc(var(--hl-split-at,.25s) + var(--hl-break-delay,0s)) ease-in both}
 .hl-bottle-splitting>.hl-bottle-right{animation:hlBottleRight var(--hl-split-time,.36s) calc(var(--hl-split-at,.25s) + var(--hl-break-delay,0s)) ease-in both}
@@ -345,15 +344,6 @@
 }
 @media(prefers-reduced-motion:reduce){.hl-bottle-splitting>*{animation:none!important}}
 html[data-motion=reduce] .hl-bottle-splitting>*{animation:none!important}
-
-/* Empty-bottle dots: bigger and brighter, the next one pulses, a new one bursts in. */
-.hl-pips{gap:5px}
-.hl-pips i{position:relative;width:14px!important;height:14px!important;border-color:#3b82e0!important;background:rgba(59,130,224,.12)}
-.hl-pips i.next{animation:hlPipNext 1.4s ease-in-out infinite}
-.hl-pips i.on{background:radial-gradient(circle at 35% 30%,#bfe0ff,#3b82e0 70%)!important;border-color:#1f5fb8!important;box-shadow:0 0 0 1px #fff,0 0 6px rgba(59,130,224,.8)}
-.hl-pip-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid #7db1ec;pointer-events:none}
-@keyframes hlPipNext{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.25);opacity:1}}
-html[data-motion=reduce] .hl-pips i{animation:none}
 
 /* High/Low top panel: lives, a big Survived number and the empty bottle, on a soft see-through plate. */
 .sv-hud.hl-panel,#hud[data-play-layout] .play-status .sv-hud.hl-panel{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0 0 2px;padding:6px 10px;border-radius:18px;background:rgba(255,250,235,.62);border:2px solid rgba(74,44,18,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 2px 6px rgba(74,44,18,.18)}

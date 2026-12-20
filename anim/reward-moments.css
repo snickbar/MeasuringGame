@@ -1,0 +1,69 @@
+.shard-icon{display:inline-block;position:relative;flex:none;isolation:isolate;vertical-align:middle;width:28px;height:28px}
+.shard-icon.bottle{width:21px;height:35px}
+.shard-icon>i{position:absolute;inset:0;background:var(--reward-art) center/contain no-repeat;pointer-events:none}
+.shard-icon>.unearned{filter:grayscale(1) contrast(.98);opacity:.42}
+#sv-shield{gap:1px;height:24px}
+#sv-shield .shard-icon{width:25px;height:25px}
+.fx-count{font:700 13px/1 Fredoka,sans-serif;color:#244466;padding:2px 6px;border-radius:12px;background:#fff9e4;border:1px solid #77533080;white-space:nowrap}
+.fx-count.ready{background:#e7ffbf;color:#296024;border-color:#5c9b38}
+.hl-reserve .fx-count{font-size:11px;padding:1px 6px}
+.moment-fx.fx-medal{position:fixed;isolation:isolate;z-index:9999;display:grid;place-items:center;translate:-50% -50%;filter:drop-shadow(0 4px 3px #3420364a)}
+.fx-medal::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,#fffce8 10%,#fff1c6ef 43%,#ffdf80aa 54%,transparent 71%)}
+.fx-medal .shard-icon{z-index:4;width:82%;height:82%}
+.fx-medal .shard-icon.bottle{width:54%;height:90%}
+.moment-fx.bonus-label{position:absolute;white-space:nowrap;display:flex;align-items:center;justify-content:center;font:700 15px/1.08 Fredoka,sans-serif;letter-spacing:.05px;border:2px solid #713112;color:#552500;background:linear-gradient(#fff5b4,#ffc23f);padding:4px 10px;border-radius:20px;box-shadow:inset 0 2px #fff9,0 2px #a35d19,0 3px 4px #51270a42;text-shadow:0 1px #fff5;left:50%;translate:-50% 0;z-index:12}
+.fx-medal .bonus-label{top:94%;font-size:15px;padding:5px 12px}
+.fx-medal .bonus-label.bottle{background:linear-gradient(#ebfffc,#68eece);color:#114c59;border-color:#126475;box-shadow:inset 0 2px #fff9,0 2px #176476}
+.fx-medal .bonus-label.shield{background:linear-gradient(#fff,#9bdfff);color:#163f74;border-color:#194e8c;box-shadow:inset 0 2px #fff9,0 2px #194e8c}
+.reveal-card .bonus-label{font-size:clamp(12px,3.5vw,16px);padding:2px 8px;top:-24px}
+.fx-medal .spark-seams{filter:drop-shadow(0 0 4px #ffbb15);position:absolute;inset:0;width:100%;height:100%;z-index:5}
+.fx-medal .fx-rays{position:absolute;inset:-25%;background:repeating-conic-gradient(from 5deg,#fffaddba 0 7deg,transparent 7deg 30deg);mask-image:radial-gradient(circle,#000 20%,transparent 70%)}
+#survival-content:has(.pu-result-note) .sv-battle{height:min(15vh,122px);width:auto;max-width:100%;aspect-ratio:2.1;margin-inline:auto}
+#survival-content:has(.pu-result-note) .wb-verdict{padding-top:4px}
+#survival-content:has(.pu-result-note) .sv-rcards{max-height:13vh}
+#survival-content:has(.pu-result-note) .wb-card img{max-height:8vh}
+#survival-content:has(.pu-result-note) .pu-result-note{position:relative;margin:2px auto 0;max-width:285px}
+
+#survival-content:has(.sv-result-heading) .wb-verdict{padding-bottom:6px;margin:4px 0}
+#survival-content:has(.sv-result-heading) .sv-rcards{margin:3px 0}
+#survival-content:has(.sv-result-heading) .sv-result-heading{padding:3px 0 5px}
+#survival-content:has(.sv-result-heading) .sv-answer{padding:5px 10px}
+#survival-content:has(.sv-result-heading) .sv-meter-gap{margin-top:1px}
+#survival-content:has(.sv-result-heading) .sv-answer-row{margin-bottom:10px}
+#survival-content:has(.pu-result-note) .pu-result-note{padding:2px 6px}
+#survival-content:has(.sv-result-heading) .wb-verdict:not(:has(.pu-result-note)) .sv-battle{width:min(100%,40vh)}
+@media(max-height:725px){
+ #survival-content:has(.sv-result-heading) .wb-verdict .sv-battle{height:auto;width:29vh;aspect-ratio:2.1}
+ #survival-content:has(.sv-result-heading) .sv-rcards .wb-card{padding:3px}
+ #survival-content:has(.sv-result-heading) .sv-rcards .wb-card img{max-height:8.6vh}
+ #survival-content:has(.sv-result-heading) .wb-verdict-t{font-size:24px}
+ #survival-content:has(.sv-result-heading) .sv-answer strong{font-size:29px}
+ #survival-content:has(.sv-result-heading) .sv-meter{margin-top:38px}
+ #survival-content:has(.sv-result-heading) .wb-verdict{padding:4px 7px}
+ #survival-content:has(.sv-result-heading) .sv-answer{padding:2px 10px}
+ #survival-content:has(.sv-result-heading) .sv-result-heading{padding:2px 0}
+ #survival-content:has(.sv-result-heading) .sv-meter-gap{font-size:11px}
+ .fx-medal .bonus-label{font-size:14px}
+}
+.moment-fx.fx-medal .shard-icon{filter:drop-shadow(0 2px 2px #33220866)}
+.fx-medal .fx-rays{z-index:0;opacity:.72}
+.fx-medal>.shard-icon>.unearned{opacity:.33}
+
+#survival-content:has(.pu-result-note) .sv-meter-gap{display:none}
+#survival-content:has(.pu-result-note) .sv-answer{padding-bottom:0}
+#survival-content:has(.pu-result-note) .sv-meter-zones{min-height:20px}
+#survival-content:has(.sv-result-heading) .wb-verdict .pu-result-note .pu-boost-counted{font-size:12px}
+#survival-content:has(.sv-result-heading) .wb-verdict .pu-result-note .pu-boost-values{font-size:17px}
+#survival-content:has(.sv-result-heading) .wb-verdict .pu-result-note .pu-result-icon{width:22px;height:22px}
+
+@media(max-height:725px){#survival-content:has(.sv-result-heading) .wb-verdict:has(.pu-result-note) .sv-battle{width:27vh}
+#survival-content:has(.sv-result-heading) .wb-verdict:has(.pu-result-note) .sv-meter{margin-top:35px}
+#survival-content:has(.sv-result-heading) .wb-verdict:has(.pu-result-note) .sv-meter-zones{min-height:17px}}
+
+.hl-reserve-icon>.shard-icon.bottle{width:100%;height:auto;aspect-ratio:3/5;display:block}
+.reveal-card .rv-paper[data-rewarded] .hand-num{z-index:1}
+#survival-content .sv-result-heading>.wb-verdict-t{position:relative}
+@media(max-width:360px){
+  #sv-shield .fx-count{font-size:11px;padding-inline:3px}
+  #sv-shield .shard-icon{width:21px;height:21px}
+}

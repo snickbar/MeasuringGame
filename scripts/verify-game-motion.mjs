@@ -2,6 +2,13 @@ import assert from 'node:assert/strict';
 import { createSubmissionMotion, createLeadMotion, SUBMISSION_BOUNCE_MS } from '../anim/game-motion.mjs';
 
 import { rankClimb } from '../anim/moments.mjs';
+import { rewardSequence } from '../anim/reward-moments.mjs';
+
+assert.deepEqual(rewardSequence({doubledOwn:true,doubleDownPoints:0,consecutiveWins:1}),[]);
+assert.deepEqual(rewardSequence({doubleDownPoints:2,creditedDoubleDownPoints:0}),[]);
+assert.deepEqual(rewardSequence({doubleDownPoints:2}),[['double',2]]);
+assert.deepEqual(rewardSequence({isPerfect:true, doubleDownPoints:2, creditedDoubleDownPoints:1,
+  crowdFavoritePoints:1, consecutiveWins:5}),[['perfect'],['double',1],['crowd',1],['streak',5]]);
 
 let now = 0;
 const events = [];

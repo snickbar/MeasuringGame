@@ -124,7 +124,7 @@ export const MODE_TUTORIALS = {
     { scene: 'hlOcean', example: 'under', head: 'HIGH must not go under', text: 'HIGH picks 9, below the answer of 10. The bird gets wet, and the team loses a bottle.' },
     { scene: 'hlOcean', example: 'over', head: 'LOW must not go over', text: 'LOW picks 11, above the answer of 10. The shark leaves the water, and the team loses a bottle.' },
     { scene: 'hlOcean', example: 'wide', head: 'Stay close together, too', text: '5 and 20 surround 10, but their 4× gap is wider than 2.5×. You lose a bottle. The limit tightens as you survive.' },
-    { scene:'extraExample',lesson:'hlShield',head:'Earn an empty bottle',text:'Survive three rounds to earn an empty bottle. It breaks in place of a message bottle the next time you miss. You can hold only one.' },
+    { scene:'extraExample',lesson:'hlShield',head:'Earn an empty bottle',text:'Each round you survive earns a piece. Three pieces make an empty bottle. It breaks in place of a message bottle the next time you miss. You can hold only one.' },
     { scene:'extraExample',lesson:'hlRewards',head:'Themed rounds mix things up',text:'Each player earns 2 coins per normal survival and 4 for a themed survival. Every fifth survival is themed.' },
   ] },
   quick: { title: 'Quick Game', autoplay:true, slideMs:7500, slides: [

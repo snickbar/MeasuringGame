@@ -3982,10 +3982,7 @@ if (location.protocol === "file:") {
   .hl-wm-ends { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #000; opacity: .7; }
   @media (prefers-reduced-motion: reduce) { .hl-wm-fill { transition: none; } }
   .hl-reserve { display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:700; }
-  /* The team shield needs three survived rounds, shown as three dots. */
-  .hl-pips { display:flex;gap:4px;align-items:center; }
-  .hl-pips i { display:block;width:11px;height:11px;border-radius:50%;border:2px solid #9a8466;box-sizing:border-box; }
-  .hl-pips i.on { background:#3b82e0;border-color:#1f5fb8; }
+
   .hl-theme { flex-basis:100%;max-width:100%; }
   .hl-theme .sv-theme-strip { margin:2px 0 0;font-size:11px;padding:2px 8px 2px 2px;gap:5px; }
   .hl-theme .sv-theme-emb { width:24px;height:24px; }
@@ -5040,6 +5037,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/play-layout.css">
 <link rel="stylesheet" href="anim/lock-in.css">
 <link rel="stylesheet" href="anim/moments.css">
+<link rel="stylesheet" href="anim/reward-moments.css">
 <link rel="stylesheet" href="anim/player-tint.css">
 <link rel="stylesheet" href="anim/quick-robot.css">
 <link rel="stylesheet" href="anim/party-ant.css">
@@ -6320,7 +6318,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { installPhysicalKeyboard } from "./anim/physical-keyboard.mjs";
   import { HL_SHIELD_CHAIN, hlThemeDue, hlSurvivalOutcome } from "./anim/high-low-survival.mjs";
   import { mountHighLowReveal, HL_REVEAL_STEP_MS } from "./anim/high-low-reveal.mjs";
-  import { HL_MESSAGE_BOTTLE, HL_EMPTY_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
+  import { HL_MESSAGE_BOTTLE, highLowBottlePieces } from "./anim/high-low-bottles.mjs";
   import { createPlayLayout, fitRevealStage } from "./anim/play-layout.mjs";
   import { mascotMarkup, installMascotPoses } from "./anim/mascot-poses.mjs";
   import { mountHighLowSummary } from "./anim/high-low-actors.mjs";
@@ -6334,6 +6332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { mountPointingRobot } from "./anim/quick-robot-pointing.mjs";
   import { lockInMotion } from "./anim/lock-in.mjs";
   import * as moments from "./anim/moments.mjs";
+  import * as rewards from "./anim/reward-moments.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
   import { bufferedGuess, quickEligible } from "./anim/powerups.mjs";
@@ -6453,7 +6452,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const improved = effectiveGuess(q, raw, playerId);
     const before = roundAccuracy(raw / q.answer), after = roundAccuracy(improved / q.answer);
     const fmt = n => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
-    return `<div class="pu-result-note" aria-label="Buffer result">
+    return `<div class="pu-result-note" data-before="${before}" data-after="${after}" aria-label="Buffer result">
       <div class="pu-boost-accuracy" aria-label="Accuracy: ${formatAccuracy(before)}% before buffer, ${formatAccuracy(after)}% with buffer"><img class="pu-result-icon" src="icons/powerups/percentage-buffer.webp" alt="Buffer" title="Buffer applied"><span class="pu-boost-values"><b class="pu-boost-before">${formatAccuracy(before)}%</b><span class="pu-boost-arrow" aria-hidden="true">→</span><b class="pu-boost-after">${formatAccuracy(after)}%</b></span></div>
       <div class="pu-boost-counted">${improved === raw ? 'Already spot on' : 'Guess'} <b>${fmt(raw)}</b>${improved === raw ? '' : ` → <b>${fmt(improved)}</b>`}</div>
     </div>`;
@@ -16983,6 +16982,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
         <div class="pin-bottom"><button type="button" class="dc-btn" id="wl-next">${last ? "See my results" : "Next question"}</button></div>`;
       getPlayLayout().worlds(worldsScreenEl, el);
+      if (boost) rewards.bufferBoost(el.querySelector(".pu-result-note"));
       const foxScene = el.querySelector(".wl-rs-scene");
       vibeAccuracy(acc);
       if (reduced) return;
@@ -17880,8 +17880,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // Header: hearts, the round number and your run accuracy, clear of the Back button.
   const SURVIVAL_SHIELD_ACC = 75, SURVIVAL_SHIELD_CHAIN = 3;
-  // Shield state under the hearts: a full shield when you hold one, otherwise an empty one and three pips for your chain.
-  const svShieldHtml = (held, chain) => `<div class="sv-shieldrow${held ? " held" : ""}" id="sv-shield" title="${held ? "Shield ready: it will save you from one lost life" : `Get ${SURVIVAL_SHIELD_CHAIN} rounds at ${SURVIVAL_SHIELD_ACC}%+ for a shield`}"><img src="icons/survival-shield-${held ? "full" : "empty"}.webp" alt="" draggable="false">${held ? "<b>Shield</b>" : `<span class="sv-pips">${Array.from({ length: SURVIVAL_SHIELD_CHAIN }, (_, i) => `<i class="${i < chain ? "on" : i === chain ? "next" : ""}"></i>`).join("")}</span>`}</div>`;
+  const svShieldHtml = (held, chain) => `<div class="sv-shieldrow" id="sv-shield" role="img" aria-label="${held ? "Shield ready" : "Shield pieces " + chain + " of " + SURVIVAL_SHIELD_CHAIN}" title="${held ? "Shield ready: it will save you from one lost life" : `Get ${SURVIVAL_SHIELD_CHAIN} rounds at ${SURVIVAL_SHIELD_ACC}%+ for a shield`}">${rewards.progressHtml("shield",held ? SURVIVAL_SHIELD_CHAIN : chain)}</div>`;
   const svHudHtml = (lives, round, acc, held = !!(sv && sv.shield), chain = (sv && sv.chain) || 0) => `<div class="wb-hud sv-top"><div class="sv-leftcol"><div class="sv-hearts" id="sv-hearts">${Array.from({ length: SURVIVAL_LIVES }, (_, i) => svHeartSvg(i < lives)).join("")}</div>${svShieldHtml(held, chain)}</div><div class="wb-score"><span class="wb-score-l">Round</span><b data-pop="round">${round}</b></div><div class="wb-best sv-accbox ${acc == null ? "" : acc >= 80 ? "acc-g" : acc >= 60 ? "acc-y" : acc >= 40 ? "acc-o" : "acc-r"}"><span class="wb-score-l">Accuracy</span><b id="sv-acc" data-pop="acc">${acc == null ? "&ndash;" : Math.round(acc) + "%"}</b></div><div class="wb-best sv-correctbox" aria-label="Correct answers this run"><span class="wb-score-l">Correct</span><b id="sv-correct" data-pop="correct">${sv ? sv.survived : 0}</b></div><div class="sv-coinbox" aria-label="Coins earned this run"><img src="icons/coin-v2.webp" alt="" draggable="false"><b id="sv-coins" data-pop="coins">${sv ? sv.survived * SURVIVAL_COINS_PER + (sv.bonusWins || 0) * (SURVIVAL_THEME_COINS - SURVIVAL_COINS_PER) : 0}</b></div></div>`;
   // How hard a question is: the bigger the answer, the harder it is to estimate. Five tiers, same stamp as Which Is Bigger.
   function svDifficulty(answer) {
@@ -17999,7 +17998,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const ans = m ? m.formatCount(q.answer, q.answer) : String(Math.round(q.answer * 100) / 100);
     if (ok) vibrate(25); else vibrate([70, 60, 70]); // safe: a small buzz; lost a life: a heavy double
     void preloadWbReactionArt();
-    sv.res = { acc, ok, rawOk: roundAccuracy(g / q.answer) >= SURVIVAL_PASS, themed: sv.q && sv.q.theme || "", checkpoint: ok && sv.survived > 0 && sv.survived % 5 === 0 ? sv.survived : 0, saved: sv.shieldEvent === "saved", earned: sv.shieldEvent === "earned", dot: ok && sv.shieldEvent !== "earned" && !sv.prevShield && (sv.chain || 0) > (sv.prevChain || 0) ? sv.chain : 0, near: ok && !sv.prevShield && acc < SURVIVAL_SHIELD_ACC, ans, boost: bufferResultNote(q, g, deviceId) };
+    sv.res = { acc, ok, rawOk: roundAccuracy(g / q.answer) >= SURVIVAL_PASS, themed: sv.q && sv.q.theme || "", checkpoint: ok && sv.survived > 0 && sv.survived % 5 === 0 ? sv.survived : 0, saved: sv.shieldEvent === "saved", earned: sv.shieldEvent === "earned", piece: ok && sv.shieldEvent !== "earned" && !sv.prevShield && (sv.chain || 0) > (sv.prevChain || 0) ? sv.chain : 0, near: ok && !sv.prevShield && acc < SURVIVAL_SHIELD_ACC, ans, boost: bufferResultNote(q, g, deviceId) };
     sv.phase = "result";
     renderSurvival();
   }
@@ -18084,9 +18083,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ${svGaugeHtml(r.acc, r.saved)}
         </div>
         ${r.boost || ""}
-        ${r.dot ? `<div class="sv-callout dot sv-arr" style="--a:.85s"><span class="sv-pips big">${Array.from({ length: SURVIVAL_SHIELD_CHAIN }, (_, i) => `<i class="${i < r.dot ? "on" : ""}"></i>`).join("")}</span>Shield dot earned! ${r.dot} of ${SURVIVAL_SHIELD_CHAIN}</div>` : ""}
-        ${r.near ? `<div class="sv-callout near sv-arr" style="--a:.85s">So close! ${SURVIVAL_SHIELD_ACC}%+ earns a shield dot</div>` : ""}
-        ${r.earned ? `<div class="sv-callout earn sv-arr" style="--a:.85s"><span class="sv-earn-shield"><img src="icons/survival-shield-full.webp" alt="" draggable="false"></span>Shield earned! It will save you from one lost life.</div>` : ""}
+        ${r.near ? `<div class="sv-callout near sv-arr" style="--a:.85s">${SURVIVAL_SHIELD_ACC}%+ earns a shield piece</div>` : ""}
       </div>
       <div class="pin-bottom">${over && !sv.revived ? `<div class="wl-done-split"><button type="button" class="dc-btn" id="sv-next">See my score</button><button type="button" class="dc-btn wl-ad-btn" id="sv-revive"><span>Watch ad: revive</span><small>+1 life, once per run</small></button></div>` : `<button type="button" class="dc-btn" id="sv-next">${over ? "See my score" : "Next round"}</button>`}</div>`;
   }
@@ -18163,21 +18160,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const stopBattle = mountSurvivalBattle(battle, survivalScreenEl, prefersReducedMotion);
       const result = sv.res, impactDelay = prefersReducedMotion() ? 0 : SURVIVAL_IMPACT_MS[battle.dataset.scene] || 0;
       const stopSounds = svResultSounds(el.querySelector(".sv-meter"), battle, result);
-      svBattleStop = () => { stopSounds(); stopBattle(); };
-      // Shield moments: it breaks like a heart when it saves you; earning one pops it into the header; chain pips tick up.
+      const rescue = result.boost && result.ok && !result.rawOk;
+      if (result.boost) rewards.bufferBoost(el.querySelector(".pu-result-note"), rescue);
+      let stopFlight;
+      const shieldTimer = setTimeout(() => {
+        const slot = el.querySelector("#sv-shield");
+        if (!slot || sv?.res !== result || sv.phase !== "result") return;
+        slot.outerHTML = svShieldHtml(!!sv.shield, sv.chain || 0);
+        const earned = result.earned ? SURVIVAL_SHIELD_CHAIN : result.piece;
+        if (earned && survivalScreenEl.classList.contains("active")) {
+          stopFlight = rewards.assemble("shield", earned, el.querySelector("#sv-shield"), battle);
+        }
+      }, prefersReducedMotion() ? 0 : result.saved ? impactDelay + 150 : 650);
+      svBattleStop = () => { clearTimeout(shieldTimer); stopFlight?.(); stopSounds(); stopBattle(); };
       if (sv.res.checkpoint) { try { playSound("coins"); } catch (e) {} vibrate([30, 40, 30, 40, 60]); }
       if (sv.res.saved && !sv.shieldShown) {
         sv.shieldShown = true;
         setTimeout(() => { if (sv?.phase === 'result' && sv.res === result && survivalScreenEl.classList.contains('active')) svCrackHeart('shield'); }, impactDelay);
       }
       else if (sv.res.earned) { try { playSound("streak"); } catch (e) {} }
-      else if (sv.res.dot) { vibrate([20, 30, 20]); }
-      setTimeout(() => {
-        const el2 = document.getElementById("sv-shield"); if (!el2 || !sv || sv.phase !== "result" || sv.res !== result) return;
-        const changed = (!!sv.prevShield !== !!sv.shield) || (sv.prevChain || 0) !== (sv.chain || 0);
-        el2.outerHTML = svShieldHtml(!!sv.shield, sv.chain || 0);
-        const n2 = document.getElementById("sv-shield"); if (n2 && changed) { n2.classList.add(sv.shield ? "pop" : "tick"); if (!sv.shield) n2.querySelectorAll(".sv-pips i")[(sv.chain || 1) - 1]?.classList.add("gain"); }
-      }, sv.res.saved ? impactDelay + 150 : 650);
+      else if (sv.res.piece) { vibrate([20, 30, 20]); }
       if (sv.lossPending) {
         sv.lossPending = false;
         setTimeout(() => { if (sv?.phase === 'result' && sv.res === result && survivalScreenEl.classList.contains('active')) svCrackHeart(); }, impactDelay);
@@ -25228,16 +25230,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // star progress meter, the two objects, the question, then (standing in for the power-up row
   // this mode doesn't have) a half/half split of each player's own avatar + their own running
   // (un-averaged) individual accuracy.
-  // A newly lit empty-bottle dot bursts in with a ring.
-  function hlPipGain(pip) {
-    if (!pip) return;
-    pip.animate([{transform:"scale(.3)"},{transform:"scale(1.9)",offset:.6},{transform:"scale(1)"}], {duration:700,easing:"cubic-bezier(.2,1.6,.4,1)"});
-    const ring = document.createElement("b"); ring.className = "hl-pip-ring"; pip.appendChild(ring);
-    ring.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(2.6)",opacity:0}], {duration:700,easing:"ease-out"}).onfinish = () => ring.remove();
-  }
   function hlReserveBottleHtml(room) {
-    const held = !!room.hlShield, charge = room.hlShieldCharge || 0;
-    return `<div class="hl-reserve" aria-label="${held ? 'Empty bottle ready' : charge + ' of ' + HL_SHIELD_CHAIN + ' survived rounds toward an empty bottle'}"><span class="hl-reserve-icon${held ? '' : ' waiting'}"><img class="hl-bottle-icon" src="${HL_EMPTY_BOTTLE}" alt=""></span><span class="hl-reserve-text"><span class="hl-reserve-name">Empty bottle</span>${held ? '<span class="hl-ready">Ready!</span>' : `<span class="hl-pips" role="progressbar" aria-label="Empty bottle charge" aria-valuemin="0" aria-valuemax="${HL_SHIELD_CHAIN}" aria-valuenow="${charge}">${Array.from({ length: HL_SHIELD_CHAIN }, (_, i) => `<i class="${i < charge ? 'on' : i === charge ? 'next' : ''}"></i>`).join('')}</span>`}</span></div>`;
+    const n = room.hlShield ? HL_SHIELD_CHAIN : room.hlShieldCharge || 0;
+    return `<div class="hl-reserve" role="img" aria-label="${room.hlShield ? 'Empty bottle ready' : 'Bottle pieces ' + n + ' of ' + HL_SHIELD_CHAIN}">${rewards.progressHtml("bottle", n)}</div>`;
+  }
+  function hlPieceEarned(room) {
+    const last = room.hlLast;
+    if (!last?.passed || last.previousShield) return 0;
+    if (last.earned) return HL_SHIELD_CHAIN;
+    return room.hlShieldCharge > (last.previousCharge || 0) ? room.hlShieldCharge : 0;
+  }
+  let stopBottleFlight;
+  function hlCollectPiece(root, room) {
+    const count = hlPieceEarned(room);
+    if (!count) return;
+    stopBottleFlight?.();
+    stopBottleFlight = rewards.assemble("bottle", count, root.querySelector(".hl-reserve"), root.querySelector(".oc-stage"));
   }
   function hlBottlesHtml(room, hideLimit) {
     const total = room.settings?.lives || HL_LIVES, left = room.hlLives ?? total, survived = room.hlSurvived || 0, cap = room.settings?.cap || 0;
@@ -26225,6 +26233,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
             showAnswerReveal();
           }
+          rewards.answerRewards(li, entry);
           setTimeout(() => {
             if (stale()) { resolve(); return; }
             if (isWinner) {
@@ -26361,8 +26370,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       cls = "bad"; title = "Lost a bottle"; sub = `Answer was inside, but the bracket is ${l.ratio == null ? "too" : Number(l.ratio).toFixed(1) + "&times;"} wide. Limit is ${limit}&times;${combined}.`;
     }
     if (l.saved) { title = "Empty bottle saved you!"; cls = "ok"; sub = `${sub.replace(/[.!?]$/, "")}. Your team keeps its message bottles. This round doesn't count as survived.`; }
-    const charged = l.passed && !l.earned && !l.previousShield && (data.hlShieldCharge || 0) > (l.previousCharge || 0) ? (data.hlShieldCharge || 0) : 0;
-    const moment = [l.earned ? "Empty bottle earned!" : "", charged ? `Empty-bottle dot earned! ${charged} of ${HL_SHIELD_CHAIN}` : "", l.milestone ? l.milestone + " rounds survived together!" : ""].filter(Boolean).join(" · ");
+    const count = hlPieceEarned(data);
+    const moment = [l.earned ? "Empty bottle earned!" : count ? `Bottle piece ${count} of ${HL_SHIELD_CHAIN}` : "", l.milestone ? l.milestone + " rounds survived together!" : ""].filter(Boolean).join(" · ");
     return `<div class="tw-slot${shown ? "" : " tw-ph"}"><div class="dc-card hl-verdict ${cls}"><div class="hl-verdict-title">${title}</div><div class="hl-verdict-sub">${sub}</div>${moment ? `<div class="hl-milestone">${moment}</div>` : ""}<div class="hl-verdict-bottles">${hlBottlesHtml(data, true)}</div></div></div>`;
   }
   // Rolls a number up from 0 to what the element (or text node) already says, keeping its prefix/suffix/commas/decimals ("+35 " stays "+35 ").
@@ -26456,6 +26465,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       showSummaryBtn.disabled = autoOn || busy;
     };
     if (!hlOceanReveal || hlOceanKey !== key || !hlOceanReveal.root.isConnected) {
+      stopBottleFlight?.();
       hlOceanReveal?.destroy();hlOceanKey = key;
       hlOceanReveal = mountHighLowReveal(revealListEl, data, {
         reducedMotion: prefersReducedMotion,
@@ -26482,9 +26492,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (hlOceanResults.size > 100) hlOceanResults.delete(hlOceanResults.values().next().value);
           const last = roomState.hlLast || {};
           if (!prefersReducedMotion()) {
-            const pips = hlOceanReveal.root.querySelectorAll(".hl-pips i"), reserve = hlOceanReveal.root.querySelector(".hl-reserve-icon img");
-            for (let i = last.previousCharge || 0; i < (roomState.hlShieldCharge || 0); i++) if (pips[i]) hlPipGain(pips[i]);
-            if (last.earned && reserve) reserve.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}], {duration:450});
+            hlCollectPiece(hlOceanReveal.root, roomState);
             if (!last.passed) hlAnimateBottleSpend(hlOceanReveal.root, last.saved);
           }
           if (last.saved) { if (!prefersReducedMotion()) svCrackHeart("empty-bottle");else playSound("shield-block");vibrate([35,40,35]); }
@@ -26554,10 +26562,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (v) {
             v.parentElement.classList.remove("tw-ph");
             if (!prefersReducedMotion()) {
-              const pips = v.querySelectorAll(".hl-pips i"), reserve = v.querySelector(".hl-reserve-icon img");
-              // The dot(s) this round just lit pop in.
-              for (let i = data.hlLast?.previousCharge || 0; i < (data.hlShieldCharge || 0); i++) if (pips[i]) hlPipGain(pips[i]);
-              if (data.hlLast?.earned && reserve) reserve.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}], {duration:450});
+              hlCollectPiece(v, data);
             }
             if (data.hlLast?.saved) { svCrackHeart("empty-bottle"); vibrate([35, 40, 35]); }
             else if (data.hlLast?.passed === false) { svCrackHeart("bottle"); vibrate([70, 60, 70]); }
@@ -26732,6 +26737,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             showAnswerReveal();
           }
         }
+        rewards.answerRewards(li, entry);
       }
       lastChoreographedIndex = revealIndex;
       renderScoreColumn(computeDisplayedScores(order, lastRoundPoints, revealIndex));
@@ -28821,6 +28827,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // When the screen moves on from the reveal (the host jumped to the summary mid-flair), the winner's
   // flair, trophy, coins, confetti and their sounds stop right away instead of carrying onto the next screen.
   function cancelRevealEffects() {
+    stopBottleFlight?.();stopBottleFlight = null;
     hlOceanReveal?.destroy();hlOceanReveal = null;hlOceanKey = null;
     revealEpoch++;
     revealAnimating = false;

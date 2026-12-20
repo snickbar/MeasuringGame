@@ -10,6 +10,7 @@ if(!actualTips)throw Error('Cannot find game tip list');
 const extractFunction=name=>{const start=source.indexOf('  function '+name+'('),end=source.indexOf('\n  }',start);if(start<0||end<0)throw Error('Missing '+name);return source.slice(start,end+4)};
 const extractLine=prefix=>{const start=source.indexOf(prefix);if(start<0)throw Error('Missing '+prefix);return source.slice(start,source.indexOf('\n',start))};
 const test=`
+import * as rewards from '/anim/reward-moments.mjs';
 import {createPowerupController} from '/anim/powerup-ui.mjs';
 import {POWERUPS,bufferedGuess} from '/anim/powerups.mjs';
 import {roundAccuracy,formatAccuracy} from '/anim/accuracy.mjs';
@@ -188,7 +189,7 @@ try{
 }catch(e){document.getElementById('test-output').textContent=JSON.stringify({pass:false,error:e.stack,browserErrors,results});document.title='FAIL power-ups'}
 `;
 // Measure settled layout, rather than the brief scale-in entrance animation.
-const fixture='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+' #worlds-content,#survival-content{animation:none!important}</style><link rel="stylesheet" href="/anim/play-layout.css"><link rel="stylesheet" href="/anim/game-polish.css"><link rel="stylesheet" href="/anim/which-bigger-summary.css"></head><body>'+toolbar+hud+'<div id="worlds-screen" class="screen"><div id="worlds-content"></div></div><div id="survival-screen" class="screen"><div id="survival-content"></div></div><div id="howto-powerup-list" hidden></div><pre id="test-output" style="display:none"></pre><script type="module">'+test+'</script></body></html>';
+const fixture='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+' #worlds-content,#survival-content{animation:none!important}</style><link rel="stylesheet" href="/anim/play-layout.css"><link rel="stylesheet" href="/anim/game-polish.css"><link rel="stylesheet" href="/anim/which-bigger-summary.css"><link rel="stylesheet" href="/anim/reward-moments.css"></head><body>'+toolbar+hud+'<div id="worlds-screen" class="screen"><div id="worlds-content"></div></div><div id="survival-screen" class="screen"><div id="survival-content"></div></div><div id="howto-powerup-list" hidden></div><pre id="test-output" style="display:none"></pre><script type="module">'+test+'</script></body></html>';
 const server=http.createServer((req,res)=>{
  if(req.url.startsWith('/__powerup-test')){res.setHeader('Content-Type','text/html');res.end(fixture);return}
  const file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));

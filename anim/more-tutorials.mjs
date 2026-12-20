@@ -53,7 +53,7 @@ export function extraTutorialScene(kind,s={}) {
   if(kind==='svLives')body=`${hearts()}${note('No timer · no Second Chance')}<div class="xt-team-total">Keep your lives to keep playing</div>`;
   if(kind==='svSafe')body=`<span class="xt-label">Answer: 2 · Your guess: 1.8</span><b class="xt-big">90% accurate</b><div class="xt-meter xt-survival"><i style="--fill:90%"></i><span>60%</span></div>${hearts()}${note('60% or better: survive')}`;
   if(kind==='svMiss')body=`<span class="xt-label">Answer: 2 · Your guess: 1</span><b class="xt-big">50% accurate</b><div class="xt-meter xt-survival xt-fail"><i style="--fill:50%"></i><span>60%</span></div>${hearts(true)}${note('Below 60%: lose a life')}`;
-  if(kind==='svShield')body=`<div class="xt-levels xt-charge">${[80,90,85].map(n=>`<span class="xt-current">${n}%</span>`).join('')}</div>${pic('icons/survival-shield-full.webp','Shield ready','xt-shield xt-arrive')}${note('Three consecutive rounds at 75% or better')}`;
+  if(kind==='svShield')body=`<div class="xt-levels xt-charge">${[80,90,85].map(n=>`<span class="xt-current">${n}%</span>`).join('')}</div>${pic('icons/survival-shield-full.webp','Shield ready','xt-shield xt-arrive')}${note('75% or better earns a shield piece')}`;
   if(kind==='svSave')body=`<span class="xt-label">Next guess: 50% · shield ready</span><span class="xt-shield-swap">${pic('icons/survival-shield-full.webp','','xt-before')}${pic('icons/survival-shield-cracked.webp','','xt-after')}</span>${hearts()}${note('Shield used · all three lives kept')}<span class="xt-label">This round does not add a survival</span>`;
   if(kind==='svCoins')body=`${rows([['Normal survival','+3 coins'],['Every fifth survival: themed','+5 coins']])}${coin('3 / 5')}${note('A failed themed round keeps its theme')}`;
   if(kind==='rfTypes')body=`<span class="xt-label">Seven kinds, all mixed up</span><div class="xt-rf-types">${['Which is bigger','True or false','Bluff','High stakes','Ballpark','High or low','Order up'].map((t,i)=>`<span style="--d:${(i*.18).toFixed(2)}s">${t}</span>`).join('')}</div>${note('Tap an answer and it moves on by itself')}`;
@@ -61,7 +61,7 @@ export function extraTutorialScene(kind,s={}) {
   if(kind==='rfMisses')body=`<div class="xt-rf-dots">${[1,1,0,1,1,1,0,1,1,1].map((v,i)=>`<i class="${v?'ok':'bad'}" style="--d:${(i*.12).toFixed(2)}s"></i>`).join('')}</div>${note('2 misses in the last 10: still going')}<div class="xt-team-total">A third miss ends the run</div>`;
   if(kind==='rfSaved')body=`<div class="xt-rf-dots">${[1,0,1,1,0,1,1,0,1,1].map((v,i)=>`<i class="${v?'ok':i===7?'bad xt-rf-gold':'bad'}" style="--d:${(i*.1).toFixed(2)}s"></i>`).join('')}</div><span class="xt-label">Third miss in ten</span><div class="xt-team-total xt-arrive">Watch an ad: that miss is forgiven</div>${note('Once per run')}`;
   if(kind==='rfCoins')body=`<div class="xt-team-total">7 right</div>${coin(4)}${note('1 coin for every 2 right, rounded up')}<span class="xt-label">Your best scores climb the worldwide board</span>`;
-  if(kind==='hlShield')body=`<div class="xt-levels xt-charge">${[1,2,3].map(n=>`<span class="xt-current">✓ ${n}</span>`).join('')}</div>${pic(HL_EMPTY_BOTTLE,'Empty bottle ready','xt-shield xt-arrive')}<div class="xt-hearts">${[0,1,2].map(()=>pic(HL_MESSAGE_BOTTLE)).join('')}</div>${note('Three survivals earn one empty bottle')}`;
+  if(kind==='hlShield')body=`<div class="xt-levels xt-charge">${[1,2,3].map(n=>`<span class="xt-current">✓ ${n}</span>`).join('')}</div>${pic(HL_EMPTY_BOTTLE,'Empty bottle ready','xt-shield xt-arrive')}<div class="xt-hearts">${[0,1,2].map(()=>pic(HL_MESSAGE_BOTTLE)).join('')}</div>${note('Three pieces make an empty bottle')}`;
   if(kind==='hlRewards')body=`${rows([['Normal survival','+2 coins each'],['Every fifth survival: themed','+4 coins each']])}${note('A failed themed round keeps its theme')}<span class="xt-label">Keep surviving to beat your best run</span>`;
   // Maker Mayhem: the rule chips take their names and colours straight from the game's own rule list.
   const mayRule=(r,i=0)=>`<span style="--c:${r.color};--d:${(i*.12).toFixed(2)}s">${r.name}</span>`,mayById=id=>MAYHEM_RULES.find(r=>r.id===id);
@@ -143,7 +143,7 @@ export const MORE_MODE_TUTORIALS={
     slide('measure','Use the same measuring idea','Estimate how many small objects fit along the big one. You can use decimal guesses.'),
     slide('svSafe','60% or better keeps you safe','The answer is 2. A guess of 1.8 is 90% accurate, so you survive this round.'),
     slide('svMiss','Below 60% costs a life','A guess of 1 is only 50% accurate. Without a shield, one heart breaks.'),
-    slide('svShield','Strong guesses charge a shield','Three rounds at 75% or better earn one shield. You can hold only one at a time.'),
+    slide('svShield','Strong guesses charge a shield','Each round at 75% or better earns a piece. Three pieces form a shield. You can hold only one at a time.'),
     slide('svSave','A shield blocks one lost life','A bad guess uses the shield instead of a heart. You keep your lives, but that round is not counted as survived.'),
     slide('svCoins','Surviving pays coins','Normal survived rounds pay 3 coins. Every fifth survival is a themed round worth 5 coins.'),
   ]),
