@@ -7358,6 +7358,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const items=cat==='reactions'?ids.map(id=>({id,name:REACTIONS[id].label||EMOJI_NAMES[id]||id,thumb:`<img class="cosm-now-pic" src="${reactionPic(id)}" alt=""${REACTIONS[id].mirror?' style="transform:scaleX(-1)"':''}>`}))
       :cosmCatItems(cat).filter(i=>ids.includes(i.id));
     pnl.innerHTML=`<h4>Equipped items <small>${items.length} equipped</small></h4><div class="cosm-thumbs" role="region" aria-label="Equipped ${CAT_NOUN[cat]}" tabindex="0">${items.map(i=>`<figure class="cosm-selected-item"><span class="cosm-th" title="${escapeHtml(i.name)}">${i.thumb}</span><figcaption>${escapeHtml(i.name)}</figcaption></figure>`).join('')||'<span class="cosm-empty-selection">No items equipped.</span>'}</div><div class="cosm-now-actions"><p class="cosm-now-cap">${cat==='reactions'?`Your bar has ${ownedReactionSlots()} slots. Extra equipped reactions rotate in randomly.`:'If more than one item is equipped, they will be chosen randomly.'}</p></div>`;
+    if (cat === 'flairs') pnl.querySelectorAll('.cosm-th').forEach((slot,i) => { slot.dataset.flair = items[i].id; });
     if(cat==='reactions'&&ownedReactionSlots()<REACTION_SLOTS_MAX){
       const n=ownedReactionSlots()+1,buy=document.createElement('div');buy.className='cosm-slot-buy';
       buy.innerHTML=`<span>Unlock reaction slot ${n}</span><div class="cosm-actions"><button type="button" class="cosm-buy${(myProfile.coins|0)<REACTION_SLOT_COSTS[n-6]?' cant-afford':''}" aria-label="Unlock slot ${n} for ${REACTION_SLOT_COSTS[n-6]} coins"><img class="cosm-coin" src="icons/coin-v2.webp" alt="">${REACTION_SLOT_COSTS[n-6]}</button></div>`;
@@ -8809,7 +8810,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return { ...profile, coins: (profile.coins || 0) - cost,
         cosmetics: { ...cosmetics, owned: { ...cosmetics.owned, effects: { ...owned, [item.id]: true } } } };
     });
-    if(result.committed&&purchased&&!wasOwned&&buyer===deviceId)uiDelight?.unlock({tier:itemTier("flair",item.id),name:item.name||item.label||"New flair",image:`icons/flair/${item.pic}.webp`,equip:()=>equipUnlockedCosmetic(buyer,{"cosmetics/equipped/effects":item.id,"randomEquip/flairs":false})});
+    if(result.committed&&purchased&&!wasOwned&&buyer===deviceId)uiDelight?.unlock({
+      tier:itemTier("flair",item.id),name:item.name||item.label||"New flair",image:`icons/flair/${item.pic}.webp`,
+      equip:()=>equipUnlockedCosmetic(buyer,{"cosmetics/equipped/effects":item.id,"randomEquip/flairs":false}),
+      flairId:item.id
+    });
   }
   async function equipFlair(id) {
     await saveStyleSelection('flairs',ids=>[...new Set([...ids,id])]);
@@ -18632,6 +18637,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button type="button" class="dc-btn dc-alt" id="wb-share">Share my score</button>
       ${wbRecordsHtml(true)}`;
       wbCountCoins();
+      if (wb.newBest) {
+        moments.personalRecord(el.querySelector(".wb-over-hero"), wb.prevBest, !wb.recordShown);
+        wb.recordShown = true;
+      }
       if (wb.score > 0 && !wb.flairShown) { wb.flairShown = true; soloFlair(el.querySelector(".wb-over-hero"), 900); }
   }
   // Your own high scores only: a row of medal tiles (best first). While a just-finished run is still being saved
@@ -18684,6 +18693,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (wb.finished) return; wb.finished = true; wb.endedAt = Date.now();
     wb.preRuns = (myProfile.whichBigger && myProfile.whichBigger.runs) || 0;
     const old = wbBest(), score = wb.score;
+    wb.prevBest = old;
     wb.newBest = score > old; wb.gain = Math.ceil(Math.max(0, score) / 2);
     completedAttempt({ key: wb.runId, mode: "whichbigger", score, rounds: wb.round, accuracy: wb.round ? Math.round(100 * score / wb.round) : 0 });
   }
@@ -20076,7 +20086,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const tag = isCurrentMonth ? ` <span class="items-pack-live-tag">Currently Active</span>`
           : live ? "" : ` <span class="items-pack-away">Back in ${packMonthName(p)}</span>`;
         return `
-        <div class="items-letter-group${isCurrentMonth ? " items-pack-live" : ""}">
+        <div class="items-letter-group${isCurrentMonth ? " items-pack-live" : ""}" data-month-pack="${p.id}">
           <div class="items-letter-title items-pack-title">${p.name}${tag}</div>
           <div class="items-list">${list.map(rowHtml).join("")}</div>
         </div>`;
@@ -20105,6 +20115,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
       </div>` + recentHtml + listHtml;
     itemsContentEl.querySelector(".items-tabs").after(searchPanel);
+    moments.monthlySets(itemsContentEl, deviceId, myProfile.objectDiscoveries);
     document.getElementById("object-search-toggle").onclick = (event) => {
       searchPanel.hidden = !searchPanel.hidden;
       event.currentTarget.setAttribute("aria-expanded", String(!searchPanel.hidden));
@@ -26840,15 +26851,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const signature = gameMotionKey + Object.keys(currentPlayers).map((id) => {
       const p = currentPlayers[id];
       const score = overrideScores ? (overrideScores[id] || 0) : (p.score || 0);
-      return `${id}:${score}:${scoreColumnAverage(id, !!overrideScores)}:${p.avatar || ""}:${p.name}:${lockedIn(id) ? 1 : 0}`;
+      return `${id}:${score}:${scoreColumnAverage(id, !!overrideScores)}:${p.avatar || ""}:${p.name}:${p.playerFrame || ""}:${p.frameIndex || 1}:${lockedIn(id) ? 1 : 0}`;
     }).sort().join("|");
     if (signature === lastScoreColumnSignature) return;
     lastScoreColumnSignature = signature;
+    let climb;
     flipReorder(scoreColEl, () => {
       const scoreFn = (id) => overrideScores ? (overrideScores[id] || 0) : (currentPlayers[id].score || 0);
       const avgFn = (id) => scoreColumnAverage(id, !!overrideScores);
       const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, false);
       const celebratingId = newLeader(gameMotionKey, ranked);
+      if (roomState.phase === "summary" && !overrideScores && !prefersReducedMotion()) {
+        climb = moments.rankClimb(ranked, previousScoreColumnRanks, previousDisplayedScores,
+          roomState.lastRoundPoints, currentPlayerId, gameMotionKey + ":" + roomState.round);
+      }
       scoreColEl.innerHTML = "";
       ranked.forEach((entry) => {
         const { id, score, rank, medal: medalType } = entry;
@@ -26882,7 +26898,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         scoreColEl.appendChild(box);
         fitNameToCard(box.querySelector(".name"));
         if (id === celebratingId && roomState.phase !== "waiting") {
-          celebrateLead(box, prefersReducedMotion());
+          if (!climb?.comeback) celebrateLead(box, prefersReducedMotion());
           playSound("lead");
           if (!prefersReducedMotion()) flairBurst(box, flairIdFor({ flair: p.flair }));
         }
@@ -26901,6 +26917,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ranked.forEach((entry) => { newRanks[entry.id] = entry.rank; });
         previousScoreColumnRanks = newRanks;
       }
+      return climb;
     });
   }
 
@@ -27126,7 +27143,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // A rebuild empties the list, which snaps the scroll position back to the top (and made the cards impossible to
     // scroll while updates kept arriving) - remember it and put it back.
     const keepScroll = container.scrollTop;
-    renderFn();
+    const climb = renderFn();
     if (keepScroll) container.scrollTop = keepScroll;
     Array.from(container.children).forEach((r) => {
       const old = oldRects.get(r.dataset.id);
@@ -27135,7 +27152,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (container.classList.contains("score-col") && !r.style.animation) r.style.animation = r.classList.contains("round-winner") ? "winnerPulse 1.5s ease-in-out infinite" : "none";
       const newRect = r.getBoundingClientRect();
       const dy = old.top - newRect.top;
-      if (dy) {
+      if (climb?.id === r.dataset.id && dy > 0 && moments.moveUp(r, old, climb, summaryListEl)) return;
+      if (prefersReducedMotion()) return;
+      if (dy && climb && dy < 0) {
+        const step = Math.min(4,Math.max(0,Array.from(container.children).indexOf(r)-climb.rank));
+        r.animate([{translate:`0 ${dy}px`},{translate:'0 3px',offset:.77},{translate:'0 0'}],
+          {duration:440,delay:Math.max(340,660-step*110),easing:'ease-out',fill:'backwards'});
+      } else if (dy) {
         r.style.transition = "none";
         r.style.transform = `translateY(${dy}px)`;
         requestAnimationFrame(() => {
@@ -27482,34 +27505,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (runningAvg == null || reduced) return;
     const scene = twSpaceScene(li);
     const alive = () => twSummarySig === sig && li.isConnected && roomState?.phase === "summary";
-    const bar = li.querySelector(".wl-progress"), fill = li.querySelector(".wl-progress-fill"), head = li.querySelector(".wl-progress-heading strong");
-    const markers = [...li.querySelectorAll(".wl-progress-marker")], num = li.querySelector(".tw-avg-num"), card = li.querySelector(".tw-avg");
-    const DELAY = 700, DUR = 1300;
+    const bar = li.querySelector(".wl-progress"), head = li.querySelector(".wl-progress-heading strong");
+    const num = li.querySelector(".tw-avg-num"), card = li.querySelector(".tw-avg");
     setTimeout(() => {
       if (!alive()) return;
-      fill.style.setProperty("--accuracy", runningAvg + "%");
       scene.classList.add("is-reacting");
-      twCountUp(head, runningAvg, DUR, "%");
-      twCountUpFrom(num, prevAvg, runningAvg, DUR, "%");
       playSound("swipe");
-      markers.forEach((m, i) => {
-        const at = WORLD_STAR_AT[i];
-        if (!(prevAvg <= at && runningAvg > at)) return;
-        // pop the star when the fill actually reaches it
-        setTimeout(() => {
-          if (!alive()) return;
-          m.classList.add("earned", "pop"); playSound("star");
-          celebrate(i === 2 ? "spotOn" : "normal");
-        }, DUR * (at - prevAvg) / Math.max(0.01, runningAvg - prevAvg));
-      });
-      setTimeout(() => {
-        if (!alive()) return;
+      moments.rocketMeter(bar, num, prevAvg, runningAvg, WORLD_STAR_AT, alive, value => {
+        const text = formatAccuracy(value) + "%";
+        setText(num, text);
+        setText(head, text);
+      }, () => playSound("star"), () => {
         card.classList.add("glow");
-        if (worldStarsFor(runningAvg) === 3) bar.classList.add("three-stars");
-        const earned = new Set(markers.map((m, i) => (runningAvg > WORLD_STAR_AT[i] ? i : -1)));
-        markers.forEach((m, i) => m.classList.toggle("earned", earned.has(i)));
-      }, DUR + 50);
-    }, DELAY);
+      });
+    }, 700);
   }
 
   function animateScrollTop(container, targetTop, durationMs) {

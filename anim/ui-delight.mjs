@@ -1,5 +1,5 @@
 // Presentation only. Rewards and ownership are committed by the existing game code.
-import {borderUnlock} from './moments.mjs';
+import {borderUnlock, flairUnlocked, flairEquipped} from './moments.mjs';
 export function createUIDelight({screens, reduced, sound=()=>{}, avatar=()=>'', document:doc=document}) {
   const known=new Set(screens), active=new WeakMap(), shown=new WeakSet(), outcomes=new Set();
   const route=[];let queued=false;
@@ -56,8 +56,8 @@ export function createUIDelight({screens, reduced, sound=()=>{}, avatar=()=>'', 
   });
   observer.observe(doc.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   refresh();
-  async function unlock({name,image,equip,wide=false,tier,note}){
-    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,tier,note});return;}
+  async function unlock({name,image,equip,wide=false,tier,note,flairId}){
+    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,tier,note,flairId});return;}
     const previous=doc.activeElement,dialog=doc.createElement('dialog');dialog.id='unlock-spotlight';
     dialog.setAttribute('aria-labelledby','unlock-spotlight-title');
     const title=doc.createElement('h2');title.id='unlock-spotlight-title';title.textContent='Unlocked!';
@@ -73,11 +73,21 @@ export function createUIDelight({screens, reduced, sound=()=>{}, avatar=()=>'', 
     buttons.append(use,keep);dialog.append(title,mat,label,status,buttons);doc.body.append(dialog);
     dialog.addEventListener('close',()=>{dialog.remove();const next=unlockQueue.shift();if(next)unlock(next);else if(previous?.isConnected)previous.focus({preventScroll:true});},{once:true});
     keep.onclick=()=>dialog.close();
-    use.onclick=async()=>{sound('equip');use.disabled=true;keep.disabled=true;try{await equip();dialog.close();}catch{status.textContent='Could not equip. Please try again.';use.disabled=false;keep.disabled=false;}};
+    use.onclick=async()=>{
+      sound('equip');use.disabled=true;keep.disabled=true;
+      try{await equip();}
+      catch{status.textContent='Could not equip. Please try again.';use.disabled=false;keep.disabled=false;return;}
+      const origin=flairId && dialog.open && !reduced() && art.getBoundingClientRect();
+      dialog.close();
+      if(origin && !unlockQueue.length)flairEquipped(doc,flairId,image,origin);
+    };
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
     dialog.showModal();use.focus({preventScroll:true});sound('unlock',tier);
     if(image?.includes('player-frames/equipped-'))borderUnlock(mat,art,avatar());
-    else if(!reduced())mat.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+    else if(!reduced()){
+      mat.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+      if(flairId)flairUnlocked(mat);
+    }
   }
   return {unlock,destroy:()=>observer.disconnect()};
 }

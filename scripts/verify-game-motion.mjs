@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { createSubmissionMotion, createLeadMotion, SUBMISSION_BOUNCE_MS } from '../anim/game-motion.mjs';
 
+import { rankClimb } from '../anim/moments.mjs';
+
 let now = 0;
 const events = [];
 const motion = createSubmissionMotion({ bounce: id => events.push({ id, at: now }), random: () => .99 });
@@ -45,4 +47,15 @@ assert.equal(leader('g1', ranks(3,0)), null);
 assert.equal(leader('g1', ranks(3,3)), null, 'ties do not announce a sole leader');
 assert.equal(leader('g1', ranks(3,6)), 'b', 'overtaking celebrates');
 assert.equal(leader('g2', ranks(3,6)), null, 'reconnect/new room establishes a baseline');
+// Rank effects must not mistake a tied lead, stale scores or a refresh for a comeback.
+const climb=(key,score,old=4,prior=6)=>rankClimb(
+  [{id:'a',score,rank:score>=12?1:2},{id:'b',score:12,rank:score<=12?1:2},
+    {id:'c',score:10,rank:3},{id:'d',score:8,rank:4}].sort((a,b)=>b.score-a.score),
+  {a:old,b:1,c:2,d:3},{a:prior,b:12,c:10,d:8},{a:score-6},'a',key);
+assert.equal(climb('win',13).comeback,true);
+assert.equal(climb('win',13),undefined);
+assert.equal(climb('tie',12).comeback,false);
+assert.equal(climb('shared-last',13,3).comeback,false);
+assert.equal(climb('rise',11).places,2);
+assert.equal(climb('stale',13,4,5),undefined);
 console.log('Game motion: submission timing, deadline clamps, pauses, cancellation, deduplication and lead changes passed.');
