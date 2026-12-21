@@ -328,8 +328,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       }
     },
@@ -548,8 +548,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "none",
-        "leanR": "none",
+        "leanL": "ccw",
+        "leanR": "cw",
         "mirR": true
       }
     },
@@ -851,7 +851,14 @@
       "runtimeSha256": "4dd2492371b19bb2856438545efbe232b8a665f0a32d985afee95af40ddfd71b",
       "width": 1066,
       "height": 1200,
-      "runtimeBytes": 91938
+      "runtimeBytes": 91938,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 36,
@@ -1051,7 +1058,14 @@
       "runtimeSha256": "121da2e0df0c1a8e97782af36698888c28f117956b903b4edff0ae78aac2d98c",
       "width": 800,
       "height": 1200,
-      "runtimeBytes": 56530
+      "runtimeBytes": 56530,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 44,
@@ -1165,7 +1179,14 @@
       "runtimeSha256": "632b4942758c313913957d1c51bcdbe2f9d539010e8590f0c1053fe785f2d2dd",
       "width": 1200,
       "height": 988,
-      "runtimeBytes": 59928
+      "runtimeBytes": 59928,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 49,
@@ -1343,7 +1364,14 @@
       "runtimeSha256": "c9c83f9aa5142f586c2ae3d171ecd1de78bcea985a62711b415ff9ed697781f7",
       "width": 1200,
       "height": 1129,
-      "runtimeBytes": 111532
+      "runtimeBytes": 111532,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 57,
@@ -1474,7 +1502,14 @@
       "runtimeSha256": "443aeddc1a07e99370a652d977e75fe09f0a0892f7e2fe7cde3cbe70c776f097",
       "width": 1200,
       "height": 1041,
-      "runtimeBytes": 125394
+      "runtimeBytes": 125394,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 63,
@@ -1593,8 +1628,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       }
     },
@@ -1754,8 +1789,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       }
     },
@@ -1869,7 +1904,7 @@
         "flip": false,
         "leanL": "ccw",
         "leanR": "cw",
-        "mirR": false
+        "mirR": true
       }
     },
     {
@@ -2060,7 +2095,14 @@
       "runtimeSha256": "32c93203f31fad8af817e5e335de026e8f298572bcbc60de2034567bcb62afaa",
       "width": 1155,
       "height": 1200,
-      "runtimeBytes": 159728
+      "runtimeBytes": 159728,
+      "orientation": {
+        "rot": 0,
+        "flip": false,
+        "leanL": "ccw",
+        "leanR": "cw",
+        "mirR": false
+      }
     },
     {
       "number": 88,
@@ -2111,8 +2153,8 @@
       "orientation": {
         "rot": 0,
         "flip": true,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": true
       }
     },
@@ -2165,8 +2207,8 @@
       "orientation": {
         "rot": 0,
         "flip": false,
-        "leanL": "ccw",
-        "leanR": "cw",
+        "leanL": "none",
+        "leanR": "none",
         "mirR": false
       }
     },
@@ -2345,5 +2387,6 @@
       "runtimeBytes": 140676
     }
   ],
-  "runtimeNote": "Runtime fingerprints refreshed 2026-12-21: all 99 pictures were capped at 1200 px in 1cff75a1 (2026-11-30); each was checked to be the approved art scaled down."
+  "runtimeNote": "Runtime fingerprints refreshed 2026-12-21: all 99 pictures were capped at 1200 px in 1cff75a1 (2026-11-30); each was checked to be the approved art scaled down.",
+  "orientationNote": "Poses of 13 objects re-approved 2026-12-21 after later edits (44dd2026, aacf7018): wire-coat-hanger, cheese-cracker, combination-lock, yo-yo, home-plate, walk-of-fame-star, pirate-treasure-chest, woolly-mammoth, stand-up-electric-scooter, riding-lawn-mower, gazebo, lucy-the-elephant, berlin-wall-section."
 }
