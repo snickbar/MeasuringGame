@@ -6360,6 +6360,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import * as moments from "./anim/moments.mjs";
   import * as rewards from "./anim/reward-moments.mjs";
   import * as beats from "./anim/round-moments.mjs";
+  import * as multiBeats from "./anim/multiplayer-moments.mjs";
   import * as soloBeats from "./anim/solo-moments.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
@@ -16300,9 +16301,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       hsPrevShown = shown; hsPrevGame = data.gameId; // the ante is already shown above, so the change check below must not fly it twice
     }
     // Use the actual per-seat payouts, since side pots need not split evenly.
+    const tower = potEl && hs.stage === "reveal" && !animating && hsCelebrated !== anteKey &&
+      !prefersReducedMotion() && multiBeats.stackWinner(hs);
     const split = potEl && hs.stage === "reveal" && !animating && hsCelebrated !== anteKey &&
       hs.result?.winners?.length > 1 && !prefersReducedMotion();
     const seat = id => hsContentEl.querySelector('[data-hs-pl="' + id + '"]');
+    if (tower) requestAnimationFrame(() => multiBeats.chipTower(potEl, seat(tower)));
     if (split) {
       const winners = hs.result.winners.map(id => ({card: seat(id), amount: hsChipsFmt(HS.hsPayout(hs, id))}));
       const answer = hsContentEl.querySelector(".hs-round-answer");
@@ -16315,7 +16319,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!d) return;
         const card = seat(id);
         const n = Math.min(8, Math.max(2, Math.ceil(Math.abs(d) / Math.max(1, hs.ante || 5))));
-        if (split && hs.result.winners.includes(id)) return;
+        if (id === tower || (split && hs.result.winners.includes(id))) return;
         if (card && d > 0 && shown[id] === 0 && hs.bet?.put?.[id] > 0 &&
             (hs.stage === "bet" || (animating && !started)) && !prefersReducedMotion()) {
           requestAnimationFrame(() => requestAnimationFrame(() => beats.allIn(potEl, card, hsClink)));
@@ -26260,6 +26264,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     requestAnimationFrame(() => { try { getPlayLayout().measure(); } catch (e) { /* layout fit is optional */ } }); // fit the papers into the column
   }
 
+  function showGuessMatch(order, start, end) {
+    const pair = multiBeats.matchPair(order, start, end, currentPlayers, roomState.settings || currentSettings);
+    if (pair) multiBeats.matchingPapers(revealListEl, pair);
+  }
   function playCardReveal(order, idx, lastRoundPoints) {
     const entry = order[idx];
     const li = revealListEl.querySelector(`[data-id="${entry.playerId}"]`);
@@ -26300,6 +26308,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
             showAnswerReveal();
           }
+          showGuessMatch(order, idx, idx + 1);
           rewards.answerRewards(li, entry, li?.classList.contains("winner") && classicPartyRound());
           setTimeout(() => {
             if (stale()) { resolve(); return; }
@@ -26562,8 +26571,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             hlCollectPiece(hlOceanReveal.root, roomState);
             if (!last.passed) hlAnimateBottleSpend(hlOceanReveal.root, last.saved);
             const piece = hlPieceEarned(roomState);
+            const side = multiBeats.narrowSide(last, roomState.currentQuestion?.answer);
+            if (side) multiBeats.bottleRock(hlOceanReveal.root, side);
             if (last.passed && roomState.hlSyncStreak > 1) {
-              beats.inSync(hlOceanReveal.root, roomState.hlSyncStreak, piece === HL_SHIELD_CHAIN ? 2000 : piece ? 1480 : 0);
+              beats.inSync(hlOceanReveal.root, roomState.hlSyncStreak, piece === HL_SHIELD_CHAIN ? 2000 : piece ? 1480 : side ? 1090 : 0);
             } else if (!last.passed && !last.saved && last.previousLives === 2 && roomState.hlLives === 1) {
               beats.lastLife(hlOceanReveal.root, false, 1690);
             }
@@ -26812,6 +26823,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         rewards.answerRewards(li, entry, li?.classList.contains("winner") && classicPartyRound());
       }
+      showGuessMatch(order, lastChoreographedIndex, revealIndex);
       lastChoreographedIndex = revealIndex;
       renderScoreColumn(computeDisplayedScores(order, lastRoundPoints, revealIndex));
       syncMascots(order, revealIndex);
@@ -27597,6 +27609,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!alive()) return;
       scene.classList.add("is-reacting");
       playSound("swipe");
+      if (multiBeats.teamBoost(entries)) multiBeats.rainbow(bar);
       moments.rocketMeter(bar, num, prevAvg, runningAvg, WORLD_STAR_AT, alive, value => {
         const text = formatAccuracy(value) + "%";
         setText(num, text);

@@ -17,11 +17,13 @@ Keep the replay for each batch. Check short phones, reduced motion, re-entry, an
 
 ## 2 · Multiplayer
 
-- [ ] Classic Party — connect identical guesses and stamp the match.
-- [ ] Team vs Team — teammate high-five for matching independent guesses.
-- [ ] Team Worlds — rainbow rocket boost when everyone exceeds 90% accuracy.
-- [ ] High Stakes — chip tower when the shortest stack wins a big pot.
-- [ ] High/Low — bottle wobbles then settles on a narrow escape.
+[Replay the five clips](https://size-em-up--multi-plays-hdr7d6y6.web.app) through January 4, 2027. The chip tower requires a sole winner with the smallest starting stack and a payout of at least twice that stack and five antes. A narrow escape is a successful bracket with one guess within 3% of the answer.
+
+- [x] Classic Party — connect identical guesses and stamp the match.
+- [x] Team vs Team — teammate high-five for matching independent guesses.
+- [x] Team Worlds — rainbow rocket boost when everyone exceeds 90% accuracy.
+- [x] High Stakes — chip tower when the shortest stack wins a big pot.
+- [x] High/Low — bottle wobbles then settles on a narrow escape.
 
 ## 3 · Maker Mayhem dedicated pass
 
