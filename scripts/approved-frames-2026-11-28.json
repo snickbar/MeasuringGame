@@ -11,7 +11,9 @@
         192
       ],
       "graySha256": "d329e37d2eb9cc0eae20c186c054539e900cc45c2496a7594b72ff58103c57d3",
-      "equippedSha256": "60965f125b2ad8c54d9e1d1110884b915fe63ccc684ebd670ae4577efc064670"
+      "equippedSha256": "60965f125b2ad8c54d9e1d1110884b915fe63ccc684ebd670ae4577efc064670",
+      "grayWebpSha256": "8c94b69693505f92c8d5b55ed3152d0c9b1db9ce41c3faa4ea82b9e52b459090",
+      "equippedWebpSha256": "b4484f8c1e632d830a0c3da6c4b174f6bc4012c4a70605c856cc2470822c2bd3"
     },
     {
       "id": 22,
@@ -23,7 +25,9 @@
         192
       ],
       "graySha256": "4eecd5f34c88ed6c0a39f639968a3287d85d2403a8a557d15bf41ab52b1fd253",
-      "equippedSha256": "d1f189eada3d7ec5dee169a6483e18116855bea84bbefa055a299b9b1d777e27"
+      "equippedSha256": "d1f189eada3d7ec5dee169a6483e18116855bea84bbefa055a299b9b1d777e27",
+      "grayWebpSha256": "5a13654cfc6e6903725805d67e0566fe8bb11913f9d580bcf165d17ee21983ac",
+      "equippedWebpSha256": "23aaaf60fcd4d6d884efcb960a0a09fbfa8c33fa16de16f0b2909297a05bf62b"
     },
     {
       "id": 23,
@@ -35,7 +39,9 @@
         192
       ],
       "graySha256": "b87e20783dea312f20250128a570084265f3ded69fd572f1991a94fd8c53b827",
-      "equippedSha256": "5886ad401b701a023ce0a5b91a4cfaa6935e170ad8a57b5262a3f65de5f8ded0"
+      "equippedSha256": "5886ad401b701a023ce0a5b91a4cfaa6935e170ad8a57b5262a3f65de5f8ded0",
+      "grayWebpSha256": "a131339052599ab33f0afef2bfcef2a4df02193a1ad6750f41d1ed5c52c0db6c",
+      "equippedWebpSha256": "707875949dd44f5cc8400940e7abb188a2538e8658d033a9a17be018e645f44d"
     },
     {
       "id": 17,
@@ -47,7 +53,9 @@
         192
       ],
       "graySha256": "1553d2ce4b8914ff30e0ba63b265a8566fbec4cb42b2b3d93c87dc8194a32f8a",
-      "equippedSha256": "0c6150cdfb908c82d5856d6099fc745c7b24955a9ce30715990ad036db6980b6"
+      "equippedSha256": "0c6150cdfb908c82d5856d6099fc745c7b24955a9ce30715990ad036db6980b6",
+      "grayWebpSha256": "d2a9b69a8c9265497a41e5957dfe49812456a76edcb012a1976e9cfe1088029d",
+      "equippedWebpSha256": "3b75cea6a742317ef9df22be30fc6d9327d64de9fe05768f3d37072c84de1432"
     },
     {
       "id": 10,
@@ -59,7 +67,10 @@
         192
       ],
       "graySha256": "82c4183beca17c4e4935ed0976af52bd055915464e0d427546ca865fe322af0b",
-      "equippedSha256": "d77dff79ebd49c1bd1671b674d393b8d8abc81ca0372d8ea7392679494e0b38c"
+      "equippedSha256": "d77dff79ebd49c1bd1671b674d393b8d8abc81ca0372d8ea7392679494e0b38c",
+      "grayWebpSha256": "ca2bc4da3d01cb62a313dfa2cd53b414ce157ff86303abc0f2c0922ebf0ad945",
+      "equippedWebpSha256": "09964df7ffa8cc2fd4bf9b3a1ece5d6476313a5ea3af9b5bd0d85036acfa541f"
     }
-  ]
+  ],
+  "webpNote": "2026-12-20 (3d99da38): frames converted PNG -> WebP. Each WebP was checked against its approved PNG (same size, identical alpha); the *WebpSha256 fields pin the shipped files. The PNG hashes are kept as the original approval record."
 }

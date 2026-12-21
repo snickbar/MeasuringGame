@@ -6,7 +6,7 @@ for(let id=0;id<=20;id++){assert(canUsePlayerFrame(id,true,{}));assert.equal(can
 for(const id of [-1,25,1.5,'21',NaN])assert(!canUsePlayerFrame(id,true,{}));
 for(const id of [21,22,23]){const frame=playerFrameCatalog[id];assert.equal(frameAwards[frame.award],id);assert(!canUsePlayerFrame(id,true,{}));assert(!canUsePlayerFrame(id,false,{[frame.award]:true}));assert(canUsePlayerFrame(id,true,{[frame.award]:true}));}
 const spec=JSON.parse(fs.readFileSync('scripts/approved-frames-2026-11-28.json','utf8'));
-for(const o of spec.frames)for(const [name,hash]of [[o.id+'.png',o.graySha256],['equipped-'+o.id+'.png',o.equippedSha256]]){assert.equal(crypto.createHash('sha256').update(fs.readFileSync('anim/player-frames/'+name)).digest('hex'),hash);assert(playerFrameArt(o.id));}
+for(const o of spec.frames)for(const [name,hash]of [[o.id+'.webp',o.grayWebpSha256],['equipped-'+o.id+'.webp',o.equippedWebpSha256]]){assert.equal(crypto.createHash('sha256').update(fs.readFileSync('anim/player-frames/'+name)).digest('hex'),hash);assert(playerFrameArt(o.id));}
 const objects=Array.from({length:101},(_,i)=>({id:'object-'+i}));let profile={modeStats:{highstakes:{wins:4},teamvteam:{games:9}},seenObjects:Object.fromEntries(objects.slice(0,99).map(o=>[o.id,true]))};
 const awards=createEarnedFrameAchievements(()=>profile,objects);assert.deepEqual(awards.map(a=>a.progress()),[4,99,9]);
 profile.modeStats.highstakes.wins=5;profile.modeStats.teamvteam.games=10;profile.seenObjects['object-99']=true;profile.seenObjects.unknown=true;profile.seenObjects['object-100']=false;assert.deepEqual(awards.map(a=>a.progress()),[5,100,10]);

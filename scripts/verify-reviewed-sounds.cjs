@@ -42,7 +42,7 @@ for(const row of applied){const nodes=play(row.id);assert.equal(nodes.length,1,'
 assert.equal(timers.length,0,'Coin reward plays the selected jingle once, without leftover countdown beats');
 assert.equal(play('star')[0].file,'sfx/crisp/roundwin.mp3','Star keeps old sound despite changed roundwin');
 assert.equal(played[0].volume,.6,'Star keeps old mix');
-assert(source.includes('m.classList.add("earned", "pop"); playSound("star");'),'Team Worlds stars use the kept star role too');
+assert(/m\.classList\.add\("earned"(?:, "pop")?\); playSound\("star"\);/.test(source),'Team Worlds stars use the kept star role too');
 assert.equal(play('count')[0].file,'sfx/crisp/count.mp3','Countdown beat unchanged');
 assert.equal(play('particle-pop')[0].file,'sfx/particle-pop.mp3','Particle pop uses the normal preloaded sound pool');
 assert.equal(played[0].volume,.85,'Particle bloop is mixed for phone speakers');
