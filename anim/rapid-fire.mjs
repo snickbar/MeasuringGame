@@ -26,8 +26,8 @@ export const RF_MAX_MISSES = 2;
 // passed = questions answered right; history = one true/false per question answered, oldest first.
 export const rfNewRun = () => ({ seq: [], round: 1, passed: 0, history: [], used: new Set(), recentTypes: [], q: null, picked: null, ok: null, over: false });
 
-// The results the meter shows: the last RF_WINDOW answers, newest first (so a new answer enters on the left and the rest shift right).
-export const rfRecent = (run) => run.history.slice(-RF_WINDOW).reverse();
+// The oldest visible answer leaves at the left. New answers fill in to the right.
+export const rfRecent = (run) => run.history.slice(-RF_WINDOW);
 export const rfMissesIn = (run) => run.history.slice(-RF_WINDOW).filter((r) => !r).length;
 // How many more misses the run can take right now before it ends (0 = the next miss ends it).
 export const rfMissesLeft = (run) => Math.max(0, RF_MAX_MISSES - rfMissesIn(run));

@@ -33,11 +33,9 @@ body:has(#rf-screen.active){overflow:hidden}
 .rf-left{flex:none;font-weight:900;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--text,#5a4a3a);white-space:nowrap}
 .rf-left b{font-size:15px;font-variant-numeric:tabular-nums}
 .rf-left.rf-last{color:#b94a3d}
-@keyframes rf-slide{from{transform:translateX(-20px)}to{transform:none}}
-@keyframes rf-pop{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:none}}
-.rf-dots.rf-shift .rf-d{animation:rf-slide .3s ease-out}
-.rf-dots.rf-shift .rf-d.rf-new{animation:rf-pop .35s ease-out}
-@media (prefers-reduced-motion:reduce){.rf-dots.rf-shift .rf-d,.rf-dots.rf-shift .rf-d.rf-new{animation:none}}
+@keyframes rf-pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:none}}
+.rf-dots .rf-new{animation:rf-pop .30s ease-out backwards}
+@media (prefers-reduced-motion:reduce){.rf-dots .rf-new{animation:none}}
 
 /* question box: always this size, even for a short question */
 .rf-q{position:relative;background:var(--paper,#fffaf0);border:3px solid var(--line,#d9c8a6);border-radius:18px;padding:12px 14px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22px;line-height:1.2;color:var(--text,#5a4a3a);box-sizing:border-box}
@@ -238,4 +236,6 @@ body:has(#rf-screen.active){overflow:hidden}
 
 /* The intro has a mode banner now, like the other modes: its sticky header starts at the top of this screen (which already begins under the toolbar), and Back sits beside it. */
 #rf-content .mode-menu-header{top:0}
-#rf-screen:has(.mode-menu-header)>.screen-back-btn{position:fixed;top:calc(var(--rf-top,62px) + 2px)!important;right:max(8px,calc((100vw - 520px)/2 + 8px))}
+/* Keep Back outside the content entrance and anchor it before the header is decorated. */
+#rf-screen.active{animation:none}
+#rf-screen:has(.rf-intro)>.screen-back-btn{position:fixed;top:calc(var(--rf-top,62px) + 2px)!important;right:max(8px,calc((100vw - 520px)/2 + 8px))}

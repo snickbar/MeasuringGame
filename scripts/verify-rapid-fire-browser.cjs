@@ -156,7 +156,7 @@ server.listen(0,'127.0.0.1',async()=>{
   const miss=async()=>{await p.dispatchEvent(`.rf-a[data-i="${await wrongOf()}"]`,'pointerdown',{bubbles:true});await p.waitForSelector('.rf-verdict.bad',{timeout:2000}).catch(()=>fail(`${type} ${W}x${H}: no NOT QUITE verdict after a wrong answer`));const f=await p.getAttribute('.rf-rab','data-f');if(f!=='wince')fail(`${type} ${W}x${H}: the rabbit should wince on a miss (it shows ${f})`);};
   await miss();
   const m2=await mt();
-  if(m2.dots!=='bad,ok,empty,empty,empty,empty,empty,empty,empty,empty'||m2.left!=='1 miss left')fail(`${type} ${W}x${H}: after a miss the meter should show red then green with 1 miss left (${JSON.stringify(m2)})`);
+  if(m2.dots!=='ok,bad,empty,empty,empty,empty,empty,empty,empty,empty'||m2.left!=='1 miss left')fail(`${type} ${W}x${H}: after a miss the meter should show green then red with 1 miss left (${JSON.stringify(m2)})`);
   const r2={meter:await box(p,'.rf-meter'),q:await box(p,'.rf-q'),stage:await box(p,'.rf-stage'),ans:await box(p,'.rf-ans')};
   for(const k of Object.keys(r2))if(!same(q1[k],r2[k]))fail(`${type} ${W}x${H}: ${k} moved or changed size in the miss reveal`);
   await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 3'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: one miss ended the run (it should go on)`));
@@ -164,7 +164,7 @@ server.listen(0,'127.0.0.1',async()=>{
    // second miss: 0 misses left (shown in red), still going; third miss in the last 10: the run is over
    await miss();
    const m3=await mt();
-   if(m3.left!=='0 misses left'||!m3.last||m3.dots!=='bad,bad,ok,empty,empty,empty,empty,empty,empty,empty')fail(`${type} ${W}x${H}: after 2 misses the meter should say 0 misses left in red (${JSON.stringify(m3)})`);
+   if(m3.left!=='0 misses left'||!m3.last||m3.dots!=='ok,bad,bad,empty,empty,empty,empty,empty,empty,empty')fail(`${type} ${W}x${H}: after 2 misses the meter should say 0 misses left in red (${JSON.stringify(m3)})`);
    await p.screenshot({path:'output/rapid-fire-'+type+'-meter-last.png'});
    await p.waitForFunction(()=>document.querySelector('.rf-round')?.textContent==='ROUND 4'&&document.querySelector('.rf-a'),null,{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: two misses ended the run (it should go on)`));
    await miss();
@@ -172,7 +172,7 @@ server.listen(0,'127.0.0.1',async()=>{
    const offer=await p.evaluate(()=>{const c=document.getElementById('rf-content'),b=document.querySelector('.rf-offer .pin-bottom')?.getBoundingClientRect();return {finish:!!document.querySelector('.rf-offer [data-act="finish"]'),text:c.textContent,wide:c.scrollWidth>c.clientWidth+1,bar:b?{b:Math.round(b.bottom),h:innerHeight}:null,out:[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>c.getBoundingClientRect().right+1).slice(0,4).map(e=>e.className+':'+Math.round(e.getBoundingClientRect().right)+'/'+Math.round(c.getBoundingClientRect().right))};});
    if(!offer.finish||!/1\s*right out of 4/.test(offer.text)||offer.wide||!offer.bar||offer.bar.b>offer.bar.h)fail(`${type} ${W}x${H}: the offer needs See my score + the ad button, the score so far, and must fit (${JSON.stringify(offer)})`);
    await p.waitForSelector('.rf-offer [data-rf-body="offer"] canvas[data-renderer="drawn"]',{timeout:4000});
-   { const o=await p.evaluate(()=>{const q=(x)=>document.querySelector(x),r=q('.rf-offer-say')?.getBoundingClientRect(),b=q('.rf-offer-hero .rf-body')?.getBoundingClientRect();return {say:!!r,panel:!!q('.rf-offer-panel'),ring:!!q('.rf-offer-dots .rf-d.now'),score:q('.rf-offer-score b')?.textContent,sayLeft:r&&Math.round(r.left),rabRight:b&&Math.round(b.right),wide:document.documentElement.scrollWidth>innerWidth};});
+   { const o=await p.evaluate(()=>{const q=(x)=>document.querySelector(x),r=q('.rf-offer-say')?.getBoundingClientRect(),b=q('.rf-offer-hero .rf-body')?.getBoundingClientRect();return {say:!!r,panel:!!q('.rf-offer-panel'),ring:!!q('.rf-offer-dots .rf-d.now:last-child'),score:q('.rf-offer-score b')?.textContent,sayLeft:r&&Math.round(r.left),rabRight:b&&Math.round(b.right),wide:document.documentElement.scrollWidth>innerWidth};});
      if(!o.say||!o.panel||!o.ring||o.wide||o.rabRight>o.sayLeft+2)fail(`${type} ${W}x${H}: the One more chance screen needs the speech bubble beside the rabbit, the score panel and the glowing dot (${JSON.stringify(o)})`); }
    await p.screenshot({path:'output/rapid-fire-'+type+'-offer.png'});
    await p.click('.rf-offer [data-act="finish"]');
@@ -204,7 +204,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.click('#fake-ad-close');
    await round(4).catch(()=>fail(`${type} ${W}x${H}: after the ad the run should go on at round 4`));
    const after=await mt();
-   if(after.dots!=='saved,bad,bad,empty,empty,empty,empty,empty,empty,empty'||after.left!=='0 misses left')fail(`${type} ${W}x${H}: after the ad the meter should show a gold saved dot and 0 misses left (${JSON.stringify(after)})`);
+   if(after.dots!=='bad,bad,saved,empty,empty,empty,empty,empty,empty,empty'||after.left!=='0 misses left')fail(`${type} ${W}x${H}: after the ad the meter should show a gold saved dot and 0 misses left (${JSON.stringify(after)})`);
    await miss();
    await p.waitForSelector('.rf-over .wb-over-num',{timeout:9000}).catch(()=>fail(`${type} ${W}x${H}: the next miss should end the run with no second offer`));
    if(await p.$('.rf-offer'))fail(`${type} ${W}x${H}: only one ad to continue per run`);

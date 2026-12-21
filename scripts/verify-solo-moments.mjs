@@ -17,7 +17,8 @@ for(let previous=0;previous<=3;previous++){
 assert.equal(worldHonorsHtml(null),'');
 assert.equal(worldHonorsHtml(worldMilestones(3,15,3,true,true)),'');
 const both=worldHonorsHtml(worldMilestones(0,12,3,true,true));
-assert.match(both,/solo-postcard/);
+assert.doesNotMatch(both,/solo-postcard/);
+assert.equal(worldHonorsHtml(worldMilestones(0,12,2,true,true)),'');
 assert.equal(both.match(/flair\/star.webp/g).length,15);
 for(const [day,amount] of [[3,20],[7,50],[30,200]]){
  const html=streakHtml(day,amount);

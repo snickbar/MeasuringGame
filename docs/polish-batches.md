@@ -4,12 +4,12 @@ Keep the replay for each batch. Check short phones, reduced motion, re-entry, an
 
 ## 1 · Solo play
 
-[Replay the 15 clips](https://size-em-up--solo-plays-gwdohnpz.web.app) through January 4, 2027. The last four show the restored Rapid Fire rabbit artwork.
+[Replay the 16 clips](https://size-em-up--solo-plays-gwdohnpz.web.app) through January 4, 2027. Clips 12–15 show the restored Rapid Fire rabbit artwork. Clip 16 shows the portrait home screen after claiming it.
 
 - [x] Solo Worlds — have the balloon catch each star as it crosses the threshold.
 - [x] Solo Worlds — light all 15 stars and crown the world picture on first mastery.
-- [x] Solo Worlds — develop a home scene postcard on first earning the Level 5 reward. Keep claiming and equipping separate.
-- [x] Rapid Fire — old miss tumbles away and the rabbit wipes its brow when a miss comes back.
+- [x] Solo Worlds — show the full portrait home in its own unlock popup after the Level 5 results. Keep claiming and equipping separate.
+- [x] Rapid Fire — oldest miss tumbles from its leftmost slot and the rabbit wipes its brow when a miss comes back.
 - [x] Rapid Fire — last-second correct answer sparks at the clock.
 - [x] Which Is Bigger — compare the closest pair sizes under a magnifier.
 - [x] Daily Challenge — embers at 3 days, blue fire and a gold ring at 7, golden wings and crown at 30.

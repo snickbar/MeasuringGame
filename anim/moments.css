@@ -67,13 +67,12 @@
 }
 .solo-honors > div {flex:1;min-width:0;max-width:260px;height:106px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .solo-honors strong {font-size:clamp(13px,3.8vw,17px);line-height:1.15;text-align:center}
-.solo-postcard img {height:68px;width:84%;object-fit:cover;object-position:50% 55%;border:4px solid white;box-shadow:0 1px 4px #70371799;transform:rotate(-3deg)}
-.solo-postcard strong {position:relative;background:#86351e;color:white;padding:4px 7px;border-radius:6px}
-.solo-mastery span {position:relative;margin:15px auto 1px}
+#worlds-screen.active > #worlds-content:has(.solo-honors) {animation:none}
+.solo-medallion {position:relative;margin:15px auto 1px}
 .solo-emblem {display:block;width:48px;height:46px;object-fit:contain}
 .solo-crown {position:absolute;width:31px;top:-16px;left:9px}
-.solo-stars {display:flex;justify-content:center;margin:4px 0;width:96%}
-.solo-stars img {width:6%;max-width:14px;object-fit:contain}
+.solo-stars {display:flex;height:14px;justify-content:center;margin:4px 0;width:96%}
+.solo-stars img {height:100%;width:6%;max-width:14px;object-fit:contain}
 .solo-stars img:nth-child(3n+4) {margin-left:2%}
 .solo-streak {align-self:center;padding:6px 14px 6px 5px;font-weight:700;line-height:1.25}
 .solo-flame {width:38px;height:38px;object-fit:contain;margin:0 12px}

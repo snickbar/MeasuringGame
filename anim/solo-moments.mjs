@@ -76,14 +76,13 @@ export function worldMilestones(previous,total,stars,lastLevel,hasReward){
 }
 
 export function worldHonorsHtml(honors){
- if(!honors?.home && !honors?.perfect)return '';
+ if(!honors?.perfect)return '';
  return `<div class="solo-honors">
-  ${honors.home?'<div class="solo-postcard"><img alt=""><strong>Home screen earned!</strong></div>':''}
-  ${honors.perfect?`<div class="solo-mastery">
-   <span><img class="solo-emblem" alt=""><img class="solo-crown" src="icons/reactions/crown.webp" alt=""></span>
+  <div class="solo-mastery">
+   <span class="solo-medallion"><img class="solo-emblem" alt=""><img class="solo-crown" src="icons/reactions/crown.webp" alt=""></span>
    <strong>Perfect world!</strong>
    <div class="solo-stars" aria-label="15 of 15 stars">${'<img src="icons/flair/star.webp" alt="">'.repeat(15)}</div>
-  </div>`:''}
+  </div>
  </div>`;
 }
 
@@ -102,26 +101,12 @@ function delayedEntrance(fx){
  };
 }
 
-export function worldHonors(host,worldArt,postcard,perfect,animate){
+export function worldHonors(host,worldArt,animate){
  if(!host)return;
- if(postcard){
-  const card=host.querySelector('.solo-postcard');
-  card.querySelector('img').src=postcard;
-  if(animate){
-   const fx=scene(card,3400);
-   if(fx){
-    const {after}=fx,act=delayedEntrance(fx);
-    act(card.querySelector('img'),[{filter:'brightness(2.6) grayscale(1)'},{filter:'sepia(.85) brightness(1.4)',offset:.34},{filter:'none'}],960,420);
-    act(card.querySelector('strong'),[{opacity:0,scale:'.4 1'},{opacity:1,scale:'1.06 1',offset:.8},{scale:'1 1'}],400,1050);
-    after(()=>gleam(card,0,590),1260);
-   }
-  }
- }
- if(!perfect)return;
  const card=host.querySelector('.solo-mastery');
  card.querySelector('.solo-emblem').src=worldArt;
  if(!animate)return;
- const offset=postcard?1460:550;
+ const offset=550;
  const fx=scene(card,offset+2560);
  if(!fx)return;
  const {L,after}=fx,act=delayedEntrance(fx);
@@ -141,7 +126,7 @@ export function worldHonors(host,worldArt,postcard,perfect,animate){
  },offset+1160);
 }
 
-export function rapidMoment(root,recovered,lastSecond){
+export function rapidMoment(root,expired,lastSecond){
  const timer=root.querySelector('.rf-sec'),bar=root.querySelector('.rf-bar');
  const fx=scene(timer,1960);
  if(!fx)return;
@@ -153,12 +138,13 @@ export function rapidMoment(root,recovered,lastSecond){
   burst(L,px(p.x),px(p.y),225,48,12);
   ribbon(L,'Just in time!',dest.x,dest.y,220,862,'gold',Math.min(18,box(bar).width/7.5));
  }
- if(recovered){
-  const label=root.querySelector('.rf-left'),origin=mid(box(root.querySelector('.rf-dots .rf-d:last-child')));
-  const dot=at(L,origin.x,origin.y,17);
-  dot.style.cssText+=';border-radius:50%;border:2px solid #95261d;background:radial-gradient(circle at 30% 20%,#ffb886,#f32e23 50%,#b82920)';
-  transient(dot,[{transform:pose(0,0)},{transform:pose(18,-17,1.12,165),offset:.5},{transform:pose(23,0,.72,345)}],410,0,'linear');
-  burst(L,px(origin.x+23),px(origin.y),395,26,8,'#f44829');
+ if(expired){
+  const label=root.querySelector('.rf-left'),origin=mid(expired);
+  const dot=at(L,origin.x,origin.y,expired.width);
+  dot.classList.add('rf-d','bad');
+  transient(dot,[{transform:pose(0,0)},{transform:pose(-7,-16,1.13,135),offset:.42},
+    {transform:pose(-10,-21,.7,275),offset:.72},{transform:pose(-14,-18,.2,345),opacity:0}],410,0,'linear');
+  burst(L,px(origin.x-11),px(origin.y-20),305,21,8,'#f44829');
   act(label,[{color:'#197637',scale:1},{color:'#197637',scale:1.12,offset:.38},{color:'#197637',scale:1}],860,415);
   after(()=>gleam(label,0,540),490);
   const p=mid(box(root.querySelector('.rf-rab')));

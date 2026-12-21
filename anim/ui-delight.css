@@ -35,6 +35,14 @@
 .unlock-actions{display:flex;flex-direction:column;gap:9px}.unlock-actions button{font:600 18px Fredoka,sans-serif;white-space:nowrap;color:white;text-shadow:1px 1px #563624;background:transparent url('../icons/btn-submit.webp') center/100% 100% no-repeat;border:0;border-image:none;box-shadow:none;height:52px;padding:10px}
 .unlock-actions button+button{height:46px;color:#493224;text-shadow:none;background-image:url('../icons/btn-cream-pill.webp')}
 #unlock-spotlight p:empty{display:none}
+#unlock-spotlight:has(.unlock-portrait){padding:14px}
+#unlock-spotlight:has(.unlock-portrait) h2{margin-bottom:8px}
+#unlock-spotlight:has(.unlock-portrait) h3{font-size:19px;margin:8px 0}
+#unlock-spotlight:has(.unlock-portrait) p{margin:6px 0 12px}
+#unlock-spotlight:has(.unlock-portrait) button:focus-visible{border-radius:30px;outline:2px solid #704619;outline-offset:2px}
+.unlock-portrait{min-height:0}
+#unlock-spotlight:has(.unlock-actions button:first-child:not([hidden])){--unlock-reserve:285px}
+.unlock-portrait img{width:auto;max-width:100%;height:clamp(120px,min(56dvh,90dvh - var(--unlock-reserve,245px)),480px);object-fit:contain;border:2px solid #bd9a67;border-radius:14px}
 @media(prefers-reduced-motion:reduce){.result-arrival>*{animation:none!important}}
 html[data-motion=reduce] .result-arrival>*{animation:none!important}
 /* Tilting art: the picture on each Solo and Worlds button rocks gently back and forth. The button itself never moves. */

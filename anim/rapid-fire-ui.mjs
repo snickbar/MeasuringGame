@@ -78,18 +78,30 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     nextQuestion();
   }
 
-  // The meter: the last 10 answers (newest first) and how many misses the run can still take. Redrawn when an answer comes in,
+  // The meter: the last 10 answers (oldest first) and how many misses the run can still take. Redrawn when an answer comes in,
   // so the question screen and the answer screen both show the same thing.
   function drawMeter(shift) {
     const m = root.querySelector('.rf-meter'); if (!m) return;
     const recent = rfRecent(run), left = rfMissesLeft(run);
     const dots = m.querySelector('.rf-dots');
-    dots.classList.toggle('rf-shift', !!shift && !reduced());
-    dots.innerHTML = Array.from({ length: RF_WINDOW }, (_, i) => `<i class="rf-d${i < recent.length ? (recent[i] === 'saved' ? ' saved' : recent[i] ? ' ok' : ' bad') : ''}${shift && i === 0 ? ' rf-new' : ''}"></i>`).join('');
+    const animate = shift && !reduced();
+    const sliding = animate && rfAsked(run) > RF_WINDOW;
+    // Capture the old slots before the new miss count changes the available width.
+    const before = sliding ? [...dots.children].map(dot => dot.getBoundingClientRect()) : [];
+    const expired = sliding && dots.firstElementChild.classList.contains('bad') ? before[0] : null;
+    dots.innerHTML = Array.from({ length: RF_WINDOW }, (_, i) => `<i class="rf-d${i < recent.length ? (recent[i] === 'saved' ? ' saved' : recent[i] ? ' ok' : ' bad') : ''}${animate && i === recent.length - 1 ? ' rf-new' : ''}"></i>`).join('');
     const lab = m.querySelector('.rf-left');
     lab.classList.toggle('rf-last', left === 0);
     lab.innerHTML = `<b>${left}</b> ${left === 1 ? 'miss' : 'misses'} left`;
     m.setAttribute('aria-label', `Last ${RF_WINDOW} answers: ${rfRightIn(run)} right, ${rfMissesIn(run)} missed. ${left} ${left === 1 ? 'miss' : 'misses'} left.`);
+    if (sliding) {
+      // Leave room for the previous rightmost dot to move out of the way.
+      dots.lastElementChild.style.animationDelay = '160ms';
+      const retained = [...dots.children].slice(0,-1);
+      const dx = retained.map((dot,i) => before[i+1].left - dot.getBoundingClientRect().left);
+      retained.forEach((dot,i) => dot.animate([{translate:dx[i]+'px 0'},{translate:'0 0'}],{duration:300,easing:'ease-out'}));
+    }
+    return expired;
   }
 
   function nextQuestion() {
@@ -154,11 +166,11 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
     phase = 'judged'; clearInterval(loop); loop = 0;
     const left=deadline-now(), allowance=rfMissesLeft(run);
     const { ok, timedOut } = rfJudge(run, choice);
-    drawMeter(true);
+    const expired = drawMeter(true);
     const recovered=rfMissesLeft(run)>allowance;
     const lastSecond=ok && left>0 && left<1000;
     if(!reduced() && (recovered || lastSecond)){
-      stopMoment=rapidMoment(root,recovered,lastSecond);
+      stopMoment=rapidMoment(root,recovered && expired,lastSecond);
       if(recovered)later(()=>rabbit?.relief(),RF_LIGHT_MS+50);
     }
     try { onSeen(run.q.used || [], run.id); } catch (e) { /* discoveries are never worth breaking a question */ }

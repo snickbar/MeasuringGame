@@ -47,7 +47,7 @@ run = play(rfNewRun(), [false, true, false, true, true, true, true, true, true, 
 run = play(rfNewRun(), [true, false, true, false, false]); assert.equal(run.over, true); assert.equal(rfCanForgive(run), true);
 const passedBefore = run.passed; assert.equal(rfForgive(run), true);
 assert.equal(run.over, false); assert.equal(run.passed, passedBefore, 'forgiving does not add a right answer'); assert.equal(rfAsked(run), 5);
-assert.deepEqual(rfRecent(run), ['saved', false, true, false, true]); assert.equal(rfMissesIn(run), 2); assert.equal(rfMissesLeft(run), 0);
+assert.deepEqual(rfRecent(run), [true, false, true, false, 'saved']); assert.equal(rfMissesIn(run), 2); assert.equal(rfMissesLeft(run), 0);
 assert.equal(rfCanForgive(run), false, 'once per run'); assert.equal(rfForgive(run), false);
 play(run, [false]); assert.equal(run.over, true, 'the next miss in the window ends it for good'); assert.equal(rfCanForgive(run), false);
 run = play(rfNewRun(), [true, true]); assert.equal(rfCanForgive(run), false, 'nothing to forgive while the run is still going');
@@ -86,9 +86,9 @@ assert.equal(rfEndMood(10, 20), 'sad', 'well under your usual run'); assert.equa
   // no screen rests on the worried 'idle' picture (he is checking his watch): the intro and cheer settle on smiles
   for (const [name, play] of Object.entries(RF_BODY_PLAYS)) for (const f of [play.hold, play.still, play.steps[0][0]]) assert.notEqual(f, 'idle', name + ' must not rest on the worried frame');
 }
-// the meter list: newest first, at most 10
+// the meter list: oldest first, at most 10
 run = play(rfNewRun(), [true, true, false, true]);
-assert.deepEqual(rfRecent(run), [true, false, true, true]);
+assert.deepEqual(rfRecent(run), [true, true, false, true]);
 run = play(rfNewRun(), Array(12).fill(true)); assert.equal(rfRecent(run).length, 10); assert.equal(rfAsked(run), 12);
 run = play(rfNewRun(), [false, true, false, ...Array(9).fill(true)]);   // 12 answers: the first miss is out of the last 10
 assert.equal(run.over, false); assert.equal(rfMissesIn(run), 1); assert.equal(rfMissesLeft(run), 1, 'the oldest miss left the window, one miss to spare');

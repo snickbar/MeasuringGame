@@ -56,12 +56,12 @@ export function createUIDelight({screens, reduced, sound=()=>{}, avatar=()=>'', 
   });
   observer.observe(doc.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   refresh();
-  async function unlock({name,image,equip,wide=false,tier,note,flairId}){
-    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,tier,note,flairId});return;}
+  async function unlock({name,image,equip,wide=false,portrait=false,tier,note,flairId}){
+    if(doc.getElementById('unlock-spotlight')){unlockQueue.push({name,image,equip,wide,portrait,tier,note,flairId});return;}
     const previous=doc.activeElement,dialog=doc.createElement('dialog');dialog.id='unlock-spotlight';
     dialog.setAttribute('aria-labelledby','unlock-spotlight-title');
     const title=doc.createElement('h2');title.id='unlock-spotlight-title';title.textContent='Unlocked!';
-    const mat=doc.createElement('div');mat.className='unlock-mat'+(wide?' unlock-wide':'');
+    const mat=doc.createElement('div');mat.className='unlock-mat'+(portrait?' unlock-portrait':wide?' unlock-wide':'');
     const art=doc.createElement('img');art.src=image;art.alt=name;mat.append(art);
     const label=doc.createElement('h3');label.textContent=name;
     const status=doc.createElement('p');status.setAttribute('role','status');
@@ -82,10 +82,11 @@ export function createUIDelight({screens, reduced, sound=()=>{}, avatar=()=>'', 
       if(origin && !unlockQueue.length)flairEquipped(doc,flairId,image,origin);
     };
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-    dialog.showModal();use.focus({preventScroll:true});sound('unlock',tier);
+    dialog.showModal();(use.hidden?keep:use).focus({preventScroll:true});sound('unlock',tier);
     if(image?.includes('player-frames/equipped-'))borderUnlock(mat,art,avatar());
     else if(!reduced()){
       mat.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+      if(portrait)art.animate([{filter:'brightness(2) grayscale(1)'},{filter:'sepia(.6) brightness(1.15)',offset:.38},{}],{duration:850,easing:'ease-out'});
       if(flairId)flairUnlocked(mat);
     }
   }

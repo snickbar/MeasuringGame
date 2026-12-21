@@ -5653,7 +5653,7 @@ if (location.protocol === "file:") {
   <details class="howto-section" data-hue="b"><summary><img class="hs-ico" src="anim/mode-mascots/worlds-fox-tutorial.webp" alt=""><span>Worlds</span></summary><div class="howto-body">
     <p>Each World has <b>five levels</b> of five questions. There's no timer and no Second Chance, so take your time.</p>
     <p>Your average accuracy sets your stars: above <b>60%</b>, <b>75%</b> and <b>90%</b> for one, two and three. Earn a star to open the next level. Every completed attempt pays <b>5 coins per star</b>, so replaying to improve pays too.</p>
-    <p>Earn <b>13 stars</b> in a World to claim its home screen, and all 15 for mastery. Unfinished attempts offer <b>Resume</b>. Power-ups are available here.</p>
+    <p>Earn <b>a star on Level 5</b> of a World to claim its home screen, and all 15 for mastery. Unfinished attempts offer <b>Resume</b>. Power-ups are available here.</p>
     <div class="howto-tip">Unlock 20 Fantasy awards and the <b>Make Believe</b> world opens, packed with all of them.</div>
   </div></details>
 
@@ -7685,7 +7685,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     scheduleAchievementToasts();
     syncHomeScreenPrefs();
     if(careerScreenEl?.classList.contains('active'))renderCareerStats();
-    if(worldsScreenEl?.classList.contains('active')&&['list','world','done'].includes(wl.phase))renderWorlds();
+    // Results belong to this run. Profile sync must not restart the celebration or replace an active ad button.
+    if(worldsScreenEl?.classList.contains('active')&&['list','world'].includes(wl.phase))renderWorlds();
     if(survivalScreenEl?.classList.contains('active')&&sv&&['intro','over'].includes(sv.phase))renderSurvival();
     powerups?.render();
   }
@@ -15284,7 +15285,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // The offer after the third miss: watch an ad and that miss is forgiven (once per run). Supporters skip the ad.
   function rfContinueHtml(p) {
-    const dots = p.recent.map((r, i) => `<i class="rf-d ${r === "saved" ? "saved" : r ? "ok" : "bad"}${i === 0 ? " now" : ""}"></i>`).join("");
+    const dots = p.recent.map((r, i) => `<i class="rf-d ${r === "saved" ? "saved" : r ? "ok" : "bad"}${i === p.recent.length - 1 ? " now" : ""}"></i>`).join("");
     return `<h2 class="dc-title">One more chance?</h2>
       <div class="wb-over-hero rf-offer-hero">
         <div class="rf-offer-row"><div class="rf-body" data-rf-body="offer" aria-hidden="true"></div>
@@ -17050,17 +17051,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="dc-card">${rows}</div>
       <button type="button" class="dc-btn dc-alt" id="wl-again">Try again (new questions)</button>
       <div class="pin-bottom" id="wl-done-bar">${wlDoneBarHtml()}</div>`;
+    // Size the banner before the first paint and before measuring the star positions.
+    gamePolish?.refresh(el);
     // Arrival order: stars (game-polish) -> % counts up -> rows slide in one by one -> coins count up.
     el.querySelectorAll(".dc-row").forEach((r, i) => { r.classList.add("wl-row-arr"); r.style.setProperty("--a", (0.9 + i * 0.18).toFixed(2) + "s"); });
     countText(el.querySelector(".dc-big"), 800, 200);
     const gainNote = [...el.querySelectorAll(".dc-hot .dc-note")].find((n) => /coins$/.test(n.textContent.trim()));
     countText(gainNote, 600, 1800);
     if (wl.stars > 0 && !wl.flairShown) { wl.flairShown = true; soloFlair(el.querySelector(".wl-big"), wl.honors?.perfect ? 3050 : 1100); }
-    if (wl.honors?.home || wl.honors?.perfect) {
-      const home = wl.honors.home && HOME_SCREENS.find(h => h.world === w.id);
-      soloBeats.worldHonors(el.querySelector(".solo-honors"), worldIconSrc(w), home ? homePreviewFile(home) : null, wl.honors.perfect, !wl.honorsShown);
-      wl.honorsShown = true;
+    if (wl.honors?.perfect) {
+      soloBeats.worldHonors(el.querySelector(".solo-honors"), worldIconSrc(w), !wl.honorsShown);
     }
+    if (wl.honors?.home && !wl.honorsShown) {
+      const run = wl.runId;
+      setTimeout(() => {
+        if (run === wl.runId && !el.querySelector("#wl-finish-ad:disabled")) showWorldHomeReward();
+      }, prefersReducedMotion() ? 450 : wl.honors.perfect ? 3850 : 2500);
+    }
+    wl.honorsShown = true;
+  }
+  // Also called on early exits from the results, before changing the level or run.
+  function showWorldHomeReward() {
+    if (wl.phase !== "done" || !wl.honors?.home || wl.homeShown || !worldsScreenEl.classList.contains("active")) return;
+    const home = HOME_SCREENS.find(h => h.world === WORLDS[wl.wi].id);
+    if (!home || ownsHomeScreen(home.id)) return;
+    wl.homeShown = true;
+    uiDelight?.unlock({name:home.name+" home screen", image:homePreviewFile(home), portrait:true, note:"Ready to claim in Awards."});
   }
   let wlResultSig = null;
   async function worldRunReveal() {
@@ -17097,6 +17113,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const home = HOME_SCREENS.find(h => h.world === w.id);
     wl.honors = soloBeats.worldMilestones(previousStars, worldStarsOf(w.id), wl.stars, wl.level === WORLD_LEVELS, !!home && !ownsHomeScreen(home.id));
     wl.honorsShown = false;
+    wl.homeShown = false;
     worldProgressPolish.record({world:w.id, level:wl.level, from:previousStars, to:Math.max(previousStars,wl.stars), best:wl.newBest, run:wl.runId,
       nextWorldIndex:wl.level===5 && previousStars<2 && wl.stars>=2 && wl.wi+1<WORLDS.length && !worldUnlocked(wl.wi+1) ? wl.wi+1 : null});
     completedAttempt({key:wl.runId,mode:'worlds',world:w.id,level:wl.level,stars:wl.stars,accuracy:avg});
@@ -17140,6 +17157,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     }
     if (b.id === "wl-next") { wlResultSig = null; wl.phase = wl.guesses.length >= WORLD_Q ? "done" : "question"; renderWorlds(); return; }
+    if (b.id === "wl-again" || b.id === "wl-finish") showWorldHomeReward();
     if (b.id === "wl-again") { worldStartLevel(wl.level); return; }
     if (b.id === "wl-finish") { wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
     if (b.id === "wl-finish-ad") {
@@ -17147,14 +17165,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       b.disabled = true;
       try {
         const res = await claimAdDouble(o.k, o.coins, b);
-        if (res === "cancel") { b.disabled = false; return; }
+        if (res === "cancel") { b.disabled = false; showWorldHomeReward(); return; }
         b.querySelector("span").textContent = res === "paid" ? "Doubled!" : "Already doubled";
         await new Promise((r) => setTimeout(r, 900));
-      } catch (err) { b.disabled = false; return; }
+      } catch (err) { b.disabled = false; showWorldHomeReward(); return; }
+      showWorldHomeReward();
       wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return;
     }
   });
   document.getElementById("worlds-close-btn").addEventListener("click", guardGameBack(() => {
+    showWorldHomeReward();
     worldStop();
     if (wl.phase === "world") { wl.phase = "list"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
     if (wl.phase !== "list") { wl.phase = "world"; renderWorlds(); scrollScreenToTop(worldsScreenEl); return; }
@@ -20478,7 +20498,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // If the saved copy comes back without the claim a few seconds later, say so with the connection state instead of silently undoing it.
     setTimeout(() => { if (deviceId === claimOwner && !(myProfile.achClaimed || {})[id]) showAchToast("The claim was undone by the server copy. [" + syncDiag() + "]"); }, 6000);
     if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.frame){uiDelight.unlock({name:a.frameLabel+" border",image:"anim/player-frames/equipped-"+a.frame+".webp",equip:avatarLevel(currentAvatar)>=FRAME_LEVEL?()=>{if(deviceId===claimOwner){setDefaultFrame(currentAvatar,a.frame);setGameFrame(a.frame);}}:undefined,note:`Your avatar can wear borders from level ${FRAME_LEVEL}. This border is saved for you.`});}
-    else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
+    else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.home){const home=homeScreenOf(a.home);if(home)uiDelight?.unlock({name:home.name+" home screen",image:homePreviewFile(home),portrait:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/homeScreen":home.id,"randomEquip/homeScreens":false})});}
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.mrw)uiDelight?.unlock({name:a.mrw.label,image:a.mrw.img,wide:a.mrw.kindLabel==="Board",equip:()=>mrwEquip(claimOwner,a.mrw.id)});
     else if(typeof uiDelight!=="undefined"&&uiDelight&&res?.committed&&newlyClaimed&&claimOwner===deviceId&&a.bg)uiDelight?.unlock({name:a.bgLabel||"New scene",image:backgroundUrl(a.bg),wide:true,equip:()=>equipUnlockedCosmetic(claimOwner,{"cosmetics/equipped/background":a.bg,"randomEquip/backgrounds":false})});
   }
