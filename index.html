@@ -13275,6 +13275,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const players = snap.val();
     if (!players || Object.keys(players).length === 0) {
       await remove(ref(db, `rooms/${roomCode}`));
+      remove(roomReactionsRef(roomCode)).catch(() => {}); // its reactions go with it
     }
   }
   // A room the host paused and never resumed closes itself after a week. Nothing runs on a server, so whoever
@@ -22789,6 +22790,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         await remove(ownRef);
         await set(ref(db, `rooms/${code}/phase`), "ended"); // anyone still inside gets the "closed" screen
         await remove(ref(db, `rooms/${code}`)); // only you (and maybe bots) were in it
+        remove(roomReactionsRef(code)).catch(() => {}); // its reactions go with it
       } catch (e) { console.warn("Couldn't close the empty room", e); }
     })();
   });
@@ -25672,10 +25674,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ==================== Emoji reactions ====================
 
+  // Reactions live at roomReactions/<CODE>, beside the room rather than inside it, so a reaction (and its removal) never makes every
+  // player download the whole room again. database.rules.json only accepts reactions from a seat in that room. Public online games
+  // are run by the server (functions/party-engine.mjs), which keeps their reactions inside the room view, so those keep that path.
+  const roomReactionsRef = (code, key) => {
+    const base = onlineParty?.owns(`rooms/${code}`) ? `rooms/${code}/reactions` : `roomReactions/${code}`;
+    return ref(db, key ? `${base}/${key}` : base);
+  };
   function sendReaction(emoji) {
     if (!reactionState().allowed) return;
-    const reactionsRef = ref(db, `rooms/${currentRoomCode}/reactions`);
-    const newRef = push(reactionsRef);
+    const newRef = push(roomReactionsRef(currentRoomCode));
     set(newRef, { playerId: currentPlayerId, name: currentName, avatar: currentAvatar, emoji, rid: (REACTIONS[emoji] && REACTIONS[emoji].id) || null, sentAt: nowMs() });
     setTimeout(() => remove(newRef), 1500);
   }
@@ -25686,11 +25694,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const REACTION_STALE_MS = 4000;
   function watchReactions(roomCode) {
     if (reactionsUnsub) reactionsUnsub();
-    reactionsUnsub = onChildAdded(ref(db, `rooms/${roomCode}/reactions`), (snap) => {
+    reactionsUnsub = onChildAdded(roomReactionsRef(roomCode), (snap) => {
       const r = snap.val();
       const sentAt = Number(r?.sentAt);
       if (!Number.isFinite(sentAt) || nowMs() - sentAt > REACTION_STALE_MS) {
-        if (isHost && roomCode === currentRoomCode && snap.key) remove(ref(db, `rooms/${roomCode}/reactions/${snap.key}`)).catch(() => {});
+        if (isHost && roomCode === currentRoomCode && snap.key) remove(roomReactionsRef(roomCode, snap.key)).catch(() => {});
         return;
       }
       renderReactionBubble(r);
@@ -29514,9 +29522,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           data[k] = Object.fromEntries(Object.entries(map).filter(([id]) => SAFE_PLAYER_ID.test(id)));
         }
       }
-      // Reactions live inside the room, so every reaction (and its fade-away removal) re-fires this listener with
-      // nothing else changed. Re-rendering the whole screen for that made summaries, second-chance circles and
-      // answers flash and reload, so when ONLY reactions changed we skip the redraw (the host timers still run).
+      // Party rooms and Quick Game keep reactions at roomReactions/<CODE>, so a reaction no longer re-fires this listener.
+      // Public online games still get theirs inside the room view (the server writes them there), and so do rooms
+      // with a player on an older app version, so when ONLY reactions (or the service's revision) changed we still
+      // skip the redraw (the host timers still run).
       const { reactions: _reactionsOnly, _serviceVersion: _onlineRevision, ...roomWithoutReactions } = data;
       const roomSig = JSON.stringify(roomWithoutReactions);
       const onlyReactionsChanged = roomSig === lastRoomSig && data.phase !== "final";
@@ -29704,7 +29713,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     reactions:Object.keys(REACTIONS), resolve: id => REACTION_BY_ID[id]?.emoji || null, now:nowMs,
     personalityOf: player => personalityIdFor(player?.avatar),
     send: ({id,player,emoji}) => {
-      const entry = push(ref(db, 'rooms/' + currentRoomCode + '/reactions'));
+      const entry = push(roomReactionsRef(currentRoomCode));
       set(entry, {playerId:id, name:player.name, avatar:player.avatar, emoji, rid:REACTIONS[emoji]?.id || null, sentAt:nowMs()})
         .then(() => setTimeout(() => remove(entry).catch(() => {}), 1500))
         .catch(() => {});

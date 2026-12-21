@@ -1,11 +1,13 @@
 // Solo games live entirely on the phone: this is a tiny in-memory stand-in for the Firebase paths under
-// rooms/<CODE>, so Quick Game works with no connection (and online solo games stop costing network round trips).
+// rooms/<CODE> (and roomReactions/<CODE>, the room's reactions, kept apart so a reaction never re-fires the room
+// listener), so Quick Game works with no connection (and online solo games stop costing network round trips).
 // It copies the Firebase behaviours the game relies on: null/empty values are dropped, arrays come back as
 // arrays, serverTimestamp placeholders are resolved, onValue fires only when the value really changed,
 // and transactions run against the current value. The rooms are saved to localStorage so closing the app
 // mid-game and coming back (Rejoin) still works.
 
 const SAVE_KEY = 'mg_localRooms';
+const RX = '~rx~'; // the in-memory key for a room's reactions (roomReactions/<CODE>); reactions are never saved
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000; // a Quick Game you left to finish later stays saved for a week (same as a paused room)
 
 const clone = (v) => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
@@ -76,26 +78,27 @@ export function createLocalRooms({ storage = (typeof localStorage !== 'undefined
     saveTimer = null;
     try {
       const out = {};
-      for (const [code, v] of rooms) out[code] = { t: touched.get(code) || now(), v };
+      for (const [code, v] of rooms) if (!code.startsWith(RX)) out[code] = { t: touched.get(code) || now(), v };
       storage?.setItem(SAVE_KEY, JSON.stringify(out));
     } catch { /* storage full or blocked: the game still works in memory */ }
   }
   function scheduleSave() { if (!saveTimer && typeof setTimeout === 'function') saveTimer = setTimeout(saveNow, 300); }
 
   // ---- tree helpers ----
-  const codeOf = (path) => parts(path)[0] === 'rooms' ? parts(path)[1] : undefined;
-  const owns = (path) => { const c = codeOf(path); return !!c && rooms.has(c); };
+  // rooms/<CODE> is stored under CODE, roomReactions/<CODE> under RX + CODE. Both belong to this phone when the room does.
+  const keyOf = (path) => { const ps = parts(path); return !ps[1] ? undefined : ps[0] === 'rooms' ? ps[1] : ps[0] === 'roomReactions' ? RX + ps[1] : undefined; };
+  const owns = (path) => { const ps = parts(path); return !!keyOf(path) && rooms.has(ps[1]); };
   function readNode(path) {
     const ps = parts(path);
-    const code = ps[1];
+    const code = keyOf(path);
     let v = rooms.get(code) ?? null;
     for (const k of ps.slice(2)) { if (v === null || typeof v !== 'object') return null; v = v[k] === undefined ? null : v[k]; }
     return v;
   }
   function writeNode(path, value) {
-    const ps = parts(path), code = ps[1];
+    const ps = parts(path), code = keyOf(path);
     const next = normalize(value, now);
-    if (ps.length === 2) { if (next === null) rooms.delete(code); else rooms.set(code, next); }
+    if (ps.length === 2) { if (next === null) { rooms.delete(code); if (ps[0] === 'rooms') rooms.delete(RX + code); } else rooms.set(code, next); }
     else {
       let root = rooms.get(code);
       if (!root) root = {};
@@ -133,8 +136,8 @@ export function createLocalRooms({ storage = (typeof localStorage !== 'undefined
     isLocalRef: (r) => !!(r && r.__local),
     // Creates a brand new local room (a solo game) and starts owning its code.
     create(code, value) { rooms.set(code, {}); writeNode('rooms/' + code, value); notify('rooms/' + code); },
-    drop(code) { rooms.delete(code); touched.delete(code); scheduleSave(); },
-    codes: () => [...rooms.keys()],
+    drop(code) { rooms.delete(code); rooms.delete(RX + code); touched.delete(code); touched.delete(RX + code); scheduleSave(); },
+    codes: () => [...rooms.keys()].filter((c) => !c.startsWith(RX)),
     flush: saveNow,
 
     async get(r) { return new LocalSnapshot(r.path, clone(readNode(r.path))); },

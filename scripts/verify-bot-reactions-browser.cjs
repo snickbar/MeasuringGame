@@ -5,7 +5,7 @@ runner=runner.replace('window.__polish={',`window.__polish={
   await window.__polish.quickLobby();roomState.phase='question';roomState.round=1;
   ALL_SCREEN_ELS.forEach(s=>s.classList.remove('active'));hudEl.classList.add('active');botReactions.reset();
   try {for(let i=0;i<100;i++){serverTimeOffsetMs+=1000;botReactions.tick();await Promise.resolve();}
-   return (await get(ref(db,'rooms/TEST/reactions'))).val();
+   return (await get(ref(db,'roomReactions/TEST'))).val();
   } finally {serverTimeOffsetMs=0;roomState.phase='waiting';botReactions.reset();}
  },`);
 const start=runner.indexOf('let checks=String.raw`'),end=runner.indexOf('let fixture=',start);
