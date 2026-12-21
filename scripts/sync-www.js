@@ -2,7 +2,7 @@
 // root) into www/, which is purely a
 // generated Capacitor build input - never hand-edit anything under www/,
 // run this instead and it'll be rebuilt fresh every time. Firebase Hosting is
-// staged separately from these same production files by build-live-bundle.js.
+// staged separately from these same production files by stage-hosting.mjs.
 const fs = require("fs");
 const path = require("path");
 

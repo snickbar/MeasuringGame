@@ -26,3 +26,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/publish-live-update.cjs
+  hosting:
+    needs: publish
+    permissions:
+      contents: read
+    uses: ./.github/workflows/firebase-hosting-merge.yml
+    secrets:
+      FIREBASE_SERVICE_ACCOUNT_MEASURING_GAME: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MEASURING_GAME }}

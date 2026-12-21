@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createLiveUpdater,validateUpdate,validateManifest,UPDATE_SOURCES} from '../anim/live-updates.mjs';
+import {backupFiles} from './stage-hosting.mjs';
 const old='1.0.20261025000000-aaaaaaa',version='1.0.20261025000001-bbbbbbb';
 const manifest={version,url:'https://github.com/snickbar/MeasuringGame/releases/download/test/bundle.zip',checksum:'a'.repeat(64)};
 const response=v=>({ok:true,json:async()=>v});
@@ -8,6 +9,24 @@ function setup(fetchManifest,overrides={}){
  return {calls,client:createLiveUpdater({updater,fetchManifest,timeoutMs:10})};
 }
 assert(UPDATE_SOURCES[0].includes('raw.githubusercontent.com'));
+{
+ const file={file_name:'index.html',file_hash:'b'.repeat(64),download_url:manifest.url.replace('bundle.zip','index')};
+ const list={version,files:[file]};
+ const pointer={...manifest,manifestUrl:new URL('manifest.json',UPDATE_SOURCES[0]).href};
+ const files=backupFiles(version,pointer,list);
+ assert.deepEqual(Object.keys(files).sort(),['manifest.json','version.json']);
+ assert.deepEqual(backupFiles(version,manifest),{'version.json':manifest});
+ assert.throws(()=>backupFiles(old,pointer,list));
+ assert.throws(()=>backupFiles(version,pointer,{...list,version:old}));
+ const {client,calls}=setup(async url=>{
+  if(url.startsWith(UPDATE_SOURCES[0]))throw Error('Primary unavailable');
+  const u=new URL(url);
+  assert.equal(u.origin,'https://size-em-up.web.app');
+  return response(files[u.pathname.slice('/live/'.length)]);
+ });
+ assert.equal((await client.check(old)).state,'downloaded');
+ assert.deepEqual(calls[0][1],{url:manifest.url,version,checksum:manifest.checksum,manifest:[file]});
+}
 for(const bad of [{...manifest,checksum:''},{...manifest,version:undefined},{...manifest,url:'https://untrusted.example/bundle.zip'}])assert.throws(()=>validateUpdate(bad));
 {
  const {client,calls}=setup(async url=>{assert(url.startsWith(UPDATE_SOURCES[0]));return response(manifest);});
