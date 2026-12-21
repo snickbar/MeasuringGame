@@ -1,5 +1,5 @@
 import {BLUFF_LABELS,bluffVoteDeadline,dealBluff,chooseBluff,revealBluff,bluffStandings,bluffStandingsBefore,bluffNewLeaders,botMakerChoice,botVoteChoice} from './bluff.mjs';
-import {sweep, FOOL_FLIGHT_MS, foolStep} from './round-moments.mjs';
+import {busted, sweep, FOOL_FLIGHT_MS, foolStep} from './round-moments.mjs';
 import {setText} from './set-text.mjs';
 import {personalityFor,botActionDelay} from './bot-personalities.mjs';
 import {playerFrameArt} from './player-frames.mjs';
@@ -48,6 +48,9 @@ export function bluffRaccoonOutcome(claim, fooled) {
 }
 
 // Every other player must have actually voted and been fooled.
+function caughtByAll(s) {
+  return !s.autoClaim && s.order.length>1 && s.result?.caught===s.order.length-1;
+}
 function fooledEveryone(s) {
   return !s.autoClaim && s.result?.wrong === s.order.length - 1 && s.result.points[s.maker] > 0;
 }
@@ -109,7 +112,7 @@ export function bluffSummaryHtml(s,players,avatar,me,age=Infinity,motion=true){
   const box=kind=>{const win=kind===s.claim.kind,ids=voters.filter(id=>s.votes?.[id]===kind);return `<section class="bl-result-choice ${win?'win':'wrong'}" data-result-choice="${kind}" aria-label="${BLUFF_LABELS[kind]}: ${win?'winning':'wrong'} choice"><h3>${BLUFF_LABELS[kind]}</h3><div class="bl-result-people">${ids.length?ids.map(id=>person(id)).join(''):'<span class="bl-empty-votes">No votes</span>'}</div></section>`;};
   const missed=voters.filter(id=>!Object.hasOwn(BLUFF_LABELS,s.votes?.[id]));
   const seesaw=bluffScaleHtml(s,T,age,motion);
-  return `<div class="bl-stage${judged?' bl-judged':''}">${seesaw}<div class="bl-bins">${['low','correct','high'].map(box).join('')}</div><div class="bl-maker-result"><img class="bl-maker-laugh" src="icons/reactions/laughing.webp" alt="Fooled you!" hidden><span class="avatar">${avatar(players[s.maker]?.avatar||s.avatars?.[s.maker])}</span><b class="bl-maker-name">${nameHtml(players[s.maker]||{name:s.names?.[s.maker]},'Player')}</b><span class="bl-pill faker">Faker</span><span class="bl-pill fooled">${s.autoClaim?'Auto claim':`${s.result.wrong} fooled`}</span><strong data-maker-points>+${s.result.points[s.maker]||0}</strong></div>${missed.length?`<div class="bl-missed-votes"><p>No vote submitted · 0 points</p><div class="bl-result-people">${missed.map(id=>person(id,false)).join('')}</div></div>`:''}</div>`;
+  return `<div class="bl-stage${caughtByAll(s)?' bl-caught':''}${judged?' bl-judged':''}">${seesaw}<div class="bl-bins">${['low','correct','high'].map(box).join('')}</div><div class="bl-maker-result"><img class="bl-maker-laugh" src="icons/reactions/laughing.webp" alt="Fooled you!" hidden><span class="avatar">${avatar(players[s.maker]?.avatar||s.avatars?.[s.maker])}</span><b class="bl-maker-name">${nameHtml(players[s.maker]||{name:s.names?.[s.maker]},'Player')}</b><span class="bl-pill faker">Faker</span><span class="bl-pill fooled">${s.autoClaim?'Auto claim':`${s.result.wrong} fooled`}</span><strong data-maker-points>+${s.result.points[s.maker]||0}</strong></div>${missed.length?`<div class="bl-missed-votes"><p>No vote submitted · 0 points</p><div class="bl-result-people">${missed.map(id=>person(id,false)).join('')}</div></div>`:''}</div>`;
 }
 export function bluffRankingsHtml(s,players,avatar,me,renderFrame){
   const newLeaders=bluffNewLeaders(s),rows=bluffStandings(s),before=bluffStandingsBefore(s);
@@ -145,7 +148,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
   let animationKey='',animationNode=null,animationStop=null;
   let holdTimer=0;
   let rankingCueKey='',displayedAward=-1,lastTick='',momentKey='',finalKey='',introKey='',introAt=0,timers=[],timersKey='';
-  let stopSweep;
+  let stopSweep,bustedKey='';
   let scrolledKey='',celebrationKey='',celebrationAt=0,laughAt=null,laughReadyAt=null,celebrationAbandoned=false;
   const image=id=>{const o=object(id);return `<figure><img src="${esc(o?.image)}" alt="${esc(o?.name)}" draggable="false"><figcaption>${esc(o?.name)}</figcaption></figure>`;};
   function render(){
@@ -176,14 +179,15 @@ export function createBluffUI({element,context,now,transact,act,question,object,
       const motion=!reduced()&&visible();
       const outcome=bluffRaccoonOutcome(s.claim.kind,s.result.wrong),mood=bluffRaccoonMood(s.result);
       const reacting=motion&&Number.isFinite(sAge)&&!room.paused;
-      const at=bluffRevealTimes(s).answerLand+430-sAge;
+      const timing=bluffRevealTimes(s);
+      const at=(caughtByAll(s)?timing.drop0:timing.answerLand+430)-sAge;
       revealRaccoon='<span class="bl-raccoon-outcome" aria-hidden="true" style="--raccoon-react-at:'+
         (reacting?Math.round(at):0)+'ms">'+
-        // The registered sprite waits in its neutral pose until the answer lands.
+        // The registered sprite waits in its neutral pose until the answer lands or the vote drop begins.
         // A second notepad picture here exposed two differently sized bodies.
         '<span class="bl-raccoon-outcome-after bl-raccoon-outcome-'+outcome+(reacting?' moving':'')+'">'+
-        bluffRaccoonResultArt(mood,{key:ck+':'+mood,variant:fooledEveryone(s)?'fist':undefined,delay:reacting?at:0,still:!reacting})+'</span>'+
-        (fooledEveryone(s)&&motion?'':'<span class="solo-bubble solo-bubble-down bl-say" style="--raccoon-say-at:'+(reacting?Math.max(0,Math.round(at))+350:0)+'ms">'+esc(bluffRaccoonSaying(mood,ck))+'</span>')+'</span>';
+        bluffRaccoonResultArt(mood,{key:ck+':'+mood,variant:fooledEveryone(s)?'fist':caughtByAll(s)?'facepalm':undefined,delay:reacting?at:0,still:!reacting})+'</span>'+
+        ((fooledEveryone(s)||caughtByAll(s))&&motion?'':'<span class="solo-bubble solo-bubble-down bl-say" style="--raccoon-say-at:'+(reacting?Math.max(0,Math.round(at))+350:0)+'ms">'+esc(bluffRaccoonSaying(mood,ck))+'</span>')+'</span>';
       content=bluffSummaryHtml(s,room.players||{},avatar,me,sAge,motion);
     }
     const stageChanged=cueKey!==key;
@@ -260,7 +264,7 @@ export function createBluffUI({element,context,now,transact,act,question,object,
       const fooled=s.result?.wrong||0;
       if(s.autoClaim){return;}
       if(fooled>0){if(!fooledEveryone(s)||reduced())toast('FOOLED '+fooled+'! +'+pts);sound('bluff-gotcha');vibrate([35,60,45,60,70]);}
-      else{toast('NO TAKERS');sound('bluff-notakers');vibrate(18);}
+      else{if(!caughtByAll(s)||reduced())toast('NO TAKERS');sound('bluff-notakers');vibrate(18);}
     }else if(s.votes?.[me]===s.claim.kind){toast('NAILED IT +2');sound('bluff-nailed');vibrate([40,50,40,50,70]);}
     else if(s.votes?.[me]){toast('FOOLED!');sound('bluff-fooled');vibrate([60,40,60]);}
   }
@@ -310,7 +314,14 @@ export function createBluffUI({element,context,now,transact,act,question,object,
     const sweepWin=fooledEveryone(s)&&!reduced();
     if(raw>=T.judged){
       element.querySelector('.bl-stage')?.classList.add('bl-judged');
-      if(raw>=T.judged+250){personalMoment(s,room);if(scrolledKey!==key){scrolledKey=key;scrollToMaker();}}
+      const caught=caughtByAll(s);
+      if(caught){
+        const title=element.querySelector('.bl-summary-head h2');
+        if(title&&title.textContent!=='Nobody fooled!')title.textContent='Nobody fooled!';
+        if(bustedKey!==key&&!reduced()&&elapsed<500){bustedKey=key;stopSweep=busted(element);}
+      }
+      if(raw>=T.judged+250)personalMoment(s,room);
+      if(scrolledKey!==key && elapsed>=(caught&&!reduced()?2200:250)){scrolledKey=key;scrollToMaker();}
     }
     if(!reduced()&&elapsed>=0&&elapsed<1900){
       for(const av of element.querySelectorAll('.win .avatar'))if(!av.classList.contains('bl-win-dance')){

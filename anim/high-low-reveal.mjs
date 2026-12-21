@@ -1,3 +1,4 @@
+import {crossedPicks} from './round-moments.mjs';
 import {oceanTemplate} from './high-low-reveal-template.mjs';
 import {mountHighLowResult,preloadHighLowActors} from './high-low-actors.mjs';
 
@@ -29,7 +30,8 @@ export function mountHighLowReveal(container, data, options={}) {
  const actorsReady=preloadHighLowActors();
  let stopResultActing=()=>{};
  function wait(fn,ms){const job={fn,left:ms,at:performance.now(),id:null};const run=()=>{timers=timers.filter(t=>t!==job);if(!destroyed)fn();};job.run=run;if(!paused&&!document.hidden)job.id=setTimeout(run,ms);timers.push(job);return job;}
- function cancel(){token++;stopResultActing();for(const t of timers)clearTimeout(t.id);timers=[];cancelAnimationFrame(raf);animations.forEach(a=>a.cancel());animations=[];stage.querySelectorAll('.oc-water-fx').forEach(el=>{el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.remove();});root.querySelectorAll('.splashing,.is-stroking').forEach(el=>el.classList.remove('splashing','is-stroking'));}
+ let stopCross;
+ function cancel(){stopCross?.();stopCross=null;token++;stopResultActing();for(const t of timers)clearTimeout(t.id);timers=[];cancelAnimationFrame(raf);animations.forEach(a=>a.cancel());animations=[];stage.querySelectorAll('.oc-water-fx').forEach(el=>{el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.remove();});root.querySelectorAll('.splashing,.is-stroking').forEach(el=>el.classList.remove('splashing','is-stroking'));}
  function number(el,value){el.textContent=fmt(value);}
  // Rolls a number up from 0 to what the element already says (keeps commas, decimals and a trailing ×). Stops if the step is cancelled or replaced.
  function roll(el,ms,delay=0){
@@ -85,7 +87,7 @@ export function mountHighLowReveal(container, data, options={}) {
   verdict.className='rs-verdict final'+(model.passed||model.saved?'':' bad');
   if(options.verdictHtml)verdict.innerHTML=options.verdictHtml(data);else verdict.textContent=model.passed?'Survived!':model.saved?'Empty bottle saved you!':'Lost a bottle';
  }
- function revealGap(animateBreak){
+ function revealGap(animateBreak,notify){
   const c=model,missing=c.hi==null||c.lo==null,crossed=!missing&&c.lo>c.hi,ratio=!missing&&c.lo>0?c.hi/c.lo:Infinity,wide=ratio>limit;
   gap.dataset.ready='true';gap.classList.toggle('bad',!c.passed);gap.classList.toggle('crossed',crossed);gap.querySelector('.cw-meter').dataset.result=c.passed?'won':'lost';
   root.querySelector('[data-ratio]').textContent=missing?'No pick':crossed?'Crossed':Number.isFinite(ratio)?fmt(ratio)+'×':'Too wide';
@@ -95,11 +97,16 @@ export function mountHighLowReveal(container, data, options={}) {
   const meter=gap.querySelector('.cw-meter');meter.setAttribute('aria-valuenow',String(Math.max(1,Math.min(4,ratio))));
   verdict.removeAttribute('data-pending');verdict.removeAttribute('aria-hidden');
   if(!c.passed){
-   boat.dataset.broken='true';
-   if(animateBreak){
-    boat.querySelector('.oc-bottle-pieces').classList.add('hl-bottle-splitting');
-   }
+   const crack=()=>{
+    boat.dataset.broken='true';
+    if(animateBreak)boat.querySelector('.oc-bottle-pieces').classList.add('hl-bottle-splitting');
+   };
+   if(crossed&&animateBreak)stopCross=crossedPicks(root);
+   // Keep the two bottle breaks and the loss cue together, after the X clears.
+   if(stopCross){wait(()=>{crack();notify();},1240);return;}
+   crack();
   }
+  notify();
  }
 
 function syncMeterMarks(){
@@ -237,8 +244,17 @@ function formatBottleNumbers(){
   function done(){if(current!==token||destroyed)return;cancelAnimationFrame(raf);animations.forEach(a=>a.cancel());animations=[];el.classList.remove('is-stroking');busy=false;
    if(animate&&!reduced()){crossing();settleWater();landGlow(el);}reaction(bird,step>=2&&c.hi!=null&&c.hi<answer);reaction(shark,step>=3&&c.lo!=null&&c.lo>answer);ui();
    if(step===2&&!reduced()&&c.hi>=answer)bird.classList.add('is-stroking');
-   if(step===3){const fresh=animate&&!reduced()&&!document.hidden;revealGap(fresh);if(fresh)glowBottle();startResultActing(fresh);}syncMeterMarks();
-   if(step===3&&!settledResult){settledResult=true;options.onResult?.({fresh:animate&&!document.hidden,passed:model.passed,saved:model.saved});}
+   if(step===3){
+    const fresh=animate&&!reduced()&&!document.hidden;
+    revealGap(fresh,()=>{
+     if(settledResult)return;
+     settledResult=true;
+     options.onResult?.({fresh:animate&&!document.hidden,passed:model.passed,saved:model.saved});
+    });
+    if(fresh)glowBottle();
+    startResultActing(fresh);
+   }
+   syncMeterMarks();
    options.onSettled?.(n-1);
   }
   if(!busy){done();return;}

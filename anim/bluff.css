@@ -486,3 +486,21 @@ html[data-motion=reduce] .bl-raccoon-outcome-after .bl-raccoon-frame { animation
   #bluff-content .bl-compact-portrait .bl-raccoon-voting{width:calc(33px*1.21)}
 }
 .bl-raccoon-outcome .bl-raccoon-outcome-after>img.bl-raccoon-result-caught { position:absolute; left:-16%; bottom:0; width:132%; max-width:none; height:auto; }
+
+/* Keep the stamp, scale and unanimous vote visible together. */
+#bluff-content .bl-caught .bl-seesaw { width:min(100%,34dvh); max-width:min(100%,34dvh); height:auto; margin:0 auto }
+#bluff-content .bl-caught .bl-bins { grid-template-columns:repeat(3,minmax(0,1fr));gap:5px }
+#bluff-content .bl-caught .bl-bins:has(.win:first-child) { grid-template-columns:1.5fr 1fr 1fr }
+#bluff-content .bl-caught .bl-bins:has(.win:nth-child(2)) { grid-template-columns:1fr 1.5fr 1fr }
+#bluff-content .bl-caught .bl-bins:has(.win:last-child) { grid-template-columns:1fr 1fr 1.5fr }
+#bluff-content .bl-caught .bl-result-choice { padding:5px 2px }
+#bluff-content .bl-caught .bl-bins .bl-result-people { grid-template-columns:repeat(auto-fit,minmax(35px,1fr)); padding-top:6px }
+#bluff-content .bl-caught .bl-bins .bl-result-person { position:relative; width:100%; max-width:40px }
+#bluff-content .bl-caught .bl-result-person>.avatar { width:min(100%,36px); height:36px }
+@media(max-height:700px){
+  #bluff-content .bl-caught .bl-seesaw { width:min(100%,29dvh) }
+}
+#bluff-content .bl-caught .bl-bins h3 { font-size:15px }
+#bluff-content .bl-summary:has(.bl-caught) .bl-summary-head h2 { font-size:24px }
+#bluff-content .bl-summary:has(.bl-caught.bl-judged) .bl-summary-head h2 { color:#aa2424 }
+#bluff-content .bl-summary:has(.bl-caught) .bl-raccoon-outcome { margin-right:12px }

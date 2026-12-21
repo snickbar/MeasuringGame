@@ -26168,6 +26168,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return displayed;
   }
 
+  function classicPartyRound() {
+    return (roomState.settings?.mode || "party") === "party" && !roomState.settings?.solo;
+  }
+
   function revealPaperHtml(entry, withNumber, animate) {
     const p = currentPlayers[entry.playerId] || {};
     const frameIndex = p.frameIndex || 1;
@@ -26240,7 +26244,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (entry.isPerfect) playSound("perfect");
             else if (entry.isSpotOn) playSound("roundwin");
             if (entry.consecutiveWins >= 2) playSound("streak");
-            celebrate(confettiTierFor(entry));
+            celebrate(confettiTierFor(entry), entry.isPerfect && classicPartyRound());
             flairBurst(li, flairIdFor(entry));
             if (entry.isPerfect) {
               perfectFlashEl.classList.remove("flash");
@@ -26249,7 +26253,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
             showAnswerReveal();
           }
-          rewards.answerRewards(li, entry);
+          rewards.answerRewards(li, entry, li?.classList.contains("winner") && classicPartyRound());
           setTimeout(() => {
             if (stale()) { resolve(); return; }
             if (isWinner) {
@@ -26748,7 +26752,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               if (entry.isPerfect) playSound("perfect");
               else if (entry.isSpotOn) playSound("roundwin");
               if (entry.consecutiveWins >= 2) playSound("streak");
-              celebrate(confettiTierFor(entry));
+              celebrate(confettiTierFor(entry), entry.isPerfect && classicPartyRound());
               flairBurst(li, flairIdFor(entry));
               if (entry.isPerfect) {
                 perfectFlashEl.classList.remove("flash");
@@ -26759,7 +26763,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             showAnswerReveal();
           }
         }
-        rewards.answerRewards(li, entry);
+        rewards.answerRewards(li, entry, li?.classList.contains("winner") && classicPartyRound());
       }
       lastChoreographedIndex = revealIndex;
       renderScoreColumn(computeDisplayedScores(order, lastRoundPoints, revealIndex));
@@ -26981,6 +26985,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
       const ranked = computeRanks(teams, scoreFn, avgFn, true);
       const celebratingId = newLeader(gameMotionKey, ranked);
+      const previous = { ...previousDisplayedScores };
+      const rival = teams.filter(t => t !== celebratingId && previous[t] != null)
+        .sort((a,b) => previous[b] - previous[a])[0];
+      const meterTeam = t => ({ name:TEAM_COLOR_NAMES[t], color:TEAM_COLOR_HEX[t], from:previous[t], to:scoreFn(t) });
       scoreColEl.innerHTML = "";
       ranked.forEach((entry) => {
         const { id: team, score, rank, medal: medalType } = entry;
@@ -27031,7 +27039,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         showPlayerFrame(box, framePlayer.playerFrame, framePlayer.frameIndex);
         scoreColEl.appendChild(box);
         if (team === celebratingId && roomState.phase !== "waiting") {
-          celebrateLead(box, prefersReducedMotion());
+          const fallback = () => celebrateLead(box, prefersReducedMotion());
+          if (roomState.phase === "summary" && round > 1 && rival && previous[team] <= previous[rival] && score > previous[team]) {
+            beats.teamLead(box, scoreColEl, summaryListEl, team, meterTeam(team), meterTeam(rival), fallback);
+          } else fallback();
           playSound("lead");
           if (!prefersReducedMotion()) members.forEach(id => flairBurst(box, flairIdFor({ flair: currentPlayers[id]?.flair })));
         }
@@ -27880,6 +27891,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, true);
     if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : mode==='mayhem' ? [['','pd-m-mayhem']] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
+    // Reconstruct the standings before the last round, excluding end-of-game accuracy bonuses.
+    if (podium && classicPartyRound() && roomState.round > 1 && ranked[1].rank > 1 && roomState.lastRoundPoints) {
+      const before = computeRanks(Object.keys(currentPlayers),
+        id => scoreFn(id) - (roomState.lastRoundPoints[id] || 0) - (currentPlayers[id].accuracyBonus || 0),
+        id => scoreColumnAverage(id, true), true);
+      const prior = before.find(p => p.id === ranked[0].id);
+      if (prior.rank > 1) beats.comeback(podium.el, prior.rank, document.querySelector("#final-title .final-banner"));
+    }
     ranked.forEach((entry, idx) => {
       const { id, score, rank, medal: medalType, tiebreakUsed } = entry;
       const p = currentPlayers[id];
@@ -28076,7 +28095,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else vibrate(15);
   }
 
-  function celebrate(tier) {
+  function celebrate(tier, goldTarget = false) {
     if (tier === "perfect") {
       vibrate([40, 50, 40, 50, 70]);
     } else if (tier === "spotOn" || tier === true) {
@@ -28086,7 +28105,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (!window.confetti) return;
     if (tier === "perfect") {
-      window.confetti({ particleCount: 320, spread: 130, origin: { y: 0.6 }, colors: ["#d9a441", "#ffe08a", "#fff4d6"] });
+      window.confetti({ particleCount: goldTarget ? 65 : 320, spread: 130, origin: { y: 0.6 }, colors: ["#d9a441", "#ffe08a", "#fff4d6"] });
     } else if (tier === "spotOn" || tier === true) {
       window.confetti({ particleCount: 220, spread: 110, origin: { y: 0.6 } });
     } else {

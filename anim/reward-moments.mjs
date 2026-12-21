@@ -1,3 +1,4 @@
+import {goldBullseye} from './round-moments.mjs';
 import {piece, motion, transient, pop, flash, gleam, located, ring, burst, box, mid, pose, reduced} from './moments.mjs';
 import {HL_EMPTY_BOTTLE} from './high-low-bottles.mjs';
 import {formatAccuracy} from './accuracy.mjs';
@@ -186,7 +187,7 @@ export function rewardSequence(entry) {
 // The chip flip takes longer than the flame. Space the labels by when they
 // actually appear, without delaying the next answer or the round controls.
 const labelAt={perfect:425,double:790,crowd:525,streak:0};
-export function answerRewards(li,entry) {
+export function answerRewards(li,entry,classicWinner=false) {
   if(!li || reduced() || document.hidden)return;
   bufferBoost(li.querySelector('.pu-result-note'));
   const paper=li.querySelector('.rv-paper');
@@ -197,12 +198,14 @@ export function answerRewards(li,entry) {
   if(close && events.length)transient(close,[{opacity:1},{opacity:0}],180,720);
   let earliest=close ? 930 : 0;
   events.forEach(([kind,amount])=>{
+    const gold=classicWinner&&kind==='perfect';
     const play=()=>{
       if(!paper.isConnected || !paper.getClientRects().length || document.hidden || reduced())return;
-      playReward(li,paper,kind,amount);
+      if(gold)goldBullseye(paper);else playReward(li,paper,kind,amount);
     };
-    const delay=Math.max(0,earliest-labelAt[kind]);
-    earliest=delay+labelAt[kind]+1100;
+    const label=gold?1095:labelAt[kind];
+    const delay=Math.max(0,earliest-label);
+    earliest=delay+label+1100;
     if(delay)setTimeout(play,delay);else play();
   });
 }
