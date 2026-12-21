@@ -39,10 +39,17 @@ export function drawnRabbitFrame(mode, age, still = false, variant = 0) {
 }
 
 const sheets = new Map();
+// Keep the paths explicit so asset checks can see the four animated sheets.
+const sheetArt = {
+  intro: '../icons/rabbit/drawn-intro.webp',
+  offer: '../icons/rabbit/drawn-offer.webp',
+  cheer: '../icons/rabbit/drawn-cheer.webp',
+  sad: '../icons/rabbit/drawn-sad.webp',
+};
 function loadSheet(mode) {
   if (!sheets.has(mode)) {
     const image = new Image();
-    image.src = new URL(`../icons/rabbit/drawn-${mode}.webp`, import.meta.url);
+    image.src = new URL(sheetArt[mode], import.meta.url);
     sheets.set(mode, image.decode().then(() => image).catch(() => null));
   }
   return sheets.get(mode);

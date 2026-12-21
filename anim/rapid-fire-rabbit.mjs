@@ -58,6 +58,7 @@ export function createRabbit(el, { reduced = () => false, art = RF_RABBIT_ART, r
   }
   return {
     set(next) { clear(); idling = false; set(next); },
+    relief() { rig?.relief(); },
     // The question is open: calm, blinking now and then; the clock calls follow() as the seconds change.
     idle() { clear(); idling = true; set('calm'); scheduleBlink(); },
     follow(secondsLeft) {

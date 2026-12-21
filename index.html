@@ -6360,6 +6360,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import * as moments from "./anim/moments.mjs";
   import * as rewards from "./anim/reward-moments.mjs";
   import * as beats from "./anim/round-moments.mjs";
+  import * as soloBeats from "./anim/solo-moments.mjs";
   import { createPartyAnt, antSaying, teamSaying } from "./anim/party-ant.mjs";
   import { installHomeScene } from "./anim/home-scene.mjs";
   import { bufferedGuess, quickEligible } from "./anim/powerups.mjs";
@@ -14886,12 +14887,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         </div>
       </div>
+      ${daily.bonus && !daily.replay ? soloBeats.streakHtml(daily.bonusDay,daily.bonus) : ""}
       <div class="dc-card dc-rounds">${rows}</div>
-      ${daily.justFinished && !daily.replay ? `<div class="dc-card dc-note"><b>+10 coins for today</b>${daily.bonus ? `<br><b>+${daily.bonus} coins streak bonus!</b>` : ""}</div>` : ""}
+      ${daily.justFinished && !daily.replay ? `<div class="dc-card dc-note"><b>+10 coins for today</b></div>` : ""}
       ${daily.replay ? '<div class="pin-bottom"><button type="button" class="dc-btn" id="dc-finish">Finish</button></div>' : `${adBarSlot("daily", "dc-finish")}<button type="button" class="dc-btn dc-alt" id="dc-share">Share my result</button>`}`;
     el.querySelector(".dc-results-header h2").focus({preventScroll:true});
     if (!daily.replay) flushAdOffer("daily");
     if (celebrateFinish) {
+      if (daily.bonus && !daily.replay) soloBeats.dailyStreak(el,daily.bonusDay);
       countText(el.querySelector(".dc-hot .dc-big"), 800, 200);
       arriveMarks(el, 0.5);
       arriveRows(el, ".dc-rounds > .dc-row", 0.9);
@@ -14956,6 +14959,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const accs=dailyAccuracies(),total=dailyTotal(accs),streak=dailyUpdateStreak(daily.date);
     // Replay (debug "play again"): today is already on the board and in history, so don't post, pay or extend anything a second time.
     const replay=!!(myProfile.dailyHistory&&myProfile.dailyHistory[daily.date]);
+    daily.bonusDay=streak.count;
     daily.bonus=replay?0:(DAILY_STREAK_BONUS[streak.count]||0);daily.justFinished=!(recovery&&dailyCelebrated(daily.date));if(daily.justFinished)dailyMarkCelebrated(daily.date);if(!daily.justFinished)daily.bonus=0;
     if(replay){daily.replay=true;updateDailyBadge();return;}
     const name=(!currentName||checkName(currentName))?soloDisplayName():currentName.trim().slice(0,12);
@@ -17019,10 +17023,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         twCountUp(head, runningAvg, DUR, "%");
         twCountUpFrom(mNum, prevAvg, runningAvg, DUR, "%");
         playSound("swipe");
-        markers.forEach((m, i) => {
-          const at = WORLD_STAR_AT[i];
-          if (!(prevAvg <= at && runningAvg > at)) return;
-          setTimeout(() => { if (!alive()) return; m.classList.add("earned", "pop"); playSound("star"); celebrate(i === 2 ? "spotOn" : "normal"); }, DUR * (at - prevAvg) / Math.max(0.01, runningAvg - prevAvg));
+        const scale = bar.querySelector(".wl-progress-scale");
+        scale.setAttribute("aria-valuenow", runningAvg);
+        scale.setAttribute("aria-valuetext", formatAccuracy(runningAvg) + "% accurate, currently " + worldStarsFor(runningAvg) + " of 3 stars");
+        soloBeats.starCatch(bar, markers, prevAvg, runningAvg, WORLD_STAR_AT, m => {
+          if (!alive()) return;
+          m.classList.add("earned"); playSound("star");
         });
         setTimeout(() => {
           if (!alive()) return;
@@ -17039,6 +17045,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const avg = accs.reduce((a, b) => a + b, 0) / accs.length;
     const rows = wl.questions.map((q, k) => { const u = OBJECT_BY_ID.get(q.unitId), t = OBJECT_BY_ID.get(q.targetId); return `<div class="dc-row"><span class="dc-em">${markSvg(accs[k])}</span><span class="dc-rt">${escapeHtml(t.name)} in ${escapeHtml(u.plural)}</span><span class="dc-rv">${Math.round(accs[k])}%</span></div>`; }).join("");
     el.innerHTML = `<h2 class="dc-title" data-banner-art="balloon">${w.name} &middot; Level ${wl.level}</h2>${worldProgressHtml()}
+      ${soloBeats.worldHonorsHtml(wl.honors)}
       <div class="dc-card dc-hot wl-has-fox"><div class="wl-big" data-result-stars="${wl.stars}" data-celebration-key="${wl.runId}">${worldStarsHtml(wl.stars)}</div><div class="dc-big">${Math.round(avg)}% accurate</div>${wl.newBest ? `<div class="dc-note" data-personal-best="${wl.runId}"><img class="polish-inline-art" src="icons/reactions/trophy.webp" alt=""> New personal best!</div>` : ""}<div class="dc-note">${wl.stars === 0 ? "Get above 60% for your first star." : wl.stars < 3 ? `Above ${WORLD_STAR_AT[wl.stars]}% for the next star.` : "All three stars!"}</div>${wl.gain ? `<div class="dc-note">+${wl.gain} coins</div>` : ""}<div class="wl-final-fox"><div class="solo-bubble solo-bubble-fox">${escapeHtml(worldFoxSaying(wl.stars))}</div><div class="wl-fox-anchor">${mascotMarkup("worlds",wl.stars>0?"win":"lose",{key:wl.runId+":final",delay:600,still:prefersReducedMotion(),variant:"fox-finale"})}</div></div></div>
       <div class="dc-card">${rows}</div>
       <button type="button" class="dc-btn dc-alt" id="wl-again">Try again (new questions)</button>
@@ -17048,7 +17055,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     countText(el.querySelector(".dc-big"), 800, 200);
     const gainNote = [...el.querySelectorAll(".dc-hot .dc-note")].find((n) => /coins$/.test(n.textContent.trim()));
     countText(gainNote, 600, 1800);
-    if (wl.stars > 0 && !wl.flairShown) { wl.flairShown = true; soloFlair(el.querySelector(".wl-big"), 1100); }
+    if (wl.stars > 0 && !wl.flairShown) { wl.flairShown = true; soloFlair(el.querySelector(".wl-big"), wl.honors?.perfect ? 3050 : 1100); }
+    if (wl.honors?.home || wl.honors?.perfect) {
+      const home = wl.honors.home && HOME_SCREENS.find(h => h.world === w.id);
+      soloBeats.worldHonors(el.querySelector(".solo-honors"), worldIconSrc(w), home ? homePreviewFile(home) : null, wl.honors.perfect, !wl.honorsShown);
+      wl.honorsShown = true;
+    }
   }
   let wlResultSig = null;
   async function worldRunReveal() {
@@ -17082,12 +17094,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const avg=accs.reduce((a,b)=>a+b,0)/accs.length;wl.stars=worldStarsFor(avg);wl.gain=wl.stars*WORLD_STAR_COINS;
     wl.newBest=avg>(myProfile.worldRecords?.[w.id]?.["l"+wl.level]?.bestAccuracy||0);
     const previousStars = worldLevelStars(w.id, wl.level);
+    const home = HOME_SCREENS.find(h => h.world === w.id);
+    wl.honors = soloBeats.worldMilestones(previousStars, worldStarsOf(w.id), wl.stars, wl.level === WORLD_LEVELS, !!home && !ownsHomeScreen(home.id));
+    wl.honorsShown = false;
     worldProgressPolish.record({world:w.id, level:wl.level, from:previousStars, to:Math.max(previousStars,wl.stars), best:wl.newBest, run:wl.runId,
       nextWorldIndex:wl.level===5 && previousStars<2 && wl.stars>=2 && wl.wi+1<WORLDS.length && !worldUnlocked(wl.wi+1) ? wl.wi+1 : null});
     completedAttempt({key:wl.runId,mode:'worlds',world:w.id,level:wl.level,stars:wl.stars,accuracy:avg});
     clearSoloSession('worlds');
   }
   function worldStartLevel(level) {
+    wl.honors = null;
     wl.runId=crypto.randomUUID();
     wl.level = level; wl.questions = worldQuestions(WORLDS[wl.wi], level); wl.guesses = []; wl.input = ""; wl.gain = 0; wl.stars = 0; wl.phase = "question";
     renderWorlds();
@@ -17983,6 +17999,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (stop) audio.signal.addEventListener("abort", stop, { once: true });
     });
     let fireTimer;
+    const shieldSound = result.saved ? setTimeout(() => play("shield-block"), prefersReducedMotion() ? 0 : SURVIVAL_IMPACT_MS.saved) : null;
     if (prefersReducedMotion()) {
       if (result.ok) play("survival-flag");
     } else {
@@ -18001,7 +18018,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         fireTimer = setTimeout(() => play("survival-fire"), result.saved ? 880 : 2040);
       }
     }
-    return () => { clearTimeout(fireTimer); audio.abort(); };
+    return () => { clearTimeout(fireTimer); clearTimeout(shieldSound); audio.abort(); };
   }
   // Show the result of the round: the card with the gauge, then (if it cost a life) the cracking heart and the hearts update.
   function svShowResult(m) {
@@ -18189,11 +18206,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }, prefersReducedMotion() ? 0 : result.saved ? impactDelay + 150 : 650);
       const stopMoment = svNarrowEscape(result) ? beats.narrowEscape(el)
         : sv.lossPending && sv.lives === 1 ? beats.lastLife(el, true, impactDelay + 940) : null;
-      svBattleStop = () => { clearTimeout(shieldTimer); stopMoment?.(); stopFlight?.(); stopSounds(); stopBattle(); };
+      let saveTimer, stopSave;
+      svBattleStop = () => { clearTimeout(saveTimer); stopSave?.(); clearTimeout(shieldTimer); stopMoment?.(); stopFlight?.(); stopSounds(); stopBattle(); };
       if (sv.res.checkpoint) { try { playSound("coins"); } catch (e) {} vibrate([30, 40, 30, 40, 60]); }
       if (sv.res.saved && !sv.shieldShown) {
         sv.shieldShown = true;
-        setTimeout(() => { if (sv?.phase === 'result' && sv.res === result && survivalScreenEl.classList.contains('active')) svCrackHeart('shield'); }, impactDelay);
+        saveTimer = setTimeout(() => {
+          if (sv?.phase === "result" && sv.res === result && survivalScreenEl.classList.contains("active")) stopSave = soloBeats.shieldSave(el);
+        }, Math.max(0, impactDelay - 440));
       }
       else if (sv.res.earned) { try { playSound("streak"); } catch (e) {} }
       else if (sv.res.piece) { vibrate([20, 30, 20]); }
@@ -18708,7 +18728,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function wbClearFlair() { reactionsPanelEl.querySelectorAll('[data-wb-flair]').forEach(e => e.remove()); }
   new MutationObserver(() => { if (!wbScreenEl.classList.contains("active")) wbClearFlair(); }).observe(wbScreenEl, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", () => { if (document.hidden) wbClearFlair(); });
-  function wbStop() { wbClearFlair(); clearTimeout(wbPauseTimer); if (wbAnim) { try { wbAnim.destroy(); } catch (e) {} wbAnim = null; } }
+  let stopLens;
+  function wbStop() { stopLens?.(); stopLens = null; wbClearFlair(); clearTimeout(wbPauseTimer); if (wbAnim) { try { wbAnim.destroy(); } catch (e) {} wbAnim = null; } }
   // A short beat after the last landing so the "bling" finishes before the summary (and its error sound) starts.
   let wbPauseTimer = 0;
   function wbPauseThenResult() {
@@ -18736,8 +18757,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const scene = await ctl.prepareCompare(picked, other, fitRevealStage(stage));
       if (wbAnim !== ctl || wb.phase !== "reveal") return;
       animAudioInit();
-      let slammed = false;
-      ctl.start(scene, { startAt: Date.now() + 250, now: () => Date.now(), onCue: audioLifecycle.guard(playAnimCue), onFrame: (t) => { if (!slammed && scene.impactAt != null && t >= scene.impactAt) { slammed = true; wbShake(stage, "wb-slam", 420); try { playAnimCue({ name: "thud", vol: 1 }); } catch (e) {} } }, onDone: () => { if (wbAnim === ctl) wbPauseThenResult(); } });
+      let slammed = false, inspected = false;
+      ctl.start(scene, { startAt: Date.now() + 250, now: () => Date.now(), onCue: audioLifecycle.guard(playAnimCue), onFrame: (t) => {
+        if (!inspected && scene.ends && p.ratio <= 1.35 && t >= scene.duration - .48) {
+          inspected = true;
+          stopLens = soloBeats.compareEnds(ctl.canvas, scene.ends, p.ratio);
+        }
+        if (!slammed && scene.impactAt != null && t >= scene.impactAt) { slammed = true; wbShake(stage, "wb-slam", 420); try { playAnimCue({ name: "thud", vol: 1 }); } catch (e) {} }
+      }, onDone: () => { if (wbAnim === ctl) wbPauseThenResult(); } });
     } catch (err) { console.warn("[measuring-game] which-is-bigger animation failed", err); wbShowResult(); }
   }
   wbContentEl.addEventListener("click", async (e) => {

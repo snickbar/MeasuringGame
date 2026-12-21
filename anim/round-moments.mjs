@@ -2,6 +2,7 @@
 import {piece, transient, pop, gleam, located, ring, star, burst, box, mid, pose, reduced} from './moments.mjs';
 
 const px=x=>x+'px';
+export {scene, px, at, imageAt, shine, hit, ribbon};
 const chip='icons/poker-chip-stack.webp', laugh='icons/reactions/laughing.webp';
 
 // Use one short-lived layer per event. Screen-space flights must stop when a

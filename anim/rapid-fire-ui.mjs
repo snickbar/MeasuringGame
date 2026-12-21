@@ -17,6 +17,7 @@
 //   describe(unit, target): the words for a how-many claim (noun, adjective, subject, unitPlural, notes, dimension); optional.
 //   reduced(): true when Animation: Reduced is on.  onBack(): the Back button on the run-over screen.
 import { standingSprite } from './rapid-fire-pose.mjs';
+import { rapidMoment } from './solo-moments.mjs';
 import { createRabbit, createBodyRabbit, rfPreloadRabbit } from './rapid-fire-rabbit.mjs';
 import { rfNewRun, rfMakeQuestion, rfJudge, rfHoldMs, rfSeconds, rfSecondsLeft, rfTickKind, rfRevealHeights, rfFmtCount, rfRecent, rfMissesLeft, rfMissesIn, rfRightIn, rfAsked, rfCanForgive, rfForgive, RF_WINDOW, RF_MAX_MISSES, RF_FLOOR_SECONDS, RF_TYPE_LABELS, RF_LIGHT_MS } from './rapid-fire.mjs';
 
@@ -35,9 +36,10 @@ export function rfFaceHtml(q) {
 export function createRapidFire({ root, objects, describe, types, tick = () => {}, playSound = () => {}, vibrate = () => {}, reduced = () => false,
   getBest = () => 0, saveRun = () => {}, onSeen = () => {}, onContinue = null, renderContinue = null, renderOver = null, onOverShown = () => {}, onIntroShown = null, onAct = () => {}, renderIntro = null, onBack = () => {}, now = () => performance.now(), rng = Math.random }) {
   rfPreloadRabbit();
+  let stopMoment;
   let rabbit = null, bodyRabbit = null, overInfo = null, sprites = null, spritesLoading = null, run = null, deadline = 0, total = 0, loop = 0, lastTick = 0, hiddenAt = 0, timers = [], phase = 'idle';
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
-  const clearAll = () => { clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; if (rabbit) { rabbit.destroy(); rabbit = null; } if (bodyRabbit) { bodyRabbit.destroy(); bodyRabbit = null; } };
+  const clearAll = () => { stopMoment?.(); stopMoment=null; clearInterval(loop); loop = 0; timers.forEach(clearTimeout); timers = []; if (rabbit) { rabbit.destroy(); rabbit = null; } if (bodyRabbit) { bodyRabbit.destroy(); bodyRabbit = null; } };
   // The full-body rabbit on the intro, offer and end screens: the app's html holds an empty <div data-rf-body="intro|offer|cheer|sad">.
   function mountBody() {
     const el = root.querySelector('[data-rf-body]');
@@ -91,6 +93,7 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   }
 
   function nextQuestion() {
+    stopMoment?.(); stopMoment=null;
     const q = rfMakeQuestion({ objects, run, rng, describe, names: types && types.length ? types : undefined });
     phase = 'question'; root.dataset.rfPhase = 'question';
     root.querySelector('.rf-round').textContent = 'ROUND ' + run.round;
@@ -149,8 +152,15 @@ export function createRapidFire({ root, objects, describe, types, tick = () => {
   function answer(choice, ordered = false) {
     if (phase !== 'question') return;
     phase = 'judged'; clearInterval(loop); loop = 0;
+    const left=deadline-now(), allowance=rfMissesLeft(run);
     const { ok, timedOut } = rfJudge(run, choice);
     drawMeter(true);
+    const recovered=rfMissesLeft(run)>allowance;
+    const lastSecond=ok && left>0 && left<1000;
+    if(!reduced() && (recovered || lastSecond)){
+      stopMoment=rapidMoment(root,recovered,lastSecond);
+      if(recovered)later(()=>rabbit?.relief(),RF_LIGHT_MS+50);
+    }
     try { onSeen(run.q.used || [], run.id); } catch (e) { /* discoveries are never worth breaking a question */ }
     if (run.q.type === 'orderup' && !ok && !timedOut) run.picked = choice;   // the wrong object that was tapped (rfJudge keeps a number choice)
     if (!timedOut && !ordered) { playSound('pick'); vibrate(15); }

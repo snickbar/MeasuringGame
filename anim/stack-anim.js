@@ -2503,6 +2503,7 @@ export function createStackAnimation(container, options = {}) {
 
     return {
       first, second, big, small, ratio: 1 / r, stageH, width: W, scenery, entryMeasure,
+      ends: { small: {...fin.small, y:floorY-hS, sprite:smallSprite}, big: {...fin.big, y:floorY-H, sprite:bigSprite}, width:W, height:stageH },
       duration: tEnd * PLAYBACK_TIME_SCALE,
       cues: cues.map(cue => ({ ...cue, t: cue.t * PLAYBACK_TIME_SCALE })),
       impactAt: tDrop * PLAYBACK_TIME_SCALE,   // the moment the picked object slams down

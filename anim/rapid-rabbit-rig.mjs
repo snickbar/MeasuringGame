@@ -76,12 +76,6 @@ export function drawRabbit(ctx,parts,p,{head=false}={}){
   ctx.save();ctx.translate(i?140:103,122);ctx.rotate(p.ears[i]*Math.PI/180);draw(i?'ear-r':'ear-l',-12,-86,24,87);ctx.restore();
  }
  draw('head',...RABBIT_GEOMETRY.head);
- for(const [i,q]of limbs.entries()){
-  const [ex,ey]=point(q.x,q.y,26,q.a[0]),[wx,wy]=point(ex,ey,22,q.a[1]);
-  part('fore',ex,ey,16,22,q.a[1]);draw('joint',ex-8,ey-8,16,16);
-  ctx.save();ctx.translate(wx,wy);ctx.rotate(q.a[2]*Math.PI/180);
-  if(i===0)draw('palm',-12,-3,24,29);else draw('watch',-17,-4,34,47);ctx.restore();
- }
  // Expression features share the same untrimmed reference coordinate system.
  if(p.blink){
   ctx.save();ctx.beginPath();ctx.rect(0,0,240,149);ctx.clip();draw('eyes-'+p.face,70,113,97.5,97.5);ctx.restore();
@@ -89,6 +83,12 @@ export function drawRabbit(ctx,parts,p,{head=false}={}){
  }else draw('eyes-'+p.face,70,113,97.5,97.5);
  const mouth=parts['mouth-'+p.face],scale=Math.min(.55,18/mouth.height,37/mouth.width),w=mouth.width*scale,h=mouth.height*scale;
  draw('mouth-'+p.face,120-w/2,195,w,h);
+ for(const [i,q]of limbs.entries()){
+  const [ex,ey]=point(q.x,q.y,26,q.a[0]),[wx,wy]=point(ex,ey,22,q.a[1]);
+  part('fore',ex,ey,16,22,q.a[1]);draw('joint',ex-8,ey-8,16,16);
+  ctx.save();ctx.translate(wx,wy);ctx.rotate(q.a[2]*Math.PI/180);
+  if(i===0)draw('palm',-12,-3,24,29);else draw('watch',-17,-4,34,47);ctx.restore();
+ }
  ctx.restore();
 }
 export function attachRabbitRig(el,{head=false,mode='intro',reduced=()=>false,variant=0}={}){
@@ -99,11 +99,21 @@ export function attachRabbitRig(el,{head=false,mode='intro',reduced=()=>false,va
  const resize=()=>{const r=el.getBoundingClientRect();if(r.width&&r.height){const w=Math.round(r.width*2),h=Math.round(r.height*2);let changedSize=false;if(canvas.width!==w){canvas.width=w;changedSize=true;}if(canvas.height!==h){canvas.height=h;changedSize=true;}if(changedSize&&parts&&ctx)drawRabbit(ctx,parts,poseAt(performance.now()),{head});}};
  const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);resize();
  const fallbackArt=()=>{fallback=true;el.dataset.artFallback='true';const name=head?'head-'+target:'body-'+({intro:'wave-1',offer:'beg-2',cheer:'cheer-1',sad:'sad-2'}[mode]||'wave-1');el.innerHTML=`<img src="icons/rabbit/rabbit-${name}.webp" alt="" draggable="false">`;};
+ let wipeAt=-Infinity;
  const poseAt=at=>{
   if(!head)return rabbitRigPose(mode,(at-started)/1000,reduced(),variant);
   const face=FACES[target]??0,p=rabbitHeadPose(target,(at-started)/1000,reduced(),variant);
   const w=reduced()?1:ease((at-changed)/190);
   if(from&&w<1){p.ears=p.ears.map((v,i)=>lerp(from.ears[i],v,w));p.face=w<.5?from.face:face;p.blink=w>.2&&w<.7;}
+  // Lift the free paw beside the face, brush the brow, then ease back to cheer.
+  const t=(at-wipeAt)/1000;
+  if(!reduced() && target==='cheer' && t>=0 && t<1.15){
+    const lift=ease(t/.34)*(1-ease((t-.75)/.4));
+    const sweep=Math.sin(Math.PI*ease((t-.22)/.65));
+    p.l=[lerp(p.l[0],168+21*sweep,lift),lerp(p.l[1],183+17*sweep,lift),lerp(p.l[2],196+22*sweep,lift)];
+    p.y=8*lift;
+    p.blink=t>.32 && t<.65;
+  }
   return p;
  };
  function tick(at){
@@ -113,5 +123,5 @@ export function attachRabbitRig(el,{head=false,mode='intro',reduced=()=>false,va
  }
  const motionObserver=new MutationObserver(()=>{cancelAnimationFrame(raf);if(parts&&!dead)tick(performance.now());});motionObserver.observe(el.ownerDocument.documentElement,{attributes:true,attributeFilter:['data-motion']});
  preloadRabbitRig().then(value=>{if(dead||!value)return;if(!ctx){fallbackArt();return;}parts=value;started=performance.now();resize();tick(started);}).catch(()=>{if(!dead)fallbackArt();});
- return {set(next){from=poseAt(performance.now());target=next;changed=performance.now();if(fallback){fallbackArt();return;}if(parts&&reduced())drawRabbit(ctx,parts,poseAt(changed),{head});},destroy(){dead=true;cancelAnimationFrame(raf);resizeObserver.disconnect();motionObserver.disconnect();}};
+ return {relief(){wipeAt=performance.now();},set(next){from=poseAt(performance.now());target=next;changed=performance.now();if(fallback){fallbackArt();return;}if(parts&&reduced())drawRabbit(ctx,parts,poseAt(changed),{head});},destroy(){dead=true;cancelAnimationFrame(raf);resizeObserver.disconnect();motionObserver.disconnect();}};
 }

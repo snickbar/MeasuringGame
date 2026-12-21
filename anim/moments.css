@@ -57,3 +57,46 @@
 .moment-seal>img{position:absolute;inset:12% 16%;width:68%;height:58%}
 #wb-content .wb-over-hero>.moment-fx{position:absolute}
 .cosm-selected-item .cosm-th[data-flair] .cosm-now-pic{object-fit:contain}
+
+/* Solo rewards stay readable on the results screen after their entrance. */
+.solo-honors, .solo-streak {display:flex;justify-content:center;gap:8px;align-items:center}
+.solo-honors > div,.solo-streak {
+  position:relative;border:2px solid #c88937;border-radius:16px;
+  background:linear-gradient(#fffbee,#ffdf87);color:#573017;
+  box-shadow:inset 0 2px 0 #fff,0 2px 0 #89490c;
+}
+.solo-honors > div {flex:1;min-width:0;max-width:260px;height:106px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.solo-honors strong {font-size:clamp(13px,3.8vw,17px);line-height:1.15;text-align:center}
+.solo-postcard img {height:68px;width:84%;object-fit:cover;object-position:50% 55%;border:4px solid white;box-shadow:0 1px 4px #70371799;transform:rotate(-3deg)}
+.solo-postcard strong {position:relative;background:#86351e;color:white;padding:4px 7px;border-radius:6px}
+.solo-mastery span {position:relative;margin:15px auto 1px}
+.solo-emblem {display:block;width:48px;height:46px;object-fit:contain}
+.solo-crown {position:absolute;width:31px;top:-16px;left:9px}
+.solo-stars {display:flex;justify-content:center;margin:4px 0;width:96%}
+.solo-stars img {width:6%;max-width:14px;object-fit:contain}
+.solo-stars img:nth-child(3n+4) {margin-left:2%}
+.solo-streak {align-self:center;padding:6px 14px 6px 5px;font-weight:700;line-height:1.25}
+.solo-flame {width:38px;height:38px;object-fit:contain;margin:0 12px}
+.solo-streak[data-days="7"] .solo-flame {filter:hue-rotate(190deg)}
+.solo-streak[data-days="30"] .solo-flame {filter:hue-rotate(24deg) brightness(1.14);margin:0 24px}
+@media(max-height:730px){
+  #daily-content .dc-hot:has(+ .solo-streak) {padding-block:5px}
+  #daily-content:has(.solo-streak) #dc-share {margin-block:4px;padding-block:8px}
+  .solo-streak + .dc-rounds .dc-row .res-mark {width:32px;height:32px}
+  .solo-streak + .dc-rounds.dc-card {padding-block:5px}
+  .solo-streak + .dc-rounds .dc-row {padding-block:3px}
+  .solo-streak + .dc-rounds + .dc-note {padding-block:7px}
+  /* Leave the fox and its line above Finish when a new reward arrives. */
+  .solo-honors + .wl-has-fox.dc-card {display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;padding:8px;gap:3px;margin:7px 0}
+  .solo-honors + .wl-has-fox > * {grid-column:1;min-width:0;margin:0;justify-self:center}
+  .solo-honors + .wl-has-fox .wl-final-fox {grid-area:1/2/7/3;flex-direction:column;gap:0}
+  .solo-honors + .wl-has-fox .solo-bubble-fox {max-width:100%;padding:5px;font-size:13px}
+  .solo-honors + .wl-has-fox .solo-bubble-fox::before {display:none}
+  .solo-honors + .wl-has-fox .wl-fox-anchor {width:72px}
+  .solo-honors + .wl-has-fox .wl-stars img {width:40px;height:40px}
+  .solo-honors + .wl-has-fox .wl-big {line-height:1}
+  .solo-honors + .wl-has-fox .dc-big {font-size:19px}
+}
+@media(max-width:375px){
+  .solo-streak {font-size:15px;gap:6px}
+}
