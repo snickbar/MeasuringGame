@@ -786,6 +786,30 @@ if (location.protocol === "file:") {
   .cosm-now-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
   .cosm-now-actions .cosm-rnd-clear { height: 28px; padding: 0 7px; font-size: 11.5px; border-radius: 10px; }
   .cosm-now-actions .cosm-rnd-clear { flex: none; white-space: nowrap; }
+  /* Equip all (blue) | Unequip all (red): one glossy switch made of the blue and red button halves, with a seam between them.
+     Beside it, the sort button (round yellow) shows the current order and cycles it. Press feedback is brightness only. */
+  .cosm-now-actions { gap: 8px; }
+  .cosm-eq-switch { flex: 1 1 auto; min-width: 0; display: flex; }
+  .cosm-now-actions .cosm-eq-switch .cosm-rnd-clear { flex: 1 1 0; min-width: 0; height: 38px; margin: 0; padding: 0 6px 4px; border: 0; border-radius: 0; background: center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; gap: 4px; color: #fff; font: 700 13px/1 'Fredoka', sans-serif; text-shadow: 0 1px 0 rgba(0,0,0,.35); box-shadow: none; }
+  .cosm-now-actions .cosm-eq-switch .cosm-equip-all { background-image: url("icons/btn-sw-blue-left.webp"); padding-left: 10px; }
+  .cosm-now-actions .cosm-eq-switch .cosm-unequip-all { background-image: url("icons/btn-sw-red-right.webp"); padding-right: 10px; position: relative; }
+  .cosm-now-actions .cosm-eq-switch .cosm-unequip-all::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 8px; width: 2px; background: rgba(60,30,20,.55); }
+  .cosm-now-actions .cosm-eq-switch .cosm-rnd-clear:disabled { opacity: 1; filter: saturate(.35) brightness(1.08); color: rgba(255,255,255,.85); }
+  .cosm-now-actions .cosm-eq-switch .cosm-rnd-clear:active { filter: brightness(.9); }
+  .cosm-sw-ic { font-size: 12px; }
+  button.cosm-sort-btn { flex: none; display: flex; align-items: center; gap: 4px; width: auto; min-width: 0; height: 38px; margin: 0; padding: 0 12px 4px; border: 0; border-radius: 0; background: url("anim/ui-art/btn-round-yellow.webp") center / 100% 100% no-repeat; box-shadow: none; color: #5b3a26; font: 700 13px/1 'Fredoka', sans-serif; white-space: nowrap; cursor: pointer; }
+  button.cosm-sort-btn svg { width: 15px; height: 15px; flex: none; }
+  button.cosm-sort-btn:active { filter: brightness(.92); }
+  @media (max-width: 360px) {
+    .cosm-now-actions .cosm-eq-switch .cosm-rnd-clear { font-size: 12px; gap: 3px; padding: 0 3px 4px; }
+    .cosm-now-actions .cosm-eq-switch .cosm-equip-all { padding-left: 7px; }
+    .cosm-now-actions .cosm-eq-switch .cosm-unequip-all { padding-right: 7px; }
+    .cosm-sw-ic { font-size: 11px; }
+    button.cosm-sort-btn { padding: 0 9px 4px; font-size: 12px; gap: 3px; }
+  }
+  /* Equipped and Newest show one plain list: the shop's section headings and pack cards step aside until Rarity is picked again. */
+  .cosm-sorting > :not(.cosm-sorted) { display: none; }
+  .cosm-sorted { display: flex; flex-direction: column; gap: inherit; }
   .cosm-now-actions .cosm-now-cap { flex: 1 1 0; min-width: 0; margin: 0; font-size: 10px; line-height: 1.15; }
   /* Locked equipped items (double-tap): a gold ring and a small lock in the corner. */
   .cosm-selected-item .cosm-th { position: relative; }
@@ -7408,6 +7432,53 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const tipButtonsHtml = () => '<div class="tip-btns"><button type="button" class="tip-btn tip-ok" data-tip-got aria-label="Got it" title="Got it"></button><button type="button" class="tip-btn tip-never" data-tip-never aria-label="Don\'t remind me" title="Don\'t remind me"></button></div>';
   const CAT_NOUN = { reactions: "reactions", flairs: "flairs", backgrounds: "scenes", boards: "boards", homeScreens: "home screens" };
   // Equipped items are the only candidates; the strip never truncates the selection.
+  // ---- Style list order (the sort button beside Equip all / Unequip all; one choice for every tab, remembered on this phone) ----
+  //   Equipped: equipped items, then the rest you own, then ones you don't have yet, each in the normal (rarity) order.
+  //   Rarity:   the normal shop order, with its sections.
+  //   Newest:   items you own, most recently acquired first, then ones you don't have yet.
+  // Acquired dates are stamped the first time an item shows up as owned here (stampAcquired). Items owned before dates were kept
+  // count as oldest and keep the normal order.
+  const COSM_SORTS = { equipped: { label: "Equipped", next: "rarity" }, rarity: { label: "Rarity", next: "newest" }, newest: { label: "Newest", next: "equipped" } };
+  function cosmSortMode() { try { const m = localStorage.getItem("mg_style_sort"); return COSM_SORTS[m] ? m : "rarity"; } catch (e) { return "rarity"; } }
+  function setCosmSortMode(m) { try { localStorage.setItem("mg_style_sort", m); } catch (e) {} }
+  function applyCosmSort(list) {
+    const mode = cosmSortMode();
+    const rows = [...list.querySelectorAll(".cosm-row")];
+    // Runs on a freshly drawn list (renderCosmeticsShop), whose rows are in the normal (rarity) order.
+    rows.forEach((r, i) => { r.dataset.ord = String(i); });
+    list.classList.toggle("cosm-sorting", mode !== "rarity");
+    if (mode === "rarity") return;
+    const box = null;
+    const acq = myProfile.acquired || {};
+    const rank = (r) => {
+      const owned = r.dataset.owned === "1", eq = r.dataset.eq === "1", ord = +r.dataset.ord;
+      if (mode === "equipped") return [eq ? 0 : owned ? 1 : 2, 0, ord];
+      return [owned ? 0 : 1, owned ? -(+((acq[r.dataset.cat] || {})[r.dataset.pid]) || 0) : 0, ord];
+    };
+    const sorted = rows.map((r) => [rank(r), r]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2]).map((x) => x[1]);
+    const out = box || document.createElement("div");
+    out.className = "cosm-sorted";
+    sorted.forEach((r) => out.appendChild(r));
+    if (!box) list.prepend(out);
+  }
+  // First visit to a tab: everything already owned counts as old (0). After that, a newly owned item gets today's time.
+  function stampAcquired(list) {
+    const byCat = {};
+    for (const r of list.querySelectorAll(".cosm-row[data-owned='1']")) { if (r.dataset.cat && r.dataset.pid) (byCat[r.dataset.cat] ||= new Set()).add(r.dataset.pid); }
+    const known = myProfile.acquired || {}, now = Date.now(), patch = {};
+    for (const [cat, ids] of Object.entries(byCat)) {
+      const seen = known[cat];
+      const fresh = [...ids].filter((id) => !seen || !(id in seen));
+      if (fresh.length) patch[cat] = Object.fromEntries(fresh.map((id) => [id, seen ? now : 0]));
+    }
+    if (!Object.keys(patch).length || !deviceId) return;
+    myProfile.acquired = Object.fromEntries(Object.keys({ ...known, ...patch }).map((c) => [c, { ...(known[c] || {}), ...(patch[c] || {}) }]));
+    changeProfile(deviceId, (profile) => {
+      const cur = profile.acquired || {}, next = { ...cur };
+      for (const [cat, add] of Object.entries(patch)) next[cat] = { ...add, ...(cur[cat] || {}) };
+      return { ...profile, acquired: next };
+    }).catch(() => {});
+  }
   function cosmNowPanel(cat) {
     const pnl=document.createElement('div');pnl.className='cosm-now';
     const ids=styleEquippedIds(cat),locks=styleLocksOf(cat).filter(id=>ids.includes(id));
@@ -7421,11 +7492,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       buy.querySelector('button').addEventListener('click',()=>buyReactionSlot(n,false));pnl.append(buy);
     }
     const ownedIds=cat==='reactions'?Object.keys(REACTIONS).filter(ownsEmoji):cosmCatItems(cat).map(i=>i.id);
-    const all=document.createElement('button');all.type='button';all.className='cosm-rnd-clear cosm-equip-all';all.textContent='Equip all';all.disabled=!ownedIds.length||ownedIds.every(id=>ids.includes(id));
+    const all=document.createElement('button');all.type='button';all.className='cosm-rnd-clear cosm-equip-all';all.innerHTML='<span class="cosm-sw-ic" aria-hidden="true">✓</span>Equip all';all.disabled=!ownedIds.length||ownedIds.every(id=>ids.includes(id));
     all.addEventListener('click',async()=>{all.disabled=true;try{await saveStyleSelection(cat,ownedIds,{clearLocks:true});}catch{cosmNote('Could not save your equipped items. Please try again.');all.disabled=false;}});
-    const clear=document.createElement('button');clear.type='button';clear.className='cosm-rnd-clear';clear.textContent='Unequip all';clear.disabled=!ids.length;
+    const clear=document.createElement('button');clear.type='button';clear.className='cosm-rnd-clear cosm-unequip-all';clear.innerHTML='<span class="cosm-sw-ic" aria-hidden="true">✕</span>Unequip all';clear.disabled=!ids.length;
     clear.addEventListener('click',async()=>{clear.disabled=true;try{await saveStyleSelection(cat,[],{clearLocks:true});}catch{cosmNote('Could not save your equipped items. Please try again.');clear.disabled=false;}});
-    pnl.querySelector('.cosm-now-actions').prepend(all,clear);
+    // Equip all (blue) and Unequip all (red) are the two halves of one switch; the sort button beside it cycles the list order.
+    const sw=document.createElement('div');sw.className='cosm-eq-switch';sw.append(all,clear);
+    const sort=document.createElement('button');sort.type='button';sort.className='cosm-sort-btn';
+    const drawSort=()=>{const m=COSM_SORTS[cosmSortMode()];sort.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" fill="none" stroke="#7a4a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${m.label}</span>`;sort.setAttribute('aria-label',`Sort: ${m.label}. Tap for ${COSM_SORTS[m.next].label}`);};
+    drawSort();
+    sort.addEventListener('click',()=>{playSound('tap');setCosmSortMode(COSM_SORTS[cosmSortMode()].next);renderCosmeticsShop();});
+    pnl.querySelector('.cosm-now-actions').prepend(sw,sort);
     // Double-tap an equipped item to lock or unlock it (two taps on the same item within 400 ms).
     let lastTap={id:null,at:0};
     pnl.querySelector('.cosm-thumbs').addEventListener('click',e=>{
@@ -7491,6 +7568,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       randomEquip: {},
       randomPool: {},
       styleLocks: {},
+      acquired: {},
       activeEmojis: [...START_EMOJIS],
       seenObjects: {},
       seenCombos: {},
@@ -7756,6 +7834,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         randomEquip: { ...(data.randomEquip || {}) },
         randomPool: Object.fromEntries(Object.entries(data.randomPool || {}).map(([c, m]) => [c, { ...(m || {}) }])),
         styleLocks: Object.fromEntries(Object.entries(data.styleLocks || {}).map(([c, m]) => [c, { ...(m || {}) }])),
+        acquired: Object.fromEntries(Object.entries(data.acquired || {}).map(([c, m]) => [c, { ...(m || {}) }])),
         // "none" is the explicit-empty sentinel (Firebase drops real empty arrays on write,
         // see cosm-unequip-all-btn) - it has to survive this remap as-is so equippedReactions()'s
         // own length check still sees a non-empty array and doesn't fall back to START_EMOJIS.
@@ -8265,6 +8344,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderBoardRows(list);
       appendMonthlyRewards(list, "board");
     } else if (cosmSub === "homes") renderHomeRows(list);
+    if (list) { stampAcquired(list); applyCosmSort(list); }
     renderCosmRandomSlot();
   }
   // ---- Monthly rewards: 12 seasonal tiles per tab. Level 1 = scene, 2 = reaction, 3 = question board, Mega (4) = flair.
@@ -8843,6 +8923,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const canPool = !!(o.owned && !o.ownedLabel && cat && o.poolId != null);
     const pooled = canPool && inRndPool(cat, o.poolId);
     row.className = "cosm-row" + (pooled || (!canPool && o.equipped && !o.ownedLabel && o.owned) ? " equipped" : "");
+    // What the Style sort needs (applyCosmSort): category, item id, owned and equipped.
+    row.dataset.cat = cat || ""; row.dataset.pid = o.poolId != null ? String(o.poolId) : "";
+    row.dataset.owned = o.owned ? "1" : "0"; row.dataset.eq = (pooled || (!canPool && o.equipped && o.owned)) ? "1" : "0";
     row.innerHTML = `<div class="cosm-lead">${o.leadHtml}<span class="cosm-name">${o.tier ? `<span class="rar-dot ${o.tier}" title="${({ common: "Common", rare: "Rare", ultra: "Ultra-rare" })[o.tier]}"></span>` : ""}${o.name}</span></div>`;
     // Tap the little picture to preview it (there is no separate Preview button any more).
     const pic = row.querySelector(".cosm-lead").firstElementChild;
