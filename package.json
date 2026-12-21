@@ -105,7 +105,8 @@
     "test:review-ask": "node scripts/verify-review-ask.mjs && node scripts/verify-review-ask-browser.cjs",
     "test:survival-repeats": "node scripts/verify-survival-no-repeats-browser.cjs",
     "test:reveal-audio": "node scripts/verify-reveal-audio-mix-browser.cjs",
-    "test:preset-keyboard": "node scripts/verify-preset-keyboard-browser.cjs"
+    "test:preset-keyboard": "node scripts/verify-preset-keyboard-browser.cjs",
+    "test:all-modes": "node scripts/sync-www.js && node scripts/verify-all-modes-browser.cjs"
   },
   "repository": {
     "type": "git",
