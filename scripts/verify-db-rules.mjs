@@ -26,6 +26,33 @@ await allowed('locking in a guess', 'PUT', 'rooms/ABCD/guesses/p_guest567', 12.5
 await allowed('a bot guess', 'PUT', 'rooms/ABCD/guesses/bot_abc12345', 3);
 await allowed('changing your avatar', 'PATCH', 'rooms/ABCD/players/p_guest567', { avatar: 'av7', name: 'Quinn' });
 await allowed('a pick', 'PUT', 'rooms/ABCD/picks/p_guest567', 'p_host1234');
+// ---- Room reactions (roomReactions/<CODE>, beside the room so a reaction never re-sends the whole room) ----
+const rx = (o = {}) => ({ playerId: 'p_guest567', name: 'Quinn', avatar: 'av7', emoji: '\u{1F44D}', rid: 'thumbsup', sentAt: Date.now(), ...o });
+const roomBefore = (await req('GET', 'rooms/ABCD')).body;
+await allowed('a player in the room sends a reaction', 'PUT', 'roomReactions/ABCD/-Nrx0001', rx());
+await allowed('the host sends a bot reaction', 'PUT', 'roomReactions/ABCD/-Nrx0002', rx({ playerId: 'bot_abc12345', name: 'Robo', avatar: 'av40', rid: 'fire' }));
+await allowed('a reaction without the optional fields', 'PUT', 'roomReactions/ABCD/-Nrx0003', { playerId: 'p_host1234', emoji: '\u{1F525}', sentAt: Date.now() });
+assert.deepEqual((await req('GET', 'rooms/ABCD')).body, roomBefore, 'sending reactions leaves the room itself untouched (the room listener does not fire)');
+await allowed('reading one room\'s reactions', 'GET', 'roomReactions/ABCD');
+await denied('listing every room\'s reactions', 'GET', 'roomReactions');
+await denied('a reaction from someone with no seat in the room', 'PUT', 'roomReactions/ABCD/-Nrx0010', rx({ playerId: 'p_outsider1' }));
+await denied('a reaction for a room that does not exist', 'PUT', 'roomReactions/ZZZZ/-Nrx0011', rx());
+await denied('a reaction under a bad room code', 'PUT', 'roomReactions/abcd/-Nrx0012', rx());
+await denied('a reaction with no sentAt', 'PUT', 'roomReactions/ABCD/-Nrx0013', { playerId: 'p_guest567', emoji: '\u{1F44D}' });
+await denied('a reaction with no emoji', 'PUT', 'roomReactions/ABCD/-Nrx0014', { playerId: 'p_guest567', sentAt: Date.now() });
+await denied('a reaction with an extra field', 'PUT', 'roomReactions/ABCD/-Nrx0015', rx({ html: '<img src=x>' }));
+await denied('a reaction stamped ten minutes ago', 'PUT', 'roomReactions/ABCD/-Nrx0016', rx({ sentAt: Date.now() - 600000 }));
+await denied('a reaction stamped in the future', 'PUT', 'roomReactions/ABCD/-Nrx0017', rx({ sentAt: Date.now() + 600000 }));
+await denied('a 200-character "emoji"', 'PUT', 'roomReactions/ABCD/-Nrx0018', rx({ emoji: 'x'.repeat(200) }));
+await denied('a reaction id that breaks out of the HTML', 'PUT', 'roomReactions/ABCD/-Nrx0019', rx({ rid: 'x" onerror="alert(1)' }));
+await denied('a reaction avatar that breaks out of the HTML', 'PUT', 'roomReactions/ABCD/-Nrx0020', rx({ avatar: 'x" onerror="alert(1)' }));
+await denied('a 200-character reaction name', 'PUT', 'roomReactions/ABCD/-Nrx0021', rx({ name: 'x'.repeat(200) }));
+await denied('rewriting someone else\'s reaction', 'PUT', 'roomReactions/ABCD/-Nrx0001', rx({ emoji: '\u{1F480}' }));
+await denied('editing one field of a reaction', 'PUT', 'roomReactions/ABCD/-Nrx0001/emoji', '\u{1F480}');
+await allowed('removing a reaction (the sender after 1.5 s, or the host pruning a stale one)', 'DELETE', 'roomReactions/ABCD/-Nrx0001');
+await allowed('clearing a room\'s reactions when the room goes away', 'DELETE', 'roomReactions/ABCD');
+assert.equal((await req('GET', 'roomReactions/ABCD')).body, null, 'the room\'s reactions are gone');
+
 await allowed('a whole-room transaction-style rewrite with valid data', 'PUT', 'rooms/ABCD', { phase: 'waiting', players: { p_host1234: { name: 'Sam', avatar: 'av12', isHost: true } } });
 await denied('an avatar that breaks out of the HTML', 'PATCH', 'rooms/ABCD/players/p_guest567', { avatar: 'x" onerror="alert(1)' });
 await denied('a seat id with a quote in it', 'PUT', 'rooms/ABCD/players/' + encodeURIComponent('p_"x'), { name: 'X', avatar: 'av1' });

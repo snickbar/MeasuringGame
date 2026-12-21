@@ -42,6 +42,37 @@
         }
       }
     },
+    "roomReactions": {
+      "$roomCode": {
+        ".read": "$roomCode.matches(/^[A-Z0-9]{4}$/) && (root.child('config/requireAuth').val() !== true || auth != null)",
+        ".write": "$roomCode.matches(/^[A-Z0-9]{4}$/) && (root.child('config/requireAuth').val() !== true || auth != null) && !newData.exists()",
+        "$rid": {
+          ".write": "$roomCode.matches(/^[A-Z0-9]{4}$/) && (root.child('config/requireAuth').val() !== true || auth != null) && $rid.matches(/^[-A-Za-z0-9_]{1,40}$/) && (newData.exists() ? (!data.exists() && newData.child('playerId').isString() && newData.child('playerId').val().matches(/^[A-Za-z0-9_-]{1,64}$/) && root.child('rooms/' + $roomCode + '/players/' + newData.child('playerId').val()).exists()) : data.exists())",
+          ".validate": "newData.hasChildren(['playerId', 'emoji', 'sentAt'])",
+          "playerId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "avatar": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{0,40}$/)"
+          },
+          "emoji": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+          },
+          "rid": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,24}$/)"
+          },
+          "sentAt": {
+            ".validate": "newData.isNumber() && newData.val() > now - 60000 && newData.val() < now + 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "profiles": {
       ".read": false,
       ".write": false,
