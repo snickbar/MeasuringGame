@@ -1,4 +1,4 @@
-// Android Back on every menu screen and pop-up, Escape on the three in-page cards, and what a screen reader is told.
+// Android Back on every menu screen and pop-up (and ignored during a round), Escape on the in-page cards, and what a screen reader is told.
 // Runs the packed app with the in-memory database (no live reads or writes).
 const { boot, helpers, sleep, tick } = require('./verify-all-modes-browser.cjs');
 (async () => {
@@ -46,11 +46,12 @@ const { boot, helpers, sleep, tick } = require('./verify-all-modes-browser.cjs')
     await h.clickText('Start Game'); await sleep(900); if (await top() === 'exit-confirm-overlay') await h.clickSel('#exit-confirm-yes-btn');
     for (let i = 0; i < 30 && !(await p.evaluate(() => [...document.querySelectorAll('.num-btn')].some(b => b.getClientRects().length))); i++) { await h.clickText('Skip'); await sleep(500); }
     await open(['#pause-btn'], '#paused-overlay.active'); await card('Pause', '#paused-overlay');
-    await p.keyboard.press('Escape'); await sleep(600);
-    const over = await p.evaluate(() => { const b = document.getElementById('exit-confirm-no-btn').getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && !!t.closest('#exit-confirm-overlay'); });
-    check(over, 'Escape while paused asks about leaving, on top of the pause card');
-    await p.keyboard.press('Escape'); await sleep(500); check(await top() === 'paused-overlay', 'Escape again goes back to the pause card', await top());
-    await back(); await h.clickSel('#exit-confirm-yes-btn'); await sleep(2500); await h.clickText('Back to home'); await home();
+    await back(); check(await top() === 'paused-overlay', 'Back is ignored on the pause card', await top());
+    await h.clickSel('#paused-resume-btn'); await sleep(900);
+    await back(); check(await top() === 'hud', 'Back is ignored during a round', await top());
+    await h.clickSel('#exit-btn'); await sleep(700); check(await top() === 'exit-confirm-overlay', 'Exit still asks about leaving', await top());
+    await back(); check(await top() === 'hud', 'Back closes that question and stays in the game', await top());
+    await h.clickSel('#exit-btn'); await sleep(700); await h.clickSel('#exit-confirm-yes-btn'); await sleep(2500); await h.clickText('Back to home'); await home();
 
     // Preset save card (Settings > presets), opened through its own screen, on a freshly opened app (leaving a game is still settling for a moment).
     await p.reload({ waitUntil: 'domcontentloaded' }); await h.waitFor(() => !!document.querySelector('#home-screen.active'), 'Home again', 30000); await sleep(2500); for (let i = 0; i < 6; i++) { await tick(p, h); await sleep(300); }
@@ -60,7 +61,18 @@ const { boot, helpers, sleep, tick } = require('./verify-all-modes-browser.cjs')
     else check(false, 'Save preset button found');
     const num = await p.evaluate(() => ['setting-rounds', 'setting-timer', 'setting-bot-count'].map(i => document.getElementById(i).getAttribute('aria-label')));
     check(num.every(Boolean), 'Rounds, Timer and Bots boxes are labelled', String(num));
+    const java = require('fs').readFileSync(require('path').join(__dirname, '..', 'android/app/src/main/java/com/vazostudios/sizeemup/MainActivity.java'), 'utf8');
+    check(!/OnBackPressedCallback/.test(java), 'The Android app does not swallow Back before the game sees it');
     check(!problems.length, 'No page or console errors', problems.join(' | '));
+    // Inside the Android app Back arrives as the App plugin's "backButton" event: reopen with a stand-in plugin and fire it.
+    await p.addInitScript(() => { window.__native = {}; const none = () => Promise.resolve({});
+      const App = { addListener: (n, f) => { window.__native[n] = f; return Promise.resolve({ remove: none }); }, getLaunchUrl: () => Promise.resolve(null), getInfo: none, getState: none };
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { App } }; });
+    await p.reload({ waitUntil: 'domcontentloaded' }); await h.waitFor(() => !!document.querySelector('#home-screen.active') && !!window.__native.backButton, 'the backButton listener', 30000); await sleep(5000);
+    for (let i = 0; i < 3 && await top() === 'account-choice'; i++) { await h.clickSel('#ac-guest-btn'); await sleep(500); } for (let i = 0; i < 6; i++) { await tick(p, h); await sleep(300); }
+    await open(['#home-create-btn', 'Classic Party'], '#teamvteam-screen.active'); const seen = [];
+    for (let i = 0; i < 3; i++) { await p.evaluate(() => window.__native.backButton({ canGoBack: true })); await sleep(900); seen.push(await top()); }
+    check(seen.join() === 'party-screen,home-screen,home-screen', 'The Android app\'s Back message goes back one screen at a time and stops at Home', seen.join());
   } catch (e) { failed++; console.log('FAIL stopped: ' + e.message + ' at ' + await top()); } finally { await close(); }
   console.log(failed ? failed + ' failed' : 'Back, Escape and dialog checks passed.'); process.exitCode = failed ? 1 : 0;
 })();

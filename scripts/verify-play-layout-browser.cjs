@@ -489,6 +489,9 @@ for(const m of ['quick:many','teamvteam:many','party']){await evaluate('window._
         await evaluate(tap);const state=await evaluate('window.__exitRead()');if(state.dialog||!state.run||!await evaluate("document.getElementById('settings-screen').classList.contains('peek')"))throw Error('Settings must peek without leaving '+JSON.stringify({mode,phase,state}));
         await evaluate("document.getElementById('settings-back-game').click()");if(!await evaluate("!document.getElementById('settings-screen').classList.contains('peek')"))throw Error('Settings Back did not return to the game');continue;
        }
+       if(route==='phoneBack'){ // the phone's Back is ignored during a run (a stray edge swipe); only the on-screen buttons leave
+        await evaluate(tap);const state=await evaluate('window.__exitRead()');if(state.dialog||!state.run)throw Error('Phone Back must be ignored during a run '+JSON.stringify({mode,phase,state}));continue;
+       }
        await evaluate(tap);let state=await evaluate('window.__exitRead()');if(!state.dialog||!state.run)throw Error('Missing leave confirmation '+JSON.stringify({mode,phase,route,state}));
        await evaluate("document.getElementById('exit-confirm-no-btn').click()");state=await evaluate('window.__exitRead()');if(state.dialog||!state.run)throw Error('Cancel left the run '+JSON.stringify({mode,phase,route,state}));
        await evaluate(tap);await evaluate("document.getElementById('exit-confirm-yes-btn').click();new Promise(r=>setTimeout(r,60))");state=await evaluate('window.__exitRead()');if(state.dialog||state.run)throw Error('Confirm did not leave '+JSON.stringify({mode,phase,route,state}));
@@ -497,7 +500,8 @@ for(const m of ['quick:many','teamvteam:many','party']){await evaluate('window._
      }
      for(const mode of ['party','teamvteam','teamworlds','highlow','highstakes','bluff'])for(const host of [true,false]){
       await evaluate('window.__exitRoom('+JSON.stringify(mode)+','+host+')');
-      const tap=host?"window.dispatchEvent(new PopStateEvent('popstate'))":(mode==='highstakes'||mode==='bluff'?"document.getElementById('toolbar-home-btn').click()":"document.getElementById('exit-btn-guest').click()");
+      await evaluate("window.dispatchEvent(new PopStateEvent('popstate'))");if((await evaluate('window.__exitRead()')).dialog)throw Error('Phone Back must be ignored during a round '+JSON.stringify({mode,host}));
+      const tap=(mode==='highstakes'||mode==='bluff'?"document.getElementById('toolbar-home-btn').click()":host?"document.getElementById('exit-btn').click()":"document.getElementById('exit-btn-guest').click()");
       await evaluate(tap);const state=await evaluate('window.__exitRead()');if(!state.dialog)throw Error('Missing room confirmation '+JSON.stringify({mode,host,state}));
       await evaluate("document.getElementById('exit-confirm-no-btn').click()");
      }

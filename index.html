@@ -21884,21 +21884,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!document.querySelector("dialog[open]") && exitConfirmOverlayEl.classList.contains("show")) { exitConfirmNoBtn.click(); return; }
     if (closeTopPopup()) return;
     if (settingsOverGameOpen()) { setSettingsOverGame(false); return; }
-    const solo = activeSoloRun();
-    if (solo) { solo[0].querySelector('.screen-back-btn').click(); return; }
-    if (isInActiveGame()) { openLeaveGameConfirm(); return; }
+    // Ignored while a game is on, up to and including its results (a stray edge swipe counts as Back): Exit / Finish leave a game.
+    if (activeSoloRun() || isInActiveGame()) return;
     // Every other screen: its own Back button (menus and toolbar pages go back to where they were opened from, or Home).
     document.querySelector(".screen.active .screen-back-btn")?.click();
   }
-  window.addEventListener("popstate", () => {
-    history.pushState({ appGuard: true }, "", location.href);
-    if (Date.now() < qrScanGuardUntil) return;
-    goBack();
-  });
-  // Escape does the same as Back on the cards that are not native <dialog>s (those already handle Escape themselves).
+  function onPhoneBack() { if (Date.now() >= qrScanGuardUntil) goBack(); }
+  window.addEventListener("popstate", () => { history.pushState({ appGuard: true }, "", location.href); onPhoneBack(); }); // in a browser
+  // Escape does the same as Back on the cards (not the pause card: a paused game is still a game, and Back is ignored there) that are not native <dialog>s (those already handle Escape themselves).
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
-    if (!document.querySelector("#exit-confirm-overlay.show, #paused-overlay.active, #preset-save-overlay.show")) return;
+    if (!document.querySelector("#exit-confirm-overlay.show, #preset-save-overlay.show")) return;
     e.preventDefault(); goBack();
   });
 
@@ -22048,6 +22044,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   if (isNativeApp && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
     const appPlug = window.Capacitor.Plugins.App;
     const openLink = (u) => { try { const i = String(u || "").indexOf("?"); if (i >= 0) routeDeepLink(String(u).slice(i)); } catch (err) {} };
+    try { appPlug.addListener("backButton", onPhoneBack); } catch (err) {} // in the Android app (having a listener also stops the app's own default)
     try { appPlug.addListener("appUrlOpen", (ev) => openLink(ev && ev.url)); } catch (err) {}
     try { appPlug.getLaunchUrl().then((r) => { if (r && r.url) openLink(r.url); }).catch(() => {}); } catch (err) {}
   }
