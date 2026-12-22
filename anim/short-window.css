@@ -1,0 +1,115 @@
+/* Short windows (560px tall or less): split screen on a phone, tablet or foldable, or a small desktop window.
+   The stacked phone layout needs about 356px before the keypad even starts, so here the question sits on the left and the keypad on the right.
+   Only positions and sizes change: every element stays where it is in the page. Checked by npm run test:short-window. */
+@media (max-height:560px){
+
+/* The menu bar and the reactions step aside while a game is on; Pause / Exit (or the screen's own Back) stay. */
+body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#rf-screen,#wb-screen.wb-playing).active) #app-toolbar{display:none}
+body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen).active) #hud-sub-toolbar{top:0}
+body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#final-screen).active) #reaction-strip{display:none}
+
+/* The pencil and eraser that rest on the question board have no room on the smaller one. */
+:is(#q-pencil,#q-eraser){visibility:hidden}
+
+/* ---- Classic, Quick, Team vs Team (guessing and Second Chance): board, timer, power-ups and player cards left; objects, answer, keypad and Lock it in right ---- */
+#hud.active[data-play-layout=party]:has(:is(#question-view,#answers-view).active){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;padding-bottom:4px}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .game-body{display:contents}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .hud-timer-row{grid-area:1/1;margin:0 0 6px;gap:6px}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .main-col{grid-area:1/2/-1/3}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .hud-timer-col{width:50px}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .hud-timer{width:50px;height:50px;font-size:17px}
+#hud.active[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .question-prompt:not([data-scene]){padding:14px 12px 20px}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .score-sidebar{grid-area:3/1;width:auto;margin-top:0}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .score-col{margin-top:0;padding-top:4px}
+/* The power-up tray is normally placed by script beside the board (powerup-ui.mjs); here it is simply the first thing above the player cards. */
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) .score-sidebar{padding-top:0!important}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) #quick-powerups{grid-area:2/1;position:static;justify-self:center;width:100%!important;height:48px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:44px}
+#hud[data-play-layout=party] #question-view.active{width:100%}
+#hud[data-play-layout=party] #question-view.active .play-actions>button{height:46px;min-height:46px}
+#hud[data-play-layout=party]:has(:is(#question-view,#answers-view).active) #numpad :is(.num-btn,#backspace-btn),
+#hud[data-play-layout=party][data-play-density]:has(#question-view.active) #numpad :is(.num-btn,#backspace-btn){height:clamp(30px,calc(25vh - 60px),48px);min-height:0}
+
+#hud[data-play-layout=party]:has(#answers-view.active) .main-col{overflow:auto}
+#hud[data-play-layout=party]:has(#answers-view.active) #quick-powerups{justify-self:end;width:52px!important;grid-template-columns:1fr} /* clear of the robot */
+#hud[data-play-layout=party] #answers-view.active .sc-hint{margin-right:0}
+
+/* ---- High/Low Survival, Team Worlds: board, objects and player cards left; answer and keypad right ---- */
+#hud:is([data-play-layout=highlow],[data-play-layout=teamworlds]) .play-status{padding:2px 0}
+#hud:is([data-play-layout=highlow],[data-play-layout=teamworlds]) .play-actions{padding:3px 0 4px}
+#hud:is([data-play-layout=highlow],[data-play-layout=teamworlds]) .play-actions>button{height:46px!important;min-height:46px}
+#hud[data-play-layout=teamworlds]:has(#question-view.active) #tw-question-progress{display:none!important}
+#hud #question-view.tw-mode.active:not(.q-waiting){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;column-gap:12px}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-prompt{grid-area:1/1/4/2;height:clamp(76px,24vh,116px);margin:2px 0}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-stats{grid-area:4/1/5/2;flex-direction:row;min-height:0;margin:2px 0}
+#hud #question-view.tw-mode.active:not(.q-waiting) #tw-question-stats>.tw-qs-pair{flex:1 1 0;min-width:0}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-question-pics{display:none}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#tw-guess-display{grid-area:1/2;width:100%;margin:2px 0}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#hl-gap-chip{grid-area:2/2;justify-self:center}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#numpad{grid-area:3/2/5/3;grid-template-columns:repeat(3,minmax(0,72px));justify-content:center;align-self:start}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#hl-wait{grid-area:3/2/5/3;margin:0}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#hl-role-hint{grid-area:5/1/6/3}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#guess-status{grid-area:6/1/7/3}
+#hud:is([data-play-layout=highlow],[data-play-layout=teamworlds]) #question-view.tw-mode.active:not(.q-waiting) #numpad :is(.num-btn,#backspace-btn),
+#hud:is([data-play-layout=highlow],[data-play-layout=teamworlds])[data-play-density] #question-view.tw-mode.active:not(.q-waiting) #numpad :is(.num-btn,#backspace-btn){height:clamp(29px,calc(25vh - 62px),46px);min-height:0}
+
+#hud[data-play-layout=highlow] .hl-panel{padding-block:3px!important;margin:0!important}
+#hud #question-view.tw-mode.active:not(.q-waiting) .tw-qs-half:has(.hl-chip) .avatar{display:none}
+#hud #question-view.tw-mode.active:not(.q-waiting)>#hl-gap-chip{margin:0 0 2px;width:auto;max-width:100%}
+
+/* ---- Worlds, Daily, Monthly, Survival: board and objects left; answer, keypad and power-ups right ---- */
+.screen[data-play-layout] .play-shell-content:has(.dc-keys)>.play-status .wl-progress{display:none}
+.screen[data-play-layout] .play-shell-content:has(.dc-keys)>.play-actions{padding:3px 0 4px}
+.screen[data-play-layout] .play-shell-content:has(.dc-keys)>.play-actions>button{height:46px;min-height:46px}
+.screen:is([data-play-layout=worlds],[data-play-layout=solo]) .play-shell-content>.play-middle:has(.dc-keys){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;align-content:start}
+.play-middle:has(.dc-keys)>.dq-board{grid-area:1/1/3/2}
+.play-middle:has(.dc-keys)>.dc-pics{grid-area:3/1}
+.play-middle:has(.dc-keys)>.dc-pics .dc-pic span{font-size:10px;letter-spacing:-.2px}
+.play-middle:has(.dc-keys)>.sv-diff{grid-area:4/1}
+.play-middle:has(.dc-keys)>.dc-display{grid-area:1/2}
+.play-middle:has(.dc-keys)>.dc-padrow:not(.dq-padrow){display:contents}
+.play-middle:has(.dc-keys)>.dc-padrow>.dc-keys{grid-area:2/2/6/3;align-self:start;row-gap:3px!important}
+/* Same grid cell as the keypad, pushed down by exactly its height, so a tall question board on the left never moves the power-ups. */
+.play-middle:has(.dc-keys)>.dc-padrow>.pu-row{grid-area:2/2/6/3;align-self:start;margin-top:calc(4*var(--sw-key) + 18px)!important;padding:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:44px;gap:2px}
+.play-middle:has(.dc-keys)>.dq-padrow{grid-area:1/2/6/3;align-self:start;display:block!important;margin:0!important;padding:0!important}
+.play-middle:has(.dc-keys)>.dq-padrow>.dq-mascot{display:none}
+.play-middle:has(.dc-keys) .dc-keys{justify-content:center!important}
+.play-middle:has(.dc-keys){--sw-key:clamp(32px,calc(25vh - 58px),48px)}
+.screen[data-play-layout] .play-middle .dc-keys .dc-key:not(#_):not(#_):not(#_){height:var(--sw-key)!important;min-height:0!important} /* :not(#_) lifts it above the per-screen key sizes in play-layout.css */
+
+/* ---- Final results: a smaller title and podium, so the winners show above the button ---- */
+#final-screen.active{padding-top:2px}
+#final-screen.active #final-title{margin:0 0 2px;zoom:.72}
+#final-screen.active #final-list .pd-pod{width:min(100%,calc(125vh - 200px));margin:0 auto}
+#final-screen.active .pd-who .avatar-icon{width:clamp(30px,11vh,56px);height:clamp(30px,11vh,56px)}
+
+/* ---- Maker Mayhem: the page itself scrolls, so it also gives back the menu bar's space. Question left, keypad right. ---- */
+body:has(#mayhem-screen.active){padding-top:0}
+#mayhem-screen.active{padding-bottom:16px}
+#mayhem-content .mm-content{min-height:0;padding-bottom:6px}
+#mayhem-content .mm-content[data-mm-stage=question]:has(.mm-input-pad){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px;align-items:start}
+#mayhem-content .mm-content[data-mm-stage=question]:has(.mm-input-pad)>*{grid-column:1;min-width:0}
+#mayhem-content .mm-content[data-mm-stage=question]>.mm-input-pad{grid-area:1/2/-1/3}
+#mayhem-content .mm-input-pad .dc-key{height:clamp(32px,calc(25vh - 54px),48px)!important;min-height:0!important}
+#mayhem-content .mm-input-pad :has(>.dc-key){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%;max-width:none}
+#mayhem-content .mm-input-pad .dc-key{width:100%;min-width:0}
+/* Picking the two objects: three cards across, so the button under them shows too. */
+#mayhem-content .mm-content[data-mm-stage=make]:has([data-mm-select])>:is(.mm-laps,.mm-player){display:none}
+#mayhem-content .mm-content[data-mm-stage=make] .mm-deal{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mayhem-content .mm-object-box{animation-play-state:running!important} /* a card dealt under a resting finger or mouse must not stay paused while still invisible */
+
+/* ---- High Stakes, Bluff: the table needs its three columns, so the question card is just the question ---- */
+:is(#hs-screen,#bluff-screen)[data-play-layout] :is(.hs-pics,.bl-objects,.dc-pics){display:none}
+/* Bluff's three choices sit side by side, clear of the button under them. */
+#bluff-screen[data-play-layout] :is(.bl-claims,.bl-votes){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#bluff-screen[data-play-layout] :is(.bl-claims,.bl-votes) button{min-width:0;min-height:52px;padding:4px 2px}
+#bluff-screen[data-play-layout] :is(.bl-claims,.bl-votes) [aria-pressed=true]::after{display:none} /* the tick would cover the word; the pressed colours still show the choice */
+}
+@media (max-height:560px) and (max-width:400px){
+#hud[data-play-layout=party]:has(#question-view.active) #quick-powerups{width:96px!important;height:92px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,44px)}
+#hud[data-play-layout=party] #answers-view.active .sc-chip{padding-inline:1px;font-size:10px}
+}
+@media (max-height:450px){
+#final-screen.active .pd-n{font-size:12px}
+#final-screen.active .pd-sc{font-size:16px}
+#final-screen.active .pd-verdict{display:none}
+}

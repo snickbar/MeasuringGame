@@ -988,7 +988,7 @@ if (location.protocol === "file:") {
   #collection-content .collection-head .items-stat-box { padding: 5px 7px; }
   #collection-content .collection-head .ach-hide-box .items-stat-label { font-size: 10.5px; letter-spacing: .2px; white-space: normal; line-height: 1.1; text-align: center; }
   /* Rarity / Level are the sort: pale tan when off, bright yellow with a small arrow when on (tap the lit one to flip the direction). */
-  .coll-chip { position: relative; flex: 0 0 auto; margin: 0; width: auto; padding: 0 13px; border: 2px solid #c9b088; border-radius: 12px; background: #ead9b8; color: #7a6342; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .coll-chip { position: relative; flex: 0 0 auto; margin: 0; width: auto; padding: 0 13px; border: 2px solid #c9b088; border-radius: 12px; background: #ead9b8; color: #6b5537; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
   .coll-chip:active { filter: brightness(.93); }
   /* Bot looks: one row above the avatar filters, a two-button switch plus a one-line hint. */
   /* Bot looks: its own card. Title + robot and the Saved/Random buttons on the left, the explanation on the right behind a dashed divider. */
@@ -999,7 +999,7 @@ if (location.protocol === "file:") {
   .bl-bot { flex: none; box-sizing: border-box; width: 32px; height: 32px; padding: 2px; border-radius: 50%; border: 2px solid #3f9dc2; background: radial-gradient(circle at 35% 28%, #f2fcff, #9bdcf2); box-shadow: 0 2px 0 rgba(40,110,140,.4); object-fit: contain; }
   .bot-looks-label { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 18px; line-height: 1; color: #5a3a1a; }
   .bot-looks-seg { grid-area: seg; justify-self: start; display: flex; gap: 4px; padding: 3px; border-radius: 15px; background: #ecdcb8; box-shadow: inset 0 2px 3px rgba(120,80,20,.28); }
-  .bot-looks-opt { margin: 0; width: auto; min-height: 36px; padding: 0 11px 0 9px; display: inline-flex; align-items: center; gap: 5px; border: 2px solid transparent; border-radius: 12px; background: transparent; color: #7a6342; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .bot-looks-opt { margin: 0; width: auto; min-height: 36px; padding: 0 11px 0 9px; display: inline-flex; align-items: center; gap: 5px; border: 2px solid transparent; border-radius: 12px; background: transparent; color: #6b5537; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
   .bot-looks-opt svg { flex: none; width: 16px; height: 16px; }
   .bot-looks-opt:active { filter: brightness(.93); }
   .bot-looks-opt.on { background: linear-gradient(180deg, #fff08a, #ffc928); border-color: #e0a91c; color: #5a3a00; box-shadow: 0 2px 0 #c8921a, inset 0 1px 0 rgba(255,255,255,.7); }
@@ -2674,7 +2674,7 @@ if (location.protocol === "file:") {
   #settings-panel input[type="checkbox"], #preset-settings-panel input[type="checkbox"] { width: auto; }
   .stepper { display: flex; align-items: center; gap: 8px; }
   .stepper-btn {
-    width: 24px; height: 24px; flex-shrink: 0; padding: 0; margin: 0; font-size: 14px; line-height: 1;
+    width: 44px; height: 44px; flex-shrink: 0; padding: 0; margin: 0; font-size: 14px; line-height: 1;
     border: 1px solid rgba(90,74,58,.28); border-image-source: none; border-radius: 50%;
     background: transparent; color: var(--text);
   }
@@ -2730,8 +2730,8 @@ if (location.protocol === "file:") {
   .solo-lobby .players-header h3 { display: none; }
   .solo-lobby #host-start-btn { font-size: 14px; padding: 8px 6px; max-width: none; }
   .solo-lobby .lobby-bots-row { margin: 8px 0 0; }
-  .bot-row-ctl { display: flex; align-items: center; gap: 3px; margin-left: 0; flex-shrink: 0; }
-  .bot-row-ctl .bot-btn { flex:0 0 44px;width:44px;height:32px;min-width:0;padding:0;font-size:10px;border-width:0 4px;opacity:.45;filter:grayscale(.5); }
+  .bot-row-ctl { display: flex; align-items: center; gap: 6px; margin-left: 0; flex-shrink: 0; }
+  .bot-row-ctl .bot-btn { flex:0 0 44px;width:44px;height:44px;min-width:0;padding:0;font-size:10px;border-width:0 4px;opacity:.45;filter:grayscale(.5); }
   .bot-row-ctl .bot-btn.selected { opacity: 1; filter: none; transform: scale(1.06); }
   .bot-x-btn { position:static;display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;padding:0;margin:0 0 0 2px;box-sizing:border-box;border-radius:10px;background:linear-gradient(#ff7869,#df3e34);color:#fff;border:2px solid #a33329;border-image:none;box-shadow:0 2px 0 #8a3025;line-height:1;text-shadow:none; }
   .bot-x-btn:disabled { opacity:.4;box-shadow:none; }
@@ -3190,7 +3190,7 @@ if (location.protocol === "file:") {
     position: fixed; inset: 0; z-index: 600; display: flex; align-items: center; justify-content: center;
     background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity var(--popup-time) ease-out;
   }
-  #exit-confirm-overlay.show { opacity: 1; pointer-events: auto; }
+  #exit-confirm-overlay.show { opacity: 1; pointer-events: auto; z-index: 1001; } /* above the pause card (1000): Back while paused asks here */
   #exit-confirm-card {
     transform: scale(.7); opacity: 0;
     transition: transform var(--popup-time) var(--popup-ease), opacity var(--popup-time) ease-out;
@@ -4790,6 +4790,7 @@ if (location.protocol === "file:") {
   }
   #paused-overlay, #kick-modal { justify-content: safe center; overflow-y: auto; padding: 48px 12px 24px; }
   #paused-overlay.active, #kick-modal.active { display: flex; }
+  #paused-card:focus, #preset-save-card:focus { outline: none; } /* focused only so a screen reader starts at the card */
   body.settings-over-game #paused-overlay { display: none !important; } /* Settings opened from the pause screen sits on top; Back to game returns to it */
   #kick-modal button, #paused-overlay button { width: 100%; margin: 12px 0 0; }
   /* Waiting lobby (a game held because only one human was left): who is back, and who is still away. */
@@ -5093,6 +5094,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/coin-pouch.css">
 <link rel="stylesheet" href="anim/mascot-poses.css">
 <link rel="stylesheet" href="anim/learning-tutorials.css">
+<link rel="stylesheet" href="anim/short-window.css">
 </head>
 <body>
 
@@ -5132,7 +5134,7 @@ if (location.protocol === "file:") {
   <div id="menu-version"></div>
 </div>
 
-<div id="exit-confirm-overlay">
+<div id="exit-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title" aria-describedby="exit-confirm-message">
   <div id="exit-confirm-card">
     <div class="exit-icon exit-hero confirm-card-art" aria-hidden="true"><img id="exit-confirm-art" alt=""></div>
     <h2 id="exit-confirm-title">Exit the game?</h2>
@@ -5932,14 +5934,14 @@ if (location.protocol === "file:") {
       <label class="setup-row"><img class="lobby-opt-ic" src="items/die.webp" alt=""><span class="lobby-opt-tx"><b>Rounds</b><small>Questions in the game</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-rounds" data-step="-1">&minus;</button>
-          <input id="setting-rounds" type="number" min="1" max="20" readonly />
+          <input id="setting-rounds" aria-label="Rounds" type="number" min="1" max="20" readonly />
           <button type="button" class="stepper-btn plus" data-for="setting-rounds" data-step="1">+</button>
         </span>
       </label>
       <label class="setup-row"><img class="lobby-opt-ic" src="icons/ui-stopwatch.webp" alt=""><span class="lobby-opt-tx"><b>Timer</b><small>Seconds to guess</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-timer" data-step="-5">&minus;</button>
-          <input id="setting-timer" type="number" min="10" max="120" readonly />
+          <input id="setting-timer" aria-label="Timer, seconds" type="number" min="10" max="120" readonly />
           <button type="button" class="stepper-btn plus" data-for="setting-timer" data-step="5">+</button>
         </span>
       </label>
@@ -5958,7 +5960,7 @@ if (location.protocol === "file:") {
       <label class="setup-row"><img class="lobby-opt-ic" src="items/clock.webp" alt=""><span class="lobby-opt-tx"><b>Wait between rounds</b><small>Seconds after the results</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-auto-advance-seconds" data-step="-1">&minus;</button>
-          <input id="setting-auto-advance-seconds" type="number" min="1" max="15" readonly />
+          <input id="setting-auto-advance-seconds" aria-label="Wait between rounds, seconds" type="number" min="1" max="15" readonly />
           <button type="button" class="stepper-btn plus" data-for="setting-auto-advance-seconds" data-step="1">+</button>
         </span>
       </label>
@@ -5966,7 +5968,7 @@ if (location.protocol === "file:") {
       <label class="setup-row quick-only"><img class="lobby-opt-ic" src="items/robot.webp" alt=""><span class="lobby-opt-tx"><b>Bots</b><small>Players against you</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-bot-count" data-step="-1">&minus;</button>
-          <input id="setting-bot-count" type="number" min="1" max="9" readonly />
+          <input id="setting-bot-count" aria-label="Bots" type="number" min="1" max="9" readonly />
           <button type="button" class="stepper-btn plus" data-for="setting-bot-count" data-step="1">+</button>
         </span>
       </label>
@@ -6041,14 +6043,14 @@ if (location.protocol === "file:") {
       <label class="setup-row"><img class="lobby-opt-ic" src="items/die.webp" alt=""><span class="lobby-opt-tx"><b>Rounds</b><small>Questions in the game</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="preset-setting-rounds" data-step="-1">&minus;</button>
-          <input id="preset-setting-rounds" type="number" min="1" max="20" readonly />
+          <input id="preset-setting-rounds" aria-label="Rounds" type="number" min="1" max="20" readonly />
           <button type="button" class="stepper-btn plus" data-for="preset-setting-rounds" data-step="1">+</button>
         </span>
       </label>
       <label class="setup-row"><img class="lobby-opt-ic" src="icons/ui-stopwatch.webp" alt=""><span class="lobby-opt-tx"><b>Timer</b><small>Seconds to guess</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="preset-setting-timer" data-step="-5">&minus;</button>
-          <input id="preset-setting-timer" type="number" min="10" max="120" readonly />
+          <input id="preset-setting-timer" aria-label="Timer, seconds" type="number" min="10" max="120" readonly />
           <button type="button" class="stepper-btn plus" data-for="preset-setting-timer" data-step="5">+</button>
         </span>
       </label>
@@ -6067,7 +6069,7 @@ if (location.protocol === "file:") {
       <label class="setup-row"><img class="lobby-opt-ic" src="items/clock.webp" alt=""><span class="lobby-opt-tx"><b>Wait between rounds</b><small>Seconds after the results</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="preset-setting-auto-advance-seconds" data-step="-1">&minus;</button>
-          <input id="preset-setting-auto-advance-seconds" type="number" min="1" max="15" readonly />
+          <input id="preset-setting-auto-advance-seconds" aria-label="Wait between rounds, seconds" type="number" min="1" max="15" readonly />
           <button type="button" class="stepper-btn plus" data-for="preset-setting-auto-advance-seconds" data-step="1">+</button>
         </span>
       </label>
@@ -6089,7 +6091,7 @@ if (location.protocol === "file:") {
 </div>
 
 <div id="preset-save-overlay">
-  <div id="preset-save-card" class="exit-card" role="dialog" aria-labelledby="preset-save-title">
+  <div id="preset-save-card" class="exit-card" role="dialog" aria-modal="true" aria-labelledby="preset-save-title" tabindex="-1">
     <div class="exit-icon exit-hero" aria-hidden="true"><img id="preset-save-art" alt=""></div>
     <h2 id="preset-save-title">Save to Preset 1?</h2>
     <!-- The game's own keyboard, not the phone's (the phone keyboard covered half the card). -->
@@ -6321,7 +6323,7 @@ if (location.protocol === "file:") {
 <div id="host-menu" role="menu"></div>
 <div id="solo-ask" role="dialog" aria-live="polite"><div class="solo-ask-card"><h2>You're the only one here</h2><p id="solo-ask-msg">The other player hasn't come back.</p><button type="button" id="solo-ask-lobby" class="menu-action-art art-start-game" data-fit-single-line="true">Wait in lobby</button><button type="button" id="solo-ask-go" class="menu-action-art art-start-game" data-fit-single-line="true">Continue anyway</button><button type="button" id="solo-ask-settings" class="menu-action-art art-start-game" data-fit-single-line="true">Settings</button><button type="button" id="solo-ask-home" class="menu-action-art art-start-game" data-fit-single-line="true">Go home</button></div></div>
 <div id="paused-overlay">
-  <section class="exit-card" role="dialog" aria-labelledby="paused-title" aria-describedby="paused-msg">
+  <section id="paused-card" class="exit-card" role="dialog" aria-modal="true" aria-labelledby="paused-title" aria-describedby="paused-msg" tabindex="-1">
     <div class="exit-icon exit-hero" aria-hidden="true"><img src="icons/pause-medallion.webp" alt=""></div>
     <h2 id="paused-title">Game paused</h2>
     <p class="exit-reason" id="paused-msg">Waiting for the host to resume</p>
@@ -9330,6 +9332,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     av301: "LilLancelot", av302: "SlickSplit", av279: "CapsuleCody", av290: "KrakenKalder",
     av303: "CaptCoralie", av304: "ArrowAndy", av305: "ValkyrieVee", av306: "MossyMerlin",
   };
+  // An avatar's name for screen readers ("CurlyKai" is read as "Curly Kai").
+  const avatarLabel = (a) => (BOT_NAME_BY_AVATAR[a] || "Avatar").replace(/([a-z])([A-Z])/g, "$1 $2");
 
   // Themed bot names: the avatar's key word (or just its first letter for
   // people) picks an alliterative first name, e.g. owl -> "Ollie Owl". Kept
@@ -13878,6 +13882,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       btn.type = "button";
       btn.innerHTML = avatarHtml(a, "", undefined, "") + (isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : "");
       btn.className = "avatar-choice" + (a === currentAvatar ? " selected" : "") + (taken ? " taken" : "");
+      btn.setAttribute("aria-label", avatarLabel(a) + (taken ? ", taken" : "")); btn.setAttribute("aria-pressed", String(a === currentAvatar));
       btn.disabled = taken;
       btn.addEventListener("click", () => {
         if (taken) return;
@@ -13965,6 +13970,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       btn.type = "button";
       btn.innerHTML = avatarHtml(a, "", undefined, "") + (isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : "");
       btn.className = "avatar-choice" + (a === defaultAvatarId() ? " selected" : "");
+      btn.setAttribute("aria-label", avatarLabel(a)); btn.setAttribute("aria-pressed", String(a === defaultAvatarId()));
       btn.addEventListener("click", () => {
         currentAvatar = a;
         setDefaultAvatar(a);
@@ -14158,7 +14164,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     exitConfirmMessageEl.textContent = message;
     exitConfirmTypeEl.classList.toggle("show", deleteAcct); exitConfirmTypeEl.value = "";
     exitConfirmYesBtn.disabled = deleteAcct;   // deleting needs the word typed first (see exitConfirmTypeEl)
-    exitConfirmOverlayEl.setAttribute("role","dialog");exitConfirmOverlayEl.setAttribute("aria-modal","true");exitConfirmOverlayEl.setAttribute("aria-labelledby","exit-confirm-title");
     exitConfirmOverlayEl.classList.add("show");
     (noLabel === null || resume ? exitConfirmYesBtn : exitConfirmNoBtn).focus({ preventScroll: true });
   }
@@ -20112,7 +20117,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (collectionSort === "played" && avatarPlays(a) > 0) return `<i class="lv-tag">${avatarPlays(a)}\u00D7</i>`;
       return "";
     };
-    const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? (avatarSeen(a) ? " locked seen" : " locked unseen") : ""}" role="button" tabindex="0">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
+    const tile = (a, fav, pos) => `<div class="collection-tile${!fav && !isAvatarUnlocked(a) ? (avatarSeen(a) ? " locked seen" : " locked unseen") : ""}" role="button" tabindex="0" aria-label="${isAvatarUnlocked(a) ? escapeHtml(avatarLabel(a)) : avatarSeen(a) ? escapeHtml(avatarLabel(a)) + ", locked" : "Undiscovered avatar"}">${avatarHtml(a, "", pos)}${isFavAvatar(a) ? `<i class="fav-dot">${FAV_HEART}</i>` : ""}${lvTag(a)}</div>`;
     const visible = (list) => list.filter((a) => !collectionHideLocked || isAvatarUnlocked(a));
     const group = (tier, list, title) => `
         <div class="collection-tier-group">
@@ -21850,26 +21855,51 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   history.pushState({ appGuard: true }, "", location.href);
   let qrScanGuardUntil = 0; // while the QR camera is open (and just after), a stray Back must not bounce Join -> Home
   const pendingQrInvite=pendingRoomInvite();
-  window.addEventListener("popstate", () => {
-    history.pushState({ appGuard: true }, "", location.href);
-    if (Date.now() < qrScanGuardUntil) return;
+  // Back closes whatever is on top first, always through that pop-up's own close control (null = tap its dim background).
+  // A pop-up that must run its course (an ad, a capsule opening, the first sign-in choice, a slideshow the host is showing) just ignores Back.
+  const BACK_POPUPS = [
+    ["#sticker-editor-overlay", "[data-sx]"], ["#item-popup", null], ["#measure-popup", null], ["#fake-purchase-overlay", null],
+    ["#avatar-zoom-overlay", "[data-zdone]"], ["#cosm-pv-overlay", ".cosm-pv-btns button:last-child"], ["#supporter-extras", ".ss-x"], ["#supporter-sheet", ".ss-x"],
+    ["#levelup-overlay", "#alu-close, #lu-close"], ["#tip-thanks", null], ["#dc-day-pop", null], [".bd-pop-ov", null], ["#qr-overlay", null],
+    ["#gacha-result-overlay.show", "#gacha-result-close-btn"], ["#preset-save-overlay.show", "#preset-save-cancel-btn"],
+  ];
+  function closeTopPopup() { // true when Back was used up by a pop-up
+    if (document.getElementById("fake-ad-overlay")) return true;
+    const dialog = [...document.querySelectorAll("dialog[open]")].pop(); // a <dialog> is drawn above everything outside it
+    for (const [sel, closer] of BACK_POPUPS) {
+      const pop = (dialog || document).querySelector(sel);
+      if (pop) { ((closer && pop.querySelector(closer)) || pop).click(); return true; }
+    }
+    if (dialog) {
+      if (dialog.id !== "account-choice" && dialog.dispatchEvent(new Event("cancel", { cancelable: true })) && dialog.open) dialog.close();
+      return true;
+    }
+    if (document.body.classList.contains("gacha-pull-lock")) return true;
+    if (!toolbarMenuEl.hidden) { setToolbarMenu(false); return true; }
+    if (hostMenuEl.classList.contains("show")) { closeHostMenu(); return true; }
+    return false;
+  }
+  function goBack() {
     if (gameRewards?.active) return;
-    if (exitConfirmOverlayEl.classList.contains("show")) { exitConfirmNoBtn.click(); return; }
+    if (!document.querySelector("dialog[open]") && exitConfirmOverlayEl.classList.contains("show")) { exitConfirmNoBtn.click(); return; }
+    if (closeTopPopup()) return;
     if (settingsOverGameOpen()) { setSettingsOverGame(false); return; }
     const solo = activeSoloRun();
     if (solo) { solo[0].querySelector('.screen-back-btn').click(); return; }
-    if (dailyScreenEl.classList.contains("active")) { dailyScreenEl.querySelector(".screen-back-btn").click(); return; }
     if (isInActiveGame()) { openLeaveGameConfirm(); return; }
-    if (isInLobby()) { lobbyBackBtn.click(); return; }
-    if (settingsScreen.classList.contains("active") || howtoScreen.classList.contains("active")) {
-      if (howtoScreen.classList.contains("active")) howtoCloseBtn.click(); else closeOverlay();
-    } else if (createScreenEl.classList.contains("active")) {
-      createBackBtn.click();
-    } else if (joinScreen.classList.contains("active")) {
-      joinBackBtn.click();
-    } else if (nameAvatarScreenEl.classList.contains("active")) {
-      nameAvatarBackBtn.click();
-    }
+    // Every other screen: its own Back button (menus and toolbar pages go back to where they were opened from, or Home).
+    document.querySelector(".screen.active .screen-back-btn")?.click();
+  }
+  window.addEventListener("popstate", () => {
+    history.pushState({ appGuard: true }, "", location.href);
+    if (Date.now() < qrScanGuardUntil) return;
+    goBack();
+  });
+  // Escape does the same as Back on the cards that are not native <dialog>s (those already handle Escape themselves).
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+    if (!document.querySelector("#exit-confirm-overlay.show, #paused-overlay.active, #preset-save-overlay.show")) return;
+    e.preventDefault(); goBack();
   });
 
   // opts.list / opts.section / opts.kinds: the same "My games" rows, limited to some game kinds (the mode pages show only their own).
@@ -22408,6 +22438,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.getElementById("preset-save-art").src = `icons/preset-${slot}.webp`;
     presetSaveNameInput.value = existing ? existing.name : `Preset ${slot}`;
     presetSaveOverlayEl.classList.add("show");
+    document.getElementById("preset-save-card").focus({ preventScroll: true });
   }
   presetEditSlotRowEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".preset-slot-action-btn");
@@ -27293,7 +27324,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   document.getElementById("paused-home-btn").addEventListener("click", () => goHomeNow());
 
   function renderPausedOverlay(paused) {
+    const opening = !!paused && !pausedOverlayEl.classList.contains("active");
     pausedOverlayEl.classList.toggle("active", !!paused);
+    if (opening) document.getElementById("paused-card").focus({ preventScroll: true }); // once, when it opens: this runs on every room update
     const hold = !!(paused && roomState.lobbyHold);
     const list = document.getElementById("paused-players"), hostBtn = document.getElementById("paused-host-btn");
     document.getElementById("paused-title").textContent = hold ? "Waiting for another player" : "Game paused";

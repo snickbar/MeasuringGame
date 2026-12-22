@@ -254,7 +254,8 @@ export function createModeTutorial({ owner, sample, storage }) {
     return true;
   }
   function endSynced() { if (dialog.dataset.synced) { stopScene();delete dialog.dataset.synced; syncedIdx = -1; if (dialog.open) dialog.close(); } }
-  dialog.addEventListener('cancel', e => { e.preventDefault(); });
+  // Back / Escape = Skip in your own slideshow. A shared party slideshow stays up: only the host's button ends it, for everyone.
+  dialog.addEventListener('cancel', e => { e.preventDefault(); if (!dialog.dataset.synced) dialog.querySelector('[data-skip]')?.click(); });
   return { play, synced, endSynced, seen, mark, duration: mode => MODE_TUTORIALS[mode]?.slideMs || 6500, count: mode => MODE_TUTORIALS[mode]?.slides.length || 0, has: mode => !!MODE_TUTORIALS[mode], close: () => close('closed'),
     // Plays once, the first time a solo mode opens.
     auto: mode => (!seen(mode) && MODE_TUTORIALS[mode]) ? play(mode) : Promise.resolve('seen') };

@@ -83,7 +83,7 @@ body:has(#lobby-screen.active){overflow-x:clip}
 #lobby-screen .bot-btn[data-difficulty=easy]{--difficulty-art:url('../icons/lobby-difficulty-easy.webp');--difficulty-ink:#263715}
 #lobby-screen .bot-btn[data-difficulty=medium]{--difficulty-art:url('../icons/lobby-difficulty-medium.webp');--difficulty-ink:#503600}
 #lobby-screen .bot-btn[data-difficulty=hard]{--difficulty-art:url('../icons/lobby-difficulty-hard.webp');--difficulty-ink:#481b15}
-#lobby-screen .bot-row-ctl .bot-btn{height:36px;padding:0;opacity:1;filter:none;transform:none}
+#lobby-screen .bot-row-ctl .bot-btn{height:44px;padding:0;opacity:1;filter:none;transform:none}
 #lobby-screen .bot-row-ctl .bot-btn:not(.selected){
   border-image-source:url('../icons/btn-cream.webp');border-image-slice:28% 22% 29% fill;color:#493224;
 }

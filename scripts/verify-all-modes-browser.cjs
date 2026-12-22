@@ -5,10 +5,12 @@
 // Usage: node scripts/verify-all-modes-browser.cjs            (all modes)
 //        MODES=quick,bluff node scripts/verify-all-modes-browser.cjs
 //        SMOKE_VERBOSE=1 ...                                  (log every step)
+//        SMOKE_SIZE=411x400 ...                               (another window size; also checks that every keypad key and Lock it in can be tapped)
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..'), www = path.join(root, 'www');
 const VERBOSE = process.env.SMOKE_VERBOSE === '1';
+const SIZE = (process.env.SMOKE_SIZE || '390x844').split('x').map(Number);
 
 // Reuse the in-memory Firebase stand-ins from the game-polish test (seeded veteran profile: every mode unlocked).
 const polish = fs.readFileSync(path.join(__dirname, 'verify-game-polish-browser.cjs'), 'utf8');
@@ -28,7 +30,7 @@ async function boot() {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const origin = 'http://127.0.0.1:' + srv.address().port;
   const browser = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: SIZE[0], height: SIZE[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-app\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'export const initializeApp=()=>({});' }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-database\.js/, r => r.fulfill({ contentType: 'text/javascript', body: dbStub }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-auth\.js/, r => r.fulfill({ contentType: 'text/javascript', body: authStub }));
@@ -58,7 +60,8 @@ function helpers(p) {
   const clickText = async (t, exact = false) => tap(await p.evaluateHandle(([t, exact]) => [...document.querySelectorAll('button,[role=button]')].find(b => {
     if (!b.offsetParent || b.disabled || !b.getBoundingClientRect().width) return false;
     for (let a = b; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (+cs.opacity === 0 || cs.visibility === 'hidden' || cs.pointerEvents === 'none') return false; }
-    const r = b.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const top = document.elementFromPoint(Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2)), r.top + r.height / 2); if (!top || !(top === b || b.contains(top))) return false; }
+    const r = b.getBoundingClientRect(), my = r.top + r.height / 2; if (my > 0 && my < innerHeight) { // (off screen: the tap scrolls to it first)
+      const top = document.elementFromPoint(Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2)), r.top + r.height / 2); if (!top || !(top === b || b.contains(top))) return false; }
     const s = (b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' '); return exact ? s === t : s.startsWith(t);
   }) || null, [t, exact]));
   const clickSel = async sel => tap(await p.evaluateHandle(sel => [...document.querySelectorAll(sel)].find(b => b.offsetParent && !b.disabled) || null, sel));
@@ -83,7 +86,7 @@ async function tick(p, h, prefer = []) {
     const vis = e => { if (!e || !e.offsetParent || e.disabled) return false; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
       const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
       for (let a = e; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (+cs.opacity === 0 || cs.visibility === 'hidden' || cs.pointerEvents === 'none') return false; }
-      if (r.bottom < 0 || r.top > innerHeight) return true; // off screen: scrolling reaches it
+      if (r.top + r.height / 2 < 0 || r.top + r.height / 2 > innerHeight) return true; // off screen: scrolling reaches it
       const top = document.elementFromPoint(x, y); return !!top && (top === e || e.contains(top)); };
     const label = b => (b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ');
     const keys = [...document.querySelectorAll('.num-btn[data-val], .dc-key[data-k], #team-keypad button')].filter(vis);
@@ -153,6 +156,10 @@ async function playMode(p, h, problems, key, log) {
     if (/final-screen/.test(scr) || (await h.buttons()).some(b => /^Play again$/.test(b))) seenFinal = true; // some modes show results inside their own screen
     if (seenFinal && /home-screen/.test(scr)) { home = true; break; }
     if (seenFinal && !trail.includes('results') && !trail.includes('final-screen')) note('results');
+    if (process.env.SMOKE_SIZE) { // twice, so a pop-up or an animation passing over the keypad is not a failure
+      let bad = await untappable(p); if (bad) { await sleep(700); bad = await untappable(p); }
+      if (bad && !issues.some(x => x.startsWith('keypad'))) { issues.push('keypad out of reach: ' + bad); await p.screenshot({ path: path.join(root, 'output', 'all-modes-keypad-' + key + '.png') }); }
+    }
     let did = (m.act && await m.act(p, h)) || await tick(p, h, m.prefer || []);
     if (!did && seenFinal) { for (const re of LEAVE) { const b = (await h.buttons()).find(x => re.test(x)); if (b) { await h.clickText(b, true); did = 'leave: ' + b; break; } } }
     const btns = (await h.buttons()).filter(b => !SKIP.test(b)).join('|'), sig = scr + '#' + btns;
@@ -165,7 +172,7 @@ async function playMode(p, h, problems, key, log) {
     if (Date.now() - lastChange > (+process.env.STALL_S || 45) * 1000) { issues.push(`stuck for ${process.env.STALL_S || 45}s on ${scr || 'game view'} with [${btns.slice(0, 200)}]`); break; }
     await sleep(350);
   }
-  if (!home && !issues.length) issues.push(seenFinal ? 'reached the final screen but never got back to Home' : 'did not finish within the time limit');
+  if (!home && !issues.some(x => !x.startsWith('keypad'))) issues.push(seenFinal ? 'reached the final screen but never got back to Home' : 'did not finish within the time limit');
   if (home) { // settle: pop-ups on arrival (level-ups, prompts) may show; Home must still be the screen underneath
     for (let i = 0; i < 12; i++) { await tick(p, h); await sleep(400); }
     const scr = await h.active(); if (!/home-screen/.test(scr)) issues.push('left Home after arriving: ' + scr);
@@ -199,7 +206,17 @@ async function runAll() {
   process.exitCode = failed.length ? 1 : 0;
 }
 
-module.exports = { boot, helpers, sleep, tick, MODES };
+// Keypad keys / lock button a player could not tap right now ('' = all fine, null = no keypad on screen).
+const untappable = p => p.evaluate(() => {
+  const shown = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]');
+  const keys = [...document.querySelectorAll('#numpad button, .dc-keys button, #mayhem-content .dc-key')].filter(shown); if (keys.length < 12) return null;
+  const lock = [...document.querySelectorAll('#submit-guess-btn, #wl-submit, #dc-submit, #mo-submit, #sv-submit, #mm-submit')].filter(shown);
+  const bad = [...keys, ...lock].filter(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2;
+    return ![.25, .75].every(f => { const y = r.top + r.height * f, t = x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y); return t && (t === e || e.contains(t) || t.closest('#reactions-panel,.reaction-bubble')); }); });
+  return bad.map(e => e.innerText.trim() || e.id || e.dataset.k).join(' ');
+});
+
+module.exports = { boot, helpers, sleep, tick, untappable, MODES };
 
 if (require.main === module && process.argv[2]) (async () => {
   const { p, problems, close } = await boot(); const h = helpers(p);

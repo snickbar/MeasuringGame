@@ -106,7 +106,9 @@
     "test:survival-repeats": "node scripts/verify-survival-no-repeats-browser.cjs",
     "test:reveal-audio": "node scripts/verify-reveal-audio-mix-browser.cjs",
     "test:preset-keyboard": "node scripts/verify-preset-keyboard-browser.cjs",
-    "test:all-modes": "node scripts/sync-www.js && node scripts/verify-all-modes-browser.cjs"
+    "test:all-modes": "node scripts/sync-www.js && node scripts/verify-all-modes-browser.cjs",
+    "test:back": "node scripts/sync-www.js && node scripts/verify-back-and-dialogs-browser.cjs",
+    "test:short-window": "node scripts/sync-www.js && node scripts/verify-short-window-browser.cjs && node scripts/with-env.cjs SMOKE_SIZE=411x400 -- node scripts/verify-all-modes-browser.cjs"
   },
   "repository": {
     "type": "git",
