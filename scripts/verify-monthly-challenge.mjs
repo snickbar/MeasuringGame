@@ -2,7 +2,7 @@ import {applyCareerRecord} from '../anim/career-ledger.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {createMonthlyPairs,validMonthlyPairs,restoreMonthlyPairs,monthlyBoardScore,MONTHLY_FORMAT,monthlyBoardKey,resetMonthlyProgress,monthlyLevelSplit,monthlyLevelStates,monthlyLockText,monthlyLevelCoins,monthlyReplayCoins,monthlySeenIndexes} from '../anim/monthly-challenge.mjs';
+import {createMonthlyPairs,validMonthlyPairs,restoreMonthlyPairs,monthlyBoardScore,MONTHLY_FORMAT,monthlyBoardKey,monthlyBoardKeysEver,resetMonthlyProgress,monthlyLevelSplit,monthlyLevelStates,monthlyLockText,monthlyLevelCoins,monthlyReplayCoins,monthlySeenIndexes} from '../anim/monthly-challenge.mjs';
 import {roundAccuracy} from '../anim/accuracy.mjs';
 const source=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const fn=name=>{let i=source.indexOf('  function '+name+'(');if(i<0)i=source.indexOf('  async function '+name+'(');assert(i>=0,name);return source.slice(i,source.indexOf('\n  }',i)+4)};
@@ -56,6 +56,7 @@ for(const year of [2026,2027])for(let month=1;month<=12;month++){
 assert(small>0&&big>0,'monthly objects can appear on either side');
 assert.equal(monthlyBoardScore(400,5),400);assert.equal(monthlyBoardScore(800,10),400);assert.equal(monthlyBoardScore(1000,10),500);
 assert.equal(monthlyBoardKey('2026-10',2),'2026-10-L2-v'+MONTHLY_FORMAT);assert.notEqual(monthlyBoardKey('2026-10',1),monthlyBoardKey('2026-10',4),'every level has its own leaderboard');
+{const ever=monthlyBoardKeysEver('2026-10');for(const l of [1,2,3,4])assert(ever.includes(monthlyBoardKey('2026-10',l)),'Delete profile covers the level '+l+' board');for(const old of ['2026-10','2026-10-full-pack-v3','2026-10-L4-v4'])assert(ever.includes(old),'Delete profile covers the old board '+old);assert.equal(new Set(ever).size,ever.length);}
 
 // Levels: an even, mixed-size, deterministic split of the pack; Mega is everything; unlock chain; silhouettes; coins.
 for(const n of [10,12,15]){

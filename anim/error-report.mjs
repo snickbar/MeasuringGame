@@ -3,6 +3,16 @@
 
 const HEX_ID = /[a-f0-9]{32}/gi;   // a profile id is the key to a profile, so it must never travel in a report
 const QUERY = /\?[^\s)"']*/g;      // URL query strings can carry codes
+// Database errors name the path that failed ("permission_denied at /rooms/ABCD/players/..."), so room codes and account ids are taken out of
+// paths, and an account id (28 letters and digits) anywhere else too. anim/early-errors.js has the same list; verify-error-report.mjs compares them.
+const PRIVATE = [
+  [/\b(rooms|roomReactions|publicMatchState\/games)(\/|%2F)[A-Za-z0-9_-]+/gi, "$1$2<room>"],
+  [/\b([Rr]oom(?: code)?[\s:="'#]+)[A-Z0-9]{4}\b/g, "$1<room>"],
+  [/O_[a-f0-9]{8,}/g, "<room>"],                                          // an online game's code
+  [/\b(profiles|owners|members)(\/|%2F)[A-Za-z0-9_-]+/gi, "$1$2<id>"],
+  [/\b((?:daily|monthly|survivalDays|rapidfireDays)\/\d[\w-]*\/|(?:survival|rapidfire)\/)[A-Za-z0-9]{20,}/g, "$1<id>"],
+  [/\b(?=[A-Za-z]*\d)(?=[A-Z0-9]*[a-z])(?=[a-z0-9]*[A-Z])[A-Za-z0-9]{28}\b/g, "<id>"],
+];
 const NOISE = [
   /^script error\.?$/i,                              // an error from another origin: nothing useful in it
   /ResizeObserver loop/i,                            // harmless browser notice
@@ -14,8 +24,13 @@ const NOISE = [
   /^undefined$|^null$|^$/,
 ];
 
-export function clean(text, max) {
-  return String(text == null ? "" : text).replace(HEX_ID, "<id>").replace(QUERY, "").replace(/\s+/g, " ").trim().slice(0, max);
+// known: { roomCode, ids } of this phone right now, removed wherever they appear (a code on its own cannot be told from a word).
+export function clean(text, max, known = {}) {
+  let out = String(text == null ? "" : text).replace(HEX_ID, "<id>").replace(QUERY, "");
+  for (const id of known.ids || []) if (typeof id === "string" && id.length >= 16) out = out.split(id).join("<id>");
+  for (const [rx, to] of PRIVATE) out = out.replace(rx, to);
+  if (/^\w{4,}$/.test(known.roomCode || "")) out = out.replace(new RegExp("\\b" + known.roomCode + "\\b", "g"), "<room>");
+  return out.replace(/\s+/g, " ").trim().slice(0, max);
 }
 
 export function isNoise(message, source = "") {
@@ -27,9 +42,9 @@ export function isNoise(message, source = "") {
 // Turns whatever the browser gave us into one small, safe record. Field names are short on purpose (they are database keys).
 export function makeReport(raw, ctx = {}) {
   const err = raw && raw.reason !== undefined ? raw.reason : raw && raw.error !== undefined ? raw.error : null;
-  const message = clean((err && err.message) || (raw && raw.message) || (typeof err === "string" ? err : ""), 300);
-  const stack = clean((err && err.stack) || "", 700);
-  const where = clean(raw && raw.filename ? `${String(raw.filename).split("?")[0].split("/").pop()}:${raw.lineno || 0}:${raw.colno || 0}` : stack.split(" at ")[1] || "", 200);
+  const message = clean((err && err.message) || (raw && raw.message) || (typeof err === "string" ? err : ""), 300, ctx);
+  const stack = clean((err && err.stack) || "", 700, ctx);
+  const where = clean(raw && raw.filename ? `${String(raw.filename).split("?")[0].split("/").pop()}:${raw.lineno || 0}:${raw.colno || 0}` : stack.split(" at ")[1] || "", 200, ctx);
   return {
     m: message, s: stack, w: where,
     k: raw && raw.reason !== undefined ? "promise" : "error",

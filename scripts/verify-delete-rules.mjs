@@ -4,6 +4,7 @@
 //  - profiles can still be removed by their owner id (a guest by its 32-hex id, an account by its uid).
 // Requests carry an unsigned test token the emulator accepts as "signed in as <uid>".
 import assert from 'node:assert/strict';
+import { monthlyBoardKeysEver } from '../anim/monthly-challenge.mjs';
 const host = process.env.FIREBASE_DATABASE_EMULATOR_HOST;
 assert(host && /^(127\.0\.0\.1|localhost):/.test(host), 'This test only runs against the local emulator');
 const NS = 'demo-delete-rules-default-rtdb';
@@ -18,7 +19,8 @@ const allowed = async (label, ...a) => { const r = await req(...a); assert(r.ok,
 const denied = async (label, ...a) => { const r = await req(...a); assert(!r.ok, label + ' should be refused'); };
 const ME = 'googleUid1234567890abcdef', YOU = 'googleUid0987654321fedcba';
 const GUEST = '0123456789abcdef0123456789abcdef', BOARD = 'fedcba9876543210fedcba9876543210';
-const day = '2026-11-25', month = '2026-11';
+const day = '2026-11-25', month = '2026-11-L1-v5';   // the boards are per level (monthlyBoardKey in anim/monthly-challenge.mjs)
+const everyMonthly = monthlyBoardKeysEver('2026-11');
 const row = { n: 'Sam', s: 100, a: [30, 30, 40], t: Date.now() };
 
 // accounts: their own rows
@@ -40,7 +42,8 @@ await denied('a worse Survival score cannot replace the old one', 'PUT', `surviv
 await allowed('an account posts a Survival day score', 'PUT', `survivalDays/${day}/${ME}`, { n: 'Sam', s: 12, t: Date.now() }, ME);
 await allowed('an account posts a Rapid Fire day score', 'PUT', `rapidfireDays/${day}/${ME}`, { n: 'Sam', s: 14, t: Date.now() }, ME);
 await denied('someone else deleting an account day score', 'DELETE', `survivalDays/${day}/${ME}`, undefined, YOU);
-await allowed('the account deleting its own rows in one multi-path update', 'PATCH', '', { [`daily/${day}/${ME}`]: null, [`monthly/${month}/${ME}`]: null, [`survival/${ME}`]: null, [`survivalDays/${day}/${ME}`]: null, [`rapidfireDays/${day}/${ME}`]: null, [`rapidfire/${ME}`]: null }, ME);
+await allowed('the account deleting its own rows in one multi-path update', 'PATCH', '', { [`daily/${day}/${ME}`]: null, ...Object.fromEntries(everyMonthly.map((b) => [`monthly/${b}/${ME}`, null])), [`survival/${ME}`]: null, [`survivalDays/${day}/${ME}`]: null, [`rapidfireDays/${day}/${ME}`]: null, [`rapidfire/${ME}`]: null }, ME);
+assert((await req('GET', `monthly/${month}/${ME}`)).body === null, 'the Monthly row is gone');
 assert((await req('GET', `survival/${ME}`)).body === null, 'the Survival row is gone');
 assert((await req('GET', `survivalDays/${day}/${ME}`)).body === null, 'the Survival day row is gone');
 assert((await req('GET', `rapidfireDays/${day}/${ME}`)).body === null, 'the Rapid Fire day row is gone');

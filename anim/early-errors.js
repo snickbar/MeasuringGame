@@ -2,7 +2,7 @@
 // set up near the end of the game code) exists. The game takes these over when its reporter starts.
 // If the game never finishes starting (the worst kind of crash: a blank screen), this file sends what it caught itself,
 // straight to the same errors/<day> list, plus one "did not finish starting" report.
-// Same privacy as the main reporter: no names, codes or profile ids (32-character ids and URL queries are removed).
+// Same privacy as the main reporter: no names, room codes, profile ids or account ids (the same clean-up list as anim/error-report.mjs, kept in step by verify-error-report.mjs).
 (function () {
   var DB = 'https://measuring-game-default-rtdb.firebaseio.com';
   var WAIT_MS = window.__earlyErrorsWaitMs || 25000, MAX = 5;   // (tests shorten the wait)
@@ -24,8 +24,18 @@
   // The game calls this once its reporter is ready and reports whatever was caught so far itself.
   window.__earlyErrors = { take: function () { started = true; return caught.splice(0); } };
 
+  var PRIVATE = [
+    [/\b(rooms|roomReactions|publicMatchState\/games)(\/|%2F)[A-Za-z0-9_-]+/gi, '$1$2<room>'],
+    [/\b([Rr]oom(?: code)?[\s:="'#]+)[A-Z0-9]{4}\b/g, '$1<room>'],
+    [/O_[a-f0-9]{8,}/g, '<room>'],
+    [/\b(profiles|owners|members)(\/|%2F)[A-Za-z0-9_-]+/gi, '$1$2<id>'],
+    [/\b((?:daily|monthly|survivalDays|rapidfireDays)\/\d[\w-]*\/|(?:survival|rapidfire)\/)[A-Za-z0-9]{20,}/g, '$1<id>'],
+    [/\b(?=[A-Za-z]*\d)(?=[A-Z0-9]*[a-z])(?=[a-z0-9]*[A-Z])[A-Za-z0-9]{28}\b/g, '<id>']
+  ];
   function clean(text, max) {
-    return String(text == null ? '' : text).replace(/[a-f0-9]{32}/gi, '<id>').replace(/\?[^\s)"']*/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+    var out = String(text == null ? '' : text).replace(/[a-f0-9]{32}/gi, '<id>').replace(/\?[^\s)"']*/g, '');
+    PRIVATE.forEach(function (rule) { out = out.replace(rule[0], rule[1]); });
+    return out.replace(/\s+/g, ' ').trim().slice(0, max);
   }
   function record(raw, version) {
     var err = raw && raw.reason !== undefined ? raw.reason : raw && raw.error;

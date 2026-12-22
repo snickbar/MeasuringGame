@@ -2,8 +2,8 @@
 
 Errors that happen on players' phones are sent to the Firebase Realtime Database at `errors/<yyyy-mm-dd>/<id>` so a bug nobody mentioned still gets found.
 
-- **What is sent**: the error message, a trimmed stack, where it happened (file:line), the app version (from `app-version.json`), `web` or `app`, the screen that was open, the mode and room phase, a shortened browser string and a short one-way tag of the install (not the profile id). Any 32-character profile id and any URL query string is removed first (`anim/error-report.mjs`).
-- **What is not sent**: names, room codes, coins, anything from a profile.
+- **What is sent**: the error message, a trimmed stack, where it happened (file:line), the app version (from `app-version.json`), `web` or `app`, the screen that was open, the mode and room phase, a shortened browser string and a short one-way tag of the install (not the profile id). Profile ids, account ids, room codes (including inside database paths such as `/rooms/ABCD/...`) and any URL query string are removed first (`clean()` in `anim/error-report.mjs`, with the same list in `anim/early-errors.js`).
+- **What is not sent**: names, room codes, account ids, coins, anything from a profile.
 - **Limits**: the same error once per session, at most 4 a minute and 15 a session, and harmless noise (lost connection, `ResizeObserver`, extension errors, cross-origin "Script error.") is ignored.
 - **Dev machines**: nothing is sent from localhost or 127.0.0.1 unless the address has `?errlog`.
 - **Rules**: `database.rules.json` lets a phone add one report with short fields and never read or change any. **Deploy the rules** (`firebase deploy --only database`) or the reports are refused.

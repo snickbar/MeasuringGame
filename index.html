@@ -129,8 +129,6 @@ if (location.protocol === "file:") {
 <meta name="twitter:title" content="Size Em Up! - A Party Game" />
 <meta name="twitter:description" content="Guess how many of one thing fit inside another, then compare answers in real time with friends." />
 <meta name="twitter:image" content="https://size-em-up.web.app/og-image.jpg" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="anim/fonts/fredoka.css">
 <script async src="anim/vendor/confetti.browser.js"></script>
 <style>
@@ -6480,7 +6478,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { NAME_COLOURS, isNameColour, nameHtml, nameColourLabel, stepNameColour } from "./anim/name-look.mjs";
   import { createObjectMemory } from "./anim/object-memory.mjs";
   import { mountSettingsNameEditor } from "./anim/settings-name-editor.mjs";
-  import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
+  import { createMonthlyPairs, validMonthlyPairs, restoreMonthlyPairs, monthlyBoardScore, MONTHLY_FORMAT, monthlyBoardKey, monthlyBoardKeysEver, resetMonthlyProgress, monthlyLevelSplit, monthlyLevelStates, monthlyLockText, monthlyLevelCoins, monthlyReplayCoins, monthlySeenIndexes } from "./anim/monthly-challenge.mjs";
   import { createCareerLedger, MODE_NAMES, MODE_CODE, historyRows, topScores, objectFrequency } from "./anim/career-ledger.mjs";
   import { freshState as reviewFresh, noteGame as reviewNoteGame, shouldAsk as reviewShouldAsk, markAsked as reviewMarkAsked } from "./anim/rate-ask.mjs";
   import { mountRoomQr, pendingRoomInvite, roomAppIntent, nativeRoomScanner } from "./anim/room-qr.mjs";
@@ -12243,7 +12241,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const gone = {}; gone["survival/" + uid] = null; gone["rapidfire/" + uid] = null;
         const day = new Date(); for (let i = 0; i < 420; i++) { gone["daily/" + new Date(day.getTime() - i * 86400000).toISOString().slice(0, 10) + "/" + uid] = null; }
         for (let i = 0; i < 10; i++) { const d = new Date(day.getTime() - i * 86400000).toISOString().slice(0, 10); gone["survivalDays/" + d + "/" + uid] = null; gone["rapidfireDays/" + d + "/" + uid] = null; }
-        for (let i = 0; i < 26; i++) { const m = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() - i, 1)); gone["monthly/" + m.toISOString().slice(0, 7) + "/" + uid] = null; }
+        for (let i = 0; i < 26; i++) { const m = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() - i, 1)); for (const board of monthlyBoardKeysEver(m.toISOString().slice(0, 7))) gone["monthly/" + board + "/" + uid] = null; }
         await step("scores", () => fbUpdate(fbRef(db), gone));
       }
       if (/^[a-f0-9]{32}$/.test(guestId)) await step("owner", () => fbRemove(fbRef(db, "owners/" + guestId)));
@@ -29742,6 +29740,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         version: appVersion, platform: window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? "app" : "web",
         screen: (document.querySelector('[id$="-screen"].active, #hud.active') || {}).id || "", detail: (document.body.dataset.mode || "") + "/" + ((typeof roomState === "object" && roomState && roomState.phase) || ""),
         ua: navigator.userAgent, install: installTag(),
+        roomCode: currentRoomCode, ids: [deviceId, localDeviceId, accountUser && accountUser.uid],   // never sent: the cleaner takes them out of the text
       }),
       send: (rec) => {
         if (dev) return Promise.resolve();

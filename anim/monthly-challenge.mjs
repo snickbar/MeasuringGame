@@ -4,6 +4,13 @@ export const MONTHLY_FORMAT = 5;
 export const isRetiredMonthlyRecord = record => ['monthly', 'practice'].includes(record?.mode) && record.format !== MONTHLY_FORMAT;
 // One leaderboard per level (1-3 are a third of the pack each, 4 is the Mega run through the whole pack).
 export const monthlyBoardKey = (key, level) => level ? `${key}-L${level}-v${MONTHLY_FORMAT}` : `${key}-full-pack-v${MONTHLY_FORMAT}`;
+// Every leaderboard a month ('2026-12') has ever had, for Delete profile: today's per-level boards, the ones from earlier formats
+// (named boards began with format 3) and the plain month from before that. Raising MONTHLY_FORMAT adds the new boards by itself.
+export function monthlyBoardKeysEver(key) {
+  const keys = [key];
+  for (let v = 3; v <= MONTHLY_FORMAT; v++) keys.push(`${key}-full-pack-v${v}`, ...[1, 2, 3, 4].map((level) => `${key}-L${level}-v${v}`));
+  return keys;
+}
 
 // One-time reset of the old attempt only. Keep its backup and all other profile
 // fields; subsequent opens of this version resume normally.

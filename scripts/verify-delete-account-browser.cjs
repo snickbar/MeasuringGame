@@ -20,15 +20,24 @@ const serve = () => new Promise((res) => {
 });
 // A free player (not unlocked); usedToday = the day's free Classic game is already spent.
 const stubFor = (usedToday, unlocked = false) => unlocked ? dbStub : dbStub.replace('hostUnlocked:true', 'hostUnlocked:false' + (usedToday ? `,hostFreeDates:{classic:'${today}'}` : ''));
-async function openPage(browser, usedToday, unlocked = false) {
+// account: { uid } opens the page as the Android app with that Google account signed in.
+const accountAuth = (uid) => `const u={uid:'${uid}',displayName:'Sam Lee',email:'sam@example.com',isAnonymous:false,providerData:[{providerId:'google.com'}]};const auth={currentUser:u,authStateReady:async()=>{}};
+export const initializeAuth=()=>auth,indexedDBLocalPersistence={},browserLocalPersistence={},inMemoryPersistence={},GoogleAuthProvider={credential:()=>({})},signInWithCredential=async()=>({user:u}),signInAnonymously=async()=>({user:u}),
+reauthenticateWithCredential=async()=>({user:u}),deleteUser=async()=>{window.__userDeleted=true;auth.currentUser=null},onAuthStateChanged=(_,fn)=>{queueMicrotask(()=>fn(auth.currentUser));return ()=>{}},signOut=async()=>{auth.currentUser=null};`;
+async function openPage(browser, usedToday, unlocked = false, account = null) {
   const srv = await serve(), origin = 'http://127.0.0.1:' + srv.address().port;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-app\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const initializeApp=()=>({});' }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-database\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: stubFor(usedToday, unlocked) }));
-  await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-auth\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: authStub }));
+  await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-auth\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: account ? accountAuth(account.uid) : authStub }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!www\.gstatic\.com\/firebasejs)/, (r) => r.abort());
   const p = await ctx.newPage();
   await p.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
+  if (account) await p.addInitScript(() => {
+    localStorage.setItem('mg_acctChoice', 'google');
+    const none = async () => ({}), plugin = new Proxy({}, { get: (_, k) => k === 'then' ? undefined : k === 'addListener' ? async () => ({ remove() {} }) : k === 'signInWithGoogle' ? async () => ({ credential: { idToken: 'test' } }) : none });
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { FirebaseAuthentication: plugin, App: plugin }, registerPlugin: () => plugin };
+  });
   p.on('pageerror', (e) => fail('page error: ' + e.message));
   await p.goto(origin + '/?noframe', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(4000);
   const kill = () => p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((x) => { const s = x.querySelector('[data-skip]'); if (s) s.click(); else x.close(); }); });
@@ -112,7 +121,38 @@ const addFriend = (p) => p.evaluate(async () => {
   await p.waitForTimeout(3500);
   const fresh = await p.evaluate(() => ({ name: localStorage.getItem('mg_name'), deleted: !!window.__mgDeleted }));
   !fresh.deleted && !fresh.name ? ok('the app restarted as a new guest') : fail('after restart: ' + JSON.stringify(fresh));
-  await srv.close(); await browser.close();
+  await srv.close();
+
+  // A signed-in player in the Android app: every Monthly board they are on (each level, last month, boards from earlier formats) loses their row,
+  // the same rows of another player stay.
+  {
+    const { MONTHLY_FORMAT, monthlyBoardKey } = await import('../anim/monthly-challenge.mjs');
+    const me = 'Xy12AbCdEfGhIjKlMnOpQrStUv34', other = 'Zz98AbCdEfGhIjKlMnOpQrStUv76', now = new Date();
+    const month = (back) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
+    const boards = [0, 1, 25].flatMap((back) => [1, 2, 3, 4].map((level) => monthlyBoardKey(month(back), level)))
+      .concat(`${month(2)}-L2-v${MONTHLY_FORMAT - 1}`, `${month(3)}-full-pack-v3`, month(4));
+    const s = await openPage(browser, false, true, { uid: me });
+    await s.kill();
+    const daily = 'daily/' + now.toISOString().slice(0, 10);
+    const seeded = await s.p.evaluate(async ({ boards, me, other, daily }) => {
+      const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /firebase-database\.js/.test(n)), m = await import(url);
+      for (const path of [...boards.map((b) => 'monthly/' + b), daily, 'survival']) for (const id of [me, other]) await m.set(m.ref(null, path + '/' + id), { n: 'Sam', s: 100, a: [90], t: 1 });
+      return boards.filter((b) => window.__fakeDB.read('monthly/' + b + '/' + me)).length;
+    }, { boards, me, other, daily });
+    seeded === boards.length ? ok(`signed in: ${seeded} Monthly boards hold a row of this player`) : fail('seeding: ' + seeded);
+    await s.p.evaluate(() => document.getElementById('settings-delete-account-btn').click()); await s.p.waitForTimeout(400);
+    await s.p.evaluate(() => { const f = document.getElementById('exit-confirm-type'); f.value = 'DELETE'; f.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('exit-confirm-yes-btn').click(); });
+    await s.p.waitForTimeout(900);
+    const left = await s.p.evaluate(({ boards, me, other, daily }) => {
+      const at = (p) => window.__fakeDB.read(p), paths = [...boards.map((b) => 'monthly/' + b), daily, 'survival'];
+      return { result: window.__mgDeleted, userGone: !!window.__userDeleted, mine: paths.filter((p) => at(p + '/' + me)), theirs: paths.filter((p) => at(p + '/' + other)).length, total: paths.length };
+    }, { boards, me, other, daily });
+    left.result && !left.result.problems.length && left.userGone ? ok('signed in: the delete finishes with nothing left over and the sign-in is removed') : fail('signed in: ' + JSON.stringify(left));
+    left.mine.length === 0 ? ok('signed in: every Monthly, Daily and Survival row of this player is gone') : fail('still on: ' + left.mine.join(', '));
+    left.theirs === left.total ? ok("signed in: another player's rows on the same boards stay") : fail('other rows left: ' + left.theirs + ' of ' + left.total);
+    await s.srv.close();
+  }
+  await browser.close();
   if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }
   console.log('Delete account checks passed');
 })();
