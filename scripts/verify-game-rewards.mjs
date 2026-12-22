@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { finishRoomDeparture } from '../anim/room-safety.mjs';
 import vm from 'node:vm';
+import { withLimit, isNetTimeout } from '../anim/room-writes.mjs';
 import { gameReward, rewardProfile, gameRewardKey, createGameRewards } from '../anim/game-rewards.mjs';
 
 for (const score of [0,2,4,5,8,20]) {
@@ -83,7 +84,7 @@ for(const [room,expectedPhase,collected,expectedReloads] of [
   [{phase:'waiting'},'waiting',false,0],
 ]) {
   let savedRoom=room&&{...room,players:{me:{isHost:true}}},reloads=0;
-  const context=vm.createContext({roomState:{settings:{}},onlineParty:{owns:()=>false},currentRoomCode:'ABCD',currentPlayerId:'me',currentPlayers:{me:{}},updateFinalButtons:()=>{},gameRewardKey,finishRoomDeparture,leavingGame:false,db:{},ref:(_,p)=>p,
+  const context=vm.createContext({roomState:{settings:{}},onlineParty:{owns:()=>false},currentRoomCode:'ABCD',currentPlayerId:'me',currentPlayers:{me:{}},updateFinalButtons:()=>{},gameRewardKey,finishRoomDeparture,leavingGame:false,db:{},ref:(_,p)=>p,withLimit,isNetTimeout,roomOffline:()=>false,
     runTransaction:async(_,fn)=>{const next=fn(savedRoom);if(next!==undefined)savedRoom=next;return {committed:next!==undefined,snapshot:{val:()=>savedRoom}}},
     get:async()=>({val:()=>savedRoom}),onDisconnect:()=>({cancel:async()=>{}}),cancelRevealEffects:()=>{},removeRecentRoom:()=>{},
     setTimeout:fn=>fn(),location:{reload:()=>{reloads++}},
@@ -93,5 +94,15 @@ for(const [room,expectedPhase,collected,expectedReloads] of [
   assert.equal(savedRoom?.phase??null,expectedPhase);
   assert.equal(!!savedRoom?.players?.me?.rewardCollected,collected);
   assert.equal(reloads,expectedReloads);
+}
+{ // No signal: Collect still takes you home, and nothing waits for the room.
+  let reloads=0;const never=()=>new Promise(()=>{});
+  const context=vm.createContext({roomState:{settings:{}},onlineParty:{owns:()=>false},currentRoomCode:'ABCD',currentPlayerId:'me',currentPlayers:{me:{}},updateFinalButtons:()=>{},gameRewardKey,finishRoomDeparture,leavingGame:false,db:{},ref:(_,p)=>p,
+    withLimit,isNetTimeout,roomOffline:()=>true,runTransaction:never,get:never,onDisconnect:()=>({cancel:never}),cancelRevealEffects:()=>{},removeRecentRoom:()=>{},
+    setTimeout:fn=>fn(),location:{reload:()=>{reloads++}},
+  });
+  vm.runInContext(finishSource,context);
+  await context.finishCompletedGame({roomCode:'ABCD',key:'ABCD_game',playerId:'me'});
+  assert.equal(reloads,1);
 }
 console.log('Game reward receipts: minimum, breakdown, atomic base/ad credit, retries, completion, independent game IDs passed.');

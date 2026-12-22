@@ -218,6 +218,7 @@ window.__exitSetup=async (mode,phase='question')=>{
  }
 };
 window.__exitRead=()=>({dialog:exitConfirmOverlayEl.classList.contains('show'),run:activeSoloRun()?.[1]?.phase,action:pendingExitAction});
+window.__saveRoom=()=>set(ref(db,'rooms/AUDIT'),roomState); // an answer only lands in a room that exists and is on the same question
 window.__exitRoom=async (mode,host)=>{exitConfirmNoBtn.click();await window.__layoutAudit(mode);isHost=host;await set(ref(db,'rooms/AUDIT'),roomState);renderHudTop(roomState);applyPhase(roomState);};
 window.__exitLobby=async host=>{await window.__exitRoom('party',host);roomState.phase='waiting';await set(ref(db,'rooms/AUDIT'),roomState);applyPhase(roomState);renderPlayerList();};
 
@@ -372,6 +373,7 @@ for(const m of ['quick:many','teamvteam:many','party']){await evaluate('window._
      for(const mode of ['quick','party','teamvteam','teamworlds']){
       const bodySel=mode==='teamworlds'?'#question-view':'.play-input-body',ansSel=mode==='teamworlds'?'#tw-guess-display':'#guess-display'; // Team Worlds has its own grid and answer box
       await evaluate('window.__layoutAudit('+JSON.stringify(mode)+')');await new Promise(r=>setTimeout(r,200));
+      await evaluate(`window.__saveRoom()`);
       await evaluate(`document.getElementById('hud-auto-toggle').style.display='none';document.querySelector('#numpad [data-val="2"]').click();document.getElementById('submit-guess-btn').click();new Promise(r=>setTimeout(r,1500))`); // the Auto toggle only exists on reveal/summary (an earlier step may have left it showing)
       const w=await evaluate(`(()=>{const r=e=>{const b=document.querySelector(e)?.getBoundingClientRect();return b?{top:Math.round(b.top),bottom:Math.round(b.bottom)}:null},body=document.querySelector('${bodySel}');return {waiting:document.getElementById('question-view').classList.contains('q-waiting'),facts:r('.qw-facts'),answer:r('${ansSel}'),status:r('#guess-status'),body:r('${bodySel}'),preview:r('#q-preview'),overflow:body.scrollHeight-body.clientHeight}})()`);
       if(!w.waiting||!w.facts||!w.answer)throw Error(mode+' '+width+'x'+height+': wait screen missing '+JSON.stringify(w));
@@ -431,6 +433,7 @@ for(const m of ['quick:many','teamvteam:many','party']){await evaluate('window._
       if(['quick','party','teamvteam','highlow','teamworlds'].includes(mode)){
        await evaluate(`document.querySelector('#numpad [data-val="2"]').click();window.__layoutRefresh()`);
        if(!await evaluate(`window.__layoutHealth().sameSubmit&&window.__layoutHealth().submitCount===1`))throw Error('Duplicate remounted input');
+       await evaluate(`window.__saveRoom()`);
        await evaluate(`document.getElementById('submit-guess-btn').click();new Promise(resolve=>setTimeout(resolve,30))`);
        if(await evaluate(`window.__fakeDB.read('rooms/AUDIT/guesses/me')`)!==2)throw Error(mode+' lost submit handler');
       }

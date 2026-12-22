@@ -145,6 +145,10 @@ const context = vm.createContext({ shapeConfidence: (c) => c, personalityFor: ()
   update: () => { throw Error('bet state must use a transaction'); }
 });
 dbRoom.players.a.isHost = true;
+let offline = true; context.roomOffline = () => offline;
+vm.runInContext(actual('hsWrite') + '\n' + actual('hsHostTick') + '\nhsHostTick();', context);
+assert.equal(writes, 0, "a host without a connection does nothing");
+offline = false;
 vm.runInContext(actual('hsWrite') + '\n' + actual('hsHostTick') + '\nhsHostTick();', context);
 assert.equal(typeof pending, 'function');
 assert.equal(pending(dbRoom).hs.bet.folded.b, true, 'timeout works if nobody acted');
@@ -200,7 +204,7 @@ assert.equal(armed.at(-1)[0], 300, 'countdown also resumes after a transfer');
 const human = actual('hsAct');
 assert.ok(human.includes('commitHsState(cur, gameId, state, { hs: next })'));
 assert.ok(human.includes('applyLocally: false'));
-assert.ok(source.includes('cur => admitPlayer(cur, id, player, ownSeat ? "own" : !!staleOwnId)'));
+assert.ok(source.includes('cur => gaveUp ? undefined : admitPlayer(cur, id, player, ownSeat ? "own" : !!staleOwnId)'));
 // A phone takes back its own seat by id even while the room still shows it connected (no duplicate player).
 assert.equal(admitPlayer(joined, 'friend', { ...friend, connected: true }, 'own').players.friend.frameIndex, joined.players.friend.frameIndex);
 assert.equal(admitPlayer(joined, 'nobody', friend, 'own'), undefined, 'own reclaim needs the seat to exist');

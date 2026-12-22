@@ -70,7 +70,7 @@ const room={...solo,currentQuestion:{answer:100,prompt:'Test',powerups:{owner:'m
 const sandbox={bufferedGuess,roundAccuracy,roundBestGuesses,roomState:room,currentSettings:room.settings,console,nowMs:()=>1000,
   isHlSettings:()=>false,
   questionObjects:()=>null,loadAnimModule:async()=>null,db:{},ref:(_,path)=>path,
-  update:async(_,v)=>{updates=v},scheduleHostDeadline:()=>{},checkRevealAdvance:()=>{},
+  hostStep:async(_,v)=>{updates=v;return true},atThisStep:()=>({}),scheduleHostDeadline:()=>{},checkRevealAdvance:()=>{},
 };
 vm.createContext(sandbox);
 vm.runInContext(html.slice(html.indexOf('  const QUICK_BOT_REVEAL_MS'),html.indexOf('  function quickRevealGapMs(')),sandbox);

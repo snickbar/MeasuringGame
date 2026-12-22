@@ -6359,6 +6359,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createCodeRewardDialog } from "./anim/code-reward-dialog.mjs";
   import { questionClockPending, questionReadyToken, beginQuestionClock, boardReadingMs } from "./anim/question-clock.mjs";
   import { botDecisionScope, commitBotDecision } from "./anim/bot-decisions.mjs";
+  import { commitHostStep, commitAnswer, answerScope, commitHsPick, commitHsFake, commitEndGame, withLimit, isNetTimeout, createWriteGate } from "./anim/room-writes.mjs";
   import { runFlairScene, faceSide, faceFree } from "./anim/flair-scenes.mjs";
   import { entrySoundPlan, playEntrySound } from "./anim/entry-sound.mjs";
   import { personalityFor, personalityIdFor, shapeGuess, shapeRatio, shapeDelay, shapeConfidence, shapeMiss, doubleDownChance, PERSONALITY_UNLOCK_ROUNDS } from "./anim/bot-personalities.mjs";
@@ -6582,6 +6583,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const r = fbRef(database, publicPath ? path.replace(/^rooms\//, "publicViews/rooms/") : path);
     if (publicPath) r.__publicPath = publicPath;
     if (typeof path === "string" && path.startsWith("profiles/")) r.__path = path;
+    if (typeof path === "string" && path.startsWith("rooms/")) r.__room = path; // for roomGate
     return r;
   };
   const isLocalRef = (r) => localRooms.isLocalRef(r);
@@ -6608,6 +6610,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     queueMicrotask(() => { localProfileRefreshQueued = false; if (id === deviceId) applyProfileData(id, offlineProfile.local(id)); });
   }
   const localSnap = (path, value) => ({ key: path.split("/").pop(), val: () => (value === undefined ? null : JSON.parse(JSON.stringify(value))), exists: () => value !== null && value !== undefined });
+  const roomGate = createWriteGate(); // keeps plain writes out of the way of a room transaction that is still in flight
   const get = (r) => (isLocalRef(r) ? localRooms.get(r) : fbGet(r));
   const set = (r, v) => {
     if (r?.__publicPath) return Promise.resolve(onlineParty.write(r.__publicPath, v));
@@ -6615,7 +6618,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.set(op.id, op.rel, v); refreshFromLocalProfile(op.id); return Promise.resolve(); }
-    return fbSet(r, v);
+    return roomGate(r?.__room, false, () => fbSet(r, v));
   };
   const update = (r, v) => {
     if (r?.__publicPath) return Promise.resolve();
@@ -6623,7 +6626,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.update(op.id, op.rel, v); refreshFromLocalProfile(op.id); return Promise.resolve(); }
-    return fbUpdate(r, v);
+    return roomGate(r?.__room, false, () => fbUpdate(r, v));
   };
   const remove = (r) => {
     if (r?.__publicPath) return Promise.resolve(onlineParty.write(r.__publicPath, null));
@@ -6631,7 +6634,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (profileWriteStopped(r)) return Promise.resolve();
     const op = offlineProfileOp(r);
     if (op) { offlineProfile.set(op.id, op.rel, null); refreshFromLocalProfile(op.id); return Promise.resolve(); }
-    return fbRemove(r);
+    return roomGate(r?.__room, false, () => fbRemove(r));
   };
   const push = (r, v) => r?.__publicPath ? { __publicPath: r.__publicPath + "/r_" + crypto.randomUUID() } : (isLocalRef(r) ? localRooms.push(r, v) : fbPush(r, v));
   const onValue = (r, cb, opts) => (isLocalRef(r) ? localRooms.onValue(r, cb, opts) : fbOnValue(r, cb, opts));
@@ -6650,7 +6653,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // SAFEGUARD: a transaction on a whole profile cannot be trusted (it ended in "maxretry" and froze saves, claims and lobbies), so every one
     // is turned into a read, change and small update, whoever calls it. scripts/verify-no-profile-transactions.mjs keeps this in place.
     if (r && r.__path && /^profiles\/[^/]+$/.test(r.__path)) return changeProfile(r.__path.split("/")[1], fn, { allowCreate: true });
-    return fbRunTransaction(r, fn, opts);
+    return roomGate(r?.__room, true, () => fbRunTransaction(r, fn, opts));
   };
   // Sends the offline changes to the server once, safely merged with whatever it has now.
   let profileMerging = false;
@@ -6704,6 +6707,54 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   onValue(ref(db, ".info/serverTimeOffset"), (snap) => { serverTimeOffsetMs = snap.val() || 0; });
   function nowMs() { return Date.now() + serverTimeOffsetMs; }
 
+  // ---- Room writes that stay honest on a bad connection (the decisions are in anim/room-writes.mjs) ----
+  // Firebase keeps a plain write made without signal and sends it on reconnect, even when the room has moved on. So host steps and
+  // answers are transactions that check the room again when they land.
+  const NO_SIGNAL_TEXT = "No connection. Check your signal and try again.";
+  // A room on the server while this phone has no connection to it. (Quick Game rooms live on the phone and never go offline.)
+  const roomOffline = (code = currentRoomCode) => dbConnected === false && !(code && localRooms.owns("rooms/" + code));
+  const pauseFor = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The host moves the room on. Resolves true when it landed. false = it did not (no signal, no longer host, or the room changed first):
+  // the host watchdog decides again from the fresh room. instant shows it on this phone before the server answers (for taps).
+  async function hostStep(code, updates, expect, { instant = false, allowPaused = false } = {}) {
+    if (!code || roomOffline(code)) return false;
+    const step = { hostId: currentPlayerId, expect, allowPaused };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try { return (await runTransaction(ref(db, `rooms/${code}`), (room) => commitHostStep(room, step, updates), { applyLocally: instant })).committed; }
+      catch (err) { // the connection dropped, or another write of ours in this room got in the way (try again)
+        if (roomOffline(code) || currentRoomCode !== code) return false;
+        if (attempt === 2) console.warn("[measuring-game] host step not saved", err);
+        else await pauseFor(120 * (attempt + 1));
+      }
+    }
+    return false;
+  }
+  // Sends an answer for as long as wanted() says it is still the same question; a dropped connection is waited out, not counted as a failure.
+  // Resolves true when saved, false when its moment has passed (or the room kept saying no). Throws after three real failures.
+  async function sendAnswer(code, commit, wanted, instant = false) {
+    for (let refused = 0, turnedDown = 0; wanted();) {
+      try {
+        if ((await runTransaction(ref(db, `rooms/${code}`), commit, { applyLocally: instant })).committed) return true;
+        if (++turnedDown >= 6) return false; // the screen and the room can differ for a moment (a step of our own still landing): look again shortly
+        await pauseFor(250);
+      }
+      catch (err) {
+        if (roomOffline(code)) { while (roomOffline(code) && wanted()) await pauseFor(250); continue; }
+        if (++refused >= 3) throw err;
+        await pauseFor(400 * refused);
+      }
+    }
+    return false;
+  }
+  // My guess or second-chance pick for the question on screen (value null takes a pick back).
+  function sendMyAnswer(field, value) {
+    const code = currentRoomCode, me = currentPlayerId;
+    if (roomState.settings?.publicMatch) { const at = ref(db, `rooms/${code}/${field}/${me}`); return value === null ? remove(at) : set(at, value); }
+    const scope = answerScope(roomState), phase = field === "guesses" ? "question" : "answers";
+    const wanted = () => !leavingGame && currentRoomCode === code && currentPlayerId === me && roomState.phase === phase && answerScope(roomState).questionKey === scope.questionKey && roomState.round === scope.round;
+    return sendAnswer(code, (room) => commitAnswer(room, scope, me, field, value), wanted, field === "picks");
+  }
+
   // ---- Presence: survive brief disconnects (tab backgrounded/minimized) without
   // losing the player's seat, guesses, or score. A disconnect only flips `connected`
   // to false (never removes the node); a separate grace-period sweep (below) removes
@@ -6735,6 +6786,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function healPresence() {
     try {
       if (document.hidden || !currentRoomCode || !currentPlayerId) return;
+      // Without a connection "I'm back" would only be true on this phone, and a host would carry on running the game alone.
+      if (roomOffline()) return;
       const me = (roomState && roomState.players || {})[currentPlayerId];
       if (!me || !me.name || me.connected !== false) return;
       if (Date.now() - presenceHealAt < 2000) return;
@@ -15979,9 +16032,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (roomState?.phase === "hs" && hs && hs.stage === "reveal" && !hsAnimating(hs) && hsStandingsNow(hs) !== hsRenderedStandings) renderHighStakes(roomState);
     else if (roomState?.phase === "hs" && hs && hs.stage === "pick") { const at = roomState.hsPickAt?.[currentPlayerId]; if (!!at && nowMs() >= at + HS_CHANGE_MS && !hsRenderedLocked) renderHighStakes(roomState); }
   }
-  function hsWrite(fields) {
+  function hsWrite(fields, instant = false) {
     const code = currentRoomCode, gameId = roomState.gameId, expected = roomState.hs, hostId = currentPlayerId;
-    if (!fields.hs || fields.gameId) return update(ref(db, `rooms/${code}`), fields);
+    if (fields.gameId) return hostStep(code, fields, { phase: roomState.phase, gameId });   // a new game (or a rematch)
+    if (!fields.hs) return hostStep(code, fields, { phase: "hs", gameId, hs: expected }, { instant });
     return runTransaction(ref(db, `rooms/${code}`), cur => {
       if (cur === null) return null;
       if (!cur.players?.[hostId]?.isHost || cur.paused) return undefined;
@@ -15996,7 +16050,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const hs = HS.hsNewGame(ids, roomState.settings?.startCoins || HS.HS_START_COINS);
     hs.nextAt = nowMs() + 500; hs.waitHost = true; // the host taps to deal the first round
     const now = new Date();
-    await hsWrite({ phase: "hs", gameId: crypto.randomUUID(), activePacks: activePackIdsFor(now, myProfile.holidayPacks), seasonPacks: seasonPackIds(now), fantasyIds: unlockedFantasyIds(),
+    return hsWrite({ phase: "hs", gameId: crypto.randomUUID(), activePacks: activePackIdsFor(now, myProfile.holidayPacks), seasonPacks: seasonPackIds(now), fantasyIds: unlockedFantasyIds(),
       hs, hsRounds: null, hsQ: null, hsPicks: null, hsPickAt: null, hsActs: null, hsConf: null, hsFakes: null, round: 0 });
   }
   async function hsDealRound(hs, now) {
@@ -16022,7 +16076,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function hsHostTick() {
     if (leavingGame) { hsEnsureTicker(false); return; }
     if (roomState.phase !== "hs") { if (!currentRoomCode) hsEnsureTicker(false); return; }
-    if (!isHost || roomState.paused || Date.now() < hsBusyUntil) return;
+    if (!isHost || roomOffline() || roomState.paused || Date.now() < hsBusyUntil) return;
     const hs = roomState.hs; if (!hs) return;
     const now = nowMs(), players = roomState.players || {};
     // Check expiry on the next tick even if Android suspended the callback that started the write.
@@ -16047,17 +16101,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (hs.stage === "pick") {
       const picks = roomState.hsPicks || {};
       const startedAt = hs.pickEndsAt - HS.HS_PICK_SECONDS * 1000;
-      const botWrites = {};
+      const botWrites = {}, botKeys = [];
       hs.seats.forEach((id) => {
         const p = players[id];
         if (!p || !p.isBot || picks[id] !== undefined) return;
         const key = `${roomState.gameId}:${hs.round}:${id}`;
         if (hsBotWritten.has(key) || now < startedAt + 1500 + (hsHash(key) % 4500)) return;
-        hsBotWritten.add(key);
+        hsBotWritten.add(key); botKeys.push(key);
         const r = HS.hsBotPick(hs.options, roomState.hsQ.answer, p.botDifficulty || "medium");
         botWrites[`hsPicks/${id}`] = r.pick; botWrites[`hsConf/${id}`] = Math.round(r.confidence * 100) / 100;
       });
-      if (Object.keys(botWrites).length) { run(hsWrite(botWrites)); return; }
+      if (Object.keys(botWrites).length) { run(hsWrite(botWrites).then((ok) => { if (!ok) botKeys.forEach((key) => hsBotWritten.delete(key)); })); return; }
       const waiting = hs.seats.filter((id) => picks[id] === undefined && !(players[id] && !players[id].isBot && isPlayerAway(players[id])));
       // everyone has picked AND everyone's change window (10s from their first tap, never reset by changing) has closed
       const pickAt = roomState.hsPickAt || {};
@@ -16091,13 +16145,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   }
   // Player taps. Everything goes through the host so there is only ever one writer of the game state.
+  let hsPickToken = 0; // a newer tap replaces one still waiting for signal
   function hsPick(idx) {
     const hs = roomState.hs;
     if (!hs || hs.stage !== "pick" || !hs.seats.includes(currentPlayerId)) return;
     const first = roomState.hsPickAt?.[currentPlayerId];
     if (first && nowMs() >= first + HS_CHANGE_MS) return; // locked in
-    if (first) set(ref(db, `rooms/${currentRoomCode}/hsPicks/${currentPlayerId}`), idx);
-    else update(ref(db, `rooms/${currentRoomCode}`), { [`hsPicks/${currentPlayerId}`]: idx, [`hsPickAt/${currentPlayerId}`]: nowMs() }); // the change window starts at the FIRST pick
+    const code = currentRoomCode, me = currentPlayerId, scope = { gameId: roomState.gameId, round: hs.round }, token = ++hsPickToken;
+    const wanted = () => token === hsPickToken && currentRoomCode === code && roomState.gameId === scope.gameId && roomState.hs?.round === scope.round && roomState.hs.stage === "pick";
+    sendAnswer(code, (room) => commitHsPick(room, scope, me, idx, nowMs(), HS_CHANGE_MS), wanted, true).catch((e) => console.warn("[high-stakes] pick not saved", e)); // the change window starts at the FIRST pick
     playSound("tap");
     // show the choice right away instead of waiting for the round trip
     hsContentEl.querySelectorAll("[data-hs-pick]").forEach((b) => b.classList.toggle("sel", Number(b.dataset.hsPick) === idx));
@@ -16171,7 +16227,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const d = document.getElementById("hs-fake-display");
     const v = parseFloat(hsFakeStr);
     if (!roomState.hsPre || !(v > 0) || !isFinite(v) || v > 1e12) { if (d) d.classList.add("bad"); return; }
-    set(ref(db, `rooms/${currentRoomCode}/hsFakes/${currentPlayerId}`), v);
+    const code = currentRoomCode, me = currentPlayerId, scope = { gameId: roomState.gameId, endsAt: roomState.hsPre.endsAt };
+    sendAnswer(code, (room) => commitHsFake(room, scope, me, v), () => currentRoomCode === code && roomState.gameId === scope.gameId && roomState.hsPre?.endsAt === scope.endsAt, true)
+      .catch((e) => console.warn("[high-stakes] fake answer not saved", e));
     hsFakeStr = "";
     playSound("tap");
   }
@@ -16810,7 +16868,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (pick) hsPick(Number(pick.dataset.hsPick));
     else if (act) hsAct(act.dataset.hsAct);
     else if (e.target.closest("#hs-again")) hsPlayAgain();
-    else if (e.target.closest("#hs-deal") && isHost) hsWrite({ "hs/waitHost": false, "hs/nextAt": nowMs() });
+    else if (e.target.closest("#hs-deal") && isHost) hsWrite({ "hs/waitHost": false, "hs/nextAt": nowMs() }, true);
     else if (e.target.closest("#hs-exit")) openLeaveGameConfirm();
     else if (e.target.closest(".dc-key")) hsFakeKey(e.target.closest(".dc-key").dataset.k);
     else if (e.target.closest("#hs-fake-send")) hsSendFake();
@@ -16820,7 +16878,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     else if (advance && isHost && !roomState.paused && roomState.hs?.stage === "reveal") {
       const hs = roomState.hs, n = nowMs();
-      if (!hsStandingsNow(hs)) hsWrite({ "hs/showStand": true, "hs/nextAt": n + HS_REVEAL_MS }); // result -> standings
+      if (!hsStandingsNow(hs)) hsWrite({ "hs/showStand": true, "hs/nextAt": n + HS_REVEAL_MS }, true); // result -> standings
       else hsAdvanceRound(hs, n).catch((e) => {
         console.warn("[high-stakes] advance failed", e);
         if (advance.isConnected) hsTurnToast("Couldn’t advance. Tap again to retry.");
@@ -22502,8 +22560,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (joinInFlight) return;
     joinInFlight = true;
     try { return await joinRoomAsPlayerOnce(roomCode, name, asHost, roomData, ownId); }
+    catch (err) { console.warn("[measuring-game] join failed", err); joinProblem(roomRefusedMessage(err) || NO_SIGNAL_TEXT); }
     finally { joinInFlight = false; }
   }
+  // Says why a join stopped on whichever of the two join screens is showing (a toast anywhere else).
+  function joinProblem(text) {
+    if (nameAvatarScreenEl.classList.contains("active")) nameAvatarStatusEl.textContent = text;
+    else if (joinScreen.classList.contains("active")) joinStatusEl.textContent = text;
+    else showAchToast(text);
+  }
+  // Reads a room, giving up after a few seconds instead of waiting for a signal that may not come.
+  const readRoom = (code, child = "") => withLimit(get(ref(db, `rooms/${code}${child}`)));
   // The seat this phone last had in a room (saved when it joined), if that seat is still there.
   function ownSeatIn(roomCode, players, ownId, solo) {
     const id = ownId || loadRecentRooms().find((r) => r.code === roomCode)?.playerId;
@@ -22516,9 +22583,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (takenAvatarsUnsub) { takenAvatarsUnsub(); takenAvatarsUnsub = null; }
     // Read possible rejoin slots; the room transaction below makes the final
     // capacity and frame decision against the latest players and game mode.
-    const playersSnap = await new Promise((resolve) => {
-      onValue(ref(db, `rooms/${roomCode}/players`), resolve, { onlyOnce: true });
-    });
+    const playersSnap = await readRoom(roomCode, "/players");
     const existingPlayers = playersSnap.val() || {};
 
     // Reclaim an existing, currently-disconnected same-named slot instead of
@@ -22570,7 +22635,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     player.avatarAura = equippedAvatarAura() || null;
     { const sl = supporterRoomLook(); player.supporter = sl.supporter; player.nameColor = sl.nameColor; lastSyncedSupporterLook = JSON.stringify(sl); }
     if (isHsSettings(roomData?.settings)) player.hsSidePots = true;
-    const joined = await runTransaction(ref(db, `rooms/${roomCode}`), cur => admitPlayer(cur, id, player, ownSeat ? "own" : !!staleOwnId));
+    let gaveUp = false;
+    const joining = runTransaction(ref(db, `rooms/${roomCode}`), cur => gaveUp ? undefined : admitPlayer(cur, id, player, ownSeat ? "own" : !!staleOwnId));
+    const joined = await withLimit(joining).catch((err) => {
+      gaveUp = true;
+      // It may still land when the signal returns. By then you were told it failed, so the seat must not be taken without you.
+      joining.then((late) => {
+        if (!late.committed || (currentRoomCode === roomCode && currentPlayerId === id)) return;
+        const seat = ref(db, `rooms/${roomCode}/players/${id}`);
+        return staleOwnId ? update(seat, { connected: false, disconnectedAt: serverTimestamp() }) : remove(seat);
+      }).catch(() => {});
+      throw err;
+    });
     if (!joined.committed || !joined.snapshot.val()?.players?.[id]) {
       const latest=joined.snapshot.val()||roomData;
       nameAvatarStatusEl.textContent=latest?.settings?.mode==='bluff'&&latest.phase!=='waiting'?'This Bluff game has already started. Ask the host to start another game so everyone gets equal bluffer turns.':`Room is full (${roomCapacity(latest)} players max) or no longer available.`;
@@ -22869,15 +22945,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Same as detachRoom: the HUD clock and the online-game heartbeat stop with the room (both start again on the next join).
     if (hudTickHandle) { clearInterval(hudTickHandle); hudTickHandle = null; }
     onlineParty?.stop();
-    try {
-      const ownRef = ref(db, `rooms/${code}/players/${id}`), midGame = !!soloWaitState(roomState);
-      onDisconnect(ownRef).cancel();
-      // Mid-game with other humans the seat stays (marked away) so they get the waiting timer and you can rejoin.
-      if (midGame) await update(ownRef, { connected: false, disconnectedAt: serverTimestamp() });
-      else await remove(ownRef);
-      // A host stepping out keeps the room open for their own return; a guest leaving an empty room closes it.
-      if (!wasHost) await maybeDeleteEmptyRoom(code);
-    } catch (e) { console.warn("Couldn't step out of the room cleanly", e); }
+    const midGame = !!soloWaitState(roomState);
+    void (async () => { // told in the background: stepping out never waits for the network
+      try {
+        const ownRef = ref(db, `rooms/${code}/players/${id}`);
+        onDisconnect(ownRef).cancel().catch(() => {});
+        // Mid-game with other humans the seat stays (marked away) so they get the waiting timer and you can rejoin.
+        if (midGame) await update(ownRef, { connected: false, disconnectedAt: serverTimestamp() });
+        else await remove(ownRef);
+        // A host stepping out keeps the room open for their own return; a guest leaving an empty room closes it.
+        if (!wasHost && currentRoomCode !== code) await maybeDeleteEmptyRoom(code);
+      } catch (e) { console.warn("Couldn't step out of the room cleanly", e); }
+    })();
     currentRoomCode = null; currentPlayerId = null; isHost = false;
     roomState = {}; currentPlayers = {}; renderedPlayerListIds = new Set(); roomAvatarLooks.clear();
     leavingGame = false;
@@ -22987,14 +23066,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     else { try { await ensureRoomSignIn(); for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = generateRoomCode();
-      const result = await runTransaction(ref(db, `rooms/${candidate}`), (existing) => {
-        if (existing !== null) return; // abort — code taken, try another
+      let gaveUp = false;
+      const claiming = runTransaction(ref(db, `rooms/${candidate}`), (existing) => {
+        if (existing !== null || gaveUp) return; // abort — code taken, try another
         return teamWorldQuestionsOut
           ? { phase: "waiting", round: 0, settings, teamWorldQuestions: teamWorldQuestionsOut }
           : { phase: "waiting", round: 0, settings };
       });
+      const result = await withLimit(claiming).catch((err) => { // a room claimed after we gave up has nobody in it: take it away again
+        gaveUp = true; claiming.then((late) => late.committed && remove(ref(db, `rooms/${candidate}`))).catch(() => {}); throw err;
+      });
       if (result.committed) { roomCode = candidate; break; }
-    } } catch (err) { onStatus(roomRefusedMessage(err) || "Couldn't create a room, please try again."); return; } }
+    } } catch (err) { onStatus(roomRefusedMessage(err) || (isNetTimeout(err) || dbConnected === false ? NO_SIGNAL_TEXT : "Couldn't create a room, please try again.")); return; } }
     if (!roomCode) { onStatus("Couldn't create a room, please try again."); return; }
     pendingRoomCode = roomCode;
     pendingIsHost = true;
@@ -23029,8 +23112,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     joinContinueBtn.disabled = true;
     joinStatusEl.textContent = "Checking room code...";
     let snap;
-    try{await ensureRoomSignIn();snap=await get(ref(db, `rooms/${code}`));}
-    catch(err){joinStatusEl.textContent=roomRefusedMessage(err)||'Could not check the room. Try again when connected.';return;}
+    try{await ensureRoomSignIn();snap=await readRoom(code);}
+    catch(err){joinStatusEl.textContent=roomRefusedMessage(err)||NO_SIGNAL_TEXT;return;}
     finally{joinContinueBtn.disabled=false;}
     if(!joinScreen.classList.contains('active')||codeInput.value.trim().toUpperCase()!==code)return;
     joinStatusEl.textContent = "";
@@ -23124,7 +23207,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (pendingIsHost) {
       // Coming back into a room this host stepped out of: it may have been closed, someone else may have
       // taken over as host meanwhile (then rejoin as a regular player), and Solo's bots are already there.
-      const rs = (await get(ref(db, `rooms/${pendingRoomCode}`))).val();
+      let rs;
+      try { rs = (await (localRooms.owns("rooms/" + pendingRoomCode) ? get(ref(db, `rooms/${pendingRoomCode}`)) : readRoom(pendingRoomCode))).val(); }
+      catch (err) { nameAvatarStatusEl.textContent = roomRefusedMessage(err) || NO_SIGNAL_TEXT; return; }
       if (rs === null || rs.phase === "ended") { nameAvatarStatusEl.textContent = "This room was closed. Go back and create a new one."; return; }
       const others = Object.values(rs.players || {});
       if (others.some((pl) => pl && pl.isHost && pl.connected !== false)) pendingIsHost = false;
@@ -23139,9 +23224,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     }
     nameAvatarStatusEl.textContent = "Joining room...";
-    const snap = await new Promise((resolve) => {
-      onValue(ref(db, `rooms/${pendingRoomCode}`), resolve, { onlyOnce: true });
-    });
+    let snap;
+    try { snap = await readRoom(pendingRoomCode); }
+    catch (err) { nameAvatarStatusEl.textContent = roomRefusedMessage(err) || NO_SIGNAL_TEXT; return; }
     const data = snap.val();
     if (data === null) { nameAvatarStatusEl.textContent = "Room not found. Check the code."; return; }
     if (await closeIfPausedTooLong(pendingRoomCode, data)) { nameAvatarStatusEl.textContent = "This room was paused for over a week and has closed."; return; }
@@ -23193,9 +23278,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     }
     joinStatusEl.textContent = "Rejoining room...";
-    const snap = await new Promise((resolve) => {
-      onValue(ref(db, `rooms/${code}`), resolve, { onlyOnce: true });
-    });
+    let snap;
+    try { snap = await readRoom(code); }
+    catch (err) { joinStatusEl.textContent = roomRefusedMessage(err) || NO_SIGNAL_TEXT; return; }
     const data = snap.val();
     if (data === null) { joinStatusEl.textContent = "Room not found."; return; }
     if (await closeIfPausedTooLong(code, data)) { joinStatusEl.textContent = "This room was paused for over a week and has closed."; return; }
@@ -23228,6 +23313,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const hlGameOver = () => (roomState.hlLives || 0) <= 0 || (!!(roomState.settings?.cap) && (roomState.hlSurvived || 0) >= roomState.settings.cap);
   let startingGame = false;
   async function startGameNow() {
+    if (roomOffline() && !startingGame) { showAchToast(NO_SIGNAL_TEXT); return; }
     if (startingGame || !isHost || roomState.phase !== 'waiting' || classicPartyNeedsOpponent(roomState)) return;
     if (roomState.settings?.mode === 'teamworlds' && Object.keys(roomState.players || {}).length !== 2) return;
     if (roomState.settings?.mode === 'bluff' && Object.keys(roomState.players || {}).length < 3) return;
@@ -23240,14 +23326,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (mode && humanSeats(roomState.players) >= 2) {
         // The free-game reservation is bookkeeping: if it can't be written (offline blip, auth hiccup) the game still starts.
         try {
-          let attempt = await changeProfile(owner, p=>reserveHostStart(p,ticket));
+          let attempt = await withLimit(changeProfile(owner, p=>reserveHostStart(p,ticket)));
           let profile = attempt.snapshot.val();
           if (!profile?.hostUnlocked && profile?.hostFreePending?.[mode]?.room !== room) {
             // Today's free game is spent (e.g. "Play again" in the same room). Offer the same choices as creating a room -
             // watch an ad for one more game, or unlock for good - instead of silently doing nothing.
             const granted = await confirmAndPurchaseHostUnlock(mode);
             if (!granted || deviceId !== owner || currentRoomCode !== room || roomState.phase !== 'waiting' || !isHost) return;
-            attempt = await changeProfile(owner, p=>reserveHostStart(p,ticket));
+            attempt = await withLimit(changeProfile(owner, p=>reserveHostStart(p,ticket)));
             profile = attempt.snapshot.val();
             if (!profile?.hostUnlocked && profile?.hostFreePending?.[mode]?.room !== room) return;
           }
@@ -23259,11 +23345,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         await runRoomTour();
         if (deviceId !== owner || currentRoomCode !== room || roomState.phase !== 'waiting' || !isHost) return;
       }
-      begun = !!(await beginGameNow());
+      begun = !!(await withLimit(beginGameNow()));
+      if (!begun && roomOffline(room)) showAchToast(NO_SIGNAL_TEXT);
       if (reserved && begun) await changeProfile(owner,p=>finishHostStart(p,ticket,true));
     } catch (error) {
       console.error('startGameNow failed', error);
-      showAchToast(begun ? 'The game started. Reconnecting to save your free-game use.' : 'Could not start the game. Please try again.' + (error?.code || error?.message ? ' (' + String(error.code || error.message).slice(0, 60) + ')' : ''));
+      showAchToast(isNetTimeout(error) && !begun ? NO_SIGNAL_TEXT : begun ? 'The game started. Reconnecting to save your free-game use.' : 'Could not start the game. Please try again.' + (error?.code || error?.message ? ' (' + String(error.code || error.message).slice(0, 60) + ')' : ''));
       if (reserved && begun) void changeProfile(owner,p=>finishHostStart(p,ticket,true)).catch(()=>{});
     } finally {
       if (reserved && !begun) await changeProfile(owner,p=>finishHostStart(p,ticket,false)).catch(()=>{});
@@ -23284,7 +23371,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     playSound("start");
     if(roomState.settings?.mode==='bluff')return startBluffGame();
     if(roomState.settings?.mode==='mayhem')return startMayhemGame();
-    if (isHsSettings(roomState.settings)) { await hsBeginGame(); return true; }
+    if (isHsSettings(roomState.settings)) return hsBeginGame();
     const countdownEndsAt = nowMs() + COUNTDOWN_SECONDS * 1000;
     // The room's object pool is fixed now, from the host's date and owned packs; a later host change doesn't alter it.
     const now = new Date();
@@ -23295,7 +23382,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     if (roomState.settings?.mode === "teamworlds") updates.teamWorldsOrder = randomTeamWorldsOrder();
     if (isHlSettings(roomState.settings)) Object.assign(updates, hlFreshGameFields());
-    await update(ref(db, `rooms/${currentRoomCode}`), updates);
+    if (!(await hostStep(currentRoomCode, updates, { phase: "waiting" }))) return false;
     scheduleHostDeadline(countdownEndsAt, () => checkCountdownAdvance(currentRoomCode));
     return true;
   }
@@ -23875,7 +23962,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!isCurrent()) return;
         const sizing = fitRevealStage(animStageEl);
         let skip = document.getElementById('party-animation-skip');
-        if (!skip) {skip=document.createElement('button');skip.id='party-animation-skip';skip.type='button';skip.className='stack-skip';skip.textContent='Skip';skip.onclick=()=>{if(isHost&&!roomState.paused&&roomState.phase==='animation')goToReveal(currentRoomCode);};animStageEl.append(skip);}
+        if (!skip) {skip=document.createElement('button');skip.id='party-animation-skip';skip.type='button';skip.className='stack-skip';skip.textContent='Skip';skip.onclick=()=>{if(isHost&&!roomState.paused&&roomState.phase==='animation')goToReveal(currentRoomCode, true);};animStageEl.append(skip);}
         skip.hidden=!isHost;
         // Reserve the measured pinned controls, then fill the remaining reveal area.
         const scene = await ctl.prepare(pair[0], pair[1], { ...sizing, guess: data.guesses?.[currentPlayerId], isCurrent });
@@ -23917,7 +24004,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   }
 
-  async function goToReveal(roomCode) {
+  // What the host is looking at when it moves the room on: the step is dropped if any of it has changed by the time it lands.
+  const atThisStep = (...fields) => Object.fromEntries(["gameId", "phase", "round", ...fields].map((k) => [k, roomState[k]]));
+  async function goToReveal(roomCode, instant = false) {
     if (leavingGame || roomCode !== currentRoomCode || !isHost || transitionBusy()) return;
     if (roomState.phase !== "animation") return;
     transitionFlag = Date.now();
@@ -23925,8 +24014,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const baseDelay = ((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000;
       const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelay, HL_REVEAL_STEP_MS + 850) : quickFirstRevealMs() ?? baseDelay;
       const revealAdvanceAt = nowMs() + delayMs;
-      await update(ref(db, `rooms/${roomCode}`), { phase: "reveal", revealIndex: 0, revealAdvanceAt });
-      if (roomCode === currentRoomCode) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
+      const moved = await hostStep(roomCode, { phase: "reveal", revealIndex: 0, revealAdvanceAt }, atThisStep("animEndsAt"), { instant });
+      if (moved && roomCode === currentRoomCode) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
     } finally {
       transitionFlag = 0;
     }
@@ -24018,6 +24107,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function hostWatchdog() {
     repairSoloRoom();
     const d = roomState;
+    if (roomOffline()) return; // no host duties without a connection; the room is picked up again on reconnect
     if (!isHost || !currentRoomCode || !d || d.paused || document.hidden) return;
     if (d.phase === "hs" && nativeAudioActive && hsScreenEl.classList.contains("active")) { hsHostTick(); return; }
     // A bot answer is a one-shot timer on this phone. If the app was backgrounded, those timers fire while we are still marked
@@ -24120,7 +24210,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // An answer typed but never locked in is sent just before the clock ends, so it still beats the host closing the round.
       if (remaining > 0 && remaining <= 1200 && roomState.phase === "question" && !hasSubmittedThisRound && !guessLocked && !powerups?.busy) {
         const draft = parseFloat(currentGuessStr), draftKey = roomState.round + ":" + draft;
-        if (!isNaN(draft) && draftKey !== lastDraftSent) { lastDraftSent = draftKey; set(ref(db, `rooms/${currentRoomCode}/guesses/${currentPlayerId}`), draft); }
+        if (!isNaN(draft) && draftKey !== lastDraftSent) { lastDraftSent = draftKey; sendMyAnswer("guesses", draft).catch(() => {}); }
       }
       if (remaining <= 0 && roomState.phase === "question") lockOwnGuessIfNeeded();
     }, 200);
@@ -24132,7 +24222,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     playSound("timesup"); vibrate([80, 50, 80]);
     if (!hasSubmittedThisRound) {
       const val = parseFloat(currentGuessStr);
-      if (!isNaN(val)) await set(ref(db, `rooms/${currentRoomCode}/guesses/${currentPlayerId}`), val);
+      if (!isNaN(val)) await sendMyAnswer("guesses", val).catch((e) => console.warn("[measuring-game] last guess not saved", e));
     }
   }
 
@@ -24169,7 +24259,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const previewBoard = roomState.phase === "countdown" && roomState.countdownRound === roundNum ? roomState.countdownBoard : null;
     const roundBoard = previewBoard || pickRoomBoard();
     rndLast.boards = roundBoard;
-    await update(ref(db, `rooms/${roomCode}`), {
+    const opened = await hostStep(roomCode, {
       ...(hl ? { hlRoles, hlAsked: hlState.asked + 1, hlRecent: hlState.recent, hlThemeId: hlState.themeId, hlLast: null } : {}),
       currentQuestion: q,
       board: roundBoard,
@@ -24189,7 +24279,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       questionClock: untimed ? null : { key: q.powerupKey, duration, waitUntil, startedAt: 0 },
       round: roundNum,
       phase: "question",
-    });
+    }, atThisStep("countdownRound"));
+    if (!opened) return;
     if (!hl) scheduleHostDeadline(untimed ? endsAt : waitUntil, () => checkQuestionAdvance(roomCode));
     if (untimed) scheduleBotGuesses(roomCode, q, true, roundNum);
   }
@@ -24224,8 +24315,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // With only bots to wait for there is nobody to send a reaction to, so the pause is just a short beat.
       const onlyBots = activeIds.every((id) => id === currentPlayerId || players[id]?.isBot);
       const ge = now + (onlyBots ? BOTS_ONLY_GRACE_MS : LOCKED_GRACE_MS);
-      set(ref(db, `rooms/${roomCode}/graceEndsAt`), ge);
-      scheduleHostDeadline(ge, () => checkQuestionAdvance(roomCode));
+      if (graceWriteFor === roomState.currentQuestion?.powerupKey) return; // already on its way
+      const forQuestion = graceWriteFor = roomState.currentQuestion?.powerupKey;
+      hostStep(roomCode, { graceEndsAt: ge }, atThisStep("graceEndsAt"))
+        .then((ok) => { if (ok) scheduleHostDeadline(ge, () => checkQuestionAdvance(roomCode)); })
+        .finally(() => { if (graceWriteFor === forQuestion) graceWriteFor = null; });
     } else if (!roomState.graceEndsAt) {
       // Someone who hasn't answered just disconnected: they only count as away after a short
       // delay, and no database change happens at that moment, so look again right then.
@@ -24242,7 +24336,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
   }
-  let awayRecheckTimer = null;
+  let awayRecheckTimer = null, graceWriteFor = null;
 
   // The hidden "true answer" second-chance card.
   const TRUTH_ID = "__truth__";
@@ -24276,7 +24370,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .sort((a, b) => a.value - b.value)
       .map((e, i) => (e.truth ? { slot: i, playerId: e.playerId, value: e.value, truth: true } : { slot: i, playerId: e.playerId, value: e.value }));
     const answersEndsAt = nowMs() + 15000; // second chance / double down window
-    await update(ref(db, `rooms/${roomCode}`), { answers: sorted, answersEndsAt, phase: "answers" });
+    // Only if these are still all the guesses: one that lands at the last moment is counted instead of lost.
+    if (!(await hostStep(roomCode, { answers: sorted, answersEndsAt, phase: "answers" }, { ...atThisStep(), guesses }))) return;
     scheduleHostDeadline(answersEndsAt, () => checkAnswersAdvance(roomCode));
     scheduleBotPicks(roomCode, sorted);
   }
@@ -24301,6 +24396,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function finishTeamWorldsScoring(roomCode, activeIds, guesses) {
     const q = roomState.currentQuestion;
     const playersSnap = roomState.players || {};
+    const scoredFrom = atThisStep("guesses", "picks"); // the answers this score is worked out from
     if (!q) { console.error("[measuring-game] no currentQuestion, aborting scoring"); return; }
     const answer = q.answer;
     const answered = activeIds.filter((id) => guesses[id] !== undefined);
@@ -24393,7 +24489,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       updates[`players/${e.playerId}/individualRoundsCounted`] = (p.individualRoundsCounted || 0) + 1;
     });
     try {
-      await update(ref(db, `rooms/${roomCode}`), updates);
+      if (!(await hostStep(roomCode, updates, scoredFrom))) return;
       if (animEndsAt) scheduleHostDeadline(animEndsAt, () => checkAnimationAdvance(roomCode));
       else scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
     } catch (err) {
@@ -24404,6 +24500,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function finishRoundScoring(roomCode, activeIds, guesses, picks) {
     const q = roomState.currentQuestion;
     const playersSnap = roomState.players || {};
+    const scoredFrom = atThisStep("guesses", "picks"); // the answers this score is worked out from
     if (!q) { console.error("[measuring-game] no currentQuestion, aborting scoring"); return; }
     const answer = q.answer;
 
@@ -24578,7 +24675,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       updates[`players/${id}/roundsCounted`] = (p.roundsCounted || 0) + 1;
     });
     try {
-      await update(ref(db, `rooms/${roomCode}`), updates);
+      if (!(await hostStep(roomCode, updates, scoredFrom))) return;
       if (animEndsAt) scheduleHostDeadline(animEndsAt, () => checkAnimationAdvance(roomCode));
       else scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
     } catch (err) {
@@ -24611,7 +24708,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!entry) return null;
     return entry.playerId === currentPlayerId ? QUICK_OWN_REVEAL_MS : QUICK_BOT_REVEAL_MS;
   }
-  function advanceReveal(roomCode) {
+  function advanceReveal(roomCode, instant = false) {
     const next = (roomState.revealIndex || 0) + 1;
     const orderLength = revealStepCount(roomState.revealOrder || []);
     const baseDelayMs = ((roomState.settings || currentSettings).autoAdvanceSeconds || 5) * 1000;
@@ -24621,8 +24718,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const isRevealingWinner = next === orderLength;
     const delayMs = isHlSettings(roomState.settings) ? Math.max(baseDelayMs, HL_REVEAL_STEP_MS + 850) : isRevealingWinner ? (quickRevealGapMs(next - 1) ?? baseDelayMs) + WINNER_REVEAL_EXTRA_MS : quickRevealGapMs(next - 1) ?? baseDelayMs;
     const revealAdvanceAt = nowMs() + delayMs;
-    update(ref(db, `rooms/${roomCode}`), { revealIndex: next, revealAdvanceAt });
-    scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode));
+    transitionFlag = Date.now();
+    hostStep(roomCode, { revealIndex: next, revealAdvanceAt }, atThisStep("revealIndex"), { instant })
+      .then((ok) => { if (ok) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(roomCode)); })
+      .finally(() => { transitionFlag = 0; });
   }
 
   function checkRevealAdvance(roomCode) {
@@ -24651,7 +24750,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   revealNextBtn.addEventListener("click", () => {
     if (revealAnimating || isHlSettings(roomState.settings) && hlRevealBusy()) return;
     navGuardAt = nowMs();
-    advanceReveal(currentRoomCode);
+    advanceReveal(currentRoomCode, true);
   });
 
   // Solo "Reveal all": snaps every remaining card to its final state at once (the render path already
@@ -24662,11 +24761,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const total = revealStepCount(roomState.revealOrder || []);
     const revealAdvanceAt = nowMs() + 1500;
     revealAllBtn.style.display = "none";
-    update(ref(db, `rooms/${currentRoomCode}`), { revealIndex: total, revealAdvanceAt });
-    scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(currentRoomCode));
+    const code = currentRoomCode;
+    hostStep(code, { revealIndex: total, revealAdvanceAt }, atThisStep("revealIndex"), { instant: true })
+      .then((ok) => { if (ok) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(code)); });
   });
 
-  showSummaryBtn.addEventListener("click", () => { if (navBlocked()) return; navGuardAt = nowMs(); cancelRevealEffects(); goToSummary(currentRoomCode); });
+  showSummaryBtn.addEventListener("click", () => { if (navBlocked()) return; navGuardAt = nowMs(); cancelRevealEffects(); goToSummary(currentRoomCode, true); });
 
   // Live in-HUD auto-mode toggle — separate from the lobby's pre-game setting,
   // this one stays editable mid-game (no round-lock) so the host can flip
@@ -24691,7 +24791,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     set(ref(db, `rooms/${currentRoomCode}/settings/autoAdvanceEnabled`), !autoOn);
   });
 
-  async function goToSummary(roomCode) {
+  async function goToSummary(roomCode, instant = false) {
     const players = roomState.players || {};
     const prevOrder = roomState.previousRankOrder || null;
     const sorted = Object.entries(players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0)).map(([id]) => id);
@@ -24704,7 +24804,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // see renderSummary/startSummaryScrollChoreography) rather than the adjustable
     // autoAdvanceSeconds slider, which only paces the reveal cards.
     const summaryAdvanceAt = nowMs() + (SUMMARY_DWELL_MS * 2 + SUMMARY_SCROLL_MS);
-    await update(ref(db, `rooms/${roomCode}`), { phase: "summary", rankDeltas, previousRankOrder: sorted, summaryAdvanceAt });
+    if (!(await hostStep(roomCode, { phase: "summary", rankDeltas, previousRankOrder: sorted, summaryAdvanceAt }, atThisStep(), { instant }))) return;
     scheduleHostDeadline(summaryAdvanceAt, () => checkSummaryAdvance(roomCode));
   }
 
@@ -24718,16 +24818,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     advanceAfterSummary(roomCode).finally(() => { transitionFlag = 0; });
   }
 
-  nextRoundBtn.addEventListener("click", () => { if (navBlocked()) return; navGuardAt = nowMs(); advanceAfterSummary(currentRoomCode); });
+  nextRoundBtn.addEventListener("click", () => { if (navBlocked()) return; navGuardAt = nowMs(); advanceAfterSummary(currentRoomCode, true); });
 
-  async function advanceAfterSummary(roomCode) {
+  async function advanceAfterSummary(roomCode, instant = false) {
     const nextRound = (roomState.round || 0) + 1;
     const totalRounds = (roomState.settings || currentSettings).totalRounds || 5;
     if (isHlSettings(roomState.settings) ? hlGameOver() : nextRound > totalRounds) {
       // Team Worlds has no points to hand an accuracy bonus into - stars/coins are computed
       // from accuracySum/roundsCounted directly on the final screen instead.
       if ((roomState.settings || currentSettings).mode === "teamworlds") {
-        await update(ref(db, `rooms/${roomCode}`), { phase: "final" });
+        await hostStep(roomCode, { phase: "final" }, atThisStep(), { instant });
         return;
       }
       const players = roomState.players || {};
@@ -24758,10 +24858,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           updates[`players/${r.id}/accuracyBonus`] = bonus;
         }
       });
-      await update(ref(db, `rooms/${roomCode}`), updates);
+      await hostStep(roomCode, updates, atThisStep(), { instant });
     } else {
       const countdownEndsAt = nowMs() + COUNTDOWN_SECONDS * 1000;
-      await update(ref(db, `rooms/${roomCode}`), { phase: "countdown", countdownRound: nextRound, countdownEndsAt, countdownBoard: pickRoomBoard() });
+      if (!(await hostStep(roomCode, { phase: "countdown", countdownRound: nextRound, countdownEndsAt, countdownBoard: pickRoomBoard() }, atThisStep(), { instant }))) return;
       scheduleHostDeadline(countdownEndsAt, () => checkCountdownAdvance(roomCode));
     }
   }
@@ -24797,7 +24897,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // A rematch needs a fresh set of 5 questions too, or it'd silently replay the exact same ones.
     if (isHlSettings(roomState.settings)) Object.assign(updates, hlFreshGameFields());
     if (roomState.settings?.mode === "teamworlds" && !isHlSettings(roomState.settings)) updates.teamWorldQuestions = teamWorldQuestions(WORLDS.find((w) => w.id === roomState.settings.worldId), roomState.settings);
-    await update(ref(db,`rooms/${roomCode}`),updates);
+    if (!(await hostStep(roomCode, updates, atThisStep(), { instant: true })) && roomOffline(roomCode)) showAchToast(NO_SIGNAL_TEXT);
   }
   playAgainBtn.addEventListener('click',()=>{if(!currentPlayers[currentPlayerId]?.rewardCollected){gameRewards.open();return;}if(isHost)playAgain(currentRoomCode);});
 
@@ -24810,7 +24910,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (roomState.paused && roomState.lobbyHold && !lobbyReady(roomState)) return; // the waiting lobby needs every human back first
     if (!roomState.paused) {
       const pausedAt = nowMs(), code = currentRoomCode;
-      await update(ref(db, `rooms/${code}`), { paused: true, pausedAt });
+      if (!(await hostStep(code, { paused: true, pausedAt }, { gameId: roomState.gameId, phase: roomState.phase }, { instant: true }))) { if (roomOffline(code)) showAchToast(NO_SIGNAL_TEXT); return; }
       setTimeout(() => { if (currentRoomCode === code && roomState?.paused && roomState.pausedAt === pausedAt) set(ref(db, `rooms/${code}/phase`), "ended").catch(() => {}); }, PAUSE_MAX_MS);
       return;
     }
@@ -24857,7 +24957,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!ch.respondedAt) updates[`kickChallenges/${id}/requestedAt`] = ch.requestedAt + pauseDurationMs;
       });
     }
-    await update(ref(db, `rooms/${currentRoomCode}`), updates);
+    if (!(await hostStep(currentRoomCode, updates, { gameId: roomState.gameId, phase: roomState.phase, pausedAt: roomState.pausedAt }, { instant: true, allowPaused: true })) && roomOffline()) showAchToast(NO_SIGNAL_TEXT);
   }
 
   exitBtnGuest.addEventListener("click", openLeaveGameConfirm);
@@ -24894,16 +24994,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     }
     const roomRef = ref(db, `rooms/${roomCode}`);
-    const live = (await get(roomRef)).val();
+    // The coins are already safe on this phone. Without signal, go home instead of waiting for the room.
+    let live;
+    try { live = (await withLimit(get(roomRef), roomOffline(roomCode) ? 0 : 5000)).val(); }
+    catch (error) { if (!isNetTimeout(error) && !roomOffline(roomCode)) throw error; await leaveCompletedRoom(reward); return; }
     if (live) {
       // A recovered receipt can outlast a rematch or a reused room code.
       try { if (gameRewardKey(roomCode, live) !== key) return; } catch { return; }
     }
     if (live && !live.settings?.solo && live.phase !== "ended") {
-      const result = await runTransaction(roomRef, room => {
+      const result = await withLimit(runTransaction(roomRef, room => {
         if (room?.phase !== "final" || !room.players?.[playerId] || gameRewardKey(roomCode, room) !== key) return;
         return { ...room, players: { ...room.players, [playerId]: { ...room.players[playerId], rewardCollected: true, ready: false } } };
-      }, { applyLocally: false });
+      }, { applyLocally: false }));
       if (result.committed && currentRoomCode === roomCode && currentPlayers[playerId]) {
         currentPlayers[playerId] = { ...currentPlayers[playerId], rewardCollected: true };
         updateFinalButtons();
@@ -24922,9 +25025,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const playerRef = ref(db, `rooms/${roomCode}/players/${playerId}`);
     const presence = onDisconnect(playerRef);
     try {
-      await presence.cancel();
-      const result = await runTransaction(roomRef, room => finishRoomDeparture(room, roomCode, key, playerId), { applyLocally: false });
-      if (!result.committed && result.snapshot.val()?.players?.[playerId]) {
+      presence.cancel().catch(() => {});
+      const result = await withLimit(runTransaction(roomRef, room => finishRoomDeparture(room, roomCode, key, playerId), { applyLocally: false }), roomOffline(roomCode) ? 0 : 5000)
+        .catch((error) => { if (isNetTimeout(error) || roomOffline(roomCode)) return null; throw error; }); // no signal: go home anyway, the server marks the seat away
+      if (result && !result.committed && result.snapshot.val()?.players?.[playerId]) {
         throw Error("The room changed while leaving");
       }
       removeRecentRoom(roomCode);
@@ -25046,19 +25150,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tiles = gameRecapTiles();
     leavingGame = true;
     cancelRevealEffects();
-    const roomCode = currentRoomCode;
+    const roomCode = currentRoomCode, keepSeat = !!soloWaitState(roomState);
     const ownRef = ref(db, `rooms/${roomCode}/players/${currentPlayerId}`);
-    onDisconnect(ownRef).cancel();
-    // In a started game with other humans the seat is kept (marked away) so the others get the "waiting for a player"
-    // timer and you can rejoin; deleting it would make the game forget a human was ever there.
-    if (soloWaitState(roomState)) await update(ownRef, { connected: false, disconnectedAt: serverTimestamp() });
-    else await remove(ownRef);
-    await maybeDeleteEmptyRoom(roomCode);
     detachRoom();
     showLeftScreen("The other players can keep playing without you.", {
       title: "You left the game", icon: "icons/reactions/wave.webp", tiles,
       hint: `Want back in? Tap Join Game, then Rejoin under "My games" (room ${roomCode}).`,
     });
+    // Nothing above waits for the network. Without signal these go out on reconnect (the server marks the seat away by itself meanwhile).
+    try {
+      onDisconnect(ownRef).cancel().catch(() => {});
+      // In a started game with other humans the seat is kept (marked away) so the others get the "waiting for a player"
+      // timer and you can rejoin; deleting it would make the game forget a human was ever there.
+      if (keepSeat) await update(ownRef, { connected: false, disconnectedAt: serverTimestamp() });
+      else await remove(ownRef);
+      if (currentRoomCode !== roomCode) await maybeDeleteEmptyRoom(roomCode);
+    } catch (e) { console.warn("[measuring-game] could not tell the room you left", e); }
   }
 
   // The host steps out of a live game: the next person who is here becomes host (see handHostOver), the game goes on, and
@@ -25073,7 +25180,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     leavingGame = true;
     cancelRevealEffects();
     const ownRef = ref(db, `rooms/${roomCode}/players/${myId}`);
-    onDisconnect(ownRef).cancel();
+    onDisconnect(ownRef).cancel().catch(() => {});
     detachRoom();
     showLeftScreen(`${nextName || "Another player"} is the host now and the game keeps going.`, {
       title: "You stepped out", icon: "icons/reactions/wave.webp", tiles,
@@ -25091,16 +25198,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tiles = gameRecapTiles();
     leavingGame = true;
     cancelRevealEffects();
-    const roomCode = currentRoomCode;
-    await set(ref(db, `rooms/${roomCode}/phase`), "ended");
-    onDisconnect(ref(db, `rooms/${roomCode}/players/${currentPlayerId}`)).cancel();
-    await remove(ref(db, `rooms/${roomCode}/players/${currentPlayerId}`));
-    await maybeDeleteEmptyRoom(roomCode);
+    const roomCode = currentRoomCode, myId = currentPlayerId, gameId = roomState.gameId;
     detachRoom();
     showLeftScreen("The room is now closed for everyone.", {
       title: "You ended the game", icon: "icons/reactions/padlock.webp", tiles,
       hint: "Start a new game any time from the home screen.",
     });
+    // Nothing above waits for the network. If another player took over while this phone had no signal, their game is left alone.
+    try {
+      const ownRef = ref(db, `rooms/${roomCode}/players/${myId}`);
+      onDisconnect(ownRef).cancel().catch(() => {});
+      await closeRoomAsHost(roomCode, myId, gameId);
+      await remove(ownRef);
+      await maybeDeleteEmptyRoom(roomCode);
+    } catch (e) { console.warn("[measuring-game] could not close the room", e); }
+  }
+  // Ends the room for everyone; tried again after a dropped connection for as long as the app stays open.
+  async function closeRoomAsHost(code, hostId, gameId) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try { await runTransaction(ref(db, `rooms/${code}`), (room) => commitEndGame(room, hostId, gameId), { applyLocally: false }); return; }
+      catch (e) { if (attempt === 4) throw e; await pauseFor(500); while (roomOffline(code)) await pauseFor(500); }
+    }
   }
 
   // ==================== Guess input (question phase) ====================
@@ -25670,19 +25788,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (hl) fx.ocean(document.getElementById("hl-wait"), hlRole);
     else fx.conceal(guessStatusEl);
     fx.later(still?0:hl?215:360,()=>{run.landed=true;confirmGuess(run)});
-    // The screen moves on at once; the save goes out behind it. (Offline, Firebase queues it and sends it on reconnect, so it
-    // only fails when the write is refused.) Try twice more; if it still fails in this same question, give Lock it in back.
+    // The screen moves on at once; the save goes out behind it. Without signal it waits for the connection, and it only lands if the room
+    // is still on this question. If it is refused three times in this same question, give Lock it in back.
     const room = currentRoomCode, me = currentPlayerId, round = roomState.round;
-    const guessRef = ref(db, `rooms/${room}/guesses/${me}`);
     const questionKey = roomState.currentQuestion?.powerupKey;
     const publicQuestionKey = roomState.settings?.publicMatch ? questionKey : null;
     const current = () => guessMotion === run && !leavingGame && currentRoomCode === room && currentPlayerId === me &&
       roomState.round === round && roomState.currentQuestion?.powerupKey === questionKey && roomState.phase === "question";
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = publicQuestionKey ? 0 : 2; attempt < 3; attempt++) { // (sendMyAnswer does its own retries)
       if (!current()) return;
       try {
         if (publicQuestionKey) await onlineParty.request('guess', {value:guessNum,questionKey:publicQuestionKey});
-        else await set(guessRef, guessNum);
+        else if (!(await sendMyAnswer("guesses", guessNum))) {
+          if (!current()) return; // too late: the room has moved on
+          throw Error("the room did not take the guess");
+        }
       }
       catch (err) {
         console.warn("[measuring-game] guess save failed (attempt " + (attempt + 1) + ")", err);
@@ -26332,14 +26452,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (roomState.paused || powerups?.busy || roomState.phase !== "answers" || nowMs() >= roomState.answersEndsAt) return;
     if (nowMs() < answersPhaseInputLockedUntil) return;
     if ((roomState.currentQuestion?.powerups?.removed || []).includes(targetPlayerId)) return;
-    const pickRef = ref(db, `rooms/${currentRoomCode}/picks/${currentPlayerId}`);
-    if (alreadyActive) {
-      await remove(pickRef);
-      playSound("cancel");
-    } else {
-      await set(pickRef, { type, targetPlayerId });
-      playSound("select");
-    }
+    playSound(alreadyActive ? "cancel" : "select");
+    try { await sendMyAnswer("picks", alreadyActive ? null : { type, targetPlayerId }); }
+    catch (e) { console.warn("[measuring-game] pick not saved", e); }
   }
 
   doubleDownBtn.addEventListener("click", () => choosePick("doubledown", currentPlayerId, doubleDownBtn.classList.contains("picked")));
@@ -29469,10 +29584,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       clearGuessMotion();
       lastSeenRound = data.round;
 
-      currentGuessStr = "";
-      hasSubmittedThisRound = false;
+      // Back in the same question after a reload with an answer already locked in: keep it locked and show it.
+      const lockedIn = data.guesses?.[currentPlayerId];
+      currentGuessStr = typeof lockedIn === "number" ? String(lockedIn) : "";
+      hasSubmittedThisRound = lockedIn !== undefined;
       guessLocked = false;
-      guessStatusEl.textContent = "";
+      guessStatusEl.textContent = hasSubmittedThisRound ? "Locked in!" : "";
       revealListEl.classList.remove("answer-revealed");
       questionAnswerLineEl.innerHTML = "";
       questionAnswerLineEl.style.display = "none";
