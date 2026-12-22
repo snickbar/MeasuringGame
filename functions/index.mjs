@@ -17,10 +17,10 @@ function questions(now) {
   const pool=catalog.objects.filter(o=>!o.pack||o.pack===monthPacks[month]),used=new Set(), out=[];
   for(let i=0;i<5;i++) {
     const choices=pool.filter(o=>!used.has(o.id));
-    let a=choices[Math.floor(random()*choices.length)],partners=choices.filter(o=>o.mm!==a.mm);
+    let a=choices[Math.floor(random()*choices.length)],partners=choices.filter(o=>Math.max(o.mm,a.mm)>=1.1*Math.min(o.mm,a.mm)); // same rule as MIN_SIZE_GAP in index.html
     let b=partners[Math.floor(random()*partners.length)]; if(a.mm>b.mm) [a,b]=[b,a];
     used.add(a.id); used.add(b.id);
-    const article=catalog.definite.includes(b.id)?'the':b.properNoun?'':/^[aeiou]/i.test(b.name)?'an':'a';
+    const article=catalog.definite.includes(b.id)?'the':b.properNoun?'':/^([aeiou]|SUV\b)/i.test(b.name)&&!/^(uni|usb|use|usu)/i.test(b.name)?'an':'a';
     const am=a.measurement||{dimension:'length'}, bm=b.measurement||{dimension:'length'};
     const prompt=`How many ${a.plural}${am.qualifier?' ('+am.qualifier+')':''} ${catalog.types[am.dimension].adjective} is the ${catalog.types[bm.dimension].noun} of ${bm.subject||[article,b.name].filter(Boolean).join(' ')}${bm.qualifier?' ('+bm.qualifier+')':''}?`;
     // Duration is generated from the same reveal timeline by the catalog builder.

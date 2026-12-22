@@ -17,6 +17,12 @@ const FIRST_ENTRY = 1.6;   // seconds for an upright first object to travel in w
 const approachOf = (i) => (i >= 1 && i < GROUND_N ? 0.65 - 0.12 * (i - 1) : 0);
 const K_MAX = 18;          // objects that hop in one by one before the stack starts to stream
 const PEAK_RATE = 1500;    // fastest the stream normally goes, in objects per second
+const CLOSE_HOLD = 0.3;     // seconds the camera stays close after the first small object lands
+const CLOSE_EASE = 0.9;     // seconds it then takes to ease back to the climbing zoom
+const STACK_BEND_S = 2.4;   // seconds a finished tall stack bends and settles
+const STACK_BEND_W = 2 * Math.PI * 1.25;   // its swing (radians a second)
+const STACK_BEND_DAMP = 1.9;   // how fast the swing dies out
+const STACK_BEND_LAG = 1.1;    // how far the top trails the middle (radians)
 
 function timelineFor(R, bigLean, smLean, styledFirst = false, cameraLed = false) {
     const starts = [];

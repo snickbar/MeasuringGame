@@ -12,12 +12,12 @@ const context={FANTASY_OBJECTS:[],BATCH3_DEFS:defs,BATCH3_OBJECTS:defs.filter(d=
 vm.runInNewContext(source.slice(source.indexOf('  const WORLDS = ['),source.indexOf('  const DAILY_TZ ='))+'\nglobalThis.worlds=WORLDS;',context);
 assert.deepEqual(Array.from(context.worlds.filter(w=>w.ids.includes(id)),w=>w.id).sort(),['gadgets','wheels']);
 const obj=JSON.parse(fs.readFileSync('anim/object-review-data.json')).objects.find(o=>o.id===id);
-assert(obj);assert.equal(obj.mm,2000);assert.equal(obj.measurement.dimension,'length');assert.equal(obj.group,'Standard');
+assert(obj);assert.equal(obj.mm,2012);assert.equal(obj.measurement.dimension,'length');assert.equal(obj.group,'Standard');
 assert.match(obj.questionAsBig,/length of a mine cart/);assert.match(obj.questionAsSmall,/mine carts/);
 assert.deepEqual(obj.orientation,{rot:0,flip:false,leanL:'ccw',leanR:'cw',mirR:true});assert.equal(obj.motionBig,'drive');assert.equal(obj.motionSmall,'drive');
 assert.equal(entryKindFor(obj,'drive',true),'drive');assert.equal(sceneryFor(obj),'cave');assert.equal(LATEST_OBJECT_ART.ids[0],id);
 assert.match(MEASURE_DETAILS[id][0],/horizontally.*coupling/);
 const online=JSON.parse(fs.readFileSync('functions/catalog.json')).objects.find(o=>o.id===id);
-assert(online);assert.equal(online.mm,2000);assert.equal(online.measurement.dimension,'length');assert(!online.pack&&!online.fantasy);
+assert(online);assert.equal(online.mm,2012);assert.equal(online.measurement.dimension,'length');assert(!online.pack&&!online.fantasy);
 assert(fs.existsSync('items/'+id+'.webp'));assert(fs.statSync('items/'+id+'.webp').size<200000);
 console.log('Mine cart: sourced 2000mm overall length, actual World memberships, standard/online pools, correct grammar, vehicle entrances, cave scene and first in picker passed.');

@@ -30,7 +30,7 @@ vm.runInContext([
 const {ALL_OBJECTS: all, OBJECT_BY_ID: objects, MEASUREMENT_GROUPS: groups, MEASUREMENT_DETAILS: details, MEASUREMENT_TYPES: types, measurementQuestionPrompt: prompt, dailyQuestionFor: question} = sandbox.api;
 assert.equal(all.length, 746);
 assert.equal(objects.size, 746);
-for(const [id,mm,dimension]of [['cherry',25,'diameter'],['mouse',180,'length'],['spinning-top',100,'height'],['toy-jack',30,'width'],['seal',1500,'length'],['satellite',21000,'width'],['crab',300,'width'],['tumbleweed',600,'diameter'],['spaghetti-strainer',250,'diameter'],['soup-ladle',300,'length'],['piggy-bank',150,'length'],['cupcake',70,'height'],['sushi-piece',50,'length'],['red-spotted-mushroom',100,'height'],['fishbowl',250,'height'],['diving-helmet',450,'height'],['tape-measure',80,'width'],['paint-palette',300,'length'],['snowflake',20,'diameter'],['water-drop',5,'height'],['meteorite',250,'length'],['asteroid',490000,'diameter']]){
+for(const [id,mm,dimension]of [['cherry',24.1,'diameter'],['mouse',171.6,'length'],['spinning-top',93.9,'height'],['toy-jack',28.4,'width'],['seal',1670,'length'],['satellite',21700,'width'],['crab',284,'width'],['tumbleweed',657,'diameter'],['spaghetti-strainer',266.7,'diameter'],['soup-ladle',312,'length'],['piggy-bank',164,'length'],['cupcake',73.7,'height'],['sushi-piece',48.4,'length'],['red-spotted-mushroom',104.1,'height'],['fishbowl',245,'height'],['diving-helmet',458,'height'],['tape-measure',80.6,'width'],['paint-palette',302,'length'],['snowflake',2.9,'diameter'],['water-drop',4.6,'height'],['meteorite',261,'length'],['asteroid',492000,'diameter']]){
   assert.equal(objects.get(id).mm,mm,id);assert.equal(objects.get(id).measurement.dimension,dimension,id);
 }
 const ids = new Set();
@@ -42,21 +42,21 @@ for (const [dimension, members] of Object.entries(groups)) {
 const batch3 = new Set([...html.slice(html.indexOf('  const BATCH3_DEFS = ['), html.indexOf('  const BATCH3_IMAGE_IDS')).matchAll(/^\s*\["([\w-]+)"/gm)].map(m => m[1]));
 assert(batch3.size > 100, 'Batch 3 list found');
 for (const id of Object.keys(details)) assert(objects.has(id) || batch3.has(id), 'Unknown detail ID: '+id);
-for (const [id, mm] of Object.entries({'t-rex':4600,'statue-of-liberty':93000,shuttlecock:85,'baseball-bat':840,necktie:500,mailbox:1400,earbuds:1200,'earbuds-case':60,'grand-canyon':1857000,rainbow:6000000,'soccer-goal':7320,'boeing-737':39500})) assert.equal(objects.get(id).mm, mm, id);
+for (const [id, mm] of Object.entries({'t-rex':4635,'statue-of-liberty':93000,shuttlecock:86.4,'baseball-bat':838.2,necktie:551,mailbox:1334,earbuds:1187,'earbuds-case':59.4,'grand-canyon':1857000,rainbow:6000000,'soccer-goal':7320,'boeing-737':39470})) assert.equal(objects.get(id).mm, mm, id);
 assert.equal(objects.get('t-rex').measurement.dimension,'height');
 assert.equal(objects.get('countdown-sign').measurement.dimension,'width');
-assert.equal(objects.get('countdown-sign').mm,300,'handheld signboard width, excluding its handle');
+assert.equal(objects.get('countdown-sign').mm,313,'handheld signboard width, excluding its handle');
 assert(!objects.get('rabbit').measurement.qualifier,'rabbit note was removed on request');
 assert(!objects.get('pearl-necklace').measurement.qualifier,'pearl necklace note was removed on request');
-assert.equal(objects.get('pearl-necklace').mm,450);
+assert.equal(objects.get('pearl-necklace').mm,457.2);
 assert.equal(objects.get('egg-basket').name,'Easter egg carton','preserve the existing saved object ID');
-assert.equal(objects.get('egg-basket').mm,160);
+assert.equal(objects.get('egg-basket').mm,158.7);
 assert.equal(objects.get('heart').name,'heart-shaped lollipop');
-assert.equal(objects.get('heart').mm,150);
+assert.equal(objects.get('heart').mm,145);
 assert.equal(objects.get('heart').measurement.dimension,'length');
 assert(!objects.get('heart').measurement.qualifier,'heart note was removed on request');
 assert.equal(objects.get('shipping-container').mm,12192,'40-foot shipping container');
-assert.equal(question({unitId:'deer',targetId:'shipping-container'}).answer,12192/1800);
+assert.equal(question({unitId:'deer',targetId:'shipping-container'}).answer,12192/1815);
 assert(prompt(objects.get('penny'),objects.get('t-rex')).endsWith('height of a T. rex?'));
 assert.equal(objects.get('earbuds').name, 'wired earbuds');
 assert.equal(objects.get('earbuds-case').name, 'wireless earbuds case');
@@ -64,7 +64,7 @@ assert.equal(objects.get('necktie').name, 'tied necktie');
 assert.equal(objects.get('baseball-bat').name, 'adult baseball bat');
 const example = question({unitId:'earbuds',targetId:'grand-canyon'});
 assert.equal(example.prompt, 'How many wired earbuds long is the depth of the Grand Canyon?');
-assert.equal(example.answer, 1857000 / 1200);
+assert.equal(example.answer, 1857000 / 1187);
 assert(prompt(objects.get('penny'),objects.get('soccer-goal')).includes('the width of a soccer goal?'));
 assert(prompt(objects.get('penny'),objects.get('statue-of-liberty')).includes('the height of the Statue of Liberty (including the pedestal)'));
 assert(prompt(objects.get('penny'),objects.get('earbuds')).includes('of wired earbuds'));
@@ -75,6 +75,13 @@ for(const [id,end] of Object.entries({'driftwood':'of a piece of driftwood?','he
   assert(prompt(objects.get('penny'),objects.get(id)).endsWith(end),id);
 assert(prompt(objects.get('penny'),{...objects.get('car'),id:'suv-test',name:'SUV'}).endsWith('of an SUV?'));
 assert.equal(objects.get('hamburger').measurement.dimension,'height');
+// Every size matches the approved list from the December 21, 2026 realistic-size pass (new objects are not in it).
+for(const [id,mm] of Object.entries(JSON.parse(fs.readFileSync(path.join(root,'scripts/object-sizes-2026-12-21.json'),'utf8'))))if(objects.has(id))assert.equal(objects.get(id).mm,mm,'approved size: '+id);
+{
+  // Round sizes made about 1 answer in 4 a whole number, which gives answers away. Keep new objects realistic too.
+  let whole=0,count=0;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const r=Math.max(all[i].mm,all[j].mm)/Math.min(all[i].mm,all[j].mm);if(r<1.1)continue;count++;if(Math.abs(r-Math.round(r))<1e-9*r)whole++;}
+  assert(whole/count<.02,'whole-number answers stay rare: '+(whole/count*100).toFixed(1)+'%');
+}
 let pairs = 0;
 for (let i=0;i<all.length;i++) {
   const a=all[i]; assert(Number.isFinite(a.mm)&&a.mm>0); assert(types[a.measurement.dimension],a.id);

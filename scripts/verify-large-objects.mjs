@@ -16,6 +16,8 @@ for(const row of picks.objects)if(resolutions[row.id]){
   row.settings.mm=resolutions[row.id].mm;
   row.settings.measurement=resolutions[row.id].measurement;
 }
+const SIZES=JSON.parse(fs.readFileSync('scripts/object-sizes-2026-12-21.json','utf8')); // the December 21, 2026 realistic-size pass supersedes older sizes
+for(const row of picks.objects)if(SIZES[row.id])row.settings.mm=SIZES[row.id];
 // Entrance choices have since been edited in the live game; the review must export those current choices.
 const engine=fs.readFileSync('anim/stack-anim.js','utf8');
 const motions=vm.runInNewContext('('+engine.match(/const MOTION = (\{[\s\S]*?\n\});/)[1]+')');
@@ -31,7 +33,7 @@ assert(catalog.objects.filter(o=>o.group!=='Seasonal').length>=564,'the catalog 
 const scenes=['stadium','stadium','forest','underwater','beach','city','rooftop','stadium','desert','boardwalk','boardwalk','city'];
 for(const [i,row]of manifest.objects.entries()){
   const object=catalog.objects.find(o=>o.id===row.id);
-  assert(object,row.id);assert.equal(object.mm,resolutions[row.id]?.mm??row.mm);assert.equal(object.measurement.dimension,row.dimension);
+  assert(object,row.id);assert.equal(object.mm,SIZES[row.id]??resolutions[row.id]?.mm??row.mm);assert.equal(object.measurement.dimension,row.dimension);
   const chosen=picks.objects.find(o=>o.id===row.id);
   assert.deepEqual(validateSettings(currentSettings(object),catalog.types),validateSettings(chosen.settings,catalog.types),'Exact phone settings: '+row.id);
   assert(!object.measurement.qualifier,'User removed parenthetical descriptions');

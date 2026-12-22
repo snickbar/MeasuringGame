@@ -16,8 +16,8 @@ for(const row of manifest.objects){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(row.original)).digest('hex'),row.originalSha256,'Preserved original '+row.id);
  assert(row.width<=1024&&row.height<=1024);assert(row.bytes<600*1024,'No oversized export '+row.id);
 }
-const block=objects.find(o=>o.id==='wooden-block');assert.equal(block.mm,75);assert.equal(block.measurement.dimension,'length');assert.match(MEASURE_DETAILS[block.id][0],/rectangular.*longest/);assert.equal(manifest.objects.find(o=>o.id===block.id).runtimeSha256,manifest.objects.find(o=>o.id===block.id).originalSha256,'Original Jenga-style art restored');assert.equal(objects.find(o=>o.id==='letter-block').measurement.dimension,'edge','Alphabet block remains a cube');
-const eagle=objects.find(o=>o.id==='bald-eagle');assert.equal(eagle.mm,2040);assert.equal(eagle.measurement.dimension,'wingspan');
+const block=objects.find(o=>o.id==='wooden-block');assert.equal(block.mm,76.8);assert.equal(block.measurement.dimension,'length');assert.match(MEASURE_DETAILS[block.id][0],/rectangular.*longest/);assert.equal(manifest.objects.find(o=>o.id===block.id).runtimeSha256,manifest.objects.find(o=>o.id===block.id).originalSha256,'Original Jenga-style art restored');assert.equal(objects.find(o=>o.id==='letter-block').measurement.dimension,'edge','Alphabet block remains a cube');
+const eagle=objects.find(o=>o.id==='bald-eagle');assert.equal(eagle.mm,2055);assert.equal(eagle.measurement.dimension,'wingspan');
 assert.match(eagle.questionAsBig,/wingspan/);assert.match(MEASURE_DETAILS[eagle.id][0],/wing tip/);
 assert.equal(measurementGuideAxis(eagle,{width:100,height:60}),'horizontal');
 for(const id of ['ice-skates','roller-skate'])assert.equal(measurementGuideAxis(objects.find(o=>o.id===id),{width:50,height:80}),'horizontal',id);
@@ -29,14 +29,17 @@ assert(!REGIONS.cranberry,'Single cranberry needs no cluster workaround');
 for(const [id,r] of Object.entries(REGIONS)){assert(r.every(v=>v>=0&&v<=1),id);assert(r[0]<r[2]&&r[1]<r[3],id);}
 const audit=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/audit.json'));
 assert.equal(new Set(audit.objects.map(o=>o.id)).size,900);
+// Every size was re-done in the December 21, 2026 realistic-size pass; that list is now the reference.
+const SIZES=JSON.parse(fs.readFileSync('scripts/object-sizes-2026-12-21.json'));
 // Changed on request since the audit (December 21, 2026): both burgers are measured by height, so the double can be taller; the Times Square ball says its pole is included.
-const LATER={hamburger:{mm:80,measurement:{dimension:'height'}},'times-square-ball':{mm:42400,measurement:{dimension:'height',qualifier:'including the pole'}}};
+const LATER={hamburger:{measurement:{dimension:'height'}},'times-square-ball':{measurement:{dimension:'height',qualifier:'including the pole'}}};
 // `subject` is only how the question names the object ("a pair of scissors"); it does not change what is measured.
 for(const reviewed of audit.objects){
  const live=objects.find(o=>o.id===reviewed.id);assert(live);const plain=({subject,...rest})=>rest,measurement=plain(live.measurement),current={...live,measurement},later=LATER[live.id];
- if(later){assert.equal(current.mm,later.mm);assert.deepEqual(current.measurement,later.measurement);}else{assert.equal(current.mm,reviewed.after.mm);assert.deepEqual(current.measurement,plain(reviewed.after.measurement));}
+ assert.equal(current.mm,SIZES[current.id],'Approved size '+current.id);
+ if(later)assert.deepEqual(current.measurement,later.measurement);else{assert.deepEqual(current.measurement,plain(reviewed.after.measurement));}
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
- if(!later&&!['bald-eagle','wooden-block','calculator-watch'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,plain(reviewed.before.measurement),'Preserved measurement '+current.id);}
+ if(!later&&!['bald-eagle','wooden-block','calculator-watch'].includes(current.id)){assert.deepEqual(current.measurement,plain(reviewed.before.measurement),'Preserved measurement '+current.id);}
 }
 // Every object, including ones still waiting for art, needs its own measuring sentence (no generic "longest side" fallback).
 {

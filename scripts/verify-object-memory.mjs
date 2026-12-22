@@ -40,11 +40,11 @@ const source=fs.readFileSync('index.html','utf8');
 const fn=name=>source.match(new RegExp('  function '+name+'\\([^\\n]*\\{[\\s\\S]*?\\n  \\}'))[0];
 const fresh=createObjectMemory({owner:()=> 'picker',storage,random});
 const ctx=vm.createContext({objectMemory:fresh,SEASON_BOOST_CHANCE:.15});
-vm.runInContext(fn('pickRandomPair')+'\n'+fn('pickRelativePair'),ctx);
+vm.runInContext(source.match(/  const MIN_SIZE_GAP = .*\n  const tooClose = .*\n/)[0]+fn('pickRandomPair')+'\n'+fn('pickRelativePair'),ctx);
 const a={id:'a',name:'A',mm:1},b={id:'b',name:'B',mm:10},c={id:'c',name:'C',mm:100};
 const pool={objects:[a,b,c],seasonal:[],partners:new Map([['A',[[a,b]]],['B',[[a,b],[b,c]]],['C',[[b,c]]]])};
 for(let i=0;i<1000;i++){
-  const pair=ctx.pickRandomPair(pool);assert(pair[0].id!==pair[1].id);assert(pair[0].mm<=pair[1].mm);
+  const pair=ctx.pickRandomPair(pool);assert(pair[0].id!==pair[1].id);assert(pair[0].mm<=pair[1].mm);assert(pair[1].mm>=1.1*pair[0].mm,'never two objects of nearly the same size');
   const relative=ctx.pickRelativePair(pool);assert(['ab','bc'].includes(relative.map(o=>o.id).join('')));
 }
 // Survival considers every pair in its existing difficulty window, including

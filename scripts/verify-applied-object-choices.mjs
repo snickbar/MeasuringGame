@@ -20,7 +20,7 @@ for(const row of applied.objects){
   const originalRow=original.objects.find(o=>o.id===row.id);
   if(row.id!=='t-rex')assert.deepEqual(row.settings,originalRow.settings,'exact exported choice: '+row.id);
 }
-const trex=catalog.objects.find(o=>o.id==='t-rex');assert.equal(trex.mm,4600);assert.deepEqual(trex.measurement,{dimension:'height'});
+const trex=catalog.objects.find(o=>o.id==='t-rex');assert.equal(trex.mm,4635);assert.deepEqual(trex.measurement,{dimension:'height'});
 const resolvedOriginal=structuredClone(original),hat=resolvedOriginal.objects.find(o=>o.id==='witch-hat');
 hat.settings.orientation.leanL='none';hat.settings.orientation.leanR='none';
 for(const row of resolvedOriginal.objects)if(resolutions[row.id]){row.settings.mm=resolutions[row.id].mm;row.settings.measurement=resolutions[row.id].measurement;}
