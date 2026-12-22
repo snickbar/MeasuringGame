@@ -63,7 +63,6 @@
 .mm-object-box:nth-child(even){animation-delay:-1.2s;animation-direction:reverse}
 .mm-object-box img{width:100%;height:57px;min-height:0;object-fit:contain}
 .mm-object-box small{font-size:11px}
-.mm-object-box:hover,.mm-object-box:focus-visible{animation-play-state:paused}
 .mm-object-box[aria-pressed=true]{animation:none;transform:none;border-color:#b68a1a;background:linear-gradient(#fff5b2,#ffdb69);box-shadow:0 3px #a78029,inset 0 0 0 2px #fff7d0}
 .mm-check{display:none;position:absolute;right:-5px;top:-6px;width:27px;height:27px;align-items:center;justify-content:center;border:2px solid #fff9dd;border-radius:50%;background:#74ac47;color:#fff;font-size:18px}
 .mm-object-box[aria-pressed=true] .mm-check{display:flex}
@@ -543,6 +542,7 @@
 .mm-urgent .mm-clock{background:#ffe3d5;border-color:#a83241;box-shadow:inset 0 0 0 2px #f5aa8c;color:#8e2438}
 .mm-urgent .mm-clock::before{background:#f08368;border-color:#a83241}
 .mm-confirm:focus-visible,.mm-object-box:focus-visible,.mm-time-mascot:focus-visible{outline:3px solid #603997;outline-offset:2px}
+/* The deal starts invisible, so nothing may pause it: a card dealt under a resting finger or mouse used to stay unseen. */
 .mm-object-box{animation:mm-card-deal .42s cubic-bezier(.22,.8,.2,1) both;animation-delay:calc(var(--mm-deal-index,0) * 40ms)}
 .mm-object-box:nth-child(even){animation-direction:normal;animation-delay:calc(var(--mm-deal-index,0) * 40ms)}
 @keyframes mm-card-deal{from{opacity:0;transform:translateY(9px) rotate(-2deg)}to{opacity:1;transform:none}}

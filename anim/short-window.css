@@ -95,7 +95,6 @@ body:has(#mayhem-screen.active){padding-top:0}
 /* Picking the two objects: three cards across, so the button under them shows too. */
 #mayhem-content .mm-content[data-mm-stage=make]:has([data-mm-select])>:is(.mm-laps,.mm-player){display:none}
 #mayhem-content .mm-content[data-mm-stage=make] .mm-deal{grid-template-columns:repeat(3,minmax(0,1fr))}
-#mayhem-content .mm-object-box{animation-play-state:running!important} /* a card dealt under a resting finger or mouse must not stay paused while still invisible */
 
 /* ---- High Stakes, Bluff: the table needs its three columns, so the question card is just the question ---- */
 :is(#hs-screen,#bluff-screen)[data-play-layout] :is(.hs-pics,.bl-objects,.dc-pics){display:none}

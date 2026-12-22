@@ -69,4 +69,13 @@ vm.runInContext(['updateCareerDot','updateAwardClaimDot','renderAchievementsScre
 awards.renderAchievementsScreen();assert(tabs.every(tab=>tab.classList.contains('has-dot')));
 awards.myProfile.achClaimed.one=true;awards.renderAchievementsScreen();
 assert(!toolbar.classList.contains('has-claim'));assert(tabs.every(tab=>!tab.classList.contains('has-dot')),'last claim clears every tab dot without navigating');
+// A tap on a label's words goes to the first button inside it: around a stepper that is the minus, around two choices it is the first one.
+for (const [label] of source.matchAll(/<label\b[\s\S]*?<\/label>/g)) {
+  const buttons = (label.match(/<button\b/g) || []).length, target = label.match(/^<label[^>]*\bfor="([\w-]+)"/)?.[1];
+  assert(buttons < 2 || (target && label.includes(`<input id="${target}"`)), 'tapping the words must not press a button: ' + label.slice(0, 160));
+}
+// Maker Mayhem cards are dealt from invisible, so hovering or focusing one must never pause it.
+assert(!/mm-object-box[^{}]*\{[^}]*animation-play-state:\s*paused/.test(fs.readFileSync('anim/mayhem.css', 'utf8')), 'a dealt card is never paused');
+// Every start of the double-tap guard also dims the buttons it holds back.
+assert.equal(source.split('navGuardAt = nowMs()').length - 1, 1, 'the guard is only started by startNavGuard()');
 console.log('PASS: wallet owner/auth isolation, account identity, unfinished exit recaps and immediate award-dot refresh.');

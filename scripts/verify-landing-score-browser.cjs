@@ -8,7 +8,7 @@ const tests=`
 import {createRoundScoreReveal} from '/anim/round-score-reveal.mjs';
 import {drawLandingEffect} from '/anim/landing-effects.mjs';
 const assert=(v,m)=>{if(!v)throw Error(m)};
-let time=0,queued,reduce=false,shown=true,summaryScrollStarted=true,roundWinnerId=null,navGuardAt=0;
+let time=0,queued,reduce=false,shown=true,summaryScrollStarted=true,roundWinnerId=null,startNavGuard=()=>{};
 const summaryListEl=document.querySelector('#summary-list'),nextRoundBtn=document.createElement('button');
 const currentPlayers={a:{name:'You',avatar:'a',team:'Red',score:20},b:{name:'Teammate',avatar:'b',team:'Red',score:20},c:{name:'Other team',avatar:'c',team:'Blue',score:18}};
 const avatarHtml=()=>'<span style="font-size:28px">🐙</span>',recordRoundStats=()=>{},setRoundWinner=()=>{},isHost=true;

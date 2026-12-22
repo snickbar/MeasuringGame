@@ -2657,11 +2657,12 @@ if (location.protocol === "file:") {
     font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
     color: var(--brand); margin: 8px 0 2px;
   }
-  #settings-panel label, #preset-settings-panel label {
+  /* A label passes a tap on its words to the first button or field inside it, so a label around a minus / number / plus needs for="the number". */
+  #settings-panel label, #preset-settings-panel label, #settings-panel div.settings-row-stack, #preset-settings-panel div.settings-row-stack {
     display: flex; align-items: center; justify-content: space-between; font-size: 15px; gap: 8px;
     padding-block: 7px;
   }
-  #settings-panel label.settings-row-stack, #preset-settings-panel label.settings-row-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+  #settings-panel div.settings-row-stack, #preset-settings-panel div.settings-row-stack { flex-direction: column; align-items: stretch; gap: 6px; }
   #settings-panel input[type="number"], #preset-settings-panel input[type="number"] {
     width: 30px; text-align: center; padding: 0; margin: 0; border: none; border-image-source: none;
     background: transparent; font-weight: 700; font-size: 15px; color: var(--text);
@@ -2950,6 +2951,9 @@ if (location.protocol === "file:") {
   #bottom-actions button#play-again-btn:active, #bottom-actions button#final-home-btn:active, #bottom-actions button#final-double-coins-btn:active { transform: none !important; box-shadow: 0 1px 0 rgba(0,0,0,.28) !important; }
   .fbtn-sub { display: block; font-size: 11px; font-weight: 600; opacity: .92; }
   #bottom-actions button:disabled { opacity: .4; filter: grayscale(.4); }
+  /* The moment after a tap or a new screen when these two ignore taps (startNavGuard). */
+  #bottom-actions :is(#show-summary-btn, #next-round-btn) { transition: opacity .15s; }
+  #bottom-actions[data-nav-guard] :is(#show-summary-btn, #next-round-btn):not(:disabled) { opacity: .5; }
   /* Reaction strip is the LAST child of #bottom-toolbar (a bottom-anchored
      fixed column) so it always sits flush at the screen's bottom edge - the
      action-button row above it is what pops in/out instead, keeping the
@@ -5939,14 +5943,14 @@ if (location.protocol === "file:") {
     <div class="settings-group">
       <h2 class="settings-eyebrow">Game settings</h2>
       <div class="setup-rows">
-      <label class="setup-row"><img class="lobby-opt-ic" src="items/die.webp" alt=""><span class="lobby-opt-tx"><b>Rounds</b><small>Questions in the game</small></span>
+      <label for="setting-rounds" class="setup-row"><img class="lobby-opt-ic" src="items/die.webp" alt=""><span class="lobby-opt-tx"><b>Rounds</b><small>Questions in the game</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-rounds" data-step="-1">&minus;</button>
           <input id="setting-rounds" aria-label="Rounds" type="number" min="1" max="20" readonly />
           <button type="button" class="stepper-btn plus" data-for="setting-rounds" data-step="1">+</button>
         </span>
       </label>
-      <label class="setup-row"><img class="lobby-opt-ic" src="icons/ui-stopwatch.webp" alt=""><span class="lobby-opt-tx"><b>Timer</b><small>Seconds to guess</small></span>
+      <label for="setting-timer" class="setup-row"><img class="lobby-opt-ic" src="icons/ui-stopwatch.webp" alt=""><span class="lobby-opt-tx"><b>Timer</b><small>Seconds to guess</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-timer" data-step="-5">&minus;</button>
           <input id="setting-timer" aria-label="Timer, seconds" type="number" min="10" max="120" readonly />
@@ -5965,7 +5969,7 @@ if (location.protocol === "file:") {
           <button type="button" id="setting-auto-advance-manual" class="itemmode-btn" data-mode="manual">Manual</button>
         </span>
       </div>
-      <label class="setup-row"><img class="lobby-opt-ic" src="items/clock.webp" alt=""><span class="lobby-opt-tx"><b>Wait between rounds</b><small>Seconds after the results</small></span>
+      <label for="setting-auto-advance-seconds" class="setup-row"><img class="lobby-opt-ic" src="items/clock.webp" alt=""><span class="lobby-opt-tx"><b>Wait between rounds</b><small>Seconds after the results</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-auto-advance-seconds" data-step="-1">&minus;</button>
           <input id="setting-auto-advance-seconds" aria-label="Wait between rounds, seconds" type="number" min="1" max="15" readonly />
@@ -5973,7 +5977,7 @@ if (location.protocol === "file:") {
         </span>
       </label>
       <!-- Quick Game only: the bots are chosen here, so the game starts straight from this screen (no lobby). -->
-      <label class="setup-row quick-only"><img class="lobby-opt-ic" src="items/robot.webp" alt=""><span class="lobby-opt-tx"><b>Bots</b><small>Players against you</small></span>
+      <label for="setting-bot-count" class="setup-row quick-only"><img class="lobby-opt-ic" src="items/robot.webp" alt=""><span class="lobby-opt-tx"><b>Bots</b><small>Players against you</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="setting-bot-count" data-step="-1">&minus;</button>
           <input id="setting-bot-count" aria-label="Bots" type="number" min="1" max="9" readonly />
@@ -5998,12 +6002,12 @@ if (location.protocol === "file:") {
     </div>
     <details class="cozy-host-settings" id="host-settings-card">
       <summary>Host disconnect settings</summary>
-      <label class="settings-row-stack">If host disconnects
+      <div class="settings-row-stack" role="group" aria-label="If host disconnects">If host disconnects
         <div id="host-mode-controls" class="hostmode-row">
           <button type="button" class="hostmode-btn selected" data-mode="reassign">Pass host</button>
           <button type="button" class="hostmode-btn" data-mode="reclaim">Keep my spot</button>
         </div>
-      </label>
+      </div>
       <p class="cozy-setting-hint">Pass host lets another player keep the party going. Keep my spot reserves your role while you reconnect.</p>
     </details>
   </div>
@@ -6048,14 +6052,14 @@ if (location.protocol === "file:") {
     <div class="settings-group">
       <h2 class="settings-eyebrow">Game settings</h2>
       <div class="setup-rows">
-      <label class="setup-row"><img class="lobby-opt-ic" src="items/die.webp" alt=""><span class="lobby-opt-tx"><b>Rounds</b><small>Questions in the game</small></span>
+      <label for="preset-setting-rounds" class="setup-row"><img class="lobby-opt-ic" src="items/die.webp" alt=""><span class="lobby-opt-tx"><b>Rounds</b><small>Questions in the game</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="preset-setting-rounds" data-step="-1">&minus;</button>
           <input id="preset-setting-rounds" aria-label="Rounds" type="number" min="1" max="20" readonly />
           <button type="button" class="stepper-btn plus" data-for="preset-setting-rounds" data-step="1">+</button>
         </span>
       </label>
-      <label class="setup-row"><img class="lobby-opt-ic" src="icons/ui-stopwatch.webp" alt=""><span class="lobby-opt-tx"><b>Timer</b><small>Seconds to guess</small></span>
+      <label for="preset-setting-timer" class="setup-row"><img class="lobby-opt-ic" src="icons/ui-stopwatch.webp" alt=""><span class="lobby-opt-tx"><b>Timer</b><small>Seconds to guess</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="preset-setting-timer" data-step="-5">&minus;</button>
           <input id="preset-setting-timer" aria-label="Timer, seconds" type="number" min="10" max="120" readonly />
@@ -6074,7 +6078,7 @@ if (location.protocol === "file:") {
           <button type="button" id="preset-setting-auto-advance-manual" class="itemmode-btn" data-mode="manual">Manual</button>
         </span>
       </div>
-      <label class="setup-row"><img class="lobby-opt-ic" src="items/clock.webp" alt=""><span class="lobby-opt-tx"><b>Wait between rounds</b><small>Seconds after the results</small></span>
+      <label for="preset-setting-auto-advance-seconds" class="setup-row"><img class="lobby-opt-ic" src="items/clock.webp" alt=""><span class="lobby-opt-tx"><b>Wait between rounds</b><small>Seconds after the results</small></span>
         <span class="stepper">
           <button type="button" class="stepper-btn minus" data-for="preset-setting-auto-advance-seconds" data-step="-1">&minus;</button>
           <input id="preset-setting-auto-advance-seconds" aria-label="Wait between rounds, seconds" type="number" min="1" max="15" readonly />
@@ -6085,12 +6089,12 @@ if (location.protocol === "file:") {
     </div>
     <details class="cozy-host-settings" id="preset-host-settings-card">
       <summary>Host disconnect settings</summary>
-      <label class="settings-row-stack">If host disconnects
+      <div class="settings-row-stack" role="group" aria-label="If host disconnects">If host disconnects
         <div id="preset-host-mode-controls" class="hostmode-row">
           <button type="button" class="hostmode-btn selected" data-mode="reassign">Pass host</button>
           <button type="button" class="hostmode-btn" data-mode="reclaim">Keep my spot</button>
         </div>
-      </label>
+      </div>
       <p class="cozy-setting-hint">Pass host lets another player keep the party going. Keep my spot reserves your role while you reconnect.</p>
     </details>
   </div>
@@ -24793,12 +24797,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Rapid tapping used to skip whole screens (the round summary especially), because the
   // next button appears under the finger the moment the last screen changes. Every screen
   // change and every accepted click starts a short window where those buttons are ignored.
-  let navGuardAt = 0;
+  // The buttons it holds back (Show summary, Next round / Finish game) are dimmed for as long as it lasts, so it never looks frozen.
+  let navGuardAt = 0, navGuardTimer = null;
   const NAV_GUARD_MS = 1100;
+  function startNavGuard() {
+    navGuardAt = nowMs();
+    const bar = document.getElementById("bottom-actions");
+    bar.setAttribute("data-nav-guard", "");
+    clearTimeout(navGuardTimer);
+    navGuardTimer = setTimeout(() => bar.removeAttribute("data-nav-guard"), NAV_GUARD_MS);
+  }
   const navBlocked = () => nowMs() - navGuardAt < NAV_GUARD_MS;
   revealNextBtn.addEventListener("click", () => {
     if (revealAnimating || isHlSettings(roomState.settings) && hlRevealBusy()) return;
-    navGuardAt = nowMs();
+    startNavGuard();
     advanceReveal(currentRoomCode, true);
   });
 
@@ -24806,7 +24818,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // handles a jump of several steps), then the normal auto-advance / Show summary takes over.
   revealAllBtn.addEventListener("click", () => {
     if (revealAnimating || roomState.phase !== "reveal") return;
-    navGuardAt = nowMs();
+    startNavGuard();
     const total = revealStepCount(roomState.revealOrder || []);
     const revealAdvanceAt = nowMs() + 1500;
     revealAllBtn.style.display = "none";
@@ -24815,7 +24827,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .then((ok) => { if (ok) scheduleHostDeadline(revealAdvanceAt, () => checkRevealAdvance(code)); });
   });
 
-  showSummaryBtn.addEventListener("click", () => { if (navBlocked()) return; navGuardAt = nowMs(); cancelRevealEffects(); goToSummary(currentRoomCode, true); });
+  showSummaryBtn.addEventListener("click", () => { if (navBlocked()) return; startNavGuard(); cancelRevealEffects(); goToSummary(currentRoomCode, true); });
 
   // Live in-HUD auto-mode toggle — separate from the lobby's pre-game setting,
   // this one stays editable mid-game (no round-lock) so the host can flip
@@ -24867,7 +24879,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     advanceAfterSummary(roomCode).finally(() => { transitionFlag = 0; });
   }
 
-  nextRoundBtn.addEventListener("click", () => { if (navBlocked()) return; navGuardAt = nowMs(); advanceAfterSummary(currentRoomCode, true); });
+  nextRoundBtn.addEventListener("click", () => { if (navBlocked()) return; startNavGuard(); advanceAfterSummary(currentRoomCode, true); });
 
   async function advanceAfterSummary(roomCode, instant = false) {
     const nextRound = (roomState.round || 0) + 1;
@@ -26860,7 +26872,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         onBusyChange: () => { hlRevealBusy(); if (hlOceanKey === key) { controls();renderHudTop(roomState); } },
         onSettled: () => {
           if (hlOceanKey !== key || roomState.phase !== "reveal" || leavingGame || !hudEl.classList.contains("active")) return;
-          controls();renderHudTop(roomState);navGuardAt = nowMs();
+          controls();renderHudTop(roomState);startNavGuard();
           if (isHost) checkRevealAdvance(currentRoomCode);
         },
         onResult: ({fresh}) => {
@@ -26899,7 +26911,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       revealNextBtn.style.display = revealIndex < totalSteps ? "flex" : "none";
       revealNextBtn.textContent = revealIndex === order.length ? "Reveal team score" : "Reveal next";
       const showSum = revealIndex >= totalSteps;
-      if (showSum && showSummaryBtn.style.display !== "flex") navGuardAt = nowMs();
+      if (showSum && showSummaryBtn.style.display !== "flex") startNavGuard();
       showSummaryBtn.style.display = showSum ? "flex" : "none";
       showSummaryBtn.textContent = isHlSettings(data.settings) ? "Game progress" : "Show summary";
     }
@@ -27136,7 +27148,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // left this hides and Reveal next grows to fill the bar.
       revealAllBtn.style.display = revealStepCount(order) - revealIndex >= 2 ? "flex" : "none";
       const showSum = revealIndex >= order.length;
-      if (showSum && showSummaryBtn.style.display !== "flex") navGuardAt = nowMs();
+      if (showSum && showSummaryBtn.style.display !== "flex") startNavGuard();
       showSummaryBtn.style.display = showSum ? "flex" : "none";
       showSummaryBtn.textContent = "Show summary";
     }
@@ -27649,7 +27661,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (isHost) {
       const isLast = isHlSettings(data.settings) ? hlGameOver() : (data.round || 1) >= (data.settings || currentSettings).totalRounds;
       nextRoundBtn.textContent = isLast ? "Finish game" : "Next round";
-      if (nextRoundBtn.style.display !== "flex") navGuardAt = nowMs();
+      if (nextRoundBtn.style.display !== "flex") startNavGuard();
       nextRoundBtn.style.display = "flex";
     } else {
       nextRoundBtn.style.display = "none";
@@ -27732,7 +27744,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (isHost) {
       const isLast = (data.round || 1) >= (data.settings || currentSettings).totalRounds;
       nextRoundBtn.textContent = isLast ? "Finish game" : "Next round";
-      if (nextRoundBtn.style.display !== "flex") navGuardAt = nowMs();
+      if (nextRoundBtn.style.display !== "flex") startNavGuard();
       nextRoundBtn.style.display = "flex";
     } else {
       nextRoundBtn.style.display = "none";
@@ -27812,7 +27824,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (isHost) {
       const isLast = isHlSettings(data.settings) ? hlGameOver() : (data.round || 1) >= (data.settings || currentSettings).totalRounds; // High/Low is endless unless capped
       nextRoundBtn.textContent = isLast ? "Finish game" : "Next round";
-      if (nextRoundBtn.style.display !== "flex") navGuardAt = nowMs();
+      if (nextRoundBtn.style.display !== "flex") startNavGuard();
       nextRoundBtn.style.display = "flex";
     } else {
       nextRoundBtn.style.display = "none";
@@ -29594,7 +29606,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     countdownViewEl.classList.toggle("active", phase === "countdown");
     if (phase !== lastSeenPhaseForSound) {
-      navGuardAt = nowMs();
+      startNavGuard();
       if (phase === "animation") clearReactionBubbles();
       if (lastSeenPhaseForSound === "reveal") cancelRevealEffects();
       if (phase === "answers") {
