@@ -18,17 +18,46 @@ export function finishRoomDeparture(room, roomCode, key, id) {
   return closing ? { ...room, players, phase: 'ended', closedAfterFinish: room.phase, finishedPlayers: room.players } : { ...room, players };
 }
 
+// How long a missing host's seat is held before another player takes over. Short while a round is running (everyone is stuck without a host),
+// long in the lobby, on the results and while the game is paused, where nobody is waiting on a clock.
 export const HOST_TRANSFER_GRACE_MS = 60000;
+export const HOST_TRANSFER_LIVE_MS = 15000;
+// A phone says when its app goes into the background (players/<id>/hiddenAt). A minimized host cannot run the game, so after this long the
+// other phones mark them away. It is the others who do it because a phone may freeze a minimized app before its own timer fires.
+export const HOST_HIDDEN_MS = 10000;
+const LIVE_PHASES = new Set(['countdown', 'question', 'answers', 'animation', 'reveal', 'summary', 'hs', 'bluff', 'mayhem']);
+export const isLivePlay = room => !!room && LIVE_PHASES.has(room.phase) && !room.paused && !room.lobbyHold &&
+  room.hs?.stage !== 'over' && room.mayhem?.stage !== 'over' && room.bluff?.stage !== 'over';
+export const hostGraceMs = room => isLivePlay(room) ? HOST_TRANSFER_LIVE_MS : HOST_TRANSFER_GRACE_MS;
+const longHidden = (p, now) => Number.isFinite(p?.hiddenAt) && now - p.hiddenAt >= HOST_HIDDEN_MS;
+const byJoined = ([a, p], [b, q]) => (p.joinedAt || 0) - (q.joinedAt || 0) || a.localeCompare(b);
 export function electedHost(room, now = Date.now()) {
   if (!room || room.phase === 'ended' || room.settings?.hostTransferMode !== 'reassign') return null;
   // A temporary disconnect is not a resignation. Explicit departures remove
   // the host's seat, so those can still elect a replacement immediately.
   if (Object.values(room.players || {}).some(p => p.isHost && !p.isBot &&
-    (p.connected !== false || !Number.isFinite(p.disconnectedAt) || now - p.disconnectedAt < HOST_TRANSFER_GRACE_MS))) return null;
-  const humans = Object.entries(room.players || {}).filter(([, p]) => !p.isBot && p.connected !== false);
+    (p.connected !== false || !Number.isFinite(p.disconnectedAt) || now - p.disconnectedAt < hostGraceMs(room)))) return null;
+  const humans = Object.entries(room.players || {}).filter(([, p]) => !p.isBot && p.connected !== false && !longHidden(p, now));
   if (humans.some(([, p]) => p.isHost)) return null;
-  humans.sort(([a, p], [b, q]) => (p.joinedAt || 0) - (q.joinedAt || 0) || a.localeCompare(b));
-  return humans[0]?.[0] || null;
+  return humans.sort(byJoined)[0]?.[0] || null;
+}
+// The host has had the app in the background too long while a round is running: mark them away, and the normal takeover starts from there.
+// Done by the player who would take over, so a host nobody can replace is left alone.
+export function markHiddenHostAway(room, byId, now = Date.now()) {
+  if (room === null) return null;
+  if (!isLivePlay(room) || room.settings?.solo || room.settings?.hostTransferMode !== 'reassign') return undefined;
+  const people = Object.entries(room.players || {}).filter(([, p]) => p && !p.isBot && p.connected !== false);
+  const host = people.find(([, p]) => p.isHost);
+  if (!host || !longHidden(host[1], now)) return undefined;
+  if (people.filter(([, p]) => !p.isHost && !longHidden(p, now)).sort(byJoined)[0]?.[0] !== byId) return undefined;
+  return { ...room, players: { ...room.players, [host[0]]: { ...host[1], connected: false, disconnectedAt: now } } };
+}
+// The host is gone and somebody else is about to take over (for the "Finding a new host" message; after a moment, so a blip shows nothing).
+export const HOST_LOST_NOTICE_MS = 2500;
+export function hostIsMissing(room, viewerId, now = Date.now()) {
+  if (!isLivePlay(room) || room.settings?.solo || room.settings?.publicMatch || room.settings?.hostTransferMode !== 'reassign') return false;
+  const me = room.players?.[viewerId], host = Object.values(room.players || {}).find(p => p?.isHost && !p.isBot);
+  return !!me && !me.isHost && me.connected !== false && !!host && host.connected === false && Number.isFinite(host.disconnectedAt) && now - host.disconnectedAt >= HOST_LOST_NOTICE_MS;
 }
 export function transferHost(room, id, now = Date.now()) {
   if (room === null) return null;
@@ -48,7 +77,7 @@ export function chooseHost(room, fromId, toId) {
 // The next person who would host: the earliest-joined human who is here (not a bot, not away), other than the one leaving.
 export function nextHostId(room, fromId) {
   const humans = Object.entries(room?.players || {}).filter(([id, p]) => id !== fromId && p && !p.isBot && p.connected !== false);
-  humans.sort(([a, p], [b, q]) => (p.joinedAt || 0) - (q.joinedAt || 0) || a.localeCompare(b));
+  humans.sort((a, b) => !!a[1].hiddenAt - !!b[1].hiddenAt || byJoined(a, b)); // somebody looking at the game before somebody with it minimized
   return humans[0]?.[0] || null;
 }
 // "Leave for now": the host steps away from a live game and the next human takes over at once (no grace wait). The leaving
@@ -65,7 +94,7 @@ export function handHostOver(room, fromId) {
 export function returnHost(room, id) {
   if (room === null) return null;
   const me = room?.players?.[id];
-  if (!room || room.phase === 'ended' || room.hostOriginal !== id || !me || me.isBot || me.connected === false || me.isHost) return undefined;
+  if (!room || room.phase === 'ended' || room.hostOriginal !== id || !me || me.isBot || me.connected === false || me.hiddenAt || me.isHost) return undefined;
   return { ...room, hostOriginal: null, players: Object.fromEntries(Object.entries(room.players).map(([pid, p]) => [pid, { ...p, isHost: pid === id }])) };
 }
 // A Quick Game (solo vs bots) has exactly one person in it. If an older resume left a second copy of that

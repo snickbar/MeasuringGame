@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { electedHost, transferHost, returnHost, handHostOver, nextHostId, admitPlayer, soloRepair, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture } from '../anim/room-safety.mjs';
+import { isLivePlay, hostGraceMs, markHiddenHostAway, hostIsMissing, electedHost, transferHost, returnHost, handHostOver, nextHostId, admitPlayer, soloRepair, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture } from '../anim/room-safety.mjs';
 import * as HS from '../anim/high-stakes.mjs';
 import { applyCareerRecord } from '../anim/career-ledger.mjs';
 import { deleteIfStale } from './cleanup-stale-rooms.mjs';
@@ -45,11 +45,32 @@ assert.equal(finishRoomDeparture({ ...finalRoom, players: { old: finalRoom.playe
 assert.equal(finishRoomDeparture({ ...finalRoom, phase: 'hs', hs: { stage: 'over' } }, 'CODE', 'CODE_match', 'old').closedAfterFinish, 'hs');
 assert.equal(roomGameFinished({ ...finalRoom, phase: 'ended' }), false, 'An early end still needs the closure screen');
 assert.equal(electedHost(party), 'guest');
-for(const elapsed of [0,10000,59999]){
+for(const elapsed of [0,10000,14999]){
  assert.equal(electedHost(party,elapsed),null,'Brief absence keeps host: '+elapsed);
  assert.equal(transferHost(party,'guest',elapsed),undefined,'Transaction enforces the same grace');
 }
-assert.equal(electedHost(party,60000),'guest','Elect after a full minute');
+assert.equal(electedHost(party,15000),'guest','A running round gets a new host after 15 seconds');
+for(const calm of [{phase:'waiting'},{phase:'final'},{paused:true},{lobbyHold:{at:1}},{phase:'hs',hs:{stage:'over'}}]){
+ assert.equal(electedHost({...party,...calm},59999),null,'Nobody is stuck, so the seat is held a full minute: '+JSON.stringify(calm));
+ assert.equal(electedHost({...party,...calm},60000),'guest');
+}
+for(const phase of ['countdown','question','answers','animation','reveal','summary','hs','bluff','mayhem'])assert.equal(hostGraceMs({phase}),15000,phase+' is live play');
+// A minimized host: marked away after 10 seconds by the player who would take over, then the normal takeover.
+{const t=100000,hid=copy(live);hid.players.boss.hiddenAt=t;
+ assert.equal(markHiddenHostAway(hid,'second',t+9999),undefined,'a quick app switch keeps the host');
+ const gone=markHiddenHostAway(hid,'second',t+10000);assert.equal(gone.players.boss.connected,false);assert.equal(gone.players.boss.disconnectedAt,t+10000);assert.equal(gone.players.boss.isHost,true,'still the host until the wait runs out');
+ assert.equal(electedHost(gone,t+24999),null);assert.equal(electedHost(gone,t+25000),'second');
+ assert.equal(markHiddenHostAway(hid,'third',t+10000),undefined,'only the next in line does it');
+ assert.equal(markHiddenHostAway({...hid,paused:true},'second',t+99999),undefined,'a paused game waits');assert.equal(markHiddenHostAway({...hid,phase:'waiting'},'second',t+99999),undefined);
+ assert.equal(markHiddenHostAway(null,'second',t),null);
+ const backAgain=copy(hid);backAgain.players.boss.hiddenAt=null;assert.equal(markHiddenHostAway(backAgain,'second',t+10000),undefined,'the host came back first');
+ const both=copy(hid);both.players.second.hiddenAt=t;assert.equal(markHiddenHostAway(both,'third',t+10000).players.boss.connected,false);assert.equal(electedHost(markHiddenHostAway(both,'third',t+10000),t+25000),'third','a minimized player never becomes host');
+ const nobody=copy(live);nobody.players={boss:{...nobody.players.boss,hiddenAt:t},bot:nobody.players.bot};assert.equal(markHiddenHostAway(nobody,'boss',t+99999),undefined,'nobody to take over: the host is left alone');
+ assert.equal(returnHost({...live,hostOriginal:'second',players:{...live.players,second:{...live.players.second,hiddenAt:t}}},'second'),undefined,'not back until the app is open again');
+ assert.equal(nextHostId(both,'boss'),'third','leaving for now hands over to somebody who is looking');
+ assert.equal(hostIsMissing(gone,'second',t+12499),false,'a blip shows nothing');assert.equal(hostIsMissing(gone,'second',t+12500),true);assert.equal(hostIsMissing(gone,'boss',t+20000),false);
+ assert.equal(hostIsMissing(transferHost(gone,'second',t+25000),'third',t+25001),false,'the message goes when somebody takes over');assert.equal(hostIsMissing(live,'second',t+99999),false);assert.equal(hostIsMissing({...gone,paused:true},'second',t+99999),false);
+}
 const back=copy(party);back.players.old.connected=true;back.players.old.disconnectedAt=null;
 assert.equal(transferHost(back,'guest',60001),undefined,'Reconnect defeats a pending transfer');
 const left=copy(party);delete left.players.old;assert.equal(electedHost(left,0),'guest','Explicit departure transfers immediately');
@@ -176,7 +197,7 @@ vm.runInContext(actual('hsResumeTicker') + '\nhsResumeTicker();', context);
 assert.equal(writes, 4, 'a returning host still advances an expired bot turn while spectating');
 assert.equal(pending(dbRoom)?.hs.bet.n, hs.bet.n + 1, 'the bot action commits once after returning');
 let armed = [], botGuesses = 0;
-const hostContext = vm.createContext({ console, electedHost, transferHost, db: {}, ref: (_, path) => path,
+const hostContext = vm.createContext({ console, appAway: () => false, electedHost, transferHost, db: {}, ref: (_, path) => path,
   nowMs: () => 100000, isHost: false, currentPlayerId: 'guest', hostTransfers: new Set(),
   runTransaction: (_ref, callback, options) => {
     assert.equal(options.applyLocally, false);

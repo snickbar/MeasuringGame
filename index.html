@@ -4816,9 +4816,17 @@ if (location.protocol === "file:") {
   .solo-ask-card h2 { margin: 0 0 8px; font: 700 24px Fredoka, sans-serif; }
   .solo-ask-card p { margin: 0 0 6px; font: 600 16px Fredoka, sans-serif; }
   .solo-ask-card button { width: 100%; margin: 10px 0; }
-  #solo-wait-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 84px); z-index: 50; display: none; max-width: min(92vw, 420px); padding: 8px 16px; border-radius: 999px;
+  #solo-wait-bar, .net-notice { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 84px); z-index: 50; display: none; max-width: min(92vw, 420px); padding: 8px 16px; border-radius: 999px;
     background: #fff4d6; border: 2px solid #d9a441; color: #5a3410; font: 700 15px Fredoka, sans-serif; box-shadow: 0 3px 10px #0003; pointer-events: none; text-align: center; }
-  #solo-wait-bar.show { display: block; }
+  #solo-wait-bar.show, #host-lost-bar.show { display: block; }
+  .net-notice { width: max-content; }
+  #host-lost-bar { padding: 5px 12px; font-size: 13.5px; }
+  #net-pill { z-index: 1400; padding: 3px 10px; font-size: 13px; align-items: center; gap: 6px; } /* above the pause card too; never takes a tap */
+  #net-pill.show { display: flex; }
+  #net-pill i { width: 9px; height: 9px; border-radius: 50%; background: #d6452b; animation: netPillBlink 1.2s ease-in-out infinite; }
+  @keyframes netPillBlink { 50% { opacity: .25; } }
+  html[data-motion=reduce] #net-pill i { animation: none; }
+  @media (prefers-reduced-motion: reduce) { #net-pill i { animation: none; } }
   #kick-timer { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 21px; margin-top: 8px; color: var(--text); }
   #kick-timer.low { color: #d6452b; animation: pulse 1s infinite; }
 
@@ -6320,6 +6328,8 @@ if (location.protocol === "file:") {
 </div>
 
 <div id="solo-wait-bar" role="status" aria-live="polite"></div>
+<div id="host-lost-bar" class="net-notice" role="status" aria-live="polite">Host lost connection. Finding a new host…</div>
+<div id="net-pill" class="net-notice" role="status" aria-live="polite"><i aria-hidden="true"></i>Reconnecting…</div>
 <div id="host-menu" role="menu"></div>
 <div id="solo-ask" role="dialog" aria-live="polite"><div class="solo-ask-card"><h2>You're the only one here</h2><p id="solo-ask-msg">The other player hasn't come back.</p><button type="button" id="solo-ask-lobby" class="menu-action-art art-start-game" data-fit-single-line="true">Wait in lobby</button><button type="button" id="solo-ask-go" class="menu-action-art art-start-game" data-fit-single-line="true">Continue anyway</button><button type="button" id="solo-ask-settings" class="menu-action-art art-start-game" data-fit-single-line="true">Settings</button><button type="button" id="solo-ask-home" class="menu-action-art art-start-game" data-fit-single-line="true">Go home</button></div></div>
 <div id="paused-overlay">
@@ -6449,7 +6459,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   document.addEventListener('visibilitychange',()=>audioLifecycle.sync());
   window.addEventListener('pagehide',()=>{audioPageActive=false;audioLifecycle.sync();});
   window.addEventListener('pageshow',()=>{audioPageActive=true;audioLifecycle.sync();});
-  try{window.Capacitor?.Plugins?.App?.addListener('appStateChange',({isActive})=>{nativeAudioActive=!!isActive;audioLifecycle.sync();if(isActive)window.dispatchEvent(new Event('size-em-up:app-active'));});}catch{}
+  try{window.Capacitor?.Plugins?.App?.addListener('appStateChange',({isActive})=>{nativeAudioActive=!!isActive;audioLifecycle.sync();window.dispatchEvent(new Event(isActive?'size-em-up:app-active':'size-em-up:app-inactive'));});}catch{}
 
   import { createGameRewards, gameRewardKey } from "./anim/game-rewards.mjs";
   import { createModeAwards, MODE_AWARD_CATEGORIES } from "./anim/mode-awards.mjs";
@@ -6477,7 +6487,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { enforceSingleScreen } from "./anim/screen-visibility.mjs";
   import { createReporter } from "./anim/error-report.mjs";
   import * as HS from "./anim/high-stakes.mjs";
-  import { electedHost, transferHost, returnHost, admitPlayer, soloRepair, roomCapacity, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture, chooseHost, handHostOver, nextHostId } from "./anim/room-safety.mjs";
+  import { isLivePlay, markHiddenHostAway, hostIsMissing, electedHost, transferHost, returnHost, admitPlayer, soloRepair, roomCapacity, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture, chooseHost, handHostOver, nextHostId } from "./anim/room-safety.mjs";
   import { SOLO_WAIT_MS, soloWaitState, lastHumanStanding, startSoloWait, clearSoloWait, holdForLobby, keepPlaying, lobbyReady, takeLobbyHost, clearLobbyHold } from "./anim/solo-wait.mjs";
   var careerLedger;
   var gameRewards;
@@ -6792,9 +6802,47 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!me || !me.name || me.connected !== false) return;
       if (Date.now() - presenceHealAt < 2000) return;
       presenceHealAt = Date.now();
-      update(ref(db, `rooms/${currentRoomCode}/players/${currentPlayerId}`), { connected: true, disconnectedAt: null }).catch(() => {});
+      update(ref(db, `rooms/${currentRoomCode}/players/${currentPlayerId}`), { connected: true, disconnectedAt: null, hiddenAt: null }).catch(() => {});
     } catch (e) { /* best effort */ }
   }
+  // Says in the room when this app goes into the background during a round, and again when it is back. Written the moment it happens, because
+  // a phone may freeze a minimized app seconds later. The other phones use it to replace a host who is not looking (hostAwayTick).
+  const appAway = () => document.hidden || !nativeAudioActive;
+  function reportHidden() {
+    if (!currentRoomCode || !currentPlayerId || leavingGame || roomOffline() || roomState?.settings?.solo || roomState?.settings?.publicMatch) return;
+    const me = roomState?.players?.[currentPlayerId], away = appAway();
+    if (!me?.name || (away ? me.hiddenAt || !isLivePlay(roomState) : !me.hiddenAt)) return;
+    set(ref(db, `rooms/${currentRoomCode}/players/${currentPlayerId}/hiddenAt`), away ? serverTimestamp() : null).catch(() => {});
+  }
+  for (const [target, event] of [[document, "visibilitychange"], [window, "size-em-up:app-active"], [window, "size-em-up:app-inactive"]]) target.addEventListener(event, () => { reportHidden(); syncNetPill(); });
+  let markingHostAway = false;
+  function hostAwayTick() {
+    if (!currentRoomCode || !currentPlayerId || leavingGame || appAway() || roomOffline() || roomState?.settings?.publicMatch) return;
+    const code = currentRoomCode, id = currentPlayerId;
+    reportHidden(); // also clears a mark whose write was lost
+    if (!isHost) maybeReassignHost(roomState, code); // takes over within a second of the wait running out
+    if (markingHostAway || !markHiddenHostAway(roomState, id, nowMs())) return;
+    markingHostAway = true;
+    runTransaction(ref(db, `rooms/${code}`), (cur) => markHiddenHostAway(cur, id, nowMs()), { applyLocally: false })
+      .catch((e) => console.warn("[host away]", e)).finally(() => { markingHostAway = false; });
+  }
+  // The small notices over a game. Only one shows at a time: your own connection first, then a missing host, then the "Waiting for another player" bar.
+  const NET_PILL_AFTER_MS = 2000; // a one-second blip shows nothing
+  let netDownAt = 0, netPillTimer = null;
+  function syncNetPill() {
+    const pill = document.getElementById("net-pill"), down = !!currentRoomCode && !leavingGame && !appAway() && roomOffline();
+    if (!down) { netDownAt = 0; clearTimeout(netPillTimer); netPillTimer = null; pill.classList.remove("show"); return; }
+    if (!netDownAt) { netDownAt = Date.now(); netPillTimer = setTimeout(syncNetPill, NET_PILL_AFTER_MS + 20); }
+    pill.classList.toggle("show", Date.now() - netDownAt >= NET_PILL_AFTER_MS);
+  }
+  const hostLostShown = () => !!currentRoomCode && !leavingGame && !roomOffline() && hostIsMissing(roomState, currentPlayerId, nowMs());
+  function renderNetNotices() {
+    syncNetPill();
+    const lost = hostLostShown();
+    document.getElementById("host-lost-bar").classList.toggle("show", lost);
+    if (lost) document.getElementById("solo-wait-bar").classList.remove("show");
+  }
+  setInterval(() => { hostAwayTick(); renderNetNotices(); }, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(healPresence, 150); });
   window.addEventListener("size-em-up:app-active", () => setTimeout(healPresence, 150));
   setInterval(async () => {
@@ -6840,6 +6888,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Track the connection for offline profile writes; when it returns, merge anything saved while offline.
   onValue(ref(db, ".info/connected"), (snap) => {
     dbConnected = snap.val() === true;
+    setTimeout(renderNetNotices);
     if (dbConnected) setTimeout(() => { void mergeOfflineProfile(); }, 1500);
   });
   window.addEventListener("online", () => setTimeout(() => { void mergeOfflineProfile(); }, 2500));
@@ -22627,7 +22676,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const id = staleOwnId || makePlayerId();
     lastSyncedFlair = myEquippedFlair();
     const player = staleOwnId
-      ? { name, isHost: finalIsHost, flair: lastSyncedFlair, rank: myRankIdx(), lvl: myLevelNum(), connected: true, disconnectedAt: null }
+      ? { name, isHost: finalIsHost, flair: lastSyncedFlair, rank: myRankIdx(), lvl: myLevelNum(), connected: true, disconnectedAt: null, hiddenAt: null }
       : { name, avatar: currentAvatar, flair: lastSyncedFlair, rank: myRankIdx(), lvl: myLevelNum(), isHost: finalIsHost, score: 0, frameIndex, joinedAt: serverTimestamp(), connected: true };
     player.playerFrame = equippedPlayerFrame();
     player.avatarColor = equippedAvatarColor() || null;
@@ -23434,14 +23483,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (data.hostOriginal === currentPlayerId && !hostTransfers.has(roomCode)) {
       // The real host is back: take the host seat back from whoever covered for them.
       const me = data.players?.[currentPlayerId];
-      if (me && !me.isHost && me.connected !== false) {
+      if (me && !me.isHost && me.connected !== false && !me.hiddenAt && !appAway()) {
         hostTransfers.add(roomCode);
         runTransaction(ref(db, `rooms/${roomCode}`), cur => returnHost(cur, currentPlayerId), { applyLocally: false })
           .catch(e => console.warn("[host return]", e)).finally(() => hostTransfers.delete(roomCode));
         return;
       }
     }
-    if (electedHost(data, nowMs()) !== currentPlayerId || hostTransfers.has(roomCode)) return;
+    if (appAway() || electedHost(data, nowMs()) !== currentPlayerId || hostTransfers.has(roomCode)) return; // a minimized phone cannot run the game
     const id = currentPlayerId;
     hostTransfers.add(roomCode);
     runTransaction(ref(db, `rooms/${roomCode}`), cur => transferHost(cur, id, nowMs()), { applyLocally: false })
@@ -27438,7 +27487,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const names = gone.map((id) => players[id].name || "A player");
       document.getElementById("solo-ask-msg").textContent = (names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + " haven't" : names[0] + " hasn't") + " come back. Wait in the lobby, continue without them, or go home and rejoin later.";
     }
-    if (!live || w.dismissed) { bar.classList.remove("show"); return; }
+    if (!live || w.dismissed || hostLostShown()) { bar.classList.remove("show"); return; }
     if (nowMs() - w.since >= SOLO_WAIT_MS) { bar.classList.remove("show"); return; }
     // Any one of the missing humans coming back is enough, so it never names anybody.
     bar.textContent = "Waiting for another player to come back \u00b7 " + clockText(w.since + SOLO_WAIT_MS - nowMs());
@@ -29836,7 +29885,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       healPresence();
+      reportHidden();
       maybeReassignHost(data, roomCode);
+      renderNetNotices();
 
       // Room cleanup for genuine abandonment is handled entirely by the
       // presence system above (player-level onDisconnect -> 25s grace ->
