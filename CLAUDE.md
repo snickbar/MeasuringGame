@@ -1,5 +1,7 @@
 # Size Em Up! - rules for changes
 
+Read ARCHITECTURE.md before exploring the code.
+
 ## Equipped player frames must never be lost (check EVERY time)
 Players can equip a custom border ("player frame"). It must show on every player card in every mode: High Stakes cards
 (including your turn), High/Low player cards, score cards, High Stakes final rows, lobby cards, Bluff cards.
