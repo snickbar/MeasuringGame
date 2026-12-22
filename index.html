@@ -10088,7 +10088,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["golden-film-award-statuette","golden film award statuette","golden film award statuettes",340,"height","toy-box town",false],
     ["slot-machine","slot machine","slot machines",1700,"height","retro toy-box town",false],
     ["field-goal-posts","set of field goal posts","sets of field goal posts",13700,"height","toy-box",false],
-    ["walk-of-fame-star","walk of Fame star","Walk of Fame stars",910,"width","toy-box town",false],
+    ["walk-of-fame-star","Walk of Fame star","Walk of Fame stars",910,"width","toy-box town",false],
     ["barber-pole","barber pole","barber poles",1000,"height","town",false],
     ["sword","sword","swords",1000,"length","toy-box make-believe",false],
     ["shield","shield","shields",800,"height","toy-box make-believe",false],
@@ -10123,7 +10123,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["classroom-chalkboard","classroom chalkboard","classroom chalkboards",1800,"width","town",false],
     ["lucy-the-elephant","Lucy the Elephant","Lucy the Elephant buildings",19800,"height","landmarks",true],
     ["the-bean","The Bean","Bean sculptures",20000,"length","landmarks",true],
-    ["berlin-wall-section","berlin Wall section","Berlin Wall sections",3600,"height","landmarks",false],
+    ["berlin-wall-section","Berlin Wall section","Berlin Wall sections",3600,"height","landmarks",false],
     ["mount-vesuvius","Mount Vesuvius","Mount Vesuvius volcanoes",1281000,"height","landmarks",true],
     ["louvre-pyramid","Louvre Pyramid","Louvre Pyramids",21600,"height","landmarks",true],
     ["buckingham-palace","Buckingham Palace","Buckingham Palaces",108000,"width","landmarks",true],
@@ -10384,12 +10384,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ---- Themed month packs ----
   // Each pack's objects are free for everyone during its month, and can be bought to stay all year.
-  // Easter has no fixed month, so it follows the month Easter Sunday falls in that year.
+  // Easter always stays in April (even in years when Easter Sunday is in March), so every month has exactly one pack.
   const MONTH_PACKS = [
     { id: "newyear", name: "January Object Pack", month: 0 },
     { id: "valentine", name: "February Object Pack", month: 1 },
     { id: "stpatrick", name: "March Object Pack", month: 2 },
-    { id: "easter", name: "April Object Pack", month: "easter" },
+    { id: "easter", name: "April Object Pack", month: 3 },
     { id: "may", name: "May Object Pack", month: 4 },
     { id: "june", name: "June Object Pack", month: 5 },
     { id: "july", name: "July Object Pack", month: 6 },
@@ -10502,7 +10502,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["july", "sparkler", "sparkler", "sparklers", 250],
     ["july", "firecracker", "firecracker", "firecrackers", 100],
     ["july", "barbecue-grill", "barbecue grill", "barbecue grills", 1000],
-    ["july", "hamburger", "hamburger", "hamburgers", 120],
+    ["july", "hamburger", "hamburger", "hamburgers", 80],
     ["july", "corn-on-the-cob", "corn on the cob", "corn on the cob", 200],
     ["july", "ribs", "rack of ribs", "racks of ribs", 300],
     ["july", "ketchup-bottle", "ketchup bottle", "ketchup bottles", 200],
@@ -10618,9 +10618,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Each mm value represents one declared dimension, not a universal bounding-box size.
   // Unlisted objects use end-to-end length; explicit groups describe other dimensions.
   const MEASUREMENT_GROUPS = {
-    height: `inflatable-lawn-snowman arcade-machine earbuds-case light-bulb soda-can baby-bottle wine-glass boba-tea ice-cream-cone pineapple wine-bottle cotton-candy lava-lamp daisy long-stem-rose foam-finger trash-can traffic-cone barstool fire-hydrant folding-chair lawn-flamingo barrel penguin newspaper-box pogo-stick traffic-light stork mailbox flamingo mop parking-meter broom giant-anthill kangaroo unicycle adult-human gorilla refrigerator robot scarecrow vending-machine ladder door stop-sign ostrich phone-booth porta-potty corn-stalk sunflower moai teepee giraffe cactus streetlight palm-tree telephone-pole flagpole oak-tree barn-silo hot-air-balloon lighthouse windmill christ-statue water-tower power-line-tower statue-of-liberty castle niagara-falls leaning-tower-of-pisa notre-dame taj-mahal tower-crane big-ben saturn-rocket wind-turbine london-eye great-pyramid washington-monument space-needle gateway-arch hoover-dam eiffel-tower empire-state-building cn-tower burj-khalifa angel-falls mount-fuji mount-kilimanjaro mount-everest christmas-tree christmas-stocking santa-hat reindeer witch-hat skeleton ghost pilgrim-hat tombstone cupid candle leprechaun-hat pot-of-gold green-beer-mug leprechaun chocolate-bunny bunny-ears marshmallow-chick baby-chick champagne-glass party-hat balloon tulip handbag coffee-mug lemonade-pitcher ketchup-bottle uncle-sam-hat beach-umbrella sandcastle suitcase backpack locker goblin yeti bigfoot fairy baby-dragon garden-gnome dwarf alien mermaid mummy werewolf unicorn minotaur centaur troll cyclops kaiju snowman nutcracker camping-lantern flower-pot watering-can rain-boot menorah parade-puppy-balloon haunted-house sparkling-lemonade hot-cocoa-mug trick-or-treat-bucket beach-bucket heart-balloon rainbow-kite whiskey-glass chocolate-drop jack-in-the-box beer-bottle fire-extinguisher scooter jewelry-box easter-basket sunscreen-bottle firecracker barbecue-grill glue-stick school-desk countdown-sign`.split(/\s+/),
+    height: `hamburger inflatable-lawn-snowman arcade-machine earbuds-case light-bulb soda-can baby-bottle wine-glass boba-tea ice-cream-cone pineapple wine-bottle cotton-candy lava-lamp daisy long-stem-rose foam-finger trash-can traffic-cone barstool fire-hydrant folding-chair lawn-flamingo barrel penguin newspaper-box pogo-stick traffic-light stork mailbox flamingo mop parking-meter broom giant-anthill kangaroo unicycle adult-human gorilla refrigerator robot scarecrow vending-machine ladder door stop-sign ostrich phone-booth porta-potty corn-stalk sunflower moai teepee giraffe cactus streetlight palm-tree telephone-pole flagpole oak-tree barn-silo hot-air-balloon lighthouse windmill christ-statue water-tower power-line-tower statue-of-liberty castle niagara-falls leaning-tower-of-pisa notre-dame taj-mahal tower-crane big-ben saturn-rocket wind-turbine london-eye great-pyramid washington-monument space-needle gateway-arch hoover-dam eiffel-tower empire-state-building cn-tower burj-khalifa angel-falls mount-fuji mount-kilimanjaro mount-everest christmas-tree christmas-stocking santa-hat reindeer witch-hat skeleton ghost pilgrim-hat tombstone cupid candle leprechaun-hat pot-of-gold green-beer-mug leprechaun chocolate-bunny bunny-ears marshmallow-chick baby-chick champagne-glass party-hat balloon tulip handbag coffee-mug lemonade-pitcher ketchup-bottle uncle-sam-hat beach-umbrella sandcastle suitcase backpack locker goblin yeti bigfoot fairy baby-dragon garden-gnome dwarf alien mermaid mummy werewolf unicorn minotaur centaur troll cyclops kaiju snowman nutcracker camping-lantern flower-pot watering-can rain-boot menorah parade-puppy-balloon haunted-house sparkling-lemonade hot-cocoa-mug trick-or-treat-bucket beach-bucket heart-balloon rainbow-kite whiskey-glass chocolate-drop jack-in-the-box beer-bottle fire-extinguisher scooter jewelry-box easter-basket sunscreen-bottle firecracker barbecue-grill glue-stick school-desk countdown-sign`.split(/\s+/),
     width: `fake-mustache game-controller laptop basketball-backboard soccer-goal jumbotron billboard american-flag novelty-glasses sunglasses snorkel-mask shamrock four-leaf-clover football-tv graduation-cap cowboy-hat heart chocolate conversation-heart spider-web`.split(/\s+/),
-    diameter: `grain-of-sand poppy-seed blueberry cheerio penny button quarter checkers-piece poker-chip ping-pong-ball golf-ball clown-nose hockey-puck sand-dollar apple scrunchie donut bagel dvd dog-bowl volleyball bowling-ball soccer-ball basketball cream-pie frisbee starfish vinyl-record pizza-pie watermelon cheese-wheel manhole-cover car-tire carousel snow-globe cauldron pumpkin pumpkin-pie cranberry gold-coin clock disco-ball times-square-ball beach-ball hamburger globe flying-saucer wedding-ring ornament apple-with-worm clover-cookie above-ground-pool kiddie-pool apple-pie bicycle-bell sun-hat green-top-hat marble tennis-ball baseball town-fountain sombrero`.split(/\s+/),
+    diameter: `grain-of-sand poppy-seed blueberry cheerio penny button quarter checkers-piece poker-chip ping-pong-ball golf-ball clown-nose hockey-puck sand-dollar apple scrunchie donut bagel dvd dog-bowl volleyball bowling-ball soccer-ball basketball cream-pie frisbee starfish vinyl-record pizza-pie watermelon cheese-wheel manhole-cover car-tire carousel snow-globe cauldron pumpkin pumpkin-pie cranberry gold-coin clock disco-ball times-square-ball beach-ball globe flying-saucer wedding-ring ornament apple-with-worm clover-cookie above-ground-pool kiddie-pool apple-pie bicycle-bell sun-hat green-top-hat marble tennis-ball baseball town-fountain sombrero`.split(/\s+/),
     edge: ["ice-cube", "letter-block", "rubiks-cube"],
     depth: ["grand-canyon", "mariana-trench"],
     wingspan: ["bat", "phoenix"],
@@ -11002,6 +11002,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "dimension": "diameter"
     },
     "driftwood": {
+      "subject": "a piece of driftwood",
       "dimension": "length"
     },
     "bird-nest": {
@@ -11062,6 +11063,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "dimension": "width"
     },
     "headphones": {
+      "subject": "a pair of headphones",
       "dimension": "width"
     },
     "typewriter": {
@@ -11187,6 +11189,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "earbuds": {
       "subject": "wired earbuds"
     },
+    "pruning-shears": {
+      "subject": "a pair of pruning shears"
+    },
+    "baggy-pants": {
+      "subject": "a pair of baggy pants"
+    },
+    "scissors": {
+      "subject": "a pair of scissors"
+    },
+    "novelty-glasses": {
+      "subject": "a pair of oversized novelty glasses"
+    },
+    "world-s-largest-ball-of-twine": {
+      "subject": "the world's largest ball of twine"
+    },
+    "king-tut-s-mask": {
+      "subject": "King Tut's mask"
+    },
     "t-rex": {
       "dimension": "height"
     },
@@ -11245,7 +11265,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     },
     "times-square-ball": {
       "dimension": "height",
-      "qualifier": "including the tower"
+      "qualifier": "including the pole"
     },
     "bald-eagle": {
       "dimension": "wingspan"
@@ -11260,7 +11280,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     wingspan: { noun: "wingspan", adjective: "across" },
     edge: { noun: "edge length", adjective: "long" },
   };
-  const MEASUREMENT_DEFINITE_IDS = new Set(`lincoln-tunnel santa-monica-pier statue-of-liberty grand-canyon mariana-trench eiffel-tower empire-state-building cn-tower burj-khalifa colosseum gateway-arch titanic golden-gate-bridge brooklyn-bridge space-needle great-pyramid washington-monument sydney-opera-house taj-mahal leaning-tower-of-pisa london-eye mona-lisa-painting louvre-pyramid the-white-house flatiron-building chrysler-building the-gherkin`.split(/\s+/));
+  const MEASUREMENT_DEFINITE_IDS = new Set(`great-wall-of-china petronas-towers hollywood-sign parthenon petra-treasury statue-of-david loch-ness-monster lincoln-tunnel santa-monica-pier statue-of-liberty grand-canyon mariana-trench eiffel-tower empire-state-building cn-tower burj-khalifa colosseum gateway-arch titanic golden-gate-bridge brooklyn-bridge space-needle great-pyramid washington-monument sydney-opera-house taj-mahal leaning-tower-of-pisa london-eye mona-lisa-painting louvre-pyramid the-white-house flatiron-building chrysler-building the-gherkin`.split(/\s+/));
   const ALL_OBJECTS = OBJECTS.concat(HOLIDAY_OBJECTS, FANTASY_OBJECTS);
   const dimensionById = new Map(Object.entries(MEASUREMENT_GROUPS).flatMap(([dimension, ids]) => ids.map((id) => [id, dimension])));
   ALL_OBJECTS.forEach((o) => {
@@ -11272,20 +11292,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // The fantasy objects this player has unlocked (the host's list is what a room uses).
   const unlockedFantasyIds = () => FANTASY_OBJECTS.filter((o) => (myProfile.achClaimed || {})[o.awardId]).map((o) => o.id);
 
-  // Anonymous Gregorian algorithm for Easter Sunday's month (0-11).
-  function easterMonth(year) {
-    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
-    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-    return Math.floor((h + l - 7 * m + 114) / 31) - 1;
-  }
   // Holiday Sampler: one favourite from each pack. Always buyable, never boosted, free in months with no pack.
   const SAMPLER_PACK = { id: "sampler", name: "Yearly Object Sampler Pack" };
   const SAMPLER_IDS = new Set(["confetti", "teddy-bear", "leprechaun", "easter-egg", "pinata", "coffee-mug", "firecracker", "sailboat", "crayon", "candy-corn", "turkey", "christmas-tree"]);
   function seasonPackIds(date) {
-    const month = date.getMonth(), year = date.getFullYear();
-    return MONTH_PACKS.filter((p) => (p.month === "easter" ? easterMonth(year) : p.month) === month).map((p) => p.id);
+    const month = date.getMonth();
+    return MONTH_PACKS.filter((p) => p.month === month).map((p) => p.id);
   }
   // Packs in play for a game: this month's (free) plus any the host bought. Locked in when the game starts.
   function activePackIdsFor(date, ownedPacks) {
@@ -11371,7 +11383,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function articleFor(obj) {
     if (obj.properNoun) return "";
     // "a unicycle", "a unicorn", "a USB drive": these start with a vowel letter but a "you" sound.
-    return /^[aeiou]/i.test(obj.name) && !/^(uni|usb|use|usu)/i.test(obj.name) ? "an" : "a";
+    // "an SUV" is the other way round: a consonant letter said as "ess".
+    return /^([aeiou]|SUV\b)/i.test(obj.name) && !/^(uni|usb|use|usu)/i.test(obj.name) ? "an" : "a";
   }
 
   // Normal questions pass one target. Mayhem twists pass a list of targets and {scale, mystery}: "…is the combined length of A and B, each at half size?"
@@ -20152,7 +20165,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let itemsTab = "normal";
   const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   function packMonthName(p) {
-    return MONTH_NAMES[p.month === "easter" ? easterMonth(new Date().getFullYear()) : p.month];
+    return MONTH_NAMES[p.month];
   }
   // The Objects list and its popup use the same pose as a left-hand question card.
   function itemRotStyle(id) {

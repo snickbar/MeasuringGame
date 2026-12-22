@@ -3110,7 +3110,8 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "length"
+        "dimension": "length",
+        "subject": "a pair of baggy pants"
       },
       "orientation": {
         "rot": 0,
@@ -3123,7 +3124,7 @@
       "motionBig": "waddle",
       "effect": "auto",
       "scenery": "retro",
-      "questionAsBig": "How many pennies across is the length of a baggy pants?",
+      "questionAsBig": "How many pennies across is the length of a pair of baggy pants?",
       "questionAsSmall": "How many pairs of baggy pants long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -3999,7 +4000,7 @@
     },
     {
       "id": "berlin-wall-section",
-      "name": "berlin Wall section",
+      "name": "Berlin Wall section",
       "plural": "Berlin Wall sections",
       "mm": 3600,
       "image": "items/berlin-wall-section.webp",
@@ -4022,7 +4023,7 @@
       "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "grass",
-      "questionAsBig": "How many pennies across is the height of a berlin Wall section?",
+      "questionAsBig": "How many pennies across is the height of a Berlin Wall section?",
       "questionAsSmall": "How many Berlin Wall sections tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -9290,7 +9291,8 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "length"
+        "dimension": "length",
+        "subject": "a piece of driftwood"
       },
       "orientation": {
         "rot": 90,
@@ -9303,7 +9305,7 @@
       "motionBig": "walk",
       "effect": "auto",
       "scenery": "beach",
-      "questionAsBig": "How many pennies across is the length of a driftwood?",
+      "questionAsBig": "How many pennies across is the length of a piece of driftwood?",
       "questionAsSmall": "How many pieces of driftwood long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -12668,7 +12670,7 @@
       "motionBig": "walk",
       "effect": "auto",
       "scenery": "mountain",
-      "questionAsBig": "How many pennies across is the height of Great Wall of China?",
+      "questionAsBig": "How many pennies across is the height of the Great Wall of China?",
       "questionAsSmall": "How many Great Walls of China tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -13024,7 +13026,7 @@
       "id": "hamburger",
       "name": "hamburger",
       "plural": "hamburgers",
-      "mm": 120,
+      "mm": 80,
       "image": "items/hamburger.webp",
       "group": "Seasonal",
       "collection": "",
@@ -13032,7 +13034,7 @@
       "pack": "july",
       "properNoun": false,
       "measurement": {
-        "dimension": "diameter"
+        "dimension": "height"
       },
       "orientation": {
         "rot": 0,
@@ -13045,8 +13047,8 @@
       "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "foodtrucks",
-      "questionAsBig": "How many pennies across is the diameter of a hamburger?",
-      "questionAsSmall": "How many hamburgers across is the height of the Eiffel Tower?",
+      "questionAsBig": "How many pennies across is the height of a hamburger?",
+      "questionAsSmall": "How many hamburgers tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -13438,7 +13440,8 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "width"
+        "dimension": "width",
+        "subject": "a pair of headphones"
       },
       "orientation": {
         "rot": 0,
@@ -13451,7 +13454,7 @@
       "motionBig": "sail",
       "effect": "auto",
       "scenery": "tabletop",
-      "questionAsBig": "How many pennies across is the width of a headphones?",
+      "questionAsBig": "How many pennies across is the width of a pair of headphones?",
       "questionAsSmall": "How many headphones wide is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -13770,7 +13773,7 @@
       "motionBig": "sail",
       "effect": "auto",
       "scenery": "desert",
-      "questionAsBig": "How many pennies across is the width of Hollywood Sign?",
+      "questionAsBig": "How many pennies across is the width of the Hollywood Sign?",
       "questionAsSmall": "How many Hollywood Signs wide is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -15236,7 +15239,8 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "height"
+        "dimension": "height",
+        "subject": "King Tut's mask"
       },
       "orientation": {
         "rot": 0,
@@ -15249,7 +15253,7 @@
       "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "grass",
-      "questionAsBig": "How many pennies across is the height of a King Tut's mask?",
+      "questionAsBig": "How many pennies across is the height of King Tut's mask?",
       "questionAsSmall": "How many King Tut masks tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -16091,7 +16095,7 @@
       "motionBig": "swim",
       "effect": "auto",
       "scenery": "underwater",
-      "questionAsBig": "How many pennies across is the length of Loch Ness Monster?",
+      "questionAsBig": "How many pennies across is the length of the Loch Ness Monster?",
       "questionAsSmall": "How many Loch Ness Monsters long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -18167,7 +18171,8 @@
       "pack": "newyear",
       "properNoun": false,
       "measurement": {
-        "dimension": "width"
+        "dimension": "width",
+        "subject": "a pair of oversized novelty glasses"
       },
       "orientation": {
         "rot": 0,
@@ -18180,7 +18185,7 @@
       "motionBig": "bounce",
       "effect": "auto",
       "scenery": "city",
-      "questionAsBig": "How many pennies across is the width of an oversized novelty glasses?",
+      "questionAsBig": "How many pennies across is the width of a pair of oversized novelty glasses?",
       "questionAsSmall": "How many oversized novelty glasses wide is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -18847,7 +18852,7 @@
       "motionBig": "drive",
       "effect": "auto",
       "scenery": "desert",
-      "questionAsBig": "How many pennies across is the length of Parthenon?",
+      "questionAsBig": "How many pennies across is the length of the Parthenon?",
       "questionAsSmall": "How many Parthenons long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -19253,7 +19258,7 @@
       "motionBig": "drive",
       "effect": "auto",
       "scenery": "cave",
-      "questionAsBig": "How many pennies across is the height of Petra Treasury?",
+      "questionAsBig": "How many pennies across is the height of the Petra Treasury?",
       "questionAsSmall": "How many Petra Treasuries tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -19282,7 +19287,7 @@
       "motionBig": "waddle",
       "effect": "auto",
       "scenery": "rooftop",
-      "questionAsBig": "How many pennies across is the height of Petronas Towers?",
+      "questionAsBig": "How many pennies across is the height of the Petronas Towers?",
       "questionAsSmall": "How many Petronas Towers tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -20777,7 +20782,8 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "length"
+        "dimension": "length",
+        "subject": "a pair of pruning shears"
       },
       "orientation": {
         "rot": 0,
@@ -20790,7 +20796,7 @@
       "motionBig": "only-slide",
       "effect": "auto",
       "scenery": "grass",
-      "questionAsBig": "How many pennies across is the length of a pruning shears?",
+      "questionAsBig": "How many pennies across is the length of a pair of pruning shears?",
       "questionAsSmall": "How many pairs of pruning shears long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -22634,7 +22640,8 @@
       "pack": "september",
       "properNoun": false,
       "measurement": {
-        "dimension": "length"
+        "dimension": "length",
+        "subject": "a pair of scissors"
       },
       "orientation": {
         "rot": 270,
@@ -22647,7 +22654,7 @@
       "motionBig": "fly",
       "effect": "auto",
       "scenery": "workshop",
-      "questionAsBig": "How many pennies across is the length of a scissors?",
+      "questionAsBig": "How many pennies across is the length of a pair of scissors?",
       "questionAsSmall": "How many scissors long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -24620,7 +24627,7 @@
       "motionBig": "waddle",
       "effect": "auto",
       "scenery": "city",
-      "questionAsBig": "How many pennies across is the height of Statue of David (including the sculpted base)?",
+      "questionAsBig": "How many pennies across is the height of the Statue of David (including the sculpted base)?",
       "questionAsSmall": "How many Statues of David (including the sculpted base) tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -25404,7 +25411,7 @@
       "motionBig": "drive",
       "effect": "auto",
       "scenery": "diner",
-      "questionAsBig": "How many pennies across is the length of a SUV?",
+      "questionAsBig": "How many pennies across is the length of an SUV?",
       "questionAsSmall": "How many SUVs long is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -26349,7 +26356,7 @@
       "properNoun": false,
       "measurement": {
         "dimension": "height",
-        "qualifier": "including the tower"
+        "qualifier": "including the pole"
       },
       "orientation": {
         "rot": 0,
@@ -26362,8 +26369,8 @@
       "motionBig": "drive",
       "effect": "auto",
       "scenery": "city",
-      "questionAsBig": "How many pennies across is the height of a Times Square ball (including the tower)?",
-      "questionAsSmall": "How many Times Square balls (including the tower) tall is the height of the Eiffel Tower?",
+      "questionAsBig": "How many pennies across is the height of a Times Square ball (including the pole)?",
+      "questionAsSmall": "How many Times Square balls (including the pole) tall is the height of the Eiffel Tower?",
       "alternateImage": null
     },
     {
@@ -28050,7 +28057,7 @@
     },
     {
       "id": "walk-of-fame-star",
-      "name": "walk of Fame star",
+      "name": "Walk of Fame star",
       "plural": "Walk of Fame stars",
       "mm": 910,
       "image": "items/walk-of-fame-star.webp",
@@ -28073,7 +28080,7 @@
       "motionBig": "tumble",
       "effect": "auto",
       "scenery": "grass",
-      "questionAsBig": "How many pennies across is the width of a walk of Fame star?",
+      "questionAsBig": "How many pennies across is the width of a Walk of Fame star?",
       "questionAsSmall": "How many Walk of Fame stars wide is the height of the Eiffel Tower?",
       "alternateImage": null
     },
@@ -29163,7 +29170,8 @@
       "pack": "",
       "properNoun": false,
       "measurement": {
-        "dimension": "diameter"
+        "dimension": "diameter",
+        "subject": "the world's largest ball of twine"
       },
       "orientation": {
         "rot": 0,
@@ -29176,7 +29184,7 @@
       "motionBig": "roll",
       "effect": "auto",
       "scenery": "grass",
-      "questionAsBig": "How many pennies across is the diameter of a world's largest ball of twine?",
+      "questionAsBig": "How many pennies across is the diameter of the world's largest ball of twine?",
       "questionAsSmall": "How many giant balls of twine across is the height of the Eiffel Tower?",
       "alternateImage": null
     },

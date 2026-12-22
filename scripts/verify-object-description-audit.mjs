@@ -29,10 +29,14 @@ assert(!REGIONS.cranberry,'Single cranberry needs no cluster workaround');
 for(const [id,r] of Object.entries(REGIONS)){assert(r.every(v=>v>=0&&v<=1),id);assert(r[0]<r[2]&&r[1]<r[3],id);}
 const audit=JSON.parse(fs.readFileSync('art-source/object-description-audit-2026-12-02/audit.json'));
 assert.equal(new Set(audit.objects.map(o=>o.id)).size,900);
+// Changed on request since the audit (December 21, 2026): both burgers are measured by height, so the double can be taller; the Times Square ball says its pole is included.
+const LATER={hamburger:{mm:80,measurement:{dimension:'height'}},'times-square-ball':{mm:42400,measurement:{dimension:'height',qualifier:'including the pole'}}};
+// `subject` is only how the question names the object ("a pair of scissors"); it does not change what is measured.
 for(const reviewed of audit.objects){
- const current=objects.find(o=>o.id===reviewed.id);assert(current);assert.equal(current.mm,reviewed.after.mm);assert.deepEqual(current.measurement,reviewed.after.measurement);
+ const live=objects.find(o=>o.id===reviewed.id);assert(live);const plain=({subject,...rest})=>rest,measurement=plain(live.measurement),current={...live,measurement},later=LATER[live.id];
+ if(later){assert.equal(current.mm,later.mm);assert.deepEqual(current.measurement,later.measurement);}else{assert.equal(current.mm,reviewed.after.mm);assert.deepEqual(current.measurement,plain(reviewed.after.measurement));}
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(current.image)).digest('hex'),reviewed.runtimeSha256,'Audited runtime picture '+reviewed.id);
- if(!['bald-eagle','wooden-block','calculator-watch'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,reviewed.before.measurement,'Preserved measurement '+current.id);}
+ if(!later&&!['bald-eagle','wooden-block','calculator-watch'].includes(current.id)){assert.equal(current.mm,reviewed.before.mm,'Preserved representative size '+current.id);assert.deepEqual(current.measurement,plain(reviewed.before.measurement),'Preserved measurement '+current.id);}
 }
 // Every object, including ones still waiting for art, needs its own measuring sentence (no generic "longest side" fallback).
 {

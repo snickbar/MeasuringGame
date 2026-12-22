@@ -42,20 +42,42 @@ export function newMayhem(ids,rng=Math.random){
   if(new Set(ids).size!==ids.length||ids.length<3||ids.length>10)throw Error('Mayhem needs 3–10 players');
   return {version:2,order:shuffle(ids,rng),round:0,total:ids.length*2+1,stage:'ready',scores:Object.fromEntries(ids.map(id=>[id,0])),accuracy:{},judged:{},rules:[],history:{}};
 }
+// No two cards in a deal may be the same size (or nearly), or the answer would just be 1. Walks the candidates in the order
+// given and keeps the ones at least MAYHEM_MIN_GAP apart; relaxes to "any difference" only when a small family needs it.
+export const MAYHEM_MIN_GAP=1.1;
+const apart=(o,chosen,gap)=>chosen.every(c=>c.mm!==o.mm&&Math.max(o.mm,c.mm)/Math.min(o.mm,c.mm)>=gap);
+function pickApart(candidates,count,gaps=[MAYHEM_MIN_GAP,1]){
+  let best=[];
+  for(const gap of gaps){const chosen=[];for(const o of candidates){if(apart(o,chosen,gap))chosen.push(o);if(chosen.length===count)return chosen;}if(chosen.length>best.length)best=chosen;}
+  return best;
+}
+// Similar sizes, never the same: start from 12 neighbours by size and widen the window until six of them are far enough apart.
+function pickNeighbours(ordered,rng){
+  let from=Math.floor(rng()*Math.max(1,ordered.length-12)),to=from+12;
+  for(;;){
+    const chosen=pickApart(shuffle(ordered.slice(from,to),rng),6,[MAYHEM_MIN_GAP]);
+    if(chosen.length===6)return chosen;
+    if(from===0&&to>=ordered.length)return pickApart(shuffle(ordered,rng),6);
+    from=Math.max(0,from-3);to+=3;
+  }
+}
 function makeDeal(pool,families,id,rng){
-  const ordered=[...pool].sort((a,b)=>a.mm-b.mm),all=()=>shuffle(pool,rng).slice(0,6).map(o=>o.id);
-  if(pool.length<6)throw Error('Mayhem needs six available objects');
+  const usable=pool.filter(o=>o.mm>0),ordered=[...usable].sort((a,b)=>a.mm-b.mm),byId=new Map(usable.map(o=>[o.id,o]));
+  if(usable.length<6)throw Error('Mayhem needs six available objects');
+  // Only a tiny pool with too few different sizes ever needs the plain shuffle.
+  const six=list=>{const chosen=pickApart(list,6);return (chosen.length===6?chosen:list.slice(0,6)).map(o=>o.id);};
+  const all=()=>six(shuffle(usable,rng));
   if(id==='odd'||id==='twins'){
     let a,b;
-    if(id==='odd'){const n=Math.max(3,Math.floor(pool.length/4));a=shuffle(ordered.slice(0,n),rng).slice(0,3);b=shuffle(ordered.slice(-n),rng).slice(0,3);}
-    else{const at=Math.floor(rng()*Math.max(1,ordered.length-12)),band=ordered.slice(at,at+12);a=shuffle(band,rng).slice(0,3);b=shuffle(band.filter(o=>!a.includes(o)),rng).slice(0,3);}
+    if(id==='odd'){const n=Math.max(3,Math.floor(ordered.length/4)),three=list=>{const mixed=shuffle(list,rng),chosen=pickApart(mixed,3);return chosen.length===3?chosen:mixed.slice(0,3);};a=three(ordered.slice(0,n));b=three(ordered.slice(-n));}
+    else{let close=pickNeighbours(ordered,rng);if(close.length<6)close=shuffle(ordered,rng).slice(0,6);a=close.slice(0,3);b=close.slice(3);}
     return {cards:a.flatMap((o,i)=>[o.id,b[i].id]),groups:[a.map(o=>o.id),b.map(o=>o.id)]};
   }
-  const available=new Set(pool.map(o=>o.id)),groups=shuffle(families.map(f=>({...f,ids:f.ids.filter(id=>available.has(id))})).filter(f=>f.ids.length>=6),rng);
-  if(id==='family'&&groups.length)return {cards:shuffle(groups[0].ids,rng).slice(0,6),family:groups[0].name};
+  const groups=shuffle(families.map(f=>({...f,ids:f.ids.filter(id=>byId.has(id))})).filter(f=>f.ids.length>=6),rng);
+  if(id==='family'&&groups.length)return {cards:six(shuffle(groups[0].ids,rng).map(id=>byId.get(id))),family:groups[0].name};
   if(id==='mix'){
-    const chosen=[];for(const f of groups){const next=shuffle(f.ids,rng).find(id=>!chosen.includes(id));if(next)chosen.push(next);if(chosen.length===6)break;}
-    if(chosen.length===6)return {cards:chosen};
+    const chosen=[];for(const f of groups){const mixed=shuffle(f.ids,rng).map(id=>byId.get(id)),next=mixed.find(o=>apart(o,chosen,MAYHEM_MIN_GAP))||mixed.find(o=>apart(o,chosen,1));if(next)chosen.push(next);if(chosen.length===6)break;}
+    if(chosen.length===6)return {cards:chosen.map(o=>o.id)};
   }
   return {cards:all()};
 }

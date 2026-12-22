@@ -86,3 +86,16 @@ console.log('PASS fully missed game auto-progresses through all Maker turns, gue
 }
 
 function strictValue(v,path="root"){assert(v!==undefined,"Firebase rejects undefined: "+path);if(v&&typeof v==="object")for(const [k,x]of Object.entries(v))strictValue(x,path+"."+k);}
+{
+ // The real object list has big clusters of equal sizes (24 objects are 300 mm). No deal may offer two cards of the same size, or the answer is just 1.
+ const sizes=[5,8,20,25,40,50,80,100,150,150,150,200,200,200,200,200,250,250,250,300,300,300,300,300,300,400,400,450,500,600,600,600,900,1000,1000,1200,1500,1500,1500,1800,1800,2000,2400,3000,3000,5000,8000,12000,20000,50000];
+ const crowded=sizes.flatMap((mm,i)=>[0,1].map(k=>({id:'c'+i+'_'+k,name:'C'+i,mm}))),groups=Array.from({length:7},(_,g)=>({name:'G'+g,ids:crowded.filter((_,i)=>i%7===g).map(o=>o.id)})),byId=new Map(crowded.map(o=>[o.id,o])),seen=new Set();
+ for(let i=0;i<4000;i++){
+  const d=dealMayhem({...newMayhem(['a','b','c'],rng),stage:'summary',round:i%2?3:0},crowded,groups,100,rng),mm=d.cards.map(id=>byId.get(id).mm).sort((a,b)=>a-b);seen.add(d.rules[0]||'plain');
+  assert.equal(new Set(d.cards).size,6,'six different cards');
+  for(let k=1;k<6;k++)assert(mm[k]/mm[k-1]>=(d.rules[0]==='family'?1.0001:1.1),(d.rules[0]||'plain')+' dealt sizes too close: '+mm);
+  if(d.rules[0]==='twins')assert(d.groups.every(g=>g.length===3)&&d.groups.flat().every(id=>d.cards.includes(id)));
+ }
+ for(const id of ['twins','odd','family','mix','plain'])assert(seen.has(id),id+' covered');
+ console.log('PASS no deal ever offers two same-size objects');
+}

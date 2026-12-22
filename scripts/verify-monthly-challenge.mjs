@@ -14,12 +14,14 @@ vm.runInContext([
  array('OBJECTS'),array('MONTH_PACKS'),array('HOLIDAY_OBJECT_DEFS'),line('HOLIDAY_IMAGE_IDS'),
  source.slice(holidayStart,holidayEnd),line('SAMPLER_IDS'),line('MONTHLY_BANDS'),
  'const OBJECT_BY_ID = new Map([...OBJECTS,...HOLIDAY_OBJECTS].map(o=>[o.id,o]));',
- ...['easterMonth','seasonPackIds','dailyRng','staggerOrder','monthlyObjects','monthlyLegacyCombosLocal','monthlyCombosLocal'].map(fn),
+ ...['seasonPackIds','dailyRng','staggerOrder','monthlyObjects','monthlyLegacyCombosLocal','monthlyCombosLocal'].map(fn),
  'globalThis.api={OBJECTS,OBJECT_BY_ID,HOLIDAY_OBJECTS,MONTH_PACKS,monthlyObjects,monthlyCombosLocal,monthlyLegacyCombosLocal,dailyRng};'
 ].join('\n'),ctx);
 const api=ctx.api,counts=[];let small=0,big=0,runs=0;
 const PENDING_ART={};
 for(const pack of api.MONTH_PACKS)assert.equal(api.HOLIDAY_OBJECTS.filter(o=>o.pack===pack.id).length,15-(PENDING_ART[pack.id]||0),'each themed pack has 15 illustrated objects (less any pending art): '+pack.id);
+assert.equal(api.monthlyObjects('2027-04')[0].pack,'easter','the Easter pack stays in April even when Easter Sunday is in March');
+assert(api.monthlyObjects('2027-03').every(o=>o.pack==='stpatrick'));
 for(const year of [2026,2027])for(let month=1;month<=12;month++){
  const key=year+'-'+String(month).padStart(2,'0'),monthly=api.monthlyObjects(key);
  const rules={monthly,ordinary:api.OBJECTS,objects:api.OBJECT_BY_ID};
