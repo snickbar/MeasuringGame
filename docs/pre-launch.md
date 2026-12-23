@@ -36,6 +36,12 @@ The game is not live yet (only the owner and a friend or two are testing), so no
   - [x] **Play Console target audience decided December 9, 2026:** mixed audience, bands 9-12, 13-15, 16-17 and 18+ (so the Families policy applies). The privacy policy's Children's privacy section was rewritten to match (players aged 9 and up, nickname only, kid-safe non-personalized ads). When real ads go in they must be Families-certified and child-directed (no advertising ID from children), and the Ads section of the policy, which still says the ad service may collect the advertising ID, must be reworded to match. Also check that Google Sign-In is allowed for child-directed use and how the capsule system reads under the Families purchase rules.
   - [ ] Fill in the **Play Data safety form** to match the policy (data collected: name, in-app IDs, purchase history, ad data, crash logs; deletion available).
 
+## Google Play Data Safety (added December 22, 2026)
+Check all three before launch, in this order:
+- [ ] Build and upload a new APK/AAB with `"statsUrl": ""` in `capacitor.config.json` (so Capgo reporting is off) **before** submitting the Data Safety form. Run `npm run cap:sync` first so the setting gets into the app; a live update can't change it.
+- [ ] Verify in Play Console that the new build doesn't include the `AD_ID` permission.
+- [ ] Paste https://size-em-up.web.app/privacy.html#delete-account into the Delete Account URL field.
+
 ## Ads and the Supporter Pass (added November 27, 2026)
 - [ ] Real rewarded ads replace the fake ad (it is one function, `showFakeAd`). Decide what happens to a timed Quick Game question while a real ad plays (the fake ad is only 2 seconds, a real one is 15-30), for example pause the timer.
 - [ ] Log ads offered and ads watched per player, so the frequency of every ad spot can be tuned from real numbers.
