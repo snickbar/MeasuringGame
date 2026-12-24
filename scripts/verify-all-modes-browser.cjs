@@ -1,6 +1,6 @@
 // All-modes smoke test: boots the packed app (www/) with an in-memory database (no live reads or writes,
 // every outside request blocked) and plays one game of each main mode from Home and back:
-// Classic Party (bots), Quick Game, High/Low Survival, High Stakes, Bluff the Room and Maker Mayhem.
+// Classic Party (bots), Quick Game, High/Low Survival, High Stakes, Hat Trick, Bluff the Room and Maker Mayhem.
 // Fails on any page error, console error, failed or 404 local request, a stuck phase, or not landing on Home.
 // Usage: node scripts/verify-all-modes-browser.cjs            (all modes)
 //        MODES=quick,bluff node scripts/verify-all-modes-browser.cjs
@@ -134,6 +134,8 @@ const MODES = {
   } },
   hilo: { name: 'High/Low Survival', start: (p, h) => partyStart(p, h, 'High/Low Survival'), prefer: [/^Higher/, /^Lower/] },
   stakes: { name: 'High Stakes', start: (p, h) => partyStart(p, h, 'High Stakes'), prefer: [/^Check$/, /^Call\b/, /^[\d.,]+$/] },
+  // Hat Trick: ten questions and the Encore. Pick the first answer, lock it in, then keep juggling (or tuck) when asked.
+  hattrick: { name: 'Hat Trick', limitS: 600, start: (p, h) => partyStart(p, h, 'Hat Trick'), prefer: [/^Lock it in$/, /^Keep juggling/, /^Tuck/, /^On to the Encore/, /^See who won/], act: async (p, h) => await h.clickSel('.ht-opts:not(:has([aria-pressed=true])) .ht-op:not(:disabled)') ? 'pick an answer' : '' },
   bluff: { name: 'Bluff the Room', start: (p, h) => partyStart(p, h, 'Bluff the Room', { bots: 3 }), prefer: [/^Set as answer$/, /^[\d.,]+ Too High$/, /^(Correct|Too High)$/] },
   // Mayhem needs 3 players; with 2 bots it is 3 + 3 + 1 turns on fixed timers, the longest mode here. As the Maker, pick two object cards and confirm.
   mayhem: { name: 'Maker Mayhem', limitS: 660, start: (p, h) => partyStart(p, h, 'Maker Mayhem', { bots: 2 }), prefer: [], act: async (p, h) => {
@@ -181,7 +183,7 @@ async function playMode(p, h, problems, key, log) {
 }
 
 async function runAll() {
-  const keys = (process.env.MODES || 'classic,quick,hilo,stakes,bluff,mayhem').split(',').map(s => s.trim()).filter(Boolean);
+  const keys = (process.env.MODES || 'classic,quick,hilo,stakes,hattrick,bluff,mayhem').split(',').map(s => s.trim()).filter(Boolean);
   const { p, problems, blocked, close } = await boot(); const h = helpers(p), log = VERBOSE ? console.log : () => {};
   const results = [];
   try {

@@ -8,20 +8,20 @@ export function createBotReactions({getState,send,reactions,resolve:resolveId,ra
   function reset(){bots.clear();roundKey=null;nextGroupAt=0;suspended=false;phaseTag=null;roundStartLeaders=null;}
   function tick(){
     const state=getState(),room=state?.room,t=now();
-    const allowed=room&&((['question','answers','reveal','summary'].includes(room.phase)||(room.phase==='bluff'&&room.bluff?.stage!=='animation'))||(room.phase==='hs'&&!['over','anim','animation','countdown','dealing'].includes(room.hs?.stage)));
+    const allowed=room&&((['question','answers','reveal','summary'].includes(room.phase)||(room.phase==='bluff'&&room.bluff?.stage!=='animation')||(room.phase==='hattrick'&&!['animation','over'].includes(room.hattrick?.stage)))||(room.phase==='hs'&&!['over','anim','animation','countdown','dealing'].includes(room.hs?.stage)));
     if(!state?.host||!state.roomCode||!room?.players?.[state.playerId]?.isHost||!allowed){
       // Keep this round's activity budget while the reveal animation is running.
       if(!state?.host||!room||['waiting','ended','final'].includes(room.phase))reset();
       suspended=true;return;
     }
-    const key=JSON.stringify([state.roomCode,room.gameId,room.phase==='hs'?room.hs?.round:room.round]);
+    const key=JSON.stringify([state.roomCode,room.gameId,room.phase==='hs'?room.hs?.round:room.phase==='hattrick'?room.hattrick?.round:room.round]);
     if(key!==roundKey){reset();roundKey=key;nextGroupAt=t+between(1200,3500);}
-    const tag=room.phase==='hs'?'hs:'+room.hs?.stage:room.phase==='bluff'?'bluff:'+room.bluff?.stage:room.phase;
+    const tag=room.phase==='hs'?'hs:'+room.hs?.stage:room.phase==='bluff'?'bluff:'+room.bluff?.stage:room.phase==='hattrick'?'hattrick:'+room.hattrick?.stage:room.phase;
     if(tag!==phaseTag){
       phaseTag=tag;phaseSeenAt=t;
       if(room.phase==='question'||!roundStartLeaders)roundStartLeaders=leadersOf(room.players);
       // Results are on screen for only a few seconds: bots respond to them soon, not at some random later moment.
-      if(room.phase==='reveal'||room.phase==='summary'||tag==='bluff:reveal'||tag==='hs:reveal'){
+      if(room.phase==='reveal'||room.phase==='summary'||tag==='bluff:reveal'||tag==='hs:reveal'||tag==='hattrick:choose'||tag==='hattrick:settled'){
         nextGroupAt=Math.min(nextGroupAt,t+between(900,2400));
         for(const b of bots.values()){b.at=Math.min(b.at,t+between(1200,5200));if(b.count>=b.limit&&b.reactedToResult!==tag){b.limit=b.count+1;}b.reactedToResult=tag;}
       }

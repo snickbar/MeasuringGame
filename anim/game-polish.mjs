@@ -12,6 +12,7 @@ export const MENU_BANNERS = {
   highstakes: ['icons/banner-blank-purple.webp', 'items/poker-chip.webp'],
   bluff: ['icons/banner-blank-pink.webp', 'icons/reactions/giggle.webp'],
   mayhem: ['icons/banner-blank-teal.webp','icons/mayhem/chameleon.webp'],
+  hattrick: ['icons/banner-blank-gold.webp','icons/hat-trick/star.webp'],
   rapidfire: ['icons/banner-blank-pink.webp','icons/ui-stopwatch.webp'],
   join: ['icons/banner-blank-blue.webp', 'icons/home-join.webp'],
   solo: ['icons/banner-blank-blue.webp', 'icons/home-solo.webp'],
@@ -20,7 +21,7 @@ export const MENU_BANNERS = {
 // Mode mascots that stand on the big mode buttons and on each mode's own header banner (picture aspect ratio = width / height after cropping).
 // Banners are 1000 x 222; the artwork is capped so the title keeps its room. Modes without a mascot keep their own icon.
 export const BANNER_MASCOT = { classic: ['party-ant', .943], teamvteam: ['team', 2.357], teamworlds: ['teamworlds', 1.33], highstakes: ['highstakes', 1.117], bluff: ['bluff', .86],
-  quick: ['quick', .897], daily: ['daily', 1.58], monthly: ['monthly', 1.517], worlds: ['worlds', 1.063], survival: ['survival', .833], hlsurvival: ['hl', 1.713], rapidfire: ['rapidfire', .573], mayhem: ['mayhem', .907] };
+  quick: ['quick', .897], daily: ['daily', 1.58], monthly: ['monthly', 1.517], worlds: ['worlds', 1.063], survival: ['survival', .833], hlsurvival: ['hl', 1.713], rapidfire: ['rapidfire', .573], mayhem: ['mayhem', .907], hattrick: ['hattrick', 1.117] };
 export const BLANK_BANNER = { quick: 'icons/banner-quick-blank.webp', daily: 'icons/banner-daily-blank.webp', monthly: 'icons/banner-monthly-blank.webp', worlds: 'icons/banner-worlds-blank.webp', survival: 'icons/banner-survival-blank.webp' };
 // A screen can swap the banner's art for a different picture (data-banner-art on the title), e.g. the Worlds results page shows the balloon because the fox cheers inside the card.
 export const BANNER_ART_OVERRIDE = { balloon: ['items/hot-air-balloon.webp', .705, 100] };
@@ -174,7 +175,7 @@ export function createPolish({ document: doc = document, reduced = () => false, 
       if (!mode || /^(Question|Round |After round)/.test(title.textContent)) continue;
       // Several Party intro pages share the same container.
       if (host.id === 'teamvteam-content') {
-        mode = ({'Classic Party': 'classic', 'High/Low Survival': 'hlsurvival', 'High Stakes': 'highstakes', 'Bluff the Room':'bluff','Maker Mayhem':'mayhem'})[title.textContent.trim()] || 'teamvteam';
+        mode = ({'Classic Party': 'classic', 'High/Low Survival': 'hlsurvival', 'High Stakes': 'highstakes', 'Bluff the Room':'bluff','Maker Mayhem':'mayhem','Hat Trick':'hattrick'})[title.textContent.trim()] || 'teamvteam';
       }
       title.classList.add('polish-banner');
       applyMenuBanner(title, mode);

@@ -4,9 +4,9 @@
 @media (max-height:560px){
 
 /* The menu bar and the reactions step aside while a game is on; Pause / Exit (or the screen's own Back) stay. */
-body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#rf-screen,#wb-screen.wb-playing).active) #app-toolbar{display:none}
-body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen).active) #hud-sub-toolbar{top:0}
-body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#final-screen).active) #reaction-strip{display:none}
+body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#hattrick-screen,#rf-screen,#wb-screen.wb-playing).active) #app-toolbar{display:none}
+body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#hattrick-screen).active) #hud-sub-toolbar{top:0}
+body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#hattrick-screen,#final-screen).active) #reaction-strip{display:none}
 
 /* The pencil and eraser that rest on the question board have no room on the smaller one. */
 :is(#q-pencil,#q-eraser){visibility:hidden}
@@ -83,7 +83,7 @@ body:has(:is(#hud,.screen[data-play-layout],#mayhem-screen,#final-screen).active
 #final-screen.active .pd-who .avatar-icon{width:clamp(30px,11vh,56px);height:clamp(30px,11vh,56px)}
 
 /* ---- Maker Mayhem: the page itself scrolls, so it also gives back the menu bar's space. Question left, keypad right. ---- */
-body:has(#mayhem-screen.active){padding-top:0}
+body:has(:is(#mayhem-screen,#hattrick-screen).active){padding-top:0}
 #mayhem-screen.active{padding-bottom:16px}
 #mayhem-content .mm-content{min-height:0;padding-bottom:6px}
 #mayhem-content .mm-content[data-mm-stage=question]:has(.mm-input-pad){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px;align-items:start}

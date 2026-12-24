@@ -27,6 +27,8 @@ for (const [marker, calls] of needs) {
 }
 { const bl = fs.readFileSync(path.join(root, 'anim', 'bluff-ui.mjs'), 'utf8'), n = (bl.match(/customFrameEdge\(/g) || []).length, m = (bl.match(/customFrameClass\(/g) || []).length;
   n >= 3 && m >= 2 ? ok(`Bluff cards still draw the frame (${n} frame art, ${m} frame class)`) : fail(`Bluff card templates lost their frame (${n} frame art calls, ${m} frame class calls)`); }
+{ const ht = fs.readFileSync(path.join(root, 'anim', 'hat-trick-ui.mjs'), 'utf8'), n = (ht.match(/\$\{frameArt\(p\)\}/g) || []).length, m = (ht.match(/\$\{frameCls\(/g) || []).length;
+  n >= 2 && m >= 3 ? ok(`Hat Trick cards and rows still draw the frame (${n} frame art, ${m} frame class)`) : fail(`Hat Trick templates lost their frame (${n} frame art calls, ${m} frame class calls)`); }
 for (const [name, re, min] of [['score cards', /showPlayerFrame\(box,/g, 2], ['lobby cards', /showPlayerFrame\(li,/g, 2]]) {
   const n = (html.match(re) || []).length; n >= min ? ok(`${name} still call showPlayerFrame (${n})`) : fail(`${name}: showPlayerFrame calls dropped to ${n}`);
 }
@@ -69,6 +71,11 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
       ['Mayhem up-next paper', '<div class="mm-paper mm-opening player-frame-host">X' + art + '</div>', hud],
       ['Mayhem winner big card', '<div class="mm-winners"><div class="mm-result-reveal mm-winning-answer"><div class="mm-player mm-answer closest mm-winner-card player-frame-host">X' + art + '</div></div></div>', hud],
       ['Mayhem animated leaderboard card', '<div class="mm-rank-entry"><div class="mm-player mm-answer mm-summary-player player-frame-host">X' + art + '</div><span class="mm-score">5</span></div>', hud],
+      ['Hat Trick player card', '<div class="ht"><div class="ht-pl player-frame-host">X' + art + '</div></div>', hud],
+      ['Hat Trick player card, right answer', '<div class="ht"><div class="ht-pl me hot hit player-frame-host">X' + art + '</div></div>', hud],
+      ['Hat Trick player card, missed', '<div class="ht"><div class="ht-pl miss player-frame-host">X' + art + '</div></div>', hud],
+      ['Hat Trick player card, 10 players on a short phone', '<div class="ht" data-tight="5"><div class="ht-board many crowd full"><div class="ht-pl player-frame-host">X' + art + '</div></div></div>', hud],
+      ['Hat Trick summary row', '<div class="ht"><div class="ht-rows"><div class="ht-row hit me player-frame-host">X' + art + '</div></div></div>', hud],
       ['High Stakes card', '<div class="hs-pl player-frame-host">X' + art + '</div>', hud],
       ['High Stakes card, your turn', '<div class="hs-pl turn player-frame-host">X' + art + '</div>', hud],
       ['High/Low player card', '<div class="tw-qs-half player-frame-host hl-mine hl-mine-high">X' + art + '</div>', qv],

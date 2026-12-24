@@ -25,6 +25,11 @@ export const POOLS = {
   hsFold: ['shrug', 'nervous'],
   hsWonPot: ['popper', 'crown'],
   hsLostPot: ['crying', 'skull'],
+  // Hat Trick
+  htThinking: ['think', 'peek', 'sideeye', 'hourglass'],
+  htDropped: ['crying', 'skull', 'facepalm', 'mindblown'],
+  htBrave: ['crossed', 'nervous', 'flex'],
+  htCaught: ['popper', 'crown', 'grin'],
 };
 
 // Roughly this share of reactions ignore the situation and pull from the friendly pool, so it never feels scripted.
@@ -79,6 +84,7 @@ export function chooseScenario(ctx, random) {
   const { room } = ctx;
   if (room.phase === 'bluff') return bluffPool(room.bluff, ctx.botId);
   if (room.phase === 'hs') return hsPool(room.hs, ctx.botId, random);
+  if (room.phase === 'hattrick') return hatTrickPool(room.hattrick, ctx, random);
   if (room.phase === 'question') return questionPool(ctx);
   if (room.phase === 'answers') return POOLS.nailBiter;
   if (room.phase === 'reveal' || room.phase === 'summary') return resultPool(ctx, random);
@@ -133,6 +139,20 @@ function bluffPool(b, botId) {
     return POOLS.chatter;
   }
   return null;
+}
+
+// Nothing about the answer is given away while the reveal is still hunting for it.
+function hatTrickPool(s, { botId, now }, random) {
+  if (!s) return null;
+  if (s.stage === 'question') return POOLS.htThinking;
+  if (s.stage === 'reveal' && now < s.endsAt - 2600) return POOLS.htThinking;
+  const others = (s.order || []).filter(id => id !== botId), bigDrop = others.some(id => (s.dropped?.[id] || 0) >= 3), hot = others.some(id => s.hits?.[id] && (s.p?.[id]?.run || 0) >= 3);
+  if (!s.hits?.[botId]) return (s.dropped?.[botId] || 0) >= 3 ? POOLS.htDropped : bigDrop && random() < .5 ? POOLS.otherFlopped : POOLS.flopped;
+  if (s.caught) return POOLS.htCaught;
+  if (bigDrop && random() < .45) return POOLS.otherFlopped;
+  if (hot && random() < .4) return POOLS.spotOnOther;
+  const run = s.p?.[botId]?.run || 0;
+  return s.stage === 'settled' && run >= 2 ? POOLS.htBrave : run >= 3 ? POOLS.onARoll : POOLS.nailedIt;
 }
 
 function hsPool(hs, botId, random) {

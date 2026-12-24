@@ -68,6 +68,13 @@ export function extraTutorialScene(kind,s={}) {
   if(kind==='mayMake')body=`<span class="xt-label">Lee is the Maker · 30 seconds</span><div class="xt-month-items xt-may-boxes">${['pencil','soccer-ball','pumpkin','door','hot-air-balloon','t-rex'].map(n=>pic('items/'+n+'.webp',n.replace('-',' '),n==='pencil'||n==='door'?'xt-selected':'')).join('')}</div>${note('Lee taps two of the six')}`;
   if(kind==='mayGuess')body=`<span class="xt-label">How many pencils fit along the door?</span><div class="xt-partners xt-may-people">${av('av06','Lee · Maker')}${av('av07','Alex: 10')}${av('av19','Sam: 12')}</div>${note('Lee sits this question out')}${note('60 seconds · no Second Chance')}`;
   if(kind==='mayScore')body=`${rows([['Closest guess','+3'],['Second closest','+2'],['Third closest','+1'],['Within 1%','+2 bullseye']])}${note('The Maker scores nothing that turn')}`;
+  // Hat Trick: three answers, the star ladder, tuck or keep juggling, and the Encore pile.
+  const htStar=n=>`<span class="xt-ht-star">${n}</span>`,htOpts=(list,on,cls)=>`<div class="xt-options xt-ht-options">${list.map((n,i)=>`<span class="${i===on?cls:''}"><b>${n}</b></span>`).join('')}</div>`;
+  if(kind==='htPick')body=`<span class="xt-label">${fillExample('{question}')}</span>${htOpts(['1.20','2.00','3.75'],1,'xt-selected')}${note('Two are made up. Lock in the real one before time runs out.')}`;
+  if(kind==='htJuggle')body=`<div class="xt-ht-ladder">${[1,2,3,4].map(n=>`<span><small>${n===1?'1st':n===2?'2nd':n===3?'3rd':'4th'} right</small>${htStar(n)}</span>`).join('')}</div>${note('In a row! Each one also puts 1 safe star in your hat')}`;
+  if(kind==='htTuck')body=`<div class="xt-actions"><span data-hs-action="check"><b>Tuck 3 in the hat</b><small>They are safe. Back to 1.</small></span><span data-hs-action="raise"><b>Keep juggling</b><small>Right: +3 more. Miss: drop all 3.</small></span></div><div class="xt-ht-row">${htStar(1)}${htStar(2)}<b>→</b>${pic('icons/hat-trick/hat-icon.webp','Hat','xt-ht-hat')}</div>`;
+  if(kind==='htDrop')body=`<div class="xt-ht-row">${htStar(3)}<b>→</b>${htStar(1)}${htStar(1)}${htStar(1)}</div><div class="xt-team-total">A dropped 3 becomes 3 loose stars</div>${note('They stay on the stage for the Encore')}`;
+  if(kind==='htEncore')body=`<span class="xt-label">12 loose stars · 3 right answers</span>${rows([['Alex','+4 stars'],['Sam','+4 stars'],['Jo','+4 stars']])}${note('If nobody is right, he asks another one')}`;
   if(kind==='mayLaps')body=`<div class="xt-may-laps">${[['1','Pick','A plain question from every player'],['2','Mayhem','Another one, with a rule from the wheel'],['3','Finale','No Maker · everyone answers · double points']].map(([n,t,d],i)=>`<div style="--d:${(i*.25).toFixed(2)}s"><i>${n}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`;
   if(kind==='mayWheel')body=`<span class="xt-label">Some rules change the six objects</span><div class="xt-may-rules">${MAYHEM_RULES.filter(r=>r.kind==='deal').map(mayRule).join('')}</div><span class="xt-label">Others twist the question</span><div class="xt-may-rules">${MAYHEM_RULES.filter(r=>r.kind==='twist').map(mayRule).join('')}</div>`;
   if(kind==='mayFinale')body=`<span class="xt-label">The wheel picks a deal and a twist</span><div class="xt-may-rules xt-may-pair">${mayRule(mayById('mix'))}<b>+</b>${mayRule(mayById('size'),1)}</div><div class="xt-team-total xt-arrive">Double points</div>${note('No Maker: everyone answers')}`;
@@ -130,6 +137,13 @@ export const MORE_MODE_TUTORIALS={
     slide('mayLaps','Three laps of mayhem','Everyone makes one plain question in the Pick lap, then another in the Mayhem lap with a rule from the wheel. Then comes the Finale.'),
     slide('mayWheel','Spin the wheel','Some rules change your six objects, like Mix Tape. Others twist the question: stack, hide or resize objects, or make everyone guess High or Low.'),
     slide('mayFinale','Double-points finale','A deal and a twist that fit together. No Maker: everyone answers for double points. Most points wins.'),
+  ]),
+  hattrick:mode('Hat Trick',[
+    slide('htPick','Only one answer is real','Every question comes with three answers. Pick the real one and lock it in.'),
+    slide('htJuggle','Juggle bigger and bigger stars','Every right answer puts 1 safe star in your hat, plus one for the pig to juggle. Right again, and the next star is bigger.'),
+    slide('htTuck','Tuck them, or risk it','After each round you choose. Tuck what you are juggling to keep it, or keep going for a bigger star. Four in a row tuck themselves.'),
+    slide('htDrop','Miss and you drop them all','The stars in your hat are always safe. The ones in the air are not: miss, and they all land on the stage.'),
+    slide('htEncore','The Encore','After round 10 there is one more question. Everyone who is right shares every loose star. Most stars wins.'),
   ]),
   rapidfire:mode('Rapid Fire',[
     slide('rfTypes','Quick taps, one after another','Questions from seven of the game’s modes come one after another. Tap an answer and it moves on by itself.'),

@@ -265,8 +265,8 @@ if (location.protocol === "file:") {
   /* Popup cards (item, avatar zoom, exit confirm, save preset) all open the same way: --popup-time / --popup-ease on :root. */
   @keyframes popupCardIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 
-  #home-screen, #create-screen, #settings-screen, #howto-screen, #join-screen, #name-avatar-screen, #lobby-screen, #hud, #final-screen, #hs-screen, #rf-screen, #mayhem-screen, #bluff-screen, #left-screen, #ended-screen, #gacha-screen, #preset-settings-screen, #items-screen, #achievements-screen, #career-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen, #party-screen, #teamvteam-screen, #teamworlds-screen { display: none; }
-  #home-screen.active, #create-screen.active, #settings-screen.active, #howto-screen.active, #join-screen.active, #name-avatar-screen.active, #lobby-screen.active, #final-screen.active, #hs-screen.active, #rf-screen.active, #mayhem-screen.active, #bluff-screen.active, #left-screen.active, #ended-screen.active, #gacha-screen.active, #preset-settings-screen.active, #items-screen.active, #achievements-screen.active, #career-screen.active, #daily-screen.active, #solo-screen.active, #worlds-screen.active, #monthly-screen.active, #survival-screen.active, #wb-screen.active, #party-screen.active, #teamvteam-screen.active, #teamworlds-screen.active { display: block; }
+  #home-screen, #create-screen, #settings-screen, #howto-screen, #join-screen, #name-avatar-screen, #lobby-screen, #hud, #final-screen, #hs-screen, #rf-screen, #mayhem-screen, #hattrick-screen, #bluff-screen, #left-screen, #ended-screen, #gacha-screen, #preset-settings-screen, #items-screen, #achievements-screen, #career-screen, #daily-screen, #solo-screen, #worlds-screen, #monthly-screen, #survival-screen, #wb-screen, #party-screen, #teamvteam-screen, #teamworlds-screen { display: none; }
+  #home-screen.active, #create-screen.active, #settings-screen.active, #howto-screen.active, #join-screen.active, #name-avatar-screen.active, #lobby-screen.active, #final-screen.active, #hs-screen.active, #rf-screen.active, #mayhem-screen.active, #hattrick-screen.active, #bluff-screen.active, #left-screen.active, #ended-screen.active, #gacha-screen.active, #preset-settings-screen.active, #items-screen.active, #achievements-screen.active, #career-screen.active, #daily-screen.active, #solo-screen.active, #worlds-screen.active, #monthly-screen.active, #survival-screen.active, #wb-screen.active, #party-screen.active, #teamvteam-screen.active, #teamworlds-screen.active { display: block; }
   .screen:not(.active), #hud:not(.active) { display: none !important; }
   /* Closing a screen (closeOverlay): the screen you go back to is shown at once, and the one you left fades out on top of it,
      pinned where it was and letting taps through. Opacity only: a transform here would move its position:fixed Back button
@@ -5085,6 +5085,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/mode-identity.css">
 <link rel="stylesheet" href="anim/illustrated-details.css" />
 <link rel="stylesheet" href="anim/mayhem.css" />
+<link rel="stylesheet" href="anim/hat-trick.css" />
 <link rel="stylesheet" href="anim/object-details.css" />
 <link rel="stylesheet" href="anim/which-bigger-summary.css" />
 <link rel="stylesheet" href="anim/rapid-fire.css" />
@@ -5651,6 +5652,7 @@ if (location.protocol === "file:") {
       <li><b>High Stakes</b> Bet chips on which answer is the real one.</li>
       <li><b>Bluff the Room</b> Claim a number and fool everyone. 3 to 10 players.</li>
       <li><b>Maker Mayhem</b> Take turns building the question, with wheel rules that twist it.</li>
+      <li><b>Hat Trick</b> Juggle stars with the magician pig: tuck them in the hat, or risk dropping them all.</li>
     </ul>
     <p><b>Free hosting:</b> each mode gives you <b>one free game a day</b> when another person joins you. Free games are shorter, with up to 5 rounds, and High / Low stops after 5 survived rounds. Watch a short ad for one more, or unlock <b>Party Mode</b> in the Shop for unlimited games. Joining someone else's room is always free.</p>
   </div></details>
@@ -5759,6 +5761,13 @@ if (location.protocol === "file:") {
     <p><b>The wheel's rules.</b> Deals change your six objects: <b>Odd Couple</b>, <b>Twin Peaks</b>, <b>Same Family</b> and <b>Mix Tape</b>. Twists change the question: <b>Double Stack</b>, <b>Triple Trouble</b>, <b>Mystery Stack</b>, <b>Size Ray</b>, or <b>High / Low</b>, where everyone guesses HIGH or everyone guesses LOW.</p>
   </div></details>
 
+  <details class="howto-section" data-hue="c"><summary><img class="hs-ico" src="anim/mode-mascots/hattrick-tutorial.webp" alt=""><span>Hat Trick</span></summary><div class="howto-body">
+    <p>For <b>2 to 10 players</b>. Ten questions, each with <b>three answers</b>. Only one is real. Pick it before the clock runs out.</p>
+    <p>A right answer puts <b>1 safe star</b> in your hat and gives the pig <b>one to juggle</b>. The juggled star is worth more each time you're right in a row: <b>1, 2, 3, then 4</b>.</p>
+    <p>After each round, <b>tuck</b> what you're juggling into the hat to keep it, or <b>keep juggling</b> for a bigger star. Miss and you <b>drop everything in the air</b>. Get four in a row and they all go in the hat by themselves.</p>
+    <p><b>The Encore:</b> dropped stars pile up on the stage all game. After round 10 there is one more question, and everyone who's right <b>shares the whole pile</b>. If nobody is, he asks another one. Most stars wins, and more right answers breaks a tie.</p>
+  </div></details>
+
   <h2 class="howto-group" data-hue="d">Rules &amp; scoring</h2>
 
   <details class="howto-section" data-hue="d"><summary><img class="hs-ico" src="icons/toolbar-daily.webp" alt=""><span>Item selection</span></summary><div class="howto-body">
@@ -5791,7 +5800,7 @@ if (location.protocol === "file:") {
     <p><b>Crowd favorite:</b> +1 to whoever got 2 or more second-chance picks that round (whichever count is highest), whether or not their answer was actually closest. Ties (even 3-way or more) all get it.</p>
     <p>"The 1%" means within 1% of the answer. "Perfect!" and "Spot on!" both mean an exact answer.</p>
     <p>At the very end of the game, the top 3 players by <b>average accuracy</b> get a one-time bonus: <b>+10 / +6 / +3</b>. Calculate accuracy separately for each round, then average those percentages. Overestimates and underestimates never cancel each other out.</p>
-    <div class="howto-tip">Bluff, High Stakes and Maker Mayhem score their own way. See their topics above.</div>
+    <div class="howto-tip">Bluff, High Stakes, Maker Mayhem and Hat Trick score their own way. See their topics above.</div>
   </div></details>
 
   <details class="howto-section" data-hue="d" id="howto-accuracy"><summary><img class="hs-ico" src="icons/life-heart-full.webp" alt=""><span>Accuracy &amp; Survival</span></summary><div class="howto-body">
@@ -6300,6 +6309,7 @@ if (location.protocol === "file:") {
 <div id="hs-screen" class="screen"><div id="hs-content"></div></div>
 <div id="bluff-screen" class="screen"><div id="bluff-content"></div></div>
 <div id="mayhem-screen" class="screen"><div id="mayhem-content"></div></div>
+<div id="hattrick-screen" class="screen"><div id="hattrick-content"></div></div>
 
 <div id="final-screen" class="screen">
   <h1 id="final-title"><span class="final-banner"><svg class="final-banner-trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#ffd23c" stroke="#8a4f00" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10" fill="none" stroke="#8a4f00" stroke-width="1.6"/><path d="M12 14v4M8 21h8M9 18h6v3H9z" fill="#ffd23c" stroke="#8a4f00" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Final Results</span><svg class="final-banner-trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#ffd23c" stroke="#8a4f00" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10" fill="none" stroke="#8a4f00" stroke-width="1.6"/><path d="M12 14v4M8 21h8M9 18h6v3H9z" fill="#ffd23c" stroke="#8a4f00" stroke-width="1.6" stroke-linejoin="round"/></svg></span></h1>
@@ -6429,6 +6439,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import {createMayhemUI} from './anim/mayhem-ui.mjs';
   import {createMayhemChameleon} from './anim/mayhem-chameleon.mjs';
   import {createMayhemReveal} from './anim/mayhem-reveal.mjs';
+  import {newHatTrick,htAsk,htAction,commitHatTrick,HT_ROUNDS,HT_SECONDS,HT_DEFAULT_SECONDS} from './anim/hat-trick.mjs';
+  import {createHatTrickUI} from './anim/hat-trick-ui.mjs';
+  import {createHatPig,hatPigHtml} from './anim/hat-trick-pig.mjs';
   import {openObjectDetails} from './anim/object-details.mjs';
   import { MODE_IDENTITIES, MODE_BACKGROUNDS, modeGradient, screenMode, backgroundPresentation } from "./anim/mode-identity.mjs";
   import { createAudioLifecycle } from "./anim/audio-lifecycle.mjs";
@@ -6442,7 +6455,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { createBotReactions } from "./anim/bot-reactions.mjs";
   import { createUIDelight } from "./anim/ui-delight.mjs";
   var gamePolish, uiDelight, discoveryUI, tutorialUI, modeTutorialUI, bluffUI, menuTourUI;
-  var mayhemUI;
+  var mayhemUI, hatTrickUI;
   let nativeAudioActive = true, audioPageActive = true;
   const audioLifecycle = createAudioLifecycle({
     visible:()=>!document.hidden && nativeAudioActive && audioPageActive,
@@ -7268,6 +7281,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function roundsPlayedIn(room) {
     const mode = room?.settings?.mode;
     if (mode === "mayhem") return Object.keys(room.mayhem?.history || {}).length;
+    if (mode === "hattrick") return Object.keys(room.hattrick?.log || {}).length;
     if (mode === "bluff") return Object.keys(room.bluffRounds || {}).length;
     if (mode === "highstakes") return Number(room.hs?.round) || 1;
     const total = Number(room?.settings?.totalRounds) || 0, played = Number(room?.round) || 0;
@@ -11900,6 +11914,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const partyScreenEl = document.getElementById("party-screen");
   const bluffScreenEl = document.getElementById('bluff-screen');
   const mayhemScreenEl = document.getElementById('mayhem-screen');
+  const hatTrickScreenEl = document.getElementById('hattrick-screen');
   const partyContentEl = document.getElementById("party-content");
   const teamvteamScreenEl = document.getElementById("teamvteam-screen");
   const teamvteamContentEl = document.getElementById("teamvteam-content");
@@ -14161,7 +14176,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderSoundToggleIcon();
   });
 
-  const ALL_SCREEN_ELS = [homeScreen, createScreenEl, joinScreen, nameAvatarScreenEl, lobbyScreenEl, hudEl, finalScreenEl, hsScreenEl, bluffScreenEl, mayhemScreenEl, leftScreenEl, endedScreenEl, settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, rfScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
+  const ALL_SCREEN_ELS = [homeScreen, createScreenEl, joinScreen, nameAvatarScreenEl, lobbyScreenEl, hudEl, finalScreenEl, hsScreenEl, bluffScreenEl, mayhemScreenEl, hatTrickScreenEl, leftScreenEl, endedScreenEl, settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, rfScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
   const OVERLAY_SCREENS = [settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, rfScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
   let overlayReturnScreen = null;
   let overlayFocusReturn=null;
@@ -14308,7 +14323,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   })();
   function isInActiveGame() {
     // The final-results screen counts too: the game isn't over until you press Finish/Leave there.
-    return hudEl.classList.contains("active") || finalScreenEl.classList.contains("active") || hsScreenEl.classList.contains("active") || bluffScreenEl.classList.contains("active") || mayhemScreenEl.classList.contains("active");
+    return hudEl.classList.contains("active") || finalScreenEl.classList.contains("active") || hsScreenEl.classList.contains("active") || bluffScreenEl.classList.contains("active") || mayhemScreenEl.classList.contains("active") || hatTrickScreenEl.classList.contains("active");
   }
   function isInLobby() { return lobbyScreenEl.classList.contains("active"); }
   // The game is over once results are showing; leaving then needs no "are you sure".
@@ -14507,7 +14522,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const settingsBackGameBtn = document.getElementById("settings-back-game");
   function settingsOverGameOpen() { return settingsScreen.classList.contains("peek"); }
   function canPeekSettings() {
-    return !gameRewards?.active && !finalScreenEl.classList.contains("active") && (hudEl.classList.contains("active") || hsScreenEl.classList.contains("active") || bluffScreenEl.classList.contains("active") || mayhemScreenEl.classList.contains("active") || !!activeSoloRun());
+    return !gameRewards?.active && !finalScreenEl.classList.contains("active") && (hudEl.classList.contains("active") || hsScreenEl.classList.contains("active") || bluffScreenEl.classList.contains("active") || mayhemScreenEl.classList.contains("active") || hatTrickScreenEl.classList.contains("active") || !!activeSoloRun());
   }
   function setSettingsOverGame(open) {
     if (open === settingsOverGameOpen()) return;
@@ -15671,7 +15686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderPartyHub() {
     const card = (id, img, name, sub, mode, banner) => {
       const mm = bannerMascot(mode);
-      const pl = { classic: ["2-10", "2 to 10"], mayhem: ["3-10", "3 to 10"], bluff: ["3-10", "3 to 10"], highstakes: ["2-10", "2 to 10"], teamvteam: ["3-10", "3 to 10"], teamworlds: ["2", "2"], hlsurvival: ["2", "2"] }[mode];
+      const pl = { classic: ["2-10", "2 to 10"], mayhem: ["3-10", "3 to 10"], hattrick: ["2-10", "2 to 10"], bluff: ["3-10", "3 to 10"], highstakes: ["2-10", "2 to 10"], teamvteam: ["3-10", "3 to 10"], teamworlds: ["2", "2"], hlsurvival: ["2", "2"] }[mode];
       const players = pl ? `<img class="sh-players" src="icons/players-${pl[0]}.webp" alt="${pl[1]} players" draggable="false">` : "";
       return `<button type="button" class="sh-card sh-banner" id="${id}"><img class="sh-bimg" src="${banner}" alt="" draggable="false">${mm ? `<img class="sh-bic sh-bmasc" src="${mm.src}" alt="" draggable="false" style="${mm.style}">` : `<img class="sh-bic" src="${img}" alt="" draggable="false">`}<span class="sh-tx"${mm ? ` style="padding-left:${mm.pad}%"` : ""}><span class="sh-name">${name}</span><span class="sh-sub">${sub}</span></span>${players}</button>`;
     };
@@ -15682,6 +15697,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${card("pm-highstakes", "items/poker-chip.webp", "High Stakes", "Bet chips on the real answer", "highstakes", "icons/banner-blank-purple.webp")}`;
     partyContentEl.insertAdjacentHTML('beforeend',card('pm-bluff','icons/reactions/giggle.webp','Bluff the Room','Make a claim and fool your friends','bluff',"icons/banner-blank-pink.webp"));
     partyContentEl.insertAdjacentHTML('beforeend',card('pm-mayhem','icons/mayhem/chameleon.webp','Maker Mayhem','Pick the objects and spin the wheel','mayhem',"icons/banner-blank-teal.webp"));
+    partyContentEl.insertAdjacentHTML('beforeend',card('pm-hattrick','icons/hat-trick/star.webp','Hat Trick','Juggle stars or tuck them in the hat','hattrick',"icons/banner-blank-gold.webp"));
     applyMenuBanner(partyContentEl.querySelector(".party-mode-heading"), "party");
   }
   // Opening a mode's info page from its own settings page (Back) must not toggle the overlay shut, which is what openOverlay does
@@ -15719,6 +15735,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       activateButton(b, () => openBluffInfo());
     } else if (b.id === 'pm-mayhem') {
       activateButton(b, () => openMayhemInfo());
+    } else if (b.id === 'pm-hattrick') {
+      activateButton(b, () => openHatTrickInfo());
     }
   });
   document.getElementById("party-close-btn").addEventListener("click", () => closeOverlay());
@@ -15924,6 +15942,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       catch(error){openMayhemInfo();showAchToast('Could not create a room. Check your connection and try again.');}
       finally{if(button)button.disabled=false;}
     }});
+  }
+  // Hat Trick: the magician pig's own game (rules in anim/hat-trick.mjs, screen in anim/hat-trick-ui.mjs).
+  let hatTrickSeconds=HT_DEFAULT_SECONDS;
+  function openHatTrickInfo(){
+    teamvteamContentEl.innerHTML=`<h2 class="dc-title mode-intro-title">Hat Trick</h2>${tourBtn('hattrick')}
+      <div class="dc-card mode-intro-rules mode-intro-hattrick">
+        <div class="mode-rule-grid">
+          <div class="mode-rule"><img src="items/sheet-of-paper-a4.webp" alt=""><strong>Find the real one</strong><span>Three answers. Only one is real.</span></div>
+          <div class="mode-rule"><img src="icons/hat-trick/star.webp" alt=""><strong>Juggle stars</strong><span>Each right answer in a row is worth more.</span></div>
+          <div class="mode-rule"><img src="icons/hat-trick/hat-icon.webp" alt=""><strong>Tuck or risk</strong><span>Put them in the hat, or keep going.</span></div>
+        </div>
+      </div>
+      <div class="dc-card"><div class="dc-big">Don't drop them</div><div class="dc-note">Every right answer puts 1 safe star in your hat, plus one to juggle worth 1, 2, 3, then 4. Miss and you drop everything in the air. Four in a row and they all go in the hat.</div></div>
+      <div class="dc-card"><div class="dc-big">The Encore</div><div class="dc-note">Dropped stars pile up on the stage. After round ${HT_ROUNDS} comes one more question, and everyone who's right shares the pile. Most stars wins.</div></div>
+      <div class="dc-card"><div class="dc-big">Bots can fill in</div><div class="dc-note">Short on players? Add bots in the lobby to fill empty seats. Higher accuracy bots are better at spotting the real number. It's still best with friends.</div></div>
+      ${lbSectionHtml("Your personal best", classicBestHtml("hattrick", "stars"))}
+      <div class="mode-games" data-kinds="hattrick" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div>
+      <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="hattrick-start" data-fit-single-line="true">Create new room</button></div>`;
+    showInfoOverlay();overlayReturnScreen=partyScreenEl;
+    document.getElementById('hattrick-start').onclick=()=>showRoomOptions({title:'Hat Trick',like:{mode:'hattrick'},back:openHatTrickInfo,
+      extrasHtml:`<div class="dc-card"><div class="dc-big">Time to answer</div><div class="dc-note">How long everyone gets to pick the real answer each round.</div>
+        <div class="bl-setup-options" role="group" aria-label="Time to answer">${HT_SECONDS.map(n=>`<button type="button" data-ht-seconds="${n}" aria-pressed="${hatTrickSeconds===n}">${n} sec</button>`).join('')}</div></div>`,
+      bindExtras:()=>teamvteamContentEl.querySelectorAll('[data-ht-seconds]').forEach(b=>b.addEventListener('click',()=>{hatTrickSeconds=Number(b.dataset.htSeconds);teamvteamContentEl.querySelectorAll('[data-ht-seconds]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));})),
+      onCreate:async()=>{
+        if(!claimPartyRoomAccess())return;
+        pendingFreeGame=false;pendingWorldId=null;createMode='hattrick';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.timerSeconds=hatTrickSeconds;hostTransferModeChoice='reassign';
+        ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;overlayFocusReturn=null;syncOverlayReturnFlag();
+        await hostRoomNow(text=>{setCreateStatus(text);});
+      }});
+  }
+  async function startHatTrickGame(){
+    const code=currentRoomCode,host=currentPlayerId,roster=Object.keys(roomState.players||{}),date=new Date();if(roster.length<2)return false;
+    const frozen={activePacks:activePackIdsFor(date,myProfile.holidayPacks),seasonPacks:seasonPackIds(date),fantasyIds:unlockedFantasyIds()};
+    Object.assign(roomState,frozen); // the first question is drawn from the same frozen pool as the rest
+    const next=htAsk(newHatTrick(roster,{secs:roomState.settings?.timerSeconds,anim:roomState.settings?.animationReveal!==false}),generateQuestion(),nowMs()),gameId=crypto.randomUUID();
+    next.names=Object.fromEntries(roster.map(id=>[id,roomState.players[id].name]));next.avatars=Object.fromEntries(roster.map(id=>[id,roomState.players[id].avatar]));
+    const r=await runTransaction(ref(db,'rooms/'+code),cur=>{
+      if(!cur||cur.phase!=='waiting'||!cur.players?.[host]?.isHost||JSON.stringify(Object.keys(cur.players).sort())!==JSON.stringify(roster.slice().sort()))return;
+      return {...cur,...frozen,phase:'hattrick',hattrick:JSON.parse(JSON.stringify(next)),gameId,round:1,paused:false,pausedAt:null,settings:{...cur.settings,totalRounds:HT_ROUNDS},players:Object.fromEntries(Object.entries(cur.players).map(([id,p])=>[id,{...p,score:0,accuracySum:0,roundsCounted:0,rewardCollected:false}]))};
+    },{applyLocally:false});return r.committed;
   }
   async function startMayhemGame(){
     const code=currentRoomCode,host=currentPlayerId,roster=Object.keys(roomState.players||{}),date=new Date();if(roster.length<3)return false;
@@ -19081,7 +19139,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return list.filter((x) => x && Number.isFinite(x.r) && x.r >= 0 && x.answered !== false && OBJECT_BY_ID.has(x.u) && OBJECT_BY_ID.has(x.g));
   }
   // Recent games / attempts on the Stats screen: one card row each - mode art, name and detail, result badge on the right.
-  const RECENT_ICONS = { mayhem: "icons/mayhem/chameleon.webp", party: "icons/shop-host-crown.webp", quick: "items/ant.webp", daily: "icons/toolbar-daily.webp", worlds: "items/hot-air-balloon.webp", survival: "items/t-rex.webp", teamvteam: "items/soccer-ball.webp", teamworlds: "icons/mode-team-worlds.webp", hlsurvival: "icons/mode-high-low.webp", highstakes: "items/poker-chip.webp", bluff: "icons/reactions/giggle.webp", whichbigger: "items/elephant.webp", rapidfire: "icons/ui-stopwatch.webp" };
+  const RECENT_ICONS = { hattrick: "icons/hat-trick/star.webp", mayhem: "icons/mayhem/chameleon.webp", party: "icons/shop-host-crown.webp", quick: "items/ant.webp", daily: "icons/toolbar-daily.webp", worlds: "items/hot-air-balloon.webp", survival: "items/t-rex.webp", teamvteam: "items/soccer-ball.webp", teamworlds: "icons/mode-team-worlds.webp", hlsurvival: "icons/mode-high-low.webp", highstakes: "items/poker-chip.webp", bluff: "icons/reactions/giggle.webp", whichbigger: "items/elephant.webp", rapidfire: "icons/ui-stopwatch.webp" };
   const ordinal = (n) => { n = Number(n) || 0; const v = n % 100; return n + ((v >= 11 && v <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")); };
   function recentRowHtml(r, kind) {
     const mode = r.mode, name = MODE_NAMES[mode] || "Monthly practice";
@@ -19309,7 +19367,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tile = (n, label) => `<div class="cs-tile" data-tone="${statTone(label)}"><div class="cs-num">${n}</div><div class="cs-lab">${label}</div></div>`;
     let rankIdx = 0; CAREER_RANKS.forEach(([minLvl], i) => { if (lv.lvl >= minLvl) rankIdx = i; });
     let html = `<div class="cs-level"><div class="cs-lvl-top">${BADGE_RANK_ICONS[rankIdx] ? `<img class="cs-lvl-badge" src="${BADGE_RANK_ICONS[rankIdx]}" alt="" draggable="false">` : ""}<span class="cs-lvl-num">Level ${lv.lvl}</span><span class="cs-rank">${lv.rank}</span></div><div class="cs-bar"><div class="cs-bar-fill" style="width:${Math.round((lv.into / lv.span) * 100)}%"></div></div><div class="cs-lvl-sub">${lv.into} / ${lv.span} XP to level ${lv.lvl + 1}</div><div class="cs-lvl-sub">Every new level: a free avatar pull and ${levelRewardCoins(lv.lvl + 1)} coins</div></div>`;
-    const scoped=myProfile.modeStats?.[statsMode]||{},hsView=statsMode==='highstakes',bluffView=statsMode==='bluff',wbView=statsMode==='whichbigger'||statsMode==='rapidfire',roomMode=['all','quick','party','teamvteam','highstakes','bluff','mayhem'].includes(statsMode),games=statsMode==='all'?(st.gamesPlayed||0):(scoped.games||0),wins=statsMode==='all'?(st.gamesWon||0):(scoped.wins||0);
+    const scoped=myProfile.modeStats?.[statsMode]||{},hsView=statsMode==='highstakes',bluffView=statsMode==='bluff',wbView=statsMode==='whichbigger'||statsMode==='rapidfire',roomMode=['all','quick','party','teamvteam','highstakes','bluff','mayhem','hattrick'].includes(statsMode),games=statsMode==='all'?(st.gamesPlayed||0):(scoped.games||0),wins=statsMode==='all'?(st.gamesWon||0):(scoped.wins||0);
     // Per-mode counters only cover rounds saved since they were added, so never show less than the saved history (and, for Daily/Monthly, the full per-day record) proves.
     const dmRows=statsMode==='daily'?dailyHistoryRows():statsMode==='monthly'?monthlyHistoryRows():null,ans=hist.filter(h=>Number.isFinite(h.r));
     const histSpot=ans.filter(h=>roundAccuracy(h.r)>=99).length,histPerfect=ans.filter(h=>(h.f&2)||Math.abs(h.r-1)<1e-9).length;
@@ -19413,7 +19471,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // All first, then every mode in MODE_NAMES order. Each mode shows its own mascot (the same pictures as How to Play).
   const STATS_MODE_ORDER=()=>['all',...Object.keys(MODE_NAMES)];
   const STATS_MODE_ICONS={party:'party-ant',quick:'quick-robot',daily:'daily-rooster',worlds:'worlds-fox',monthly:'monthly-squirrel',survival:'survival-knight',
-    teamvteam:'team-dog',teamworlds:'teamworlds-boy',hlsurvival:'hl-shark',highstakes:'highstakes-pig',bluff:'bluff-raccoon',whichbigger:'wb-elephant',rapidfire:'rapidfire'};
+    teamvteam:'team-dog',teamworlds:'teamworlds-boy',hlsurvival:'hl-shark',highstakes:'highstakes-pig',hattrick:'hattrick',bluff:'bluff-raccoon',whichbigger:'wb-elephant',rapidfire:'rapidfire'};
   function statsModeName(id){return id==='all'?'All modes':(MODE_NAMES[id]||id);}
   function statsModeIcon(id){return id==='all'?'icons/toolbar-stats.webp':id==='mayhem'?'icons/mayhem/chameleon.webp':STATS_MODE_ICONS[id]?`anim/mode-mascots/${STATS_MODE_ICONS[id]}-tutorial.webp`:'icons/toolbar-stats.webp';}
   function setStatsMode(id,focusSel){
@@ -22083,6 +22141,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const [kk, icon, kind] = isHlSettings(d.settings) ? ["hl", "\u2B06\uFE0F", "High/Low Survival"]
             : isHsSettings(d.settings) || d.phase === "hs" ? ["highstakes", "\uD83D\uDCB0", "High Stakes"]
             : mode === "mayhem" ? ["mayhem", "🎡", "Maker Mayhem"]
+            : mode === "hattrick" ? ["hattrick", "🎩", "Hat Trick"]
             : mode === "bluff" || d.phase === "bluff" ? ["bluff", "\uD83C\uDFAD", "Bluff the Room"]
             : mode === "teamworlds" ? ["worlds", "\uD83C\uDF0D", "Team Worlds" + (world ? ": " + world : "")]
             : mode === "teamvteam" ? ["tvt", "\u2694\uFE0F", "Team vs Team"]
@@ -22756,7 +22815,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // "solo" = Solo Game (bots, no room code); "party" = Host Party.
   let createMode = "classic";
-  const CREATE_BANNER_TITLES = { solo: "Quick Game", quick: "Quick Game", classic: "Classic Party", teamvteam: "Team vs Team", teamworlds: "Team Worlds", hlsurvival: "High/Low Survival", highstakes: "High Stakes", bluff: "Bluff the Room", mayhem: "Maker Mayhem" };
+  const CREATE_BANNER_TITLES = { solo: "Quick Game", quick: "Quick Game", classic: "Classic Party", teamvteam: "Team vs Team", teamworlds: "Team Worlds", hlsurvival: "High/Low Survival", highstakes: "High Stakes", bluff: "Bluff the Room", mayhem: "Maker Mayhem", hattrick: "Hat Trick" };
   // The game mode's banner stays on screen from the mode menu until the game starts.
   function flowBannerKey(st) {
     if (!st) return "classic";
@@ -22766,6 +22825,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (st.mode === "highstakes") return "highstakes";
     if (st.mode === "bluff") return "bluff";
     if (st.mode === "mayhem") return "mayhem";
+    if (st.mode === "hattrick") return "hattrick";
     return "classic";
   }
   function setFlowBanner(el, st) {
@@ -22954,13 +23014,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       openClassicInfo(); window.scrollTo({top:0,behavior:'instant'});
       return;
     }
-    if (nameAvatarCameFrom === "create" && lastRoomOpts && (createMode === "hlsurvival" || createMode === "highstakes" || createMode === "bluff" || createMode === "teamworlds")) {
+    if (nameAvatarCameFrom === "create" && lastRoomOpts && ["hlsurvival", "highstakes", "bluff", "teamworlds", "hattrick"].includes(createMode)) {
       // These modes skip the Create Room screen: Back goes one page back, to the room settings page you just left.
       const r = lastRoomOpts;
       openOverlay(r.screenEl);
       overlayReturnScreen = partyScreenEl;
       showRoomOptions(r.args);
-    } else if (nameAvatarCameFrom === "create" && (createMode === "hlsurvival" || createMode === "highstakes" || createMode === "bluff")) {
+    } else if (nameAvatarCameFrom === "create" && ["hlsurvival", "highstakes", "bluff", "hattrick"].includes(createMode)) {
       openPartyHub();
     } else if (nameAvatarCameFrom === "create" && createMode === "teamworlds") {
       openTeamWorldsScreen();
@@ -23081,7 +23141,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function hostRoomNowOnce(onStatus) {
     onStatus("Creating room...");
     const settings = { ...currentSettings, hostTransferMode: hostTransferModeChoice };
-    if (createMode !== "solo" && !myProfile.hostUnlocked) settings.freeHostMode = ["hlsurvival","highstakes","bluff","mayhem","teamworlds","teamvteam"].includes(createMode) ? createMode : "classic";
+    if (createMode !== "solo" && !myProfile.hostUnlocked) settings.freeHostMode = ["hlsurvival","highstakes","bluff","mayhem","hattrick","teamworlds","teamvteam"].includes(createMode) ? createMode : "classic";
     if (createMode === "solo") settings.solo = true;
     if (createMode === "teamvteam") settings.mode = "teamvteam";
     let teamWorldQuestionsOut = null;
@@ -23093,6 +23153,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if(createMode==='bluff'){settings.mode='bluff';settings.bluffTurns=currentSettings.bluffTurns||'auto';}
     if(createMode==='mayhem'){settings.mode='mayhem';settings.timerSeconds=60;settings.showTutorial=false;}
+    if(createMode==='hattrick'){settings.mode='hattrick';settings.totalRounds=HT_ROUNDS;}
     if (createMode === "highstakes") {
       settings.mode = "highstakes";
       settings.startCoins = HS.HS_START_COINS;
@@ -23422,6 +23483,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     playSound("start");
     if(roomState.settings?.mode==='bluff')return startBluffGame();
     if(roomState.settings?.mode==='mayhem')return startMayhemGame();
+    if(roomState.settings?.mode==='hattrick')return startHatTrickGame();
     if (isHsSettings(roomState.settings)) return hsBeginGame();
     const countdownEndsAt = nowMs() + COUNTDOWN_SECONDS * 1000;
     // The room's object pool is fixed now, from the host's date and owned packs; a later host change doesn't alter it.
@@ -24952,7 +25014,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // of jumping straight into round 1 - otherwise "Play again" skipped the
     // "Round 1 starting in" beat entirely.
     Object.keys(players).forEach(id=>{updates['players/'+id+'/ready']=false;updates['players/'+id+'/rewardCollected']=false;});
-    updates.phase='waiting';updates.bluff=null;updates.bluffRounds=null;updates.mayhem=null;updates.countdownEndsAt=null;updates.currentQuestion=null;updates.revealOrder=null;updates.lastRoundPoints=null;updates.round=0;
+    updates.phase='waiting';updates.bluff=null;updates.bluffRounds=null;updates.mayhem=null;updates.hattrick=null;updates.countdownEndsAt=null;updates.currentQuestion=null;updates.revealOrder=null;updates.lastRoundPoints=null;updates.round=0;
     // A rematch needs a fresh set of 5 questions too, or it'd silently replay the exact same ones.
     if (isHlSettings(roomState.settings)) Object.assign(updates, hlFreshGameFields());
     if (roomState.settings?.mode === "teamworlds" && !isHlSettings(roomState.settings)) updates.teamWorldQuestions = teamWorldQuestions(WORLDS.find((w) => w.id === roomState.settings.worldId), roomState.settings);
@@ -24976,6 +25038,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pauseDurationMs = nowMs() - (roomState.pausedAt || nowMs());
     const updates = { paused: false, pausedAt: null, lobbyHold: null };
     if(roomState.phase==='mayhem'&&roomState.mayhem){updates["mayhem/endsAt"]=roomState.mayhem.endsAt+pauseDurationMs;updates["mayhem/startedAt"]=roomState.mayhem.startedAt+pauseDurationMs;}
+    if(roomState.phase==='hattrick'&&roomState.hattrick)for(const k of ['startedAt','opensAt','endsAt','lastPickAt'])if(typeof roomState.hattrick[k]==='number')updates['hattrick/'+k]=roomState.hattrick[k]+pauseDurationMs;
     if(roomState.phase==='bluff'&&roomState.bluff){updates['bluff/endsAt']=roomState.bluff.endsAt+pauseDurationMs;updates['bluff/startedAt']=roomState.bluff.startedAt+pauseDurationMs;for(const [id,at] of Object.entries(roomState.bluff.voteAt||{}))updates['bluff/voteAt/'+id]=at+pauseDurationMs;}
     if (roomState.phase === "hs" && roomState.hs) { // every High Stakes deadline moves back by the time spent paused, so the round carries on where it stopped
       const h = roomState.hs;
@@ -26211,11 +26274,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // High Stakes: smaller pictures that pop out beside the sender's card, on the side facing the middle.
     const bluffCard=roomState?.phase==='bluff'?document.querySelector(`[data-bluff-player="${r.playerId}"]`):null;
     const hsCard = roomState && roomState.phase === "hs" ? hsContentEl.querySelector(`[data-hs-pl="${r.playerId}"]`) : null;
+    const htCard = roomState?.phase === 'hattrick' ? hatTrickScreenEl.querySelector(`.ht-pl[data-ht-pl="${r.playerId}"]`) : null, htRow = roomState?.phase === 'hattrick' && !htCard ? hatTrickScreenEl.querySelector(`.ht-row[data-ht-pl="${r.playerId}"]`) : null;
     const visibleCard = candidate => candidate && candidate.getBoundingClientRect().width > 0 && candidate.getBoundingClientRect().height > 0;
-    const candidate = bluffCard || hsCard || scoreCardFor(r.playerId);
+    const candidate = bluffCard || hsCard || htCard || htRow || scoreCardFor(r.playerId);
     const card = visibleCard(candidate) ? candidate : null;
-    const reactionSide=bluffCard?.dataset.bluffSide||hsCard?.dataset.hsSide;
-    const RXS = hsCard || bluffCard ? 72 : RX_STAGE;
+    const reactionSide=bluffCard?.dataset.bluffSide||hsCard?.dataset.hsSide||htCard?.dataset.htSide;
+    const RXS = hsCard || bluffCard || htCard || htRow ? 72 : RX_STAGE;
     let left = 0, top = 70;
     if (card) {
       const rect = card.getBoundingClientRect();
@@ -26227,6 +26291,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (reactionSide) left = reactionSide === "l" ? rect.right - 12 : rect.left - RXS + 12;
       // Team Worlds: the picture pops out at the LEFT edge of the sender's own box, overlapping it a little,
       // so it is obvious whose it is (the middle 60% of the stage is the picture itself).
+      if (htRow) left = rect.left + rect.width * .46; // a summary row fills the width: the picture sits on it, right of the name
       if (card.closest("#tw-question-stats")) left = rect.left - RXS / 2 + 4;      const mid = Math.min(Math.max(rect.top + rect.height / 2, container.top + RXS / 2), container.bottom - RXS / 2); // stay in view if the card is scrolled away
       top = mid - RXS / 2;
     }
@@ -26348,7 +26413,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Slide out from behind the sender's card. A monthly reaction first has to load its animation, so its
     // slide waits until the animation actually starts (the stage stays hidden until then); the others slide at once.
     const runEntrance = () => {
-      if (!(card && !r.previewAt && !prefersReducedMotion())) return;
+      if (!(card && !r.previewAt && !htRow && !prefersReducedMotion())) return;
       const rect = card.getBoundingClientRect();
       const outward = reactionSide === 'l' ? 1 : -1;
       stage.animate(reactionEntrance({left:Math.max(0,left),size:RXS,cardLeft:rect.left,cardRight:rect.right,outward}),
@@ -27440,19 +27505,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Maker Mayhem keeps its own turn counter (2 turns per player + the finale), so it can reach 21 rounds with 10 players.
     const mayhemTurns = data.phase === "mayhem" && data.mayhem ? data.mayhem : null;
     const totalRounds = mayhemTurns ? (mayhemTurns.total || 5) : (data.settings || currentSettings).totalRounds || 5;
-    const round = mayhemTurns ? (mayhemTurns.round || 1) : (data.round || 1);
+    // Hat Trick: the dots remember which rounds you got right, and the round after the tenth is the Encore.
+    const hatTrick = data.phase === "hattrick" && data.hattrick ? data.hattrick : null;
+    const round = mayhemTurns ? (mayhemTurns.round || 1) : hatTrick ? hatTrick.round : (data.round || 1);
     let slots = "";
     for (let i = 1; i <= totalRounds; i++) {
-      slots += `<span class="round-slot${i < round ? " done" : i === round ? " current" : ""}"></span>`;
+      slots += `<span class="round-slot${hatTrick?.log?.["r" + i] ? (hatTrick.log["r" + i].hits?.[currentPlayerId] ? " done" : " missed") : i < round ? " done" : i === round ? " current" : ""}"></span>`;
     }
     // Long games (more than 10 rounds) use two even rows of small dots instead of a ragged stack that overflows the pill and grows the bar.
-    const trackerCols = totalRounds > 10 ? Math.ceil(totalRounds / 2) : totalRounds;
-    const trackerCls = totalRounds > 10 ? " long" : "";
+    const twoRows = totalRounds > 10 || !!hatTrick, trackerCols = twoRows ? Math.ceil(totalRounds / 2) : totalRounds;
+    const trackerCls = twoRows ? " long" + (hatTrick ? " ht-dots" : "") : "";
     const holdingHlResult = data.phase === "animation" || (data.phase === "reveal" && ((data.revealIndex || 0) < revealStepCount(data.revealOrder || []) || isHlSettings(data.settings) && hlRevealBusy()));
     const shownSyncStreak = holdingHlResult ? (data.hlLast?.previousSyncStreak ?? 0) : (data.hlSyncStreak || 0);
     const roundLabel = isHlSettings(data.settings)
       ? `<span class="round-text hl-round">Round <b>${round}</b>${shownSyncStreak >= 3 ? `<span class="hl-flame" title="${shownSyncStreak} in a row">${FIRE_IC}</span>` : ""}</span>`
-      : `<span class="round-text${mayhemTurns ? " mayhem-round" : ""}">Round ${round} of ${totalRounds}</span><span class="round-tracker${trackerCls}" style="--cols:${trackerCols}">${slots}</span>`;
+      : `<span class="round-text${mayhemTurns ? " mayhem-round" : ""}">${hatTrick && round > totalRounds ? "The Encore" : `Round ${round} of ${totalRounds}`}</span><span class="round-tracker${trackerCls}" style="--cols:${trackerCols}">${slots}</span>`;
     if (hudRoundLabelEl._label !== roundLabel || hudRoundLabelEl._room !== currentRoomCode) {
       const advance = hudRoundLabelEl._room === currentRoomCode && hudRoundLabelEl._round === round-1;
       hudRoundLabelEl.innerHTML = roundLabel;
@@ -28016,6 +28083,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Party finale: the top three arrive on the podium, with the remaining places below it.
   let partyFinaleToken = 0;
   function partyPodiumStage(ranked, contestants = currentPlayers, mascots = [], confetti = false) {
+    const podiumUnit = roomState.settings?.mode === 'hattrick' ? 'star' : 'point';
     const reduce = prefersReducedMotion(), rest = ranked.filter(e => e.rank > 3);
     // Players who share a place stand together on that podium spot (one group per place).
     const top = []; ranked.filter(e => e.rank <= 3).forEach(e => { const g = top.find(t => t.rank === e.rank); if (g) g.members.push(e); else top.push(Object.assign({}, e, { members: [e] })); });
@@ -28029,7 +28097,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const verdict = e.members.length > 1 ? (e.rank === 1 ? "Shared first" : "Shared place")
         : e.rank === 1 && e.tiebreakUsed && e.avg != null ? "Won on accuracy · " + formatAccuracy(e.avg) + "%" : "";
       const names = escapeHtml(e.members.map(m=>contestants[m.id].name).join(' & '));
-      return '<div class="pd-slot pd-seat-'+seat+' r'+Math.min(e.rank,3)+'" data-id="'+escapeHtml(e.id)+'" data-rank="'+e.rank+'"><div class="pd-who">'+(e.rank===1&&e.score>0?'<img class="pd-crown" src="icons/reactions/crown.webp" alt="">':'')+'<div class="pd-portraits">'+e.members.map(m=>portrait(contestants[m.id])).join('')+'</div></div><div class="pd-caption"><div class="pd-n" title="'+names+'">'+names+'</div><div class="pd-sc">'+e.score+'<small> '+(e.score===1?'point':'points')+'</small></div>'+(verdict?'<div class="pd-verdict">'+verdict+'</div>':'')+'</div></div>';
+      return '<div class="pd-slot pd-seat-'+seat+' r'+Math.min(e.rank,3)+'" data-id="'+escapeHtml(e.id)+'" data-rank="'+e.rank+'"><div class="pd-who">'+(e.rank===1&&e.score>0?'<img class="pd-crown" src="icons/reactions/crown.webp" alt="">':'')+'<div class="pd-portraits">'+e.members.map(m=>portrait(contestants[m.id])).join('')+'</div></div><div class="pd-caption"><div class="pd-n" title="'+names+'">'+names+'</div><div class="pd-sc">'+e.score+'<small> '+(e.score===1?podiumUnit:podiumUnit+'s')+'</small></div>'+(verdict?'<div class="pd-verdict">'+verdict+'</div>':'')+'</div></div>';
     }).join('');
     // Artwork has fixed numbered seats. Correct its badge when places are shared.
     const badges = seats.map((e,seat) => e && e.rank !== [3,1,2][seat] ? '<div class="pd-rank-correction pd-badge-'+seat+'" data-podium-rank="'+e.rank+'" role="img" aria-label="Shared place '+e.rank+'"></div>' : '').join('');
@@ -28040,6 +28108,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const antPodiumMood = !localPlace||podiumVictory?'win':podiumClose?'soso':'lose';
     const mascotHtml = mascots.map(([src, variant, reaction, openPose], mi) => {
       if(variant==='pd-m-mayhem')return '<span class="pd-mascot pd-m-mayhem" aria-hidden="true"><canvas width="350" height="410"></canvas></span>';
+      if(variant==='pd-m-hatpig')return '<span class="pd-mascot pd-m-hatpig" aria-hidden="true">'+hatPigHtml+'</span>';
       if (variant === "pd-m-ant") return `<span class="pd-mascot pd-m-ant" style="--pd-at:${mascotDelay}ms" aria-hidden="true">
         ${mascotMarkup('ant',antPodiumMood,{key:roomState.gameId+':final:ant',delay:mascotDelay,still:reduce,variant:'podium'})}
         ${reduce||antPodiumMood!=='win'?'':'<span class="pd-ant-confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>'}
@@ -28069,6 +28138,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tok=++partyFinaleToken, animations=[], soundStops=[];
     const alive=()=>tok===partyFinaleToken&&finalScreenEl.classList.contains('active');
     let stopRobot;
+    const hatPigBox=li.querySelector('.pd-m-hatpig .ht-pig');
+    if(hatPigBox){
+      const pig=createHatPig({reduced:()=>reduce||prefersReducedMotion(),live:alive}),cue=()=>pig.mood(podiumVictory?'party':podiumClose?'soso':'lose');
+      requestAnimationFrame(()=>{if(alive()&&li.isConnected){pig.attach(hatPigBox);if(reduce)cue();}});
+      const impact=setTimeout(()=>{if(alive()&&!li.classList.contains('pd-skip-motion'))cue();},mascotDelay);
+      li.querySelector('.pd-skip').addEventListener('click',()=>{clearTimeout(impact);cue();});
+    }
     const mayhemCanvas=li.querySelector('.pd-m-mayhem canvas');
     if(mayhemCanvas){
       const mascot=createMayhemChameleon(),colors=roomState.mayhem?.rules?.map(rule=>MAYHEM_RULES.find(x=>x.id===rule)?.color).filter(Boolean);
@@ -28160,7 +28236,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // one teammate land on "Winner" and the other on "Place 2" despite an identical result.
     const standings=computeRanks(Object.keys(currentPlayers),id=>currentPlayers[id].score||0,id=>currentPlayers[id].roundsCounted?currentPlayers[id].accuracySum/currentPlayers[id].roundsCounted:null,roomState.settings?.mode!=="teamvteam");
     const myPlace=standings.find(p=>p.id===currentPlayerId),humans=Object.values(currentPlayers).filter(p=>!p.isBot).length;
-    const mode=roomState.settings?.mode==='mayhem'?'mayhem':roomState.settings?.mode==='teamvteam'?'teamvteam':(roomState.settings?.solo?'quick':'party');
+    const mode=['mayhem','hattrick'].includes(roomState.settings?.mode)?roomState.settings.mode:roomState.settings?.mode==='teamvteam'?'teamvteam':(roomState.settings?.solo?'quick':'party');
     // For the "your best teams" card - the teammate who shares my own team color (teamvteam
     // only; harmless/unused for every other mode).
     const teamPartner=mode==='teamvteam'?Object.entries(currentPlayers).find(([id,p])=>id!==currentPlayerId&&p.team===currentPlayers[currentPlayerId]?.team):null;
@@ -28172,7 +28248,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const previousRecap=document.getElementById('final-session-recap');if(previousRecap)previousRecap.remove();
     const recap=document.createElement('div');recap.id='final-session-recap';recap.className='cozy-panel';
     const me=currentPlayers[currentPlayerId];
-    recap.innerHTML=`<div class="summary-result-heading"><span class="avatar">${avatarHtml(me?.avatar||currentAvatar)}</span>${myPlace?.rank===1?'<img class="summary-result-trophy" src="icons/reactions/trophy.webp" alt="">':''}<b>${myPlace?.rank===1?'You won!':'Your game'}</b></div><div class="summary-result-number">${myFinalScore} <small>points</small></div><p>${myPlace?.avg==null?'—':formatAccuracy(myPlace.avg)+'%'} accuracy · ${myPlace?.rank===1?'Winner':'Place '+myPlace?.rank}</p><button type="button" id="share-session-result">Share my result</button><p class="cs-note">Your share includes your result, without other players' names.</p>`;
+    recap.innerHTML=`<div class="summary-result-heading"><span class="avatar">${avatarHtml(me?.avatar||currentAvatar)}</span>${myPlace?.rank===1?'<img class="summary-result-trophy" src="icons/reactions/trophy.webp" alt="">':''}<b>${myPlace?.rank===1?'You won!':'Your game'}</b></div><div class="summary-result-number">${myFinalScore} <small>${roomState.settings?.mode==='hattrick'?(myFinalScore===1?'star':'stars'):'points'}</small></div><p>${myPlace?.avg==null?'—':formatAccuracy(myPlace.avg)+'%'} accuracy · ${myPlace?.rank===1?'Winner':'Place '+myPlace?.rank}</p><button type="button" id="share-session-result">Share my result</button><p class="cs-note">Your share includes your result, without other players' names.</p>`;
     const best = gameBestGuesses(roomState.bestGuessRounds, currentPlayers);
     if (best.length) {
       const section = document.createElement("section");
@@ -28192,7 +28268,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       recap.appendChild(section);
     }
     finalListEl.after(recap);
-    recap.querySelector('button').onclick=async(e)=>{const btn=e.currentTarget;const text=`Size Em Up! ${myPlace?.rank===1?'I won!':'I finished #'+myPlace?.rank} ${myFinalScore} points, ${formatAccuracy(myPlace?.avg||0)}% accurate. Can you size it up?`;const modeKey=roomState.settings?.mode;const modeLabel=(MODE_IDENTITIES[modeKey]?.label)||'Party Game';await shareResultCard({text,url:'https://size-em-up.web.app/',dialogTitle:'Share your result',btn,label:'Share my result',card:{modeLabel,headline:(myPlace?.avg==null?'\u2014':formatAccuracy(myPlace.avg)+'%'),headlineLabel:'ACCURATE \u00b7 '+(myPlace?.rank===1?'Winner!':'Place '+myPlace?.rank)}});};
+    recap.querySelector('button').onclick=async(e)=>{const btn=e.currentTarget;const text=`Size Em Up! ${myPlace?.rank===1?'I won!':'I finished #'+myPlace?.rank} ${myFinalScore} ${roomState.settings?.mode==='hattrick'?(myFinalScore===1?'star':'stars'):'points'}, ${formatAccuracy(myPlace?.avg||0)}% accurate. Can you size it up?`;const modeKey=roomState.settings?.mode;const modeLabel=(MODE_IDENTITIES[modeKey]?.label)||'Party Game';await shareResultCard({text,url:'https://size-em-up.web.app/',dialogTitle:'Share your result',btn,label:'Share my result',card:{modeLabel,headline:(myPlace?.avg==null?'\u2014':formatAccuracy(myPlace.avg)+'%'),headlineLabel:'ACCURATE \u00b7 '+(myPlace?.rank===1?'Winner!':'Place '+myPlace?.rank)}});};
     let rank1Delay = 0, podium = null;
     const rank1Rows = []; // winners' rows (a flourish plays only when exactly one wins; ties skip it)
     if (roomState.settings?.mode === "teamvteam") {
@@ -28263,7 +28339,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return p.roundsCounted ? p.accuracySum / p.roundsCounted : null;
     };
     const ranked = computeRanks(Object.keys(currentPlayers), scoreFn, avgFn, true);
-    if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : mode==='mayhem' ? [['','pd-m-mayhem']] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
+    if (ranked.length >= 3) { podium = partyPodiumStage(ranked, currentPlayers, mode === "quick" ? [["", "pd-m-robot"]] : mode === "party" ? [["anim/mode-mascots/classic-ant-flag.webp", "pd-m-ant"]] : mode==='mayhem' ? [['','pd-m-mayhem']] : mode==='hattrick' ? [['','pd-m-hatpig']] : [], mode === "party"); finalListEl.appendChild(podium.el); if (!podium.el.classList.contains("skip")) { finalListEl.classList.add("pd-waiting"); const rc = document.getElementById("final-session-recap"); if (rc) rc.classList.add("pd-hold"); } }
     // Reconstruct the standings before the last round, excluding end-of-game accuracy bonuses.
     if (podium && classicPartyRound() && roomState.round > 1 && ranked[1].rank > 1 && roomState.lastRoundPoints) {
       const before = computeRanks(Object.keys(currentPlayers),
@@ -28292,7 +28368,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       li.innerHTML = `
         ${winnerStars}
         ${rank === 1 ? finalWinnerHeading("Winner!") : ""}
-        <div class="final-row-top">${medal}<span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><div class="final-metrics">${avgPctHtml}<span class="pts">${score}</span></div></div>
+        <div class="final-row-top">${medal}<span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><div class="final-metrics">${avgPctHtml}<span class="pts"${mode === "hattrick" && score !== 1 ? ' data-unit="stars"' : ""}>${score}</span></div></div>
         ${statsHtml}
       `;
       showPlayerFrame(li, p.playerFrame, p.frameIndex);
@@ -29241,7 +29317,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { if (window.confetti && window.confetti.reset) window.confetti.reset(); } catch (e) { /* ignore */ }
   }
 
-  const GAMEPLAY_SCREEN_IDS = ["hud","hs-screen","bluff-screen","mayhem-screen","final-screen","lobby-screen","daily-screen","monthly-screen","worlds-screen","survival-screen","wb-screen","teamworlds-screen","teamvteam-screen"];
+  const GAMEPLAY_SCREEN_IDS = ["hud","hs-screen","bluff-screen","mayhem-screen","hattrick-screen","final-screen","lobby-screen","daily-screen","monthly-screen","worlds-screen","survival-screen","wb-screen","teamworlds-screen","teamvteam-screen"];
   function gameplayAudioVisible() {
     // Looks the screens up by id; a selector search would walk the whole page every time.
     return GAMEPLAY_SCREEN_IDS.some((id) => document.getElementById(id)?.classList.contains("active"));
@@ -29306,7 +29382,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const m = settings.mode;
     if (isHlSettings(settings)) return "hl";
     if(m === "mayhem")return null;
-    if (m === "teamvteam" || m === "teamworlds" || m === "bluff" || m === "highstakes") return m;
+    if (m === "teamvteam" || m === "teamworlds" || m === "bluff" || m === "highstakes" || m === "hattrick") return m;
     return "party";
   }
   function tourWanted(settings) {
@@ -29346,6 +29422,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const hsMode = isHsSettings(data.settings);
     const bluffMode=data.settings?.mode==='bluff';
     const mayhemMode=data.settings?.mode==='mayhem';
+    const hatTrickMode=data.settings?.mode==='hattrick';
     lobbyScreenEl.classList.toggle("solo-lobby", solo);
     document.querySelector('.lobby-room-box').hidden=solo;
     if (solo) {
@@ -29373,7 +29450,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       needsFriend=Object.keys(data.players||{}).length<3;waitingMsg='Need at least 3 players — the Maker sits each question out, so invite friends or add bots.';
     } else if(bluffMode){
       needsFriend=Object.keys(data.players||{}).length<3;waitingMsg='Need at least 3 players — invite friends or add bots.';
-    } else if (hsMode) {
+    } else if (hsMode || hatTrickMode) {
       needsFriend = Object.keys(data.players || {}).length < 2;
       waitingMsg = "Need at least 2 players to start — add a friend or a bot.";
     } else if (worldsMode) {
@@ -29388,6 +29465,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const img = (src) => `<img src="${src}" alt="" draggable="false">`;
     let lrKey, lrTitle, lrChips;
     if (mayhemMode) { lrKey="mayhem"; lrTitle="Maker Mayhem"; lrChips=[chip(img('icons/ui-stopwatch.webp'), '30 seconds to pick'),chip(img('icons/mayhem/rule-3.webp'),'Wheel twists'),chip(img('icons/reactions/trophy.webp'),'Double-points finale')]; }
+    else if (hatTrickMode) { lrKey='hattrick'; lrTitle='Hat Trick'; lrChips=[chip('🏁', `${HT_ROUNDS} rounds + the Encore`), chip(img('icons/ui-stopwatch.webp'), `${data.settings?.timerSeconds || HT_DEFAULT_SECONDS} seconds`), chip(img('icons/hat-trick/star.webp'), 'Most stars wins')]; }
     else if (bluffMode) { lrKey='bluff'; lrTitle='Bluff the Room'; lrChips=[chip('🔁', data.settings.bluffTurns===1?'1 turn each':data.settings.bluffTurns===2?'2 turns each':'Auto turns'), chip('✅','+2 correct vote'), chip('🎭','+1 per player fooled'), chip('🚫','No Second Chance')]; }
     else if (teamMode) { lrKey='teamvteam'; lrTitle='Team vs Team'; lrChips=[chip('🏁', `${data.settings?.totalRounds||5} ${(data.settings?.totalRounds||5)===1?'round':'rounds'}`), ...(data.settings?.soloTeamDouble !== false ? [chip('2️⃣','Solo team: 2× second chance')] : [])]; }
     else if (hsMode) { lrKey='highstakes'; lrTitle='High Stakes'; lrChips=[chip(img('icons/coin.webp'), `${data.settings?.startCoins || HS.HS_START_COINS} coins each`), chip('🏁', `Up to ${HS.HS_MAX_ROUNDS} rounds`)]; }
@@ -29489,7 +29567,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // is open, missing that matters more than staying on the overlay, so
     // force-close it instead - same reasoning as the editingFromLobby
     // cancel just above.
-    if (isHudActive || (phase === "hs" && data.hs?.stage !== "over") || (phase === "bluff" && data.bluff?.stage !== "over") || phase === "mayhem") {
+    if (isHudActive || (phase === "hs" && data.hs?.stage !== "over") || (phase === "bluff" && data.bluff?.stage !== "over") || phase === "mayhem" || phase === "hattrick") {
       const openOverlayEl = OVERLAY_SCREENS.find((el) => el.classList.contains("active"));
       if (openOverlayEl) { openOverlayEl.classList.remove("active"); overlayReturnScreen = null; }
     }
@@ -29500,9 +29578,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     applyLobbyMode(data);
     renderOnlineLobby(data);
     hudEl.classList.toggle("active", isHudActive);
-    hudSubToolbarEl.classList.toggle("active", isHudActive || phase==='bluff' || phase==='mayhem');
-    hudRoomCodeGroupEl.classList.toggle("active", (isHudActive || phase==='bluff' || phase==='mayhem') && !(data.settings && data.settings.solo));
-    hudRoundLabelEl.classList.toggle("active", isHudActive || (phase === "mayhem" || (phase === "bluff" && !!data.bluff?.total)));
+    hudSubToolbarEl.classList.toggle("active", isHudActive || phase==='bluff' || phase==='mayhem' || phase==='hattrick');
+    hudRoomCodeGroupEl.classList.toggle("active", (isHudActive || phase==='bluff' || phase==='mayhem' || phase==='hattrick') && !(data.settings && data.settings.solo));
+    hudRoundLabelEl.classList.toggle("active", isHudActive || (phase === "mayhem" || phase === "hattrick" || (phase === "bluff" && !!data.bluff?.total)));
     hudRoundLabelEl.classList.toggle("bl-label", phase === "bluff");
     hudRoundLabelEl.classList.toggle("many", phase === "bluff" && (data.bluff?.total || 0) > 8);
     if (phase === "mayhem" && data.mayhem) hudRoundLabelEl.innerHTML = `<span class="round-text">Lap ${mayhemLap(data.mayhem)} of 3 · Turn ${data.mayhem.round} of ${data.mayhem.total}</span>`;
@@ -29511,13 +29589,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const b = data.bluff;
       hudRoundLabelEl.innerHTML = `<span class="round-text">Round ${b.round} of ${b.total}</span><span class="round-tracker">${Array.from({ length: b.total }, (_, i) => `<span class="round-slot${i + 1 < b.round || (i + 1 === b.round && b.stage === "reveal" && b.showStand) ? " done" : i + 1 === b.round ? " current" : ""}"></span>`).join("")}</span>`;
     }
-    bottomToolbarEl.classList.toggle("active", !overlayStillOpen && (isHudActive || phase === "final" || phase === "hs" || phase==='bluff' || phase==='mayhem'));
+    bottomToolbarEl.classList.toggle("active", !overlayStillOpen && (isHudActive || phase === "final" || phase === "hs" || phase==='bluff' || phase==='mayhem' || phase==='hattrick'));
     hsScreenEl.classList.toggle("active", phase === "hs" && !overlayStillOpen);
     hsEnsureTicker(phase === "hs" && !overlayStillOpen);
     bluffScreenEl.classList.toggle('active',phase==='bluff'&&!overlayStillOpen);
     bluffUI?.refresh();
     mayhemScreenEl.classList.toggle('active',phase==='mayhem'&&!overlayStillOpen);
     mayhemUI?.refresh();
+    hatTrickScreenEl.classList.toggle('active',phase==='hattrick'&&!overlayStillOpen);
+    hatTrickUI?.refresh();
     updateInstallBannerVisibility();
     finalScreenEl.classList.toggle("active", phase === "final" && !overlayStillOpen);
     updateReactionAvailability();
@@ -29866,7 +29946,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // A new game (its round-1 countdown) gives everyone with Equip Random on a fresh set of random items.
       // Every round (and every new game) of every room mode gets a fresh set of random items.
       {
-        const roundNo = data.phase === "countdown" ? data.countdownRound : (data.phase === "hs" ? data.hs?.round : data.phase === "bluff" ? data.bluff?.round : data.phase === "mayhem" ? data.mayhem?.round : (["question", "answers", "reveal", "results", "summary"].includes(data.phase) ? data.round : null));
+        const roundNo = data.phase === "countdown" ? data.countdownRound : (data.phase === "hs" ? data.hs?.round : data.phase === "bluff" ? data.bluff?.round : data.phase === "mayhem" ? data.mayhem?.round : data.phase === "hattrick" ? data.hattrick?.round : (["question", "answers", "reveal", "results", "summary"].includes(data.phase) ? data.round : null));
         const rollKey = roundNo ? `${data.gameId || ""}:${roundNo}` : null;
         if (rollKey && rollKey !== lastRandomRollKey) { lastRandomRollKey = rollKey; rollRandomEquips(); }
       }
@@ -30093,6 +30173,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     keypad:kpKeysHtml,applyKey:kpApply,profile:()=>myProfile,onEncounter:(key,ids)=>careerLedger.save({kind:'factEncounter',mode:'mayhem',key,ids,discover:true,t:Date.now(),session:roomState.gameId}),sound:playSound,vibrate,reduced:prefersReducedMotion,toast:showAchToast,
     visible:()=>mayhemScreenEl.classList.contains('active')&&!document.hidden&&nativeAudioActive&&audioPageActive,
     canHost:()=>!document.hidden&&nativeAudioActive,isAway:p=>isPlayerAway(p)});
+  hatTrickUI=createHatTrickUI({screen:hatTrickScreenEl,element:document.getElementById('hattrick-content'),context:()=>({room:roomState,me:currentPlayerId,host:isHost,leaving:leavingGame}),now:nowMs,
+    transact:(expected,next,host)=>runTransaction(ref(db,'rooms/'+currentRoomCode),cur=>commitHatTrick(cur,expected,next,host),{applyLocally:false}),
+    act:a=>runTransaction(ref(db,'rooms/'+currentRoomCode),cur=>htAction(cur,a,nowMs()),{applyLocally:false}),
+    question:generateQuestion,pair:questionObjects,avatar:avatarHtml,frameCls:hsFrameCls,frameArt:hsFrameArt,name:nameHtml,
+    revealAnimation:{
+      duration:async q=>{if(prefersReducedMotion()||roomState.settings?.animationReveal===false)return 0;const objs=questionObjects(q),mod=objs?await loadAnimModule():null;return objs&&mod?mod.animationDuration(objs[0],objs[1])*1000:0;},
+      mount:(node,q,state)=>{
+        let stopped=false,ctl=null;
+        void(async()=>{try{const objs=questionObjects(q),mod=objs?await loadAnimModule():null;if(stopped||!objs||!mod||!node.isConnected)return;
+          ctl=mod.createStackAnimation(node,{theme:mod.LIGHT_THEME,imageUrl:o=>o.image,reduceMotion:prefersReducedMotion(),hideTally:false});
+          const bottom=document.getElementById('bottom-toolbar')?.getBoundingClientRect().top||innerHeight,stageHeight=Math.max(230,Math.min(560,bottom-node.getBoundingClientRect().top-84));
+          const scene=await ctl.prepare(objs[0],objs[1],{hMax:stageHeight-55,minStageH:stageHeight});if(stopped||!node.isConnected){ctl.stop();return;}
+          if(isHost){const skip=document.createElement('button');skip.type='button';skip.className='stack-skip';skip.textContent='Skip';skip.onclick=()=>{if(isHost&&!roomState.paused&&roomState.hattrick?.stage==='animation')void hatTrickUI.advance(true);};node.append(skip);}
+          animAudioInit();ctl.start(scene,{startAt:state.startedAt,now:animClock,onCue:audioLifecycle.guard(playAnimCue)});
+        }catch(error){console.warn('[hat trick] reveal animation unavailable',error);}})();
+        return()=>{stopped=true;ctl?.stop();};
+      }
+    },
+    sound:playSound,vibrate,reduced:prefersReducedMotion,onEncounter:(key,ids)=>careerLedger.save({kind:'factEncounter',mode:'hattrick',key,ids,discover:true,t:Date.now(),session:roomState.gameId}),
+    visible:()=>hatTrickScreenEl.classList.contains('active')&&!document.hidden&&nativeAudioActive&&audioPageActive,
+    canHost:()=>!document.hidden&&nativeAudioActive,isAway:p=>isPlayerAway(p)});
+  document.addEventListener('visibilitychange',()=>document.hidden?hatTrickUI?.refresh():hatTrickUI?.wake());
+  window.addEventListener('focus',()=>hatTrickUI?.refresh());
+  window.addEventListener('size-em-up:app-active',()=>hatTrickUI?.wake());
+  window.addEventListener('pageshow',()=>hatTrickUI?.wake());
   document.addEventListener('visibilitychange',()=>document.hidden?mayhemUI?.refresh():mayhemUI?.wake());
   window.addEventListener('focus',()=>mayhemUI?.refresh());
   window.addEventListener('size-em-up:app-active',()=>mayhemUI?.wake());
@@ -30131,8 +30236,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       avatars:AVATARS.filter(a=>AVATAR_TIERS[a]==='default').slice(0,4).map(a=>`avatars/${a}.webp`)})
   });
   (function(){
-    const names=[['quick','Quick Game','anim/mode-mascots/quick-robot-tutorial.webp'],['party','Classic Party','anim/mode-mascots/party-ant-tutorial.webp'],['teamvteam','Team vs Team','anim/mode-mascots/team-dog-tutorial.webp'],['hl','High / Low','anim/mode-mascots/hl-shark-tutorial.webp'],['highstakes','High Stakes','anim/mode-mascots/highstakes-pig-tutorial.webp'],['bluff','Bluff the Room','anim/mode-mascots/bluff-raccoon-tutorial.webp'],['daily','Daily','anim/mode-mascots/daily-rooster-tutorial.webp'],['monthly','Monthly','anim/mode-mascots/monthly-squirrel-tutorial.webp'],['worlds','Worlds','anim/mode-mascots/worlds-fox-tutorial.webp'],['teamworlds','Team Worlds','anim/mode-mascots/teamworlds-boy-tutorial.webp'],['survival','Survival','anim/mode-mascots/survival-knight-tutorial.webp'],['wb','Which Is Bigger','anim/mode-mascots/wb-elephant-tutorial.webp'],['rapidfire','Rapid Fire','anim/mode-mascots/rapidfire-tutorial.webp'],['mayhem','Maker Mayhem','icons/mayhem/chameleon.webp']];
-    const MODE_ORDER=['quick','daily','monthly','worlds','survival','wb','rapidfire','party','teamvteam','teamworlds','hl','highstakes','bluff','mayhem'];/* the order of the Solo menu, then the Party menu: with 7 rows and 2 columns, Solo fills the left column and Party the right */names.sort((a,b)=>MODE_ORDER.indexOf(a[0])-MODE_ORDER.indexOf(b[0]));
+    const names=[['quick','Quick Game','anim/mode-mascots/quick-robot-tutorial.webp'],['party','Classic Party','anim/mode-mascots/party-ant-tutorial.webp'],['teamvteam','Team vs Team','anim/mode-mascots/team-dog-tutorial.webp'],['hl','High / Low','anim/mode-mascots/hl-shark-tutorial.webp'],['highstakes','High Stakes','anim/mode-mascots/highstakes-pig-tutorial.webp'],['bluff','Bluff the Room','anim/mode-mascots/bluff-raccoon-tutorial.webp'],['daily','Daily','anim/mode-mascots/daily-rooster-tutorial.webp'],['monthly','Monthly','anim/mode-mascots/monthly-squirrel-tutorial.webp'],['worlds','Worlds','anim/mode-mascots/worlds-fox-tutorial.webp'],['teamworlds','Team Worlds','anim/mode-mascots/teamworlds-boy-tutorial.webp'],['survival','Survival','anim/mode-mascots/survival-knight-tutorial.webp'],['wb','Which Is Bigger','anim/mode-mascots/wb-elephant-tutorial.webp'],['rapidfire','Rapid Fire','anim/mode-mascots/rapidfire-tutorial.webp'],['mayhem','Maker Mayhem','icons/mayhem/chameleon.webp'],['hattrick','Hat Trick','anim/mode-mascots/hattrick-tutorial.webp']];
+    const MODE_ORDER=['quick','daily','monthly','worlds','survival','wb','rapidfire','party','teamvteam','teamworlds','hl','highstakes','bluff','mayhem','hattrick'];/* the order of the Solo menu, then the Party menu: with 7 rows and 2 columns, Solo fills the left column and Party the right */names.sort((a,b)=>MODE_ORDER.indexOf(a[0])-MODE_ORDER.indexOf(b[0]));
     const el=document.getElementById('tutorial-mode-list');if(el)el.innerHTML=names.filter(([k])=>modeTutorialUI.has(k)).map(([k,n,i])=>`<button type="button" class="tutorial-mode-btn" data-tour="${k}"><img src="${i}" alt=""><span>${n}</span></button>`).join('');})();
   document.addEventListener('click',e=>{const t=e.target.closest('[data-tour]');if(t)modeTutorialUI.play(t.dataset.tour);});
 

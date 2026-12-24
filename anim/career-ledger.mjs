@@ -5,8 +5,8 @@ import {recordDiscoveries} from './discoveries.mjs';
 import {isRetiredMonthlyRecord} from './monthly-challenge.mjs';
 import {uncoverFactEncounter} from './object-facts.mjs';
 
-export const MODE_NAMES = {party:'Party',quick:'Quick Game',daily:'Daily',worlds:'Worlds',monthly:'Monthly',survival:'Survival',teamvteam:'Team vs Team',teamworlds:'Team Worlds',hlsurvival:'High/Low Survival',highstakes:'High Stakes',bluff:'Bluff',whichbigger:'Which Is Bigger',rapidfire:'Rapid Fire',mayhem:'Maker Mayhem'};
-export const MODE_CODE = {party:0,quick:1,daily:2,worlds:3,monthly:4,survival:5,teamvteam:6,teamworlds:7,hlsurvival:8,highstakes:9,bluff:10,whichbigger:11,rapidfire:12,mayhem:13};
+export const MODE_NAMES = {party:'Party',quick:'Quick Game',daily:'Daily',worlds:'Worlds',monthly:'Monthly',survival:'Survival',teamvteam:'Team vs Team',teamworlds:'Team Worlds',hlsurvival:'High/Low Survival',highstakes:'High Stakes',bluff:'Bluff',whichbigger:'Which Is Bigger',rapidfire:'Rapid Fire',mayhem:'Maker Mayhem',hattrick:'Hat Trick'};
+export const MODE_CODE = {party:0,quick:1,daily:2,worlds:3,monthly:4,survival:5,teamvteam:6,teamworlds:7,hlsurvival:8,highstakes:9,bluff:10,whichbigger:11,rapidfire:12,mayhem:13,hattrick:14};
 export const safeKey = value => String(value).replace(/[.#$\[\]/]/g,'_');
 const list = value => Array.isArray(value)?value:Object.values(value||{});
 // Seed older profiles from the history still available; then keep totals even

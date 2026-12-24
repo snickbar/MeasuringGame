@@ -24,6 +24,7 @@ const MODE_MASCOTS = {
   daily: { srcs: [M('daily-rooster')] },
   monthly: { srcs: [M('monthly-squirrel')] },
   mayhem: { srcs: ['icons/mayhem/chameleon.webp'], side: 'right' },   // the chameleon faces left, so it stands on the right pointing at the slide
+  hattrick: { srcs: [M('hattrick')] },
 };
 // An entry is a picture, or [picture, size] when it should stand shorter than its partner. 'compact' is which one shows when there is little room.
 const mascotList = def => def.mascots.srcs.map(m => Array.isArray(m) ? m : [m, 1]);

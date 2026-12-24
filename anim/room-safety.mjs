@@ -25,9 +25,9 @@ export const HOST_TRANSFER_LIVE_MS = 15000;
 // A phone says when its app goes into the background (players/<id>/hiddenAt). A minimized host cannot run the game, so after this long the
 // other phones mark them away. It is the others who do it because a phone may freeze a minimized app before its own timer fires.
 export const HOST_HIDDEN_MS = 10000;
-const LIVE_PHASES = new Set(['countdown', 'question', 'answers', 'animation', 'reveal', 'summary', 'hs', 'bluff', 'mayhem']);
+const LIVE_PHASES = new Set(['countdown', 'question', 'answers', 'animation', 'reveal', 'summary', 'hs', 'bluff', 'mayhem', 'hattrick']);
 export const isLivePlay = room => !!room && LIVE_PHASES.has(room.phase) && !room.paused && !room.lobbyHold &&
-  room.hs?.stage !== 'over' && room.mayhem?.stage !== 'over' && room.bluff?.stage !== 'over';
+  room.hs?.stage !== 'over' && room.mayhem?.stage !== 'over' && room.hattrick?.stage !== 'over' && room.bluff?.stage !== 'over';
 export const hostGraceMs = room => isLivePlay(room) ? HOST_TRANSFER_LIVE_MS : HOST_TRANSFER_GRACE_MS;
 const longHidden = (p, now) => Number.isFinite(p?.hiddenAt) && now - p.hiddenAt >= HOST_HIDDEN_MS;
 const byJoined = ([a, p], [b, q]) => (p.joinedAt || 0) - (q.joinedAt || 0) || a.localeCompare(b);
@@ -118,7 +118,7 @@ export function admitPlayer(room, id, player, reclaim = false) {
   if (room === null) return null;
   if (!room || room.phase === 'ended') return undefined;
   const players = room.players || {}, old = players[id];
-  if(['bluff','mayhem'].includes(room.settings?.mode)&&room.phase!=='waiting'&&!old)return undefined;
+  if(['bluff','mayhem','hattrick'].includes(room.settings?.mode)&&room.phase!=='waiting'&&!old)return undefined;
   if (reclaim === 'own') {
     // This phone's own seat (its id is saved on the phone): take it back even if the room still thinks it is
     // connected - after a crash or a quick reopen the server may not have noticed the old connection dropped yet.

@@ -21,6 +21,7 @@ const modes = [
   ['High Stakes','Pick the real answer and bet your table coins. Watch the pot and decide when to fold.',M+'highstakes-pig-tutorial.webp'],
   ['Bluff the Room','Take turns making a claim about the answer. Other players judge whether it is Too Low, Correct or Too High; fool them to earn points.',M+'bluff-raccoon-tutorial.webp'],
   ['Maker Mayhem','Take turns as the Maker: pick two objects out of six to make the question for everyone else. Spin the wheel for twisted rules, then finish with a double-points finale.','icons/mayhem/chameleon.webp'],
+  ['Hat Trick','Find the real answer out of three to juggle stars with the magician pig. Tuck them in the hat to keep them, or keep juggling and risk dropping them all.',M+'hattrick-tutorial.webp'],
 ];
 
 // A self-contained practice UI: only tutorial preferences leave this module.

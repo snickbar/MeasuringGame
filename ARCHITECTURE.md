@@ -26,7 +26,7 @@ A map of the repository for anyone (or any Claude session) about to change it. W
 
 ### A party round
 
-`waiting` → `countdown` → `question` → `answers` (second chance) → `animation` → `reveal` → `summary` → next round or `final`. `ended` means the room was closed. High Stakes, Bluff and Mayhem each use one phase (`hs`, `bluff`, `mayhem`) and keep their own stage inside it.
+`waiting` → `countdown` → `question` → `answers` (second chance) → `animation` → `reveal` → `summary` → next round or `final`. `ended` means the room was closed. High Stakes, Bluff, Mayhem and Hat Trick each use one phase (`hs`, `bluff`, `mayhem`, `hattrick`) and keep their own stage inside it.
 
 1. The host changes `phase` with `hostStep()`. The change is refused if the room moved on or somebody else is host.
 2. Every phone listens to the room (`watchRoom`), and `applyPhase` draws the right screen.
@@ -292,6 +292,10 @@ Every `.mjs` and `.css` file in `anim/`. "Loaded by" is where the file is import
 | `mayhem-reveal.mjs` | Mayhem reveal, including stacked-object questions | index.html (import, L6429) |
 | `mayhem-feedback.mjs` | Mayhem sound and buzz cues | `mayhem-ui.mjs` |
 | `mayhem-chameleon.mjs` | The chameleon mascot | index.html (import, L6428), `mayhem-ui.mjs` |
+| `hat-trick.mjs` | Hat Trick rules: three answers, the star ladder, tuck or keep juggling, the Encore, bots, and what the host commits next | index.html (import), `hat-trick-ui.mjs` |
+| `hat-trick-ui.mjs` | Hat Trick screen (question, measuring scene, reveal, round summary), its fit-to-phone steps (`data-tight` 0 to 5) and host loop | index.html (import) |
+| `hat-trick-show.mjs` | The theatre: lights, curtain, smoke, confetti, flying stars | `hat-trick-ui.mjs` |
+| `hat-trick-pig.mjs` | The juggling magician pig (draws with `pig-rig.mjs`, pictures in `icons/hat-trick/`) | index.html (podium), `hat-trick-ui.mjs` |
 | `rapid-fire.mjs` | Rapid Fire run rules and question kinds | `rapid-fire-ui.mjs` |
 | `rapid-fire-ui.mjs` | Rapid Fire screen | index.html (import, L6420) |
 | `rapid-fire-pose.mjs` | Draws an object standing the way the reveal shows it | `mayhem-reveal.mjs`, `rapid-fire-ui.mjs` |
@@ -545,6 +549,7 @@ Every `.mjs` and `.css` file in `anim/`. "Loaded by" is where the file is import
 | `high-low-reveal.css` | High/Low ocean | index.html (stylesheet, L78) |
 | `bluff.css` | Bluff the Room | `bluff-ui.mjs` |
 | `mayhem.css` | Maker Mayhem | index.html (stylesheet, L5085), `mayhem-feedback.mjs` |
+| `hat-trick.css` | Hat Trick (all scoped to its own screen, plus the podium pig) | index.html (stylesheet) |
 | `rapid-fire.css` | Rapid Fire | index.html (stylesheet, L5088) |
 | `which-bigger-summary.css` | Which Is Bigger results | index.html (stylesheet, L5087) |
 | `survival-results.css` | Survival results | index.html (stylesheet, L5090) |
@@ -607,7 +612,7 @@ Leaderboard ids are the account id, or a hash of the guest id (`anim/board-id.mj
 | `players/{id}` | `name`, `avatar`, `isHost`, `isBot`, `score`, `joinedAt`, `connected`, `disconnectedAt`, `hiddenAt` (app minimized), `ready`, `questionReady`, looks (`playerFrame`, `avatarColor`, `avatarSticker`, `avatarAura`) |
 | Host changes | `hostOriginal`, `pendingHostReclaim`, `soloWait`, `lobbyHold`, `kickChallenges` |
 | Object pool | `activePacks`, `seasonPacks`, `fantasyIds` (fixed when the game starts) |
-| Mode state | `hs`, `hsQ`, `hsPre`, `hsPicks`, `hsPickAt`, `hsActs`, `hsFakes`, `hsRounds`; `bluff`; `mayhem`; `hlRoles`, `hlLives`, `hlLast`; `teamWorldQuestions` |
+| Mode state | `hs`, `hsQ`, `hsPre`, `hsPicks`, `hsPickAt`, `hsActs`, `hsFakes`, `hsRounds`; `bluff`; `mayhem`; `hattrick`; `hlRoles`, `hlLives`, `hlLast`; `teamWorldQuestions` |
 
 **`profiles/{id}`**: the full list is `defaultProfile()` in `index.html`. Main groups:
 
@@ -644,7 +649,8 @@ More detail: [`functions/README.md`](functions/README.md).
 | Command | What it checks | Needs |
 |---|---|---|
 | `npm test` | The main suite, 69 checks in order: rules, scoring, objects, rooms, saving, packaging, size. Stops at the first failure | Node, Chrome (two checks open a browser) |
-| `npm run test:all-modes` | Builds `www/`, then plays Classic Party, Quick Game, High/Low, High Stakes, Bluff and Mayhem from Home and back with a fake database. Takes 15 to 20 minutes. `MODES=quick,bluff` runs fewer | Playwright |
+| `npm run test:hat-trick` | Hat Trick rules, every screen on six phone sizes with 2 to 10 players, then four whole games (needs `npm run sync-www` first). About 25 minutes; `CASE=390x780:1:anim node scripts/verify-hat-trick-browser.cjs` plays one | Playwright |
+| `npm run test:all-modes` | Builds `www/`, then plays Classic Party, Quick Game, High/Low, High Stakes, Hat Trick, Bluff and Mayhem from Home and back with a fake database. Takes 15 to 20 minutes. `MODES=quick,bluff` runs fewer | Playwright |
 | `npm run test:back` | Phone Back on every menu and pop-up, ignored during a round; Escape; screen reader labels | Playwright |
 | `npm run test:short-window` | Split screen and tiny windows: every key and Lock it in can be tapped, solo and party | Playwright |
 | `npm run test:db-rules` | The database rules against the Firebase emulator: normal play is allowed, abuse is refused | Firebase CLI and Java. Run on the PC, not in the cloud workspace |

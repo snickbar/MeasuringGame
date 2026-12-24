@@ -51,11 +51,17 @@ export function blendPigPose(a,b,w){
 function hand(pivot,angle){const a=angle*Math.PI/180;return{x:pivot[0]-Math.sin(a)*20,y:pivot[1]+Math.cos(a)*20};}
 function arm(ctx,art,pivot,angle){ctx.save();ctx.translate(...pivot);ctx.rotate(angle*Math.PI/180);ctx.drawImage(art,-13.5,-8,27,34);ctx.restore();}
 function chip(ctx,art,x,y,turn=0,tilt=0,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(Math.max(.13,Math.abs(Math.cos(turn))),1);ctx.drawImage(art,-12,-12,24,24);ctx.restore();}
+// The hat floats up on its own (his arms are far too short), turns over to catch the stars, then drops back on.
+function hatTrick(ctx,hat,up,turn,shake){
+ ctx.save();ctx.translate(124+shake,98-52*up);ctx.rotate(Math.PI*turn);ctx.drawImage(hat,-124,-98,256,256);
+ if(turn>.55){ctx.globalAlpha=Math.min(1,(turn-.55)/.25);ctx.beginPath();ctx.ellipse(0,23,35,8.5,.1,0,Math.PI*2);ctx.fillStyle='#120a14';ctx.fill();ctx.strokeStyle='#6d5a66';ctx.lineWidth=1.6;ctx.stroke();}
+ ctx.restore();
+}
 export function drawPigRig(ctx,art,p){
- const size=PIG_RIG_GEOMETRY.size;ctx.clearRect(0,0,size,size);ctx.save();ctx.translate(0,p.hop||0);ctx.drawImage(art.body,0,0,size,size);
+ const size=PIG_RIG_GEOMETRY.size;ctx.clearRect(0,0,size,size);ctx.save();ctx.translate(0,p.hop||0);const off=p.hat||0;ctx.drawImage(off&&art.bald?art.bald:art.body,0,0,size,size); // Hat Trick lifts his hat off
  // A tiny tail wag reuses its native drawing and never moves/scales the torso.
  if(p.tail){ctx.save();ctx.beginPath();ctx.rect(174,164,34,39);ctx.clip();ctx.clearRect(174,164,34,39);ctx.translate(174,182);ctx.rotate(p.tail);ctx.drawImage(art.body,-174,-182,size,size);ctx.restore();}
- const ws=p.faceWeights||weights(p.face);for(let i=0;i<4;i++)if(ws[i]>0){ctx.save();ctx.beginPath();ctx.rect(94,122,21,13);ctx.rect(123,123,22,12);ctx.ellipse(123,178,21,18,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=ws[i];ctx.drawImage(art.faces,i*size,0,size,size,0,0,size,size);ctx.restore();}
+ const ws=p.faceWeights||weights(p.face);for(let i=0;i<4;i++)if(ws[i]>0){ctx.save();ctx.beginPath();if(off){ctx.rect(96,126,19,9);ctx.rect(123,126,18,9);}else{ctx.rect(94,122,21,13);ctx.rect(123,123,22,12);}ctx.ellipse(123,178,21,18,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=ws[i];ctx.drawImage(art.faces,i*size,0,size,size,0,0,size,size);ctx.restore();}
  if(p.blink>0)for(const[x,y,rx,ry]of PIG_RIG_GEOMETRY.eyes){ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.clip();const g=ctx.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,'#fda1b6');g.addColorStop(1,'#f585a4');ctx.fillStyle=g;ctx.fillRect(x-rx,y-ry,rx*2,ry*2*p.blink+1);if(p.blink>.7){ctx.strokeStyle='#4b251d';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-rx*.7,y+ry*.1);ctx.quadraticCurveTo(x,y+ry*.35,x+rx*.7,y+ry*.1);ctx.stroke();}ctx.restore();}
  ctx.drawImage(art.gold,0,0,size,size);
  const h=hand(PIG_RIG_GEOMETRY.left,p.l),cx=h.x+11,cy=h.y-11-(p.chipLift||0),air=(p.chipLift||0)>1;
@@ -63,6 +69,7 @@ export function drawPigRig(ctx,art,p){
  arm(ctx,art['arm-left'],PIG_RIG_GEOMETRY.left,p.l);arm(ctx,art['arm-right'],PIG_RIG_GEOMETRY.right,p.r);
  if(p.held>0&&air)chip(ctx,art.chip,cx,cy,p.chipSpin||0,p.chipTilt||0,p.held);
  if(p.flight>=0){const f=p.flight,launch=hand(PIG_RIG_GEOMETRY.left,-102),fade=1-ease((f-.84)/.16);chip(ctx,art.chip,launch.x+11-100*f,launch.y-11-82*Math.sin(f*Math.PI)+30*f,f*6,0,fade);}
+ if(off&&art.hat)hatTrick(ctx,art.hat,off,p.hatTurn||0,p.hatShake||0);
  ctx.restore();
 }
 export function createPigRig(el){
