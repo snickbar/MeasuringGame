@@ -83,6 +83,7 @@
     "test:classic-wait": "node scripts/verify-classic-wait-browser.cjs",
     "test:friend-limit": "node scripts/verify-friend-limit-browser.cjs",
     "test:room-late": "node scripts/sync-www.js && node scripts/verify-room-created-late-browser.cjs",
+    "test:two-phones": "node scripts/sync-www.js && node scripts/verify-two-phones-browser.cjs",
     "test:host-leave": "node scripts/verify-host-leave-browser.cjs",
     "test:name-screen": "node scripts/verify-name-screen.cjs",
     "test:name-filter": "node scripts/verify-name-filter.cjs",

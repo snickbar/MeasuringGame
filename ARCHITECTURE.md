@@ -651,6 +651,7 @@ More detail: [`functions/README.md`](functions/README.md).
 | Command | What it checks | Needs |
 |---|---|---|
 | `npm test` | The main suite, 69 checks in order: rules, scoring, objects, rooms, saving, packaging, size. Stops at the first failure | Node, Chrome (two checks open a browser) |
+| `npm run test:two-phones` | A host and a friend on separate phones sharing one room (network delay, the friend's clock 7 s wrong): join by code, play every lobby game, stay in step, no needless redraws. About 30 minutes; `MODES=bluff node scripts/verify-two-phones-browser.cjs` plays one | Playwright |
 | `npm run test:hat-trick` | Hat Trick rules, every screen on six phone sizes with 2 to 10 players, then four whole games (needs `npm run sync-www` first). About 25 minutes; `CASE=390x780:1:anim node scripts/verify-hat-trick-browser.cjs` plays one | Playwright |
 | `npm run test:all-modes` | Builds `www/`, then plays Classic Party, Quick Game, High/Low, High Stakes, Hat Trick, Bluff and Mayhem from Home and back with a fake database. Takes 15 to 20 minutes. `MODES=quick,bluff` runs fewer | Playwright |
 | `npm run test:back` | Phone Back on every menu and pop-up, ignored during a round; Escape; screen reader labels | Playwright |

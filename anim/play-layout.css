@@ -508,6 +508,8 @@ body:has(#final-screen.active) #bottom-toolbar #reaction-strip::before{content:"
 /* Every other scrolling middle section (when the content really cannot fit): it reaches up behind the status row and down behind the see-through buttons, which stay on top, so the scroll edges never cut content. */
 [data-play-layout]:not([data-play-layout=party]) :is(.play-status,.play-actions){position:relative;z-index:3}
 [data-play-layout]:not([data-play-layout=party])[data-play-density=tight] .play-middle:not(:has(>.hs-board)){margin:calc(-1 * var(--pm-top,0px)) 0 calc(-1 * var(--pm-bot,0px));padding:calc(var(--pm-top,0px) + 4px) 0 calc(var(--pm-bot,0px) + 8px)}
+/* Results and summaries in High Stakes and Bluff can have two rows of see-through buttons: the list runs behind all of them, not just the first 24px, and can still scroll clear of them. */
+:is(#hs-screen,#bluff-screen)[data-play-layout][data-play-density=tight] .play-middle:not(:has(>.hs-board)){margin-bottom:calc(-1 * var(--pm-down,0px));padding-bottom:calc(var(--pm-down,0px) + 8px)}
 /* The guessing column never clips its sides (a clip box there only ever cut shadows and floating reactions). */
 #hud[data-play-layout=party] .main-col{overflow:visible}
 #hud[data-play-layout=party]:is([data-phase=reveal],[data-phase=summary],[data-phase=animation]) .main-col{overflow-y:auto}

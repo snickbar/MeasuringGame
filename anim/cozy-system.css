@@ -39,7 +39,7 @@
 #stats-mode-picker{min-width:0;width:100%;min-height:44px;border:2px solid #c1a477;border-radius:12px;background:#fffaf0;color:#402619;font:650 15px/1.2 Fredoka,sans-serif;padding:4px 8px}
 .stats-views :is(button,select):focus-visible{outline:2px solid #17365d;outline-offset:2px}
 #join-online-link{width:auto;display:block;margin:8px auto;min-height:44px;padding-inline:16px}
-#ad-done-bar .ad-bonus-note{margin:2px 0 4px;padding:2px 8px;text-align:center;font:650 13px/1.2 Fredoka,sans-serif;color:#402619}
+#ad-done-bar .ad-bonus-note{width:fit-content;margin:2px auto 4px;padding:3px 12px;border-radius:999px;background:#ffffffe0;text-align:center;font:650 13px/1.2 Fredoka,sans-serif;color:#402619}
 #ad-done-bar .wl-done-split .dc-btn,.rf-offer .wl-done-split .dc-btn{font-size:16px}
 :is(#career-content,#items-content,#achievements-content,#howto-screen,#collection-screen) .cs-note{font-size:13px;line-height:1.4}
 .world-reward{display:flex;gap:12px;align-items:center;text-align:left}.world-reward>div{min-width:0;flex:1}
