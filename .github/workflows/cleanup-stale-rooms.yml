@@ -1,4 +1,4 @@
-# Deletes abandoned game rooms (nobody connected, idle for 24+ hours) from the Realtime Database.
+# Deletes abandoned game rooms (nobody connected, idle for 24+ hours) and old day folders (day scores, error reports) from the Realtime Database.
 # Runs every day; you can also run it by hand from the Actions tab - tick "dry run" to only list
 # what would be deleted without deleting anything.
 name: Clean up stale rooms
@@ -31,3 +31,9 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_ADMIN_KEY || secrets.FIREBASE_SERVICE_ACCOUNT_MEASURING_GAME }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           TTL_HOURS: ${{ github.event_name == 'workflow_dispatch' && inputs.ttl_hours || '24' }}
+      # Old day folders the game no longer reads: Survival and Rapid Fire day scores after 10 days, error reports after 90.
+      - run: node scripts/cleanup-old-data.mjs
+        if: ${{ !cancelled() }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_ADMIN_KEY || secrets.FIREBASE_SERVICE_ACCOUNT_MEASURING_GAME }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}

@@ -22969,13 +22969,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   });
   // Back on the home screen = the game is over: the next game starts from your default avatar again, even where there is no avatar screen.
-  new MutationObserver(() => { if (homeScreen.classList.contains("active")) { gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } if (homeScreen.classList.contains("active") && currentAvatar !== defaultAvatarId()) { currentAvatar = defaultAvatarId(); renderSettingsAvatarGrid(); } }).observe(homeScreen, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { if (homeScreen.classList.contains("active")) { setupLook = null; gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } if (homeScreen.classList.contains("active") && currentAvatar !== defaultAvatarId()) { currentAvatar = defaultAvatarId(); renderSettingsAvatarGrid(); } }).observe(homeScreen, { attributes: true, attributeFilter: ["class"] });
   joinBackBtn.addEventListener("click", () => {
     pendingQrInvite.clear();
     joinScreen.classList.remove("active");
     homeScreen.classList.add("active");
   });
 
+  // The look picked on the avatar page, held while the host goes Back to change a rule of the same game. Home, or another mode, forgets it.
+  let setupLook = null;
   function showNameAvatarScreen(cameFrom) {
     nameAvatarCameFrom = cameFrom;
     pendingOnlineParty = cameFrom === "online";
@@ -22985,7 +22987,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     setFlowBanner(document.getElementById("na-banner"), pendingSettings || flowBannerSettings || roomState?.settings);
     // Quick Game also goes through a lobby, so the button always says Join Lobby.
     joinLobbyBtn.textContent = "Join Lobby";
-    if (cameFrom !== "lobby") { currentAvatar = defaultAvatarId(); gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } // every new game starts from your default avatar with its default border and color
+    const kept = cameFrom === "create" && setupLook?.mode === createMode && isAvatarUnlocked(setupLook.avatar) ? setupLook : null; setupLook = null;
+    if (kept) ({ avatar: currentAvatar, frame: gameFrame, color: gameColor, aura: gameAura, sticker: gameSticker, nameColor: gameNameColor } = kept); // back from changing a rule: the look you had picked
+    else if (cameFrom !== "lobby") { currentAvatar = defaultAvatarId(); gameFrame = null; gameColor = null; gameAura = null; gameSticker = null; gameNameColor = null; } // every new game starts from your default avatar with its default border and color
     watchTakenAvatarsForCode(pendingRoomCode);
     ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));
     nameAvatarScreenEl.classList.add("active");
@@ -23012,6 +23016,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
   function leaveNameAvatarScreen() {
     cancelHostOpening();
+    if (nameAvatarCameFrom === "create") setupLook = { mode: createMode, avatar: currentAvatar, frame: gameFrame, color: gameColor, aura: gameAura, sticker: gameSticker, nameColor: gameNameColor };
     nameAvatarScreenEl.classList.remove("active");
     if (takenAvatarsUnsub) { takenAvatarsUnsub(); takenAvatarsUnsub = null; }
     if (nameAvatarCameFrom === 'online') {

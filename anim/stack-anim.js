@@ -1134,6 +1134,7 @@ const STACK_BEND_S = 2.4;   // seconds a finished tall stack bends and settles
 const STACK_BEND_W = 2 * Math.PI * 1.25;   // its swing (radians a second)
 const STACK_BEND_DAMP = 1.9;   // how fast the swing dies out
 const STACK_BEND_LAG = 1.1;    // how far the top trails the middle (radians)
+const SKY_RUSH_PX = 4000;  // a climb faster than this (pixels per second) gets the gentler sky
 const PAN_PX = 450;        // fastest the stack may rise on screen (pixels per second) before the camera backs off
 
 const GRASS_W = 220;       // width of one grass tile on screen
@@ -1757,6 +1758,19 @@ export function createStackAnimation(container, options = {}) {
         initialScale:cEnd,targetGapWorld:bigLeftWorld,targetWidthWorld:Tw,scale:cam.c,
         stackWidth:previewStackWidth(cam.c),closeStackWidth:previewStackWidth(1)})};
     }
+    // How far the sky and scenery have scrolled for a camera height. With thousands of objects the camera shoots up at tens of thousands
+    // of pixels a second (it cannot zoom out enough to stay under PAN_PX), and clouds tied to it were somewhere else in every frame: a
+    // strobe. In those scenes the scenery follows the camera exactly while the ground is near, then ever more gently the higher it gets.
+    // It depends only on the height, so the way back down matches the way up. Every other scene is untouched.
+    let skyRush = false;
+    for (let t = tZ1, last = null; t <= tHoldEnd && !skyRush; t += 0.05) {
+      const y = cameraAt(t).sy0;
+      if (last !== null && Math.abs(y - last) / 0.05 > SKY_RUSH_PX) skyRush = true;
+      last = y;
+    }
+    const skyNear = stageH * 1.25;
+    const skyEase = stageH * 3;   // bigger = climbs further into the open sky, but faster
+    const skyShift = (px) => !skyRush || px <= skyNear ? px : skyNear + skyEase * Math.log(1 + (px - skyNear) / skyEase);
     function targetFrame(t, cam) {
       let x=cam.sx0+(cam.targetGap??bigLeftWorld)*cam.c;
       if(bigObjectOnly && t>moveBigStart && t<tEnd){
@@ -1889,7 +1903,8 @@ export function createStackAnimation(container, options = {}) {
       const eOut = pullbackEase(t);
       const objectZoom = 1 + (finaleScale - 1) * eOut;
       const sx0 = W / 2 + (cam.sx0 - W / 2) * objectZoom;
-      const climbPx = Math.max(0, cameraAt(tHoldEnd).sy0 - floorY); // how far the scene scrolls, so indoor walls end at the top
+      const skyY = skyShift(sy0 - floorY);
+      const climbPx = Math.max(0, skyShift(cameraAt(tHoldEnd).sy0 - floorY)); // how far the scene scrolls, so indoor walls end at the top
       // A stack too thin to see is drawn wider, but only as the final zoom out settles.
       const drawing=stackDrawingAt(t,cam);
       const {count,baseWidth,Ls,pitch,stackWidth}=drawing;
@@ -1900,14 +1915,14 @@ export function createStackAnimation(container, options = {}) {
       skyColors.forEach((color, i) => sky.addColorStop(i / (skyColors.length - 1), color));
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, stageH);
-      drawSceneryLayers(ctx, kit, { width: W, height: stageH, floorY, shiftY: sy0 - floorY,
+      drawSceneryLayers(ctx, kit, { width: W, height: stageH, floorY, shiftY: skyY,
         shiftX: cam.sx0 - colCenterX, dark, time: sceneryClock ?? t, reduced: reduceMotion, groundScale, anchorX: colCenterX, pass: 'background', climbPx });
       const span = stageH + 160;
       const cloudScale = clamp(Math.pow(c, 0.12), 0.7, 1);
       if (kit.config.clouds && cloudImg.complete && cloudImg.naturalWidth) {
         ctx.globalAlpha = isNight(kit.config, dark) ? cloudAlpha * .28 : cloudAlpha;
         for (const cl of CLOUDS) {
-          const raw = cl.y * stageH + (sy0 - floorY) * 0.18;
+          const raw = cl.y * stageH + skyY * 0.18;
           const cy = ((raw % span) + span) % span - 80;
           const cx = cl.x * W + (cam.sx0 - colCenterX) * 0.1;
           const cw = 78 * cl.s * cloudScale;
@@ -1916,7 +1931,7 @@ export function createStackAnimation(container, options = {}) {
         }
         ctx.globalAlpha = 1;
       }
-      drawSceneryLayers(ctx, kit, { width: W, height: stageH, floorY, shiftY: sy0 - floorY,
+      drawSceneryLayers(ctx, kit, { width: W, height: stageH, floorY, shiftY: skyY,
         shiftX: cam.sx0 - colCenterX, dark, time: sceneryClock ?? t, reduced: reduceMotion, groundScale, anchorX: colCenterX, pass: 'foreground', climbPx,
         behindFloor: { floorY: sy0, shiftY: sy0 - floorY, shiftX: colCenterX - cam.sx0, anchorX: colCenterX } });
       const sceneryFloorY = sy0;
@@ -2236,7 +2251,7 @@ export function createStackAnimation(container, options = {}) {
       getFraming(seconds) { const t = clamp(seconds / PLAYBACK_TIME_SCALE, 0, tEnd), cam = cameraAt(t);
         const zoom = 1 + (finaleScale - 1) * pullbackEase(t);
         const stackX = W / 2 + (cam.sx0 - W / 2) * zoom;
-        return { ...targetFrame(t, { ...cam, sx0: stackX, c: cam.c * zoom }), stackX, floorY: cam.sy0, groundScale: groundScaleFor(cam.c, cEnd) }; },
+        return { ...targetFrame(t, { ...cam, sx0: stackX, c: cam.c * zoom }), stackX, floorY: cam.sy0, skyY: skyShift(cam.sy0 - floorY), groundScale: groundScaleFor(cam.c, cEnd) }; },
       getStackLayout(seconds){const t=clamp(seconds/PLAYBACK_TIME_SCALE,0,tEnd),cam=cameraAt(t),drawing=stackDrawingAt(t,cam);
         return {baseY:stackBaseAt(t,cam,drawing),groundY:cam.sy0,pitch:drawing.pitch,
           settlesBefore:groundSettle?groundSettle.finish*PLAYBACK_TIME_SCALE:null};},

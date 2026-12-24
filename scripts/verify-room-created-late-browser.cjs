@@ -12,6 +12,7 @@ const CASES = [['Classic Party', 'classic'], ['Team vs Team', 'teamvteam'], ['Te
   const toRules = async card => { await h.clickSel('#home-create-btn'); await h.waitFor(() => !!document.querySelector('#party-screen.active'), 'party'); await sleep(600); if (!(await h.clickText(card))) throw Error('no card ' + card); await sleep(900);
     if (card === 'Team Worlds') { await h.clickSel('#tw-world-0'); await sleep(900); }
     await h.clickText('Create new room'); await sleep(900); };
+  let first = null;
   try {
     await h.waitFor(() => !!document.querySelector('#home-screen.active'), 'Home', 30000); await sleep(2500); for (let i = 0; i < 6; i++) { await tick(p, h); await sleep(300); }
     for (const [card, mode] of CASES) {
@@ -21,12 +22,15 @@ const CASES = [['Classic Party', 'classic'], ['Team vs Team', 'teamvteam'], ['Te
       await tapOn(sw); if (extra) await tapOn(extra); await sleep(200);
       const t0 = Date.now(); await h.clickText('Pick Avatar', true); await h.waitFor(() => !!document.querySelector('#name-avatar-screen.active'), card + ' avatar page'); const took = Date.now() - t0; await sleep(1400); // longer than the double-tap guard after a screen change
       check((await rooms()).length === 0, `${card}: no room exists on the avatar page`, JSON.stringify(await rooms()));
+      const picked = () => p.evaluate(() => document.querySelector('#avatar-grid .avatar-choice.selected')?.getAttribute('aria-label')), usual = await picked();
+      check(first === null || usual === first, `${card}: a new game starts from the default avatar`, `${usual} instead of ${first}`); first = first || usual;
+      await p.evaluate(() => [...document.querySelectorAll('#avatar-grid .avatar-choice:not(.selected):not(:disabled):not(.locked)')].slice(3)[0].click()); await sleep(300); const mine = await picked();
       await tapOn('#name-avatar-back-btn'); await sleep(700);
       check(!(await dialog()) && await at() === rules, `${card}: Back goes straight to the rules, no question`, `${await at()} instead of ${rules}, dialog ${await dialog()}`);
       check(await isOff() && (!extra || await p.evaluate(s => document.querySelector(s).getAttribute('aria-pressed') === 'true', extra)), `${card}: the rules are as they were left`);
       let want = null; if (mode === 'classic') { await h.stepTo('setting-rounds', 3); want = 3; }
       await sleep(600); await h.clickText('Pick Avatar', true); await h.waitFor(() => !!document.querySelector('#name-avatar-screen.active'), card + ' avatar page again'); await sleep(1300);
-      check((await rooms()).length === 0, `${card}: still none the second time`);
+      check((await rooms()).length === 0, `${card}: still none the second time`); check(mine !== usual && await picked() === mine, `${card}: the avatar you picked is still picked`, `${await picked()} instead of ${mine}`);
       await p.evaluate(() => { const b = document.getElementById('join-lobby-btn'); b.click(); b.click(); }); await h.waitFor(() => !!document.querySelector('#lobby-screen.active'), card + ' lobby'); await sleep(500);
       const r = await rooms(); check(r.length === 1 && r[0].hosts === 1 && r[0].mode === mode && (mode !== 'teamworlds' || r[0].questions) && (want === null || r[0].rounds === want) && r[0].anim === false && (mode !== 'hattrick' || r[0].secs === 60) && (mode !== 'bluff' || r[0].turns === 1), `${card}: Join Lobby makes exactly one room, right mode and rules, host inside (avatar page opened in ${took} ms)`, JSON.stringify(r));
       check((await p.evaluate(() => document.getElementById('lobby-screen').innerText)).includes(r[0]?.code || '????'), `${card}: the lobby shows its code`);

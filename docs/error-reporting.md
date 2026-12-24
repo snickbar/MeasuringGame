@@ -18,4 +18,4 @@ Errors that happen on players' phones are sent to the Firebase Realtime Database
 ## Not covered yet
 - Native Android crashes (the app closing itself) and "app not responding" freezes never reach this logger because the web page is already gone. For installs from Google Play (closed testing included) Play Console shows them under Android vitals > Crashes and ANRs, with no extra code. Crashlytics would only add detail on top of that.
 - Anyone can write reports, so a script could fill the log. Turning on Firebase App Check (see pre-launch) limits writes to the real app.
-- Old reports are never deleted: clear old days from the console now and then.
+- Old reports are deleted after 90 days by the daily job (`scripts/cleanup-old-data.mjs`).
