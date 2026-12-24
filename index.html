@@ -11667,7 +11667,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const createBackBtn = document.getElementById("create-back-btn");
   const createRoomBtn = document.getElementById("create-room-btn");
   const createStatusEl = document.getElementById("create-status");
-  const setCreateStatus = (text) => { createStatusEl.textContent = /^Creating room/i.test(text || "") ? "" : text; };
   const hostModeControlsEl = document.getElementById("host-mode-controls");
   const joinScreen = document.getElementById("join-screen");
   const joinBackBtn = document.getElementById("join-back-btn");
@@ -12155,10 +12154,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Party rooms can require a signed-in user (the config/requireAuth switch in the database, see docs/anti-cheat.md).
   // Every phone already signs in quietly in the background; this waits a few seconds for that before the first room
   // request, so a fresh install that tries a room straight away is not turned away. Never blocks when offline.
+  let roomSignInWait = null; // one wait shared by everyone asking, so a head start really saves time
   async function ensureRoomSignIn() {
     if (!auth || auth.currentUser || isOffline()) return;
-    void claimGuestOwner();
-    for (let i = 0; i < 20 && !auth.currentUser; i++) await new Promise((r) => setTimeout(r, 200));
+    return roomSignInWait ||= (async () => {
+      void claimGuestOwner();
+      for (let i = 0; i < 20 && !auth.currentUser; i++) await new Promise((r) => setTimeout(r, 200));
+    })().finally(() => { roomSignInWait = null; });
   }
   // When the database refuses a room request (permission denied, for example if this game version is too old for the room sign-in
   // switch), say what to do instead of a generic error. Returns the message, or "" when the error is something else.
@@ -15801,10 +15803,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return `<div class="lobby-opts" role="group" aria-label="Room options">${ROOM_OPT_ROWS.map(([id, ic, t, sub]) => `<button type="button" class="lobby-opt" role="switch" data-opt="${id}" aria-checked="${!!st[id]}" aria-pressed="${!!st[id]}"${avail[id] === false ? " hidden" : ""}><img class="lobby-opt-ic" src="${ic}" alt=""><span class="lobby-opt-tx"><b>${t}</b><small>${sub}</small></span><span class="lobby-switch" aria-hidden="true"><span class="lobby-switch-state">${st[id] ? "On" : "Off"}</span></span></button>`).join("")}</div>`;
   }
   function applyRoomOpts() { if (roomOptsPending) { Object.assign(currentSettings, roomOptsPending); roomOptsPending = null; } }
-  function showRoomOptions({ title, like, extrasHtml = "", bindExtras = null, onCreate, back, host = teamvteamContentEl }) {
+  function showRoomOptions({ title, like, extrasHtml = "", bindExtras = null, onCreate, back, host = teamvteamContentEl }, picked = null) {
+    // picked: the switches as they were left, when Back returns here from the avatar page. extrasHtml may be a function, so a mode's own choices are drawn as they are now.
     lastRoomOpts = { args: { title, like, extrasHtml, bindExtras, onCreate, back, host }, screenEl: host === teamworldsContentEl ? teamworldsScreenEl : teamvteamScreenEl };
-    const avail = roomOptsAvail(like), st = { tour: avail.tour && tourWanted(like), anim: true, mb: true, solo2x: true };
-    host.innerHTML = `<h2 class="dc-title">${title}</h2>${roomOptsHtml(avail, st)}${extrasHtml}
+    const avail = roomOptsAvail(like), st = { tour: avail.tour && tourWanted(like), anim: true, mb: true, solo2x: true, ...picked };
+    lastRoomOpts.st = st;
+    host.innerHTML = `<h2 class="dc-title">${title}</h2>${roomOptsHtml(avail, st)}${typeof extrasHtml === "function" ? extrasHtml() : extrasHtml}
       <div class="pin-bottom"><button type="button" class="menu-action-art art-pick-avatar dc-btn" id="ro-create" data-fit-single-line="true">Pick Avatar</button></div>`;
     roomOptsBack = back ? () => { back(); scrollScreenToTop(host.closest('.screen') || host); } : null;
     host.querySelectorAll(".lobby-opt").forEach((b) => b.addEventListener("click", () => { st[b.dataset.opt] = !st[b.dataset.opt]; setLobbySwitch(b, st[b.dataset.opt]); }));
@@ -15873,7 +15877,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     overlayReturnScreen = null;
     overlayFocusReturn = null;
     syncOverlayReturnFlag();
-    await hostRoomNow((text) => { setCreateStatus(text); });
+    await hostRoomNow();
   }
   let bluffTurnsChoice='auto';
   function openBluffInfo(){
@@ -15894,12 +15898,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // A free host plays Auto or 1 turn each (at most one round per player); 2 turns each is for hosts who unlocked Party Mode.
     const bluffTurnOptions=()=>myProfile.hostUnlocked?[['auto','Auto'],[1,'1 each'],[2,'2 each']]:[['auto','Auto'],[1,'1 each']];
     document.getElementById('bluff-start').onclick=()=>{if(!myProfile.hostUnlocked&&bluffTurnsChoice===2)bluffTurnsChoice='auto';showRoomOptions({title:'Bluff the Room',like:{mode:'bluff'},back:openBluffInfo,
-      extrasHtml:`<div class="dc-card"><div class="dc-big">Equal bluffer turns</div><div class="dc-note">Auto gives everyone two turns with 3 players, or one turn with 4 or more.</div>
+      extrasHtml:()=>`<div class="dc-card"><div class="dc-big">Equal bluffer turns</div><div class="dc-note">Auto gives everyone two turns with 3 players, or one turn with 4 or more.</div>
         <div class="bl-setup-options" role="group" aria-label="Bluffer turns each">${bluffTurnOptions().map(([id,label])=>`<button type="button" data-bluff-turns="${id}" aria-pressed="${bluffTurnsChoice===id}">${label}</button>`).join('')}</div></div>`,
       bindExtras:()=>teamvteamContentEl.querySelectorAll('[data-bluff-turns]').forEach(b=>b.onclick=()=>{bluffTurnsChoice=b.dataset.bluffTurns==='auto'?'auto':Number(b.dataset.bluffTurns);teamvteamContentEl.querySelectorAll('[data-bluff-turns]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}),
       onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
-      try{const granted=claimPartyRoomAccess();if(!granted)return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='bluff';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.bluffTurns=bluffTurnsChoice;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();let status='';await hostRoomNow(text=>{status=text;nameAvatarStatusEl.textContent=text;});if(!pendingRoomCode){openBluffInfo();showAchToast(status||'Could not create a room. Try again.');}}
+      try{const granted=claimPartyRoomAccess();if(!granted)return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='bluff';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.bluffTurns=bluffTurnsChoice;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();await hostRoomNow();}
       catch{openBluffInfo();showAchToast('Could not create a room. Check your connection and try again.');}
       finally{if(button)button.disabled=false;}
     }});};
@@ -15938,7 +15942,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
     document.getElementById('mayhem-start').onclick=()=>showRoomOptions({title:'Maker Mayhem',like:{mode:'mayhem'},back:openMayhemInfo,onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
-      try{if(!claimPartyRoomAccess())return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='mayhem';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.showTutorial=false;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();await hostRoomNow(text=>{nameAvatarStatusEl.textContent=text;});if(!pendingRoomCode){openMayhemInfo();showAchToast('Could not create a room. Try again.');}}
+      try{if(!claimPartyRoomAccess())return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='mayhem';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.showTutorial=false;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();await hostRoomNow();}
       catch(error){openMayhemInfo();showAchToast('Could not create a room. Check your connection and try again.');}
       finally{if(button)button.disabled=false;}
     }});
@@ -15962,14 +15966,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="hattrick-start" data-fit-single-line="true">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
     document.getElementById('hattrick-start').onclick=()=>showRoomOptions({title:'Hat Trick',like:{mode:'hattrick'},back:openHatTrickInfo,
-      extrasHtml:`<div class="dc-card"><div class="dc-big">Time to answer</div><div class="dc-note">How long everyone gets to pick the real answer each round.</div>
+      extrasHtml:()=>`<div class="dc-card"><div class="dc-big">Time to answer</div><div class="dc-note">How long everyone gets to pick the real answer each round.</div>
         <div class="bl-setup-options" role="group" aria-label="Time to answer">${HT_SECONDS.map(n=>`<button type="button" data-ht-seconds="${n}" aria-pressed="${hatTrickSeconds===n}">${n} sec</button>`).join('')}</div></div>`,
       bindExtras:()=>teamvteamContentEl.querySelectorAll('[data-ht-seconds]').forEach(b=>b.addEventListener('click',()=>{hatTrickSeconds=Number(b.dataset.htSeconds);teamvteamContentEl.querySelectorAll('[data-ht-seconds]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));})),
       onCreate:async()=>{
         if(!claimPartyRoomAccess())return;
         pendingFreeGame=false;pendingWorldId=null;createMode='hattrick';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.timerSeconds=hatTrickSeconds;hostTransferModeChoice='reassign';
         ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;overlayFocusReturn=null;syncOverlayReturnFlag();
-        await hostRoomNow(text=>{setCreateStatus(text);});
+        await hostRoomNow();
       }});
   }
   async function startHatTrickGame(){
@@ -16026,7 +16030,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     overlayReturnScreen = null;
     overlayFocusReturn = null;
     syncOverlayReturnFlag();
-    await hostRoomNow((text) => { setCreateStatus(text); });
+    await hostRoomNow();
   }
 
   // Shared by both "best list" cards (Team vs Team's best teams, Team Worlds' top 5 for a
@@ -17560,7 +17564,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         overlayReturnScreen = null;
         overlayFocusReturn = null;
         syncOverlayReturnFlag();
-        await hostRoomNow((text) => { setCreateStatus(text); });
+        await hostRoomNow();
       } }));
     }
   });
@@ -19776,7 +19780,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     worldStop(); survivalStop(); dailyStop(); monthlyStop();
     if (currentRoomCode && currentPlayerId) await stepOutOfRoom();
     if (takenAvatarsUnsub) { takenAvatarsUnsub(); takenAvatarsUnsub = null; }
-    pendingQrInvite.clear();
+    pendingQrInvite.clear(); cancelHostOpening();
     pendingRoomCode = null; pendingIsHost = false; pendingSettings = null;
     overlayReturnScreen = null; overlayFocusReturn = null; syncOverlayReturnFlag();
     ALL_SCREEN_ELS.forEach(el => el.classList.remove("active"));
@@ -22996,8 +23000,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     resetSetupScroll();
     requestAnimationFrame(() => requestAnimationFrame(resetSetupScroll));
   }
-  // Backing out of the name/avatar screen as the HOST of a room just created for this game closes
-  // that room (after asking), so no empty room is left behind; a guest just goes back to Join.
+  // Setting up a new game: nothing exists yet, so Back simply returns to the rules. A host who came here from their open lobby
+  // (its Back button) still has a room, maybe with friends in it: that one is closed, after asking. A guest just goes back to Join.
   nameAvatarBackBtn.addEventListener("click", () => {
     if(nameAvatarCameFrom==='join')pendingQrInvite.clear();
     if (nameAvatarCameFrom === "create" && pendingRoomCode) {
@@ -23007,6 +23011,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     leaveNameAvatarScreen();
   });
   function leaveNameAvatarScreen() {
+    cancelHostOpening();
     nameAvatarScreenEl.classList.remove("active");
     if (takenAvatarsUnsub) { takenAvatarsUnsub(); takenAvatarsUnsub = null; }
     if (nameAvatarCameFrom === 'online') {
@@ -23014,18 +23019,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       openClassicInfo(); window.scrollTo({top:0,behavior:'instant'});
       return;
     }
-    if (nameAvatarCameFrom === "create" && lastRoomOpts && ["hlsurvival", "highstakes", "bluff", "teamworlds", "hattrick"].includes(createMode)) {
+    if (nameAvatarCameFrom === "create" && lastRoomOpts && ["hlsurvival", "highstakes", "bluff", "mayhem", "teamworlds", "hattrick"].includes(createMode)) {
       // These modes skip the Create Room screen: Back goes one page back, to the room settings page you just left.
       const r = lastRoomOpts;
       openOverlay(r.screenEl);
       overlayReturnScreen = partyScreenEl;
-      showRoomOptions(r.args);
-    } else if (nameAvatarCameFrom === "create" && ["hlsurvival", "highstakes", "bluff", "hattrick"].includes(createMode)) {
+      showRoomOptions(r.args, r.st);
+    } else if (nameAvatarCameFrom === "create" && ["hlsurvival", "highstakes", "bluff", "mayhem", "hattrick"].includes(createMode)) {
       openPartyHub();
     } else if (nameAvatarCameFrom === "create" && createMode === "teamworlds") {
       openTeamWorldsScreen();
     } else if (nameAvatarCameFrom === "create") {
       createScreenEl.classList.add("active");
+      pendingFreeGame = roundsCapFree; // still the same free game when they tap Pick Avatar again
     } else {
       joinScreen.classList.add("active");
     }
@@ -23125,26 +23131,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     playSound("tap");
   });
 
-  // Shared by the actual Create Room button (classic/teamvteam/solo, settings read off
-  // currentSettings/createMode as set up by showCreateScreen) and Team Worlds' own "Create Room"
-  // tap on its info screen, which skips showCreateScreen/#create-screen entirely (nothing left
-  // to configure there once settings-panel/presets are hidden for this mode - see onStatus's
-  // caller for why). onStatus(text) reports progress/errors back to whichever button triggered
-  // this, since there's no longer always a visible #create-screen to show createStatusEl on.
-  let hostRoomInFlight = false; // a double tap must not create two rooms
-  async function hostRoomNow(onStatus) {
+  // "Next" on every game's settings page (and Quick Game's start button). Reads the rules from currentSettings/createMode as set up by
+  // showCreateScreen or a mode's own settings page. Quick Game starts at once; games with a lobby go on to the avatar page.
+  let hostRoomInFlight = false; // a double tap must not start two games
+  async function hostRoomNow() {
     if (hostRoomInFlight) return;
     hostRoomInFlight = true;
-    try { await hostRoomNowOnce(onStatus); }
+    try { await hostRoomNowOnce(); }
     finally { hostRoomInFlight = false; }
   }
-  async function hostRoomNowOnce(onStatus) {
-    onStatus("Creating room...");
+  async function hostRoomNowOnce() {
     const settings = { ...currentSettings, hostTransferMode: hostTransferModeChoice };
     if (createMode !== "solo" && !myProfile.hostUnlocked) settings.freeHostMode = ["hlsurvival","highstakes","bluff","mayhem","hattrick","teamworlds","teamvteam"].includes(createMode) ? createMode : "classic";
     if (createMode === "solo") settings.solo = true;
     if (createMode === "teamvteam") settings.mode = "teamvteam";
-    let teamWorldQuestionsOut = null;
     if (createMode === "hlsurvival") {
       settings.mode = "teamworlds";
       settings.variant = "hl";
@@ -23162,41 +23162,64 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       settings.mode = "teamworlds";
       settings.worldId = pendingWorldId;
       settings.totalRounds = 5; // always exactly 5 - no level/round-count choice in this mode
-      teamWorldQuestionsOut = teamWorldQuestions(WORLDS.find((w) => w.id === pendingWorldId), settings);
     }
     if (pendingFreeGame) settings.totalRounds = Math.min(5, settings.totalRounds || 5); // a free game is at most 5 rounds (fewer is fine)
     pendingFreeGame = false;
-    // Claim a code atomically (transaction only commits if the path is still
-    // empty) and retry on the rare collision, rather than blindly set()-ing a
-    // random code and risking a silent overwrite of someone else's room.
-    let roomCode = null;
     if (settings.solo) {
       // Solo games are a private room on this phone (works offline). Its code starts with "0", which no real
       // room code ever does, so it can never be mistaken for - or collide with - a party room on the server.
-      do { roomCode = "0" + generateRoomCode().slice(1); } while (localRooms.owns("rooms/" + roomCode));
+      let roomCode; do { roomCode = "0" + generateRoomCode().slice(1); } while (localRooms.owns("rooms/" + roomCode));
       localRooms.create(roomCode, { phase: "waiting", round: 0, settings });
+      pendingRoomCode = roomCode; pendingIsHost = true; pendingSettings = settings; flowBannerSettings = settings;
+      await startQuickGameNow(roomCode, settings);
+      return;
     }
-    else { try { await ensureRoomSignIn(); for (let attempt = 0; attempt < 5; attempt++) {
+    // Games with a lobby: nothing is created yet. The rules wait on this phone while the host picks an avatar (or goes back to change
+    // them), and the room itself is made the moment the host taps Join Lobby (openRoomAndJoin).
+    pendingRoomCode = null; pendingIsHost = true; pendingSettings = settings; flowBannerSettings = settings;
+    ensureRoomSignIn().catch(() => {}); // a head start, so Join Lobby is quick; a failure is reported when it matters
+    showNameAvatarScreen("create");
+  }
+  // Makes the room on the server and returns its code. Claims the code atomically (the transaction only commits if the path is still
+  // empty) and retries on the rare collision, rather than blindly set()-ing a random code over somebody else's room.
+  async function claimNewRoom(settings) {
+    const room = { phase: "waiting", round: 0, settings };
+    if (settings.worldId) room.teamWorldQuestions = teamWorldQuestions(WORLDS.find((w) => w.id === settings.worldId), settings);
+    await ensureRoomSignIn();
+    for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = generateRoomCode();
       let gaveUp = false;
-      const claiming = runTransaction(ref(db, `rooms/${candidate}`), (existing) => {
-        if (existing !== null || gaveUp) return; // abort — code taken, try another
-        return teamWorldQuestionsOut
-          ? { phase: "waiting", round: 0, settings, teamWorldQuestions: teamWorldQuestionsOut }
-          : { phase: "waiting", round: 0, settings };
-      });
+      const claiming = runTransaction(ref(db, `rooms/${candidate}`), (existing) => existing !== null || gaveUp ? undefined : room); // undefined: the code is taken, try another
       const result = await withLimit(claiming).catch((err) => { // a room claimed after we gave up has nobody in it: take it away again
         gaveUp = true; claiming.then((late) => late.committed && remove(ref(db, `rooms/${candidate}`))).catch(() => {}); throw err;
       });
-      if (result.committed) { roomCode = candidate; break; }
-    } } catch (err) { onStatus(roomRefusedMessage(err) || (isNetTimeout(err) || dbConnected === false ? NO_SIGNAL_TEXT : "Couldn't create a room, please try again.")); return; } }
-    if (!roomCode) { onStatus("Couldn't create a room, please try again."); return; }
-    pendingRoomCode = roomCode;
-    pendingIsHost = true;
-    pendingSettings = settings;
-    flowBannerSettings = settings;
-    if (settings.solo) { await startQuickGameNow(roomCode, settings); return; }
-    showNameAvatarScreen("create");
+      if (result.committed) return candidate;
+    }
+    return null;
+  }
+  // The host's Join Lobby: the room is created and joined in one go, so a room never exists without its host in it.
+  let hostOpening = null;
+  function cancelHostOpening() { if (!hostOpening) return; hostOpening = null; joinLobbyBtn.disabled = false; nameAvatarBackBtn.disabled = false; }
+  async function openRoomAndJoin(name) {
+    if (hostOpening) return;
+    const settings = pendingSettings, job = hostOpening = {};
+    const wanted = () => hostOpening === job && pendingSettings === settings && nameAvatarScreenEl.classList.contains("active");
+    joinLobbyBtn.disabled = true;
+    nameAvatarStatusEl.textContent = "Opening your lobby…";
+    try {
+      const code = await claimNewRoom(settings);
+      const drop = () => { remove(ref(db, `rooms/${code}`)).catch(() => {}); };
+      if (!wanted()) { if (code) drop(); return; } // went back or Home meanwhile
+      if (!code) { nameAvatarStatusEl.textContent = "Couldn't create a room, please try again."; return; }
+      pendingRoomCode = code;
+      nameAvatarBackBtn.disabled = true; // the last step: you are being seated
+      await joinRoomAsPlayer(code, name, true, { settings });
+      if (currentRoomCode !== code) { if (pendingRoomCode === code) pendingRoomCode = null; drop(); } // it said why on the screen; the next tap starts fresh
+    } catch (err) {
+      if (wanted()) nameAvatarStatusEl.textContent = roomRefusedMessage(err) || (isNetTimeout(err) || dbConnected === false ? NO_SIGNAL_TEXT : "Couldn't create a room, please try again.");
+    } finally {
+      if (hostOpening === job) { hostOpening = null; joinLobbyBtn.disabled = false; nameAvatarBackBtn.disabled = false; }
+    }
   }
   // Quick Game: no avatar, name or lobby screens. You play as your saved name (or "Player") with your default avatar,
   // against the bots chosen on the setup screen, and the game starts at once.
@@ -23211,7 +23234,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     for (let i = 0; i < 40 && Object.keys(roomState.players || {}).length < quickBots.count + 1; i++) await new Promise((r) => setTimeout(r, 50));
     if (currentRoomCode === roomCode && roomState.phase === "waiting") await startGameNow();
   }
-  createRoomBtn.addEventListener("click", () => hostRoomNow((text) => { setCreateStatus(text); }));
+  createRoomBtn.addEventListener("click", () => hostRoomNow());
 
   // A mistyped/nonexistent code used to fall through silently here - nothing
   // actually checks the room exists until the later Join Lobby step, several
@@ -23315,6 +23338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       lobbyScreenEl.classList.add("active");
       return;
     }
+    if (pendingIsHost && !pendingRoomCode) { await openRoomAndJoin(name); return; }
     let hadBots = false;
     if (pendingIsHost) {
       // Coming back into a room this host stepped out of: it may have been closed, someone else may have

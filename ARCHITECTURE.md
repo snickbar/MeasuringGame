@@ -26,6 +26,8 @@ A map of the repository for anyone (or any Claude session) about to change it. W
 
 ### A party round
 
+**When a room is created:** never before the host is in it. A mode's settings page only keeps the rules on the phone (`hostRoomNow` → `pendingSettings`, no `pendingRoomCode`) and opens the avatar page; `openRoomAndJoin` makes the room when the host taps Join Lobby, and removes it again if the host left meanwhile or could not be seated. Back from the avatar page returns to the rules as they were left. Quick Game's private on-phone room is made at once. Checked by `npm run test:room-late`.
+
 `waiting` → `countdown` → `question` → `answers` (second chance) → `animation` → `reveal` → `summary` → next round or `final`. `ended` means the room was closed. High Stakes, Bluff, Mayhem and Hat Trick each use one phase (`hs`, `bluff`, `mayhem`, `hattrick`) and keep their own stage inside it.
 
 1. The host changes `phase` with `hostStep()`. The change is refused if the room moved on or somebody else is host.
