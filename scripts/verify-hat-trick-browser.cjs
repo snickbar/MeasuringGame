@@ -37,6 +37,9 @@ const out = process.env.SHOTS;
     for (let i = 0; i < bots; i++) { await h.clickText('+ Add bot'); await sleep(450); }
     await h.clickText('All High'); await sleep(400);
     for (let i = 0; i < 5 && !(await p.evaluate(() => !!document.querySelector('#hattrick-screen.active'))); i++) { await h.clickText('Start Game'); await sleep(900); await h.clickText('Start game', true); await sleep(900); }
+    // Flicker guard: the buttons and the board may only be rebuilt when something changes, and the full-window curtain must not ride on a moving screen.
+    await p.evaluate(() => { window.__rebuilt = 0; new MutationObserver(l => l.forEach(m => { if (m.addedNodes.length && m.target.classList?.contains('ht-acts')) window.__rebuilt++; })).observe(document.getElementById('hattrick-content'), { subtree: true, childList: true }); });
+    if (await p.evaluate(() => getComputedStyle(document.getElementById('hattrick-screen')).animationName) !== 'none') fails.add('the screen has an entrance animation again: its fixed curtain and stage will jump');
     const t0 = Date.now(), limit = +(process.env.LIMIT || 560) * 1000; let last = '', done = '';
     while (Date.now() - t0 < limit) {
       const s = await p.evaluate(() => { const e = document.querySelector('#hattrick-screen'), on = e?.classList.contains('active'); return { stage: on ? e.dataset.htStage : '', round: document.querySelector('#hud-round-label .round-text')?.textContent || '', final: !!document.querySelector('#final-screen.active'), tight: e?.querySelector('.ht')?.dataset.tight, error: e?.querySelector('.ht-error')?.textContent }; });
@@ -52,6 +55,7 @@ const out = process.env.SHOTS;
     }
     if (!(await p.evaluate(() => !!document.querySelector('#final-screen.active')))) fails.add('never reached the podium, last stage: ' + last);
     else { await sleep(6500); await shot('podium'); const text = await p.evaluate(() => document.querySelector('#final-screen').innerText + (document.querySelector('#final-screen [data-unit=stars]') ? ' stars' : '')); if (!/star/i.test(text)) fails.add('podium does not count stars'); const best = Math.max(...(summary || [[0, 0]]).map(r => r[1])); if (!new RegExp(`\\b${best}\\b`).test(text)) fails.add(`podium is missing the winning ${best} stars`); if (bots > 1 && !(await p.$('.pd-m-hatpig canvas'))) fails.add('no magician pig on the podium'); }
+    const rebuilt = await p.evaluate(() => window.__rebuilt); if (rebuilt > 110) fails.add(`buttons rebuilt ${rebuilt} times in one game (flicker, and lost taps)`);
     if (!encore) fails.add('no Encore'); if (look === 'anim' && !seen.has('animation')) fails.add('no measuring animation'); if (look === 'plain' && seen.has('animation')) fails.add('measuring animation played although it was off');
   } catch (e) { fails.add(e.message); await shot('error'); }
   problems.forEach(x => fails.add(x)); await close();

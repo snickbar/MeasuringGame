@@ -23,5 +23,12 @@ runFixture({html,height:700,widths:[390],out:'output/reveal-audio-mix',modules:{
  assert.equal(r.burst,1,'four taps due at the same instant play once');
  assert.equal(r.next,1,'the next tap a moment later plays normally');
  assert.deepEqual(r.direct,[],'no measuring sound skips the limiter: '+r.direct.join(','));
+ // The answer chime and the heavy landing are finished clips: one node to start, a clean silent start and end, and their usual loudness.
+ for(let i=0;i<100&&!await evaluate(`__mix.run('!!(animAudio.bufs["clip-reveal"]&&animAudio.bufs["clip-thud"])')`);i++)await wait(50);
+ const c=JSON.parse(await evaluate(`__mix.run(\`(()=>{const ctx=animAudio.ctx,out={};let osc=0,src=0;const mo=ctx.createOscillator.bind(ctx),ms=ctx.createBufferSource.bind(ctx);ctx.createOscillator=()=>{osc++;return mo()};ctx.createBufferSource=()=>{src++;return ms()};
+  for(const n of ['reveal','thud']){const d=animAudio.bufs['clip-'+n].getChannelData(0);let peak=0;for(const v of d)peak=Math.max(peak,Math.abs(v));osc=src=0;playAnimCue({name:n,vol:n==='reveal'?.5:1});out[n]={peak,first:Math.abs(d[0]),last:Math.abs(d[d.length-1]),osc,src}}
+  ctx.createOscillator=mo;ctx.createBufferSource=ms;return JSON.stringify(out)})()\`)`));
+ for(const n of ['reveal','thud']){assert.deepEqual([c[n].osc,c[n].src],[0,1],n+' plays as one ready clip, not live notes');assert(c[n].first<.02&&c[n].last<.002,n+' starts and ends silent');}
+ assert(c.reveal.peak>.35&&c.reveal.peak<.5,'the chime keeps its loudness and stays under the limiter: '+c.reveal.peak);
  console.log({pass:true});
 }}).catch(e=>{console.error(e);process.exitCode=1});

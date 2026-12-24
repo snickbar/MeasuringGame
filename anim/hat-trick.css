@@ -1,5 +1,6 @@
 /* Hat Trick: a little magic theatre. Everything is scoped to its own screen (and the podium pig), so no other mode is touched. */
-#hattrick-screen{position:relative;padding:50px 10px 0;color:#3b2412}
+/* no entrance pop: a moving screen re-sizes the full-window curtain and stage inside it, and they snapped back when it ended */
+#hattrick-screen{animation:none;position:relative;padding:50px 10px 0;color:#3b2412}
 #hattrick-content{position:relative;z-index:1}
 .ht{position:relative;display:flex;flex-direction:column;gap:8px;min-height:var(--ht-h,60dvh);font-weight:600;padding-top:4px}
 .ht *{box-sizing:border-box;min-width:0}.ht button{font-family:inherit;margin:0;color:inherit;width:auto;text-shadow:none}
@@ -10,7 +11,7 @@
 .ht-set::after{content:"";position:absolute;inset:0;background:#150533;opacity:0;transition:opacity .35s}.ht-set[data-light=dim]::after{opacity:.62}
 .ht-set .beam{top:-6vh;width:62vmin;height:112vh;margin-left:-31vmin;transform-origin:50% 0;background:linear-gradient(#fff3b04d,#fff3b01f 45%,transparent 82%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);animation:htSway 7s ease-in-out infinite alternate}
 .ht-set .beam.l{left:8%;--a:-34deg;--b:-4deg}.ht-set .beam.r{left:92%;--a:34deg;--b:4deg;animation-duration:8.6s}
-.ht-set:is([data-light=dim],[data-light=encore]) .beam{animation-duration:1.9s}.ht-set[data-light=encore] .beam{background:linear-gradient(#ffd23a80,#ffd23a2e 45%,transparent 85%)}
+.ht-set[data-light=encore] .beam{background:linear-gradient(#ffd23a80,#ffd23a2e 45%,transparent 85%)}
 .ht-set[data-light=encore] .wall{background:radial-gradient(75% 42% at 50% 54%,#e58fd8 0,#a645b4 42%,#5b2087 75%,#331a66 100%)}
 .ht-set .planks{left:-40%;right:-40%;bottom:0;height:24vh;transform:perspective(260px) rotateX(38deg);transform-origin:50% 100%;background:linear-gradient(#0000 60%,#0004),repeating-linear-gradient(90deg,#8a5632 0 46px,#6b3f22 46px 49px,#96603a 49px 95px,#6b3f22 95px 98px);box-shadow:0 -5px 0 #4a2812}
 .ht-set .drape{top:0;bottom:0;width:max(9px,calc((100vw - 520px)/2));background:linear-gradient(90deg,#0003,#0000 40%,#0002),var(--velvet);box-shadow:0 0 16px #1a0633aa}.ht-set .drape.l{left:0}.ht-set .drape.r{right:0}
@@ -34,17 +35,17 @@
 .ht-pig{position:relative;flex:none;aspect-ratio:190/240;margin:0 auto}.ht-pig canvas{position:relative;display:block;width:100%;height:100%}
 .ht-pig::before{content:"";position:absolute;left:-22%;right:-22%;bottom:-6%;height:20%;border-radius:50%;background:radial-gradient(closest-side,#fff0a8,#ffd95a99 55%,#ffd23a00)}
 .ht-air,.ht-floor{position:absolute;inset:0;pointer-events:none;z-index:2}
-.ht-air .ht-star{position:absolute;left:0;top:0;display:grid;background:none}.ht-air .ht-star::before,.ht-air .ht-star::after{content:"";position:absolute;z-index:-1}
+.ht-air .ht-star{will-change:transform;position:absolute;left:0;top:0;display:grid;background:none}.ht-air .ht-star::before,.ht-air .ht-star::after{content:"";position:absolute;z-index:-1}
 .ht-air .ht-star::before{inset:-38%;border-radius:50%;background:radial-gradient(closest-side,#ffe98ab0,#ffe98a00)}.ht-air .ht-star::after{inset:0;background:url(../icons/hat-trick/star.webp) center/contain no-repeat}
-.ht-air:is([data-heat="3"],[data-heat="4"]) .ht-star::before{inset:-62%;background:radial-gradient(closest-side,#ffcf4ae6,#ff7a1f99 50%,#ff3d0000);animation:htFlick .24s infinite alternate}
-@keyframes htFlick{to{scale:1.18;opacity:.75}}
+.ht-air:is([data-heat="3"],[data-heat="4"]) .ht-star::before{inset:-62%;background:radial-gradient(closest-side,#ffcf4ae6,#ff7a1f99 50%,#ff3d0000);animation:htFlick .9s ease-in-out infinite alternate}
+@keyframes htFlick{to{scale:1.06;opacity:.82}}
 .ht-floor i{position:absolute;width:21%;aspect-ratio:1;translate:-50% -50%;background:url(../icons/hat-trick/star.webp) center/contain no-repeat;filter:drop-shadow(0 2px 1px #0005);animation:htTwink 2.2s infinite}.ht-floor i:nth-child(3n){animation-delay:-.8s}.ht-floor i:nth-child(3n+1){animation-delay:-1.5s}
 @keyframes htTwink{0%,80%,100%{scale:1}90%{scale:1.16}}
 .ht-floor b{position:absolute;left:50%;top:101%;translate:-50% 0;white-space:nowrap;background:#33204f;color:#ffe27a;border-radius:9px;padding:1px 8px;font-size:12.5px;font-weight:600}
 /* ---------- the question ---------- */
 .ht .ht-q{margin:0;flex:none;text-align:center;color:#000;position:relative}.ht .ht-q .dc-pics{margin:0}.ht .ht-q .dc-pic{max-width:132px;padding:4px}.ht .ht-q .dc-pic img{height:clamp(46px,8.6dvh,84px)}
 .ht-clock{position:absolute;right:-3px;top:-1px;z-index:5;isolation:isolate;width:50px;height:50px;display:grid;place-items:center;padding-top:8px;background:url(../icons/ui-stopwatch.webp) center/contain no-repeat;color:#3b2718;font-size:18px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 2px #0005)}
-.ht-clock.off{visibility:hidden}.ht-clock.low{color:#c4271a;animation:htWobble .5s ease-in-out infinite}.ht-clock.low::before{content:"";position:absolute;inset:-16%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#ff3b2a99 0 48%,#ff3b2a33 62%,transparent 74%);animation:htFlick .5s infinite alternate}
+.ht-clock.off{visibility:hidden}.ht-clock.low{color:#c4271a;animation:htWobble .5s ease-in-out infinite}.ht-clock.low::before{content:"";position:absolute;inset:-16%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#ff3b2a99 0 48%,#ff3b2a33 62%,transparent 74%);animation:htFlick .5s ease-in-out infinite alternate}
 @keyframes htWobble{0%,100%{rotate:-5deg}50%{rotate:5deg}}
 .ht-board{display:grid;grid-template-columns:80px minmax(0,1fr) 80px;gap:8px;align-items:start;flex:none}
 .ht-col{display:flex;flex-direction:column;gap:9px;isolation:isolate}
@@ -54,7 +55,7 @@
 .ht-pl.me:not(.player-frame-host){border-width:3px}.ht-pl .ht-t{display:block;font-size:11px;color:#7a6246;min-height:13px}
 .ht-pl.ready{background:#dcf5cf;border-color:#52b13a}.ht-pl.hit{background:#fff1b8;border-color:#e0a800}.ht-pl.hit .ht-t{color:#8a5a00;font-size:13.5px;font-weight:700}.ht-pl.miss{background:#e4dcee;border-color:#9583ad}
 .ht-pl.player-frame-host:is(.ready,.hit,.miss){border-color:transparent}
-.ht-pl.hit::before,.ht-pl.hot::before{content:"";position:absolute;inset:-5px;border-radius:18px;z-index:-1;pointer-events:none;background:#ffd23a;box-shadow:0 0 14px 3px #ffd23acc}.ht-pl.hot::before{background:linear-gradient(#ffd23a,#ff6a13);animation:htFlick .3s infinite alternate}
+.ht-pl.hit::before,.ht-pl.hot::before{content:"";position:absolute;inset:-5px;border-radius:18px;z-index:-1;pointer-events:none;background:#ffd23a;box-shadow:0 0 14px 3px #ffd23acc}.ht-pl.hot::before{background:linear-gradient(#ffd23a,#ff6a13);animation:htFlick 1s ease-in-out infinite alternate}
 .ht-pts{display:block;margin:1px 0}.ht-hat{width:21px;height:17px;flex:none}.ht-bank{display:flex;align-items:center;justify-content:center;gap:4px}.ht-pl .ht-s{font-size:19px;line-height:1.1}
 .ht-up{position:absolute;right:-9px;top:-13px;z-index:4;width:42px;height:42px;display:grid;place-items:center;background:url(../icons/hat-trick/star.webp) center/contain no-repeat;color:#5b2f00;font-size:16px;font-weight:700;animation:htBob 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 2px #0005)}
 .ht-col:first-child .ht-up{right:auto;left:-9px}.ht-up.none,.ht-risk.none{visibility:hidden}@keyframes htBob{50%{transform:translateY(-4px) rotate(7deg)}}

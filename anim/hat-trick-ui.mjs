@@ -56,7 +56,7 @@ export function createHatTrickUI({screen, element, context, now, transact, act, 
     const tray = $('.ht-tray'); if (tray) { const html = playing && chosen === null ? `<span class="ht-star">${star}</span>` : ''; if (tray.innerHTML !== html) tray.innerHTML = html; }
     for (const id of s.order) { const c = card(id), done = s.picks?.[id] !== undefined || id === me && sent !== null; if (!c) continue; c.classList.toggle('ready', done); const t = done ? 'Ready' : 'Thinking'; if (c.querySelector('.ht-t').textContent !== t) c.querySelector('.ht-t').textContent = t; }
     const acts = $('.ht-acts'), locked = mine !== null && mine !== undefined, html = !playing ? '' : locked ? '' : `<button type="button" class="ht-go green" data-ht-lock${picked === null || room.paused ? ' disabled' : ''}>Lock it in</button>`;
-    if (acts && acts.innerHTML !== html) acts.innerHTML = html; say(questionPrompt(s, me));
+    if (acts && acts.dataset.html !== html) { acts.dataset.html = html; acts.innerHTML = html; } say(questionPrompt(s, me)); // compared with what was asked for: the browser spells the same button differently
   }
 
   // ---------- the reveal ----------
@@ -67,7 +67,7 @@ export function createHatTrickUI({screen, element, context, now, transact, act, 
     // Past moments are applied at once (a late join, a resumed game); the rest wait for their turn on the shared clock.
     const at = (ms, fn) => { const late = ref - ms; if (late > 250 || reduced() && late >= 0) fn(true); else if (!room.paused) later(() => fn(false), Math.max(0, -late)); };
     ops.forEach(b => { b.disabled = true; b.querySelector('.ht-mine')?.remove(); }); const tray = $('.ht-tray'); if (tray) tray.innerHTML = '';
-    show.light('dim'); pig.mood('conjure'); pig.air(mine ? htAir(shown[me].run) : []); pig.floor(floor, floorWord); $('.ht-acts').innerHTML = '';
+    show.light('dim'); pig.mood('conjure'); pig.air(mine ? htAir(shown[me].run) : []); pig.floor(floor, floorWord); $('.ht-acts').innerHTML = $('.ht-acts').dataset.html = '';
     const out = mine && s.picks?.[me] === undefined; say(out ? 'Time’s up! Abracadabra!' : 'Abracadabra!'); if (ref < 600) sound('drumroll-end');
     // The faces take their room from the start, hidden, so nothing moves when they pop in.
     s.options.forEach((_, i) => { const who = s.order.filter(id => s.picks?.[id] === i); if (who.length && !ops[i].querySelector('.ht-who')) ops[i].insertAdjacentHTML('beforeend', `<span class="ht-who wait">${who.map((id, k) => `<span style="animation-delay:${k * 110}ms"><span class="avatar">${avatar(person(room, s, id).avatar)}</span></span>`).join('')}</span>`); });
@@ -173,7 +173,7 @@ export function createHatTrickUI({screen, element, context, now, transact, act, 
   function draw(s, room, me, host, was) {
     clearBar();
     stopTimers(); stopAnimation?.(); stopAnimation = null; const kind = s.stage === 'animation' ? 'measure' : ['question', 'reveal'].includes(s.stage) ? 'board' : 'summary', nextView = roundKey + ':' + kind, fresh = nextView !== view; screen.dataset.htStage = s.stage;
-    const shell = body => { element.innerHTML = `<div class="ht" data-ht-view="${kind}"><span class="ht-clock off" role="timer"><b></b></span>${body}<p class="ht-error" role="alert">${esc(errorText)}</p>${room.paused ? '<div class="ht-paused">Paused</div>' : ''}<div class="ht-live" aria-live="polite"></div></div>`; pig.attach($('.ht-pig')); };
+    const shell = body => { element.innerHTML = `<div class="ht" data-ht-view="${kind}"><span class="ht-clock off" role="timer"><b></b></span>${body}<p class="ht-error" role="alert">${esc(errorText)}</p>${room.paused ? '<div class="ht-paused">Paused</div>' : ''}<div class="ht-live" aria-live="polite"></div></div>`; $$('img').forEach(i => { i.decoding = 'sync'; }); pig.attach($('.ht-pig')); }; // sync: a redrawn board shows its pictures in the same frame, never blank first
     const age = clock(room) - s.startedAt; if (fresh && kind !== 'measure') show.clear(); view = nextView;
     if (s.stage === 'question') {
       shell(board(s, room, me, id => htPlayer(s, id))); show.light(htExtra(s) ? 'encore' : ''); pig.air(s.order.includes(me) ? htAir(htPlayer(s, me).run) : []); const again = htExtra(s) && !s.tossed && s.round > HT_ROUNDS + 1;

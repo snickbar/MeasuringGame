@@ -7,7 +7,7 @@ export function createHatTrickShow(screen, {reduced}) {
   screen.insertAdjacentHTML('beforeend', '<canvas class="ht-fx" aria-hidden="true"></canvas><div class="ht-cur" aria-hidden="true"><i></i><i></i><b></b></div>');
   const set = screen.querySelector('.ht-set'), cur = screen.querySelector('.ht-cur'), cv = screen.querySelector('.ht-fx'), c = cv.getContext('2d');
   let shut = 0, bits = [], going = false, last = 0; const flying = new Set();
-  const push = list => { if (reduced() || D.hidden) return; bits = bits.concat(list).slice(-420); if (going) return; going = true; const k = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * k; cv.height = innerHeight * k; c.setTransform(k, 0, 0, k, 0, 0); last = performance.now(); requestAnimationFrame(tick); };
+  const push = list => { if (reduced() || D.hidden) return; bits = bits.concat(list).slice(-420); if (going) return; going = true; const k = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * k), H = Math.round(innerHeight * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } c.setTransform(k, 0, 0, k, 0, 0); last = performance.now(); requestAnimationFrame(tick); };
   function tick(now) {
     const dt = Math.min(.04, (now - last) / 1000); last = now; c.clearRect(0, 0, innerWidth, innerHeight); bits = bits.filter(b => (b.t += dt) < b.life && b.y < innerHeight + 30);
     for (const b of bits) {
@@ -20,7 +20,8 @@ export function createHatTrickShow(screen, {reduced}) {
   }
   const add = (node, ms) => { screen.append(node); flying.add(node); const done = () => { flying.delete(node); node.remove(); }; if (ms) setTimeout(done, ms); return done; };
   const show = {
-    light(mode) { set.dataset.light = mode || ''; },                       // '' normal, 'dim' for the reveal, 'encore' for the last question
+    light(mode) { set.dataset.light = mode || ''; for (const b of set.querySelectorAll('.beam')) for (const a of b.getAnimations?.() || []) a.updatePlaybackRate(mode ? 3 : 1); },   // speeds up from where the beams are: a new CSS duration made them jump
+                          // '' normal, 'dim' for the reveal, 'encore' for the last question
     curtain(words = '', hold = 620) {                                      // starts closed over the new screen, then parts
       if (reduced()) return; clearTimeout(shut); cur.dataset.on = 'shut'; cur.lastChild.textContent = words; void cur.offsetWidth;
       shut = setTimeout(() => { cur.dataset.on = 'open'; shut = setTimeout(() => { cur.dataset.on = ''; }, 900); }, hold);

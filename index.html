@@ -16302,7 +16302,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       hsLaughCtx = hsLaughCtx || audioLifecycle.context(new AC());
       const c = hsLaughCtx; if (c.state === "suspended") c.resume();
-      const t0 = c.currentTime + 0.02;
+      const t0 = c.currentTime + ANIM_LEAD_S;
       for (let k = 0; k < 4; k++) {
         const t = t0 + k * 0.17, f = 330 - k * 28;
         const o = audioLifecycle.source(c.createOscillator()), o2 = audioLifecycle.source(c.createOscillator()), bp = c.createBiquadFilter(), g = c.createGain();
@@ -16464,7 +16464,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!localSoundEnabled) return;
     try {
       animAudioInit(); if (!animAudio) return;
-      const at = animAudio.ctx.currentTime, f = 2300 + Math.random() * 600;
+      const at = animNow(), f = 2300 + Math.random() * 600;
       animTone(f, at, 0.14, hsVol(0.22), "triangle"); animTone(f * 1.5, at + 0.025, 0.12, hsVol(0.13), "sine"); animTone(f * 2.4, at, 0.06, hsVol(0.06), "sine");
     } catch (e) { /* sound is optional */ }
   }
@@ -16473,7 +16473,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!localSoundEnabled) return;
     try {
       animAudioInit(); if (!animAudio) return;
-      const at = animAudio.ctx.currentTime;
+      const at = animNow();
       // phone speakers can't play low thumps, so it's a bright wooden "tok-tok" instead
       animTone(920, at, 0.07, hsVol(0.55), "triangle"); animTone(1840, at, 0.03, hsVol(0.2), "square");
       animTone(760, at + 0.14, 0.08, hsVol(0.55), "triangle"); animTone(1520, at + 0.14, 0.03, hsVol(0.2), "square");
@@ -23849,7 +23849,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (animAudio) { if (animAudio.ctx.state === "suspended") animAudio.ctx.resume().catch(() => {}); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      animAudio = { ctx: audioLifecycle.context(new AC()), bufs: {}, last: {} };
+      // "balanced" gives the phone a slightly longer sound buffer, so a heavy animation frame can't starve it into crackling.
+      let animCtx; try { animCtx = new AC({ latencyHint: "balanced" }); } catch (e) { animCtx = new AC(); }
+      animAudio = { ctx: audioLifecycle.context(animCtx), bufs: {}, last: {} };
       // Every measuring, reel and entrance sound goes through one limiter before the speaker. Many short sounds can land at once
       // (a fast stack, a dropped frame playing several taps together); added up they went past full scale and clipped into static.
       try {
@@ -23865,6 +23867,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           .then((buf) => { animAudio.bufs[name] = buf; })
           .catch(() => { /* a missing sound just stays silent */ });
       });
+      renderAnimClip("reveal", 1.25); renderAnimClip("thud", 0.5);
     } catch (e) { animAudio = null; }
   }
   // Nothing used to start the animation sounds before the first measuring animation, so in a fresh session the first question's reel sound
@@ -23875,10 +23878,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (animAudio && animAudio.ctx.state === "running") WARM_EVENTS.forEach(t => document.removeEventListener(t, warmAnimAudio, true));
   }
   WARM_EVENTS.forEach(t => document.addEventListener(t, warmAnimAudio, { capture: true, passive: true }));
+  // The answer chime and the heavy landing are made by code. Built live, they started their notes "right now" at the busiest moment of the
+  // animation: on a busy phone the notes came in late, already at full strength, and that jump is a crackle. So each one is prepared once
+  // into a finished clip when the sound starts up, and the moment itself only has to press play.
+  const ANIM_LEAD_S = 0.04;   // sounds still built live begin this far ahead, so none of them can start late
+  const animNow = () => animAudio.offline ? 0 : animAudio.ctx.currentTime + ANIM_LEAD_S;
+  const animSource = (node, gain) => { if (animAudio.offline) return node; node.fadeOut = gain; return audioLifecycle.source(node); };
+  function renderAnimClip(name, seconds) {
+    const live = animAudio, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OC) return;
+    try {
+      const rate = live.ctx.sampleRate, off = new OC(1, Math.ceil(seconds * rate), rate);
+      animAudio = { ctx: off, out: off.destination, offline: true };
+      ANIM_SYNTH[name](ANIM_CLIP_VOL[name]);
+      off.startRendering().then((buf) => { live.bufs["clip-" + name] = buf; }).catch(() => { /* it is built live instead */ });
+    } catch (e) { /* it is built live instead */ } finally { animAudio = live; }
+  }
+  const ANIM_CLIP_VOL = { reveal: 0.5, thud: 1 };
+  function playAnimClip(name, vol) {
+    const buf = animAudio.bufs["clip-" + name];
+    if (!buf) { ANIM_SYNTH[name](vol); return; }
+    const g = animAudio.ctx.createGain(), src = animSource(animAudio.ctx.createBufferSource(), g);
+    src.buffer = buf; g.gain.value = (vol == null ? 1 : vol) / (ANIM_CLIP_VOL[name] || 1);
+    src.connect(g); g.connect(animAudio.out); src.start();
+  }
   function animTone(freq, at, len, vol, type) {
     const ctx = animAudio.ctx;
-    const o = audioLifecycle.source(ctx.createOscillator());
     const g = ctx.createGain();
+    const o = animSource(ctx.createOscillator(), g);
     o.type = type || "sine";
     o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, at);
@@ -23893,10 +23920,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // Heavy landing: a low body drop plus a short filtered noise knock.
     thud(vol) {
       const ctx = animAudio.ctx;
-      const at = ctx.currentTime;
+      const at = animNow();
       const v = (vol == null ? 1 : vol);
-      const o = audioLifecycle.source(ctx.createOscillator());
       const g = ctx.createGain();
+      const o = animSource(ctx.createOscillator(), g);
       o.type = "sine";
       o.frequency.setValueAtTime(150, at);
       o.frequency.exponentialRampToValueAtTime(42, at + 0.22);
@@ -23909,19 +23936,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-      const n = audioLifecycle.source(ctx.createBufferSource());
+      const ng = ctx.createGain(); ng.gain.value = v * 0.7;
+      const n = animSource(ctx.createBufferSource(), ng);
       n.buffer = buf;
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
-      const ng = ctx.createGain(); ng.gain.value = v * 0.7;
       n.connect(f); f.connect(ng); ng.connect(animAudio.out);
       n.start(at);
     },
     // Zoom back out: a soft descending "bloop".
     zoomback(vol) {
       const ctx = animAudio.ctx;
-      const at = ctx.currentTime;
-      const o = audioLifecycle.source(ctx.createOscillator());
+      const at = animNow();
       const g = ctx.createGain();
+      const o = animSource(ctx.createOscillator(), g);
       o.type = "sine";
       o.frequency.setValueAtTime(620, at);
       o.frequency.exponentialRampToValueAtTime(170, at + 0.5);
@@ -23935,7 +23962,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     },
     // The answer: a bright little bell run, three notes climbing, with a sparkle on top.
     reveal(vol) {
-      const at = animAudio.ctx.currentTime;
+      const at = animNow();
       [[784, 0], [988, 0.11], [1319, 0.22]].forEach(([f, d]) => {
         animTone(f, at + d, 0.55, vol * 0.7, "triangle");
         animTone(f * 2, at + d, 0.35, vol * 0.25, "sine");
@@ -23949,7 +23976,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try {
       animAudioInit();
       if (!animAudio) return;
-      if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { ANIM_SYNTH[cue.name](cue.vol); return; }
+      if (!ANIM_SFX_FILES[cue.name] && ANIM_SYNTH[cue.name]) { playAnimClip(cue.name, cue.vol); return; }
       // An arrival tagged with how the object travels is played from the object's own motion (see anim/entry-sound.mjs); a plain slide keeps the swipe.
       if (cue.kind && cue.kind !== "slide" && cue.dur > 0) {
         playEntrySound(animAudio.ctx, animAudio.bufs, entrySoundPlan(cue.kind, { thick: cue.thick, dist: cue.dist, mm: cue.mm }), cue.dur, cue.vol, (n) => audioLifecycle.source(n), (cue.ahead || 0) + (cue.late || 0), animAudio.out);

@@ -9,7 +9,7 @@ export const hatPigHtml = '<div class="ht-pig" aria-hidden="true"><canvas width=
 
 // One pig per screen. paint() keeps going only while live() says the screen is showing.
 export function createHatPig({reduced, live}) {
-  let art = null, box = null, raf = 0, air = [], shownAir = '', dead = false;
+  let art = null, box = null, raf = 0, air = [], shownAir = '', shownW = 0, dead = false;
   const pig = {mood: 'idle', since: 0, from: null, now: null, pick: 0, len: 0}, raw = document.createElement('canvas'); raw.width = raw.height = 256;
   preloadHatPig().then(a => { art = a; wake(); }, () => {});
   function mood(m, len = 0) { if (m === pig.mood && m !== 'tuck') return; Object.assign(pig, {mood: m, len, since: performance.now(), from: pig.now, pick: [0, 2, 3][Math.floor(Math.random() * 3)]}); wake(); }
@@ -35,10 +35,11 @@ export function createHatPig({reduced, live}) {
   }
   // Up from one hand, over the hat, down to the other, then passed back across his tummy. Always in front of him.
   function juggle(node, W, now) {
-    if (!node) return; const key = air.join(); if (shownAir !== key || node.childElementCount !== air.length) { shownAir = key; node.innerHTML = air.map(n => `<span class="ht-star">${n}</span>`).join(''); node.dataset.heat = air.length; }
-    const n = air.length, size = W * .25, t = reduced() ? .2 : now / (900 + 170 * n);
+    if (!node) return; const key = air.join(); if (shownAir !== key || node.childElementCount !== air.length) { shownAir = key; node.innerHTML = air.map(n => `<span class="ht-star">${n}</span>`).join(''); node.dataset.heat = air.length; shownW = 0; }
+    const n = air.length, size = W * .25; if (shownW !== W) { shownW = W; for (const s of node.children) s.style.cssText = `width:${size}px;height:${size}px;font-size:${size * .42}px`; }
+    const t = reduced() ? .2 : now / (900 + 170 * n);
     [...node.children].forEach((s, i) => { let u = (t + i / n) % 1, x, y; if (u < .74) { u /= .74; x = -.5 + u; y = .56 - 2.5 * u * (1 - u); } else { u = (u - .74) / .26; x = .5 - u; y = .56 + .1 * Math.sin(u * Math.PI); }
-      s.style.cssText = `width:${size}px;height:${size}px;font-size:${size * .42}px;transform:translate(${W * .5 + x * W * .98 - size / 2}px,${y * W * 1.05 - size / 2 + W * .16}px) rotate(${reduced() ? 0 : Math.sin(now / 260 + i) * 14}deg)`; });
+      s.style.transform = `translate(${W * .5 + x * W * .98 - size / 2}px,${y * W * 1.05 - size / 2 + W * .16}px) rotate(${reduced() ? 0 : Math.sin(now / 260 + i) * 14}deg)`; });
   }
   function wake() { if (!raf && !dead && box) raf = requestAnimationFrame(frame); }
   const rect = () => box?.isConnected ? box.getBoundingClientRect() : null;
