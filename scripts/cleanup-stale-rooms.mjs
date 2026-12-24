@@ -35,8 +35,11 @@ export async function deleteIfStale(roomRef, now = Date.now, ttlMs = TTL_MS) {
   // The transaction retries if a player reconnects or the code is reused while
   // cleanup is running. An old listing is never authority to delete a room.
   return roomRef.transaction(current => {
-    if (!current || !judgeRoom(current, now(), ttlMs).stale) return undefined;
-    return null;
+    // The first call always gets null, because nothing is cached here yet. Giving up on it (returning undefined) cancels the delete
+    // before the server is ever asked, which kept every old room from October 21 to December 24, 2026. Answering null makes the
+    // server compare, and it calls again with the real room.
+    if (!current) return null;
+    return judgeRoom(current, now(), ttlMs).stale ? null : undefined;
   });
 }
 
