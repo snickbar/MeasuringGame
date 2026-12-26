@@ -122,11 +122,11 @@ export function bluffRankingsHtml(s,players,avatar,me,renderFrame){
     const mv=move>0?`<span class="hs-mv up" aria-label="Up ${move}">&#9650;${move}</span>`:move<0?`<span class="hs-mv down" aria-label="Down ${-move}">&#9660;${-move}</span>`:'<span class="hs-mv same" aria-label="Same place">&ndash;</span>';
     return `<div class="hs-srow bl-standing${row.rank===1?' leader':''}${row.id===me?' me':''}${newLeaders.includes(row.id)?' bl-new-leader':''}${shift>0?' bl-climb':shift<0?' bl-fall':''}${customFrameClass(players[row.id])}" data-bluff-rank="${esc(row.id)}" style="--shift:${shift};animation-delay:${(rows.length-1-i)*180}ms,${(rows.length-1)*180+450}ms">${customFrameEdge(players[row.id],renderFrame)}<span class="hs-srank place-medallion" data-rank="${row.rank}">${row.rank}</span><span class="avatar">${avatar(players[row.id]?.avatar||s.avatars?.[row.id])}</span><span class="hs-sname"><b>${row.id===me?'You':nameHtml(players[row.id]||{name:s.names?.[row.id]},'Player')}</b>${newLeaders.includes(row.id)?'<span class="bl-leader-badge">New leader</span>':''}<small>${Math.round(row.accuracy)}% vote accuracy</small></span>${mv}<span class="bl-standing-score"><strong>${row.score}</strong><small>points</small></span><span class="hs-delta${s.result.points[row.id]?' up':''}">+${s.result.points[row.id]||0}<small>this round</small></span></div>`;}).join('')}</div></section>`;
 }
-export function bluffFinalHtml(s,players,avatar,renderFrame){
+export function bluffFinalHtml(s,players,avatar,renderFrame,rowAttrs=()=>""){
   return bluffStandings(s).map(row=>{
     const player=players[row.id];
     const fooled=s.fooled?.[row.id]||0;
-    return `<li class="final-row bl-final-card${row.rank===1?' rank-1':''}${customFrameClass(player)}" data-bluff-final-player="${esc(row.id)}"${row.rank===1?' data-bluff-winner':''}>
+    return `<li class="final-row bl-final-card${row.rank===1?' rank-1':''}${customFrameClass(player)}" data-bluff-final-player="${esc(row.id)}"${row.rank===1?' data-bluff-winner':''}${rowAttrs(row.id).replace(' role="button"','')}>
       ${customFrameEdge(player,renderFrame)}
       <div class="bl-final-row">
         <span class="bl-final-rank place-medallion" data-rank="${row.rank}">${row.rank}</span>

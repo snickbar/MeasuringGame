@@ -36,7 +36,7 @@ const src = [
    const ownsBackground = (id) => gachaOwnedIn(P, "scene", id);
    const defaultCosmeticState = () => ({ owned: {}, equipped: {} });`,
   block,
-  'globalThis.api = { gachaPool, gachaRemaining, gachaAnyRemaining, gachaPick, gachaPickId, gachaOwnedIn, gachaGrant, GACHA_CATEGORIES, ITEM_TIERS, itemTier, itemCoinCost, setProfile: (p) => { P = p; }, MONTH_BACKGROUNDS, MODE_BACKGROUNDS, BACKGROUND_PACK_CATALOG, EMOJI_PACK_CATALOG, FLAIR_PACK_CATALOG, BOARD_PACK_CATALOG };',
+  'globalThis.api = { gachaChances, gachaPool, gachaRemaining, gachaAnyRemaining, gachaPick, gachaPickId, gachaOwnedIn, gachaGrant, GACHA_CATEGORIES, ITEM_TIERS, itemTier, itemCoinCost, setProfile: (p) => { P = p; }, MONTH_BACKGROUNDS, MODE_BACKGROUNDS, BACKGROUND_PACK_CATALOG, EMOJI_PACK_CATALOG, FLAIR_PACK_CATALOG, BOARD_PACK_CATALOG };',
 ].join('\n');
 vm.runInContext(src, sb);
 const a = sb.api;
@@ -135,4 +135,21 @@ for (const [cat, id] of [['avatar', 'c2'], ['reaction', '\u{1F624}'], ['flair', 
   a.setProfile(after);
   assert(!a.gachaPool(cat).includes(id), cat + ': gone from the pool after the grant');
 }
+// The chances shown on the "What's inside" card are the real ones: compared with 60,000 real picks for several collections, and they move as tiers run out.
+{
+  const near = (x, y, tol, msg) => assert(Math.abs(x - y) <= tol, `${msg}: ${x} against ${y}`);
+  const own = (which) => { let p = {}; a.setProfile(p); for (const c of a.GACHA_CATEGORIES) for (const id of [...a.gachaPool(c)]) if (which(c, a.itemTier(c, id))) { p = a.gachaGrant(p, c, id); a.setProfile(p); } return p; };
+  const cases = { fresh: () => false, 'no commons left in reactions': (c, t) => c === 'reaction' && t === 'common', 'only avatars and boards left': (c) => c !== 'avatar' && c !== 'board',
+    'every rare collected': (c, t) => t === 'rare', 'only ultras left': (c, t) => t !== 'ultra' };
+  for (const [what, which] of Object.entries(cases)) for (const sure of [false, true]) {
+    a.setProfile(own(which));
+    const said = a.gachaChances(sure), seen = { common: 0, rare: 0, ultra: 0 }, N = 60000;
+    for (let i = 0; i < N; i++) { const p = a.gachaPick('any', Math.random, sure); seen[a.itemTier(p.cat, p.id)]++; }
+    near(said.common + said.rare + said.ultra, 100, 1e-9, what + ' adds up to 100');
+    for (const t of Object.keys(seen)) near(said[t], 100 * seen[t] / N, 1, `${what}${sure ? ' (sure Ultra)' : ''}: ${t}`);
+  }
+  a.setProfile({}); near(a.gachaChances().common, 65, 1e-9, 'fresh common');
+  a.setProfile(own(() => true)); assert.equal(a.gachaChances(), null, 'no chances once everything is collected');
+}
+
 console.log('PASS: capsule machine pools, odds, ownership and grants.');

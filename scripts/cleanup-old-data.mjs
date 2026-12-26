@@ -1,11 +1,12 @@
 // Deletes old day folders that the game no longer reads, once a day (see .github/workflows/cleanup-stale-rooms.yml):
 //   survivalDays, rapidfireDays  each day's scores. The boards show the last 7 days and "Delete my account" clears the last 10, so 10 are kept.
 //   errors                       error reports from phones, kept 90 days (the same as Crashlytics; privacy.html says so).
+//   reports                      reports about players' names, kept 90 days (privacy.html says so).
 // Never touched: Daily and Monthly Challenge boards, all-time bests, profiles. Anything not named like a date is left alone.
 // Env: FIREBASE_SERVICE_ACCOUNT; DRY_RUN=1 only lists what would be deleted.
 import { pathToFileURL } from "node:url";
 const DATABASE_URL = "https://measuring-game-default-rtdb.firebaseio.com";
-export const KEEP_DAYS = Object.freeze({ survivalDays: 10, rapidfireDays: 10, errors: 90 });
+export const KEEP_DAYS = Object.freeze({ survivalDays: 10, rapidfireDays: 10, errors: 90, reports: 90 });
 const PAGE = 10, MAX_DAYS = 400;
 
 // The oldest day that stays, counting today (UTC, like the game's own day folders) as the first.

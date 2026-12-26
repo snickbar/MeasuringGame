@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { KEEP_DAYS, cleanPath, isOldDay, oldestKept } from "./cleanup-old-data.mjs";
 const now = Date.parse("2026-12-24T15:43:00Z"), day = (n) => new Date(now - n * 86400000).toISOString().slice(0, 10), quiet = () => {};
-assert.deepEqual(KEEP_DAYS, { survivalDays: 10, rapidfireDays: 10, errors: 90 }, "only these three are ever cleaned");
+assert.deepEqual(KEEP_DAYS, { survivalDays: 10, rapidfireDays: 10, errors: 90, reports: 90 }, "only these four are ever cleaned");
 assert.equal(oldestKept(10, now), "2026-12-15");
 for (const key of ["", "abc", "2026-1-1", "0000", "2020-13-45", "zz-2020-01-01"]) assert(!isOldDay(key, 10, now), "not a day folder: " + key);
 function fake(data) {

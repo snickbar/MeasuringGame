@@ -121,4 +121,31 @@ for (const [label, path] of [['Survival', 'survivalDays'], ['Rapid Fire', 'rapid
   assert.equal((await req('GET', `${path}/${day}`)).status, 200, `${label} day boards are readable`);
 }
 
+// ---- Reports about players' names (reports/<day>/<id>): anyone may add one, nobody can read, change or delete them ----
+{
+  const day = 'reports/2026-01-01', board = (o = {}) => ({ n: 'Bad Name', r: 'rude', w: 'board', b: ID, v: 'd9d0ebe', t: Date.now(), ...o });
+  const { b, ...room } = board({ w: 'room' });
+  await allowed('a report from a leaderboard', 'PUT', day + '/-Nrep0001', board());
+  await allowed('a report from a results page (no board entry)', 'PUT', day + '/-Nrep0002', room);
+  await allowed('a report with no version', 'PUT', day + '/-Nrep0003', { n: 'X', r: 'other', w: 'room', t: Date.now() });
+  for (const r of ['rude', 'private', 'pretend', 'other']) await allowed('the reason ' + r, 'PUT', day + '/-Nreason-' + r, board({ r }));
+  await denied('reading a report', 'GET', day + '/-Nrep0001');
+  await denied('reading a day of reports', 'GET', day);
+  await denied('listing every report', 'GET', 'reports');
+  await denied('rewriting a report', 'PUT', day + '/-Nrep0001', board({ n: 'Someone Else' }));
+  await denied('editing one field of a report', 'PUT', day + '/-Nrep0001/n', 'Someone Else');
+  await denied('deleting a report', 'DELETE', day + '/-Nrep0001');
+  await denied('deleting a day of reports', 'DELETE', day);
+  await denied('a made-up reason', 'PUT', day + '/-Nrep0010', board({ r: 'boring' }));
+  await denied('a made-up place', 'PUT', day + '/-Nrep0011', board({ w: 'lobby' }));
+  await denied('a report with no name', 'PUT', day + '/-Nrep0012', { r: 'rude', w: 'room', t: Date.now() });
+  await denied('a report with an empty name', 'PUT', day + '/-Nrep0013', board({ n: '' }));
+  await denied('a 25-character name', 'PUT', day + '/-Nrep0014', board({ n: 'x'.repeat(25) }));
+  await denied('a huge board id', 'PUT', day + '/-Nrep0015', board({ b: 'x'.repeat(65) }));
+  await denied('a huge version', 'PUT', day + '/-Nrep0016', board({ v: 'x'.repeat(41) }));
+  await denied('a time that is not a number', 'PUT', day + '/-Nrep0017', board({ t: 'now' }));
+  await denied('an extra field, like who reported', 'PUT', day + '/-Nrep0018', board({ from: 'me' }));
+  await denied('a report under a bad date', 'PUT', 'reports/not-a-date/-Nrep0019', board());
+}
+
 console.log('PASS: rooms keep every game write (create, join, bots, guesses, picks, host updates, cleanup) and refuse injected avatars, bad seat ids, huge names and non-number guesses; Daily/Monthly/Survival accept real scores and refuse out-of-range, inconsistent, extra-field, duplicate, lower and deleted entries.');

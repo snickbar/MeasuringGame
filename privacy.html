@@ -61,7 +61,7 @@
 <main>
   <a class="back-link" href="/">&larr; Back to Size Em Up!</a>
   <h1>Privacy Policy</h1>
-  <div class="updated">Last updated: December 24, 2026</div>
+  <div class="updated">Last updated: December 25, 2026</div>
 
   <p>Size Em Up! is a real-time multiplayer party game about guessing sizes and quantities. This page explains what information the game collects, why, and how it's handled.</p>
   <p>Want to delete your account or data? Go to <a href="#delete-account">Delete your account</a>. You can do it in the app or by email.</p>
@@ -89,7 +89,7 @@
   <p>Your name, avatar, guesses, and scores are used to run the game you're playing, to show other players in your room who you are and how you're doing, to keep your coins and unlocks, to show leaderboards, to protect the game from cheating and misuse, and to fix bugs. We do not sell your information, and we do not use your name, profile or guesses to build advertising profiles. The game has no real ads or purchases right now; see &ldquo;Ads and purchases&rdquo; below.</p>
 
   <h2>Where data is stored, and for how long</h2>
-  <p>Game data is stored using Google Firebase (a cloud database service) and is sent over encrypted connections. Like any online service, Firebase also sees your device's IP address and browser type when the game connects. Room data is scoped to the room code you're playing in. A room is deleted when the last player leaves, and any room that gets left behind (for example if everyone's phone loses power) is removed automatically after about a day of nobody being in it. Your game profile is kept until you delete it (see <a href="#delete-account">Delete your account</a>). Leaderboard entries have no set end date, even after a board stops being shown. Error reports are kept until we clear them.</p>
+  <p>Game data is stored using Google Firebase (a cloud database service) and is sent over encrypted connections. Like any online service, Firebase also sees your device's IP address and browser type when the game connects. Room data is scoped to the room code you're playing in. A room is deleted when the last player leaves, and any room that gets left behind (for example if everyone's phone loses power) is removed automatically after about a day of nobody being in it. Your game profile is kept until you delete it (see <a href="#delete-account">Delete your account</a>). Leaderboard entries have no set end date, even after a board stops being shown, except each day's Survival and Rapid Fire results, which are deleted after about 10 days. Error reports and reports about players' names are deleted after about 90 days.</p>
 
   <h2>Coins and unlockable avatars</h2>
   <p>Size Em Up! has an optional coin system: your score from a finished game is converted into coins, which can be spent on avatars, cosmetics and other unlocks. To make this possible, your device is given a randomly generated ID (stored locally, not tied to your name or any personal information), and your coin balance and unlocks are saved under that ID so they carry over between games. As a guest this is tied to your specific device and browser, so clearing your browser's site data or switching devices will reset it. In the Android app you can sign in with Google to keep your progress across phones.</p>
@@ -126,6 +126,9 @@
   <p>In the Android app, Google Firebase Crashlytics also receives a report if the app itself crashes: what went wrong, including the stack trace, the phone model and Android version, the game version, when the app was opened, and random install IDs. We don't add your name, email or profile to it. Google keeps these crash reports for 90 days.</p>
   <p>Both kinds of report are used only to find and fix problems. Our own error reports are deleted after about 90 days.</p>
 
+  <h2 id="name-reports">Reporting or hiding a player's name</h2>
+  <p>On leaderboards and at the end of a game with other people, you can tap a player's name to report it or hide it. A report contains the name, the reason you picked, whether it was on a leaderboard or in a game (and which leaderboard entry), the time and the game version. It doesn't say who sent it, and the other player isn't told. We use reports only to review names and act on them, and delete them after about 90 days. Names you hide are only hidden for you, and that list is saved on your device, along with any report that hasn't been sent yet.</p>
+
   <h2 id="delete-account">Delete your account</h2>
   <p>You can delete your Size Em Up! account and data at any time, in the app. If you no longer have the app, you can email us to delete a Google sign-in account or to take down leaderboard scores.</p>
   <p><strong>In the app or on the website</strong></p>
@@ -155,6 +158,7 @@
     <li><strong>Leaderboard scores you posted as a guest.</strong> They keep the display name, score and date, and are stored under a one-way code instead of your ID, so the button can't remove them. Email us the display name, date and score, and we'll take down the ones we can match.</li>
     <li><strong>Some old scores that boards no longer show.</strong> The button reaches back about 14 months for Daily scores and 26 months for Monthly scores. Each day's Survival and Rapid Fire results are deleted for everyone after about 10 days. Email us the display name, date and score to have older ones taken down.</li>
     <li><strong>Error and crash reports</strong>, which don't have your name or email added to them. Crashlytics reports are kept for 90 days, and our own error reports for about 90 days.</li>
+    <li><strong>Reports about players' names.</strong> They don't say who sent them, and are deleted after about 90 days.</li>
     <li><strong>A room you were just playing in.</strong> It is deleted when everyone leaves, or after about a day of nobody being in it.</li>
   </ul>
 

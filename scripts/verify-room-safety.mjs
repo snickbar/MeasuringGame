@@ -246,7 +246,7 @@ await deleteIfStale({ transaction: async fn => { deletion = fn; return { committ
 assert.equal(deletion(oldRoom), null);
 assert.equal(deletion({ ...oldRoom, players: { a: { connected: true } } }), undefined, 'reconnected room survives cleanup retry');
 assert.equal(deletion({ lastActive: now }), undefined, 'recently reused room code survives cleanup retry');
-assert.equal(deletion(null), undefined);
+assert.equal(deletion(null), null, 'the uncached first guess must not cancel the delete before the server is asked');
 console.log('Room safety: host transfer, concurrent capacity, bet/timeout races, durable HS progress, and cleanup retries passed.');
 
 assert(source.includes('maybeReassignHost(roomState, roomCode);'),'Periodic sweep retries election after grace without needing another room write');
