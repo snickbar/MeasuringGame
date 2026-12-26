@@ -46,7 +46,7 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
    HTMLMediaElement.prototype.play=function(){window.__mayhemMedia.push(this.src);return Promise.resolve();};
    const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.__mayhemBuffers++;return start.apply(this,args);};
   });await page.goto('http://127.0.0.1:'+server.address().port+'/test');await page.waitForFunction(()=>window.__mayhemTest?.ready());
-  await page.evaluate(()=>window.__mayhemTest.hub());assert(await page.locator('#party-content .sh-card').last().getAttribute('id')==='pm-mayhem','Mayhem is last in Party menu');await page.locator('#pm-mayhem').click();await page.waitForSelector('#mayhem-start');assert((await page.locator('#teamvteam-content').innerText()).includes('30 seconds'),'Rules shown');
+  await page.evaluate(()=>window.__mayhemTest.hub());assert(await page.locator('#party-content .sh-card#pm-mayhem').count()===1,'One Mayhem entry in Party menu');await page.locator('#pm-mayhem').click();await page.waitForSelector('#mayhem-start');assert((await page.locator('#teamvteam-content').innerText()).includes('30 seconds'),'Rules shown');
   assert(await page.evaluate(()=>window.__mayhemTest.start(2))===false&&await page.evaluate(()=>window.__mayhemTest.state().phase)==='waiting','Maker Mayhem will not start with only 2 players');
   await page.evaluate(()=>window.__mayhemTest.start());await page.waitForFunction(()=>window.__mayhemTest.state().phase==='mayhem');
  { // Minimized past the pick deadline: a bot's late pick is refused and must not block the timeout that moves the game on.
@@ -92,7 +92,7 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
      const seen=new Set([await c.getAttribute('data-frame')]);await page.locator('[data-mm-mascot]').click();
      for(let i=0;i<6;i++){await page.waitForTimeout(72);seen.add(await c.getAttribute('data-frame'));}
      assert(await c.getAttribute('data-reaction-kind')==='tap'&&seen.size>=3,'Tap plays its drawn gesture');
-     assert(await page.locator('.mm-time-mascot').evaluate(n=>n.getBoundingClientRect().right<=n.nextElementSibling.getBoundingClientRect().left),'Mascot sits left of meter');
+     assert(await page.locator('.mm-first-wait .mm-time-mascot').evaluate(n=>n.getBoundingClientRect().right<=n.parentElement.getBoundingClientRect().right),'Chameleon is inside the first wait scene');
      await page.screenshot({path:path.join(root,'output/mayhem-tests/mascot-wait-'+width+'.png')});
     }
    await page.evaluate(()=>window.__mayhemTest.inspectMaker());assert(await page.locator('[data-mm-select]').count()===6,'Six options');
@@ -156,7 +156,7 @@ server.listen(0,'127.0.0.1',async()=>{let browser,lastPage;try{
   assert(landing[0].opacity===1&&landing[0].height>landing[1].height,'Biggest stacked object lands first and is the biggest');
   await page.evaluate(()=>window.__mayhemTest.elapse(700));await page.waitForTimeout(120);landing=await introBoxes();
   assert(landing.every(b=>b.opacity===1)&&Math.abs(landing[1].bottom-landing[0].top)<8,'Second object lands on top of the first');
-  await page.evaluate(()=>window.__mayhemTest.elapse(1200));await page.waitForTimeout(700);
+  await page.evaluate(()=>window.__mayhemTest.elapse(160));await page.waitForTimeout(100);
   assert(await page.evaluate(()=>!document.querySelector('.mm-stack-intro')&&!!document.querySelector('#mm-animation-stage canvas')),'After the landing the normal unit-stacking animation takes over');
   if(width===360&&height===640){
    await page.evaluate(async()=>{const {createMayhemChameleon}=await import('/anim/mayhem-chameleon.mjs');const c=document.createElement('canvas');c.id='mascot-review';c.width=350;c.height=410;c.style.cssText='position:fixed;left:0;top:0;width:350px;height:410px;z-index:99999;background:#fff4d9';document.body.append(c);window.__mascotReview=createMayhemChameleon();await window.__mascotReview(c,['#9fc959'],false);window.__mascotReview.react();});

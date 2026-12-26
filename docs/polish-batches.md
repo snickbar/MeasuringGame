@@ -27,8 +27,10 @@ Keep the replay for each batch. Check short phones, reduced motion, re-entry, an
 
 ## 3 · Maker Mayhem dedicated pass
 
-- [ ] Finale — collide the two rule icons and reveal their combination with a colorful impact.
-- [ ] Review the whole match in the maker and guesser roles, including first wait, later facts, chameleon, wheel, rules, selection changes, question readability, stacked reveals, round scores and finale. Preview improvements together before rollout.
+[Replay the 31 clips](https://size-em-up--mayhem-show-90hagf8k.web.app/). [Clip 27](https://size-em-up--mayhem-show-90hagf8k.web.app/#27) shows the handoff from the assembled stack to the zoom.
+
+- [x] Finale — collide the two rule icons and reveal their combination with a colorful impact.
+- [x] Review the whole match in the maker and guesser roles, including first wait, later facts, chameleon, wheel, rules, selection changes, question readability, stacked reveals, round scores and finale. Preview improvements together before rollout.
 
 ## 4 · Navigation and collection
 

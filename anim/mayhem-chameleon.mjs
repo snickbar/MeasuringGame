@@ -14,6 +14,8 @@ const nod=[[2,75],[4,140],[13,105],[5,230],[6,360],[7,110],[6,280],[14,130],[0,1
 const win=[[1,90],[15,110],[8,140],[16,160],[9,180],[16,140],[8,180]];
 const miss=[[1,110],[12,130],[17,150],[10,260],[11,130],[10,200]];
 const actions={
+  // Hold the open mouth through both halves of the tongue flick.
+  snack:[[[2,100],[12,80],[4,70],[13,50],[5,510],[13,90],[6,230],[7,110],[6,430],[14,110],[0,100]]],
   tap:[
     [[1,85],[13,110],[14,95],[6,380],[7,170],[6,290],[14,120],[0,120]],
     [[1,85],[15,120],[8,220],[9,145],[8,200],[15,105],[1,110],[0,120]],
@@ -166,7 +168,7 @@ export function createMayhemChameleon(){
     reactionKey=key;
     kind=next||'tap';
     reactionAt=performance.now();
-    variant=chooseRigReaction('chameleon',kind,key||'');
+    variant=kind==='snack'?0:chooseRigReaction('chameleon',kind,key||'');
   };
   paint.scene=value=>{
     if(scene===value)return;

@@ -208,7 +208,7 @@
 .mm-stack-pieces{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%}
 .mm-stack-pieces>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font:700 13px Fredoka,sans-serif}
 /* Stack reveal opening: the pieces drop in biggest first and land on one another. */
-.mm-stack-intro{position:absolute;inset:0;z-index:3;overflow:hidden;transition:opacity .38s ease;pointer-events:none}
+.mm-stack-intro{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
 .mm-stack-dust{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0,#e6d6b8 70%);opacity:0;animation:mm-stack-dust .75s ease-out forwards}
 @keyframes mm-stack-dust{0%{opacity:.85;transform:translate(0,0) scale(.3)}100%{opacity:0;transform:translate(var(--dust-x,20px),-14px) scale(1.5)}}
 .mm-stack-piece{position:absolute;display:block;object-fit:contain;transform-origin:50% 100%;will-change:transform}

@@ -5085,6 +5085,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/mode-identity.css">
 <link rel="stylesheet" href="anim/illustrated-details.css" />
 <link rel="stylesheet" href="anim/mayhem.css" />
+<link rel="stylesheet" href="anim/mayhem-effects.css" />
 <link rel="stylesheet" href="anim/hat-trick.css" />
 <link rel="stylesheet" href="anim/object-details.css" />
 <link rel="stylesheet" href="anim/which-bigger-summary.css" />
@@ -6437,6 +6438,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import {createBluffUI,bluffFinalHtml} from './anim/bluff-ui.mjs';
   import {newMayhem,dealMayhem,mayhemAction,commitMayhem,mayhemLap,MAYHEM_RULES} from './anim/mayhem.mjs';
   import {createMayhemUI} from './anim/mayhem-ui.mjs';
+  import {showMayhemInfo,showMayhemLobby,mayhemPopper} from './anim/mayhem-effects.mjs';
   import {createMayhemChameleon} from './anim/mayhem-chameleon.mjs';
   import {createMayhemReveal} from './anim/mayhem-reveal.mjs';
   import {newHatTrick,htAsk,htAction,commitHatTrick,HT_ROUNDS,HT_SECONDS,HT_DEFAULT_SECONDS} from './anim/hat-trick.mjs';
@@ -11529,6 +11531,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const names = targets.map(subjectOf), list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
     const lead = `How many ${unitSize}${unit.plural}${unitNote} ${unitType.adjective}`;
     if (opts.mystery) return `${lead} is the mystery object${size}?`;
+    if (many && targets.some(o => (o.measurement?.dimension || "length") !== targetMeasure.dimension)) {
+      const parts = targets.map((o,i) => {
+        const noun = MEASUREMENT_TYPES[o.measurement?.dimension || "length"].noun;
+        return names[i] + (names[i].endsWith("s") ? "’ " : "’s ") + noun;
+      });
+      return `${lead} is ${parts.join(" plus ")}${size}?`;
+    }
     if (many) return `${lead} is the combined ${targetType.noun} of ${list}${size ? "," + size.replace(" at", " each at") : ""}?`;
     return `${lead} is the ${targetType.noun} of ${list}${size}?`;
   }
@@ -15936,10 +15945,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function mayhemFamilies(){mayhemPool();return mayhemWorlds;}
   function openMayhemInfo(){
-    teamvteamContentEl.innerHTML=`<div class="mm-info-hero"><img src="icons/mayhem/chameleon.webp" alt=""><div><h2 class="dc-title mode-intro-title">Maker Mayhem</h2><p>3–10 players · Bots can fill seats</p></div></div>
-      <div class="mm-info-laps"><div><b>Pick</b><span>Choose two objects. Everyone else guesses.</span></div><div><b>Mayhem</b><span>Take another turn with a twist from the wheel.</span></div><div><b>Finale</b><span>Two twists. Everyone guesses for double points.</span></div></div>
+    teamvteamContentEl.innerHTML=`<div class="mm-info-hero"><canvas width="350" height="410" aria-hidden="true"></canvas><div><h2 class="mm-fun-title">Maker Mayhem</h2><p>3–10 players · Bots can fill seats</p></div></div>
+      <div class="mm-info-laps"><div><img src="items/rubber-duck.webp" alt=""><b>Pick</b><span>Choose two objects. Everyone else guesses.</span></div><div><img src="icons/mayhem/rule-6.webp" alt=""><b>Mayhem</b><span>Take another turn with a twist from the wheel.</span></div><div><img src="icons/reactions/trophy.webp" alt=""><b>Finale</b><span>Two twists. Everyone guesses for double points.</span></div></div>
       <div class="dc-card mm-info-scoring"><div class="dc-big">Scoring</div><p>Closest guesses earn 3, 2 and 1 points. A guess within 1% earns 2 extra points.</p><p>You have 30 seconds to pick. Tap an object again to swap your choice. The game picks if time runs out.</p></div>${tourBtn('mayhem')}<h3 class="cs-h">Your personal best</h3>${classicBestHtml('mayhem','points')}<div class="mode-games" data-kinds="mayhem" hidden><h3 class="cs-h">Games in progress</h3><div class="mode-games-list"></div></div><div class="pin-bottom"><button type="button" class="menu-action-art art-room-settings dc-btn" id="mayhem-start">Create new room</button></div>`;
     showInfoOverlay();overlayReturnScreen=partyScreenEl;
+    showMayhemInfo(teamvteamContentEl,prefersReducedMotion());
     document.getElementById('mayhem-start').onclick=()=>showRoomOptions({title:'Maker Mayhem',like:{mode:'mayhem'},back:openMayhemInfo,onCreate:async()=>{
       const button=document.getElementById('ro-create');if(button)button.disabled=true;
       try{if(!claimPartyRoomAccess())return;pendingFreeGame=false;pendingWorldId=null;pendingRoomCode=null;createMode='mayhem';currentSettings=DEFAULT_SETTINGS();applyRoomOpts();currentSettings.showTutorial=false;hostTransferModeChoice='reassign';ALL_SCREEN_ELS.forEach(el=>el.classList.remove('active'));overlayReturnScreen=null;syncOverlayReturnFlag();await hostRoomNow();}
@@ -28202,7 +28212,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       li.querySelector('.pd-skip').addEventListener('click',()=>{clearTimeout(impact);cue();});
     }
     const mayhemCanvas=li.querySelector('.pd-m-mayhem canvas');
+    const bannerTitle=document.querySelector('#final-title .final-banner span');
+    if(bannerTitle)bannerTitle.textContent=mayhemCanvas?'Mayhem Champions':'Final Results';
     if(mayhemCanvas){
+      if(!reduce)setTimeout(()=>{
+        if(alive()&&li.isConnected&&!li.classList.contains('pd-skip-motion'))mayhemPopper(mayhemCanvas.parentElement,roomState.mayhem?.rules);
+      },mascotDelay+980);
       const mascot=createMayhemChameleon(),colors=roomState.mayhem?.rules?.map(rule=>MAYHEM_RULES.find(x=>x.id===rule)?.color).filter(Boolean);
       const cue=()=>mascot.react(podiumVictory?'win':podiumClose?'tap':'lose');
       requestAnimationFrame(()=>{
@@ -29533,8 +29548,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       lrChips.push(chip('⏭️','Automatic rounds'),chip('📦','Standard + monthly'));
     }
     const lrIcon = MENU_BANNERS[lrKey]?.[1];
+    const firstMayhem=lrKey==='mayhem'&&(rules.dataset.mode!==lrKey||!lobbyScreenEl.classList.contains('active'));
     rules.dataset.mode = lrKey;
-    rules.innerHTML = `<div class="lr-head">${lrIcon ? img(lrIcon) : ''}<h2>${lrTitle}</h2></div><div class="lr-chips">${lrChips.join('')}</div>`;
+    const rulesHtml = `<div class="lr-head">${lrIcon ? img(lrIcon) : ''}<h2>${lrTitle}</h2></div><div class="lr-chips">${lrChips.join('')}</div>`;
+    if(lrKey!=='mayhem'||firstMayhem||!rules.children.length)rules.innerHTML=rulesHtml;
+    if(firstMayhem)showMayhemLobby(rules,prefersReducedMotion());
     if (data.settings?.publicMatch) rules.insertAdjacentHTML('beforeend','<p class="lr-notes">Closest guess: +3 · Within 1%: +5<br>Winning double down: +2 · Second chance: +1 · Crowd favorite: +1</p>');
     hostStartBtn.textContent='Start Game';
     hostStartBtn.disabled = needsFriend;
