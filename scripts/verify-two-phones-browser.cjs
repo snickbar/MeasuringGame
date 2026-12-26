@@ -46,6 +46,26 @@ async function phone(browser, origin, name, skew) {
   return { name, p, h: helpers(p), ctx, problems };
 }
 const view = x => x.p.evaluate(() => { const s = [...document.querySelectorAll('.screen.active')].map(e => e.id).join(), ht = document.getElementById('hattrick-screen'); return { s: s || 'round', r: document.querySelector('#hud-round-label .round-text')?.textContent.trim() || '', st: ht?.classList.contains('active') ? ht.dataset.htStage : '', end: /final results/i.test(document.querySelector('#hs-screen.active')?.innerText || '') }; });
+// On the results page the friend taps the host's name, reports it, hides it, then shows it again. Their own name opens nothing.
+async function reportHost(x, mode) {
+  const p = x.p, bad = [], tapOn = async sel => { const l = p.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await l.click({ timeout: 4000 }); await sleep(250); };
+  const shot = n => process.env.REPORT_SHOTS && p.screenshot({ path: `${process.env.REPORT_SHOTS}/${mode}-${n}.png` });
+  const names = () => p.evaluate(() => { const s = document.querySelector('.screen.active'); return { host: /Hosty/.test(s.innerText), hidden: /Hidden player/.test(s.innerText), own: /Friendo/.test(s.innerText) }; });
+  try {
+    await p.evaluate(() => { window.__sent = []; window.__nameReportSink = async r => { window.__sent.push(r); }; });
+    const own = await p.evaluate(() => [...document.querySelectorAll('.screen.active [data-rep]')].filter(e => e.dataset.repName === 'Friendo').length); if (own) bad.push('your own name can be reported');
+    if (!(await p.locator('.screen.active .rep-hint').count())) bad.push('no "tap a player" hint'); else await p.locator('.screen.active .rep-hint').first().scrollIntoViewIfNeeded(); await shot('hint');
+    const before = await names();
+    const row = '.screen.active [data-rep-name="Hosty"][tabindex]'; await tapOn(row); await shot('card');
+    await tapOn('.rep-option:has-text("Report this name")'); await tapOn('.rep-option:has-text("Rude or mean")'); await shot('reasons'); await tapOn('.rep-send'); await shot('thanks');
+    const sent = await p.evaluate(() => window.__sent); if (sent.length !== 1 || sent[0].n !== 'Hosty' || sent[0].r !== 'rude' || sent[0].w !== 'room') bad.push('wrong report: ' + JSON.stringify(sent));
+    await tapOn('.rep-option:has-text("Hide this player")'); const after = await names(); await shot('hidden');
+    if (await p.locator('dialog[open]').count()) bad.push('the card stayed open'); if (after.host || !after.hidden || after.own !== before.own) bad.push('hiding did not work: ' + JSON.stringify(after));
+    await tapOn(row); if (!(await p.locator('.rep-option:has-text("Name reported")').isDisabled())) bad.push('the same name can be reported twice');
+    await tapOn('.rep-option:has-text("Show this name again")'); if (!(await names()).host) bad.push('the name did not come back');
+  } catch (e) { bad.push('reporting a name: ' + e.message.split('\n')[0]); await shot('error'); }
+  return bad.map(t => 'report a name: ' + t);
+}
 async function play(browser, origin, mode) {
   for (const k of Object.keys(root)) delete root[k]; watchers.clear(); tick.picked = new Map();
   const host = await phone(browser, origin, 'Hosty', 0), pal = await phone(browser, origin, 'Friendo', SKEW), both = [host, pal], bad = [], log = (...a) => process.env.VERBOSE && console.log('   ', ...a);
@@ -76,6 +96,7 @@ async function play(browser, origin, mode) {
     if (!marks.every(q => done(q.v))) { bad.push('did not both reach the results: ' + JSON.stringify(marks.map(q => q.v)) + ' phase ' + read(room + '/phase')); for (const x of both) await x.p.screenshot({ path: `/tmp/two-${mode}-${x.name}.png` }); }
     else { if (mode === 'stakes') for (const x of both) { const cut = await x.p.evaluate(() => { const m = document.querySelector('#hs-screen .play-middle'), b = document.querySelector('.hs-finale-actions'); return m && b && getComputedStyle(m).overflowY !== 'visible' ? Math.round(b.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom) : 0; }); if (cut > 2) bad.push(`${x.name}: the results are cut ${cut}px above the bottom of the button bar (invisible edge)`); }
       const sc = Object.values(read(room + '/players') || {}).map(y => y.name + ' ' + y.score); log('scores', sc.join(', ')); for (const [i, q] of marks.entries()) for (const nm of ['Hosty', 'Friendo']) if (!q.t.includes(nm) && !['teamworlds', 'hilo', 'teamvteam'].includes(mode)) bad.push(`${both[i].name}'s results do not list ${nm}`); }
+    if (marks.every(q => done(q.v))) bad.push(...await reportHost(pal, mode));
   } catch (e) { bad.push(e.message); for (const x of both) await x.p.screenshot({ path: `/tmp/two-${mode}-${x.name}.png` }).catch(() => {}); }
   for (const x of both) { bad.push(...new Set(x.problems)); const same = await x.p.evaluate(() => window.__same).catch(() => ({})); for (const [k, v] of Object.entries(same)) if (v > 25) bad.push(`${x.name}: ${k} redrawn ${v} times without any change`); else if (v > 5) log(x.name, k, 'redrawn unchanged', v); }
   for (const x of both) await x.ctx.close(); console.log(`${bad.length ? 'FAIL' : 'PASS'} ${CARDS[mode]}: two phones`); bad.forEach(t => console.log('   - ' + t)); return !bad.length;

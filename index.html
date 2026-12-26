@@ -5105,6 +5105,7 @@ if (location.protocol === "file:") {
 <link rel="stylesheet" href="anim/coin-pouch.css">
 <link rel="stylesheet" href="anim/mascot-poses.css">
 <link rel="stylesheet" href="anim/learning-tutorials.css">
+<link rel="stylesheet" href="anim/name-report.css">
 <link rel="stylesheet" href="anim/short-window.css">
 </head>
 <body>
@@ -5374,6 +5375,7 @@ if (location.protocol === "file:") {
     <div class="gacha-inside" id="gacha-inside">
       <div class="gi-title">What's inside</div>
       <div class="gi-rows" id="gi-rows"></div>
+      <div class="gi-odds" id="gi-odds"></div>
       <button type="button" class="gi-tab gi-hide" id="gi-hide" aria-label="Hide what's inside"><span aria-hidden="true">&#8250;</span></button>
     </div>
     <button type="button" class="gi-tab gi-show" id="gi-show" aria-label="Show what's inside"><span class="gi-arrow" aria-hidden="true">&#8249;</span><img src="icons/gacha-capsule.webp" alt=""><span class="gi-total" id="gi-total"></span></button>
@@ -5890,7 +5892,7 @@ if (location.protocol === "file:") {
   <details class="howto-section" data-hue="f"><summary><img class="hs-ico" src="icons/toolbar-shop.webp" alt=""><span>The Shop</span></summary><div class="howto-body">
     <p>Open <b>Shop</b> for coins, offers, and monthly packs. Open <b>Style</b> for avatars, reactions, flairs, boards, backgrounds, and home screens.</p>
     <p><b>Shop</b> lets you buy coin packs, watch 3 ads a day for a free random capsule pull, unlock unlimited <b>Party Mode</b> games for good, get the Supporter Pass, and pick up monthly object packs to keep seasonal objects in the mix year-round.</p>
-    <p><b>Capsules:</b> each pull costs <b>100 coins</b> and unlocks a random item you don't already have. After 10 pulls without an Ultra, the next pull is guaranteed to be one. Every pull can be an avatar, reaction, flair, board or scene; the card beside the machine shows how many of each are still inside. Rarer items (Rare, Ultra-rare) show up less often.</p>
+    <p><b>Capsules:</b> each pull costs <b>100 coins</b> and unlocks a random item you don't already have. If 9 pulls in a row have no Ultra, the 10th is guaranteed to be one. Every pull can be an avatar, reaction, flair, board or scene; the card beside the machine shows how many of each are still inside, and your chances of a Common, Rare or Ultra-rare on your next pull. The chances change as you use up a rarity.</p>
     <p><b>Style:</b> unlock and equip reactions, flairs, question boards and scenes with coins. See your avatars in <b>Style &gt; Avatars</b>.</p>
   </div></details>
 
@@ -6501,6 +6503,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var debugTools;
   import { enforceSingleScreen } from "./anim/screen-visibility.mjs";
   import { createReporter } from "./anim/error-report.mjs";
+  import { createHiddenPlayers, createReportQueue, createNameReport, swapNameOnPage, HIDDEN_NAME } from "./anim/name-report.mjs";
   import * as HS from "./anim/high-stakes.mjs";
   import { isLivePlay, markHiddenHostAway, hostIsMissing, electedHost, transferHost, returnHost, admitPlayer, soloRepair, roomCapacity, commitHsState, hsRoundRecord, roomGameFinished, finishRoomDeparture, chooseHost, handHostOver, nextHostId } from "./anim/room-safety.mjs";
   import { SOLO_WAIT_MS, soloWaitState, lastHumanStanding, startSoloWait, clearSoloWait, holdForLobby, keepPlaying, lobbyReady, takeLobbyHost, clearLobbyHold } from "./anim/solo-wait.mjs";
@@ -7230,7 +7233,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // id after it - each key here is a real file at avatars/<id>.png.
   const AVATARS = Object.keys(AVATAR_TIERS);
   const GACHA_COST = 100;
-  // Pity: after this many pulls without an Ultra, the next pull is guaranteed to be one (while any Ultra is left to win).
+  // Pity: this many pulls in a row always include an Ultra, so the last of them is a sure one (while any Ultra is left to win).
   const GACHA_PITY = 10;
   const GACHA_TIER_WEIGHTS = { common: 0.65, rare: 0.25, ultra: 0.10 };
   // Unlocked-for-this-device avatars first (so what you can actually use isn't
@@ -9201,6 +9204,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const id = gachaPickId(c, rand, forceUltra);
     return id == null ? null : { cat: c, id };
   }
+  // The chance of each rarity on the next pull, in percent, worked out from what this player still has left with exactly the rules above.
+  // null once everything is collected.
+  function gachaChances(forceUltra = false) {
+    const out = { common: 0, rare: 0, ultra: 0 };
+    const open = GACHA_CATEGORIES.map((c) => new Set(gachaPool(c).map((id) => itemTier(c, id)))).filter((tiers) => tiers.size);
+    if (!open.length) return null;
+    if (forceUltra && open.some((tiers) => tiers.has("ultra"))) return { common: 0, rare: 0, ultra: 100 };
+    open.forEach((tiers) => {
+      const total = [...tiers].reduce((sum, t) => sum + GACHA_TIER_WEIGHTS[t], 0);
+      tiers.forEach((t) => { out[t] += 100 * GACHA_TIER_WEIGHTS[t] / total / open.length; });
+    });
+    return out;
+  }
   // The same ownership rules as ownsEmoji/ownsFlair/ownsBoard/ownsBackground, but read from a profile object (the one inside a transaction).
   function gachaOwnedIn(profile, cat, id) {
     const own = (profile.cosmetics && profile.cosmetics.owned) || {};
@@ -9519,6 +9535,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (r === undefined) { r = checkName(n) ? "Player" : n.slice(0, 24); if (roomNameCache.size > 600) roomNameCache.clear(); roomNameCache.set(n, r); }
     return r;
   }
+  // ---- Report or hide a player's name (anim/name-report.mjs) ----
+  const hiddenPlayers = createHiddenPlayers({ storage: localStorage });
+  const roomRealNames = new Map(); // seat -> the name before it was hidden, for "Show this name again" and for reports
+  function shownRoomName(id, name) {
+    roomRealNames.set(id, name);
+    return id !== currentPlayerId && hiddenPlayers.has(id, name, "room") ? HIDDEN_NAME : name;
+  }
+  const repAttrs = (id, name) => ` data-rep="${escapeHtml(id)}" data-rep-name="${escapeHtml(name)}" role="button" tabindex="0"`;
+  const boardRep = (r) => (r.id === boardKey() ? "" : repAttrs(r.id, r.n));
+  const boardName = (r) => (r.id !== boardKey() && hiddenPlayers.has(r.id, r.n, "board") ? HIDDEN_NAME : r.n);
+  const boardRepHint = (rows) => (rows.some((r) => r.id !== boardKey()) ? '<span class="rep-hint">Tap a name to report or hide it</span>' : "");
+  // Results pages: only when somebody else really picked a name (a game against bots has nobody to report).
+  const canReportRoom = () => !!roomState?.settings?.publicMatch || Object.entries(currentPlayers).some(([id, p]) => id !== currentPlayerId && p && !p.isBot);
+  const roomRep = (id) => (id && id !== currentPlayerId && currentPlayers[id] && canReportRoom() ? repAttrs(id, roomRealNames.get(id) || currentPlayers[id].name) : "");
+  const roomRepHint = () => (canReportRoom() ? '<span class="rep-hint">Tap a player to report or hide the name</span>' : "");
+
   let currentName = localStorage.getItem("mg_name") || "";
   if (checkName(currentName)) { currentName = ""; try { localStorage.removeItem("mg_name"); } catch (e) {} }
   let currentAvatar = localStorage.getItem("mg_avatar") || AVATARS.find((a) => AVATAR_TIERS[a] === "default") || AVATARS[0];
@@ -15281,7 +15313,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!rows) { now.innerHTML = emptyHtml("icons/shop-host-crown.webp", "Can't reach the leaderboard", "Check your connection and try again later."); return; }
     if (!rows.length) { now.innerHTML = emptyHtml("icons/shop-host-crown.webp", "No scores yet", "You could be first!"); return; }
     const medal = (n) => (n >= 1 && n <= 3 ? `<span class="medal ${["gold", "silver", "bronze"][n - 1]}" style="display:inline-block;width:24px;height:24px;vertical-align:middle"></span>` : String(n));
-    const html = rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(r.n)}</span><span class="dc-lb-em">${r.a.map((a) => markSvg(a)).join("")}</span><span class="dc-lb-score">${formatAccuracy(r.s / 3)}%</span></div>`).join("");
+    const html = boardRepHint(rows) + rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"${boardRep(r)}><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(boardName(r))}</span><span class="dc-lb-em">${r.a.map((a) => markSvg(a)).join("")}</span><span class="dc-lb-score">${formatAccuracy(r.s / 3)}%</span></div>`).join("");
     now.innerHTML = html;
     const mineHtml = await boardMyRankHtml(`daily/${date}`, rows, (v) => formatAccuracy(v / 3)+"%");
     const again = document.getElementById("dc-board");
@@ -15455,7 +15487,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!rows) { host.innerHTML = emptyHtml("icons/shop-host-crown.webp", "Can't reach the leaderboard", "Check your connection and try again later."); return; }
     if (!rows.length) { host.innerHTML = emptyHtml("icons/shop-host-crown.webp", "No scores yet", "Be the first on the board!"); return; }
     const medal = (n) => (n >= 1 && n <= 3 ? `<span class="medal ${["gold", "silver", "bronze"][n - 1]}" style="display:inline-block;width:24px;height:24px;vertical-align:middle"></span>` : String(n));
-    const html = rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(r.n)}</span><span class="dc-lb-score">${r.s}</span></div>`).join("");
+    const html = boardRepHint(rows) + rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"${boardRep(r)}><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(boardName(r))}</span><span class="dc-lb-score">${r.s}</span></div>`).join("");
     host.innerHTML = html;
     const mineHtml = await weekMyRankHtml("rapidfire", rows);
     if (mineHtml && document.getElementById("rf-board") === host && rf) host.innerHTML = html + mineHtml;
@@ -16740,7 +16772,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>`).join('');
     const standings = order.map(id => {
       const hasChips = hs.chips[id] > 0;
-      return `<div class="hs-final-row${winners.includes(id) ? ' win' : ''}${hasChips ? '' : ' busted'}${id === me ? ' me' : ''}${playerFrameArt(players[id]?.playerFrame) ? ' player-frame-host' : ''}">
+      return `<div class="hs-final-row${winners.includes(id) ? ' win' : ''}${hasChips ? '' : ' busted'}${id === me ? ' me' : ''}${playerFrameArt(players[id]?.playerFrame) ? ' player-frame-host' : ''}"${roomRep(id)}>
         <span class="hs-final-pos">${hasChips ? HS.hsPlaceOf(hs, id) : '–'}</span><span class="avatar">${avatarHtml(players[id]?.avatar)}</span>
         <b>${name(id)}</b><span class="hs-final-coins">${hasChips ? hsChipsFmt(hs.chips[id]) + chip : 'Out'}</span>
         ${frameEdgeHtml(players[id]?.playerFrame, players[id]?.frameIndex)}
@@ -16750,7 +16782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <section class="hs-end-hero" aria-labelledby="hs-finale-title"><h2 id="hs-finale-title" class="game-outcome-title">${title}</h2><p class="dc-sub">${sub}</p>
         <div class="hs-finale-stage"><div class="hs-finale-pig" aria-hidden="true">${mascotMarkup("pig",!winners.length?"soso":iWon?"win":"lose",{key:roomState.gameId+":final",delay:600,variant:iWon?"finale":""})}</div>
           ${winners.length ? `<div class="hs-finale-winners${tied ? ' split' : ''}">${stacks}</div>` : '<p class="hs-finale-empty">No winning stack</p>'}</div></section>
-      <section class="hs-finale-standings${order.length > 6 ? ' dense' : ''}" aria-labelledby="hs-finale-standings-title"><h3 id="hs-finale-standings-title">Final standings</h3>${standings}</section>`;
+      <section class="hs-finale-standings${order.length > 6 ? ' dense' : ''}" aria-labelledby="hs-finale-standings-title"><h3 id="hs-finale-standings-title">Final standings</h3>${standings}${roomRepHint()}</section>`;
     if (rw) {
       const ord = n => n + (['th','st','nd','rd'][(n % 100 >= 11 && n % 100 <= 13) ? 0 : Math.min(n % 10, 4) % 4] || 'th');
       const place = rw.out ? 'Participation reward' : iWon ? (tied ? 'Shared first place' : 'First place') : `${ord(rw.place)} place`;
@@ -17982,7 +18014,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!rows) { now.innerHTML = emptyHtml("icons/shop-host-crown.webp", "Can't reach the leaderboard", "Check your connection and try again later."); return; }
     if (!rows.length) { now.innerHTML = emptyHtml("icons/shop-host-crown.webp", "No scores yet", "You could be first!"); return; }
     const medal = (n) => (n >= 1 && n <= 3 ? `<span class="medal ${["gold", "silver", "bronze"][n - 1]}" style="display:inline-block;width:24px;height:24px;vertical-align:middle"></span>` : String(n));
-    const html = rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(r.n)}</span><span class="dc-lb-em">${r.a.map((a) => markSvg(a)).join("")}</span><span class="dc-lb-score">${Math.round(r.s / 5 * 10) / 10}%</span></div>`).join("");
+    const html = boardRepHint(rows) + rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"${boardRep(r)}><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(boardName(r))}</span><span class="dc-lb-em">${r.a.map((a) => markSvg(a)).join("")}</span><span class="dc-lb-score">${Math.round(r.s / 5 * 10) / 10}%</span></div>`).join("");
     now.innerHTML = html;
     const mineHtml = await boardMyRankHtml(`monthly/${monthlyBoardKey(key, level)}`, rows, (v) => `${Math.round(v / 5 * 10) / 10}%`);
     if (mineHtml && document.getElementById("mo-board") === now && mo && mo.key === key && mo.level === level) now.innerHTML = html + mineHtml;
@@ -18588,7 +18620,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!rows) { host.innerHTML = emptyHtml("icons/shop-host-crown.webp", "Can't reach the leaderboard", "Check your connection and try again later."); return; }
     if (!rows.length) { host.innerHTML = emptyHtml("icons/shop-host-crown.webp", "No scores yet", "Be the first on the board!"); return; }
     const medal = (n) => (n >= 1 && n <= 3 ? `<span class="medal ${["gold", "silver", "bronze"][n - 1]}" style="display:inline-block;width:24px;height:24px;vertical-align:middle"></span>` : String(n));
-    const html = rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(r.n)}</span><span class="dc-lb-score">${r.s}</span></div>`).join("");
+    const html = boardRepHint(rows) + rows.map((r, i) => `<div class="dc-lb-row${r.id === boardKey() ? " me" : ""}"${boardRep(r)}><span class="dc-lb-rank">${medal(i + 1)}</span><span class="dc-lb-name">${escapeHtml(boardName(r))}</span><span class="dc-lb-score">${r.s}</span></div>`).join("");
     host.innerHTML = html;
     const boardArrive = () => { const lb = host.querySelectorAll(".dc-lb-row"), step = Math.min(0.12, 1.2 / Math.max(1, lb.length)); lb.forEach((r, i) => { r.classList.add("wl-row-arr"); r.style.setProperty("--a", ((lb.length - 1 - i) * step).toFixed(2) + "s"); }); };
     if (sv && sv.phase === "over") boardArrive();
@@ -20213,6 +20245,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       row.querySelector(".gi-left").textContent = left === 0 ? "\u2713 All collected" : `${left} left`;
     });
     document.getElementById("gi-total").innerHTML = anyLeft ? `${totalLeft}<br>left` : "All<br>\u2713";
+    // The real chances for this player's next pull; they move as the collection fills up and when the sure Ultra is next.
+    const odds = gachaChances((myProfile.pityPulls | 0) >= GACHA_PITY - 1), oddsEl = document.getElementById("gi-odds");
+    oddsEl.hidden = !odds;
+    if (odds) oddsEl.innerHTML = '<div class="gi-title">Chances</div>' + [["common", "Common", "#7a8fa6"], ["rare", "Rare", "#9a6fc1"], ["ultra", "Ultra-rare", "#d9a441"]]
+      .map(([t, label, color]) => `<div class="gi-odd" data-tier="${t}" style="--c:${color}"><i></i><span>${label}</span><b>${+odds[t].toFixed(1)}%</b></div>`).join("");
     const pref = giPref(), hidden = pref === "hidden" || (!anyLeft && pref !== "shown-done");
     const stage = document.getElementById("gacha-stage");
     if (stage.classList.contains("inside-hidden") !== hidden || !stage.classList.contains(hidden ? "inside-hidden" : "inside-shown")) {
@@ -28107,7 +28144,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       group:Object.values(currentPlayers).filter(p=>!p.isBot).length>=2,myAvatar:currentPlayers[me]?.avatar,
       opponents:Object.entries(currentPlayers).filter(([id])=>id!==me).map(([,p])=>p.isBot?p.botDifficulty||'medium':'human')});
     document.getElementById('final-session-recap')?.remove();
-    finalListEl.innerHTML=bluffFinalHtml(s,currentPlayers,avatarHtml,frameEdgeHtml);
+    finalListEl.innerHTML=bluffFinalHtml(s,currentPlayers,avatarHtml,frameEdgeHtml,roomRep);addRepHint();
     // Bottom-up arrival: last place first, the winner's card last (then the hero dances); scores count up, detail lines fade in.
     const finCards=[...finalListEl.querySelectorAll('.bl-final-card')],finStep=300,finLast=Math.max(0,finCards.length-1)*finStep;
     finCards.forEach((li,i)=>{const d=(finCards.length-1-i)*finStep;li.style.animationDelay=d+'ms';countNode(li.querySelector('.bl-final-score'),500,d+200);const det=li.querySelector('.bl-final-detail');if(det){det.classList.add('hl-arr');det.style.setProperty('--a',((d+350)/1000).toFixed(2)+'s');}});
@@ -28136,6 +28173,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     const mem = li.querySelector(".team-final-members"); if (mem) { mem.classList.add("hl-arr"); mem.style.setProperty("--a", ((delayMs + 350) / 1000).toFixed(2) + "s"); }
   }
+  // "Tap a player to report or hide the name": right under the podium and the places below it, or at the end when there is no podium.
+  function addRepHint() {
+    const hint = roomRepHint();
+    if (!hint) return;
+    const li = document.createElement("li");
+    li.className = "rep-hint-row"; li.innerHTML = hint;
+    const stage = finalListEl.querySelector(".pd-stage");
+    if (stage) stage.after(li); else finalListEl.appendChild(li);
+  }
   // Party finale: the top three arrive on the podium, with the remaining places below it.
   let partyFinaleToken = 0;
   function partyPodiumStage(ranked, contestants = currentPlayers, mascots = [], confetti = false) {
@@ -28146,14 +28192,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const thirdAt = 400, secondAt = thirdAt + 1600, firstAt = secondAt + 1800;
     const impactAt = firstAt + 940, doneMs = reduce ? 0 : firstAt + 1500;
     const portrait = p => (p.avatars || [p.avatar]).map(a => avatarHtml(a)).join('');
-    const rows = rest.map(e => '<div class="pd-row"><span class="pd-rk">'+e.rank+'</span><span class="pd-av">'+portrait(contestants[e.id])+'</span><b>'+escapeHtml(contestants[e.id].name)+'</b><i>'+e.score+'</i></div>').join('');
+    const rows = rest.map(e => '<div class="pd-row"'+roomRep(e.id)+'><span class="pd-rk">'+e.rank+'</span><span class="pd-av">'+portrait(contestants[e.id])+'</span><b>'+escapeHtml(contestants[e.id].name)+'</b><i>'+e.score+'</i></div>').join('');
     const seats = [top[2], top[0], top[1]];
     const slots = seats.map((e, seat) => {
       if (!e) return '';
       const verdict = e.members.length > 1 ? (e.rank === 1 ? "Shared first" : "Shared place")
         : e.rank === 1 && e.tiebreakUsed && e.avg != null ? "Won on accuracy · " + formatAccuracy(e.avg) + "%" : "";
       const names = escapeHtml(e.members.map(m=>contestants[m.id].name).join(' & '));
-      return '<div class="pd-slot pd-seat-'+seat+' r'+Math.min(e.rank,3)+'" data-id="'+escapeHtml(e.id)+'" data-rank="'+e.rank+'"><div class="pd-who">'+(e.rank===1&&e.score>0?'<img class="pd-crown" src="icons/reactions/crown.webp" alt="">':'')+'<div class="pd-portraits">'+e.members.map(m=>portrait(contestants[m.id])).join('')+'</div></div><div class="pd-caption"><div class="pd-n" title="'+names+'">'+names+'</div><div class="pd-sc">'+e.score+'<small> '+(e.score===1?podiumUnit:podiumUnit+'s')+'</small></div>'+(verdict?'<div class="pd-verdict">'+verdict+'</div>':'')+'</div></div>';
+      return '<div class="pd-slot pd-seat-'+seat+' r'+Math.min(e.rank,3)+'" data-id="'+escapeHtml(e.id)+'" data-rank="'+e.rank+'"'+(e.members.length===1?roomRep(e.id).replace(' role="button" tabindex="0"',''):'')+'><div class="pd-who">'+(e.rank===1&&e.score>0?'<img class="pd-crown" src="icons/reactions/crown.webp" alt="">':'')+'<div class="pd-portraits">'+e.members.map(m=>portrait(contestants[m.id])).join('')+'</div></div><div class="pd-caption"><div class="pd-n" title="'+names+'">'+e.members.map(m=>{const n=escapeHtml(contestants[m.id].name),rep=roomRep(m.id);return rep?'<span'+rep+'>'+n+'</span>':n}).join(' &amp; ')+'</div><div class="pd-sc">'+e.score+'<small> '+(e.score===1?podiumUnit:podiumUnit+'s')+'</small></div>'+(verdict?'<div class="pd-verdict">'+verdict+'</div>':'')+'</div></div>';
     }).join('');
     // Artwork has fixed numbered seats. Correct its badge when places are shared.
     const badges = seats.map((e,seat) => e && e.rank !== [3,1,2][seat] ? '<div class="pd-rank-correction pd-badge-'+seat+'" data-podium-rank="'+e.rank+'" role="img" aria-label="Shared place '+e.rank+'"></div>' : '').join('');
@@ -28364,7 +28410,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const memberRows = members.map((id) => {
           const p = currentPlayers[id];
           const acc = p.roundsCounted ? formatAccuracy(p.accuracySum / p.roundsCounted) : null;
-          return `<div class="team-final-member"><span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><span class="member-pts">+${p.individualPoints || 0}</span><span class="member-acc">${acc == null ? "&ndash;" : acc + "%"}</span></div>`;
+          return `<div class="team-final-member"${roomRep(id)}><span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><span class="member-pts">+${p.individualPoints || 0}</span><span class="member-acc">${acc == null ? "&ndash;" : acc + "%"}</span></div>`;
         }).join("");
         const li = document.createElement("li");
         li.className = "final-row team-final-row" + (rank === 1 ? " rank-1" : rank === 2 ? " rank-2" : rank === 3 ? " rank-3" : "");
@@ -28424,7 +28470,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       li.innerHTML = `
         ${winnerStars}
         ${rank === 1 ? finalWinnerHeading("Winner!") : ""}
-        <div class="final-row-top">${medal}<span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><div class="final-metrics">${avgPctHtml}<span class="pts"${mode === "hattrick" && score !== 1 ? ' data-unit="stars"' : ""}>${score}</span></div></div>
+        <div class="final-row-top"${roomRep(id)}>${medal}<span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><div class="final-metrics">${avgPctHtml}<span class="pts"${mode === "hattrick" && score !== 1 ? ' data-unit="stars"' : ""}>${score}</span></div></div>
         ${statsHtml}
       `;
       showPlayerFrame(li, p.playerFrame, p.frameIndex);
@@ -28433,6 +28479,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (rank === 1 && score > 0) rank1Rows.push({ li, pid: id });
     });
     }
+    addRepHint();
     const finaleTok = partyFinaleToken;
     setTimeout(() => {
       if (podium && (finaleTok !== partyFinaleToken || !finalScreenEl.classList.contains("active"))) return;
@@ -28475,7 +28522,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const names = ids.map((id) => nameHtml(currentPlayers[id])).join(" &amp; ");
     const memberRows = ids.map((id) => {
       const p = currentPlayers[id], a = p.individualRoundsCounted ? p.individualAccuracySum / p.individualRoundsCounted : null;
-      return `<div class="tw-fin-member"><span class="tw-mvp-slot"></span><span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><span class="member-acc">${a == null ? "" : formatAccuracy(a) + "%"}</span></div>`;
+      return `<div class="tw-fin-member"${roomRep(id)}><span class="tw-mvp-slot"></span><span class="avatar">${avatarHtml(p.avatar)}</span><span class="name">${nameHtml(p)}</span><span class="member-acc">${a == null ? "" : formatAccuracy(a) + "%"}</span></div>`;
     }).join("");
     const bestRuns = topScores(historyRows(myProfile.hlHistory || {}), 3).map((r) =>
       `<div class="hl-best-row"><span class="avatar">${avatarHtml(r.partnerAvatar)}</span><span class="name">with ${escapeHtml(r.partnerName || "Partner")}</span><b>${r.s}</b></div>`).join("");
@@ -28497,6 +28544,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${bestRuns ? `<div class="hl-best"><div class="hl-best-head">Your best runs</div>${bestRuns}</div>` : ""}
     `;
     finalListEl.appendChild(li);
+    addRepHint();
     // After the number lands: stat blocks rise in, player rows slide in (hearts stay put; the coin pill already pops).
     li.querySelectorAll(".hl-sum-stats > div").forEach((d, i) => { d.classList.add("hl-arr"); d.style.setProperty("--a", (1.5 + i * 0.25).toFixed(2) + "s"); });
     li.querySelectorAll(".tw-fin-member").forEach((d, i) => { d.classList.add("hl-arr-r"); d.style.setProperty("--a", (2 + i * 0.2).toFixed(2) + "s"); });
@@ -28531,7 +28579,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     finalListEl.innerHTML = "";
     const previousRecap = document.getElementById("final-session-recap"); if (previousRecap) previousRecap.remove();
-    const playerTile = (p) => `<div class="tw-fin-player">${p ? `<span class="avatar">${avatarHtml(p.avatar)}</span><span>${nameHtml(p, "Player")}</span>` : ""}</div>`;
+    const playerTile = (p, id) => `<div class="tw-fin-player"${roomRep(id)}>${p ? `<span class="avatar">${avatarHtml(p.avatar)}</span><span>${nameHtml(p, "Player")}</span>` : ""}</div>`;
     const li = document.createElement("li");
     li.className = "final-row team-final-row tw-final-row";
     li.style.setProperty("--tc", "#8e7cf2");
@@ -28541,7 +28589,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="tw-fin-accuracy">
           ${playerTile(me)}
           <div><div class="tw-fin-pct">${reduced ? Math.round(avg) + "%" : "0%"}</div><div class="tw-fin-label">accurate</div></div>
-          ${playerTile(currentPlayers[partnerId])}
+          ${playerTile(currentPlayers[partnerId], partnerId)}
         </div>
         <span class="tw-fin-world">${escapeHtml(w?.name || "")}</span>
         ${gain ? `<span class="tw-fin-coins">+${gain} coins</span>` : ""}
@@ -28549,6 +28597,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ${twSpaceHtml(stars > 0 ? "up" : "down", reduced, true, roomState.gameId+":final")}
     `;
     finalListEl.appendChild(li);
+    addRepHint();
     const scene = twSpaceScene(li);
     const finPct = li.querySelector(".tw-fin-pct");
     const visible = () => li.isConnected && finalScreenEl.classList.contains("active");
@@ -29888,6 +29937,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     window.addEventListener("unhandledrejection", (e) => report(e));
     // Errors from before this point were caught by anim/early-errors.js; report them now that the reporter exists.
     try { (window.__earlyErrors?.take() || []).forEach((e) => report(e)); } catch (e) {}
+
+    // ---- Reports about players' names (reports/<day>, see docs/name-reports.md) ----
+    const nameReports = createReportQueue({ storage: localStorage, send: (rec) => {
+      if (dev && !window.__nameReportSink) return Promise.reject(new Error("not sent from a dev machine"));
+      return window.__nameReportSink ? window.__nameReportSink(rec) : fbSet(fbPush(fbRef(db, "reports/" + new Date().toISOString().slice(0, 10))), rec);
+    } });
+    createNameReport({
+      hidden: hiddenPlayers, queue: nameReports, version: () => appVersion, sound: playSound,
+      info: (id, el) => {
+        const name = el.dataset.repName || "";
+        if (el.closest(".lb-board")) return id === boardKey() ? null : { name, where: "board" };
+        return id === currentPlayerId || !currentPlayers[id] ? null : { name, where: "room", avatar: avatarHtml(currentPlayers[id].avatar) };
+      },
+      onChange: (who, hide) => {
+        const from = hide ? who.name : HIDDEN_NAME, to = hide ? HIDDEN_NAME : who.name;
+        const mine = who.where === "room" && currentPlayers[currentPlayerId]?.name;
+        if (who.where === "room" && currentPlayers[who.id]) currentPlayers[who.id].name = to;
+        const screen = document.querySelector(".screen.active");
+        // The name can also be in a heading ("Kim wins!"). When showing it again, or when you share the name, only the player's own row changes.
+        if (hide && who.where === "room" && screen && String(mine).toLowerCase() !== who.name.toLowerCase()) swapNameOnPage(screen, from, to);
+        else document.querySelectorAll("[data-rep]").forEach((el) => { if (el.dataset.rep === who.id) swapNameOnPage(el, from, to); });
+      },
+    });
+    setTimeout(() => nameReports.flush(), 8000); // anything that could not be sent last time
   }
 
   let roomUnsub = null, reactionsUnsub = null; // so stepping out of a room can stop listening to it
@@ -29959,7 +30032,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Player ids are room keys that anyone can write, and they are put into HTML attributes (data-id, data-drag-pid ...) all
       // over the game. Real ones are "p_..." / "bot_..."; a key with any other character (a quote, < or >) is dropped here, once.
       // Names come from other phones too, so a modified app could send a blocked one. Screen them here, once, so no screen ever shows it.
-      if (data.players && typeof data.players === "object") for (const pl of Object.values(data.players)) if (pl && typeof pl === "object" && "name" in pl) pl.name = roomSafeName(pl.name);
+      if (data.players && typeof data.players === "object") for (const [id, pl] of Object.entries(data.players)) if (pl && typeof pl === "object" && "name" in pl) pl.name = shownRoomName(id, roomSafeName(pl.name));
       for (const k of ["players", "finishedPlayers"]) {
         const map = data[k];
         if (map && typeof map === "object" && Object.keys(map).some((id) => !SAFE_PLAYER_ID.test(id))) {
