@@ -217,12 +217,35 @@ export async function installHomeScene() {
   pendingScene = { id: scene, task };
   return task;
 }
-async function buildHomeScene(home, scene, current) {
+// Style uses the same artwork in an isolated tree. Never start live Home listeners,
+// sounds, save changes or tap targets for this short-lived miniature.
+export async function buildHomePreview(view, scene) {
+  const shadow = view.attachShadow({mode:'open'});
+  const styles = [...document.querySelectorAll('link[rel=stylesheet][href*="anim/home-"]')].map(link => {
+    const copy = link.cloneNode();
+    const ready = new Promise(resolve => { copy.onload = copy.onerror = resolve; });
+    shadow.append(copy);
+    return ready;
+  });
+  const current = () => view.isConnected;
+  function mount(home, id, root, stage, ref) {
+    const scale = Math.max(home.clientWidth/ref.width, home.clientHeight/ref.height);
+    stage.style.width = ref.width * scale + 'px';
+    stage.style.height = ref.height * scale + 'px';
+    stage.style.setProperty('--sw', stage.style.width);
+    stage.style.setProperty('--sh', stage.style.height);
+    root.inert = true;
+    shadow.append(root);
+  }
+  const [dispose] = await Promise.all([buildHomeScene(view, scene, current, mount), ...styles]);
+  return dispose;
+}
+async function buildHomeScene(home, scene, current, mount = mountHomeStage) {
   if (Object.hasOwn(CUSTOM_HOME, scene)) {
     const { build } = await CUSTOM_HOME[scene]();
     const room = await build(home, load, current);
     if (room && home.isConnected && current()) {
-      mountHomeStage(home, scene, room.root, room.stage, room.size || CUSTOM_HOME_SIZE,
+      mount(home, scene, room.root, room.stage, room.size || CUSTOM_HOME_SIZE,
         () => room.start(role => boing(scene, role), stopHomeSound));
     }
     return;
@@ -441,7 +464,11 @@ async function buildHomeScene(home, scene, current) {
   }
   decorateHomeIdle(root,scene,extras,KITCHEN_TOOL_CROPS);
   const disposeStories=decorateHomeStories(root,home,scene,extras,s=>boing(scene,s||0));
-  mountHomeStage(home, scene, root, stage, HOME_ART_REF, () => {
+  if (mount !== mountHomeStage) {
+    mount(home, scene, root, stage, HOME_ART_REF);
+    return disposeStories;
+  }
+  mount(home, scene, root, stage, HOME_ART_REF, () => {
     // The painted birds already show in the picture; turning them into flying ones can wait until the phone is idle.
     const ric=window.requestIdleCallback&&window.cancelIdleCallback,startBirds=()=>{birdsWait=0;removeBirds=installPaintedBirds(root,scene,plate);};
     let removeBirds=()=>{},birdsWait=ric?requestIdleCallback(startBirds,{timeout:2000}):setTimeout(startBirds,300);

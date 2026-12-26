@@ -34,15 +34,15 @@ Keep the replay for each batch. Check short phones, reduced motion, re-entry, an
 
 ## 4 · Navigation and collection
 
-- [ ] Independent, occasional mascot gestures in both mode menus.
-- [ ] Unfolding bookmarks on resumable games.
-- [ ] Room code letters snap together on a successful join.
-- [ ] More tactile Settings switches and options.
-- [ ] Golden seals on completed Awards.
-- [ ] Newly earned Badges rotate into place.
-- [ ] Stamp an object when its third fact is discovered.
-- [ ] Animate the home scene preview when equipped in Style.
-- [ ] Crack the old personal record number apart to reveal the new one in Stats.
+- [x] Independent, occasional mascot gestures in both mode menus.
+- [x] Unfolding bookmarks on resumable games.
+- [x] Room code letters snap together on a successful join.
+- [x] More tactile Settings switches and options.
+- [x] Golden seals on completed Awards.
+- [x] Newly earned Badges rotate into place.
+- [x] Stamp an object when its third fact is discovered.
+- [x] Animate the home scene preview when equipped in Style.
+- [x] Crack the old personal record number apart to reveal the new one in Stats.
 
 ## 5 · Home surprises and remaining opportunities
 

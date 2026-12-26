@@ -6457,6 +6457,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   import { survivalBattleHtml, mountSurvivalBattle, preloadSurvivalRigArt, SURVIVAL_IMPACT_MS } from "./anim/survival-rigs.mjs";
   import { reactionEntrance } from "./anim/reaction-entrance.mjs";
   import { createBotReactions } from "./anim/bot-reactions.mjs";
+  import * as navigation from "./anim/navigation-effects.mjs";
   import { createUIDelight } from "./anim/ui-delight.mjs";
   var gamePolish, uiDelight, discoveryUI, tutorialUI, modeTutorialUI, bluffUI, menuTourUI;
   var mayhemUI, hatTrickUI;
@@ -8012,6 +8013,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
     }
     walletProfileOwner = profileId;
+    navigation.rememberBests(profileId,myProfile);
     saveCachedProfile(deviceId, myProfile);
     renderProfileDependentUi();
     grantLevelRewards();
@@ -9080,7 +9082,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       btn.addEventListener('click',async()=>{
         btn.disabled=true;
         try{
-          if(canPool)await saveStyleSelection(cat,selected=>selected.includes(o.poolId)?selected.filter(id=>id!==o.poolId):selected.concat(o.poolId));
+          if(canPool){
+            const origin=cat==='homeScreens'&&!pooled?pic.getBoundingClientRect():null;
+            await saveStyleSelection(cat,selected=>selected.includes(o.poolId)?selected.filter(id=>id!==o.poolId):selected.concat(o.poolId));
+            if(origin && inRndPool(cat,o.poolId) && lastCosmTab==='homes'){
+              void navigation.equippedHome(gachaScreen,o.poolId,o.name,pic.src,[origin.left+origin.width/2,origin.top+origin.height/2]);
+            }
+          }
           else await o.onEquip();
         }catch{cosmNote('Could not save your equipped items. Please try again.');btn.disabled=false;}
       });
@@ -11715,11 +11723,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const joinContinueBtn = document.getElementById("join-game-title");
   const joinStatusEl = document.getElementById("join-status");
   const codeInput = document.getElementById("code-input");
+  let joinAttempt = 0, checkingCode = false;
   const joinCodeSlots = [...document.querySelectorAll(".join-code-slots > span")];
   function setJoinCode(value) {
+    ++joinAttempt;
+    navigation.cancelCodeSnap();
+    if (checkingCode) {
+      checkingCode = false;
+      joinContinueBtn.disabled = false;
+      joinStatusEl.textContent = "";
+    }
     codeInput.value = value;
     const code = value.trim().toUpperCase();
-    joinCodeSlots.forEach((slot, i) => { slot.textContent = code[i] || ""; });
+    joinCodeSlots.forEach((slot, i) => {
+      const next = code[i] || "";
+      if (slot.textContent !== next) { slot.textContent = next; navigation.letter(slot); }
+    });
   }
   const codeKeyboardEl = document.getElementById("code-keyboard");
   const nameAvatarScreenEl = document.getElementById("name-avatar-screen");
@@ -14183,14 +14202,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function prefersReducedMotion(){const value=localStorage.getItem('mg_motion')||'auto';return value==='reduce'||(value==='auto'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
   function applyComfortSettings(){qReduceMotion=prefersReducedMotion();document.documentElement.dataset.motion=prefersReducedMotion()?'reduce':'full';document.documentElement.dataset.largeText=String(localStorage.getItem('mg_text')==='large');}
   applyComfortSettings();
+  navigation.watchNavigation();
   function renderComfortSegs(){
     const m=localStorage.getItem('mg_motion')||'auto', t=localStorage.getItem('mg_text')||'normal';
     document.querySelectorAll('#motion-seg button').forEach(b=>{const on=b.dataset.v===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));});
     document.querySelectorAll('#text-seg button').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));});
   }
   renderComfortSegs();
-  document.getElementById('motion-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;localStorage.setItem('mg_motion',b.dataset.v);applyComfortSettings();renderComfortSegs();});
-  document.getElementById('text-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;localStorage.setItem('mg_text',b.dataset.v);applyComfortSettings();renderComfortSegs();});
+  document.getElementById('motion-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const old=b.parentElement.querySelector('.on');localStorage.setItem('mg_motion',b.dataset.v);applyComfortSettings();renderComfortSegs();navigation.switchChoice(b,old);});
+  document.getElementById('text-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const old=b.parentElement.querySelector('.on');localStorage.setItem('mg_text',b.dataset.v);applyComfortSettings();renderComfortSegs();navigation.switchChoice(b,old);});
   window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',applyComfortSettings);
   function renderSoundToggleIcon() {
     settingsSoundToggle.classList.toggle("is-on", localSoundEnabled);
@@ -14210,6 +14230,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const on = localStorage.getItem("mg_vibrationEnabled") !== "false";
     localStorage.setItem("mg_vibrationEnabled", String(!on));
     renderVibeToggle();
+    navigation.feedback(settingsVibeToggle,!on);
     vibrate(30); // a little buzz to confirm it's on (silent when switching off)
   });
   settingsSoundToggle.addEventListener("click", () => {
@@ -14217,6 +14238,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     audioLifecycle.sync();
     localStorage.setItem("mg_soundEnabled", String(localSoundEnabled));
     renderSoundToggleIcon();
+    navigation.feedback(settingsSoundToggle,localSoundEnabled);
   });
 
   const ALL_SCREEN_ELS = [homeScreen, createScreenEl, joinScreen, nameAvatarScreenEl, lobbyScreenEl, hudEl, finalScreenEl, hsScreenEl, bluffScreenEl, mayhemScreenEl, hatTrickScreenEl, leftScreenEl, endedScreenEl, settingsScreen, howtoScreen, gachaScreen, presetSettingsScreen, itemsScreen, achievementsScreen, careerScreenEl, dailyScreenEl, soloScreenEl, worldsScreenEl, monthlyScreenEl, survivalScreenEl, wbScreenEl, rfScreenEl, partyScreenEl, teamvteamScreenEl, teamworldsScreenEl];
@@ -17200,7 +17222,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function survivalRecordsHtml(noRecent,noAvg,bannerTitle){
     const data=myProfile.survival||{},stats=myProfile.modeStats?.survival||{},history=noRecent?[]:(myProfile.attemptHistory||[]).filter(r=>r.mode==='survival').slice(-5).reverse();
-    const panel=`<div class="${bannerTitle?"lb-board":"cozy-panel"}"><div class="cs-tiles">${statTile(data.best||0,'Best run')}${statTile(data.runs||0,'Runs finished')}${noAvg?'':statTile(stats.answered?formatAccuracy(stats.accuracyTotal/stats.answered)+'%':'—','Average accuracy')}</div>${history.length?'<h3>Recent runs</h3><div class="sv-runs">'+history.map((r,i)=>{const top=Math.max(data.best||0,...history.map(x=>x.survived||0),1),isBest=(r.survived||0)>0&&r.survived>=(data.best||0);return '<div class="sv-run'+(isBest?' best':'')+(i===0?' latest':'')+'"><img class="sv-run-ic" src="icons/life-heart-full.webp" alt="" draggable="false"><span class="sv-run-n"><b>'+r.survived+'</b> survived</span><span class="sv-run-bar"><i style="width:'+Math.max(6,Math.round((r.survived||0)/top*100))+'%"></i></span><span class="sv-run-acc">'+formatAccuracy(r.accuracy)+'%</span>'+(isBest?'<em class="sv-run-tag">Best</em>':i===0?'<em class="sv-run-tag new">Latest</em>':'')+'</div>';}).join('')+'</div>':''}</div>`;
+    const panel=`<div class="${bannerTitle?"lb-board":"cozy-panel"}"><div class="cs-tiles">${statTile(data.best||0,'Best run',"survival")}${statTile(data.runs||0,'Runs finished')}${noAvg?'':statTile(stats.answered?formatAccuracy(stats.accuracyTotal/stats.answered)+'%':'—','Average accuracy')}</div>${history.length?'<h3>Recent runs</h3><div class="sv-runs">'+history.map((r,i)=>{const top=Math.max(data.best||0,...history.map(x=>x.survived||0),1),isBest=(r.survived||0)>0&&r.survived>=(data.best||0);return '<div class="sv-run'+(isBest?' best':'')+(i===0?' latest':'')+'"><img class="sv-run-ic" src="icons/life-heart-full.webp" alt="" draggable="false"><span class="sv-run-n"><b>'+r.survived+'</b> survived</span><span class="sv-run-bar"><i style="width:'+Math.max(6,Math.round((r.survived||0)/top*100))+'%"></i></span><span class="sv-run-acc">'+formatAccuracy(r.accuracy)+'%</span>'+(isBest?'<em class="sv-run-tag">Best</em>':i===0?'<em class="sv-run-tag new">Latest</em>':'')+'</div>';}).join('')+'</div>':''}</div>`;
     return bannerTitle?lbSectionHtml(bannerTitle,panel):panel;
   }
   function worldStop() { if (wlAnim) { try { wlAnim.destroy(); } catch (e) {} wlAnim = null; } }
@@ -19231,7 +19253,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let statsMode="all",statsHistoryMode=null; // statsHistoryMode: null | 'daily' | 'monthly' - drills into the full date/month list
   // Stat boxes are tinted by what they measure: red = misses, green = accuracy, gold = wins, purple = streaks/records, blue = volume.
   const statTone=(label)=>{const l=String(label);return /missed|knocked/i.test(l)?"red":/accura|within|perfect|correct|fooled|bluff/i.test(l)?"green":/streak|best run/i.test(l)?"purple":/won|win|podium|biggest|highest|stars|mastered/i.test(l)?"gold":/finished|completed|submitted|attempts|runs|turns|levels|votes/i.test(l)?"blue":"";};
-  const statTile=(value,label)=>`<div class="cs-tile" data-tone="${statTone(label)}"><strong>${value}</strong><span>${label}</span></div>`;
+  const statTile=(value,label,record)=>`<div class="cs-tile"${record?` data-record="${record}"`:""} data-tone="${statTone(label)}"><strong>${value}</strong><span>${label}</span></div>`;
   const dailyHistoryRows=()=>historyRows(myProfile.dailyHistory);
   const monthlyHistoryRows=()=>historyRows(myProfile.monthlyHistory);
   const monthlyKeyLabel=(key)=>`${MONTH_NAMES[Number(key.slice(5))-1]} ${key.slice(0,4)}`;
@@ -19349,9 +19371,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     let statsRevealIo = null;
     new MutationObserver(() => {
-      if (prefersReducedMotion()) return;
       const key = statsMode + "|" + statsHistoryMode, now = performance.now();
-      if (key === lastKey && now - lastT < 6000) { lastT = now; return; }
+      const still = prefersReducedMotion() || (key === lastKey && now - lastT < 6000);
       lastKey = key; lastT = now;
       // Each piece waits, in its starting look, until it scrolls into view, then plays (so charts further down aren't missed).
       // The previous draw's watcher is stopped first, so pieces from a Stats page that was redrawn are not kept waiting.
@@ -19359,11 +19380,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const io = statsRevealIo = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); (e.target._play || (() => {}))(); } }), { threshold: .35 });
       const later = (el, play) => { el._play = play; io.observe(el); };
       const paused = (el, frames, opts) => { const an = el.animate(frames, { ...opts, fill: "both" }); an.pause(); an.currentTime = 0; return () => an.play(); };
+      // A quick redraw may still contain a record. Under reduced motion only update its history.
+      if (still) {
+        root.querySelectorAll('[data-record]').forEach(t => {
+          const record = navigation.recordReveal(t,deviceId);
+          if (record) later(t,record.show);
+        });
+        return;
+      }
       root.querySelectorAll(".cs-tile").forEach((t, i) => {
         const go = paused(t, [{ opacity: 0, transform: "translateY(10px) scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: i % 3 * 70, easing: "cubic-bezier(.2,1.4,.4,1)" });
         const n = t.querySelector("strong,.cs-num"), final = n && n.textContent;
+        const record = navigation.recordReveal(t,deviceId);
+        if (record?.play) { later(t, () => { go(); record.show(); }); return; }
         if (n) { const m = /^(\D*)([\d,]+(?:\.\d+)?)(\D*)$/.exec(final.trim()); if (m && parseFloat(m[2].replace(/,/g, "")) > 0) n.textContent = m[1] + "0" + (m[2].includes(".") ? "." + "0".repeat(m[2].split(".")[1].length) : "") + m[3]; }
-        later(t, () => { go(); if (n) { n.textContent = final; countUp(n, 900, i % 3 * 70); } });
+        later(t, () => { go(); record?.show(); if (n) { n.textContent = final; countUp(n, 900, i % 3 * 70); } });
       });
       const bar = root.querySelector(".cs-bar-fill");
       if (bar) { bar.style.transformOrigin = "0 50%"; const go = paused(bar, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 800, easing: "cubic-bezier(.2,.9,.2,1)" }); later(bar, go); }
@@ -19385,10 +19416,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { rows, runs: Math.max(d.runs || 0, rows.length), best: Math.max(d.best || 0, ...rows.map((r) => r.score), 0) };
   }
   function wbHeroTiles() {
-    if (statsMode === "rapidfire") { const d = myProfile.rapidFire || {}; return statTile(d.runs || 0, "Runs finished") + statTile(d.best || 0, "Best run") + statTile(d.runs ? (d.right / d.runs).toFixed(1) : "—", "Average run"); }
+    if (statsMode === "rapidfire") { const d = myProfile.rapidFire || {}; return statTile(d.runs || 0, "Runs finished") + statTile(d.best || 0, "Best run","rapidFire") + statTile(d.runs ? (d.right / d.runs).toFixed(1) : "—", "Average run"); }
     const { rows, runs, best } = wbRunRows();
     const picks = rows.reduce((n, r) => n + r.score, 0);
-    return statTile(runs, "Runs finished") + statTile(best, "Best run") + statTile(rows.length ? (picks / rows.length).toFixed(1) : "—", "Average run");
+    return statTile(runs, "Runs finished") + statTile(best, "Best run","whichBigger") + statTile(rows.length ? (picks / rows.length).toFixed(1) : "—", "Average run");
   }
   function wbDetailHtml() {
     if (statsMode === "rapidfire") {
@@ -19433,18 +19464,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button type="button" class="sm-arrow next" data-stats-step="1" aria-label="Next mode"><span aria-hidden="true"></span></button>
     </div>`;
     if(statsMode==='badges'){el.innerHTML=badgesTabHtml(lv);badgesMarkSeen();return;}
-    html+=`<div class="cs-tiles stats-hero">${wbView?wbHeroTiles():roomMode?statTile(wins,'Games won')+statTile(games,'Games finished')+statTile(games?Math.round(wins/games*100)+'%':'—','Win rate'):statTile(shownAttempts,'Attempts finished')+statTile(shownRounds,'Rounds completed')+statTile(shownBest?formatAccuracy(shownBest)+'%':'—','Best accuracy')}${wbView?'':bluffView?statTile(scoped.judged?Math.round((scoped.correctVotes||0)/scoped.judged*100)+'%':'—','Vote accuracy'):hsView?statTile((myProfile.modeStats?.highstakes?.podiums)||0,'Podium finishes'):statTile(average===null?'—':formatAccuracy(average)+'%','Average accuracy')}</div>`;
-    if(hsView){const h=myProfile.hsStats||{};html+=`<p class="cs-note">Finished High Stakes games. The biggest stack of coins wins; ties share the win.</p><h3 class="cs-h">High Stakes</h3><div class="cozy-panel cs-tiles">${statTile(h.roundsWon||0,'Rounds won')}${statTile(h.roundsPlayed?Math.round((h.roundsWon||0)/h.roundsPlayed*100)+'%':'—','Round win rate')}${statTile(h.biggestWin||0,'Biggest single win')}${statTile(h.peakStack||0,'Highest stack')}${statTile(h.bluffs||0,'Bluffs that worked')}${statTile(h.knockedOut||0,'Times knocked out')}${statTile(h.ghostCoins||0,'Ghost bounty coins')}</div>`;}
+    html+=`<div class="cs-tiles stats-hero">${wbView?wbHeroTiles():roomMode?statTile(wins,'Games won')+statTile(games,'Games finished')+statTile(games?Math.round(wins/games*100)+'%':'—','Win rate'):statTile(shownAttempts,'Attempts finished')+statTile(shownRounds,'Rounds completed')+statTile(shownBest?formatAccuracy(shownBest)+'%':'—','Best accuracy','accuracy-'+statsMode)}${wbView?'':bluffView?statTile(scoped.judged?Math.round((scoped.correctVotes||0)/scoped.judged*100)+'%':'—','Vote accuracy'):hsView?statTile((myProfile.modeStats?.highstakes?.podiums)||0,'Podium finishes'):statTile(average===null?'—':formatAccuracy(average)+'%','Average accuracy')}</div>`;
+    if(hsView){const h=myProfile.hsStats||{};html+=`<p class="cs-note">Finished High Stakes games. The biggest stack of coins wins; ties share the win.</p><h3 class="cs-h">High Stakes</h3><div class="cozy-panel cs-tiles">${statTile(h.roundsWon||0,'Rounds won')}${statTile(h.roundsPlayed?Math.round((h.roundsWon||0)/h.roundsPlayed*100)+'%':'—','Round win rate')}${statTile(h.biggestWin||0,'Biggest single win',"pot")}${statTile(h.peakStack||0,'Highest stack',"stack")}${statTile(h.bluffs||0,'Bluffs that worked')}${statTile(h.knockedOut||0,'Times knocked out')}${statTile(h.ghostCoins||0,'Ghost bounty coins')}</div>`;}
     if(bluffView)html+=`<p class="cs-note">Points rank first, then vote accuracy. Missed votes count as incorrect for the tiebreaker. Bluffer turns are excluded from vote accuracy.</p><div class="cozy-panel cs-tiles">${statTile(scoped.makerTurns||0,'Bluffer turns')}${statTile(scoped.fooled||0,'Players fooled')}${statTile(scoped.correctVotes||0,'Correct votes')}${statTile(scoped.votes||0,'Votes submitted')}${statTile(scoped.missedVotes||0,'Missed votes')}${statTile(scoped.rounds||0,'Rounds completed')}</div>`;
     if(!hsView&&!bluffView&&!wbView)html+=`<p class="cs-note">${roomMode?'Finished '+(statsMode==='all'?'competitive':MODE_NAMES[statsMode])+' games. Points rank first; accuracy breaks ties. Equal points and accuracy share the win. ':''}Accuracy uses submitted guesses; missed submissions are shown separately.</p>`;
     if(wbView)html+=wbDetailHtml();
-    if(!hsView&&!bluffView&&!wbView)html+=`<div class="cs-tiles">${roomMode?tile(shownRounds,'Rounds completed'):''}${statsMode==='all'?tile(st.roundWins||0,'Round wins'):''}${tile(shownSpot,'Within 1%')}${tile(shownPerfect,'Perfects')}${statsMode==='all'?tile(st.bestStreak||0,'Best round-win streak')+tile(st.missedRounds||0,'Missed submissions'):''}</div>`;
+    if(!hsView&&!bluffView&&!wbView)html+=`<div class="cs-tiles">${roomMode?tile(shownRounds,'Rounds completed'):''}${statsMode==='all'?tile(st.roundWins||0,'Round wins'):''}${tile(shownSpot,'Within 1%')}${tile(shownPerfect,'Perfects')}${statsMode==='all'?statTile(st.bestStreak||0,'Best round-win streak','rounds')+tile(st.missedRounds||0,'Missed submissions'):''}</div>`;
     if(statsMode==='quick'&&myProfile.difficultyStats)html+='<h3 class="cs-h">By bot accuracy</h3><div class="cozy-panel">'+Object.entries(myProfile.difficultyStats).map(([level,row])=>'<p><b>'+escapeHtml(botLevelLabel(level))+'</b> · '+(row.wins||0)+' wins / '+(row.games||0)+' finished · '+(row.games?Math.round(row.wins/row.games*100):0)+'% win rate</p>').join('')+'</div>';
     if(['all','worlds'].includes(statsMode))html+=`<h3 class="cs-h">Worlds</h3><div class="cozy-panel cs-tiles">${statTile(worldTotalStars()+'/'+(WORLDS.length*15),'Stars earned')}${statTile(WORLDS.filter(w=>worldStarsOf(w.id)===15).length+'/'+WORLDS.length,'Worlds mastered')}${statTile(st.worldLevels||0,'Levels finished')}</div>`;
     if(['all','survival'].includes(statsMode))html+='<h3 class="cs-h">Survival</h3>'+survivalRecordsHtml(true,statsMode==='survival');
-    if(statsMode==='hlsurvival'){const h=myProfile.hlSurvival||{};html+=`<h3 class="cs-h">High/Low Survival</h3><div class="cozy-panel cs-tiles">${statTile(h.best||0,'Best run')}${statTile(h.runs||0,'Runs finished')}${statTile(h.bestStreak||0,'Best sync streak')}</div>`;}
+    if(statsMode==='hlsurvival'){const h=myProfile.hlSurvival||{};html+=`<h3 class="cs-h">High/Low Survival</h3><div class="cozy-panel cs-tiles">${statTile(h.best||0,'Best run',"hlSurvival")}${statTile(h.runs||0,'Runs finished')}${statTile(h.bestStreak||0,'Best sync streak',"sync")}</div>`;}
     if(['all','daily'].includes(statsMode)){
-      html+=`<h3 class="cs-h">Daily Challenge</h3><div class="cozy-panel cs-tiles">${statTile(dailyStreakNow(),'Current streak')}${statTile(myProfile.dailyStreak?.best||0,'Best streak')}${statTile(st.dailies||0,'Challenges finished')}</div>`;
+      html+=`<h3 class="cs-h">Daily Challenge</h3><div class="cozy-panel cs-tiles">${statTile(dailyStreakNow(),'Current streak')}${statTile(myProfile.dailyStreak?.best||0,'Best streak',"daily")}${statTile(st.dailies||0,'Challenges finished')}</div>`;
       const dTop=topScores(dailyHistoryRows(),3);
       if(dTop.length)html+=lbSectionHtml('Your top 3 scores',`<div class="lb-board">${dTop.map(r=>`<div class="dc-lb-row"><span class="dc-lb-name">${escapeHtml(dailyPretty(r.key))}</span><span class="dc-lb-score">${formatAccuracy(r.s)}%</span></div>`).join('')}</div>`)+`<button type="button" class="dc-btn dc-alt" data-stats-history="daily">See all daily scores</button>`;
     }
@@ -20734,7 +20765,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const cls = isClaimed ? "done" : done ? "ready" : "";
       const just = achJustClaimed === a.id;
       const tierArt = badgePinArt(a);
-      return `<div class="ach-row ${cls}${just ? " just" : ""}"><div class="ach-medal${tierArt ? " pin" : ""}${tierArt || a.icon || ACH_ICON_IDS.has(a.id) ? " has-img" : ""}">${tierArt ? `<img class="ach-icon" src="icons/badges/${tierArt}.webp" alt="" draggable="false">` : a.icon ? `<img class="ach-icon" src="${a.icon}" alt="" draggable="false">` : ACH_ICON_IDS.has(a.id) ? `<img class="ach-icon" src="icons/ach/${a.id}.webp" alt="" draggable="false">` : ""}${tierArt || a.icon ? "" : TROPHY_SVG}</div><div class="ach-main"><div class="ach-name">${escapeHtml(a.name)}</div><div class="ach-desc">${escapeHtml(a.desc)}</div><div class="ach-bar"><i style="width:${Math.round(p / a.target * 100)}%"></i></div><div class="ach-count">${p.toLocaleString()} / ${a.target.toLocaleString()}</div></div><div class="ach-side">${just ? achBurstHtml() : ""}${side}</div></div>`;
+      return `<div data-award="${a.id}" class="ach-row ${cls}${just ? " just" : ""}"><div class="ach-medal${tierArt ? " pin" : ""}${tierArt || a.icon || ACH_ICON_IDS.has(a.id) ? " has-img" : ""}">${tierArt ? `<img class="ach-icon" src="icons/badges/${tierArt}.webp" alt="" draggable="false">` : a.icon ? `<img class="ach-icon" src="${a.icon}" alt="" draggable="false">` : ACH_ICON_IDS.has(a.id) ? `<img class="ach-icon" src="icons/ach/${a.id}.webp" alt="" draggable="false">` : ""}${tierArt || a.icon ? "" : TROPHY_SVG}</div><div class="ach-main"><div class="ach-name">${escapeHtml(a.name)}</div><div class="ach-desc">${escapeHtml(a.desc)}</div><div class="ach-bar"><i style="width:${Math.round(p / a.target * 100)}%"></i></div><div class="ach-count">${p.toLocaleString()} / ${a.target.toLocaleString()}</div></div><div class="ach-side">${just ? achBurstHtml() : ""}${side}</div></div>`;
     };
     const now = Date.now();
     // Keep a just-claimed medal under the finger until its flight is over.
@@ -21203,7 +21234,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const avg = rounds.length ? rounds.reduce((sum, h) => sum + roundAccuracy(h.r), 0) / rounds.length : null;
       return `<div class="item-popup-stat"><span>${label}</span><strong>${avg === null ? "—" : formatAccuracy(avg) + "%"}</strong><small>${rounds.length ? rounds.length + (rounds.length === 1 ? " guess" : " guesses") : "No guesses yet"}</small></div>`;
     };
-    return openObjectDetails({object:obj,profile:()=>myProfile,sound:playSound,stats:`<div class="item-popup-times"><strong>${times||"—"}</strong><span>Times seen</span></div><div class="item-popup-stats">${accuracyTile("As the small object","u")}${accuracyTile("As the big object","g")}</div>`});
+    return openObjectDetails({object:obj,owner:deviceId,profile:()=>myProfile,sound:playSound,stats:`<div class="item-popup-times"><strong>${times||"—"}</strong><span>Times seen</span></div><div class="item-popup-stats">${accuracyTile("As the small object","u")}${accuracyTile("As the big object","g")}</div>`});
   }
 
   if (itemsContentEl) {
@@ -23294,21 +23325,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // gets caught before the player goes through picking a name and avatar
   // for a room that was never there.
   async function continueRoomJoin(scannedCode=null) {
+    const attempt = ++joinAttempt;
     const code = (scannedCode||codeInput.value).trim().toUpperCase();
     if (!code) { joinStatusEl.textContent = "Enter a room code."; return; }
+    checkingCode = true;
     joinContinueBtn.disabled = true;
     joinStatusEl.textContent = "Checking room code...";
+    const current = () => attempt===joinAttempt && joinScreen.classList.contains('active') && codeInput.value.trim().toUpperCase()===code;
     let snap;
-    try{await ensureRoomSignIn();snap=await readRoom(code);}
-    catch(err){joinStatusEl.textContent=roomRefusedMessage(err)||NO_SIGNAL_TEXT;return;}
-    finally{joinContinueBtn.disabled=false;}
-    if(!joinScreen.classList.contains('active')||codeInput.value.trim().toUpperCase()!==code)return;
-    joinStatusEl.textContent = "";
-    if (snap.val() === null) {
-      pendingQrInvite.clear();
-      openExitConfirm("roomNotFound", "Room not found", "Double check the 4-character code and try again.", "OK", null);
+    try {
+      await ensureRoomSignIn();
+      snap = await readRoom(code);
+      if (!current()) return;
+      joinStatusEl.textContent = "";
+      if (snap.val() === null) {
+        pendingQrInvite.clear();
+        openExitConfirm("roomNotFound", "Room not found", "Double check the 4-character code and try again.", "OK", null);
+        return;
+      }
+      await navigation.codeSnap(joinCodeSlots[0].parentElement);
+    } catch (err) {
+      if (current()) joinStatusEl.textContent = roomRefusedMessage(err) || NO_SIGNAL_TEXT;
       return;
+    } finally {
+      if (attempt===joinAttempt) { checkingCode = false; joinContinueBtn.disabled = false; }
     }
+    if(!current())return;
     pendingRoomCode = code;
     pendingIsHost = false;
     pendingSettings = null;

@@ -1,15 +1,18 @@
 import {objectEntrancePose} from './measurement-guides.mjs';
 import {measureArtGuide,measureSentence,drawMeasurementArrow} from './measure-popup.mjs';
 import {loadObjectFacts,factMask} from './object-facts.mjs';
+import {stampFacts} from './navigation-effects.mjs';
 import {attachZoomGestures} from './zoom-view.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function openObjectDetails({object,stats,profile,sound=()=>{}}){
+export function openObjectDetails({object,stats,profile,owner,sound=()=>{}}){
   document.getElementById('item-popup')?.remove();
   const ov=document.createElement('div');ov.id='item-popup';ov.className='object-details-overlay';
   const card=document.createElement('div');card.className='item-popup-card object-details-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',object.name);ov.append(card);
   card.innerHTML=`<div class="od-head"><button type="button" class="od-pic" data-od-zoom aria-label="See ${esc(object.name)} bigger"><img src="${esc(object.image)}" alt=""><span class="od-pic-hint" aria-hidden="true"></span></button><h2>${esc(object.name)}</h2><button type="button" class="od-x" aria-label="Close">×</button></div><div class="od-tabs" role="tablist" aria-label="Object details">${[['stats','Stats'],['measure','Measuring'],['facts','Fun facts']].map(([id,label])=>`<button type="button" id="od-tab-${id}" role="tab" aria-controls="od-panel" aria-selected="${id==='stats'}" data-od-tab="${id}">${label}</button>`).join('')}</div><div id="od-panel" role="tabpanel" aria-labelledby="od-tab-stats"></div><button type="button" class="od-close">Close</button>`;
   const previous=document.activeElement,panel=card.querySelector('#od-panel');let tab='stats',facts=null,closed=false;
-  function draw(){panel.setAttribute('aria-labelledby','od-tab-'+tab);card.querySelectorAll('[data-od-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.odTab===tab)));
+  function draw(){
+    card.querySelector('.fact-stamp')?.remove();
+    panel.setAttribute('aria-labelledby','od-tab-'+tab);card.querySelectorAll('[data-od-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.odTab===tab)));
     if(tab==='stats'){panel.innerHTML=stats;return;}
     if(tab==='measure'){
       const {text,chips}=measureSentence(object),pose=objectEntrancePose(object.id,false);
@@ -20,6 +23,12 @@ export function openObjectDetails({object,stats,profile,sound=()=>{}}){
       return;
     }
     const mask=factMask(profile().objectFacts?.[object.id]);panel.innerHTML=`<ol class="od-facts">${[0,1,2].map(i=>`<li class="${mask&(1<<i)?'':'locked'}"><b>${mask&(1<<i)?i+1:'🔒'}</b><span>${mask&(1<<i)?esc(facts?.[object.id]?.[i]||(facts?'A new fact is on its way.':'Loading…')):'Fact '+(i+1)+' is still hidden'}</span></li>`).join('')}</ol>`;
+    if(mask===7 && facts?.[object.id]?.length>=3){
+      const key='mg_factStamp_'+owner+'_'+object.id;
+      let first=true;
+      try { first=!localStorage.getItem(key);localStorage.setItem(key,'1'); } catch {}
+      stampFacts(card,first);
+    }
   }
   // The big picture: fills most of the screen and can be pinched, twisted and dragged; Back (or Escape, or a tap outside the card) returns to the popup.
   let zoom=null;
